@@ -1,0 +1,1102 @@
+{
+ "SoundEffect": [
+  {
+   "name": "Bullet1",
+   "block": 0,
+   "program": 0,
+   "note": 66,
+   "volume": 75,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "Bullet2",
+   "block": 0,
+   "program": 0,
+   "note": 67,
+   "volume": 75,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "GreenTick",
+   "block": 0,
+   "program": 0,
+   "note": 72,
+   "volume": 55,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "RedTick",
+   "block": 0,
+   "program": 0,
+   "note": 73,
+   "volume": 55,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "ZPop",
+   "block": 0,
+   "program": 1,
+   "note": 57,
+   "volume": 40,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "SligShoot",
+   "block": 0,
+   "program": 39,
+   "note": 60,
+   "volume": 127,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": "BulletShell",
+   "block": 0,
+   "program": 2,
+   "note": 64,
+   "volume": 55,
+   "pitch_min": -64,
+   "pitch_max": 64
+  },
+  {
+   "name": "MenuTransition",
+   "block": 0,
+   "program": 7,
+   "note": 36,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "RingUnknownTrigger",
+   "block": 0,
+   "program": 6,
+   "note": 53,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "Empty",
+   "block": 0,
+   "program": 69,
+   "note": 47,
+   "volume": 127,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": "Empty",
+   "block": 0,
+   "program": 69,
+   "note": 60,
+   "volume": 127,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": "SwitchUnknownTrigger",
+   "block": 0,
+   "program": 6,
+   "note": 60,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "HandstoneTransition",
+   "block": 0,
+   "program": 6,
+   "note": 48,
+   "volume": 90,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "Dove",
+   "block": 0,
+   "program": 7,
+   "note": 64,
+   "volume": 70,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "FlyingDove",
+   "block": 0,
+   "program": 7,
+   "note": 64,
+   "volume": 70,
+   "pitch_min": -255,
+   "pitch_max": -255
+  },
+  {
+   "name": "AbeDove",
+   "block": 0,
+   "program": 7,
+   "note": 64,
+   "volume": 70,
+   "pitch_min": -127,
+   "pitch_max": -127
+  },
+  {
+   "name": "PossessEffect",
+   "block": 0,
+   "program": 9,
+   "note": 62,
+   "volume": 90,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "PossessEffect",
+   "block": 0,
+   "program": 9,
+   "note": 62,
+   "volume": 90,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "ShrykullZap",
+   "block": 0,
+   "program": 9,
+   "note": 62,
+   "volume": 70,
+   "pitch_min": 1,
+   "pitch_max": 1
+  },
+  {
+   "name": "PossessEffect",
+   "block": 0,
+   "program": 9,
+   "note": 62,
+   "volume": 90,
+   "pitch_min": -2,
+   "pitch_max": -2
+  },
+  {
+   "name": "WellExit",
+   "block": 0,
+   "program": 9,
+   "note": 58,
+   "volume": 90,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": "WellEnter",
+   "block": 0,
+   "program": 9,
+   "note": 57,
+   "volume": 90,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": "Leaf",
+   "block": 0,
+   "program": 9,
+   "note": 36,
+   "volume": 45,
+   "pitch_min": -2,
+   "pitch_max": -2
+  },
+  {
+   "name": "AirStream",
+   "block": 0,
+   "program": 9,
+   "note": 37,
+   "volume": 50,
+   "pitch_min": -2,
+   "pitch_max": -2
+  },
+  {
+   "name": "RockBounceOnMine",
+   "block": 0,
+   "program": 9,
+   "note": 38,
+   "volume": 60,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": "SackHit",
+   "block": 0,
+   "program": 9,
+   "note": 39,
+   "volume": 90,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": "RockBounce",
+   "block": 0,
+   "program": 9,
+   "note": 40,
+   "volume": 60,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": "ParticleBurst",
+   "block": 0,
+   "program": 9,
+   "note": 41,
+   "volume": 60,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": "PickupItem",
+   "block": 0,
+   "program": 9,
+   "note": 60,
+   "volume": 115,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "SackWobble",
+   "block": 0,
+   "program": 9,
+   "note": 61,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "LiftStop",
+   "block": 0,
+   "program": 10,
+   "note": 60,
+   "volume": 80,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": "WheelSqueak",
+   "block": 0,
+   "program": 10,
+   "note": 61,
+   "volume": 55,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": "AbeGenericMovement",
+   "block": 0,
+   "program": 3,
+   "note": 60,
+   "volume": 60,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": "Empty",
+   "block": 0,
+   "program": 4,
+   "note": 63,
+   "volume": 60,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": "SlogBite",
+   "block": 0,
+   "program": 12,
+   "note": 44,
+   "volume": 90,
+   "pitch_min": -2,
+   "pitch_max": 2
+  },
+  {
+   "name": "AmbientEffect1",
+   "block": 0,
+   "program": 13,
+   "note": 60,
+   "volume": 65,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": "MeatBounce",
+   "block": 0,
+   "program": 4,
+   "note": 58,
+   "volume": 70,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": "Bloop",
+   "block": 0,
+   "program": 4,
+   "note": 59,
+   "volume": 70,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": "SecurityDoorDeny",
+   "block": 0,
+   "program": 0,
+   "note": 44,
+   "volume": 70,
+   "pitch_min": -900,
+   "pitch_max": -900
+  },
+  {
+   "name": "ElectricZap",
+   "block": 0,
+   "program": 2,
+   "note": 38,
+   "volume": 127,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": "ElectricGateLoud",
+   "block": 0,
+   "program": 2,
+   "note": 39,
+   "volume": 45,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": "BirdPortalSpark",
+   "block": 0,
+   "program": 2,
+   "note": 49,
+   "volume": 30,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": "TrapdoorClose",
+   "block": 0,
+   "program": 10,
+   "note": 48,
+   "volume": 70,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": "TrapdoorOpen",
+   "block": 0,
+   "program": 10,
+   "note": 48,
+   "volume": 70,
+   "pitch_min": -127,
+   "pitch_max": -125
+  },
+  {
+   "name": "AmbientEffect2",
+   "block": 0,
+   "program": 20,
+   "note": 48,
+   "volume": 90,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "AmbientEffect3",
+   "block": 0,
+   "program": 20,
+   "note": 43,
+   "volume": 90,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "AmbientEffect4",
+   "block": 0,
+   "program": 20,
+   "note": 36,
+   "volume": 90,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "FallingItemHit",
+   "block": 0,
+   "program": 0,
+   "note": 74,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "SecurityOrb",
+   "block": 0,
+   "program": 0,
+   "note": 63,
+   "volume": 55,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "Zap1",
+   "block": 0,
+   "program": 2,
+   "note": 36,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "Zap2",
+   "block": 0,
+   "program": 2,
+   "note": 37,
+   "volume": 70,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "AmbientEffect5",
+   "block": 0,
+   "program": 26,
+   "note": 40,
+   "volume": 46,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "MenuNavigation",
+   "block": 0,
+   "program": 1,
+   "note": 53,
+   "volume": 25,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "AmbientEffect6",
+   "block": 0,
+   "program": 29,
+   "note": 48,
+   "volume": 50,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "AmbientEffect7",
+   "block": 0,
+   "program": 29,
+   "note": 49,
+   "volume": 20,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "FootSwitchPress",
+   "block": 0,
+   "program": 10,
+   "note": 59,
+   "volume": 90,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "RingRopePull",
+   "block": 0,
+   "program": 10,
+   "note": 62,
+   "volume": 50,
+   "pitch_min": -800,
+   "pitch_max": -800
+  },
+  {
+   "name": "DoorEffect",
+   "block": 0,
+   "program": 10,
+   "note": 64,
+   "volume": 65,
+   "pitch_min": -1000,
+   "pitch_max": -1000
+  },
+  {
+   "name": "PortalOpening",
+   "block": 0,
+   "program": 10,
+   "note": 36,
+   "volume": 45,
+   "pitch_min": -1860,
+   "pitch_max": -1860
+  },
+  {
+   "name": "Fire",
+   "block": 0,
+   "program": 34,
+   "note": 61,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "AmbientEffect8",
+   "block": 0,
+   "program": 11,
+   "note": 36,
+   "volume": 90,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "AmbientEffect9",
+   "block": 0,
+   "program": 11,
+   "note": 37,
+   "volume": 90,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "FallingItemLand",
+   "block": 0,
+   "program": 11,
+   "note": 60,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "LeverPull",
+   "block": 0,
+   "program": 10,
+   "note": 63,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "KillEffect",
+   "block": 0,
+   "program": 4,
+   "note": 65,
+   "volume": 90,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "Eating1",
+   "block": 0,
+   "program": 5,
+   "note": 58,
+   "volume": 55,
+   "pitch_min": -255,
+   "pitch_max": 127
+  },
+  {
+   "name": "Eating2",
+   "block": 0,
+   "program": 5,
+   "note": 59,
+   "volume": 55,
+   "pitch_min": -255,
+   "pitch_max": 127
+  },
+  {
+   "name": "Empty",
+   "block": 0,
+   "program": 0,
+   "note": 84,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "GrenadeBounce",
+   "block": 0,
+   "program": 0,
+   "note": 64,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "Empty",
+   "block": 0,
+   "program": 44,
+   "note": 60,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "Empty",
+   "block": 0,
+   "program": 44,
+   "note": 61,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "Clean1",
+   "block": 0,
+   "program": 3,
+   "note": 62,
+   "volume": 45,
+   "pitch_min": -127,
+   "pitch_max": 127
+  },
+  {
+   "name": "Clean2",
+   "block": 0,
+   "program": 3,
+   "note": 63,
+   "volume": 45,
+   "pitch_min": -127,
+   "pitch_max": 127
+  },
+  {
+   "name": "LCDScreen",
+   "block": 0,
+   "program": 0,
+   "note": 70,
+   "volume": 6,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "FallingItemPresence1",
+   "block": 0,
+   "program": 48,
+   "note": 36,
+   "volume": 40,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "FallingItemPresence2",
+   "block": 0,
+   "program": 48,
+   "note": 42,
+   "volume": 40,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "IndustrialNoise1",
+   "block": 0,
+   "program": 10,
+   "note": 65,
+   "volume": 90,
+   "pitch_min": -800,
+   "pitch_max": -800
+  },
+  {
+   "name": "IndustrialNoise2",
+   "block": 0,
+   "program": 10,
+   "note": 65,
+   "volume": 90,
+   "pitch_min": -400,
+   "pitch_max": -400
+  },
+  {
+   "name": "IndustrialNoise3",
+   "block": 0,
+   "program": 10,
+   "note": 65,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "Vaporize",
+   "block": 0,
+   "program": 10,
+   "note": 66,
+   "volume": 45,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "IndustrialTrigger",
+   "block": 0,
+   "program": 10,
+   "note": 66,
+   "volume": 45,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "Choke",
+   "block": 0,
+   "program": 18,
+   "note": 60,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "Gas1",
+   "block": 0,
+   "program": 18,
+   "note": 38,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "Gas2",
+   "block": 0,
+   "program": 18,
+   "note": 48,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "IngameTransition",
+   "block": 0,
+   "program": 10,
+   "note": 35,
+   "volume": 90,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "Shrykull1",
+   "block": 0,
+   "program": 4,
+   "note": 60,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "Shrykull2",
+   "block": 0,
+   "program": 4,
+   "note": 68,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "SecurityDoorLaugh",
+   "block": 0,
+   "program": 25,
+   "note": 38,
+   "volume": 90,
+   "pitch_min": -1000,
+   "pitch_max": -1000
+  },
+  {
+   "name": "GlukkonSwitchBleh",
+   "block": 0,
+   "program": 25,
+   "note": 39,
+   "volume": 90,
+   "pitch_min": -1000,
+   "pitch_max": -1000
+  },
+  {
+   "name": "SlurgKill",
+   "block": 0,
+   "program": 6,
+   "note": 60,
+   "volume": 80,
+   "pitch_min": 600,
+   "pitch_max": 700
+  },
+  {
+   "name": "SlurgStop",
+   "block": 0,
+   "program": 6,
+   "note": 61,
+   "volume": 20,
+   "pitch_min": 2667,
+   "pitch_max": 3175
+  },
+  {
+   "name": "Chisel",
+   "block": 0,
+   "program": 3,
+   "note": 48,
+   "volume": 100,
+   "pitch_min": -50,
+   "pitch_max": 50
+  },
+  {
+   "name": "NakedSligTransformEnd",
+   "block": 0,
+   "program": 10,
+   "note": 64,
+   "volume": 65,
+   "pitch_min": -1000,
+   "pitch_max": -1000
+  },
+  {
+   "name": "CrawlingSligTransformStart",
+   "block": 0,
+   "program": 1,
+   "note": 51,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "WaterStart",
+   "block": 0,
+   "program": 7,
+   "note": 72,
+   "volume": 40,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "WaterFall",
+   "block": 0,
+   "program": 7,
+   "note": 73,
+   "volume": 40,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "WaterEnd",
+   "block": 0,
+   "program": 7,
+   "note": 74,
+   "volume": 40,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "DrillMovement",
+   "block": 0,
+   "program": 10,
+   "note": 40,
+   "volume": 80,
+   "pitch_min": 800,
+   "pitch_max": 800
+  },
+  {
+   "name": "Empty",
+   "block": 0,
+   "program": 10,
+   "note": 41,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "DrillCollision",
+   "block": 0,
+   "program": 10,
+   "note": 42,
+   "volume": 90,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "MinecarMovement",
+   "block": 0,
+   "program": 7,
+   "note": 60,
+   "volume": 75,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "MinecarStop",
+   "block": 0,
+   "program": 7,
+   "note": 61,
+   "volume": 100,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "MinecarStuck",
+   "block": 0,
+   "program": 1,
+   "note": 58,
+   "volume": 127,
+   "pitch_min": -2500,
+   "pitch_max": -2800
+  },
+  {
+   "name": "WebDrop1",
+   "block": 0,
+   "program": 5,
+   "note": 72,
+   "volume": 127,
+   "pitch_min": -500,
+   "pitch_max": 500
+  },
+  {
+   "name": "WebDrop2",
+   "block": 0,
+   "program": 5,
+   "note": 73,
+   "volume": 127,
+   "pitch_min": -500,
+   "pitch_max": 500
+  },
+  {
+   "name": "SpiritLockShake",
+   "block": 0,
+   "program": 6,
+   "note": 37,
+   "volume": 60,
+   "pitch_min": -200,
+   "pitch_max": 200
+  },
+  {
+   "name": "SpiritLockBreak",
+   "block": 0,
+   "program": 6,
+   "note": 36,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "FlyingSpirit1",
+   "block": 0,
+   "program": 19,
+   "note": 36,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "FlyingSpirit2",
+   "block": 0,
+   "program": 19,
+   "note": 60,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "UnusedSpawn",
+   "block": 0,
+   "program": 9,
+   "note": 62,
+   "volume": 60,
+   "pitch_min": 3048,
+   "pitch_max": 3048
+  },
+  {
+   "name": "ParamiteSpawn",
+   "block": 0,
+   "program": 9,
+   "note": 62,
+   "volume": 60,
+   "pitch_min": 3048,
+   "pitch_max": 3048
+  },
+  {
+   "name": "ScrabSpawn",
+   "block": 0,
+   "program": 9,
+   "note": 62,
+   "volume": 60,
+   "pitch_min": 3048,
+   "pitch_max": 3048
+  },
+  {
+   "name": "GlukkonSpawn",
+   "block": 0,
+   "program": 9,
+   "note": 62,
+   "volume": 60,
+   "pitch_min": 3048,
+   "pitch_max": 3048
+  },
+  {
+   "name": "FlyingSligSpawn",
+   "block": 0,
+   "program": 9,
+   "note": 62,
+   "volume": 60,
+   "pitch_min": 3175,
+   "pitch_max": 3175
+  },
+  {
+   "name": "SligSpawn",
+   "block": 0,
+   "program": 9,
+   "note": 62,
+   "volume": 60,
+   "pitch_min": 3302,
+   "pitch_max": 3302
+  },
+  {
+   "name": "SlogSpawn",
+   "block": 0,
+   "program": 9,
+   "note": 62,
+   "volume": 60,
+   "pitch_min": 3429,
+   "pitch_max": 3429
+  },
+  {
+   "name": "BrewMachineUseStart",
+   "block": 0,
+   "program": 1,
+   "note": 51,
+   "volume": 100,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "BrewMachineUseMid",
+   "block": 0,
+   "program": 1,
+   "note": 52,
+   "volume": 100,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "BrewMachineUseEmpty",
+   "block": 0,
+   "program": 1,
+   "note": 57,
+   "volume": 60,
+   "pitch_min": -1800,
+   "pitch_max": -1800
+  },
+  {
+   "name": "BrewMachineUseEnd",
+   "block": 0,
+   "program": 1,
+   "note": 86,
+   "volume": 120,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "GreeterLand",
+   "block": 0,
+   "program": 6,
+   "note": 67,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "GreeterKnockback",
+   "block": 0,
+   "program": 6,
+   "note": 64,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  }
+ ]
+}

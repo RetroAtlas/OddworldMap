@@ -14,6 +14,7 @@ GAMES = {
         "schema_cache": "objects_ao.json",
         "enum_cache": "enums_ao.json",
         "relive_cache": "relive_ao.json",
+        "effects_cache": "effects_ao.json",
         "links_file": "lines_ao.json",
         "relive_export_file": "relive_export_ao.json",
         "field_types_file": "field_types_ao.json",
@@ -31,6 +32,8 @@ GAMES = {
                         "files": ("\\S1.OVL;1", 8)},
         # whether a camera lists an object by its rect's midpoint, else its top-left corner
         "filed_by_midpoint": False,
+        # a sound effect's row as the executable packs it
+        "effect_row": "<3i3h2x",
         # a release's camera is its own where any pixel differs: the smallest
         # edit the census found sits among the re-encodes
         "camera_gate": None,
@@ -44,6 +47,7 @@ GAMES = {
         "schema_cache": "objects_ae.json",
         "enum_cache": "enums_ae.json",
         "relive_cache": "relive_ae.json",
+        "effects_cache": "effects_ae.json",
         "links_file": "lines_ae.json",
         "relive_export_file": "relive_export_ae.json",
         "field_types_file": "field_types_ae.json",
@@ -60,6 +64,7 @@ GAMES = {
         "path_record": {"rect": 0, "objects": 12, "collision": 0, "abe": 20, "overlays": (12, "4B"),
                         "files": ("\\ST\\ST.OVL;1", 16)},
         "filed_by_midpoint": True,
+        "effect_row": "<4b2h",
         # a release's camera is its own where some window's mean luma moves this
         # far, and a camera inside the margin needs a verdict
         "camera_gate": 16, "camera_margin": 4,

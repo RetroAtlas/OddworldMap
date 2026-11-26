@@ -52,11 +52,12 @@ Beside the builder, [tools/visit.py](tools/visit.py) writes a PlayStation memory
 ## Where the rest is
 
 - [docs/viewer.md](docs/viewer.md): the map control by control, the overlays, the ruler and the route planner, the numbers panel, the world graph, editing objects, sharing and embedding, and the settings.
-- [docs/format-gotchas.md](docs/format-gotchas.md): the disc formats and their traps: the camera grid and its window, cams and foreground masks, TLV records, destinations and when one is trusted, express wells and bird portals, message tables, the Exoddus discs, ender levels and demo paths.
+- [docs/format-gotchas.md](docs/format-gotchas.md): the disc formats and their traps: the camera grid and its window, cams and foreground masks, TLV records, destinations and when one is trusted, express wells and bird portals, message tables, the Exoddus discs, ender levels, the sound banks with the level records and effect rows that name them, and demo paths.
 - [docs/builder.md](docs/builder.md): what a build needs and writes, the PNG recompression pin, the level pages and the sitemap, and the static files beside the data.
 - [docs/decomp.md](docs/decomp.md): the pinned decompilation checkout, the caches parsed from it, the field-type and enum-label sidecars, and the override and correction tables.
 - [docs/relive.md](docs/relive.md): the level editor's JSON export, the caches it draws on, and the oracle it answers to.
 - [docs/ps1-code.md](docs/ps1-code.md): the interpreter that runs a disc's own routines, the models of the hint fly, of the falling item's constructor, of the render of any animated object and of the wells with their leaves, each checked against every overlay's code, the runs the viewer's tests hold, and how the next port is held the same way.
+- [docs/sound.md](docs/sound.md): how a game's sound is read off its discs: a level's bank, the record in the executable that names it, and the tables of effects.
 - [docs/visit.md](docs/visit.md): what each game's save holds and how loading one starts a path, where a permalink puts Abe, and the emulator profile the visit tool launches.
 - [docs/curated-data.md](docs/curated-data.md): how the path names, the field glossary and the type encyclopedia are curated, which source each name follows, and the tests that hold each file to its shape.
 - [docs/testing.md](docs/testing.md): the four suites, what each spec pins, where a check lives and how a test is added, the size caps and the browser budget.

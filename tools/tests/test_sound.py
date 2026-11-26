@@ -1,0 +1,304 @@
+"""The readers of a game's sound over synthetic bytes: a bank, the level
+records of an executable, a table of effects as the decomp writes one and as
+a disc holds it. Stdlib only, no disc."""
+
+import struct
+import sys
+import unittest
+from pathlib import Path
+
+sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
+
+from oddmap import games, sound  # noqa: E402
+from oddmap.sound import Effect, Header, Level, Program, Tone  # noqa: E402
+from synthetic import Assembly  # noqa: E402
+
+IDLE = bytes.fromhex("0000039d 00000000 ffffffff ffffffff")         # a program with no tones
+USED = bytes.fromhex("017ffffe 40fd0900 0d0c0b0a 11100f0e")
+SUNG = bytes.fromhex("0102030485060708 090a0b0c0d0eb1b2 ff80 e3df 0300 0200 c000 c100 c200 c300")
+LONE = SUNG[:20] + bytes.fromhex("0900 0100") + SUNG[24:]              # program 9's one tone, of body 1
+SPARE = bytes.fromhex("0000000000000000 000000000000b1b2 ff80 c05f")   # a slot past its program's tones
+
+
+def slots(program, *tones):
+    """a program's block: the tones given, each whole, then spare slots"""
+    spare = SPARE + struct.pack("<2h", program, 0) + bytes.fromhex("c000 c100 c200 c300")
+    return b"".join(tones) + spare * (16 - len(tones))
+
+
+def vh(programs=2, bodies=3, version=7, form=b"pBAV", sizes=(0, 2, 4, 6), blocks=None):
+    """a VH of two programs, 3 with two tones and 9 with one, and three bodies"""
+    table = [IDLE] * 128
+    table[3], table[9] = bytes([2]) + USED[1:], USED
+    if blocks is None:
+        blocks = slots(3, SUNG, SUNG[:22] + b"\x03\x00" + SUNG[24:]) + slots(9, LONE)
+    head = form + struct.pack("<3I4H4BI", version, 0x21, 0x1234, 0xEEEE, programs, 7, bodies, 127, 64, 5, 6, 0xFFFFFFFF)
+    return head + b"".join(table) + blocks + struct.pack("<256H", *sizes, *[0] * (256 - len(sizes)))
+
+
+VB = b"\x01" * 16 + b"\x02" * 32 + b"\x03" * 48
+
+
+class Banks(unittest.TestCase):
+    def test_the_header_and_a_program_come_back_field_by_field(self):
+        bank = sound.bank(vh(), VB)
+        self.assertEqual(bank.header, Header(
+            form=b"pBAV", version=7, id=0x21, size=0x1234, reserved0=0xEEEE, programs=2, tones=7, bodies=3,
+            volume=127, pan=64, attribute1=5, attribute2=6, reserved1=0xFFFFFFFF))
+        self.assertEqual(len(bank.programs), 128)
+        self.assertEqual(bank.programs[9], Program(tones=1, volume=127, priority=255, mode=254, pan=64, reserved0=253,
+                                                   attribute=9, reserved1=0x0A0B0C0D, reserved2=0x0E0F1011))
+        self.assertEqual(bank.programs[0], Program(0, 0, 3, 157, 0, 0, 0, 0xFFFFFFFF, 0xFFFFFFFF))
+
+    def test_a_tone_is_its_whole_record_by_its_programs_number_and_its_slot(self):
+        bank = sound.bank(vh(), VB)
+        self.assertEqual(sorted(bank.tones), [3, 9])
+        self.assertEqual([len(tones) for tones in bank.tones.values()], [16, 16])
+        self.assertEqual(bank.tones[3][0], Tone(
+            priority=1, mode=2, volume=3, pan=4, centre=133, shift=6, key_min=7, key_max=8, vibrato_width=9,
+            vibrato_time=10, portamento_width=11, portamento_time=12, bend_min=13, bend_max=14, reserved1=0xB1,
+            reserved2=0xB2, adsr1=0x80FF, adsr2=0xDFE3, program=3, body=2, reserved3=0xC0, reserved4=0xC1,
+            reserved5=0xC2, reserved6=0xC3))
+        self.assertEqual([(tone.program, tone.body) for tone in bank.tones[3][:3]], [(3, 2), (3, 3), (3, 0)])
+        self.assertEqual((bank.tones[9][0].program, bank.tones[9][0].body), (9, 1))
+        self.assertEqual(bank.tones[9][15], Tone(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xB1, 0xB2, 0x80FF,
+                                                 0x5FC0, 9, 0, 0xC0, 0xC1, 0xC2, 0xC3))
+
+    def test_a_body_lies_where_the_sizes_before_it_end(self):
+        self.assertEqual(sound.bank(vh(), VB).bodies, [b"", b"\x01" * 16, b"\x02" * 32, b"\x03" * 48])
+        opened = sound.bank(vh(bodies=2, sizes=(2, 4, 6)), VB)
+        self.assertEqual(opened.bodies, [b"\x01" * 16, b"\x02" * 32, b"\x03" * 48])
+
+    def test_a_bank_is_read_as_the_library_reads_its_version(self):
+        self.assertEqual(sound.bank(vh(version=5), VB).bodies[3], b"\x03" * 48)
+        for form, version in ((b"pBAV", 4), (b"qBAV", 7), (b"pBAW", 7)):
+            with self.assertRaisesRegex(ValueError, f"version {version}"):
+                sound.bank(vh(version=version, form=form), VB)
+
+    def test_a_header_counting_other_programs_than_have_tones_is_refused(self):
+        for programs in (1, 3):
+            with self.assertRaisesRegex(ValueError, f"a bank of {programs} programs, 2 of which have tones"):
+                sound.bank(vh(programs=programs), VB)
+
+    def test_a_block_whose_tones_name_another_program_is_refused(self):
+        swapped = slots(9, LONE) + slots(3, SUNG)
+        with self.assertRaisesRegex(ValueError, "the tones of program 3 name another"):
+            sound.bank(vh(blocks=swapped), VB)
+        stray = slots(3, SUNG) + slots(9, LONE)[:-12] + b"\x08" + bytes(11)
+        with self.assertRaisesRegex(ValueError, "the tones of program 9 name another"):
+            sound.bank(vh(blocks=stray), VB)
+
+    def test_bodies_that_do_not_fill_the_vb_are_refused(self):
+        for body in (VB[:-16], VB + bytes(16)):
+            with self.assertRaisesRegex(ValueError, f"bodies of 96 bytes in a VB of {len(body)}"):
+                sound.bank(vh(), body)
+        with self.assertRaisesRegex(ValueError, "bodies of 48 bytes in a VB of 96"):
+            sound.bank(vh(bodies=2), VB)
+
+
+LOAD = 0x80010000
+
+
+def executable(levels, apart=0):
+    """an executable holding the levels given in an array, each its name, the
+    stems of its banks, its sequence file and its reverb depth, with None a
+    slot of no level, the last record that many bytes past its place"""
+    code, names = Assembly(LOAD), {}
+
+    def text(string):
+        if string not in names:
+            names[string] = code.at + len(code.data)
+            code.data += string.encode() + bytes(4 - len(string) % 4)
+        return names[string]
+
+    def banks(stems):
+        files = [(text(f"{stem}.VH"), text(f"{stem}.VB")) for stem in stems]
+        return code.emit(*[word for vh, vb in files for word in (vh, vb, 0xFFFFFFFF, 0)], 0, 0, 0, 0)
+
+    def record(level):
+        """a record's words, those about the ones read set to something else"""
+        if level is None:
+            return struct.pack("<16x2h40x", 16, 5)
+        short, stems, bsq, reverb = level
+        return struct.pack("<4I2hI", 0x80011111, 0x80012222, banks(stems) if stems is not None else 0, text(bsq),
+                           reverb, 7, text(short)) + b"\x55" * 36
+
+    records = [record(level) for level in levels]
+    code.data += b"".join(records[:-1]) + bytes(apart) + records[-1]
+    head = bytearray(0x800)
+    struct.pack_into("<I", head, 0x18, LOAD)
+    return bytes(head + code.data)
+
+
+class Levels(unittest.TestCase):
+    # the menu and two levels sharing a sequence file, about a slot with no
+    # level and a level that names no file
+    GAME = [("S1", ["OPTSNDFX"], "S1SEQ.BSQ", 16), None, ("F2", ["F2SNDFX"], "F2SEQ.BSQ", 23), ("TL", None, "", 16),
+            ("F4", ["F2ENDER"], "F2SEQ.BSQ", 32)]
+    SHORTS = {0: "S1", 2: "F2", 3: "TL", 4: "F4", 5: "R1"}
+
+    def test_a_level_goes_by_its_records_place_and_names_its_bank_its_sequences_and_its_reverb(self):
+        self.assertEqual(sound.levels(executable(self.GAME), self.SHORTS), {
+            0: Level(short="S1", vh="OPTSNDFX.VH", vb="OPTSNDFX.VB", bsq="S1SEQ.BSQ", reverb=16),
+            2: Level(short="F2", vh="F2SNDFX.VH", vb="F2SNDFX.VB", bsq="F2SEQ.BSQ", reverb=23),
+            4: Level(short="F4", vh="F2ENDER.VH", vb="F2ENDER.VB", bsq="F2SEQ.BSQ", reverb=32),
+        })
+
+    def test_a_record_off_the_array_is_refused(self):
+        with self.assertRaisesRegex(RuntimeError, "off the array"):
+            sound.levels(executable(self.GAME + [("R1", ["RFSNDFX"], "R1SEQ.BSQ", 16)], apart=4), self.SHORTS)
+
+    def test_a_level_naming_two_banks_or_none_is_refused(self):
+        for stems in (["RFSNDFX", "MONK"], []):
+            with self.assertRaisesRegex(RuntimeError, f"{len(stems)} candidates for the bank of level 5"):
+                sound.levels(executable(self.GAME + [("R1", stems, "R1SEQ.BSQ", 16)]), self.SHORTS)
+
+    def test_an_executable_naming_no_sequence_file_is_refused(self):
+        for file in ("S1SEQ.BSX", "S1SEQ.BSQ1"):
+            with self.assertRaisesRegex(RuntimeError, "no record names"):
+                sound.levels(executable([("S1", ["OPTSNDFX"], file, 16)]), self.SHORTS)
+
+    def test_a_record_in_another_levels_place_is_refused(self):
+        with self.assertRaisesRegex(RuntimeError, "the record in place 1 is F2's"):
+            sound.levels(executable([level for level in self.GAME if level]), self.SHORTS)
+        with self.assertRaisesRegex(RuntimeError, "the record in place 5 is R6's"):
+            sound.levels(executable(self.GAME + [("R6", ["RFENDER"], "R6SEQ.BSQ", 16)]), self.SHORTS)
+        with self.assertRaisesRegex(RuntimeError, "the record in place 4 is F4's"):
+            sound.levels(executable(self.GAME), {0: "S1", 2: "F2"})
+
+
+HPP = """
+enum class SligSpeak : s8 { eNone = -1, eHi_0 = 0 };
+enum SoundEffect : u8
+{
+    Thud_0 = 0, // Gone_1 = 1,
+    Empty_1 = 1,
+    Bell_High_2 = 2,
+    /* Gone_3 = 3,
+    Gone_4 = 4, */
+    Empty_3 = 3,
+};
+"""
+CPP = """
+const SfxDefinition sOtherEntries_560868[2] = {
+    {0u, 25u, 60u, 127u, 0, 0},
+    {0u, 25u, 62u, 127u, 0, 0}};
+
+const SfxDefinition sSfxEntries_4CCA38[] = {
+    {0, 27, 60, 50, -127, 127, 0},
+    {0u, 0u, 0u, 0u, 0, 0}, // {9, 9, 9, 9, 9, 9},
+    {0, 2, 64, 55, -64, 64, 0},
+    {1, 39, 36, 90, 0x10, 1000}};
+"""
+
+
+class DecompRows(unittest.TestCase):
+    def rows(self, hpp=HPP, cpp=CPP):
+        return sound.effect_rows(hpp, cpp, "SoundEffect", "sSfxEntries")
+
+    def test_a_row_takes_its_enumerators_word_and_its_six_numbers(self):
+        self.assertEqual([list(row.items()) for row in self.rows()], [
+            [("name", "Thud"), ("block", 0), ("program", 27), ("note", 60), ("volume", 50), ("pitch_min", -127),
+             ("pitch_max", 127)],
+            [("name", "Empty"), ("block", 0), ("program", 0), ("note", 0), ("volume", 0), ("pitch_min", 0),
+             ("pitch_max", 0)],
+            [("name", "Bell_High"), ("block", 0), ("program", 2), ("note", 64), ("volume", 55), ("pitch_min", -64),
+             ("pitch_max", 64)],
+            [("name", "Empty"), ("block", 1), ("program", 39), ("note", 36), ("volume", 90), ("pitch_min", 16),
+             ("pitch_max", 1000)],
+        ])
+
+    def test_an_enumerator_not_numbered_by_its_place_is_refused(self):
+        for line in ("Bell_High_3 = 2,", "Bell_High_2 = 3,", "Bell_High_3 = 3,"):
+            with self.assertRaisesRegex(RuntimeError, "SoundEffect's Bell_High_[23] is not numbered by its place, 2"):
+                self.rows(hpp=HPP.replace("Bell_High_2 = 2,", line))
+
+    def test_an_enum_and_a_table_of_different_lengths_are_refused(self):
+        with self.assertRaisesRegex(RuntimeError, "SoundEffect numbers 3 effects and sSfxEntries holds 4"):
+            self.rows(hpp=HPP.replace("    Empty_3 = 3,\n", ""))
+        with self.assertRaisesRegex(RuntimeError, "SoundEffect numbers 3 effects and sSfxEntries holds 4"):
+            self.rows(hpp=HPP.replace("Empty_3 = 3", "Empty = 3"))
+
+    def test_a_row_that_is_not_six_numbers_and_padding_is_refused(self):
+        for row in ("{0, 2, 64, 55, -64, 64, 1}", "{0, 2, 64, 55, -64}"):
+            with self.assertRaisesRegex(RuntimeError, "sSfxEntries's row 2 is no effect's"):
+                self.rows(cpp=CPP.replace("{0, 2, 64, 55, -64, 64, 0}", row))
+
+
+class DiscRows(unittest.TestCase):
+    KNOWN = [Effect("Thud", 0, 27, 60, 50, -127, 127), Effect("Empty", 0, 9, 62, 90, 0, 0),
+             Effect("Empty", 0, 9, 62, 90, 0, 0), Effect("Bell", 0, 2, 64, 55, -64, 64),
+             Effect("Shot", 1, 39, 36, 90, 16, 1000)]
+
+    def blob(self, fmt, rows, before=b"\x07" * 6, after=b"\x07" * 5):
+        return before + b"".join(struct.pack(fmt, *row[1:]) for row in rows) + after
+
+    def test_a_table_is_found_where_its_rows_lie_in_either_games_packing(self):
+        for game_key, width in (("AO", 20), ("AE", 8)):
+            fmt = games.GAMES[game_key]["effect_row"]
+            self.assertEqual(struct.calcsize(fmt), width)
+            self.assertEqual(sound.table(self.blob(fmt, self.KNOWN), self.KNOWN, fmt), self.KNOWN)
+
+    def test_rows_lying_apart_from_their_table_do_not_hide_it(self):
+        fmt = games.GAMES["AE"]["effect_row"]
+        apart = b"".join(struct.pack(fmt, *self.KNOWN[place][1:]) for place in (4, 3, 0))
+        self.assertEqual(sound.table(self.blob(fmt, self.KNOWN, before=apart), self.KNOWN, fmt), self.KNOWN)
+
+    def test_each_games_packing_is_a_rows_bytes_on_its_disc(self):
+        row = Effect("Thud", 1, 27, 60, 50, -127, 127)
+        packed = {"AO": "01000000 1b000000 3c000000 3200 81ff 7f00 0000", "AE": "01 1b 3c 32 81ff 7f00"}
+        for game_key, raw in packed.items():
+            fmt = games.GAMES[game_key]["effect_row"]
+            self.assertEqual(sound.table(bytes.fromhex(raw), [row], fmt), [row])
+
+    def test_a_row_the_disc_holds_otherwise_is_the_discs_under_the_decomps_name(self):
+        for game_key in ("AO", "AE"):
+            fmt = games.GAMES[game_key]["effect_row"]
+            for name in Effect._fields[1:]:
+                held = list(self.KNOWN)
+                held[3] = held[3]._replace(**{name: 3})
+                self.assertEqual(sound.table(self.blob(fmt, held), self.KNOWN, fmt), held, f"{game_key} {name}")
+
+    def test_a_table_is_believed_only_where_more_than_half_its_rows_lie(self):
+        fmt = games.GAMES["AE"]["effect_row"]
+        most = [self.KNOWN[0], Effect("Empty", 0, 1, 2, 3, 4, 5), self.KNOWN[2], Effect("Bell", 0, 1, 2, 3, 4, 5),
+                self.KNOWN[4]]
+        self.assertEqual(sound.table(self.blob(fmt, most), self.KNOWN, fmt), most)
+        half = [self.KNOWN[0], most[1], most[1], self.KNOWN[3]]
+        with self.assertRaisesRegex(RuntimeError, "0 candidates for a table of effects"):
+            sound.table(self.blob(fmt, half), self.KNOWN[:4], fmt)
+
+    def test_a_table_held_twice_is_refused(self):
+        fmt = games.GAMES["AE"]["effect_row"]
+        twice = self.blob(fmt, self.KNOWN) + self.blob(fmt, self.KNOWN)
+        with self.assertRaisesRegex(RuntimeError, "2 candidates for a table of effects"):
+            sound.table(twice, self.KNOWN, fmt)
+
+    def test_a_table_running_off_either_end_of_the_blob_is_none(self):
+        fmt = games.GAMES["AE"]["effect_row"]
+        for blob in (self.blob(fmt, self.KNOWN[1:], before=b""), self.blob(fmt, self.KNOWN[:4], after=b"\x07" * 7)):
+            with self.assertRaisesRegex(RuntimeError, "0 candidates for a table of effects"):
+                sound.table(blob, self.KNOWN, fmt)
+
+    def test_an_effect_goes_by_its_word(self):
+        rows = self.KNOWN + [Effect("Bells", 0, 2, 65, 55, 0, 0)]
+        self.assertEqual(sound.effect(rows, "Bell"), Effect("Bell", 0, 2, 64, 55, -64, 64))
+        with self.assertRaisesRegex(RuntimeError, "2 candidates for the effect Empty"):
+            sound.effect(self.KNOWN, "Empty")
+        with self.assertRaisesRegex(RuntimeError, "0 candidates for the effect Gong"):
+            sound.effect(self.KNOWN, "Gong")
+
+
+class CachedRows(unittest.TestCase):
+    def test_the_caches_load_as_effects_under_their_tables_name(self):
+        rows = {game_key: sound.load_effects(game_key, games.GAMES[game_key]) for game_key in ("AO", "AE")}
+        self.assertEqual([list(tables) for tables in rows.values()], [["SoundEffect"], ["SoundEffect"]])
+        self.assertEqual([len(tables["SoundEffect"]) for tables in rows.values()], [113, 122])
+        fly = Effect("HintFly", 0, 27, 60, 50, -127, 127)
+        self.assertEqual(sound.effect(rows["AO"]["SoundEffect"], "HintFly"), fly)
+        self.assertEqual(rows["AO"]["SoundEffect"].index(fly), 60)
+        self.assertEqual(rows["AE"]["SoundEffect"][5], Effect("SligShoot", 0, 39, 60, 127, -1, 1))
+
+
+if __name__ == "__main__":
+    unittest.main()

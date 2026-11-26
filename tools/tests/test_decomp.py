@@ -13,7 +13,7 @@ from unittest import mock
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1])]
 
-from oddmap import decomp, relive, schema  # noqa: E402
+from oddmap import decomp, relive, schema, sound  # noqa: E402
 
 
 class IntRows(unittest.TestCase):
@@ -117,11 +117,12 @@ class PinnedCheckout(unittest.TestCase):
         (data / "data").mkdir()
         parsed = mock.Mock(side_effect=AssertionError("parsed past the guard"))
         game = {"cache": "p.json", "schema_cache": "o.json", "enum_cache": "e.json", "relive_cache": "r.json",
-                "parse_tables": parsed}
+                "effects_cache": "s.json", "parse_tables": parsed}
         loaders = [(decomp, None, lambda: decomp.load_cache(game)),
                    (schema, "parse_object_schema", lambda: schema.load_object_schema("AO", game)),
                    (schema, "parse_enum_labels", lambda: schema.load_enum_labels("AO", game)),
-                   (relive, "parse_relive_schema", lambda: relive.load_relive_schema("AO", game))]
+                   (relive, "parse_relive_schema", lambda: relive.load_relive_schema("AO", game)),
+                   (sound, "parse_effects", lambda: sound.load_effects("AO", game))]
         for module, parser, load in loaders:
             with contextlib.ExitStack() as patched:
                 patched.enter_context(mock.patch.object(module, "HERE", data))
