@@ -63,7 +63,7 @@ Held across them all:
 
 ## Unverified
 
-- No sample was decoded to sound, no browser or phone was run and no sequence's note has run through the key-on; the SPU's envelope, resampling and reverb network are its published description, on neither disc. Which gestures unlock a kept setting is as read, not tested.
+- Nothing was heard, no browser or phone was run and no sequence's note has run through the key-on. Of the SPU, on neither disc, the decoder and the interpolator are a model held to a console's captures ([109](item-109-sound-effects.md)), and the envelope and the reverb network its published description. Which gestures unlock a kept setting is as read, not tested.
 - The controller has run nowhere: its routines and `BackgroundMusic` were read on both discs, the level change on neither, and every creature's call but the Exoddus Slig's walk and the Oddysee Slog's idle is the PC build's.
 - No release's disc was read: whether the stages of the ten at 25 frames a second stretch is open.
 - The menu drives its music from code that was not read; it and the credits keep the loop alone.

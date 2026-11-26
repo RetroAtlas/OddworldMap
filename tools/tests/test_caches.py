@@ -2,7 +2,7 @@
 effects caches against a fresh parse of the pinned checkout, which skip where
 no checkout is found beside the repo or at $ODDWORLD_DECOMP (CI points it at a
 clone of the pin) and fail where the variable names a path that holds none, the
-collision links at their hand-written offsets, and the docs naming both pins."""
+collision links at their hand-written offsets, and the docs naming the pins."""
 
 import json
 import math
@@ -14,7 +14,7 @@ from unittest import mock
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 
 from oddmap import games, image, schema, sound  # noqa: E402
-from oddmap.paths import AO_COMMIT, DECOMP_COMMIT, HERE, SITE  # noqa: E402
+from oddmap.paths import AO_COMMIT, DECOMP_COMMIT, HERE, NUGGET_COMMIT, SITE  # noqa: E402
 from decomp_checkout import needs_decomp, stale  # noqa: E402
 
 
@@ -175,6 +175,9 @@ class PinnedRevision(unittest.TestCase):
         doc = (HERE.parent / "docs" / "decomp.md").read_text()
         self.assertIn(DECOMP_COMMIT[:9], doc)
         self.assertIn(AO_COMMIT[:9], doc)
+
+    def test_the_ps1_code_doc_names_the_captures_pin(self):
+        self.assertIn(NUGGET_COMMIT[:9], (HERE.parent / "docs" / "ps1-code.md").read_text())
 
     def test_the_builder_doc_names_the_oxipng_pin(self):
         self.assertIn(image.OXIPNG_VERSION, (HERE.parent / "docs" / "builder.md").read_text())
