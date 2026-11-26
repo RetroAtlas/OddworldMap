@@ -72,7 +72,7 @@ Here the music's first two slices land: the level's loop, then the calm pieces.
 - **The neighbours' ambient loops** (`Start_Sounds_for_TLV`): the game plays them for creatures it has not built, and the map runs those.
 - **A cursor of the sounds' own**: every walk would stay, with the dice on two rules.
 - **On by default, a Display toggle, a volume control**: sound is how the app behaves across visits, and the device has a volume.
-- **Sounds that wait on a switch or on Abe**: levers, doors, lifts, flames, the falling item's second stream; work that throws a switch brings its sounds.
+- **Sounds that wait on a switch or on Abe**: levers, doors, lifts, flames, the falling item's second stream; the work that throws a switch is to bring its sounds, which [110](item-110-switches-come-alive.md) does not plan yet.
 
 ## What it rests on
 

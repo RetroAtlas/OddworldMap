@@ -109,3 +109,5 @@ The rebuild that added the Oddysee rocks' waiting art (`AO_FallingRock_Waiting`,
 ## Grown since filing
 
 Since 2026-10-14 the sheets are one per family ([99](item-099-sprite-sheets-per-family.md)), so a rebuild re-packs only the sheets of the families it changes, and the cost that had these animations ship ahead is a family's sheet rather than the whole game's.
+
+The angry worker and the status lights have a plan of their own, undecided ([110](item-110-switches-come-alive.md)), on a switch table a path's objects share: the worker's pull and wheel take their eight names off `SHIPPED_AHEAD` in its second slice and the lights `Status_Light_Green` in its third. Read with that table, BR P25's is not the one light lit with nobody playing: the wheel PV P15's worker turns sets id 23, the own id of six of that path's nine lights, which show green four ticks in eight from then on.
