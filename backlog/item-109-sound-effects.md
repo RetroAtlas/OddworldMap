@@ -1,6 +1,6 @@
 # 109. Sound effects on the live map
 
-**Status:** open · of the first slice the reader stands, the model of Oddysee's voice, held to its disc, the hint fly's brain saying what it sounds, held to its model, and a live paint leaving the records it stepped, with nothing emitted, served or heard; eight slices, numbered as they are built, with the level's music ([22](item-022-level-path-music.md)) landing between them · **Effort:** large in all, the first slice the largest: it lays what the music stands on too, and may land as two series, the tools and then the viewer · **Where:** a disc machine for each slice's emit and reads (every release's discs for the eighth), then the viewer
+**Status:** open · of the first slice the reader stands, the model of Oddysee's voice, held to its disc, the hint fly's brain saying what it sounds, held to its model, a live paint leaving the records it stepped and the clock saying its stops and starts, with nothing emitted, served or heard; eight slices, numbered as they are built, with the level's music ([22](item-022-level-path-music.md)) landing between them · **Effort:** large in all, the first slice the largest: it lays what the music stands on too, and may land as two series, the tools and then the viewer · **Where:** a disc machine for each slice's emit and reads (every release's discs for the eighth), then the viewer
 
 **Filed:** 2026-11-26, from a read of what a map with nobody playing would sound like and of how the PlayStation voices an effect, made with the read for the level's music ([22](item-022-level-path-music.md)).
 
@@ -134,6 +134,14 @@ Where the sketch was wrong:
 
 - The screen the painter clips an object to is not always one, nor always there. A rope is clipped to every screen its span crosses and left with the one its foot hangs on, its anchor, which only sets where its tiles hang, lying in a row it is not drawn on for 112 of Exoddus's 250. A record that draws nothing at a tick, as a hint fly's never does, is clipped to none and left with the one it was placed on. And a record anchored in a cell with no camera is left with none.
 - A live paint cannot be told by its tick, a scene's first being 0 as a stopped clock's is, so `paint` tells `paintSprites`.
+
+**The clock's announcement** (`syncMotion` in `public/js/painter/spriteart.js`), the second of the first slice's viewer. `syncMotion` says the clock it decides when the decision changes, and only then: `clock-changed` on the window, `detail: { running }`, sent once the engine's clock and the patrols' stand as decided. Nothing listens yet. `tests/browser/motion.spec.js` holds a stop, a start and the silence of a sync that changes nothing, and [docs/viewer-geometry.md](../docs/viewer-geometry.md) says when it is said.
+
+Seen in a page:
+
+- A stop is said as the Objects toggle, the Animate or the Reduce motion setting, the world graph, a hidden tab, its `document.hidden` stubbed, or the system's answer takes the clock away, and as a path is opened whose sprites have yet to stand; a start as one of them gives it back, straight from the flip. A place's first start is said from inside the paint that first stands its sprites, a boot's among them, so what listens must not paint in answer. The patrols' flip, a pan with its hash write, and a path opened that has stood before, whose scene starts over under a running clock, say nothing.
+- A `show-changed` listener reads the clock as it stood before an Objects flip: `syncShow` hands the flip to `syncMotion` once the event has gone out.
+- A trace of seven boots against the parent differs only in the four lines by which each boot names `syncMotion`, registered where it was, by its own source. The boots run with motion reduced, so none starts the clock and none says it. Of 15 single changes to the announcement the three tests fail on every one.
 
 ## Decided
 

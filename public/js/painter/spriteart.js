@@ -8,7 +8,12 @@ import { cv } from "../ui/dom.js";
 import { loadSprites } from "../data/data.js";
 import { artSettled } from "./artorder.js";
 import { drawnAs, resetKept } from "./kept.js";
-import { resetScene, setMotionRunning, setPatrolsRunning } from "../engine/motion.js";
+import {
+  motionRunning,
+  resetScene,
+  setMotionRunning,
+  setPatrolsRunning,
+} from "../engine/motion.js";
 import { releaseSprites } from "../data/release.js";
 import { compose, composed, dimCache, images, img, tintCache, viewSettled } from "./screens.js";
 import { getSettings, watchSystemMotion } from "../data/settings.js";
@@ -284,9 +289,12 @@ export function syncMotion() {
     !document.hidden &&
     !getSettings().reduceMotion &&
     placeShown();
+  const was = motionRunning();
   setMotionRunning(on, scheduleDraw);
   setPatrolsRunning(!!state.show.patrols);
   if (shown && state.data) spriteSet(state.data.id);
+  if (on !== was)
+    window.dispatchEvent(new CustomEvent("clock-changed", { detail: { running: on } }));
 }
 
 export function initSpriteArt() {

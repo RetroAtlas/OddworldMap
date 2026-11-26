@@ -283,6 +283,53 @@ async function atSlig(page, settings) {
   await settleArtwork(page);
 }
 
+// every clock-changed the page hears from here on, with whether the clock ran as each was heard
+const hearClock = (page) =>
+  page.evaluate(async () => {
+    const motion = await import(new URL("js/engine/motion.js", location.href).href);
+    window.__said = [];
+    window.addEventListener("clock-changed", (e) =>
+      window.__said.push({ ...e.detail, heard: motion.motionRunning() }),
+    );
+  });
+const clockSaid = (page) => page.evaluate(() => window.__said);
+
+test("the clock says it has stopped, once, as the Animate setting goes off", async ({ page }) => {
+  const errors = trackErrors(page);
+  await atSlig(page);
+  await expect.poll(() => running(page), POLL).toBe(true);
+  await hearClock(page);
+  await page.click("#settingsBtn");
+  await page.uncheck("#sAnimate");
+  expect(await clockSaid(page)).toEqual([{ running: false, heard: false }]);
+  expect(errors).toEqual([]);
+});
+
+test("the clock says it has started, once, as the Animate setting comes on", async ({ page }) => {
+  const errors = trackErrors(page);
+  await atSlig(page, { animate: false });
+  await hearClock(page);
+  await page.click("#settingsBtn");
+  await page.check("#sAnimate");
+  expect(await clockSaid(page)).toEqual([{ running: true, heard: true }]);
+  expect(errors).toEqual([]);
+});
+
+test("a sync of the clock that changes nothing says nothing", async ({ page }) => {
+  const errors = trackErrors(page);
+  await atSlig(page);
+  await expect.poll(() => running(page), POLL).toBe(true);
+  await hearClock(page);
+  await page.keyboard.press("b");
+  await expect(page.locator("#tPatrols")).toBeChecked();
+  await page.evaluate(async () => {
+    const spriteart = await import(new URL("js/painter/spriteart.js", location.href).href);
+    spriteart.syncMotion();
+  });
+  expect(await clockSaid(page)).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
 test("Reduce motion, set where the system allows motion, stops the clock", async ({ page }) => {
   const errors = trackErrors(page);
   await atSlig(page);
