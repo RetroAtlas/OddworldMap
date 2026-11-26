@@ -2,6 +2,7 @@
 synthetic overlay, what the two tools add to the model, and the numbers the
 viewer's test holds its port to: stdlib only, no disc."""
 
+import collections
 import contextlib
 import io
 import json
@@ -259,15 +260,29 @@ class Flight(unittest.TestCase):
         self.assertEqual((quiet.world.sounds, quiet.world.dice), ([], 1))
         loud = hint(0, dice=19)
         line(loud, 1, ())
-        self.assertEqual((loud.world.sounds, loud.world.dice), ([(23, None)], 3))
+        self.assertEqual((loud.world.sounds, loud.world.dice), ([(23, None, -108)], 3))
         for dice, mode, sounds, rolls in [
-            (7, LOOPING, [(18, None)], 3), (7, TO_DOT, [(24, 23)], 2), (7, ON_DOT, [(24, 0)], 2),
-            (39, LOOPING, [], 1), (39, TO_DOT, [(28, 23)], 2), (39, ON_DOT, [(28, 0)], 2),
+            (7, LOOPING, [(18, None, -120)], 3), (7, TO_DOT, [(24, 23, 23)], 2), (7, ON_DOT, [(24, 0, None)], 2),
+            (39, LOOPING, [], 1), (39, TO_DOT, [(28, 23, 23)], 2), (39, ON_DOT, [(28, 0, None)], 2),
             (40, TO_DOT, [], 1), (40, ON_DOT, [], 1),
         ]:
             model = hint(0, dice=dice)
             self.fly(model, mode=mode, x=0, y=0, tx=50 * FP, ty=50 * FP, pitch=20, pitch_step=3)
             self.assertEqual((model.world.sounds, model.world.dice), (sounds, rolls), (dice, mode))
+
+    def test_a_voice_is_changed_to_the_pitch_given_or_rolled_and_not_at_all_where_none_is_given(self):
+        bound = dict(mode=TO_DOT, x=0, y=0, tx=50 * FP, ty=50 * FP)
+        for fields, dice, sound in [
+            (dict(bound, pitch=-20, pitch_step=-2), 7, (24, -22, -22)),
+            (dict(bound, pitch=0, pitch_step=0), 7, (24, 0, None)),
+            (dict(bound, tx=0, ty=0, pitch=90, pitch_step=5), 7, (24, 0, None)),
+            (dict(mode=LOOPING), [5, 0, 127] + [0x55] * 253, (18, None, 0)),
+            (dict(mode=LOOPING), [5, 0, 254] + [0x55] * 253, (18, None, 127)),
+        ]:
+            model = hint(0, dice=dice)
+            self.fly(model, **fields)
+            self.assertEqual(model.world.sounds, [sound], fields)
+        self.assertEqual(model.world.sounds[0]._fields, ("volume", "given", "pitch"))
 
     def test_the_dice_cursor_wraps(self):
         model = hint(0, start=255)
@@ -316,20 +331,21 @@ def text_table(strings):
     return bytes(blob) + struct.pack(f"<{len(offsets) + 2}I", 0, *(BASE + off for off in offsets), 0)
 
 
-def executable(players=2, rolls=1, banks=1):
+def executable(players=2, rolls=1, banks=1, changes=1):
     """(a synthetic executable's image, what hintfly.code is to find in it):
-    the roll of the dice, two voices, the engine's player calling the three
-    and loading where its sounds are kept, and two sound routines calling the
-    player"""
+    the roll of the dice, the library's key-on and its change of pitch, the
+    engine's player calling the three in that order and loading where its
+    sounds are kept, and two sound routines calling the player"""
     head = bytearray(0x800)
     struct.pack_into("<I", head, 0x18, LOAD)
     code = Assembly(LOAD)
-    roll, first, second = (code.emit(JR_RA, NOP) for _ in range(3))
-    player = code.emit(jal(first), NOP, *(jal(roll), NOP) * rolls, jal(second), NOP,
+    roll, key_on, change, third = (code.emit(JR_RA, NOP) for _ in range(4))
+    player = code.emit(jal(key_on), NOP, *(jal(roll), NOP) * rolls,
+                       *(w for after in (change, third)[:changes] for w in (jal(after), NOP)),
                        *(w for k in range(banks) for w in word_at(V1, BANK + 16 * k)), JR_RA, NOP)
-    other = code.emit(jal(first), NOP, JR_RA, NOP)
+    other = code.emit(jal(key_on), NOP, JR_RA, NOP)
     sounds = [code.emit(jal(player if k < players else other), NOP, JR_RA, NOP) for k in range(2)]
-    return Image(bytes(head + code.data)), dict(roll=roll, sounds=sounds, player=player, voices={first, second})
+    return Image(bytes(head + code.data)), dict(roll=roll, sounds=sounds, player=player, key_on=key_on, change=change)
 
 
 def constant(register, value):
@@ -380,14 +396,14 @@ def overlay(exe, virtual=1, leaf=True, sound=60, events=1, frames=1, pointers=1,
     emit(*[0, update] * virtual, 0, 0 if slot is None else render + slot, 0)
     return bytes(code.data), hintfly.Code(
         longest=longest, init=init, update=update, form=form, render=render, event=EVENT, frame=FRAME,
-        drawing={DRAW, DRAW + 0x40}, screen=SCREEN, player=exe["player"], roll=exe["roll"], voices=exe["voices"],
-        bank=BANK)
+        drawing={DRAW, DRAW + 0x40}, screen=SCREEN, player=exe["player"], roll=exe["roll"], key_on=exe["key_on"],
+        change=exe["change"], bank=BANK)
 
 
 class Routines(unittest.TestCase):
     def found(self, **shape):
         """(what hintfly.code finds in an overlay of a shape, what the overlay was built to hold)"""
-        image, exe = executable(**{k: shape.pop(k) for k in ("players", "rolls", "banks") if k in shape})
+        image, exe = executable(**{k: shape.pop(k) for k in ("players", "rolls", "banks", "changes") if k in shape})
         blob, want = overlay(exe, **shape)
         return hintfly.code(blob, BASE, image), want
 
@@ -409,6 +425,8 @@ class Routines(unittest.TestCase):
             (dict(players=1), "2 candidates for the engine's player"),
             (dict(players=0), "0 candidates for the roll of the dice"),
             (dict(rolls=0), "0 candidates for the roll of the dice"),
+            (dict(changes=0), "the player makes 1 calls beside its rolls of the dice"),
+            (dict(changes=2), "the player makes 3 calls beside its rolls of the dice"),
             (dict(banks=0), "0 candidates for where the player's sounds are kept"),
             (dict(banks=2), "2 candidates for where the player's sounds are kept"),
             (dict(events=2), "2 candidates for the event query"),
@@ -514,6 +532,47 @@ class Routines(unittest.TestCase):
             read(held=())
 
 
+class Double:
+    """a console that answers as a model does, stepped beside the one a run
+    checks, its cursors going by their names; `lie` changes the sounds it
+    asks"""
+    def __init__(self, tables, *_):
+        self.tables, self.m, self.steps, self.start, self.model, self.sounds = tables, self, 0, {}, None, []
+
+    def lie(self, sounds):
+        return sounds
+
+    def cursors(self):
+        return "own", "dice"
+
+    def w8(self, cursor, value):
+        self.start[cursor] = value
+
+    def r8(self, cursor):
+        return getattr(self.model.world, cursor) if self.model else self.start[cursor] & 255
+
+    def build(self, x, y, message):
+        self.model = hintfly.HintFly(hintfly.World(self.tables, **self.start), x, y, message)
+
+    def tick(self, frame, chant):
+        world = self.model.world
+        world.frame, world.chant, world.sounds = frame, chant, []
+        self.model.update()
+        self.sounds = self.lie([hintfly_verify.voiced(sound) for sound in world.sounds])
+
+    def object(self):
+        return {name: getattr(self.model, name) for name in hintfly_verify.OBJECT}
+
+    def fly(self, i):
+        return {name: getattr(self.model.flies[i], name) for name in hintfly_verify.FLY}
+
+    def render(self):
+        return self.model.sprites()
+
+    def place(self, i, x, y):
+        self.model.flies[i].x, self.model.flies[i].y = x, y
+
+
 class Tools(unittest.TestCase):
     def test_a_trace_is_the_model_under_the_maps_chant(self):
         got = hintfly_trace.trace(tables(), 0, 125, flips=[3])
@@ -566,6 +625,20 @@ class Tools(unittest.TestCase):
         self.assertEqual(got["sum"], total)
         self.assertEqual(hintfly_trace.trace(tables(), 0, 40, flips=[3])["shots"], {})
 
+    def test_the_sounds_are_every_asking_by_its_tick_under_the_word_the_flies_sound_goes_by(self):
+        # dice of 7: every roll of a hundred is 7, so the first fly sounds on every tick
+        got = hintfly_trace.trace(tables(7), 0, 52, flips=[3])
+        self.assertEqual(list(got["sounds"]), ["HintFly"])
+        asked = got["sounds"]["HintFly"].split(" ")
+        self.assertEqual(asked[:20], [f"{tick}:18:-120" for tick in range(1, 21)])
+        self.assertEqual(asked[20:35], [f"{20 + k}:24:{-120 - 8 * k}" for k in range(1, 16)])
+        self.assertEqual(asked[39:], [f"{tick}:24" for tick in range(40, 52)] + ["52:18:-120"])
+        self.assertEqual(hintfly_trace.trace(tables(), 0, 40, flips=[3])["sounds"], {})
+        self.assertEqual(hintfly_trace.trace(tables([5, 0, 127] + [0x55] * 253), 1, 1, seed=0)["sounds"],
+                         {"HintFly": "1:18:0"})
+        with mock.patch.object(hintfly, "SOUND", 6):
+            self.assertEqual(hintfly_trace.effect(), "SligShoot")
+
     def refused(self, *argv):
         """what the trace says of arguments it will not take"""
         said = io.StringIO()
@@ -612,7 +685,7 @@ class Tools(unittest.TestCase):
         self.assertEqual(self.printed("1", "40"), json.loads(json.dumps(hintfly_trace.trace(shipped, 1, 40))))
         own = hintfly_trace.trace(hintfly_trace.committed("jp"), 23, 60, [10])
         self.assertEqual(self.printed("23", "60", "--chant", "10", "--release", "jp"), json.loads(json.dumps(own)))
-        self.assertEqual(list(got), ["message", "line", "words", "sum", "rolls", "own", "dice", "shots"])
+        self.assertEqual(list(got), ["message", "line", "words", "sum", "rolls", "own", "dice", "shots", "sounds"])
 
     def test_the_verifiers_chant_is_drawn_from_its_seed_and_opens_unheard(self):
         heard = hintfly_verify.chants(7, 2000)
@@ -623,6 +696,38 @@ class Tools(unittest.TestCase):
         self.assertLessEqual(max(n for on, n in spans if on == "1"), 240)
         self.assertLessEqual(max(n for on, n in spans if on == "0"), 40)
 
+    def test_a_sound_of_the_models_is_compared_as_the_change_of_pitch_its_voice_is_handed(self):
+        voice = hintfly_verify.VOICE
+        for sound, changes in [((23, None, -107), [(voice, -1, 20)]), ((30, 148, 148), [(voice, 1, 20)]),
+                               ((18, None, 0), [(voice, 0, 0)]), ((24, -128, -128), [(voice, -2, 127)]),
+                               ((24, 0, None), [])]:
+            self.assertEqual(hintfly_verify.voiced(hintfly.Sound(*sound)), (*sound[:2], changes))
+        self.assertEqual([hintfly_verify.pitched(hintfly.Sound(*sound)) for sound in
+                          ((18, None, 0), (24, -3, -3), (24, 0, None))], ["rolled", "given", "none"])
+
+    def checked(self, lie=None):
+        """a run of the check on a model beside a double of it, over dice of 7,
+        which sound the first fly on every tick"""
+        with mock.patch.object(hintfly_verify, "Console", Double), \
+                mock.patch.object(Double, "lie", lie or Double.lie):
+            return hintfly_verify.run(tables(7), None, None, None, tables(7), 0, 1, 1)
+
+    def test_a_run_counts_the_sounds_asked_by_how_each_comes_by_its_pitch(self):
+        changes, words, dropped, asked, steps = self.checked()
+        # the first fly loops for 19 ticks, 17 and 66, and is sent to a dot for two holds of 31
+        self.assertEqual((words, asked["rolled"], asked["given"] + asked["none"], sum(asked.values())), (2, 102, 62, 164))
+        self.assertTrue(asked["given"] and asked["none"])
+
+    def test_a_run_names_a_sound_the_disc_asks_otherwise_than_the_model(self):
+        voice = hintfly_verify.VOICE
+        for asked in ([], [(19, None, [(voice, -1, 7)])], [(18, 0, [(voice, -1, 7)])], [(18, None, [])],
+                      [(18, None, [(voice, -1, 8)])], [(18, None, [(voice, 0, 7)])],
+                      [(18, None, [(voice + 1, -1, 7)])], [(18, None, [(voice, -1, 7)] * 2)]):
+            with self.subTest(asked=asked):
+                with self.assertRaisesRegex(hintfly_verify.Differs, "^message 0, tick 1: the sounds, each its volume, "
+                                            "the pitch given it and the change of pitch its voice is handed: "):
+                    self.checked(lambda double, sounds: asked)
+
     def test_the_messages_run_are_the_ones_the_alphabet_spells(self):
         self.assertEqual(hintfly_verify.spelled(tables()), [0, 1, 2, 4, 5, 6])
 
@@ -630,14 +735,17 @@ class Tools(unittest.TestCase):
         code = overlay(executable()[1])[1]
         some = {(IDLE, PAUSE), (PAUSE, RESIZE), (RESIZE, HOLD), (HOLD, UNWIND), (UNWIND, IDLE)}
         rest = {(PAUSE, UNWIND), (HOLD, PAUSE)}
-        runs = [(some, 3, 1, 1000, code, hintfly.BASE_SPELLING), (rest, 4, 2, 234, code, hintfly.BASE_SPELLING)]
+        runs = [(some, 3, 1, collections.Counter(rolled=900, given=40, none=5), 1000, code, hintfly.BASE_SPELLING),
+                (rest, 4, 2, collections.Counter(rolled=300, given=2, none=7), 234, code, hintfly.BASE_SPELLING)]
         self.assertEqual(hintfly_verify.report("E1.OVL", runs, 0), (
             "E1.OVL: the disc's code and the model agree over 2 messages, 7 words formed and 3 of them let go of, "
+            "1,254 sounds asked, 1,200 at a pitch the player rolls, 42 at their fly's and 12 at none, "
             "the changes of state but resize to unwind, in 1,234 instructions; dots 0xcccc apart, letters 16, words "
             f"held 30; update {code.update:#x}, render {code.render:#x}", True))
-        whole = hintfly_verify.report("E1.OVL", [(some | rest | {(RESIZE, UNWIND)}, 3, 1, 1000, code, OWN)], 2)
-        self.assertIn("agree over 1 message, 3 words formed and 1 of them let go of, every change of state, in 1,000",
-                      whole[0])
+        silent = (some | rest | {(RESIZE, UNWIND)}, 3, 1, collections.Counter(), 1000, code, OWN)
+        whole = hintfly_verify.report("E1.OVL", [silent], 2)
+        self.assertIn("agree over 1 message, 3 words formed and 1 of them let go of, 0 sounds asked, 0 at a pitch the "
+                      "player rolls, 0 at their fly's and 0 at none, every change of state, in 1,000", whole[0])
         self.assertIn("; dots 0x10000 apart, letters 19, words held 75; update", whole[0])
         self.assertIn("; 2 messages spell outside the alphabet and are left unrun", whole[0])
         self.assertEqual(hintfly_verify.report("E1.OVL", [runs[0], "message 3, tick 9: fly 2's x", "later"], 0),

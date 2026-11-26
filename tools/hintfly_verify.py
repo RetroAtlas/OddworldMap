@@ -3,8 +3,8 @@
 overlay holding them, found by their shape and run in tools/oddmap/r3000.py's
 interpreter, against tools/oddmap/hintfly.py over the same chants, comparing
 every field of the object and of each of its flies after every tick, both
-dice cursors, the sounds asked of the engine's player and the sprites handed
-to the engine.
+dice cursors, the sounds asked of the engine's player, with the pitch the
+player hands the voice of each, and the sprites handed to the engine.
 
     python3 tools/hintfly_verify.py                       # every overlay, every message
     python3 tools/hintfly_verify.py --overlay E3.OVL --message 10 --ticks 900
@@ -26,6 +26,7 @@ The numbers a word is laid out and held by are the overlay's own, read off its
 code and named in its line; every other number is the model's.
 """
 import argparse
+import collections
 import functools
 import os
 import sys
@@ -35,13 +36,14 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from oddmap import hintfly  # noqa: E402
+from oddmap import hintfly, voice  # noqa: E402
 from oddmap.disc import Disc  # noqa: E402
 from oddmap.exe import Image, executable  # noqa: E402
 from oddmap.games import GAMES  # noqa: E402
 from oddmap.hintfly import FP, HOLD, IDLE, LOOPING, PAUSE, RESIZE, RESIZE_BY, SWARM, TO_DOT, UNWIND  # noqa: E402
 from oddmap.r3000 import RUN, Fault, Machine, signed  # noqa: E402
 from oddmap.sprites import read_dice  # noqa: E402
+from oddmap.voice import UNPITCHED  # noqa: E402
 
 THIS, FLIES, SCREEN, ORDER, BANK = 0x80180000, 0x80181000, 0x80190000, 0x80191000, 0x80192000
 # where the object and each of its flies keep what the model names, and how each is read
@@ -53,7 +55,7 @@ FLY = {"x": (0, "s32"), "y": (4, "s32"), "mode": (8, "r8"), "vx": (12, "s32"), "
 SWARM_AT, POINT, MESSAGE = 0xE0, 0x104, 0x10C
 FLY_SIZE, CORNER = 76, 8
 CHANT = 8
-UNPITCHED = 0x7FFF
+VOICE = 5                           # the voice the library's key-on is answered with
 STATES = {IDLE: "idle", RESIZE: "resize", PAUSE: "pause", HOLD: "hold", UNWIND: "unwind"}
 CHANGES = {(IDLE, PAUSE), (PAUSE, RESIZE), (PAUSE, UNWIND), (RESIZE, HOLD), (RESIZE, UNWIND), (HOLD, PAUSE),
            (HOLD, UNWIND), (UNWIND, IDLE)}
@@ -69,16 +71,17 @@ class Differs(Exception):
 class Console:
     """a disc's hint fly: its overlay over the executable in a machine of its
     own, the object laid out in spare memory, and what its routines reach for
-    beyond the engine's arithmetic answered here: the event query, the voices
-    the engine's player plays on and the engine's drawing. The player itself
-    runs, seen as it is called."""
+    beyond the engine's arithmetic answered here: the event query, the
+    library's key-on, with one voice, its change of a voice's pitch and the
+    engine's drawing. The player itself runs, seen as it is called and in
+    what it hands that change."""
     def __init__(self, exe, blob, base, code):
         self.m, self.code = Machine(), code
         self.m.load(exe.load, exe.data[exe.head:])
         self.m.load(base, blob)
         self.chant, self.sounds, self.drawn = False, [], []
-        self.updating = {f: self.silent for f in code.voices}
-        self.updating.update({code.event: self.event, code.player: self.sound})
+        self.updating = {code.event: self.event, code.player: self.sound, code.key_on: self.keyed,
+                         code.change: self.changed}
         self.drawing = {f: self.handed for f in code.drawing}
 
     def event(self, m):
@@ -86,11 +89,17 @@ class Console:
 
     def sound(self, m):
         volume, low, high = (signed(v & 0xFFFF, 16) for v in m.r[5:8])
-        self.sounds.append((volume, None if low == high == UNPITCHED else low))
+        self.sounds.append((volume, None if low == high == UNPITCHED else low, []))
         return RUN
 
-    def silent(self, m):
-        return 0
+    def keyed(self, m):
+        return 1 << VOICE
+
+    def changed(self, m):
+        """a change of pitch as the player asks one: the voice, the semitones
+        above the note it was keyed at and the 128ths of one above them"""
+        note, to, fine = (signed(v & 0xFFFF, 16) for v in (m.r[7], m.r32(m.r[29] + 20), m.r32(m.r[29] + 24)))
+        self.sounds[-1][2].append((m.r[4], to - note, fine))
 
     def handed(self, m):
         self.drawn.append(m.r[5])
@@ -167,6 +176,20 @@ def chants(seed, ticks):
     return out[:ticks]
 
 
+def voiced(sound):
+    """a sound of the model's as the disc's code is seen to ask it: its
+    volume, the pitch given it and each change of pitch the player hands a
+    voice, by the voice, the semitones and the 128ths of one above them"""
+    changes = [] if sound.pitch is None else [(VOICE, *voice.bend(sound.pitch))]
+    return sound.volume, sound.given, changes
+
+
+def pitched(sound):
+    """how a sound of the model's comes by its pitch: rolled by the engine's
+    player, given by its fly, or none"""
+    return "rolled" if sound.given is None else "given" if sound.given else "none"
+
+
 def compare(where, console, model, own, dice):
     def differ(what, disc, ours):
         if disc != ours:
@@ -178,7 +201,8 @@ def compare(where, console, model, own, dice):
     for i, fly in enumerate(model.flies):
         for name, value in console.fly(i).items():
             differ(f"fly {i}'s {name}", value, getattr(fly, name))
-    differ("the sounds, each its volume and pitch", console.sounds, model.world.sounds)
+    differ("the sounds, each its volume, the pitch given it and the change of pitch its voice is handed",
+           console.sounds, [voiced(sound) for sound in model.world.sounds])
     handed, ours = console.render(), model.sprites()
     differ("the sprites handed to the engine", len(handed), len(ours))
     for i, corners in enumerate(zip(handed, ours)):
@@ -188,7 +212,8 @@ def compare(where, console, model, own, dice):
 def run(exe, blob, base, code, tables, message, ticks, seed):
     """a message's run on the disc's code and on the model: (the changes of
     state it made, the words it formed, how many of them a breaking chant let
-    go of, the instructions it took)"""
+    go of, the sounds it asked by how each came by its pitch, the
+    instructions it took)"""
     own, dice = Console(exe, blob, base, code).cursors()
     console = Console(exe, blob, base, code)
     console.m.w8(own, seed * 29 + message)
@@ -199,6 +224,7 @@ def run(exe, blob, base, code, tables, message, ticks, seed):
     console.build(*point, message)
     compare(f"message {message} as constructed", console, model, own, dice)
     changes, dropped, through, cut, heard = set(), 0, False, False, chants(seed * 36 + message, ticks)
+    asked = collections.Counter()
     while heard:
         chant = heard.pop(0) if through else world.frame > 0
         if through and chant and not cut and model.state == RESIZE and 0 < abs(model.target - model.count) <= RESIZE_BY:
@@ -213,6 +239,7 @@ def run(exe, blob, base, code, tables, message, ticks, seed):
             compare(where, console, model, own, dice)
         except Fault as e:
             raise Fault(f"{where}: {e}") from None
+        asked.update(map(pitched, world.sounds))
         if model.state != was:
             changes.add((was, model.state))
             dropped += model.state == UNWIND and standing
@@ -225,7 +252,7 @@ def run(exe, blob, base, code, tables, message, ticks, seed):
                 console.place(i, fly.x, fly.y)
         if not through and world.frame > ENDLESS:
             raise RuntimeError(f"message {message} has not ended in {ENDLESS} ticks of a held chant")
-    return changes, sum(1 for _, word in model.words if word), dropped, console.m.steps
+    return changes, sum(1 for _, word in model.words if word), dropped, asked, console.m.steps
 
 
 @functools.lru_cache(maxsize=None)
@@ -273,12 +300,15 @@ def report(ovl, got, unspelled):
     if errors or not got:
         return f"{ovl}: {errors[0] if errors else 'its alphabet spells none of its messages'}", False
     unseen = ", ".join(f"{STATES[a]} to {STATES[b]}" for a, b in sorted(CHANGES - set().union(*(r[0] for r in got))))
-    code, spelling = got[0][4:]
+    code, spelling = got[0][5:]
+    asked = sum((r[3] for r in got), collections.Counter())
     return (f"{ovl}: the disc's code and the model agree over {len(got)} message{'s' * (len(got) != 1)}, "
             f"{sum(r[1] for r in got)} words "
             f"formed and {sum(r[2] for r in got)} of them let go of, "
+            f"{sum(asked.values()):,} sounds asked, {asked['rolled']:,} at a pitch the player rolls, "
+            f"{asked['given']:,} at their fly's and {asked['none']:,} at none, "
             f"{'every change of state' if not unseen else 'the changes of state but ' + unseen}, in "
-            f"{sum(r[3] for r in got):,} instructions; dots {spelling.dot:#x} apart, letters {spelling.letter}, words "
+            f"{sum(r[4] for r in got):,} instructions; dots {spelling.dot:#x} apart, letters {spelling.letter}, words "
             f"held {spelling.hold}; update {code.update:#x}, render {code.render:#x}"
             + (f"; {unspelled} messages spell outside the alphabet and are left unrun" if unspelled else "")), True
 

@@ -27,7 +27,10 @@ console's goes on for as long as Abe chants.
 Prints JSON: the message; `line`, the object's state and its count of flies by
 the ticks each lasts; `words`, each word with the tick it forms on; `sum`,
 folded over every corner of every tick; `rolls`, folded over both dice cursors
-after every tick; `own` and `dice`, where the two cursors end; and `shots`.
+after every tick; `own` and `dice`, where the two cursors end; `shots`; and
+`sounds`, under the word the flies' sound goes by, every asking of it: its
+tick, the volume the engine's player is handed and, where the player changes
+its voice's pitch, the pitch.
 """
 import argparse
 import json
@@ -40,7 +43,9 @@ sys.path.insert(0, str(HERE))
 from oddmap import hintfly  # noqa: E402
 from oddmap.disc import Disc  # noqa: E402
 from oddmap.exe import Image, executable  # noqa: E402
+from oddmap.games import GAMES  # noqa: E402
 from oddmap.paths import SITE  # noqa: E402
+from oddmap.sound import load_effects  # noqa: E402
 from oddmap.sprites import read_dice  # noqa: E402
 
 
@@ -55,14 +60,20 @@ def committed(release=None):
                           hintfly.BASE_SPELLING._replace(**messages.get("spelling", {})))
 
 
+def effect():
+    """the word the flies' sound goes by, the decomp's for the effect the
+    engine numbers it"""
+    return load_effects("AO", GAMES["AO"])["SoundEffect"][hintfly.SOUND].name
+
+
 def trace(tables, message, ticks, flips=(), shots=(), seed=37, at=(180, 120)):
     """a run of the model under the map's chant, as the JSON's object"""
     world = hintfly.World(tables, seed, seed)
     model = hintfly.HintFly(world, at[0], at[1], message)
     words = model.message.split(" ") if model.message else []
-    spelled, begun, line, total, rolls, shot = False, 0, [], 0, 0, {}
+    spelled, begun, line, total, rolls, shot, asked = False, 0, [], 0, 0, {}, []
     for frame in range(1, ticks + 1):
-        world.frame = frame
+        world.frame, world.sounds = frame, []
         held = bool(words) and sum(flip <= frame for flip in flips) % 2 == 1
         if (held and model.state == hintfly.HOLD and model.timer < frame
                 and len(model.words) - begun >= len(words)):
@@ -82,9 +93,11 @@ def trace(tables, message, ticks, flips=(), shots=(), seed=37, at=(180, 120)):
         rolls = (rolls * 31 + world.own * 256 + world.dice) & 0xFFFFFFFF
         if frame in shots:
             shot[frame] = " ".join(f"{x},{y}" for x, y in corners)
+        for sound in world.sounds:
+            asked.append(f"{frame}:{sound.volume}" + ("" if sound.pitch is None else f":{sound.pitch}"))
     return {"message": model.message, "line": " ".join(f"{key}x{n}" for key, n in line),
             "words": [[frame, word] for frame, word in model.words], "sum": total, "rolls": rolls,
-            "own": world.own, "dice": world.dice, "shots": shot}
+            "own": world.own, "dice": world.dice, "shots": shot, "sounds": {effect(): " ".join(asked)} if asked else {}}
 
 
 def main(argv=None):

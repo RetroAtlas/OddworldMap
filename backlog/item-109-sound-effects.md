@@ -1,6 +1,6 @@
 # 109. Sound effects on the live map
 
-**Status:** open · of the first slice's tools the reader stands and the model of Oddysee's voice, held to its disc, with nothing emitted, served or heard; eight slices, numbered as they are built, with the level's music ([22](item-022-level-path-music.md)) landing between them · **Effort:** large in all, the first slice the largest: it lays what the music stands on too, and may land as two series, the tools and then the viewer · **Where:** a disc machine for each slice's emit and reads (every release's discs for the eighth), then the viewer
+**Status:** open · of the first slice's tools the reader stands and the model of Oddysee's voice, held to its disc, as is the pitch of the hint fly's sound, with nothing emitted, served or heard; eight slices, numbered as they are built, with the level's music ([22](item-022-level-path-music.md)) landing between them · **Effort:** large in all, the first slice the largest: it lays what the music stands on too, and may land as two series, the tools and then the viewer · **Where:** a disc machine for each slice's emit and reads (every release's discs for the eighth), then the viewer
 
 **Filed:** 2026-11-26, from a read of what a map with nobody playing would sound like and of how the PlayStation voices an effect, made with the read for the level's music ([22](item-022-level-path-music.md)).
 
@@ -93,6 +93,17 @@ Where the sketch was wrong:
 - The engine's roll over a span of 256 or more is not the decomp's: it takes two bytes of the dice as one signed number and keeps its remainder's sign, landing as far under its low end as above it. `randomRange` in patrolkit.js rolls such a span as the decomp does; the cursor ends alike and the number does not.
 - A pitch read off either end of the pitch table reads what the executable holds there, so the model is handed those halves with the dice. At its own pitch one row alone reads there, the first of the table, in nine banks, at a half that holds none.
 - Exoddus's library is another build: of the 19 routines the model stands for only the engine's roll and the library's key-on, down to its one call, stand in its executable word for word, so its law is to be read and run anew, not carried over.
+
+**The pitch of the hint fly's sound** (`tools/oddmap/hintfly.py`, `tools/hintfly_verify.py`, `tools/hintfly_trace.py`), ahead of the engine's part. The hint fly's model keeps, for each sound the swarm asks, the pitch that reaches its voice: its fly's own, one the engine's player rolls over the row's range where the fly gives none, or none at all, the player changing no voice for a pitch of zero. The check answers the library's key-on with a voice and compares what the player hands the change of that voice's pitch, the trace prints each run's sounds under the word the effect goes by, and `tools/tests/test_hintfly.py` holds the three over dice made up by hand ([docs/ps1-code.md](../docs/ps1-code.md)).
+
+Run on Oddysee's disc:
+
+- The disc's code and the model agree in each of the eleven overlays over the same 36 messages: 5,372 sounds an overlay, 2,552 at a pitch the player rolls, 1,381 at their fly's, from -251 to 239, and 1,439 at none, 26 of those from a fly bound for its dot whose own pitch was rolled as none, in 3.1 billion instructions. Of 15 single changes to what the model sounds the check fails on 13, and the two it passes cannot show on the disc's dice.
+- A looping fly's three rolls take three bytes of the dice running, so its sound is one of 60 pairs of a volume and a pitch, one for each place whose byte rolls under 20 of a hundred. Their pitches run from -122 to 123 and none is 0, 127 or -127.
+
+Where the sketch was wrong:
+
+- A sound's pitch is not always a number. A fly on its dot, and one bound for it whose own pitch was rolled as none, asks at a pitch of zero, for which the player changes no voice, where a pitch the player rolled as none it would still hand on.
 
 ## Decided
 

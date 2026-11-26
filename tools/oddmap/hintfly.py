@@ -38,7 +38,8 @@ Spelling = collections.namedtuple("Spelling", "dot letter hold")
 BASE_SPELLING = Spelling(dot=0xCCCC, letter=16, hold=30)
 Tables = collections.namedtuple("Tables", "dice alphabet messages spelling", defaults=(BASE_SPELLING,))
 Code = collections.namedtuple(
-    "Code", "longest init update form render event frame drawing screen player roll voices bank")
+    "Code", "longest init update form render event frame drawing screen player roll key_on change bank")
+Sound = collections.namedtuple("Sound", "volume given pitch")
 FLY = ("x", "y", "mode", "vx", "vy", "tx", "ty", "pitch", "pitch_step", "angle", "speed")
 
 
@@ -54,9 +55,10 @@ def sine(a):
 
 class World:
     """what a hint fly shares with the rest of the game: the frame counter,
-    whether Abe chants, the sounds asked for, each its volume and the pitch
-    given it, and the dice with the two cursors into them, the flies' own and
-    the one every roll of the engine's moves"""
+    whether Abe chants, the sounds asked for, each its volume, the pitch
+    given it and the pitch its voices are changed to, and the dice with the
+    two cursors into them, the flies' own and the one every roll of the
+    engine's moves"""
     def __init__(self, tables, own, dice):
         self.tables, self.own, self.dice = tables, own & 255, dice & 255
         self.frame, self.chant, self.sounds = 0, False, []
@@ -73,12 +75,13 @@ class World:
         self.dice = (self.dice + 1) & 255
         return lo + v % (hi - lo + 1)
 
-    def play(self, volume, pitch=None):
-        """ask the engine for the flies' sound; its player rolls a pitch for
-        one given none"""
-        if pitch is None:
-            self.roll(-127, 127)
-        self.sounds.append((volume, pitch))
+    def play(self, volume, given=None):
+        """ask the engine for the flies' sound, at a pitch or with none
+        given. Its player changes the pitch of the voices it keys: to the one
+        given, unless that is zero, for which it changes none, and to one it
+        rolls over the sound's own range where none is given"""
+        pitch = self.roll(-127, 127) if given is None else given or None
+        self.sounds.append(Sound(volume, given, pitch))
 
     def letter(self, char):
         """the dots of the letter a code spells"""
@@ -294,8 +297,9 @@ def code(blob, base, exe):
     pointer it draws through. The flies' tick passes the sound's number to the
     routines that make a sound, which all call the engine's player; of what
     the player calls, the one the flies' own routines call too is the roll of
-    the dice and the rest are the voices it plays on, and the one word it
-    loads is where its sounds are kept."""
+    the dice, and of the two others the first is the library's key-on and the
+    second its change of a voice's pitch; and the one word it loads is where
+    its sounds are kept."""
     img = Image(blob, base)
     alphabet = base + one(alphabets(blob, base), "the alphabet")[0]
     spell = {entry(img, site) for site in references(img, alphabet - 4 * LETTER_FIRST)}
@@ -319,7 +323,12 @@ def code(blob, base, exe):
     if not sounds:
         raise RuntimeError("the flies' tick passes its sound to nothing")
     player = one({t for f in sounds for _, t in calls(exe, f)}, "the engine's player, what a sound routine calls")
-    plays = {t for _, t in calls(exe, player)}
+    plays = [t for _, t in calls(exe, player)]
+    roll = one(set(plays) & ticked, "the roll of the dice, what the player and the flies call")
+    rest = [t for t in plays if t != roll]
+    if len(rest) != 2:
+        raise RuntimeError(f"the player makes {len(rest)} calls beside its rolls of the dice, not the library's "
+                           "key-on and then its change of pitch")
     drawing = {t for _, t in calls(img, render) if not img.holds(t)}
     if not drawing:
         raise RuntimeError("the render hands the engine nothing to draw")
@@ -330,8 +339,7 @@ def code(blob, base, exe):
                 drawing=drawing,
                 screen=one({a for a in words_loaded(img, render) if not img.holds(a)},
                             "the pointer the render draws through"),
-                player=player, roll=one(plays & ticked, "the roll of the dice, what the player and the flies call"),
-                voices=plays - ticked,
+                player=player, roll=roll, key_on=rest[0], change=rest[1],
                 bank=one(words_loaded(exe, player), "where the player's sounds are kept, the word it loads"))
 
 
