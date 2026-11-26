@@ -9,12 +9,14 @@ import {
   poseAt,
   resetScene,
   resolveRecord,
+  resolveSounds,
   sceneTick,
   setChanted,
   setMotionRunning,
   setPatrolsRunning,
 } from "../../public/js/engine/motion.js";
 import { BRAINS, STARTS } from "../../public/js/engine/brains.js";
+import { play } from "../../public/js/engine/patrolkit.js";
 import { PATROL_ANIMS, anim, creature, tlv, walker, world } from "./creatures.js";
 
 test("frameAt: frame 0 stands at construction and the first tick decodes it again", () => {
@@ -494,4 +496,95 @@ test("chant: a brain on patrol hears none", () => {
   setChanted([r]);
   pass(3);
   assert.equal(heard(r, 3), "...");
+});
+
+// a brain that asks the engine's player for a sound a tick, as loud as the
+// tick, at a pitch between the ends its record gives
+BRAINS.bell = (st, now, rnd) => {
+  play(st, rnd, "Bell", st.tick, ...st.p.ends);
+};
+const bells = { anims: {}, dice: new Array(256).fill(127) };
+const bell = (...ends) => creature(null, "bell", { ends });
+const rung = (r, tick, patrolAt) =>
+  resolveSounds(r, bells, tick, patrolAt).shots.map((s) => s.tick);
+
+test("sounds: an asking stands for its tick and the two after, so a frame come late answers three", () => {
+  const r = bell(0, 0);
+  assert.deepEqual(rung(r, 0), [], "a stopped clock's tick, before the first step, answers none");
+  assert.deepEqual(rung(r, 1), [1]);
+  assert.deepEqual(rung(r, 3), [1, 2, 3]);
+  assert.deepEqual(rung(r, 4), [2, 3, 4], "the first is dropped three ticks on");
+  assert.deepEqual(rung(r, 64), [62, 63, 64], "sixty ticks at once leave the last three");
+  assert.deepEqual(resolveSounds(r, bells, 64).shots[2], {
+    effect: "Bell",
+    tick: 64,
+    volume: 64,
+    pitch: null,
+  });
+});
+
+test("sounds: a tick asked behind the run is replayed and stamps the same ticks again", () => {
+  const r = bell(0, 0);
+  rung(r, 64);
+  assert.deepEqual(
+    resolveSounds(r, bells, 5).shots,
+    [3, 4, 5].map((tick) => ({ effect: "Bell", tick, volume: tick, pitch: null })),
+  );
+  assert.deepEqual(rung(r, 65), [63, 64, 65], "and the run goes on from where it stood");
+});
+
+test("sounds: a record's ticks count in its generation, the scene's or the patrols'", () => {
+  const stood = bell(0, 0),
+    walked = bell(0, 0);
+  walked.cycle.patrol = true;
+  setPatrolsRunning(false);
+  assert.equal(
+    resolveSounds(walked, bells, 9, patrolTick()),
+    null,
+    "a patrol sounds nothing while the patrols are off",
+  );
+  setPatrolsRunning(true);
+  const scene = resolveSounds(stood, bells, 9).gen,
+    patrols = resolveSounds(walked, bells, 9, 4).gen;
+  assert.deepEqual(rung(walked, 9, 4), [2, 3, 4], "a patrol's ticks are the patrols'");
+  setPatrolsRunning(false);
+  setPatrolsRunning(true);
+  assert.equal(resolveSounds(stood, bells, 10).gen, scene, "the patrols' toggle leaves the scene");
+  const turned = resolveSounds(walked, bells, 10, 1).gen;
+  assert.notEqual(turned, patrols, "and starts the patrols a new generation");
+  assert.deepEqual(rung(walked, 10, 1), [1], "in which a patrol's ticks start over");
+  resetScene();
+  assert.notEqual(
+    resolveSounds(stood, bells, 2).gen,
+    scene,
+    "a scene that starts over is a new one",
+  );
+  assert.notEqual(resolveSounds(walked, bells, 2, 2).gen, turned, "for the patrols too");
+  assert.deepEqual(rung(stood, 2), [1, 2], "stamped from the first tick again");
+});
+
+test("sounds: a record with no brain sounds nothing, and a brain that asks for none answers none", () => {
+  assert.equal(
+    resolveSounds(cycled("Bomb_RedGreenTick", { kind: "uxb", digits: [2] }), cycleSet, 5),
+    null,
+  );
+  assert.equal(resolveSounds(cycled("ElectricWall_Idle"), cycleSet, 5), null);
+  const mute = resolveSounds(creature(null, "ear"), earSet, 5);
+  assert.deepEqual(mute.shots, []);
+  assert.equal(mute.gen, resolveSounds(bell(0, 0), bells, 5).gen, "in the scene's generation");
+});
+
+test("sounds: the engine's player rolls a pitch between the ends its call gives, and changes none where both are zero", () => {
+  // dice of 127, the byte that rolls the middle of 255
+  const pitch = (...ends) => resolveSounds(bell(...ends), bells, 1).shots[0].pitch;
+  assert.equal(pitch(0, 0), null);
+  assert.equal(pitch(-127, 127), 0, "a pitch rolled as none is a pitch all the same");
+  assert.equal(pitch(5, 5), 5, "ends that meet are the pitch");
+  assert.equal(pitch(-3), -3, "as is one given alone");
+  assert.equal(pitch(0, 7), 7);
+  assert.equal(pitch(7, 0), 7, "the ends either way round");
+  assert.equal(pitch(-100, 0), -74);
+  // a roll takes a byte of the dice a tick, a pitch given takes none
+  const cursor = (...ends) => brainAt(bell(...ends), bells, 9).state.seed;
+  assert.deepEqual([cursor(0, 0), cursor(5, 5), cursor(-127, 127)], [0, 0, 9]);
 });

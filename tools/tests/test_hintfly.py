@@ -762,17 +762,17 @@ class PortLiterals(unittest.TestCase):
     RUNS = [
         (5, 300, [], [1, 64, 300], 37, (180, 120), "shots"),
         (5, 300, [], [1, 64, 300], 37, (6, 4), "shots"),
-        (10, 150, [10], [54, 120], 37, (180, 120), "line words shots"),
-        (10, 400, [10], [], 37, (180, 120), "words ends"),
-        (14, 900, [5], [], 37, (180, 120), "words ends"),
-        (5, 220, [10, 70], [60, 75, 110], 37, (180, 120), "line shots ends"),
-        (5, 200, [10, 70, 95], [], 37, (180, 120), "line words ends"),
-        (29, 150, [10], [], 37, (180, 120), "words ends"),
-        (1, 200, [2], [], 136, (180, 120), "words ends"),
-        (10, 220, [10, 122, 130], [], 37, (180, 120), "words ends"),
-        (None, 100, [10], [], 37, (180, 120), "line"),
-        (23, 260, [10], [60, 155], 37, (180, 120), "line words shots ends", "jp"),
-        (10, 200, [10], [], 37, (180, 120), "words ends", {"hold": 75}),
+        (10, 150, [10], [54, 120], 37, (180, 120), "line words shots sounds"),
+        (10, 400, [10], [], 37, (180, 120), "words ends sounds"),
+        (14, 900, [5], [], 37, (180, 120), "words ends sounds"),
+        (5, 220, [10, 70], [60, 75, 110], 37, (180, 120), "line shots ends sounds"),
+        (5, 200, [10, 70, 95], [], 37, (180, 120), "line words ends sounds"),
+        (29, 150, [10], [], 37, (180, 120), "words ends sounds"),
+        (1, 200, [2], [], 136, (180, 120), "words ends sounds"),
+        (10, 220, [10, 122, 130], [], 37, (180, 120), "words ends sounds"),
+        (None, 100, [10], [], 37, (180, 120), "line sounds"),
+        (23, 260, [10], [60, 155], 37, (180, 120), "line words shots ends sounds", "jp"),
+        (10, 200, [10], [], 37, (180, 120), "words ends sounds", {"hold": 75}),
     ]
 
     def tables(self, message, by=None):
@@ -785,13 +785,15 @@ class PortLiterals(unittest.TestCase):
         source = " ".join((ROOT / "tests" / "unit" / "hintfly.test.js").read_text().split())
         source = source.replace("[ ", "[").replace(", ]", "]")
         self.assertEqual(len(re.findall(r"\brun\(hint\(", source)), sum(1 for run in self.RUNS if run[2]))
+        self.assertEqual(len(re.findall(r"\.sounds, \{", source)), sum("sounds" in run[6].split() for run in self.RUNS))
         seen = []
         for message, ticks, flips, shots, seed, at, held, *by in self.RUNS:
             got = hintfly_trace.trace(*self.tables(message, *by), ticks, flips, shots, seed, at)
             literals = {"line": [f'"{got["line"]}"'], "words": [str([tick for tick, _ in got["words"]])],
                         "shots": [f'"{corners}"' for corners in got["shots"].values()],
-                        "ends": [f'{got["sum"]}, {got["rolls"]}, {got["own"]}, {got["dice"]}']}
-            self.assertEqual(len(got["shots"]), len(shots))
+                        "ends": [f'{got["sum"]}, {got["rolls"]}, {got["own"]}, {got["dice"]}'],
+                        "sounds": [f'{effect}: "{asked}"' for effect, asked in got["sounds"].items()]}
+            self.assertEqual((len(got["shots"]), len(got["sounds"])), (len(shots), 1))
             for part in held.split():
                 for literal in literals[part]:
                     found = len(re.findall(r"(?<!\d)" + re.escape(literal) + r"(?!\d)", source))

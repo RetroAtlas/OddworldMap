@@ -1,6 +1,6 @@
 # 109. Sound effects on the live map
 
-**Status:** open · of the first slice's tools the reader stands and the model of Oddysee's voice, held to its disc, as is the pitch of the hint fly's sound, with nothing emitted, served or heard; eight slices, numbered as they are built, with the level's music ([22](item-022-level-path-music.md)) landing between them · **Effort:** large in all, the first slice the largest: it lays what the music stands on too, and may land as two series, the tools and then the viewer · **Where:** a disc machine for each slice's emit and reads (every release's discs for the eighth), then the viewer
+**Status:** open · of the first slice the reader stands, the model of Oddysee's voice, held to its disc, and the hint fly's brain saying what it sounds, held to its model, with nothing emitted, served or heard; eight slices, numbered as they are built, with the level's music ([22](item-022-level-path-music.md)) landing between them · **Effort:** large in all, the first slice the largest: it lays what the music stands on too, and may land as two series, the tools and then the viewer · **Where:** a disc machine for each slice's emit and reads (every release's discs for the eighth), then the viewer
 
 **Filed:** 2026-11-26, from a read of what a map with nobody playing would sound like and of how the PlayStation voices an effect, made with the read for the level's music ([22](item-022-level-path-music.md)).
 
@@ -104,6 +104,19 @@ Run on Oddysee's disc:
 Where the sketch was wrong:
 
 - A sound's pitch is not always a number. A fly on its dot, and one bound for it whose own pitch was rolled as none, asks at a pitch of zero, for which the player changes no voice, where a pitch the player rolled as none it would still hand on.
+
+**The hint fly's brain says what it sounds** (`public/js/engine/hintfly.js`, `patrolkit.js`, `motion.js`), the first of the first slice's engine. The brain carries each fly's pitch with its step and its reset, and says every asking of the hum as an event: the effect's word, the brain's tick, the volume the player is handed and the pitch that reaches the voice, or none. `play` in `patrolkit.js` is the engine's player as far as a brain meets it, the stepper drops an event three ticks on, and `resolveSounds` answers a record's events with the generation their ticks count in. Nothing reads them yet, no roll moved and nothing draws otherwise. `tests/unit/hintfly.test.js` holds each run's sounds to the model's trace through `PortLiterals`, `tests/unit/motion.test.js` the seam, the drop and the generations, and [docs/sound.md](../docs/sound.md) says how a brain says a sound and what a reader is answered.
+
+Measured:
+
+- The test's eleven runs hold 1,070 askings: 367 at a pitch the player rolls, from -122 to 123, 303 at their fly's own, from -181 to 229, and 400 at none. A swarm at rest asks 22 times in 100 ticks.
+- In a page, over 258 ticks of the Free-Fire Zone's hint with the pointer resting on it from the 77th, `resolveSounds` answered the 72 askings of the model's trace of that hint, read a frame at a time and none more than two ticks after its stamp, the console clean.
+
+Where the sketch was wrong:
+
+- `resolveSounds` answers no held sound, no brain holding one yet, and nothing for a record without a brain: a record on a cycle and a plain loop answer from the tick once their slices bring them.
+- An answer leaves out an event stamped ahead of the tick asked. A stopped clock asks tick 0, which a brain answers a step on, its first tick's rolls made, and a hum stamped there is not the stopped map's to play.
+- A sound's roll over a span of 256 or more is still the decomp's in the viewer: `play` rolls as `randomRange` does. The hint fly's range is 254 wide; the slice that brings a wider one brings the console's roll.
 
 ## Decided
 

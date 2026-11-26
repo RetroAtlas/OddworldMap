@@ -24,6 +24,15 @@ export function randomRange(st, rnd, min, max) {
   return min + ((257 * b) % (range + 1));
 }
 
+// the engine's player asked for an effect once, by its word: the asking is
+// stamped with the brain's tick, at the volume the player is handed and the
+// pitch its voice is changed to, rolled between the ends given, and null where
+// both are zero, the player changing no voice
+export function play(st, rnd, effect, volume, low = 0, high = low) {
+  const pitch = low || high ? randomRange(st, rnd, low, high) : null;
+  st.sounds.push({ effect, tick: st.tick, volume, pitch });
+}
+
 // a fresh game's switches: id 1 reads on, nothing else does until a device
 // writes it, and id 0 reads off whatever was written
 export const switchGet = (st, id) => (id === 1 ? 1 : id === 0 ? 0 : (st.sw[id] ?? 0));

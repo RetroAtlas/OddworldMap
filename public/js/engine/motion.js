@@ -170,6 +170,7 @@ function freshState(r, set, gen) {
     ay: r.y,
     anims: set.anims,
     fx: [],
+    sounds: [],
     seed: cy.seed,
     seed2: cy.seed,
     dice: set.dice,
@@ -228,6 +229,7 @@ function stepTo(st, r, set, want) {
     MOTIONS[st.cur]?.(st, last, frame, rnd, now);
     if (st.cur !== was) st.set = T;
     if (st.fx.length) stepEffects(st, now, rnd);
+    if (st.sounds.length) st.sounds = st.sounds.filter((s) => T - s.tick < 3);
   }
 }
 
@@ -462,4 +464,16 @@ export function resolveEffects(r, set, tick, patrolAt = tick) {
   }
   if (st.text) out.push({ ...st.text, layer: r.layer });
   return out;
+}
+
+// what a record sounds at a tick: what its brain asked the engine's player for
+// on that tick and the two before it, an asking dropped three ticks on so that
+// a frame come late plays no burst, and the generation those ticks count in,
+// the scene's or the patrols'; null where the record sounds nothing
+export function resolveSounds(r, set, tick, patrolAt = tick) {
+  const cy = r.cycle;
+  if (!cy || cy.kind !== "brain" || (cy.patrol && patrolAt === null)) return null;
+  const at = cy.patrol ? patrolAt : tick;
+  const st = brainAt(r, set, at).state;
+  return { gen: st.gen, shots: st.sounds.filter((s) => s.tick <= at) };
 }

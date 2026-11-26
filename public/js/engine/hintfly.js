@@ -4,7 +4,7 @@
 // a letter. Kept in the engine's 16.16 and stepped off its sine.
 // No DOM, so it stays importable in bare Node.
 
-import { BRAINS, STARTS, cosine16, randomRange, sine16 } from "./patrolkit.js";
+import { BRAINS, STARTS, cosine16, play, randomRange, sine16 } from "./patrolkit.js";
 
 const FP = 65536;
 const SWARM = 20; // the flies of a hint at rest
@@ -59,7 +59,9 @@ function show(st) {
 const fliesOf = (word) => word.reduce((n, dots) => n + dots.length, 0);
 
 // the next word's letters laid a cell apart and centred on the point, a fly
-// sent to each dot in a sixteenth of the way a tick; the rest keep circling
+// sent to each dot in a sixteenth of the way a tick, the pitch of its sound
+// rolled and moving on by a sixteenth of that roll a tick; the rest keep
+// circling
 function formWord(st, rnd) {
   const { dot, letter } = st.spelling;
   const word = st.p.words[st.word++];
@@ -74,7 +76,8 @@ function formWord(st, rnd) {
       p.vx = (p.tx - p.rx) >> 4;
       p.vy = (p.ty - p.ry) >> 4;
       p.mode = TO_DOT;
-      randomRange(st, rnd, -127, 127); // the pitch of its sound
+      p.pitch = randomRange(st, rnd, -127, 127);
+      p.step = p.pitch >> 4;
     }
     x += letter * FP;
   }
@@ -91,32 +94,35 @@ function unwind(st) {
 }
 
 // one tick of every fly out: on its way to a dot, jittering on it or looping.
-// The swarm's sound is its first fly's to roll for: whether, then how loud,
-// and its pitch where the fly gives it none, which the engine's player rolls
+// The swarm's sound is its first fly's to roll for, whether and then how loud:
+// a fly bound for its dot gives it its own pitch, one on its dot none, and a
+// looping fly's is rolled over the sound's own range
 function stepFlies(st, rnd) {
   const own = () => st.dice[st.seed2++ & 255];
-  const hum = (i, odds, volume, pitched = true) => {
+  const hum = (i, odds, volume, low, high) => {
     if (i !== 0 || randomRange(st, rnd, 0, 100) >= odds) return;
-    randomRange(st, rnd, volume, volume + 6);
-    if (!pitched) randomRange(st, rnd, -127, 127);
+    play(st, rnd, "HintFly", randomRange(st, rnd, volume, volume + 6), low, high);
   };
   for (let i = 0; i < st.count; i++) {
     const p = st.flies[i];
     if (p.mode === TO_DOT) {
-      if (Math.abs(p.tx - p.rx) < FP && Math.abs(p.ty - p.ry) < FP) p.mode = ON_DOT;
-      else {
+      if (Math.abs(p.tx - p.rx) < FP && Math.abs(p.ty - p.ry) < FP) {
+        p.mode = ON_DOT;
+        p.pitch = 0;
+      } else {
         p.rx += p.vx;
         p.ry += p.vy;
+        p.pitch += p.step;
       }
-      hum(i, 40, 24);
+      hum(i, 40, 24, p.pitch);
     } else if (p.mode === ON_DOT) {
       if (!(own() & 3)) p.rx = p.tx + (own() & 1) * FP;
-      hum(i, 40, 24);
+      hum(i, 40, 24, 0);
     } else {
       p.angle = (p.angle + p.speed) & 255;
       p.rx += 5 * cosine16(p.angle);
       p.ry -= 2 * sine16(p.angle);
-      hum(i, 20, 18, false);
+      hum(i, 20, 18, -127, 127);
     }
   }
 }
