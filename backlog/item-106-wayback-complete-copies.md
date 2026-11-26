@@ -107,3 +107,7 @@ Option A, as one tool, `tools/archive_site.py`, run by two jobs around each depl
 ## The decision to make
 
 Whether to build option A as sketched, and in which order: the three experiments need the account first, and the first pass needs nothing but the tool and a few scheduled runs. What only the owner can do: create or choose the archive.org account and read its two keys off archive.org/account/s3.php, add them as `IA_ACCESS_KEY` and `IA_SECRET_KEY` to the repository, approve the three experiments (each a handful of captures beyond the premise test), and decide [105](item-105-purge-edge-at-deploy.md), whose purge is what lets the post-deploy job stop waiting out the edge.
+
+## Grown since filing
+
+The site is to serve the games' sound ([109](item-109-sound-effects.md), [22](item-022-level-path-music.md)): sample bodies under `sounds/`, each named for its bytes, and two sidecars a game. With both settings off and the map not kept on the device a visit fetches none of them, so a capture of a default visit holds none, while a submission of every file under `public/` by name would put them in the archive, past the reach of the README's takedown address. The verdict says whether the captures take the sound files and the sidecars.

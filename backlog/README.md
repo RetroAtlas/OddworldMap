@@ -28,6 +28,7 @@ Item-specific reasoning and cross-references stay inside this folder. An item ma
 
 **Next up**:
 
+- [109. Sound effects on the live map](item-109-sound-effects.md): the first slice, the hint flies' hum, from the tools to the viewer, ending on `SOUND_GAIN` set by ear.
 - [105. Purge the edge's copies of the code after each deploy](item-105-purge-edge-at-deploy.md): the zone id and a purge token as secrets, then the step and one deploy watched.
 
 **Field system:** every gameplay object carries its full field archive, each value transform is write-once and collision-safe and keyed by the field's game type, enum values are generated straight from the decomp, and per-object default visibility is curated. A bare-int field carries the unit it is measured in ([28](item-028-readable-units.md)). The one open branch is upstream label fixes ([29](item-029-decomp-label-sweep.md), ongoing).
@@ -38,10 +39,12 @@ Item-specific reasoning and cross-references stay inside this folder. An item ma
 
 ## Map-native features
 
+- [**22.** Level music on the live map](item-022-level-path-music.md): each level's loop under the calm pieces of its score and the pieces its creatures raise, as the game sounds with nobody playing, sequenced in the browser from the disc's own bytes behind a setting of its own; three slices on the reader, voice law and mixer of the sound effects ([109](item-109-sound-effects.md)), the ruling against serving the soundtrack lifted. _Large; a disc machine for each slice._
 - [**29.** Decomp label-correctness sweep](item-029-decomp-label-sweep.md) — confirmed `scale` and `level` misdeclarations, batched into one upstream PR, then a sidecar regen. _Ongoing._
 - [**94.** Live map](item-094-live-map.md) — shipped as the game's own view: every object as its sprite, the creatures' brains and patrols on the engine's clock under the no-player reading, the effects, the hint flies' words under the pointer, Markers for the rest for the reference view, the pulsing lights, the Scenery filter, what the game shows kept unseen and the foreground on the game's own layers; the map opens with the objects as themselves and the patrols walking. Open: a Fleech's hoist climb, the fall at a line's end, the Elum, the drop shadows. _Small to medium._
 - [**96.** A Scrab's pen on hover](item-096-scrab-pens.md) — a Scrab keeps no zone and its bounds carry no id, so it was left with posts and no pen; it turns at the nearest post its probe meets, so its pen is the nearest post of each side on its floor, and every patrolling Scrab that has both walks between them. _Small._
 - [**97.** Draw what the sheets carry ahead of their brains](item-097-draw-the-shipped-ahead-sprites.md) — one rebuild gave the sheets 37 animations no code draws yet, `SHIPPED_AHEAD` naming them per game; a rule or brain each takes its names off the list, from the angry worker's lever and the fleech's hoist climb to the slap locks' shake and the drop shadow; the falling items on the always-on switch fall, smash and start over, and the wells let their leaves go. _Medium in all, a small one each._
+- [**109.** Sound effects on the live map](item-109-sound-effects.md): the live map runs in silence, and is to be heard as the game is from the screen nearest the view's middle, quieter as the view zooms out, behind a setting that is off until asked for; the disc's own sample bodies under the PlayStation's voice law, in eight slices from the hint flies' hum to offline and releases, with the level's music ([22](item-022-level-path-music.md)) built between them. _Large; a disc machine for each slice._
 
 ## Code and build
 
@@ -64,7 +67,6 @@ Each needs a verdict before anyone builds it.
 
 Decided not now, with the reason recorded.
 
-- [**22.** Level/path music](item-022-level-path-music.md) — technically feasible offline, but it would mean serving copyrighted audio.
 - [**74.** SVG close glyph](item-074-svg-close-glyph.md) — the platform-unconditional close button; accepted as-is after a look on Android, the worst case already.
 
 ## Closed
