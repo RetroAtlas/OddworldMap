@@ -227,6 +227,18 @@ def added(img, start, addr):
     return out
 
 
+def halves_loaded(img, start):
+    """the addresses the function at start loads a half from by name: an `lh`
+    or an `lhu` through the register a `lui` has just set"""
+    return _loaded(img, start, 33) | _loaded(img, start, 37)
+
+
+def halves_stored(img, start):
+    """the addresses the function at start stores a half at by name: an `sh`
+    through the register a `lui` has just set"""
+    return _loaded(img, start, 41)
+
+
 # --- the readers ---
 
 def video_mode(data):

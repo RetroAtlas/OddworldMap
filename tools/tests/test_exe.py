@@ -10,7 +10,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1])]
 from oddmap import exe  # noqa: E402
 
 LOAD = 0x80010000
-V0, A0, AT, RA = 2, 4, 1, 31
+V0, A0, A1, AT, RA = 2, 4, 5, 1, 31
 
 
 def lui(rt, imm): return (15 << 26) | (rt << 16) | (imm & 0xFFFF)
@@ -131,6 +131,16 @@ class NamedLoads(unittest.TestCase):
         self.assertEqual((exe.words_loaded(image, start), exe.bytes_loaded(image, start)),
                          ({0x8008F000}, {0x80020044}))
 
+    def test_a_half_loaded_by_name_is_one_signed_or_not_and_is_told_from_one_stored(self):
+        p = Program()
+        p.words(JR_RA, NOP)
+        start = p.words(lui(V0, 0x8009), lh(V0, -0x1000, V0), lui(A0, 0x8002), lhu(V0, 0x44, A0),
+                        lui(A0, 0x8005), sh(V0, 0x10, A0), lui(AT, 0x8003), addu(AT, AT, A0), lhu(V0, 8, AT),
+                        lui(A0, 0x8004), sh(V0, 4, A1), lui(A0, 0x8006), lw(V0, 4, A0), JR_RA, NOP)
+        image = exe.Image(p.image())
+        self.assertEqual((exe.halves_loaded(image, start), exe.halves_stored(image, start)),
+                         ({0x8008F000, 0x80020044}, {0x80050010}))
+
 
 class Constants(unittest.TestCase):
     """what a function's code hands, steps and adds, off its instructions"""
@@ -155,6 +165,10 @@ class Constants(unittest.TestCase):
         for jump in (jal(LOAD), beq(A0, 0, 1), JR_RA):
             image, start = self.image(ori(self.A1, 0, 0xCCCC), jump, NOP, jal(LOAD), NOP)
             self.assertIsNone(exe.argument(image, start + 12, self.A1))
+
+    def test_an_argument_an_addiu_sets_from_zero_is_read_signed(self):
+        image, start = self.image(addiu(A0, 0, -3), jal(LOAD), ori(self.A1, 0, 100))
+        self.assertEqual([exe.argument(image, start + 4, r) for r in (A0, self.A1)], [-3, 100])
 
     def test_an_argument_set_otherwise_is_no_constant(self):
         for word in (addu(self.A1, A0, A0), lw(self.A1, 4, A0), ori(self.A1, self.A1, 0xCCCC), addiu(self.A1, A0, 3)):
@@ -248,6 +262,9 @@ class PathRecords(unittest.TestCase):
 def bne(rs, rt, off): return (5 << 26) | (rs << 21) | (rt << 16) | (off & 0xFFFF)
 def beq(rs, rt, off): return (4 << 26) | (rs << 21) | (rt << 16) | (off & 0xFFFF)
 def lbu(rt, imm, rs): return (36 << 26) | (rs << 21) | (rt << 16) | (imm & 0xFFFF)
+def lh(rt, imm, rs): return (33 << 26) | (rs << 21) | (rt << 16) | (imm & 0xFFFF)
+def lhu(rt, imm, rs): return (37 << 26) | (rs << 21) | (rt << 16) | (imm & 0xFFFF)
+def sh(rt, imm, rs): return (41 << 26) | (rs << 21) | (rt << 16) | (imm & 0xFFFF)
 def sll(rd, rt, sh): return (rt << 16) | (rd << 11) | (sh << 6)
 
 
