@@ -202,6 +202,14 @@ export function filedCell(t, path, geo, gameId) {
   return Math.floor(y / geo.worldH) * path.w + Math.floor(x / geo.worldW);
 }
 
+// the camera whose cell a world point lies in, or null where the path's grid holds none there
+export function worldCam(x, y, path, geo) {
+  const col = Math.floor(x / geo.worldW),
+    row = Math.floor(y / geo.worldH);
+  if (col < 0 || col >= path.w) return null;
+  return path.cams.find((c) => c.cell === row * path.w + col) ?? null;
+}
+
 // the draw-space runs a world span lands on, one per window it reaches into.
 // The packing folds the slack out, so a span that crosses it whole comes back
 // as touching runs, one that stops inside it leaves a gap, and one that never

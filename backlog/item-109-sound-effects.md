@@ -1,6 +1,6 @@
 # 109. Sound effects on the live map
 
-**Status:** open · of the first slice the reader stands, the model of Oddysee's voice, held to its disc, and the hint fly's brain saying what it sounds, held to its model, with nothing emitted, served or heard; eight slices, numbered as they are built, with the level's music ([22](item-022-level-path-music.md)) landing between them · **Effort:** large in all, the first slice the largest: it lays what the music stands on too, and may land as two series, the tools and then the viewer · **Where:** a disc machine for each slice's emit and reads (every release's discs for the eighth), then the viewer
+**Status:** open · of the first slice the reader stands, the model of Oddysee's voice, held to its disc, the hint fly's brain saying what it sounds, held to its model, and a live paint leaving the records it stepped, with nothing emitted, served or heard; eight slices, numbered as they are built, with the level's music ([22](item-022-level-path-music.md)) landing between them · **Effort:** large in all, the first slice the largest: it lays what the music stands on too, and may land as two series, the tools and then the viewer · **Where:** a disc machine for each slice's emit and reads (every release's discs for the eighth), then the viewer
 
 **Filed:** 2026-11-26, from a read of what a map with nobody playing would sound like and of how the PlayStation voices an effect, made with the read for the level's music ([22](item-022-level-path-music.md)).
 
@@ -117,6 +117,23 @@ Where the sketch was wrong:
 - `resolveSounds` answers no held sound, no brain holding one yet, and nothing for a record without a brain: a record on a cycle and a plain loop answer from the tick once their slices bring them.
 - An answer leaves out an event stamped ahead of the tick asked. A stopped clock asks tick 0, which a brain answers a step on, its first tick's rolls made, and a hum stamped there is not the stopped map's to play.
 - A sound's roll over a span of 256 or more is still the decomp's in the viewer: `play` rolls as `randomRange` does. The hint fly's range is 254 wide; the slice that brings a wider one brings the console's roll.
+
+
+**What a live paint leaves** (`public/js/painter/spritepaint.js`, `render.js`, `standsAt` in `placement.js`, `worldCam` in `model.js`), the first of the first slice's viewer. `paintSprites` is told whether its paint is a frame of the running clock, and such a paint leaves in `stepped`, beside `movedBy`, every record it asked at its tick, in the path's order: what it asked each with, the set, the scene's tick and the patrols', and the camera of the path the record stands on. A record's screen is told by the point the painter takes its clip from, so the two cannot part. A paint that is not live leaves none, an export's putting the last frame's back, and a hidden category's records and the carried object's are not among a live one's. Nothing reads them yet and nothing draws otherwise. `tests/browser/stepped.spec.js` holds what each kind of paint leaves and a screen by each way one is told, `tests/unit/placement.test.js` the point a record stands at, `tests/unit/drawspace.test.js` the camera a world point lies on, and [docs/viewer-geometry.md](../docs/viewer-geometry.md) and [docs/sound.md](../docs/sound.md) say which records are left, how a screen is told and how a reader asks.
+
+Measured, over every record the rules make of the shipped data, the patrols on from the scene's start:
+
+- At a scene's first tick Oddysee's 3,010 records are told their screen by their anchor (2,713), by the foot of the span they are tiled over (86), by the camera they name (128) and, drawing nothing themselves, by where they were placed (83); Exoddus's 5,520 by 4,511, 250, 423 and 336. All 28 hint flies stand on their window's screen, and every record that names a camera on the camera that lists its object.
+- No Oddysee record stands on no camera, and two Exoddus ones do: the top wheels of the lifts of Brewery paths 1 and 7, hung at their pulleys in the row of cells above the lift's own, where the path holds no camera. 48 of Oddysee's tiled records and 90 of Exoddus's cross more than one row of screens.
+- Within 900 ticks 23 Oddysee records and 102 Exoddus ones stand on more than one screen, each of them on patrol, and one leaves its path's grid, the laser of a FeeCo Depot Greeter, for 134 ticks.
+- The records stand until the next paint: half a second after the system's answer stopped the clock, which asks for no paint, the last frame's 144 at the mouth of the Mines still stood, and the next paint left none.
+- A live paint of the path with the most records, 265 on Necrum Mines' fourth, takes 4.1 ms in a headless browser with the records left and without.
+- `npm run pixels` draws alike against the parent, and 5 of its 30 views differ once a tiled record is clipped by the top of its span. Of 51 single changes to what is left, the spec and the two unit tests fail on 48, and the three they pass cannot show: an export's paint taken for a live one, whose records are put back, the clear ahead of that, and a camera a record names put ahead of its tiled span, which no record has both of.
+
+Where the sketch was wrong:
+
+- The screen the painter clips an object to is not always one, nor always there. A rope is clipped to every screen its span crosses and left with the one its foot hangs on, its anchor, which only sets where its tiles hang, lying in a row it is not drawn on for 112 of Exoddus's 250. A record that draws nothing at a tick, as a hint fly's never does, is clipped to none and left with the one it was placed on. And a record anchored in a cell with no camera is left with none.
+- A live paint cannot be told by its tick, a scene's first being 0 as a stopped clock's is, so `paint` tells `paintSprites`.
 
 ## Decided
 

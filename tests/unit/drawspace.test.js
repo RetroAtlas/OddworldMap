@@ -13,6 +13,7 @@ import {
   screenRuns,
   sligBounds,
   snapTarget,
+  worldCam,
 } from "../../public/js/model/model.js";
 import { AE_GEOMETRY, AO_GEOMETRY, SYNTH_GEOMETRY, path, pitches, tlv } from "./fixtures.js";
 
@@ -67,6 +68,21 @@ test("nearestCam: the screen nearest a point the keyboard did not aim", () => {
   assert.equal(near(-9000, -9000).cell, 0);
   assert.equal(near(9000, 9000).cell, 5);
   assert.equal(near(0, 0, path(1, [], [], 3, 2)), null);
+});
+
+test("worldCam: the camera whose cell a world point lies in, none where the cell is empty or off the grid", () => {
+  const cam = (cell) => ({ cell, name: `C0${cell}` });
+  const P = path(1, [], [cam(0), cam(2), cam(3), cam(5)], 3, 2);
+  const on = (x, y) => worldCam(x, y, P, SYNTH_GEOMETRY);
+  assert.equal(on(0, 0), P.cams[0]);
+  assert.equal(on(801, 20), P.cams[1]);
+  assert.equal(on(1199, 399), P.cams[3]);
+  assert.equal(on(399, 199), P.cams[0], "the slack about a window is its cell's");
+  assert.equal(on(400, 0), null, "a cell that holds no camera");
+  assert.equal(on(1200, 20), null, "a column past the last is not the next row's first cell");
+  assert.equal(on(-1, 220), null, "a column before the first is not the row above's last cell");
+  assert.equal(on(10, -1), null);
+  assert.equal(on(10, 400), null);
 });
 
 // AO's window is 368x240 at +256/+120 of a 1024x480 cell, so 656x240 of slack

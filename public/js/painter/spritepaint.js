@@ -5,7 +5,7 @@
 import { markerShown } from "../config.js";
 import { drawX, drawY } from "../model/geometry.js";
 import { drawnAs } from "./kept.js";
-import { drawBox } from "../model/model.js";
+import { drawBox, worldCam } from "../model/model.js";
 import { resolveEffects, resolveRecord } from "../engine/motion.js";
 import {
   cameraAt,
@@ -14,6 +14,7 @@ import {
   frameRect,
   joinBoxes,
   pixelAt,
+  standsAt,
   ticksOf,
 } from "./placement.js";
 import { dimmedImg, img } from "./screens.js";
@@ -24,6 +25,8 @@ import { artOf, paintedSprites, processedFrame } from "./spriteart.js";
 export const movedBy = new Map();
 // the rectangle each object's sprite was last drawn in, clipped to its camera
 export const spriteBoxes = new Map();
+// what a frame of the running clock asked each record with, in the path's order, and its camera
+export const stepped = new Map();
 function noteBox(t, b, cam, layout) {
   const shown = clipBox(b, cam, layout);
   if (!shown) return;
@@ -31,16 +34,18 @@ function noteBox(t, b, cam, layout) {
   spriteBoxes.set(t, about ? joinBoxes(about, shown) : shown);
 }
 
-// the walks and boxes as the last frame left them, to put back after a paint
-// that is no frame of the live view
+// what the last frame left, put back after a paint that is no frame of the live view
 export function keptBoxes() {
   const walks = [...movedBy],
-    boxes = [...spriteBoxes];
+    boxes = [...spriteBoxes],
+    asked = [...stepped];
   return () => {
     movedBy.clear();
     spriteBoxes.clear();
+    stepped.clear();
     for (const [t, by] of walks) movedBy.set(t, by);
     for (const [t, box] of boxes) spriteBoxes.set(t, box);
+    for (const [r, was] of asked) stepped.set(r, was);
   };
 }
 
@@ -50,9 +55,10 @@ export function keptBoxes() {
 // never paints over a neighbouring screen
 export function paintSprites(f, dim) {
   const { ctx, data, layout, path } = f;
-  const { sprites, set } = f.scene;
+  const { sprites, set, tick, patrolAt, live } = f.scene;
   movedBy.clear();
   spriteBoxes.clear();
+  stepped.clear();
   const recs = [];
   let order = 0;
   for (const [t, list] of sprites) {
@@ -60,6 +66,10 @@ export function paintSprites(f, dim) {
     order++;
     list.forEach((r, k) => recs.push([r, order, k, t]));
   }
+  // the carried object stands in its first frame
+  if (live)
+    for (const [r, , , t] of recs)
+      if (t !== f.held?.to) stepped.set(r, { set, tick, patrolAt, cam: null });
   // what the brains give off joins the records, on layers of its own; where a
   // record draws nothing itself, its effects are what its object is pointed at,
   // but for those that fly free of it
@@ -86,6 +96,8 @@ export function paintSprites(f, dim) {
       continue;
     }
     const shown = resolveRecord(r, set, ...ticksOf(f, t));
+    const asked = stepped.get(r);
+    if (asked) asked.cam = worldCam(...standsAt(r, shown ?? r), path, layout);
     if (!shown) continue;
     const frame = shown.anim.frames[shown.frame];
     const tile = processedFrame(set.sheets[frame[0]], frame, r.semi, shown.rgb);
@@ -97,11 +109,11 @@ export function paintSprites(f, dim) {
       );
     const cams = [];
     if (r.tile) {
-      const ax = Math.trunc(shown.x);
+      const [x, foot] = standsAt(r, shown);
       const first = Math.floor(r.tile.top / layout.worldH),
-        last = Math.floor((r.tile.bottom - 1) / layout.worldH);
+        last = Math.floor(foot / layout.worldH);
       for (let row = first; row <= last; row++)
-        cams.push(cameraAt(layout, ax, row * layout.worldH + layout.winY));
+        cams.push(cameraAt(layout, x, row * layout.worldH + layout.winY));
     } else cams.push(cameraOf(r, shown, layout));
     for (const cam of cams) {
       ctx.save();

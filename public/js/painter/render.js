@@ -48,7 +48,7 @@ import {
   spritesDrawn,
   spritesReady,
 } from "./spriteart.js";
-import { keptBoxes, movedBy, paintSprites, spriteBoxes } from "./spritepaint.js";
+import { keptBoxes, movedBy, paintSprites, spriteBoxes, stepped } from "./spritepaint.js";
 import { spriteDraws } from "../rules/sprites.js";
 import { CELL_H, CELL_W, GEO, LAYOUT, cellOrigin, state } from "../data/state.js";
 
@@ -278,11 +278,13 @@ export function paint(ctx, cam, w, h, dpr, transients = true) {
       set,
       tick: live ? sceneTick() : 0,
       patrolAt: live ? patrolTick() : 0,
+      live,
     };
     paintSprites(f, show.dim);
   } else {
     movedBy.clear();
     spriteBoxes.clear();
+    stepped.clear();
   }
   if (show.fg) paintMasks(f);
   if (show.grid) paintGrid(f);

@@ -19,9 +19,16 @@ export function cameraAt(layout, x, y) {
   return cam;
 }
 
-// the camera a record standing at a point is drawn in: the one it names, else the point's own
-export const cameraOf = (r, { x, y }, layout) =>
-  r.camAt ? cameraAt(layout, r.camAt.x, r.camAt.y) : cameraAt(layout, Math.trunc(x), Math.trunc(y));
+// the point a record standing at a point is drawn by: a tiled span's foot, the one of a camera it
+// names, else its own
+export function standsAt(r, { x, y }) {
+  if (r.tile) return [Math.trunc(x), r.tile.bottom - 1];
+  if (r.camAt) return [r.camAt.x, r.camAt.y];
+  return [Math.trunc(x), Math.trunc(y)];
+}
+
+// the camera a record standing at a point is drawn in
+export const cameraOf = (r, at, layout) => cameraAt(layout, ...standsAt(r, at));
 
 // the pixel of a camera's window a world point falls on, in draw space
 export const pixelAt = (cam, x, y) => [

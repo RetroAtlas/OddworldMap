@@ -10,6 +10,7 @@ import {
   frameRect,
   joinBoxes,
   pixelAt,
+  standsAt,
   ticksOf,
 } from "../../public/js/painter/placement.js";
 import { state } from "../../public/js/data/state.js";
@@ -46,6 +47,16 @@ test("cameraOf: the camera a record names, else the one its point falls in", () 
   // a point is cut to whole units before its camera is looked for
   const edge = { x: -0.5, y: -0.5 };
   assert.deepEqual(cameraOf({ camAt: null }, edge, packed), cameraAt(packed, 0, 0));
+});
+
+test("standsAt: a tiled span's foot, the point of a camera a record names, else its own in whole units", () => {
+  const at = { x: 1400.9, y: 959.9 };
+  assert.deepEqual(standsAt({ camAt: null }, at), [1400, 959]);
+  assert.deepEqual(standsAt({ camAt: { x: 300, y: 200 } }, at), [300, 200]);
+  // a rope stands on the row its span's foot hangs in, wherever its anchor sets its tiles
+  const rope = { camAt: null, tile: { top: 100, bottom: 1500, step: 16 } };
+  assert.deepEqual(standsAt(rope, at), [1400, 1499]);
+  assert.deepEqual(standsAt(rope, { x: 1400.9, y: 120 }), [1400, 1499]);
 });
 
 test("pixelAt: a world point cut to whole units, from its camera's corner", () => {
