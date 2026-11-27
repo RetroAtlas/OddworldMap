@@ -31,7 +31,7 @@ GAMES = {
         # the render layer each FG1 block layer id draws on
         "fg1_layers": (37, 18),
         "path_record": {"rect": 4, "objects": 20, "collision": 12, "overlays": (12, "H"),
-                        "files": ("\\S1.OVL;1", 8)},
+                        "files": ("\\S1.OVL;1", 8), "factories": 28},
         # whether a camera lists an object by its rect's midpoint, else its top-left corner
         "filed_by_midpoint": False,
         # a sound effect's row as the executable packs it
@@ -66,7 +66,7 @@ GAMES = {
                        ("next_2", 0x10, "h"), ("length", 0x12, "h")),
         "fg1_layers": (4, 18, 23, 37),
         "path_record": {"rect": 0, "objects": 12, "collision": 0, "abe": 20, "overlays": (12, "4B"),
-                        "files": ("\\ST\\ST.OVL;1", 16)},
+                        "files": ("\\ST\\ST.OVL;1", 16), "factories": 24, "factories_in": 1},
         "filed_by_midpoint": True,
         "effect_row": "<4b2h",
         # a release's camera is its own where some window's mean luma moves this

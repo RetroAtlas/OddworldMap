@@ -1,0 +1,410 @@
+"""What a compiled function hands the calls it makes, read without running it:
+a pass over the function's blocks that keeps, for every register and every
+slot of its frame, the value as far as the code says it, an expression of
+numbers, the function's own arguments, what its calls returned and what it
+loaded. Where two paths meet a value is one of the few they carry, and one
+that is more than the pass keeps is said to be computed.
+
+A value is a tuple:
+    ("lit", n)                      a number of 32 bits
+    ("arg", k)                      the function's k-th argument
+    ("in", register)                a register as the caller left it
+    ("ret", site)                   what the call at site returned
+    ("sp", delta)                   the address of a slot of the frame
+    ("slot", delta)                 a slot of the frame nothing stored to
+    ("load", kind, base, offset)    a byte, half or word loaded through a value
+    ("at", kind, address)           one loaded from an address the code names
+    ("tab", kind, address, index)   one loaded from a table by an index
+    ("op", name, a, b)              arithmetic
+    ("cut", kind, a)                a value cut to a byte or a half
+    ("one", {values})               one of several, by the path taken
+    TOP                             a value the pass does not keep
+    MANY                            more values than a path may leave
+"""
+import collections
+import itertools
+import math
+
+M32 = 0xFFFFFFFF
+FEW = 8                             # the values a path may leave a register one of
+DEEP = 6                            # the arithmetic an expression may nest
+SP = 29
+TOP, MANY = ("top",), ("many",)
+SCRATCH = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 24, 25)  # what a call leaves no word in
+LOADS = {32: "b", 33: "h", 35: "w", 36: "bu", 37: "hu"}
+STORES = {40: 1, 41: 2, 43: 4}
+ARITHMETIC = {32: "+", 33: "+", 34: "-", 35: "-", 36: "&", 37: "|", 38: "^", 39: "nor", 42: "<", 43: "<u"}
+CUTS = {"b": "s8", "bu": "u8", "h": "s16", "hu": "u16"}
+WITHIN = {("u8", "s16"), ("u8", "u16"), ("s8", "s16")}
+
+Flow = collections.namedtuple("Flow", "start end calls stores loads edges spans")
+
+
+def lit(n):
+    return ("lit", n & M32)
+
+
+def signed(n, bits=32):
+    return n - (1 << bits) if n >> (bits - 1) & 1 else n
+
+
+def alternatives(value):
+    return value[1] if value[0] == "one" else (value,)
+
+
+def join(a, b):
+    """what two paths leave between them"""
+    if a == b:
+        return a
+    held = frozenset(alternatives(a)) | frozenset(alternatives(b))
+    return ("one", held) if len(held) <= FEW and MANY not in held else MANY
+
+
+def _spread(make, *values):
+    """a value made of others, of each of the alternatives they are"""
+    held = [alternatives(value) for value in values]
+    if math.prod(len(a) for a in held) > FEW:
+        return MANY
+    out = None
+    for parts in itertools.product(*held):
+        made = make(*parts)
+        out = made if out is None else join(out, made)
+    return out
+
+
+def depth(value):
+    if value[0] == "op":
+        return 1 + max(depth(value[2]), depth(value[3]))
+    if value[0] in ("load", "cut"):
+        return (value[0] == "load") + depth(value[2])
+    return 1 + depth(value[3]) if value[0] == "tab" else 0
+
+
+def _kept(value):
+    """a value, or of one that nests more arithmetic than the pass keeps
+    what is left: the address a sum starts on, a number past sixteen bits,
+    over something computed"""
+    if depth(value) <= DEEP:
+        return value
+    if value[0] == "op" and value[1] == "+":
+        for part in value[2:]:
+            if part[0] == "lit" and part[1] >> 16:
+                return ("op", "+", part, TOP)
+    return TOP
+
+
+def _worked(name, x, y):
+    """arithmetic over two numbers, or None where the console's is left alone"""
+    sx, sy = signed(x), signed(y)
+    if name in ("/", "%", "/u", "%u"):
+        return None
+    return {"+": x + y, "-": x - y, "&": x & y, "|": x | y, "^": x ^ y, "nor": ~(x | y), "<<": x << (y & 31),
+            ">>>": x >> (y & 31), ">>": sx >> (y & 31), "<": int(sx < sy), "<u": int(x < y), "*": sx * sy,
+            "*hi": (sx * sy) >> 32, "*u": x * y, "*uhi": (x * y) >> 32}[name]
+
+
+def _width(value):
+    """the cut a value already lies within"""
+    if value[0] == "cut":
+        return value[1]
+    return CUTS.get(value[1]) if value[0] in ("load", "at", "tab") else None
+
+
+def _cut(kind, value):
+    if value in (TOP, MANY):
+        return TOP
+    if value[0] == "lit":
+        bits = int(kind[1:])
+        low = value[1] & ((1 << bits) - 1)
+        return lit(signed(low, bits) if kind[0] == "s" else low)
+    held = _width(value)
+    return value if held == kind or (held, kind) in WITHIN else ("cut", kind, value)
+
+
+def cut(kind, value):
+    """a value cut to a byte or a half, signed or not"""
+    return _spread(lambda v: _cut(kind, v), value)
+
+
+def _op(name, a, b):
+    zero = lit(0)
+    if b == zero and name in ("+", "-", "|", "^", "<<", ">>", ">>>"):
+        return a
+    if a == zero and name in ("+", "|", "^"):
+        return b
+    for lost in (MANY, TOP):
+        if lost in (a, b):
+            known = b if a == lost else a
+            return ("op", "+", known, TOP) if name == "+" and known[0] == "lit" and known[1] >> 16 else TOP
+    if a[0] == "lit" and b[0] == "lit":
+        worked = _worked(name, a[1], b[1])
+        if worked is not None:
+            return lit(worked)
+    if name == "+" and b[0] == "sp" and a[0] == "lit":
+        a, b = b, a
+    if name == "+" and a[0] == "sp" and b[0] == "lit":
+        return ("sp", a[1] + signed(b[1]))
+    if name == "+" and b[0] == "lit" and a[0] == "op" and a[1] == "+" and a[3][0] == "lit":
+        return _op("+", a[2], lit(a[3][1] + b[1]))
+    if (name in (">>", ">>>") and b[0] == "lit" and b[1] in (16, 24) and a[0] == "op" and a[1] == "<<"
+            and a[3] == b):
+        return _cut(("s" if name == ">>" else "u") + str(32 - b[1]), a[2])
+    if name == "&" and b[0] == "lit" and b[1] in (0xFF, 0xFFFF):
+        return _cut("u8" if b[1] == 0xFF else "u16", a)
+    return _kept(("op", name, a, b))
+
+
+def op(name, a, b):
+    """arithmetic over two values, worked out where both are numbers"""
+    return _spread(lambda x, y: _op(name, x, y), a, b)
+
+
+def _load(kind, base, offset):
+    if base in (TOP, MANY):
+        return TOP
+    if base[0] == "lit":
+        return ("at", kind, (base[1] + offset) & M32)
+    if base[0] == "op" and base[1] == "+" and "lit" in (base[2][0], base[3][0]):
+        fixed, index = (base[2], base[3]) if base[2][0] == "lit" else (base[3], base[2])
+        return ("tab", kind, (fixed[1] + offset) & M32, index)
+    return _kept(("load", kind, base, offset))
+
+
+class State:
+    """the registers and the frame's slots at a place in a function"""
+    __slots__ = ("regs", "slots", "hi", "lo")
+
+    def __init__(self):
+        self.regs, self.slots, self.hi, self.lo = {}, {}, TOP, TOP
+
+    def copy(self):
+        other = State()
+        other.regs, other.slots, other.hi, other.lo = dict(self.regs), dict(self.slots), self.hi, self.lo
+        return other
+
+    def get(self, reg):
+        return lit(0) if reg == 0 else self.regs.get(reg, ("in", reg))
+
+    def set(self, reg, value):
+        if reg:
+            self.regs[reg] = value
+
+    def slot(self, delta):
+        """a slot of the frame: what was stored there, or for one past the
+        frame's own that nothing was, the argument a caller left there"""
+        if delta in self.slots:
+            return self.slots[delta]
+        return ("arg", delta // 4) if delta >= 16 and not delta % 4 else ("slot", delta)
+
+    def joined(self, other):
+        """this state with another's values joined in, or None where that
+        changes nothing"""
+        out = self.copy()
+        for reg in set(self.regs) | set(other.regs):
+            out.regs[reg] = join(self.get(reg), other.get(reg))
+        for delta in set(self.slots) | set(other.slots):
+            out.slots[delta] = join(self.slot(delta), other.slot(delta))
+        out.hi, out.lo = join(self.hi, other.hi), join(self.lo, other.lo)
+        same = (all(out.regs[reg] == self.get(reg) for reg in out.regs)
+                and all(out.slots[delta] == self.slot(delta) for delta in out.slots)
+                and (out.hi, out.lo) == (self.hi, self.lo))
+        return None if same else out
+
+
+def _entered():
+    state = State()
+    for k in range(4):
+        state.regs[4 + k] = ("arg", k)
+    state.regs[SP] = ("sp", 0)
+    return state
+
+
+def argument(state, k):
+    """the k-th argument a call made in a state is handed: a register for
+    the first four, and from there a slot at the foot of the frame"""
+    if k < 4:
+        return state.get(4 + k)
+    sp = state.get(SP)
+    return state.slot(sp[1] + 4 * k) if sp[0] == "sp" else TOP
+
+
+def _fields(w):
+    return w >> 26, w >> 21 & 31, w >> 16 & 31, w >> 11 & 31, w >> 6 & 31, w & 63
+
+
+def _step(state, w, pc, taken, stores, loads):
+    """what one instruction leaves of a state"""
+    code, rs, rt, rd, shift, fn = _fields(w)
+    imm = w & 0xFFFF
+    simm = signed(imm, 16)
+
+    def put(reg, value):
+        state.set(reg, value)
+        if value[0] == "sp" and reg != SP:
+            taken.add(value[1])
+
+    if code == 0:
+        a, b = state.get(rs), state.get(rt)
+        if fn in ARITHMETIC:
+            put(rd, op(ARITHMETIC[fn], a, b))
+        elif fn in (0, 2, 3):
+            put(rd, op({0: "<<", 2: ">>>", 3: ">>"}[fn], b, lit(shift)))
+        elif fn in (4, 6, 7):
+            put(rd, op({4: "<<", 6: ">>>", 7: ">>"}[fn], b, a))
+        elif fn in (24, 25):
+            sign = "" if fn == 24 else "u"
+            state.lo, state.hi = op("*" + sign, a, b), op(f"*{sign}hi", a, b)
+        elif fn in (26, 27):
+            sign = "" if fn == 26 else "u"
+            state.lo, state.hi = op("/" + sign, a, b), op("%" + sign, a, b)
+        elif fn in (16, 18):
+            put(rd, state.hi if fn == 16 else state.lo)
+        elif fn == 17:
+            state.hi = a
+        elif fn == 19:
+            state.lo = a
+    elif code in (8, 9):
+        put(rt, op("+", state.get(rs), lit(simm)))
+    elif code in (10, 11):
+        put(rt, op("<" if code == 10 else "<u", state.get(rs), lit(simm)))
+    elif code in (12, 13, 14):
+        put(rt, op({12: "&", 13: "|", 14: "^"}[code], state.get(rs), lit(imm)))
+    elif code == 15:
+        put(rt, lit(imm << 16))
+    elif code in LOADS:
+        kind = LOADS[code]
+
+        def loaded(base):
+            if base[0] != "sp":
+                return _load(kind, base, simm)
+            held = state.slot(base[1] + simm)
+            return held if kind == "w" or held[0] == "slot" else cut(CUTS[kind], held)
+        put(rt, _spread(loaded, state.get(rs)))
+        loads[pc] = state.get(rt)
+    elif code in STORES:
+        base = state.get(rs)
+        if base[0] == "sp":
+            state.slots[base[1] + simm] = state.get(rt)
+        else:
+            stores[pc] = (base, simm, state.get(rt), STORES[code])
+    elif code in (34, 38) or (code in (16, 18) and rs in (0, 2)):
+        put(rt, TOP)
+
+
+def _left(state, site, taken):
+    """a state as a call leaves it"""
+    for reg in SCRATCH:
+        state.regs[reg] = TOP
+    state.regs[2] = ("ret", site)
+    state.hi = state.lo = TOP
+    for delta in taken:
+        state.slots[delta] = TOP
+
+
+def _leads(space, start, end, value):
+    """where a jump through a register leads: the words of the table the
+    register was loaded from, for as long as they lie in the function"""
+    out = set()
+    for table in alternatives(value):
+        at = table[2] if table[0] == "tab" and table[1] == "w" else None
+        while at is not None and space.holds(at) and start <= space.word(at) <= end and not space.word(at) & 3:
+            out.add(space.word(at))
+            at += 4
+    return sorted(out)
+
+
+def run(space, start, end):
+    """the pass over the function from its entry to the address of its
+    return, in an address space that answers `holds` and `word`: the state
+    each of its calls is made in, by the call's address, with the call's
+    target, or None for one through a register; what it stores off its
+    frame, by the store's address, as the value stored through, the offset,
+    the value stored and its width; what it loads, by the load's address;
+    and its blocks, each by its first address, as where it leads and the
+    address it ends on"""
+    words = {a: space.word(a) for a in range(start, end + 8, 4)}
+    leaders, taken = {start}, set()
+    for a, w in words.items():
+        if w >> 26 in (1, 4, 5, 6, 7):
+            leaders.add(a + 4 + (signed(w & 0xFFFF, 16) << 2))
+        elif w >> 26 == 2:
+            leaders.add(a & 0xF0000000 | (w & 0x3FFFFFF) << 2)
+    while True:
+        known = (set(leaders), set(taken))
+        ins, calls, stores, loads, edges, spans = {start: _entered()}, {}, {}, {}, {}, {}
+        work = [start]
+        while work:
+            first = work.pop()
+            state, a, leads = ins[first].copy(), first, None
+            while leads is None and a in words:
+                w = words[a]
+                code, rs, rt, _rd, _shift, fn = _fields(w)
+                target = a & 0xF0000000 | (w & 0x3FFFFFF) << 2
+                branch = a + 4 + (signed(w & 0xFFFF, 16) << 2)
+                through = state.get(rs)
+                if code == 3 or (code == 0 and fn == 9):
+                    _step(state, words.get(a + 4, 0), a + 4, taken, stores, loads)
+                    calls[a] = (target if code == 3 else None, state.copy())
+                    _left(state, a, taken)
+                    a += 8
+                elif code in (1, 2, 4, 5, 6, 7) or (code == 0 and fn == 8):
+                    _step(state, words.get(a + 4, 0), a + 4, taken, stores, loads)
+                    if code == 2:
+                        leads = [target]
+                    elif code == 0:
+                        leads = _leads(space, start, end, through)
+                        leaders.update(leads)
+                    else:
+                        leads = [branch] if code == 4 and rs == rt else [branch, a + 8]
+                    a += 8
+                    break
+                else:
+                    _step(state, w, a, taken, stores, loads)
+                    a += 4
+                if a in leaders:
+                    leads = [a]
+            edges[first], spans[first] = [lead for lead in leads or () if lead in words], a - 4
+            for lead in edges[first]:
+                joined = ins[lead].joined(state) if lead in ins else state.copy()
+                if joined is not None:
+                    ins[lead] = joined
+                    work.append(lead)
+        if known == (leaders, taken):
+            return Flow(start, end, calls, stores, loads, edges, spans)
+
+
+def text(value, named=lambda value: None):
+    """a value as words, a part of it by what `named` answers for it where
+    it answers; whatever holds more than the pass keeps is `computed`, but
+    for a load from a table, which is said with its table"""
+    said = named(value)
+    if said is not None:
+        return said
+    kind = value[0]
+    if kind == "lit":
+        return str(signed(value[1])) if -0x10000 < signed(value[1]) < 0x10000 else f"{value[1]:#x}"
+    if kind == "arg":
+        return f"arg{value[1]}"
+    parts = [text(part, named) for part in value[2:] if isinstance(part, tuple)]
+    if kind == "tab":
+        return f"{value[1]}[{value[2]:#x} + {parts[0]}]"
+    if kind in ("in", "sp", "slot", "top", "many", "ret") or "computed" in parts:
+        return "computed"
+    if kind == "load":
+        return f"{value[1]}[{parts[0]}{value[3]:+#x}]"
+    if kind == "at":
+        return f"{value[1]}[{value[2]:#x}]"
+    if kind == "cut":
+        return f"{value[1]}({parts[0]})"
+    if kind == "op":
+        return f"({parts[0]} {value[1]} {parts[1]})"
+    said = sorted({text(part, named) for part in value[1]})
+    return said[0] if len(said) == 1 else "one of {" + ", ".join(said) + "}"
+
+
+def leaves(value):
+    """every value an expression is made of, itself among them"""
+    yield value
+    for part in value[1] if value[0] == "one" else value[2:]:
+        if isinstance(part, tuple):
+            yield from leaves(part)

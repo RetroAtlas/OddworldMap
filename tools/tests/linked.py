@@ -1,0 +1,279 @@
+"""A game's code made up for the tests of the readers of linked code: an
+executable and three overlays in Oddysee's layout, with the routines that
+play an effect, a class of the executable's, a class two of the overlays
+link, a class with a table of its own routines, and the paths whose
+factories build them or do not."""
+
+import struct
+
+from oddmap import sound
+from oddmap.games import game_setup
+from synthetic import JR_RA, NOP, Assembly, addiu, addu, jal, lbu, lh, lhu, lui, lw, named, ori, sh, sw
+
+LOAD, OVERLAYS = 0x80010000, 0x800A0000
+ZERO, AT, V0, A0, A1, A2, A3, S0, SP, RA = 0, 1, 2, 4, 5, 6, 7, 16, 29, 31
+GAME = game_setup("AO")
+ROWS = sound.load_effects("AO", GAME)["SoundEffect"]
+KINDS = max(GAME["tlv_names"]) + 1
+PLACE = {row.name: place for place, row in enumerate(ROWS)}
+DICE = bytes([7, *range(1, 7), 0, *range(8, 256)])
+UXB, BAT = 99, 6                    # the types the decomp has for the two classes that store one
+UNNAMED = 9                         # a type of record the game has none of
+
+
+def sll(rd, rt, shift): return rt << 16 | rd << 11 | shift << 6
+def sra(rd, rt, shift): return rt << 16 | rd << 11 | shift << 6 | 3
+def move(rd, rs): return rs << 21 | rd << 11 | 33
+
+
+def routine(*parts, frame=24):
+    """a routine's words: a frame about its parts, of which a string marks
+    a place and a pair of a register and a place is a branch there where
+    the register holds nothing, or always for the register that never does"""
+    parts = [addiu(SP, SP, -frame), sw(RA, frame - 8, SP), *parts, "out", lw(RA, frame - 8, SP), JR_RA,
+             addiu(SP, SP, frame)]
+    places, at = {}, 0
+    for part in parts:
+        if isinstance(part, str):
+            places[part] = at
+        else:
+            at += 1
+    words = [part for part in parts if not isinstance(part, str)]
+    return [4 << 26 | word[0] << 21 | (places[word[1]] - at - 1) & 0xFFFF if isinstance(word, tuple) else word
+            for at, word in enumerate(words)]
+
+
+def room(code, words):
+    """room for a table among an assembly's data, ahead of its code: its address"""
+    code.data += bytes(4 * words + 8)
+    return code.at + len(code.data) - 4 * words - 4
+
+
+def table(code, at, routines):
+    """a table of virtual functions laid in the room kept for it"""
+    struct.pack_into(f"<{2 + 2 * len(routines)}I", code.data, at - code.at, 0, 0,
+                     *(w for routine in routines for w in (0, routine)))
+
+
+def maker(code, held, kind=None):
+    """a routine that stores a table of virtual functions into the object
+    it is handed, with the object's type where it has one"""
+    typed = (ori(V0, ZERO, kind), sh(V0, 0, A0)) if kind is not None else ()
+    return code.emit(*named(V0, held), sw(V0, 12, A0), *typed, JR_RA, NOP)
+
+
+def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, rolling=True, noted=True, bare=False,
+               dice=1, cursors=1, held=None, volume=35, kind=UXB):
+    """(a synthetic executable's text, what the readers are to find in it),
+    each part of its shape set by an argument"""
+    code = Assembly(LOAD)
+    emit = code.emit
+    packed = b"".join(struct.pack(GAME["effect_row"], *row[1:]) for row in ROWS)
+    code.data += bytes(16) + packed * tables + bytes(16) + (DICE + bytes(16)) * dice
+    effects, rolled = LOAD + 16, LOAD + 32 + len(packed) * tables
+    cursor = LOAD + len(code.data)
+    code.data += bytes(16) + b"".join(struct.pack(GAME["effect_row"], *row) for row in (
+        (0, 3, 59, 67, -1, 1), (0, 5, 61, 118, 0, 0)))
+    spoken, uxb = cursor + 16, room(code, 14)
+    leaf = emit(JR_RA, NOP)
+    roll = emit(*(w for k in range(cursors) for w in (lui(V0, (cursor + 8 * k + 0x8000) >> 16),
+                                                      lbu(V0, cursor + 8 * k, V0))),
+                lui(AT, (rolled + 0x8000) >> 16), addu(AT, AT, V0), lbu(V0, rolled, AT),
+                *(() if rolling else (jal(leaf), NOP)), JR_RA, NOP)
+    abyss = emit(JR_RA, NOP)
+    pit = emit(*routine(jal(abyss), NOP))
+    enter, change = emit(*routine(jal(pit), NOP)), emit(*routine(jal(leaf), NOP))
+    order = [enter, roll, change, leaf][:made]
+    mono = emit(*routine(*(w for target in order for w in (jal(target), NOP))))
+    stereo = emit(*routine(*(w for target in (order if alike else order[:2] + [leaf]) for w in (jal(target), NOP))))
+    note = emit(*routine(jal(enter), NOP, *((jal(roll), NOP) if noted else ())))
+    lone_key = emit(*routine(jal(enter), NOP))
+    plain = emit(*routine(*named(V0, effects), ori(A2, ZERO, 0x7FFF if unpitched else 0x1234), jal(mono),
+                          ori(A3, ZERO, 0x7FFF)))
+    pitched = [emit(*routine(*named(V0, effects), jal(mono), move(A3, A2))) for _ in range(lone - 1)]
+    sided = emit(*routine(*named(V0, effects), jal(stereo), NOP))
+    by_camera = emit(*routine(*named(V0, effects), *(w for target in (mono, stereo, leaf)[:camera]
+                                                     for w in (jal(target), NOP))))
+    if bare:
+        emit(*routine(jal(lone_key), NOP))
+    update = emit(*routine(ori(A0, ZERO, PLACE["GreenTick"]), (A1, "red"), NOP, ori(A0, ZERO, PLACE["RedTick"]),
+                           "red", ori(A1, ZERO, volume), jal(plain), move(A2, ZERO)))
+    slapped = emit(*routine(ori(A0, ZERO, 21), ori(A1, ZERO, 35), jal(plain), move(A2, ZERO)))
+    dead = emit(*routine(lui(V0, (cursor + 0x8000) >> 16), lbu(V0, cursor, V0), lui(AT, (rolled + 0x8000) >> 16),
+                         addu(AT, AT, V0), lbu(A1, rolled, AT), ori(A0, ZERO, PLACE["Alarm"]), ori(A2, ZERO, 300),
+                         jal(pitched[0] if pitched else leaf), move(A3, ZERO)))
+    menu = emit(*routine(
+        ori(V0, ZERO, 0x7FFF), sw(V0, 16, SP), sw(ZERO, 20, SP), ori(A0, ZERO, 0), ori(A1, ZERO, 0),
+        ori(A2, ZERO, 36), jal(note), ori(A3, ZERO, 90),
+        ori(V0, ZERO, 400), sw(V0, 16, SP), *named(A0, effects + 20 * PLACE["LeverPull"]), ori(A1, ZERO, 80),
+        ori(A2, ZERO, 90), jal(stereo), ori(A3, ZERO, 0x7FFF),
+        *named(A0, spoken + 20), ori(A1, ZERO, 0), ori(A2, ZERO, 0x7FFF), jal(mono), ori(A3, ZERO, 0x7FFF),
+        sll(V0, S0, 2), addu(V0, V0, S0), sll(V0, V0, 2), *named(A0, spoken), addu(A0, A0, V0), ori(A1, ZERO, 0),
+        ori(A2, ZERO, 0), jal(mono), ori(A3, ZERO, 0),
+        ori(A0, ZERO, 0), ori(A1, ZERO, 1), ori(A2, ZERO, 2), jal(mono), ori(A3, ZERO, 3), frame=40))
+    gamble = emit(*routine(*(w for n in range(4) for w in ((A1, f"past{n}"), NOP, jal(roll), ori(A0, ZERO, n),
+                                                           f"past{n}")),
+                           ori(A0, ZERO, PLACE["Leaf"]), ori(A1, ZERO, 5), jal(plain), move(A2, ZERO)))
+    echo = emit(*routine(jal(leaf), NOP, sll(A1, V0, 16), sra(A1, A1, 16), ori(A0, ZERO, PLACE["Dove"]), jal(plain),
+                         move(A2, ZERO)))
+    undo = maker(code, uxb)
+    undone = emit(*routine(*named(V0, uxb), sw(V0, 12, A0), jal(undo), NOP))
+    table(code, uxb, [undone, update, leaf, leaf, leaf, slapped])
+    built = maker(code, uxb, kind)
+    if held == "word":
+        code.data += struct.pack("<I", plain)
+    elif held == "built":
+        emit(*named(V0, plain), JR_RA, NOP)
+    elif held == "jumped":
+        emit(2 << 26 | plain >> 2 & 0x3FFFFFF, NOP, JR_RA, NOP)
+    return bytes(code.data), dict(table=effects, plain=plain, pitched=pitched[0] if pitched else None, sided=sided,
+                                  camera=by_camera, mono=mono, stereo=stereo, note=note, roll=roll, cursor=cursor,
+                                  dice=rolled, leaf=leaf, uxb=uxb, built=built, undo=undo, undone=undone, update=update,
+                                  slapped=slapped, dead=dead, menu=menu, spoken=spoken, gamble=gamble, echo=echo,
+                                  pit=pit, abyss=abyss)
+
+
+def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, far=False, orbs=False):
+    """(an overlay of the classes a level links, its factories by the type
+    of record): the hint fly's class, whose update calls the routine that
+    sounds, a class with a table of its own routines, one of which sounds,
+    and the factories of those two and of the executable's class, which
+    follows the overlay's data and stands under a type no record has too;
+    and where `orbs`, the security orb's class with the factories of the
+    orb, of the claw, which calls the orb's, and of the boom machine, which
+    calls a routine that makes an orb of its own"""
+    code = Assembly(OVERLAYS, bytes(16 + 4 * pad))
+    emit = code.emit
+    plain, pitched, roll, leaf, mono = (found[name] for name in ("plain", "pitched", "roll", "leaf", "mono"))
+    fly, bat, own, sung = room(code, 6), room(code, 8), room(code, 6), room(code, 10)
+    orb = room(code, 6) if orbs else None
+    struct.pack_into(GAME["effect_row"], code.data, sung - code.at, 0, 7, 62, 99, -2, 2)
+    hum, factories = PLACE["HintFly"], {}
+    factories["UXB"] = emit(*routine(jal(leaf), ori(A0, ZERO, 0x1B0), jal(found["built"]), move(A0, V0)))
+    bare = emit(JR_RA, NOP)
+    if flies:
+        tick = emit(*routine(
+            (A1, "bound") if reached else NOP, NOP,
+            ori(A0, ZERO, 0), jal(roll), ori(A1, ZERO, 100),
+            ori(A0, ZERO, 18), jal(roll), ori(A1, ZERO, 24),
+            sll(A1, V0, 16), sra(A1, A1, 16), ori(A0, ZERO, hum), jal(plain), move(A2, ZERO),
+            (ZERO, "out"), NOP if coded else OVERLAYS,
+            "bound", ori(A0, ZERO, 0), jal(roll), ori(A1, ZERO, 100),
+            ori(A0, ZERO, 24), jal(roll), ori(A1, ZERO, 30),
+            move(A1, V0), lh(A2, 0x2C, S0), (A3, "own"), NOP, move(A2, ZERO),
+            "own", ori(A0, ZERO, hum), jal(pitched), move(A3, ZERO)))
+        update = emit(*routine(jal(tick), NOP))
+        table(code, fly, [leaf, update])
+        hint = maker(code, fly)
+        factories["HintFly"] = emit(*routine(jal(leaf), NOP, jal(hint), move(A0, V0)))
+    cry = emit(*routine(jal(plain), move(A2, ZERO)))
+    passed = emit(*routine(jal(cry), NOP))
+    squeak = emit(*routine(ori(A0, ZERO, PLACE["Bat1"]), jal(cry), ori(A1, ZERO, 40)))
+    shriek = emit(*routine(ori(A0, ZERO, PLACE["Bat2"]), jal(passed), ori(A1, ZERO, 90)))
+    if shrill:
+        emit(*routine(ori(A0, ZERO, 100), jal(roll), ori(A1, ZERO, 120), sll(A1, V0, 16), sra(A1, A1, 16), jal(cry),
+                      lh(A0, 8, S0)))
+        emit(*routine(ori(A0, ZERO, 100), jal(roll), move(A1, S0), move(A1, V0), jal(cry),
+                      ori(A0, ZERO, PLACE["Bat1"])))
+        emit(*routine(ori(A0, ZERO, PLACE["Bat1"]), jal(cry), ori(A1, ZERO, 300)))
+        emit(*routine(move(A0, S0), jal(roll), ori(A1, ZERO, 120), sll(A1, V0, 16), sra(A1, A1, 16), jal(cry),
+                      ori(A0, ZERO, PLACE["Bat2"])))
+    if far:
+        emit(*routine(jal(emit(*routine(jal(passed), NOP))), ori(A1, ZERO, 70)))
+        relay = emit(*routine(jal(cry), move(A1, A2)))
+        emit(*routine(ori(A2, ZERO, 55), jal(relay), ori(A0, ZERO, PLACE["Bat1"])))
+        emit(*routine(sll(A2, A3, 16), sra(A2, A2, 16), jal(relay), NOP))
+        emit(*routine(jal(relay), NOP))
+    quiet = emit(JR_RA, NOP)
+    struct.pack_into("<6I", code.data, own - code.at, 0xFFFF0000, quiet, 0xFFFF0000, squeak, 0xFFFF0000, shriek)
+    flap = emit(*routine(lui(AT, (own + 0x8000) >> 16), addu(AT, AT, A1), lw(V0, own + 4, AT), NOP,
+                         V0 << 21 | RA << 11 | 9, NOP))
+    peck = emit(*routine(lui(AT, (own + 0x8000) >> 16), lw(V0, own + 20, AT), NOP, V0 << 21 | RA << 11 | 9, NOP))
+    table(code, bat, [leaf, flap, peck])
+    hung = maker(code, bat, BAT)
+    emit(*routine(
+        lui(AT, (sung + 0x8000) >> 16), addu(AT, AT, A1), lhu(A1, sung + 12, AT), ori(A0, ZERO, PLACE["Dove"]),
+        ori(A2, ZERO, 0), jal(pitched), move(A3, ZERO),
+        lui(V0, (sung + 0x8000) >> 16), lh(A1, sung + 12, V0), ori(A0, ZERO, PLACE["Dove"]), jal(plain), move(A2, ZERO),
+        *named(A0, sung), ori(A1, ZERO, 0), ori(A2, ZERO, 0x7FFF), jal(mono), ori(A3, ZERO, 0x7FFF),
+        *named(A0, found["spoken"]), ori(A1, ZERO, 0), ori(A2, ZERO, 0x7FFF), jal(mono), ori(A3, ZERO, 0x7FFF),
+        sll(V0, S0, 2), *named(A0, sung), addu(A0, A0, V0), ori(A1, ZERO, 0), ori(A2, ZERO, 0), jal(mono),
+        ori(A3, ZERO, 0)))
+    factories["Bat"] = emit(*routine(jal(leaf), NOP, jal(hung), move(A0, V0)))
+    if orbs:
+        table(code, orb, [leaf, leaf])
+        guard = maker(code, orb)
+        factories["SecurityOrb"] = emit(*routine(jal(leaf), NOP, jal(guard), move(A0, V0)))
+        factories["SecurityClaw"] = emit(*routine(jal(factories["SecurityOrb"]), NOP))
+        spawn = emit(*routine(jal(leaf), NOP, move(A1, V0), *named(V0, orb), sw(V0, 12, A1)))
+        factories["BoomMachine"] = emit(*routine(jal(spawn), NOP))
+    return bytes(code.data), [factories["UXB"] if kind == UNNAMED else factories.get(GAME["tlv_names"].get(kind), bare)
+                              for kind in range(KINDS)]
+
+
+def game(paths=(("R1", 1, "R1.OVL"), ("R1", 2, "R1.OVL"), ("D1", 1, "D1.OVL"), ("F1", 3, "F1.OVL")), named=None,
+         overlays=None, **shape):
+    """(the executables of a game's discs, its overlays, where they load,
+    what the readers are to find): the paths given, each loading an overlay,
+    of which D1.OVL links the classes of R1.OVL elsewhere and F1.OVL links
+    no hint fly"""
+    text, found = executable(**shape)
+    blobs, tables = {}, {}
+    for name, made in (overlays or {"R1.OVL": {}, "D1.OVL": {"pad": 5}, "F1.OVL": {"flies": False}}).items():
+        blobs[name], tables[name] = overlay(found, **made)
+    code = Assembly(LOAD, text)
+    files = ["S1.OVL"] + sorted({name for _short, _path, name in paths} | set((named or {}).values()))
+    at = {name: code.at + len(code.data) + 16 * k for k, name in enumerate(files)}
+    code.data += b"".join(f"\\{name};1".encode().ljust(16, b"\0") for name in files)
+    code.data += b"".join(struct.pack("<II", at[name], 0) for name in files) + bytes(8)
+    for short, path, name in paths:
+        bly = code.at + len(code.data)
+        code.data += f"{short}P{path}.BLY".encode().ljust(12, b"\0")
+        pathed = code.at + len(code.data)
+        code.data += bytes(28) + struct.pack(f"<{KINDS}I", *tables[name])
+        code.data += struct.pack("<3IH2x", bly, pathed, pathed, files.index((named or {}).get((short, path), name)))
+    head = bytearray(0x800)
+    struct.pack_into("<I", head, 0x18, LOAD)
+    return [bytes(head + code.data)], blobs, OVERLAYS, found
+
+
+def exoddus(first=True, apart=0):
+    """(the executables, the overlays, where the classes' load, where the
+    small ones are to be found to, what the readers are to find) of a game
+    in Exoddus's layout: a path's record names four overlays, the classes'
+    and three small ones, the first of which holds the factories that a
+    table in the classes' overlay names. The classes' code opens on the
+    door's constructor, which only its factory calls."""
+    small, kinds = OVERLAYS + 0x3E000, game_setup("AE")["tlv_names"]
+    count = max(kinds) + 1
+    classes = Assembly(OVERLAYS, bytes(16))
+    held, tabled, door = room(classes, 6), room(classes, count), room(classes, 6)
+    opened = maker(classes, door)
+    leaf = classes.emit(JR_RA, NOP)
+    update = classes.emit(*routine(jal(leaf), NOP))
+    swung = classes.emit(*routine(jal(leaf), NOP, jal(leaf), NOP))
+    table(classes, held, [leaf, update])
+    table(classes, door, [leaf, swung])
+    built = maker(classes, held, 143)
+    factories = Assembly(small, b"ABEHOIST.BAN\0\0\0\0")
+    lead = factories.emit(*routine(jal(leaf), NOP)) if first else factories.emit(JR_RA, NOP)
+    bare = factories.emit(JR_RA, NOP)
+    mine = factories.emit(*routine(jal(leaf), NOP, jal(built), move(A0, V0)))
+    made = {"UXB": mine, "Mine": lead, "Door": factories.emit(*routine(jal(leaf), NOP, jal(opened), move(A0, V0)))}
+    struct.pack_into(f"<{count}I", classes.data, tabled - OVERLAYS,
+                     *(made.get(kinds.get(kind), bare) + apart * (kind % 3) for kind in range(count)))
+    code = Assembly(LOAD)
+    files = ["ST.OVL", "MI.OVL", "L1.OVL", "L2.OVL", "L3.OVL"]
+    at = {name: LOAD + 16 * k for k, name in enumerate(files)}
+    code.data += b"".join(f"\\{name[:2]}\\{name};1".encode().ljust(16, b"\0") for name in files)
+    code.data += b"".join(struct.pack("<4I", at[name], 0, 0, 0) for name in files) + bytes(16)
+    bly = code.at + len(code.data)
+    code.data += b"MIP4.BLY".ljust(12, b"\0")
+    pathed = code.at + len(code.data)
+    code.data += bytes(24) + struct.pack("<I", tabled)
+    code.data += struct.pack("<3I4B", bly, pathed, pathed, 1, 2, 3, 4)
+    head = bytearray(0x800)
+    struct.pack_into("<I", head, 0x18, LOAD)
+    blobs = {"MI.OVL": bytes(classes.data), "L1.OVL": bytes(factories.data), "L2.OVL": bytes(64), "L3.OVL": bytes(32)}
+    return [bytes(head + code.data)], blobs, OVERLAYS, small, dict(table=held, built=built, lead=lead, mine=mine,
+                                                                   door=door, opened=opened)
