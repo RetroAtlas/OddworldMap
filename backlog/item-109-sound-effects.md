@@ -201,7 +201,7 @@ Where the sketch was wrong:
 - A spec cannot show that a click was needed, Playwright's own `evaluate` counting as a gesture, and nothing hides a page in its browser. The spec holds the page's own rule instead, no context before one of its listeners hears an event, reads a press of Escape over the protocol alone, and hides the tab by a stub of `document.hidden`.
 - A click or a key is five events, not two: a mouse's press carries the browser's leave to play and a finger's touch-down does not, a pan of the map ends in no click, and a key pressed in an open dialog is stopped by the dialog's trap for every listener wired behind it, so the listeners stand in the capture phase from `initSound`, ahead of them all.
 - One `bind` is not all a setting takes: its default beside the others', its row, and the bind's own dispatch of `settings-changed`.
-- The bodies a path asks for are its level's bank's, for every effect the sidecar carries, whatever stands on the path: with one effect, the two are one.
+- The bodies a path asks for are its level's bank's, for every effect the sidecar carries that the page has a test to hear by, whatever stands on the path.
 - The row says why for a state of the page and not for a path. On a path where nothing sounds, as on 55 of Oddysee's 74, which hold no hint fly that hums, it says nothing, and the setting's own words say what sounds.
 - The listener's rule costs silence with the gaps shown, by the figures above: whether it should then be the nearest screen as drawn is undecided.
 - A buffer needs no context, so a body is drawn onto its grid as it lands, whether or not a click has come.
@@ -292,6 +292,8 @@ Where the sketch was wrong:
 - The curated file cannot name effects alone. What ships is what the map plays, and that an effect's row keys a tone in a bank some level loads says nothing of whether anything there asks for it.
 - The emit is no function of the discs and the curated file alone: it reads the committed map, so a rebuild that moves what asks for an effect is followed by an emit, which the builder's suite holds with no disc.
 - A type is taken to ask wherever one of it is placed. Whether a placed object ever asks, a dark screen or a defused bomb, is the viewer's rules' to say, the emit carrying its sound wherever such a record stands, and an object a visitor's edit adds under a bank where the map places none of its type asks and is not heard.
+
+**A path asks for what the page can hear** (`audible` in `public/js/engine/hearing.js`, `bodyFiles` in `public/js/chrome/soundmix.js`), ahead of the second slice's emit, whose effects reach the sidecar before the rule of who hears them. A path asks for the bodies its bank plays of the effects that have a test in the hearing's table and of no other, so a sidecar carries an effect ahead of its test with the page asking for none of its bodies. `tests/unit/hearing.test.js` and `tests/unit/soundmix.test.js` hold the two, and the tie of `tools/tests/test_voice_trace.py` reads the effects heard off the table, for the files it holds a bank to. The sidecar's one effect has its test, so the page asks for what it asked for.
 
 ## Decided
 

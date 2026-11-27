@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { heardAs } from "../../public/js/engine/hearing.js";
+import { audible, heardAs } from "../../public/js/engine/hearing.js";
 
 const site = new URL("../../public/", import.meta.url);
 const hum = { effect: "HintFly", tick: 7, volume: 22, pitch: -89 };
@@ -21,9 +21,12 @@ test("hearing: a sound on no screen is heard by none, and no screen hears any", 
   assert.equal(heardAs(hum, null, null), null);
 });
 
-test("hearing: an effect whose calls have no test here is not heard", () => {
-  for (const effect of ["SligShoot", "constructor", ""])
+test("hearing: an effect whose calls have no test here is not heard, and is said to be inaudible", () => {
+  for (const effect of ["SligShoot", "constructor", ""]) {
     assert.equal(heardAs({ ...hum, effect }, 5, 5), null, effect);
+    assert.equal(audible(effect), false, effect);
+  }
+  assert.equal(audible(hum.effect), true);
 });
 
 test("hearing: every effect a sidecar names is heard on its own screen", () => {

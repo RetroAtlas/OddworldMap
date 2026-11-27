@@ -316,7 +316,7 @@ class PortLiterals(unittest.TestCase):
     ASKED = ({"balance": 1, "bend": 1, "clamp": 1, "decode": 8, "ends": 4, "gain": 2, "gauss": 1, "grid": 6,
               "keyed": 16, "main": 1, "pitch": 5, "place": 1, "rate": 1, "repitch": 9, "shape": 5, "sides": 7,
               "sounded": 10, "step": 1, "stream": 2, "taken": 3, "voice": 17},
-             {"bodyBuffer": 1, "bodyFiles": 5, "grid": 1, "keyed": 4, "sounded": 4, "voices": 11})
+             {"bodyBuffer": 1, "bodyFiles": 6, "grid": 1, "keyed": 4, "sounded": 4, "voices": 11})
 
     @classmethod
     def setUpClass(cls):
@@ -602,9 +602,12 @@ class PortLiterals(unittest.TestCase):
             r'assert\.equal\(voices\(heard, SOUNDS, "(\w+)"\)\.length, (\d+)\);')
         self.assertEqual(len(voice_trace.call(self.tables, self.WORD, bank, int(volume), int(to))), int(count))
 
-    def test_the_files_the_test_has_a_bank_play_are_the_ones_the_models_voices_play_there(self):
+    def test_the_files_the_test_has_a_bank_play_are_the_ones_the_models_voices_play_there_of_the_effects_heard(self):
         files = dict(zip(("LONG", "SHORT"), self.one(self.mix, r'const LONG = "([^"]+)", SHORT = "([^"]+)";')))
-        swept = voice_trace.sweep(self.tables)["effects"].values()
+        hearing = " ".join((ROOT / "public" / "js" / "engine" / "hearing.js").read_text().split())
+        heard = re.findall(r"(\w+): \w+", self.one(hearing, r"const TESTS = \{([^{}]*)\};"))
+        self.assertIn(self.WORD, heard)
+        swept = [banks for word, banks in voice_trace.sweep(self.tables)["effects"].items() if word in heard]
         played = re.findall(r'bodyFiles\(SOUNDS, "(\w+)"\), \[(LONG|SHORT)?\]\)', self.mix)
         self.assertEqual(len(played), self.PLAYED)
         for bank, file in played:

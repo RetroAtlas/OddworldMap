@@ -649,14 +649,17 @@ test("soundmix: a level sounds through the bank its record names, or through non
   assert.equal(bankOf({ ...SOUNDS, levels: { R1: null } }, { short: "R1" }), null);
 });
 
-test("soundmix: a bank's files are the bodies its effects' tones play, each once", () => {
+test("soundmix: a bank's files are the bodies the tones of its effects that can be heard play, each once", () => {
   assert.deepEqual(bodyFiles(SOUNDS, "E1SNDFX"), [LONG]);
   assert.deepEqual(bodyFiles(SOUNDS, "MLSNDFX"), [SHORT]);
   assert.deepEqual(bodyFiles(SOUNDS, "D2ENDER"), []);
   assert.deepEqual(bodyFiles(SOUNDS, "NOWHERE"), []);
   const row = (...files) => ({ tones: { BANK: files.map((file) => ({ file })) } });
-  const sounds = { effects: { One: row("a", "b"), Two: row("b", "c"), Three: { tones: {} } } };
-  assert.deepEqual(bodyFiles(sounds, "BANK"), ["a", "b", "c"]);
+  const sounds = {
+    effects: { Bell: row("x", "a"), HintFly: row("a", "b", "a"), constructor: row("y") },
+  };
+  assert.deepEqual(bodyFiles(sounds, "BANK"), ["a", "b"]);
+  assert.deepEqual(bodyFiles({ effects: { HintFly: { tones: {} } } }, "BANK"), []);
 });
 
 // a mixer that keeps what is asked of its buses, in the order asked

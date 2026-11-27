@@ -1,7 +1,7 @@
 // The listener a view elects, the zoom's gain, a page's silences and a pass over a paint's records.
 
 import { SPRITE_ZOOM } from "../config.js";
-import { heardAs } from "../engine/hearing.js";
+import { audible, heardAs } from "../engine/hearing.js";
 import { resolveSounds } from "../engine/motion.js";
 import { HERTZ, grid, keyed, sounded, tones } from "../engine/spu.js";
 import { drawX, drawY, worldX, worldY } from "../model/geometry.js";
@@ -98,10 +98,12 @@ export function hear(stepped, cam, memo) {
 // the bank a level's paths sound through, or null where a sidecar names none for it
 export const bankOf = (sounds, lvl) => sounds.levels[lvl.short]?.bank ?? null;
 
-// the files of the bodies a sidecar's effects play in a bank, each once
+// the files of the bodies a bank plays of a sidecar's effects that can be heard, each once
 export const bodyFiles = (sounds, bank) => [
   ...new Set(
-    Object.values(sounds.effects).flatMap((row) => tones(row, bank).map((tone) => tone.file)),
+    Object.entries(sounds.effects).flatMap(([effect, row]) =>
+      audible(effect) ? tones(row, bank).map((tone) => tone.file) : [],
+    ),
   ),
 ];
 
