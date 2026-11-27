@@ -1,0 +1,309 @@
+{
+ "volume": 127,
+ "levels": {
+  "R1": {
+   "bank": "RFSNDFX",
+   "reverb": 16
+  },
+  "E1": {
+   "bank": "E1SNDFX",
+   "reverb": 16
+  },
+  "L1": {
+   "bank": "MLSNDFX",
+   "reverb": 23
+  },
+  "F1": {
+   "bank": "F1SNDFX",
+   "reverb": 16
+  },
+  "F2": {
+   "bank": "F2SNDFX",
+   "reverb": 23
+  },
+  "F4": {
+   "bank": "F2ENDER",
+   "reverb": 23
+  },
+  "D1": {
+   "bank": "D1SNDFX",
+   "reverb": 16
+  },
+  "D2": {
+   "bank": "D2SNDFX",
+   "reverb": 23
+  },
+  "D7": {
+   "bank": "D2ENDER",
+   "reverb": 23
+  },
+  "E2": {
+   "bank": "E2SNDFX",
+   "reverb": 23
+  },
+  "R2": {
+   "bank": "RFSNDFX",
+   "reverb": 16
+  },
+  "R6": {
+   "bank": "RFENDER",
+   "reverb": 16
+  },
+  "C1": {
+   "bank": "OPTSNDFX",
+   "reverb": 16
+  },
+  "S1": {
+   "bank": "OPTSNDFX",
+   "reverb": 16
+  }
+ },
+ "effects": {
+  "HintFly": {
+   "block": 0,
+   "program": 27,
+   "note": 60,
+   "volume": 50,
+   "pitch_min": -127,
+   "pitch_max": 127,
+   "tones": {
+    "D1SNDFX": [
+     {
+      "priority": 0,
+      "mode": 4,
+      "volume": 127,
+      "pan": 64,
+      "centre": 84,
+      "shift": 0,
+      "key_min": 0,
+      "key_max": 127,
+      "vibrato_width": 0,
+      "vibrato_time": 0,
+      "portamento_width": 0,
+      "portamento_time": 0,
+      "bend_min": 127,
+      "bend_max": 127,
+      "reserved1": 177,
+      "reserved2": 178,
+      "adsr1": 33023,
+      "adsr2": 57315,
+      "program": 27,
+      "body": 44,
+      "reserved3": 192,
+      "reserved4": 193,
+      "reserved5": 194,
+      "reserved6": 195,
+      "file": "sounds/ao/e65f2a6fe42f.vb"
+     }
+    ],
+    "D2ENDER": [],
+    "D2SNDFX": [
+     {
+      "priority": 0,
+      "mode": 4,
+      "volume": 127,
+      "pan": 64,
+      "centre": 84,
+      "shift": 0,
+      "key_min": 0,
+      "key_max": 127,
+      "vibrato_width": 0,
+      "vibrato_time": 0,
+      "portamento_width": 0,
+      "portamento_time": 0,
+      "bend_min": 127,
+      "bend_max": 127,
+      "reserved1": 177,
+      "reserved2": 178,
+      "adsr1": 33023,
+      "adsr2": 57312,
+      "program": 27,
+      "body": 55,
+      "reserved3": 192,
+      "reserved4": 193,
+      "reserved5": 194,
+      "reserved6": 195,
+      "file": "sounds/ao/70dce2fd71b6.vb"
+     }
+    ],
+    "E1SNDFX": [
+     {
+      "priority": 0,
+      "mode": 4,
+      "volume": 127,
+      "pan": 64,
+      "centre": 84,
+      "shift": 0,
+      "key_min": 0,
+      "key_max": 127,
+      "vibrato_width": 0,
+      "vibrato_time": 0,
+      "portamento_width": 0,
+      "portamento_time": 0,
+      "bend_min": 127,
+      "bend_max": 127,
+      "reserved1": 177,
+      "reserved2": 178,
+      "adsr1": 33023,
+      "adsr2": 57312,
+      "program": 27,
+      "body": 47,
+      "reserved3": 192,
+      "reserved4": 193,
+      "reserved5": 194,
+      "reserved6": 195,
+      "file": "sounds/ao/e65f2a6fe42f.vb"
+     }
+    ],
+    "E2SNDFX": [
+     {
+      "priority": 0,
+      "mode": 4,
+      "volume": 127,
+      "pan": 64,
+      "centre": 84,
+      "shift": 0,
+      "key_min": 0,
+      "key_max": 127,
+      "vibrato_width": 0,
+      "vibrato_time": 0,
+      "portamento_width": 0,
+      "portamento_time": 0,
+      "bend_min": 127,
+      "bend_max": 127,
+      "reserved1": 177,
+      "reserved2": 178,
+      "adsr1": 33023,
+      "adsr2": 57312,
+      "program": 27,
+      "body": 56,
+      "reserved3": 192,
+      "reserved4": 193,
+      "reserved5": 194,
+      "reserved6": 195,
+      "file": "sounds/ao/e65f2a6fe42f.vb"
+     }
+    ],
+    "F1SNDFX": [
+     {
+      "priority": 0,
+      "mode": 4,
+      "volume": 127,
+      "pan": 64,
+      "centre": 84,
+      "shift": 0,
+      "key_min": 0,
+      "key_max": 127,
+      "vibrato_width": 0,
+      "vibrato_time": 0,
+      "portamento_width": 0,
+      "portamento_time": 0,
+      "bend_min": 127,
+      "bend_max": 127,
+      "reserved1": 177,
+      "reserved2": 178,
+      "adsr1": 33023,
+      "adsr2": 57312,
+      "program": 27,
+      "body": 53,
+      "reserved3": 192,
+      "reserved4": 193,
+      "reserved5": 194,
+      "reserved6": 195,
+      "file": "sounds/ao/e65f2a6fe42f.vb"
+     }
+    ],
+    "F2ENDER": [],
+    "F2SNDFX": [
+     {
+      "priority": 0,
+      "mode": 4,
+      "volume": 127,
+      "pan": 64,
+      "centre": 84,
+      "shift": 0,
+      "key_min": 0,
+      "key_max": 127,
+      "vibrato_width": 0,
+      "vibrato_time": 0,
+      "portamento_width": 0,
+      "portamento_time": 0,
+      "bend_min": 127,
+      "bend_max": 127,
+      "reserved1": 177,
+      "reserved2": 178,
+      "adsr1": 33023,
+      "adsr2": 57312,
+      "program": 27,
+      "body": 50,
+      "reserved3": 192,
+      "reserved4": 193,
+      "reserved5": 194,
+      "reserved6": 195,
+      "file": "sounds/ao/e65f2a6fe42f.vb"
+     }
+    ],
+    "MLSNDFX": [
+     {
+      "priority": 0,
+      "mode": 4,
+      "volume": 127,
+      "pan": 64,
+      "centre": 84,
+      "shift": 0,
+      "key_min": 0,
+      "key_max": 127,
+      "vibrato_width": 0,
+      "vibrato_time": 0,
+      "portamento_width": 0,
+      "portamento_time": 0,
+      "bend_min": 127,
+      "bend_max": 127,
+      "reserved1": 177,
+      "reserved2": 178,
+      "adsr1": 33023,
+      "adsr2": 57312,
+      "program": 27,
+      "body": 39,
+      "reserved3": 192,
+      "reserved4": 193,
+      "reserved5": 194,
+      "reserved6": 195,
+      "file": "sounds/ao/70dce2fd71b6.vb"
+     }
+    ],
+    "OPTSNDFX": [],
+    "RFENDER": [],
+    "RFSNDFX": [
+     {
+      "priority": 0,
+      "mode": 4,
+      "volume": 127,
+      "pan": 64,
+      "centre": 84,
+      "shift": 0,
+      "key_min": 0,
+      "key_max": 127,
+      "vibrato_width": 0,
+      "vibrato_time": 0,
+      "portamento_width": 0,
+      "portamento_time": 0,
+      "bend_min": 127,
+      "bend_max": 127,
+      "reserved1": 177,
+      "reserved2": 178,
+      "adsr1": 33023,
+      "adsr2": 57312,
+      "program": 27,
+      "body": 48,
+      "reserved3": 192,
+      "reserved4": 193,
+      "reserved5": 194,
+      "reserved6": 195,
+      "file": "sounds/ao/e65f2a6fe42f.vb"
+     }
+    ]
+   }
+  }
+ }
+}

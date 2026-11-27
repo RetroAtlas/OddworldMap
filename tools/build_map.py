@@ -34,6 +34,7 @@ from oddmap.messages import write_messages
 from oddmap.paths import HERE, SITE
 from oddmap.release import Base, Release, census_lines, compare, compare_code, write_release
 from oddmap.releases import load_releases, order_discs, release_images
+from oddmap.sounds import SOUND_EFFECTS, curated, write_sounds
 from oddmap.sprites import SHEETS_DIR, write_sprites
 from oddmap.tables import AE_LEVEL_DISPLAY, AO_R2_ZULAGS
 from oddmap.tlv import resolve_path_meta, walk_obj_region
@@ -93,6 +94,10 @@ def main():
                          "enum_labels_{ao,ae}.json and relive_export_{ao,ae}.json from the "
                          "committed caches, and releases.json from the release table (no disc "
                          "needed) and exit")
+    ap.add_argument("--emit-sound", action="store_true",
+                    help="write the game's sound sidecar sounds_{ao,ae}.json and, under sounds/, a file for each "
+                         "sample body it names, read off the discs for the effects tools/data/sound_effects.json "
+                         "names, and exit")
     ap.add_argument("--reencode-images", action="store_true",
                     help="re-emit every PNG under --out/cams from its own pixels through the installed "
                          "oxipng, restamp sw.js and exit (no disc needed): the committed pixels are the "
@@ -135,9 +140,15 @@ def main():
         return
 
     game = game_setup(args.game)
+    if args.emit_sound and not curated(args.game):
+        print(f"{args.game}: {SOUND_EFFECTS.name} names no effect of it, so no sound is written")
+        return
     discs_arg = args.disc or [p for p in os.environ.get(game["env"], "").split(os.pathsep) if p]
     if not discs_arg:
         ap.error(f"no disc image: pass --disc or set ${game['env']}")
+    if args.emit_sound:
+        write_sounds(args.game, game, [Disc(p) for p in discs_arg], Path(args.out))
+        return
 
     ensure_tools()
     out = Path(args.out)
