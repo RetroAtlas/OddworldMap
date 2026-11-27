@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""Print what the PlayStation makes of the sound the site ships, off the models
+in tools/oddmap/voice.py and tools/oddmap/spu.py: what tests/unit/spu.test.js
+and tests/unit/soundmix.test.js hold the viewer's port of the two to.
+
+    python3 tools/voice_trace.py AO
+    python3 tools/voice_trace.py AO HintFly E1SNDFX --volume 22 --pitch=-122
+    python3 tools/voice_trace.py AO HintFly E1SNDFX --volume 24 --pitch=-260..-1,1..260
+    python3 tools/voice_trace.py AO sounds/ao/e65f2a6fe42f.vb --at 0x3c6,0x438 --grid 4,2
+
+A game, then one of three. Nothing, for every effect in every bank, at its
+row's own volume with its voices left as keyed, and every body. An effect's
+word and a bank, for the game's call for the effect there: --volume, the
+volumes the player is handed (default 0, which is the row's own), and --pitch,
+the pitches its voices are changed to, in 128ths of a semitone (default none,
+which changes no voice). Or a body's file: --at, the pitches a voice of it is
+drawn at, as the SPU is handed one, 0x1000 a sample. --grid is how many frames
+to a sample a body is drawn at for a browser (default 4, the viewer's), one
+for a call and any for a body. A list is numbers between commas, a run of them
+its two ends about two dots. The tables are the ones the viewer ships: the
+game's sound sidecar and the bodies it names.
+
+Four readings in it are the map's and live here, not in the models. A bank is
+what the sidecar carries of one: the row's program alone, counting the tones
+listed for the row in their order, the bank's own volume and the program's
+whole and centred, as the emit refuses any that is not, the second bank
+opened, as a level's is, and a voice's body the file listed with its tone. A
+call is the game's mono player in a library that sounds nothing else, so every
+tone finds a voice of its own, as every tone has in the page. Its pitch is not
+rolled here: a brain of the map's settles a sound's pitch on dice of its own,
+so the player's roll comes to the pitch given, and for none it is handed ends
+at which it changes no voice. And what a browser plays of a voice is the
+page's: the rate of its body's grid, which is the voice's rate over the rate
+of the pitch the grid is drawn at, 0x1000 over its frames to a sample, and
+each side's gain with the gain of the game's main volume.
+
+Prints JSON. For a call, `calls`, each its `volume`, its `pitch` and its
+`voices` in the key-on's order, or `refused` with the model's words for it: a
+voice is its body's `file`, the `pitch`, `left` and `right` the SPU is handed,
+the tone's `adsr1` and `adsr2`, whether it is sent to the `reverb`, its
+`priority`, and of what a browser plays the `rate` and the two `gains`. For a
+body, its `bytes`, the block it ends on (`end`), whether it goes round from
+there (`repeat`), the block it goes back to (`start`) and the sample (`loop`);
+its `samples`, with the place and the size of their `peak`; and `voices` by
+pitch and `grids` by frames to a sample. Samples and frames are told alike:
+their `count`, their `digest`, the place of the first that `sounds`, the
+twelve from there (`first`) and the `last` four. For a game, the main `volume`
+the sidecar has; `effects`, by word and by bank, the call's voices; and
+`bodies`, by file.
+"""
+import argparse
+import collections
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+from oddmap import spu, voice  # noqa: E402
+from oddmap.games import GAMES  # noqa: E402
+from oddmap.paths import SITE  # noqa: E402
+from oddmap.sound import PROGRAMS, Bank, Effect, Header, Program, Tone  # noqa: E402
+
+GRID = 4                            # the frames to a sample the viewer draws a body at
+WHOLE = 127                         # a volume that lowers nothing
+NONE, ROLLED = (0, 0), (0, 1)       # the ends of a pitch a player changes no voice at, and ends it rolls between
+
+Tables = collections.namedtuple("Tables", "game volume effects bodies")
+
+
+def committed(game_key):
+    """the tables the viewer ships for a game: its main volume, each effect's
+    row with the tones the sidecar lists for it by bank, and the bodies those
+    name"""
+    doc = json.loads((SITE / GAMES[game_key]["sounds_file"]).read_text())
+    effects = {word: (Effect(word, *(held[field] for field in Effect._fields[1:])), held["tones"])
+               for word, held in doc["effects"].items()}
+    files = dict.fromkeys(tone["file"] for _, banks in effects.values() for tones in banks.values() for tone in tones)
+    return Tables(game_key, doc["volume"], effects, {file: (SITE / file).read_bytes() for file in sorted(files)})
+
+
+def bank(row, tones):
+    """a bank as the model opens one, of what a sidecar carries of it: the
+    row's program alone, counting the tones listed for the row, the bank's
+    own volume and the program's whole and centred"""
+    held = [Tone(**{field: tone[field] for field in Tone._fields}) for tone in tones]
+    programs = [Program(0, 0, 0, 0, 0, 0, 0, voice.M32, voice.M32)] * PROGRAMS
+    if held:
+        programs[row.program] = Program(len(held), WHOLE, 0, 0, voice.CENTRE, 0, 0, voice.M32, voice.M32)
+    header = Header(b"pBAV", 7, 0, 0, 0, int(bool(held)), len(held), 255, WHOLE, voice.CENTRE, 0, 0, voice.M32)
+    return Bank(header, programs, {row.program: held} if held else {}, [b""] * 256)
+
+
+class Rolled(voice.World):
+    """the model's world for one call, whose pitch a brain of the map's has
+    settled: the player's roll comes to that pitch"""
+    def __init__(self, game_key, to):
+        super().__init__(game_key, ())
+        self.to = to
+
+    def roll(self, low, high):
+        return self.to
+
+
+def played(keyed, volume, finer):
+    """what a browser plays of a voice: the rate of its body's grid, drawn at
+    so many frames to a sample, and each side's gain with the gain of the
+    game's main volume"""
+    over = voice.gain(voice.main(volume))
+    return {"rate": voice.rate(keyed.pitch) / voice.rate(0x1000 // finer),
+            "gains": [voice.gain(keyed.left) * over, voice.gain(keyed.right) * over]}
+
+
+def call(tables, word, name, volume=0, to=None, finer=GRID):
+    """the voices the game's player keys of an effect's row in a bank, in the
+    key-on's order, at a volume and changed to a pitch, or to none"""
+    row, banks = tables.effects[word]
+    world = Rolled(tables.game, to)
+    world.open(bank(row, ()))
+    world.blocks = [world.open(bank(row, banks[name]))]
+    mask = world.play(row, volume, *(NONE if to is None else ROLLED))
+    return [{"file": banks[name][keyed.slot]["file"], "pitch": keyed.pitch, "left": keyed.left, "right": keyed.right,
+             "adsr1": keyed.adsr1, "adsr2": keyed.adsr2, "reverb": bool(world.reverb >> index & 1),
+             "priority": keyed.priority, **played(keyed, tables.volume, finer)}
+            for index, keyed in enumerate(world.voices) if mask != -1 and mask >> index & 1]
+
+
+def calls(tables, word, name, volumes=(0,), pitches=(None,), finer=GRID):
+    """the calls for an effect in a bank at each volume and each pitch, as the
+    JSON's object"""
+    out = []
+    for volume in volumes:
+        for to in pitches:
+            try:
+                out.append({"volume": volume, "pitch": to, "voices": call(tables, word, name, volume, to, finer)})
+            except ValueError as refused:
+                out.append({"volume": volume, "pitch": to, "refused": str(refused)})
+    return {"game": tables.game, "effect": word, "bank": name, "grid": finer, "calls": out}
+
+
+def told(samples):
+    """samples or frames as the JSON tells them: how many, their digest, the
+    place of the first that sounds, the twelve from there and the last four"""
+    sounds = next((at for at, sample in enumerate(samples) if sample), None)
+    return {"count": len(samples), "digest": spu.digest(samples), "sounds": sounds,
+            "first": [] if sounds is None else samples[sounds:sounds + 12], "last": samples[-4:]}
+
+
+def sampled(data, pitches=(), grids=(GRID,)):
+    """a body's bytes under the SPU's model: how a voice goes through it, its
+    samples, a voice of it at each pitch and its grid at each count of frames
+    to a sample"""
+    form, got = spu.shape(data), spu.decode(data)
+    peak = max(range(len(got.samples)), key=lambda at: abs(got.samples[at]))
+    return {"bytes": len(data), "end": form.end, "repeat": form.repeat, "start": form.start, "loop": got.loop,
+            "samples": {**told(got.samples), "peak": [peak, got.samples[peak]]},
+            "voices": {pitch: told(spu.voice(data, pitch)) for pitch in pitches},
+            "grids": {finer: told(spu.voice(data, 0x1000 // finer)) for finer in grids}}
+
+
+def body(tables, file, pitches=(), grids=(GRID,)):
+    """a shipped body, as the JSON's object"""
+    return {"game": tables.game, "body": file, **sampled(tables.bodies[file], pitches, grids)}
+
+
+def sweep(tables, finer=GRID):
+    """every effect in every bank, at its row's own volume with its voices
+    left as keyed, and every body, as the JSON's object"""
+    return {"game": tables.game, "volume": tables.volume, "grid": finer,
+            "effects": {word: {name: call(tables, word, name, finer=finer) for name in banks}
+                        for word, (_, banks) in tables.effects.items()},
+            "bodies": {file: sampled(data, grids=(finer,)) for file, data in tables.bodies.items()}}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("game", choices=sorted(GAMES))
+    ap.add_argument("what", nargs="*", help="an effect's word and a bank, or a body's file")
+    ap.add_argument("--volume", default="")
+    ap.add_argument("--pitch", default="")
+    ap.add_argument("--at", default="")
+    ap.add_argument("--grid", default="")
+    args = ap.parse_args(argv)
+
+    def numbers(option):
+        out = []
+        try:
+            for part in filter(None, getattr(args, option).split(",")):
+                low, dots, high = part.partition("..")
+                run = range(int(low, 0), int(high if dots else low, 0) + 1)
+                if not run:
+                    raise ValueError
+                out += run
+        except ValueError:
+            ap.error(f"--{option} takes whole numbers between commas, a run of them as its two ends about two dots")
+        return out
+
+    volumes, pitches, at, grids = (numbers(option) for option in ("volume", "pitch", "at", "grid"))
+    grids = grids or [GRID]
+    if any(finer < 1 or 0x1000 % finer for finer in grids):
+        ap.error("--grid takes counts of frames to a sample that divide the 0x1000 a sample is")
+    if not (SITE / GAMES[args.game]["sounds_file"]).is_file():
+        sys.exit(f"the site ships no sound of {args.game}'s")
+    tables = committed(args.game)
+    try:
+        if not args.what:
+            if volumes or pitches or at or len(grids) > 1:
+                ap.error("a game's effects and bodies take --grid alone, and one")
+            out = sweep(tables, *grids)
+        elif len(args.what) == 2:
+            word, name = args.what
+            if at or len(grids) > 1:
+                ap.error("a call takes --volume, --pitch and one --grid")
+            if name not in tables.effects.get(word, (None, ()))[1]:
+                sys.exit(f"the sidecar lists no effect {word} in a bank {name}")
+            out = calls(tables, word, name, volumes or [0], pitches or [None], *grids)
+        elif len(args.what) == 1:
+            if volumes or pitches:
+                ap.error("a body takes --at and --grid")
+            if args.what[0] not in tables.bodies:
+                sys.exit(f"the sidecar names no body {args.what[0]}")
+            out = body(tables, args.what[0], at, grids)
+        else:
+            ap.error("after the game comes nothing, an effect's word and a bank, or a body's file")
+    except ValueError as refused:
+        sys.exit(str(refused))
+    print(json.dumps(out, indent=1))
+
+
+if __name__ == "__main__":
+    main()

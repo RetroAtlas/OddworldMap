@@ -521,6 +521,16 @@ const voiced = (record, file, rate, gain, tone = HUM) => ({
   adsr1: tone.adsr1,
   adsr2: tone.adsr2,
 });
+// what a browser plays of each asking of Stock Yards' first swarm through twenty ticks: [rate, gain]
+const SOUNDING = [
+  [1.0400390625, 0.020079340785741806],
+  [0.943359375, 0.029966432601213455],
+  [1.0546875, 0.020079340785741806],
+  [0.95703125, 0.029966432601213455],
+  [1.025390625, 0.032773878425359726],
+  [1.0107421875, 0.020079340785741806],
+  [1.0478515625, 0.020079340785741806],
+];
 
 test("soundmix: a swarm's askings come to voices in the bank its level loads, from what a paint leaves", () => {
   resetScene();
@@ -536,18 +546,9 @@ test("soundmix: a swarm's askings come to voices in the bank its level loads, fr
     [16, 18, 30],
     [19, 18, 110],
   ]);
-  const sounding = [
-    [1.0400390625, 0.020079340785741806],
-    [0.943359375, 0.029966432601213455],
-    [1.0546875, 0.020079340785741806],
-    [0.95703125, 0.029966432601213455],
-    [1.025390625, 0.032773878425359726],
-    [1.0107421875, 0.020079340785741806],
-    [1.0478515625, 0.020079340785741806],
-  ];
   assert.deepEqual(
     voices(heard, SOUNDS, "E1SNDFX"),
-    sounding.map(([rate, gain]) => voiced(stock.record, LONG, rate, gain)),
+    SOUNDING.map(([rate, gain]) => voiced(stock.record, LONG, rate, gain)),
   );
 });
 
@@ -697,9 +698,9 @@ test("soundmix: a pass sets the effects' level by the zoom and starts each voice
   for (let tick = 1; tick <= 5; tick++) said.push(soundPass(mix, memo, sceneOf(stock, tick)));
   assert.deepEqual(mix.asked, [
     ["effects", "level", 1, undefined],
-    played(stock.record, 1.0400390625, 0.020079340785741806),
+    played(stock.record, ...SOUNDING[0]),
     ...[2, 3, 4, 5].map(() => ["effects", "level", 1, undefined]),
-    played(stock.record, 0.943359375, 0.029966432601213455),
+    played(stock.record, ...SOUNDING[1]),
   ]);
   assert.deepEqual(
     said,
@@ -717,10 +718,10 @@ test("soundmix: a pass at a time of the mixer's clock cuts, sets the level and s
   soundPass(mix, memo, sceneOf(stock, 1, 0.5), 1.5);
   assert.deepEqual(mix.asked, [
     ["effects", "level", 1, 0.5],
-    played(stock.record, 1.0400390625, 0.020079340785741806, 0.5),
+    played(stock.record, ...SOUNDING[0], 0.5),
     ["effects", "cut", stock.record, 1.5],
     ["effects", "level", 0.5, 1.5],
-    played(stock.record, 1.0400390625, 0.020079340785741806, 1.5),
+    played(stock.record, ...SOUNDING[0], 1.5),
   ]);
 });
 
@@ -760,7 +761,7 @@ test("soundmix: a quiet pass cuts every voice and passes over what the paint ste
     for (let tick = 1; tick <= 5; tick++) soundPass(after, memo, sceneOf(stock, tick));
     assert.deepEqual(
       after.asked.filter(([, what]) => what !== "level"),
-      [played(stock.record, 0.943359375, 0.029966432601213455)],
+      [played(stock.record, ...SOUNDING[1])],
     );
   }
 });

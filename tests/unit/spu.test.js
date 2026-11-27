@@ -82,6 +82,8 @@ const WAVE = body([0x04, 6, RAMP], [0x14, 0, ODD], [0x23, 2, RAMP], [0x02, 3, OD
 const LATER = body([0x03, 4, ODD], [0x14, 4, RAMP], [0x12, 3, ODD]);
 // a body that ends, with a block of sound after its end
 const ONCE = body([0x04, 4, RAMP], [0x14, 1, ODD], [0x00, 0, SEVENS]);
+// a body whose first block a filter opens
+const OPENS = body([0x24, 1, RAMP]);
 
 // [file, end, start, samples, digest, first to sound, its twelve, peak's place, peak, last four]
 const DECODED = [
@@ -272,6 +274,10 @@ test("spu: a nibble is moved down by its block's shift and a filter adds its sha
     opens.map((_, block) => [...samples.subarray(28 * block, 28 * block + 4)]),
     opens,
   );
+});
+
+test("spu: a filter that has decoded nothing adds its share of two samples of silence", () => {
+  assert.deepEqual([...decode(OPENS).samples.subarray(0, 6)], [0, 256, 972, 2306, 4377, 7270]);
 });
 
 test("spu: a sample is held to sixteen bits, and the held one is what the next two read", () => {
@@ -489,6 +495,7 @@ test("spu: a voice's counter steps by its pitch, held at the fastest, past thirt
     [1024, 1024],
     [16383, 16383],
     [16384, 16383],
+    [33792, 16383],
     [65535, 16383],
     [66560, 1024],
   ])
@@ -640,6 +647,7 @@ test("spu: a voice's sides pass its tone's volume and pan and the caller's pan, 
     [24, 90, 127, 100, 36, 585],
     [24, 100, 127, 90, 37, 585],
     [255, 64, 127, 64, 513, 513],
+    [255, 64, 255, 64, 4120, 4120],
     [256, 64, 127, 64, 0, 0],
     [128, 64, 127, 64, 16642, 16642],
     [1, 0, 255, 200, 2874, 0],
@@ -837,12 +845,17 @@ test("spu: a pitch far from the row's own reads off the table, cuts to nothing o
     else assert.equal(keyed(ROW, "E1SNDFX", 24, to)[0].pitch, word, `${to}`);
 });
 
-test("spu: the hum's tone reads its table at every pitch from -4607 up", () => {
-  for (const bank of ["E1SNDFX", "MLSNDFX", "D1SNDFX"])
+test("spu: the hum's tone reads its table at every pitch from -4607 up, and its words are the model's", () => {
+  const sha = "f2ebe161d4b0ab78cdabdcc2e0fa9bad113a06d4";
+  for (const bank of ["E1SNDFX", "MLSNDFX", "D1SNDFX"]) {
+    const words = [];
     for (let to = -4607; to <= 0x7fff; to++) {
       const [{ pitch: word }] = keyed(ROW, bank, 24, to);
       assert.ok(Number.isInteger(word) && word >= 0 && word <= 0xffff, `${bank} at ${to}: ${word}`);
+      words.push(word);
     }
+    assert.equal(digest(words), sha, bank);
+  }
 });
 
 test("spu: a voice is keyed at its tone's pitch before it is changed, so a tone that reads off the table is refused", () => {
