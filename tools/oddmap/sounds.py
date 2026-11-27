@@ -1,6 +1,7 @@
 """What of a game's sound the site serves: the sidecar the viewer voices an
 effect from, and a file for each sample body it names, the disc's own bytes
 named for them. Only the effects tools/data/sound_effects.json names ship,
+each for the banks under which the map places an object that asks for it,
 and of a bank only the bodies that the tones their rows key play.
 
 The viewer voices an effect from the sidecar alone. It carries a row, each
@@ -14,7 +15,7 @@ import shutil
 
 from oddmap import records, sound, spu, voice, voicecode
 from oddmap.exe import Image, executable, one
-from oddmap.paths import HERE
+from oddmap.paths import HERE, SITE
 
 SOUND_EFFECTS = HERE / "data" / "sound_effects.json"
 PLAYED = "SoundEffect"              # the table the game's calls for an effect index, which its players are found by
@@ -27,8 +28,8 @@ Read = collections.namedtuple("Read", "tables banks levels volume")
 
 
 def curated(game_key):
-    """{a table of effects: the words of its rows that ship} for a game, as
-    the curated file names them"""
+    """{a table of effects: {the word of a row that ships: the types of
+    object that ask for it}} for a game, as the curated file names them"""
     return json.loads(SOUND_EFFECTS.read_text())[game_key]
 
 
@@ -81,21 +82,49 @@ def keyed(game_key, row, bank):
     return out
 
 
-def sidecar(game_key, game, effects, banks, levels, volume):
+def standing(data, levels):
+    """{a bank: the types of the objects placed on the paths played through
+    it}, by a game's map data and its levels as the sidecar has them, what
+    is placed on a path that plays through no bank standing under none. A
+    path plays through its level's bank."""
+    out = {}
+    for level in data["levels"]:
+        if level["short"] not in levels:
+            raise SystemExit(f"sound: the map's data lists {level['short']}, of which the discs given hold no archive")
+        held = levels[level["short"]]
+        for path in level["paths"]:
+            out.setdefault(held and held["bank"], set()).update(placed["name"] for placed in path["tlvs"])
+    return out
+
+
+def asked(stood, kinds):
+    """the banks under which an object of one of the types given is placed,
+    in order"""
+    return sorted(name for name, placed in stood.items() if name and placed.intersection(kinds))
+
+
+def sidecar(game_key, game, effects, banks, levels, volume, data):
     """(the sidecar, {a body's file: its bytes}): the game's main volume;
     each level's bank and reverb depth, or none for a level with no record;
     and each effect by its word, its row and the tones it keys in each bank
-    a level loads, a tone its bank's whole record with its body's file. An
-    effect that keys nothing anywhere would ship nothing and is refused."""
+    under which the map's data places an object that asks for it, a tone
+    its bank's whole record with its body's file. An effect is its row with
+    the types of object that ask for it. A type the data places nowhere
+    asks for nothing and is refused, as is an effect that keys nothing
+    under any of its objects, which would ship nothing."""
     doc = {"volume": volume,
            "levels": {short: held and dict(zip(("bank", "reverb"), held)) for short, held in levels.items()},
            "effects": {}}
+    stood = standing(data, doc["levels"])
     files = {}
-    for word, row in sorted(effects.items()):
+    for word, (row, kinds) in sorted(effects.items()):
+        for kind in kinds:
+            if not any(kind in placed for placed in stood.values()):
+                raise SystemExit(f"sound: {kind} is to ask for {word}, and the map's data places none")
         tones = {}
-        for name, bank in sorted(banks.items()):
+        for name in asked(stood, kinds):
             try:
-                held = keyed(game_key, row, bank)
+                held = keyed(game_key, row, banks[name])
             except ValueError as refused:
                 raise SystemExit(f"sound: {word} in {name}: {refused}") from None
             tones[name] = []
@@ -105,7 +134,7 @@ def sidecar(game_key, game, effects, banks, levels, volume):
                     raise SystemExit(f"sound: two bodies would share the name {file}")
                 tones[name].append({**tone._asdict(), "file": file})
         if not any(tones.values()):
-            raise SystemExit(f"sound: {word} keys no tone in any bank a level loads")
+            raise SystemExit(f"sound: {word} keys no tone in any bank its objects stand under")
         doc["effects"][word] = {**{field: value for field, value in row._asdict().items() if field != "name"},
                                 "tones": tones}
     return doc, files
@@ -163,10 +192,11 @@ def read_sound(game_key, game, discs, tables):
     return Read({name: list(held) for name, held in rows if name in tables}, banks, levels, left)
 
 
-def write_sounds(game_key, game, discs, out):
-    """the game's sound sidecar beside the data file and a file for each
-    body it names in the game's folder of sounds, from which whatever
-    neither it nor an overlay beside it names goes first"""
+def write_sounds(game_key, game, discs, out, site=SITE):
+    """the game's sound sidecar and a file for each body it names in the
+    game's folder of sounds, from which whatever neither it nor an overlay
+    beside it names goes first. Which objects stand where is read off the
+    site's own map data, wherever the sound is written."""
     tables = curated(game_key)
     try:
         read = read_sound(game_key, game, discs, tables)
@@ -174,11 +204,12 @@ def write_sounds(game_key, game, discs, out):
         raise SystemExit(f"sound: {refused}") from None
     effects = {}
     for name, words in sorted(tables.items()):
-        for word in words:
+        for word, kinds in words.items():
             if word in effects:
                 raise SystemExit(f"sound: {SOUND_EFFECTS.name} names {word} twice")
-            effects[word] = sound.effect(read.tables[name], word)
-    doc, files = sidecar(game_key, game, effects, read.banks, read.levels, read.volume)
+            effects[word] = sound.effect(read.tables[name], word), kinds
+    data = json.loads((site / game["data_file"]).read_text())
+    doc, files = sidecar(game_key, game, effects, read.banks, read.levels, read.volume, data)
     folder = out / game["sounds_dir"]
     kept = set(files)
     for overlay in sorted(out.glob(f"release_{game_key.lower()}_*.json")):

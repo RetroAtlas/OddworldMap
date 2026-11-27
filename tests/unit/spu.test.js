@@ -691,7 +691,7 @@ test("spu: the main volume's word, a pitch's rate and a word's gain are the mode
   for (const word of [0x4000, 0xffff, -1, NaN]) assert.throws(() => gain(word), /no fixed volume/);
 });
 
-test("spu: the hint fly's row keys one voice in eight banks and none in four, a browser's rate and gains with it", () => {
+test("spu: the hint fly's row keys one voice in six banks and none in one, a browser's rate and gains with it", () => {
   const [word, left, right, adsr1, adsr2, reverb, priority] = [
     1024,
     2539,
@@ -704,7 +704,7 @@ test("spu: the hint fly's row keys one voice in eight banks and none in four, a 
   const [speed, part] = [1, 0.1549588032066822];
   assert.deepEqual(
     Object.keys(ROW.tones).filter((bank) => tones(ROW, bank).length),
-    ["D1SNDFX", "D2SNDFX", "E1SNDFX", "E2SNDFX", "F1SNDFX", "F2SNDFX", "MLSNDFX", "RFSNDFX"],
+    ["D1SNDFX", "E1SNDFX", "E2SNDFX", "F1SNDFX", "F2SNDFX", "MLSNDFX"],
   );
   for (const [bank, held] of Object.entries(ROW.tones)) {
     assert.equal(tones(ROW, bank), held, bank);

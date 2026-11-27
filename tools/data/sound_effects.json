@@ -1,8 +1,10 @@
 {
  "AO": {
-  "SoundEffect": [
-   "HintFly"
-  ]
+  "SoundEffect": {
+   "HintFly": [
+    "HintFly"
+   ]
+  }
  },
  "AE": {}
 }

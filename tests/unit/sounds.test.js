@@ -101,17 +101,15 @@ test("sounds: a sidecar is the game's main volume, each level's bank and each ef
       assert.match(record.bank, /^[A-Z0-9]+$/);
       assert.ok(whole(record.reverb, 127), `${game} ${record.bank} reverb`);
     }
-    const banks = [...new Set(records.map((record) => record.bank))].sort();
+    const banks = new Set(records.map((record) => record.bank));
     assert.ok(Object.keys(side.effects).length, `${game} effects`);
     assert.deepEqual(Object.keys(side.effects), Object.keys(side.effects).sort(), game);
     for (const [word, effect] of Object.entries(side.effects)) {
       assert.deepEqual(Object.keys(effect), [...ROW, "tones"], word);
       for (const field of ROW) assert.ok(Number.isInteger(effect[field]), `${word} ${field}`);
-      assert.deepEqual(
-        Object.keys(effect.tones),
-        banks,
-        `${word} answers for every bank a level loads`,
-      );
+      assert.deepEqual(Object.keys(effect.tones), Object.keys(effect.tones).sort(), word);
+      for (const bank of Object.keys(effect.tones))
+        assert.ok(banks.has(bank), `${word} answers for ${bank}, which a level loads`);
       assert.ok(Object.values(effect.tones).flat().length, `${word} keys a tone somewhere`);
       for (const [bank, tones] of Object.entries(effect.tones))
         for (const tone of tones) {
@@ -150,7 +148,15 @@ test("sounds: every path the map lists plays through its level's bank, or its le
   }
 });
 
-test("sounds: Oddysee's levels, its main volume, and the hint fly's row, tone and two bodies", () => {
+// the banks of the levels on whose paths the map places an object of one of the types named, in order
+const banksOf = (game, names) => {
+  const placing = load(`map_data_${game}.json`).levels.filter((lv) =>
+    lv.paths.some((p) => p.tlvs.some((t) => names.includes(t.name))),
+  );
+  return [...new Set(placing.map((lv) => SIDECARS[game].levels[lv.short].bank))].sort();
+};
+
+test("sounds: Oddysee's levels, its main volume, and the hint fly's row, its tone where a hint fly is placed and its two bodies", () => {
   const { volume, levels, effects } = SIDECARS.ao;
   assert.equal(volume, 127);
   assert.deepEqual(
@@ -183,24 +189,20 @@ test("sounds: Oddysee's levels, its main volume, and the hint fly's row, tone an
   });
   const LONG = "sounds/ao/e65f2a6fe42f.vb";
   const SHORT = "sounds/ao/70dce2fd71b6.vb";
+  assert.deepEqual(Object.keys(tones), banksOf("ao", ["HintFly"]));
   assert.deepEqual(
     Object.entries(tones).map(([bank, held]) => [bank, ...held.flatMap((t) => [t.body, t.file])]),
     [
       ["D1SNDFX", 44, LONG],
       ["D2ENDER"],
-      ["D2SNDFX", 55, SHORT],
       ["E1SNDFX", 47, LONG],
       ["E2SNDFX", 56, LONG],
       ["F1SNDFX", 53, LONG],
-      ["F2ENDER"],
       ["F2SNDFX", 50, LONG],
       ["MLSNDFX", 39, SHORT],
-      ["OPTSNDFX"],
-      ["RFENDER"],
-      ["RFSNDFX", 48, LONG],
     ],
   );
-  assert.deepEqual(tones.RFSNDFX, [
+  assert.deepEqual(tones.E1SNDFX, [
     {
       priority: 0,
       mode: 4,
@@ -221,7 +223,7 @@ test("sounds: Oddysee's levels, its main volume, and the hint fly's row, tone an
       adsr1: 0x80ff,
       adsr2: 0xdfe0,
       program: 27,
-      body: 48,
+      body: 47,
       reserved3: 0xc0,
       reserved4: 0xc1,
       reserved5: 0xc2,
@@ -229,11 +231,11 @@ test("sounds: Oddysee's levels, its main volume, and the hint fly's row, tone an
       file: LONG,
     },
   ]);
-  // one record in all eight banks but for the body's number and one bank's second envelope word
+  // one record in all six banks but for the body's number and one bank's second envelope word
   for (const [bank, [tone]] of Object.entries(tones).filter(([, held]) => held.length))
     assert.deepEqual(
-      { ...tone, body: 48, file: LONG },
-      { ...tones.RFSNDFX[0], adsr2: bank === "D1SNDFX" ? 0xdfe3 : 0xdfe0 },
+      { ...tone, body: 47, file: LONG },
+      { ...tones.E1SNDFX[0], adsr2: bank === "D1SNDFX" ? 0xdfe3 : 0xdfe0 },
       bank,
     );
   assert.deepEqual([read(LONG).length, read(SHORT).length], [2272, 2240]);

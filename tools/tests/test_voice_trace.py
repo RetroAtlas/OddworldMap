@@ -191,7 +191,7 @@ class Trace(unittest.TestCase):
         self.assertEqual((shipped.game, shipped.volume, list(shipped.effects)), ("AO", 127, ["HintFly"]))
         row, banks = shipped.effects["HintFly"]
         self.assertEqual(row, Effect("HintFly", 0, 27, 60, 50, -127, 127))
-        self.assertEqual((len(banks), banks["D2ENDER"], len(banks["E1SNDFX"])), (12, [], 1))
+        self.assertEqual((len(banks), banks["D2ENDER"], len(banks["E1SNDFX"])), (7, [], 1))
         self.assertEqual([(file, len(data)) for file, data in shipped.bodies.items()],
                          [("sounds/ao/70dce2fd71b6.vb", 2240), ("sounds/ao/e65f2a6fe42f.vb", 2272)])
         self.assertEqual(banks["MLSNDFX"][0]["file"], "sounds/ao/70dce2fd71b6.vb")
@@ -475,7 +475,7 @@ class PortLiterals(unittest.TestCase):
     def test_the_voice_the_test_holds_the_rows_own_call_to_in_every_bank_is_the_models(self):
         banks = voice_trace.sweep(self.tables)["effects"][self.WORD]
         keys = [bank for bank, held in banks.items() if held]
-        self.assertEqual((len(keys), len(banks)), (8, 12))
+        self.assertEqual((len(keys), len(banks)), (6, 7))
         self.stands(self.spu, f"tones(ROW, bank).length), {json.dumps(keys)});")
         self.stands(self.spu, "assert.equal(voices.length, held.length ? 1 : 0, bank);")
         own = self.voice(self.BANK)
