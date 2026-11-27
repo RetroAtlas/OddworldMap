@@ -240,3 +240,95 @@ test("sounds: Oddysee's levels, its main volume, and the hint fly's row, its ton
     );
   assert.deepEqual([read(LONG).length, read(SHORT).length], [2272, 2240]);
 });
+
+// what a tone of one effect has apart from bank to bank, and the rest of its record
+const VARIES = ["priority", "mode", "volume", "adsr2", "body"];
+const SAME = TONE.filter((field) => !VARIES.includes(field));
+
+// an effect as a table below has it: its word, its row, the types of object that ask for it, the one body its
+// tones play and its size, what every tone of it has the same, and by bank what varies, or nothing where the
+// row keys none
+function pinned(game, [word, row, names, body, size, same, banks]) {
+  const { tones, ...own } = SIDECARS[game].effects[word];
+  const file = `sounds/${game}/${body}.vb`;
+  const fields = (names, values) => Object.fromEntries(names.map((name, i) => [name, values[i]]));
+  assert.deepEqual(Object.values(own), row, word);
+  assert.deepEqual(Object.keys(tones), banksOf(game, names), word);
+  assert.deepEqual(
+    Object.entries(tones),
+    banks.map(([bank, ...varies]) => [
+      bank,
+      varies.length ? [{ ...fields(SAME, same), ...fields(VARIES, varies), file }] : [],
+    ]),
+    word,
+  );
+  assert.equal(read(file).length, size, word);
+}
+
+test("sounds: Oddysee's ticks, its screens' effect and its detectors', each where its objects are placed", () => {
+  const FOUR = [
+    [
+      "GreenTick",
+      [0, 0, 72, 65, 0, 0],
+      ["UXB"],
+      "98d040cbc914",
+      3584,
+      [64, 60, 0, 72, 72, 0, 0, 0, 0, 127, 127, 0xb1, 0xb2, 0x80ff, 0, 0xc0, 0xc1, 0xc2, 0xc3],
+      [
+        ["D1SNDFX", 127, 0, 100, 0x5fe3, 31],
+        ["D2SNDFX", 127, 4, 100, 0xdfe3, 32],
+        ["E1SNDFX", 84, 0, 127, 0x5fe3, 25],
+        ["E2SNDFX", 84, 0, 127, 0x5ffe, 29],
+        ["F1SNDFX", 127, 0, 127, 0x5ffe, 41],
+        ["F2SNDFX", 127, 4, 127, 0xdfe3, 32],
+        ["RFENDER", 90, 4, 100, 0xdffd, 20],
+        ["RFSNDFX", 127, 4, 100, 0x5ffe, 26],
+      ],
+    ],
+    [
+      "LCDScreen",
+      [0, 46, 60, 13, 0, 0],
+      ["LCDScreen"],
+      "ace85db58d6d",
+      3008,
+      [64, 60, 0, 60, 60, 0, 0, 0, 0, 127, 127, 0xb1, 0xb2, 0x80ff, 46, 0xc0, 0xc1, 0xc2, 0xc3],
+      [["E1SNDFX"], ["RFSNDFX", 0, 4, 127, 0xdfeb, 86]],
+    ],
+    [
+      "MenuNavigation",
+      [0, 28, 53, 50, 0, 0],
+      ["MotionDetector"],
+      "53dadcc3cf51",
+      2128,
+      [64, 89, 70, 0, 127, 0, 0, 0, 0, 127, 127, 0xb1, 0xb2, 0x80ff, 28, 0xc0, 0xc1, 0xc2, 0xc3],
+      [
+        ["E1SNDFX", 127, 4, 127, 0xdfeb, 34],
+        ["E2SNDFX", 127, 4, 127, 0x5ffe, 57],
+      ],
+    ],
+    [
+      "RedTick",
+      [0, 0, 73, 65, 0, 0],
+      ["Mine", "UXB"],
+      "c26623e8284f",
+      3152,
+      [64, 73, 0, 73, 73, 0, 0, 0, 0, 127, 127, 0xb1, 0xb2, 0x80ff, 0, 0xc0, 0xc1, 0xc2, 0xc3],
+      [
+        ["D1SNDFX", 127, 0, 100, 0x5fe3, 32],
+        ["D2SNDFX", 127, 4, 100, 0xdfe3, 33],
+        ["E1SNDFX", 84, 0, 127, 0x5fe3, 26],
+        ["E2SNDFX", 84, 0, 127, 0x5ffe, 30],
+        ["F1SNDFX", 127, 0, 127, 0x5ffe, 42],
+        ["F2SNDFX", 127, 4, 127, 0xdfe3, 33],
+        ["MLSNDFX", 127, 4, 127, 0x5ffe, 27],
+        ["RFENDER", 90, 4, 100, 0xdffd, 21],
+        ["RFSNDFX", 127, 4, 100, 0x5ffe, 27],
+      ],
+    ],
+  ];
+  assert.deepEqual(
+    Object.keys(SIDECARS.ao.effects),
+    [...FOUR.map(([word]) => word), "HintFly"].sort(),
+  );
+  for (const effect of FOUR) pinned("ao", effect);
+});

@@ -29,10 +29,19 @@ test("hearing: an effect whose calls have no test here is not heard, and is said
   assert.equal(audible(hum.effect), true);
 });
 
-test("hearing: every effect a sidecar names is heard on its own screen", () => {
+// the effects the sidecars carry ahead of the test their calls are heard by
+const AHEAD = ["GreenTick", "LCDScreen", "MenuNavigation", "RedTick"];
+
+test("hearing: every effect a sidecar names is heard on its own screen, but for those carried ahead of their test", () => {
   const sidecars = readdirSync(site).filter((f) => /^sounds_[a-z]{2}\.json$/.test(f));
   assert.ok(sidecars.length);
+  const named = new Set();
   for (const f of sidecars)
-    for (const effect of Object.keys(JSON.parse(readFileSync(new URL(f, site), "utf8")).effects))
-      assert.notEqual(heardAs({ ...hum, effect }, 3, 3), null, `${f} ${effect}`);
+    for (const effect of Object.keys(JSON.parse(readFileSync(new URL(f, site), "utf8")).effects)) {
+      named.add(effect);
+      if (AHEAD.includes(effect))
+        assert.equal(audible(effect), false, `${effect} has its test: it leaves the list`);
+      else assert.notEqual(heardAs({ ...hum, effect }, 3, 3), null, `${f} ${effect}`);
+    }
+  for (const effect of AHEAD) assert.ok(named.has(effect), `no sidecar names ${effect}`);
 });

@@ -1,8 +1,21 @@
 {
  "AO": {
   "SoundEffect": {
+   "GreenTick": [
+    "UXB"
+   ],
    "HintFly": [
     "HintFly"
+   ],
+   "LCDScreen": [
+    "LCDScreen"
+   ],
+   "MenuNavigation": [
+    "MotionDetector"
+   ],
+   "RedTick": [
+    "Mine",
+    "UXB"
    ]
   }
  },

@@ -188,12 +188,15 @@ class Trace(unittest.TestCase):
 
     def test_the_shipped_tables_are_a_games_main_volume_its_effects_by_bank_and_the_bodies_they_name(self):
         shipped = voice_trace.committed("AO")
-        self.assertEqual((shipped.game, shipped.volume, list(shipped.effects)), ("AO", 127, ["HintFly"]))
+        self.assertEqual((shipped.game, shipped.volume, list(shipped.effects)),
+                         ("AO", 127, ["GreenTick", "HintFly", "LCDScreen", "MenuNavigation", "RedTick"]))
         row, banks = shipped.effects["HintFly"]
         self.assertEqual(row, Effect("HintFly", 0, 27, 60, 50, -127, 127))
         self.assertEqual((len(banks), banks["D2ENDER"], len(banks["E1SNDFX"])), (7, [], 1))
         self.assertEqual([(file, len(data)) for file, data in shipped.bodies.items()],
-                         [("sounds/ao/70dce2fd71b6.vb", 2240), ("sounds/ao/e65f2a6fe42f.vb", 2272)])
+                         [("sounds/ao/53dadcc3cf51.vb", 2128), ("sounds/ao/70dce2fd71b6.vb", 2240),
+                          ("sounds/ao/98d040cbc914.vb", 3584), ("sounds/ao/ace85db58d6d.vb", 3008),
+                          ("sounds/ao/c26623e8284f.vb", 3152), ("sounds/ao/e65f2a6fe42f.vb", 2272)])
         self.assertEqual(banks["MLSNDFX"][0]["file"], "sounds/ao/70dce2fd71b6.vb")
 
     def printed(self, *argv):

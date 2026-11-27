@@ -28,7 +28,7 @@ Item-specific reasoning and cross-references stay inside this folder. An item ma
 
 **Next up**:
 
-- [109. Sound effects on the live map](item-109-sound-effects.md): what follows the first slice, the hint flies' hum: `SOUND_GAIN` set by ear; then the rest of the second slice, what ticks, Exoddus's voice standing in the tools: its emit, the port of its law and the census.
+- [109. Sound effects on the live map](item-109-sound-effects.md): what follows the first slice, the hint flies' hum: `SOUND_GAIN` set by ear; then the rest of the second slice, what ticks, Exoddus's voice standing in the tools and Oddysee's four effects on the site: Exoddus's emit, the port of its law and the census.
 - [105. Purge the edge's copies of the code after each deploy](item-105-purge-edge-at-deploy.md): the zone id and a purge token as secrets, then the step and one deploy watched.
 
 **Field system:** every gameplay object carries its full field archive, each value transform is write-once and collision-safe and keyed by the field's game type, enum values are generated straight from the decomp, and per-object default visibility is curated. A bare-int field carries the unit it is measured in ([28](item-028-readable-units.md)). The one open branch is upstream label fixes ([29](item-029-decomp-label-sweep.md), ongoing).
