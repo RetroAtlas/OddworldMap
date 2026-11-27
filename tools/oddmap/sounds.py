@@ -12,7 +12,7 @@ import hashlib
 import json
 import shutil
 
-from oddmap import records, sound, spu, voice
+from oddmap import records, sound, spu, voice, voicecode
 from oddmap.exe import Image, executable, one
 from oddmap.paths import HERE
 
@@ -136,7 +136,7 @@ def read_sound(game_key, game, discs, tables):
     for disc in discs:
         data = executable(disc)[1]
         rows = {name: tuple(sound.table(data, known[name], game["effect_row"])) for name in sorted({PLAYED, *tables})}
-        code = voice.code(Image(data), rows[PLAYED], game["effect_row"])
+        code = voicecode.code(Image(data), rows[PLAYED], game["effect_row"])
         if code.count != voice.VOICES:
             raise SystemExit(f"sound: the library is set up with {code.count} voices, not the model's {voice.VOICES}")
         said.add((tuple(rows.items()), tuple(sorted(sound.levels(data, game["level_short"]).items())), code.volumes))

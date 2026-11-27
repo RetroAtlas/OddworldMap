@@ -44,14 +44,15 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from oddmap import records, sound, voice  # noqa: E402
+from oddmap import records, sound, voice, voicecode  # noqa: E402
 from oddmap.disc import Disc  # noqa: E402
 from oddmap.exe import Image, calls, end, executable  # noqa: E402
 from oddmap.fixed import FP  # noqa: E402
 from oddmap.games import GAMES, game_setup  # noqa: E402
 from oddmap.r3000 import M32, RAM, STACK, Fault, Machine, signed  # noqa: E402
 from oddmap.sprites import read_dice  # noqa: E402
-from oddmap.voice import KEPT, LOUD, QUIET, ROUND, SOUNDING, SPU, UNPITCHED, VOICES, drawn  # noqa: E402
+from oddmap.voice import KEPT, LOUD, QUIET, ROUND, SOUNDING, UNPITCHED, VOICES, drawn  # noqa: E402
+from oddmap.voicecode import SPU  # noqa: E402
 
 ROW, LIST, THING, PAGE, HEADERS, BODIES = 0x80100000, 0x80100100, 0x80100200, 0x80110000, 0x80120000, 0x801D0000
 APART = 0x10000                     # the room a bank's header is given
@@ -374,7 +375,7 @@ def opened(image, game_key):
     data = executable(disc)[1]
     game, exe = game_setup(game_key), Image(data)
     rows = sound.table(data, sound.load_effects(game_key, game)["SoundEffect"], game["effect_row"])
-    code = voice.code(exe, rows, game["effect_row"])
+    code = voicecode.code(exe, rows, game["effect_row"])
     if code.count != VOICES:
         raise RuntimeError(f"the library is set up with {code.count} voices, not the model's {VOICES}")
     banks = {}
@@ -383,7 +384,7 @@ def opened(image, game_key):
             if held.endswith(".VH") and held[:-3] not in banks and f"{held[:-3]}.VB" in lvl.files:
                 header = lvl.read(held)
                 banks[held[:-3]] = header, sound.bank(header, lvl.read(f"{held[:-3]}.VB"))
-    return Console(exe, code, game["effect_row"]), rows, read_dice(disc), voice.around(exe, code.pitches), banks
+    return Console(exe, code, game["effect_row"]), rows, read_dice(disc), voicecode.around(exe, code.pitches), banks
 
 
 def check(job):

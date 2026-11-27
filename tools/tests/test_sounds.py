@@ -255,7 +255,7 @@ class Reading(unittest.TestCase):
                                   rows.get((data[0], known[0].name), known)), \
                 mock.patch.object(sounds.sound, "levels", side_effect=lambda data, shorts:
                                   asked.append((which(data), shorts)) or records[data[0]]), \
-                mock.patch.object(sounds.voice, "code", side_effect=lambda exe, played, fmt:
+                mock.patch.object(sounds.voicecode, "code", side_effect=lambda exe, played, fmt:
                                   asked.append((which(exe.data), played, fmt)) or code[exe.data[0]]), \
                 mock.patch.object(sounds.records, "archives", return_value=archives) as opened:
             read = sounds.read_sound("ZZ", GAME, list(discs), list(tables))
