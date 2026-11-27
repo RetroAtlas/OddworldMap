@@ -51,9 +51,12 @@ def keyed(game_key, row, bank):
     and a program panned off the centre; a tone of a volume or a pan past
     the most; a pitch that reads off the pitch table, at the row's note or
     anywhere in its range; and a body that is no whole blocks or that the
-    SPU's model refuses. What the model of the voice refuses is refused
-    with it."""
+    SPU's model refuses. Where a game's build reads a tone's priority, its
+    centre and its shift signed, one of them past the most is refused too,
+    so that no reading of a byte signed matters. What the model of the
+    voice refuses is refused with it."""
     low, high = sorted((row.pitch_min, row.pitch_max))
+    signed = voice.build(game_key).signed
     if row.block:
         raise ValueError(f"a row of block {row.block}, where only block 0 is known to be the level's own bank")
     if not (0 <= row.program < sound.PROGRAMS and 0 <= row.note < NOTES):
@@ -70,6 +73,9 @@ def keyed(game_key, row, bank):
         tone = bank.tones[row.program][slot]
         if tone.volume > WHOLE or tone.pan > WHOLE:
             raise ValueError(f"a tone of volume {tone.volume} and pan {tone.pan}, past the most of either")
+        if signed and max(tone.priority, tone.centre, tone.shift) > WHOLE:
+            raise ValueError(f"a tone of priority {tone.priority}, centre {tone.centre} and shift {tone.shift}, of "
+                             "which its game's build reads one past 127 as a number under none")
         voice.pitch(game_key, row.note, tone)
         for pitch in range(low, high + 1):
             semitones, fine = voice.bend(pitch)
@@ -86,13 +92,19 @@ def standing(data, levels):
     """{a bank: the types of the objects placed on the paths played through
     it}, by a game's map data and its levels as the sidecar has them, what
     is placed on a path that plays through no bank standing under none. A
-    path plays through its level's bank."""
+    path plays through its level's bank, or through its level's ender's
+    where it carries a section."""
     out = {}
     for level in data["levels"]:
-        if level["short"] not in levels:
-            raise SystemExit(f"sound: the map's data lists {level['short']}, of which the discs given hold no archive")
-        held = levels[level["short"]]
+        short = level["short"]
+        if short not in levels:
+            raise SystemExit(f"sound: the map's data lists {short}, of which the discs given hold no archive")
         for path in level["paths"]:
+            held = levels[short]
+            if path.get("section"):
+                if not held or "ender" not in held:
+                    raise SystemExit(f"sound: {short} P{path['id']} carries a section, and {short} has no ender")
+                held = held["ender"]
             out.setdefault(held and held["bank"], set()).update(placed["name"] for placed in path["tlvs"])
     return out
 
@@ -105,17 +117,15 @@ def asked(stood, kinds):
 
 def sidecar(game_key, game, effects, banks, levels, volume, data):
     """(the sidecar, {a body's file: its bytes}): the game's main volume;
-    each level's bank and reverb depth, or none for a level with no record;
-    and each effect by its word, its row and the tones it keys in each bank
+    its levels as they are read; and each effect by its word, its row and
+    the tones it keys in each bank
     under which the map's data places an object that asks for it, a tone
     its bank's whole record with its body's file. An effect is its row with
     the types of object that ask for it. A type the data places nowhere
     asks for nothing and is refused, as is an effect that keys nothing
     under any of its objects, which would ship nothing."""
-    doc = {"volume": volume,
-           "levels": {short: held and dict(zip(("bank", "reverb"), held)) for short, held in levels.items()},
-           "effects": {}}
-    stood = standing(data, doc["levels"])
+    doc = {"volume": volume, "levels": levels, "effects": {}}
+    stood = standing(data, levels)
     files = {}
     for word, (row, kinds) in sorted(effects.items()):
         for kind in kinds:
@@ -156,8 +166,10 @@ def read_sound(game_key, game, discs, tables):
     """what the emit reads of a game's sound: the named tables of effects as
     the discs hold them; each level's bank and reverb depth by the level's
     short name, in the game's order, for the levels that have an archive,
-    none for one with no record; the banks those name, each read from its
-    level's own archive; and the main volume the game's start hands the
+    none for one with no record, and with them, under `ender`, those of the
+    ender that shares the level's archive, or none where that has no
+    record; the banks those name, each read from every copy of its level's
+    archive that holds it; and the main volume the game's start hands the
     library. The discs' executables must agree, and so must every copy of a
     bank."""
     known = sound.load_effects(game_key, game)
@@ -172,23 +184,39 @@ def read_sound(game_key, game, discs, tables):
     rows, by_id, (left, right) = one(said, "what the discs' executables hold of the game's sound")
     if left != right:
         raise SystemExit(f"sound: a main volume of {left} and {right}, where the sidecar has one for both sides")
-    by_id, archives = dict(by_id), records.archives(discs, game)
+    by_id, held = dict(by_id), [records.archives([disc], game) for disc in discs]
     banks, copies, levels = {}, {}, {}
-    for lid, short, _name in game["levels"]:
-        if short not in archives:
-            continue
-        record = by_id.get(lid)
-        if record is None:
-            levels[short] = None
-            continue
+
+    def named(short, record):
+        """a record as the sidecar has it, its bank read from every copy of
+        the level's archive that holds it"""
         name = record.vh.rsplit(".", 1)[0]
         if (record.vh, record.vb) != (f"{name}.VH", f"{name}.VB"):
             raise SystemExit(f"sound: {short}'s bank is {record.vh} with {record.vb}, no one name's two files")
-        copy = archives[short].read(record.vh), archives[short].read(record.vb)
-        if copies.setdefault(name, copy) != copy:
-            raise SystemExit(f"sound: {short}'s copy of {name} is not the one an earlier level holds")
-        banks[name] = sound.bank(*copy)
-        levels[short] = name, record.reverb
+        found = False
+        for lvl in (archives[short] for archives in held if short in archives):
+            if (record.vh in lvl.files) != (record.vb in lvl.files):
+                raise SystemExit(f"sound: a copy of {short}'s archive holds one of {name}'s two files")
+            if record.vh not in lvl.files:
+                continue
+            found, copy = True, (lvl.read(record.vh), lvl.read(record.vb))
+            if copies.setdefault(name, copy) != copy:
+                raise SystemExit(f"sound: a copy of {name} in an archive of {short}'s is not the one read before it")
+        if not found:
+            raise SystemExit(f"sound: no archive of {short}'s on the discs given holds its bank {name}")
+        banks[name] = sound.bank(*copies[name])
+        return {"bank": name, "reverb": record.reverb}
+
+    for lid, short, _name in game["levels"]:
+        if not any(short in archives for archives in held):
+            continue
+        enders = sorted(other for other, shared in game["level_short"].items() if shared == short and other != lid)
+        if len(enders) > 1 or enders and lid not in by_id:
+            raise SystemExit(f"sound: {short} shares its archive with the levels {enders}, where the sidecar has a "
+                             "place for one ender beside a level's own record")
+        levels[short] = by_id.get(lid) and named(short, by_id[lid])
+        for ender in enders:
+            levels[short]["ender"] = by_id.get(ender) and named(short, by_id[ender])
     return Read({name: list(held) for name, held in rows if name in tables}, banks, levels, left)
 
 

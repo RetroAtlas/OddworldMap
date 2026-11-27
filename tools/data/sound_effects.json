@@ -19,5 +19,21 @@
    ]
   }
  },
- "AE": {}
+ "AE": {
+  "SoundEffect": {
+   "GreenTick": [
+    "UXB"
+   ],
+   "LCDScreen": [
+    "LCD"
+   ],
+   "MenuNavigation": [
+    "MotionDetector"
+   ],
+   "RedTick": [
+    "Mine",
+    "UXB"
+   ]
+  }
+ }
 }

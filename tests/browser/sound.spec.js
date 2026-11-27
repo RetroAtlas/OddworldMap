@@ -201,7 +201,7 @@ test("with the setting on, a path asks once for its game's sidecar and for the b
 
 for (const [where, link, place] of [
   ["an embed", EMBED, HINT],
-  ["Exoddus, which has no sidecar,", EXODDUS, MINES],
+  ["Exoddus, which the page does not sound yet,", EXODDUS, MINES],
   ["a release other than the one the map is built on", EUROPE, HINT],
 ])
   test(`${where} asks for no sound file and starts no voice though the setting is kept on`, async ({

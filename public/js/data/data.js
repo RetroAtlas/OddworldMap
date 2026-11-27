@@ -13,7 +13,7 @@ import { materializeRelease } from "./release.js";
 export const GAME_FILES = { AO: "map_data_ao.json", AE: "map_data_ae.json" };
 export const GAME_IDS = Object.keys(GAME_FILES);
 export const knownGame = (id) => Object.hasOwn(GAME_FILES, id);
-// the games whose sound the site carries, each by its sidecar
+// the games whose sound the page plays, each by its sidecar
 export const SOUND_FILES = { AO: "sounds_ao.json" };
 
 export async function loadJson(file, init) {

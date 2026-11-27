@@ -199,6 +199,21 @@ class Trace(unittest.TestCase):
                           ("sounds/ao/c26623e8284f.vb", 3152), ("sounds/ao/e65f2a6fe42f.vb", 2272)])
         self.assertEqual(banks["MLSNDFX"][0]["file"], "sounds/ao/70dce2fd71b6.vb")
 
+    def test_a_sweep_of_each_games_shipped_tables_keys_a_voice_for_every_tone_listed_by_its_own_build(self):
+        for game_key in sorted(voice_trace.GAMES):
+            shipped = voice_trace.committed(game_key)
+            swept = voice_trace.sweep(shipped)["effects"]
+            self.assertEqual(shipped.game, game_key)
+            for word, (_, banks) in shipped.effects.items():
+                for bank, tones in banks.items():
+                    with self.subTest(game=game_key, word=word, bank=bank):
+                        self.assertEqual([held["file"] for held in swept[word][bank]],
+                                         [tone["file"] for tone in tones])
+        ticked = voice_trace.call(voice_trace.committed("AE"), "RedTick", "MINES", 35)
+        self.assertEqual([(held["pitch"], held["left"], held["right"]) for held in ticked], [(0x1000, 0xDE3, 0xDE3)])
+        ticked = voice_trace.call(voice_trace.committed("AO"), "RedTick", "RFSNDFX", 35)
+        self.assertEqual([(held["pitch"], held["left"], held["right"]) for held in ticked], [(0x1000, 0x303, 0x303)])
+
     def printed(self, *argv):
         """what the trace prints for its arguments, read back"""
         said = io.StringIO()

@@ -95,7 +95,16 @@ test("sounds: a sidecar is the game's main volume, each level's bank and each ef
   for (const [game, side] of Object.entries(SIDECARS)) {
     assert.deepEqual(Object.keys(side), ["volume", "levels", "effects"], game);
     assert.ok(whole(side.volume, 127), `${game} volume`);
-    const records = Object.values(side.levels).filter(Boolean);
+    const records = Object.values(side.levels).flatMap((own) => {
+      if (own === null) return [];
+      const { ender, ...record } = own;
+      assert.deepEqual(
+        Object.keys(own),
+        ["bank", "reverb", ...("ender" in own ? ["ender"] : [])],
+        game,
+      );
+      return ender ? [record, ender] : [record];
+    });
     for (const record of records) {
       assert.deepEqual(Object.keys(record), ["bank", "reverb"], game);
       assert.match(record.bank, /^[A-Z0-9]+$/);
@@ -129,38 +138,85 @@ test("sounds: a sidecar is the game's main volume, each level's bank and each ef
   }
 });
 
-test("sounds: every path the map lists plays through its level's bank, or its level is said to have none", () => {
+// the record a path plays under: its level's ender's where it carries a section, else its level's own
+const playedUnder = (side, lv, p) =>
+  p.section ? side.levels[lv.short]?.ender : side.levels[lv.short];
+
+test("sounds: every path the map lists plays through a bank, its level's or its level's ender's where it carries a section", () => {
+  // how many of a game's paths play through each bank, and how many carry a section
+  const THROUGH = {
+    ae: {
+      MINES: 12,
+      NECRUM: 7,
+      PARVAULT: 14,
+      PVENDER: 1,
+      SCRVAULT: 10,
+      SVENDER: 4,
+      FEECO: 11,
+      FEENDER: 3,
+      BARRACKS: 11,
+      BAENDER: 2,
+      BONEWERK: 7,
+      BWENDER: 3,
+      BREWERY: 28,
+      BRENDER: 1,
+      OPTION: 3,
+    },
+    ao: {
+      RFSNDFX: 23,
+      E1SNDFX: 5,
+      MLSNDFX: 5,
+      F1SNDFX: 7,
+      F2SNDFX: 8,
+      F2ENDER: 1,
+      D1SNDFX: 8,
+      D2SNDFX: 10,
+      D2ENDER: 1,
+      E2SNDFX: 3,
+      RFENDER: 1,
+      OPTSNDFX: 2,
+    },
+  };
+  const SECTIONS = { ae: 13, ao: 0 };
+  assert.deepEqual(Object.keys(SIDECARS), Object.keys(THROUGH));
   for (const [game, side] of Object.entries(SIDECARS)) {
     const data = load(`map_data_${game}.json`);
     assert.deepEqual(
       Object.keys(side.levels),
       data.levels.map((lv) => lv.short),
     );
+    const through = {};
+    let sections = 0;
     for (const lv of data.levels)
       for (const p of lv.paths) {
-        assert.equal(p.section, undefined, `${game} ${lv.short} P${p.id} is its level's own`);
-        const record = side.levels[lv.short];
+        const record = playedUnder(side, lv, p);
         assert.ok(
-          record === null || typeof record.bank === "string",
+          record === null || typeof record?.bank === "string",
           `${game} ${lv.short} P${p.id}`,
         );
+        if (record) through[record.bank] = (through[record.bank] ?? 0) + 1;
+        sections += "section" in p;
       }
+    assert.deepEqual(through, THROUGH[game], game);
+    assert.equal(sections, SECTIONS[game], game);
   }
 });
 
-// the banks of the levels on whose paths the map places an object of one of the types named, in order
+// the banks under which the map places an object of one of the types named, in order
 const banksOf = (game, names) => {
-  const placing = load(`map_data_${game}.json`).levels.filter((lv) =>
-    lv.paths.some((p) => p.tlvs.some((t) => names.includes(t.name))),
+  const placing = load(`map_data_${game}.json`).levels.flatMap((lv) =>
+    lv.paths
+      .filter((p) => p.tlvs.some((t) => names.includes(t.name)))
+      .map((p) => playedUnder(SIDECARS[game], lv, p).bank),
   );
-  return [...new Set(placing.map((lv) => SIDECARS[game].levels[lv.short].bank))].sort();
+  return [...new Set(placing)].sort();
 };
 
 test("sounds: Oddysee's levels, its main volume, and the hint fly's row, its tone where a hint fly is placed and its two bodies", () => {
   const { volume, levels, effects } = SIDECARS.ao;
   assert.equal(volume, 127);
   assert.deepEqual(
-    Object.entries(levels).map(([short, { bank, reverb }]) => [short, bank, reverb]),
+    Object.entries(levels).map(([short, own]) => [short, ...Object.values(own)]),
     [
       ["R1", "RFSNDFX", 16],
       ["E1", "E1SNDFX", 16],
@@ -331,4 +387,95 @@ test("sounds: Oddysee's ticks, its screens' effect and its detectors', each wher
     [...FOUR.map(([word]) => word), "HintFly"].sort(),
   );
   for (const effect of FOUR) pinned("ao", effect);
+});
+
+test("sounds: Exoddus's levels with their enders, its main volume and its four effects, each where its objects are placed", () => {
+  const { volume, levels, effects } = SIDECARS.ae;
+  assert.equal(volume, 100);
+  const ended = (bank, reverb, other, depth) => ({
+    bank,
+    reverb,
+    ender: { bank: other, reverb: depth },
+  });
+  assert.deepEqual(Object.entries(levels), [
+    ["MI", { bank: "MINES", reverb: 32 }],
+    ["NE", { bank: "NECRUM", reverb: 24 }],
+    ["PV", ended("PARVAULT", 32, "PVENDER", 32)],
+    ["SV", ended("SCRVAULT", 32, "SVENDER", 32)],
+    ["FD", ended("FEECO", 32, "FEENDER", 32)],
+    ["BA", ended("BARRACKS", 24, "BAENDER", 24)],
+    ["BW", ended("BONEWERK", 32, "BWENDER", 32)],
+    ["BR", { bank: "BREWERY", reverb: 32 }],
+    ["BM", { bank: "BRENDER", reverb: 16 }],
+    ["CR", { bank: "OPTION", reverb: 16 }],
+    ["ST", { bank: "OPTION", reverb: 16 }],
+  ]);
+  const FOUR = [
+    [
+      "GreenTick",
+      [0, 0, 72, 55, 0, 0],
+      ["UXB"],
+      "e8ae0d059b73",
+      3584,
+      [64, 60, 0, 72, 72, 0, 0, 0, 0, 127, 127, 0xb1, 0xb2, 0x80ff, 0, 0xc0, 0xc1, 0xc2, 0xc3],
+      [
+        ["BARRACKS", 127, 4, 100, 0x5ffe, 4],
+        ["BRENDER", 127, 4, 100, 0x5ffe, 4],
+        ["MINES", 127, 4, 100, 0x5ffe, 4],
+        ["NECRUM", 127, 4, 100, 0x5ffe, 4],
+      ],
+    ],
+    [
+      "LCDScreen",
+      [0, 0, 70, 6, 0, 0],
+      ["LCD"],
+      "8ce23076abc3",
+      3008,
+      [64, 70, 0, 70, 70, 0, 0, 0, 0, 127, 127, 0xb1, 0xb2, 0x80ff, 0, 0xc0, 0xc1, 0xc2, 0xc3],
+      [
+        ["BONEWERK", 0, 4, 32, 0xdfea, 8],
+        ["BREWERY", 0, 4, 32, 0xdfea, 7],
+        ["FEECO", 0, 4, 32, 0xdfea, 6],
+        ["MINES", 0, 4, 32, 0xdfea, 7],
+      ],
+    ],
+    [
+      "MenuNavigation",
+      [0, 1, 53, 25, 0, 0],
+      ["MotionDetector"],
+      "546ddd396871",
+      2128,
+      [64, 89, 57, 53, 53, 0, 0, 0, 0, 127, 127, 0xb1, 0xb2, 0x80ff, 1, 0xc0, 0xc1, 0xc2, 0xc3],
+      [
+        ["BONEWERK", 127, 4, 127, 0xdfeb, 16],
+        ["BREWERY", 127, 4, 127, 0xdfeb, 15],
+        ["BWENDER", 127, 4, 127, 0xdfeb, 16],
+        ["MINES", 127, 4, 127, 0x5fcb, 151],
+      ],
+    ],
+    [
+      "RedTick",
+      [0, 0, 73, 55, 0, 0],
+      ["Mine", "UXB"],
+      "2af77889bef7",
+      3152,
+      [64, 73, 0, 73, 73, 0, 0, 0, 0, 127, 127, 0xb1, 0xb2, 0x80ff, 0, 0xc0, 0xc1, 0xc2, 0xc3],
+      [
+        ["BAENDER", 127, 4, 100, 0x5ffe, 5],
+        ["BARRACKS", 127, 4, 100, 0x5ffe, 5],
+        ["BONEWERK", 127, 4, 100, 0x5ffe, 5],
+        ["BRENDER", 127, 4, 100, 0x5ffe, 5],
+        ["BREWERY", 127, 4, 100, 0x5ffe, 5],
+        ["BWENDER", 127, 4, 100, 0x5ffe, 5],
+        ["FEECO", 127, 4, 100, 0x5ffe, 5],
+        ["MINES", 127, 4, 100, 0x5ffe, 5],
+        ["NECRUM", 127, 4, 100, 0x5ffe, 5],
+      ],
+    ],
+  ];
+  assert.deepEqual(
+    Object.keys(effects),
+    FOUR.map(([word]) => word),
+  );
+  for (const effect of FOUR) pinned("ae", effect);
 });
