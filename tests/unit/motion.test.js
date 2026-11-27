@@ -164,7 +164,7 @@ test("cycle: a UXB flashes two ticks in twelve and spells its pattern, so many r
   assert.deepEqual(names, ["G", "r", "r", "r", "G", "r", "G", "r"], "1 then 3: the digits in turn");
 });
 
-test("cycle: a motion detector's laser sweeps to the far edge, waits fifteen ticks, and comes back", () => {
+test("cycle: a motion detector's laser sweeps to the far edge, stands eighteen ticks there, and comes back", () => {
   const r = cycled("MotionDetector_Laser", {
     kind: "laser",
     x1: 100,
@@ -176,13 +176,13 @@ test("cycle: a motion detector's laser sweeps to the far edge, waits fifteen tic
   assert.equal(x(0), 100);
   assert.equal(x(3), 130);
   assert.equal(x(5), 150, "five ticks out at ten a tick");
-  assert.equal(x(19), 150, "fifteen ticks at the far edge");
-  assert.equal(x(20), 150);
-  assert.equal(x(22), 130, "back at the same pace");
-  assert.equal(x(25), 100);
-  assert.equal(x(39), 100, "fifteen ticks at the near edge");
-  assert.equal(x(40), 100, "and the next sweep begins");
-  assert.equal(x(41), 110);
+  assert.equal(x(21), 150);
+  assert.equal(x(22), 150, "eighteen ticks at the far edge");
+  assert.equal(x(23), 140, "back at the same pace");
+  assert.equal(x(27), 100);
+  assert.equal(x(43), 100);
+  assert.equal(x(44), 100, "eighteen ticks at the near edge");
+  assert.equal(x(45), 110, "and the next sweep begins");
   const left = cycled("MotionDetector_Laser", {
     kind: "laser",
     x1: 100,
@@ -192,6 +192,49 @@ test("cycle: a motion detector's laser sweeps to the far edge, waits fifteen tic
   });
   assert.equal(resolveRecord(left, cycleSet, 0).x, 150, "a leftward one starts at the right edge");
   assert.equal(resolveRecord(left, cycleSet, 3).x, 120);
+  const past = cycled("MotionDetector_Laser", {
+    kind: "laser",
+    x1: 100,
+    x2: 150,
+    speed: 15,
+    left: false,
+  });
+  assert.equal(resolveRecord(past, cycleSet, 4).x, 160, "a last step carries it past the edge");
+  assert.equal(resolveRecord(past, cycleSet, 21).x, 160);
+  assert.equal(resolveRecord(past, cycleSet, 25).x, 100, "and as many steps bring it back");
+});
+
+test("cycle: two lasers the games place stand at their ends on the ticks their discs' own update leaves them there", () => {
+  // each stand of a sweep: the tick it comes to rest on, the last it stands there, and where
+  const stands = (cycle, ticks) => {
+    const r = cycled("MotionDetector_Laser", { kind: "laser", ...cycle });
+    const x = (t) => resolveRecord(r, cycleSet, t).x;
+    const out = [];
+    for (let t = 1; t <= ticks; t++)
+      if (x(t) !== x(t - 1) && x(t + 1) === x(t)) out.push([t]);
+      else if (x(t) === x(t - 1) && x(t + 1) !== x(t)) out.at(-1).push(t, x(t));
+    return out;
+  };
+  assert.deepEqual(
+    stands({ x1: 1305, x2: 1618, speed: 812 / 256, left: false }, 464),
+    [
+      [99, 116, 1619.015625],
+      [215, 232, 1305],
+      [331, 348, 1619.015625],
+      [447, 464, 1305],
+    ],
+    "one of Stock Yards P6, rightward at 812 256ths a tick",
+  );
+  assert.deepEqual(
+    stands({ x1: 2300, x2: 2527, speed: 4, left: true }, 296),
+    [
+      [57, 74, 2299],
+      [131, 148, 2527],
+      [205, 222, 2299],
+      [279, 296, 2527],
+    ],
+    "one of Necrum Mines P5, leftward at four a tick",
+  );
 });
 
 test("cycle: an electric wall flips every eight ticks, the pose it stands in facing one way", () => {

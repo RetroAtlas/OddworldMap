@@ -128,6 +128,9 @@ export const patrolTick = () => (patrolsOn ? sceneTick() - patrolEpoch : null);
 const sin256 = (a) => Math.sin(((a & 255) * Math.PI) / 128);
 const cos256 = (a) => Math.cos(((a & 255) * Math.PI) / 128);
 
+// the ticks a laser rests at an end: the engine's timer and three about it
+const LASER_REST = 15 + 3;
+
 // a UXB blinks its pattern: every cycle is twelve ticks, two of the flash and
 // ten of the tick light, and each digit spells so many red cycles before a
 // green one, the cycle after the green loading the next digit red
@@ -327,19 +330,13 @@ export function poseAt(r, set, tick, patrolAt = tick) {
       else anim = st.green ? "Bomb_RedGreenTick@GreenFlash" : "Bomb_RedGreenTick";
       at = st.flash ? tick % 12 : (tick % 12) - 2;
     } else if (cy.kind === "laser") {
-      // out to the far edge, fifteen ticks there, back, fifteen ticks here
-      const span = cy.x2 - cy.x1;
-      const n = Math.ceil(span / cy.speed);
-      const period = 2 * n + 30;
-      const p = tick % period;
-      const start = cy.left ? cy.x2 : cy.x1;
-      const dir = cy.left ? -1 : 1;
-      let d;
-      if (p < n) d = p * cy.speed;
-      else if (p < n + 15) d = n * cy.speed;
-      else if (p < 2 * n + 15) d = n * cy.speed - (p - n - 15) * cy.speed;
-      else d = 0;
-      x = start + dir * d;
+      // out to the far edge and back, each way the sweep and then the rest
+      const n = Math.ceil((cy.x2 - cy.x1) / cy.speed);
+      const half = n + LASER_REST - 1;
+      const p = tick % (2 * half);
+      const out = Math.min(p % half, n);
+      const d = (p < half ? out : n - out) * cy.speed;
+      x = cy.left ? cy.x2 - d : cy.x1 + d;
     } else if (cy.kind === "pulse") {
       bright = lightLevel(set, tick) / 255;
     } else if (cy.kind === "chime") {

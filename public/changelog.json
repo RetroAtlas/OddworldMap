@@ -2,6 +2,13 @@
  "entries": [
   {
    "date": "2026-11-27",
+   "tag": "fixed",
+   "tiny": true,
+   "title": "Motion detectors' lasers turn when the game turns them",
+   "detail": "A motion detector's laser stood sixteen of the game's ticks at each end of its sweep and then set off back. Both games hold it there for eighteen, so on the map every laser turned a fifteenth of a second early at each end, and after fifteen passes ran a full second ahead of the game's. All thirty lasers that sweep, twelve in Oddysee and eighteen in Exoddus, now stand at each end as long as the PlayStation stands them."
+  },
+  {
+   "date": "2026-11-27",
    "tag": "new",
    "title": "The hint flies hum",
    "detail": "The map can be heard. Settings has a new group, Sound, with one switch in it, \"Sound effects\", off until you turn it on. With it on, and \"Objects as themselves\" animating, Oddysee's hint flies hum: 27 of its 28 swarms, the one in Scrabania Escape standing in a level whose sounds hold no hum. A swarm at rest asks for its hum six or seven times a second, each time at a pitch the game rolls, and the map plays each one at the pitch and the level the PlayStation would, from the disc's own sample. Rest the pointer on a swarm and it hums more, and louder, while it spells. You hear one screen at a time, as the game does: the one nearest the middle of the view, at full strength from the artwork's own size up and quieter the further you zoom out. Nothing sounds before your first click or key press of a visit, which is every browser's rule, and nothing in the other releases or in an embedded map; where nothing can sound, the switch's row says why. The hum is the first of the map's sounds, carried the whole way from the disc."
