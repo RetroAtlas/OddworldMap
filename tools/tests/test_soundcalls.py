@@ -1,0 +1,590 @@
+"""The census of the calls for a sound effect, over a game made up, and the
+committed tables: stdlib only, no disc."""
+
+import collections
+import contextlib
+import io
+import json
+import struct
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
+
+import linked  # noqa: E402
+import sound_calls  # noqa: E402
+from oddmap import flow, objects, sound, soundcalls  # noqa: E402
+from oddmap.exe import Image  # noqa: E402
+from oddmap.games import GAMES, game_setup  # noqa: E402
+from oddmap.objects import Linked, Unit  # noqa: E402
+from oddmap.paths import HERE, SITE  # noqa: E402
+from oddmap.soundcalls import CALLS, PLAYERS, Census  # noqa: E402
+from linked import A0, A1, LOAD, OVERLAYS, V0, ZERO, routine  # noqa: E402
+from synthetic import jal, ori  # noqa: E402
+
+ROLL, PLAY = 0x80020000, 0x80030000
+
+
+def census(**shape):
+    executables, blobs, load, found = linked.game(**shape)
+    return Census(Linked("AO", executables, blobs, load)), found
+
+
+def told(table):
+    """a table with each routine's name for the order the routines come in"""
+    names = {}
+    return {**table, "calls": [{**row, "function": names.setdefault(row["function"], len(names))}
+                               for row in table["calls"]]}
+
+
+class Routines(unittest.TestCase):
+    def found(self, **shape):
+        text, want = linked.executable(**shape)
+        head = bytearray(0x800)
+        struct.pack_into("<I", head, 0x18, LOAD)
+        exe = Unit("EXE", Image(bytes(head) + text))
+        return soundcalls.code(exe, linked.ROWS, linked.GAME["effect_row"], "AO"), want
+
+    def test_the_routines_that_play_an_effect_are_found_by_their_shape(self):
+        code, want = self.found()
+        self.assertEqual((code.table, code.roll, code.cursor, code.dice),
+                         (want["table"], want["roll"], want["cursor"], want["dice"]))
+        self.assertEqual(code.routines, {
+            want["plain"]: ("plain", ("effect", "volume", "object")),
+            want["pitched"]: ("pitched", ("effect", "volume", "pitch", "object")),
+            want["sided"]: ("sided", ("effect", "left", "right", "object")),
+            want["camera"]: ("camera", ("effect", "volume", "direction")),
+            want["mono"]: ("mono", ("row", "volume", "low", "high")),
+            want["stereo"]: ("stereo", ("row", "left", "right", "low", "high")),
+            want["note"]: ("note", ("block", "program", "note", "volume", "low", "high"))})
+        self.assertEqual((code.rows, code.width), (linked.ROWS, 20))
+
+    def test_an_exoddus_call_ends_on_a_scale(self):
+        self.assertEqual({name: handed[-1] for name, handed in CALLS["AE"].items()},
+                         {"plain": "scale", "pitched": "scale", "sided": "scale", "camera": "scale"})
+        self.assertEqual({name: handed[:-1] for name, handed in CALLS["AE"].items() if name != "camera"},
+                         {name: handed[:-1] for name, handed in CALLS["AO"].items() if name != "camera"})
+        self.assertEqual(CALLS["AE"]["camera"][:-1], CALLS["AO"]["camera"])
+
+    def test_an_executable_of_another_shape_is_refused_by_the_part_that_is_off(self):
+        for shape, refusal in [
+            (dict(tables=0), "0 places hold the table of effects, expected one"),
+            (dict(tables=2), "2 places hold the table of effects, expected one"),
+            (dict(unpitched=False), "0 candidates for the plain call, the mono player's caller that hands it"),
+            (dict(lone=1), "0 candidates for the mono player, the one two of the game's calls call alone"),
+            (dict(lone=3), "0 candidates for the mono player"),
+            (dict(camera=1), "0 candidates for the mono player"),
+            (dict(camera=3), "the call by the camera does not call the two players and nothing else"),
+            (dict(made=2), "the mono player makes 2 calls, not the three"),
+            (dict(made=4), "the mono player makes 4 calls, not the three"),
+            (dict(alike=False), "the mono player makes 3 calls, not the three the player at two sides makes"),
+            (dict(rolling=False), "0 candidates for the roll of the dice, a player's call that makes none"),
+            (dict(noted=False), "0 candidates for the player of a note with no row"),
+            (dict(bare=True), "1 calls are made to a key-on with no row and no roll, which the census reads none"),
+            (dict(dice=0), "0 candidates for the dice, the run of 256 bytes that holds every byte once"),
+            (dict(dice=2), "2 candidates for the dice"),
+            (dict(cursors=0), "0 candidates for the dice's cursor, the byte the roll loads by name"),
+            (dict(cursors=2), "2 candidates for the dice's cursor"),
+        ]:
+            with self.assertRaises(RuntimeError, msg=shape) as raised:
+                self.found(**shape)
+            self.assertIn(refusal, str(raised.exception), shape)
+
+
+class Orders(unittest.TestCase):
+    def taken(self, *parts):
+        """(the orders the dice are taken in ahead of each call of PLAY in a
+        routine of these parts, by the call's place) with a call of ROLL an
+        event named for the number its delay slot hands it"""
+        words = routine(*parts)
+        made = flow.run(Image(struct.pack(f"<{len(words)}I", *words), LOAD), LOAD, LOAD + 4 * len(words) - 8)
+        events = {site: str(flow.argument(state, 0)[1]) for site, (target, state) in made.calls.items()
+                  if target == ROLL}
+        return {(site - LOAD) // 4: soundcalls.orders(made, events, site)
+                for site, (target, _state) in made.calls.items() if target == PLAY}
+
+    def rolled(self, n):
+        return jal(ROLL), ori(A0, ZERO, n)
+
+    def test_the_dice_ahead_of_a_call_are_in_the_order_the_code_takes_them(self):
+        got = self.taken(*self.rolled(1), *self.rolled(2), jal(PLAY), ori(A1, ZERO, 0), *self.rolled(3),
+                         jal(PLAY), ori(A1, ZERO, 0))
+        self.assertEqual(got, {6: [("1", "2")], 10: [("1", "2", "3")]})
+
+    def test_a_call_that_takes_none_has_the_one_order_of_none(self):
+        self.assertEqual(self.taken(jal(PLAY), ori(A1, ZERO, 0), *self.rolled(1)), {2: [()]})
+
+    def test_what_is_taken_in_a_calls_own_slot_is_ahead_of_it_and_what_comes_after_is_not(self):
+        words = routine((A0, "call"), ori(V0, ZERO, 0), ori(V0, ZERO, 1), "call", jal(PLAY), ori(A1, ZERO, 0),
+                        ori(V0, ZERO, 2))
+        made = flow.run(Image(struct.pack(f"<{len(words)}I", *words), LOAD), LOAD, LOAD + 4 * len(words) - 8)
+        site = LOAD + 20
+        self.assertEqual(made.spans[site], LOAD + 40, "the call's block runs on to the routine's end")
+        for events, want in [({site + 4: "slot"}, [("slot",)]), ({site + 8: "late"}, [()]), ({site: "own"}, [("own",)]),
+                             ({LOAD + 16: "passed", LOAD + 8: "first", site + 4: "slot"},
+                              [("first", "passed", "slot"), ("first", "slot")]),
+                             ({LOAD: "entry", made.spans[LOAD]: "end"}, [("entry", "end")])]:
+            self.assertEqual(soundcalls.orders(made, events, site), want, events)
+
+    def test_two_paths_to_a_call_are_two_orders_and_one_where_they_take_the_same(self):
+        got = self.taken((A0, "other"), ori(V0, ZERO, 0), *self.rolled(1), (ZERO, "call"), ori(V0, ZERO, 0),
+                         "other", *self.rolled(2), *self.rolled(3), "call", jal(PLAY), ori(A1, ZERO, 0))
+        self.assertEqual(got, {12: [("1",), ("2", "3")]})
+        same = self.taken((A0, "other"), ori(V0, ZERO, 0), *self.rolled(1), (ZERO, "call"), ori(V0, ZERO, 0),
+                          "other", *self.rolled(1), "call", jal(PLAY), ori(A1, ZERO, 0))
+        self.assertEqual(same, {10: [("1",)]})
+
+    def test_a_roll_that_may_be_passed_over_is_an_order_with_it_and_one_without(self):
+        got = self.taken((A0, "past"), ori(V0, ZERO, 0), *self.rolled(1), "past", *self.rolled(2), jal(PLAY),
+                         ori(A1, ZERO, 0))
+        self.assertEqual(got, {8: [("1", "2"), ("2",)]})
+
+    def test_a_loop_is_passed_through_once(self):
+        got = self.taken("again", *self.rolled(1), jal(PLAY), ori(A1, ZERO, 0), *self.rolled(2), (A0, "again"),
+                         ori(V0, ZERO, 0))
+        self.assertEqual(got, {4: [("1",)]})
+
+    def test_more_orders_than_the_census_keeps_are_none(self):
+        def passed(count):
+            parts = []
+            for n in range(count):
+                parts += [(A0, f"past{n}"), ori(V0, ZERO, 0), *self.rolled(n), f"past{n}"]
+            return list(self.taken(*parts, jal(PLAY), ori(A1, ZERO, 0)).values())[0]
+        self.assertEqual((soundcalls.ORDERS, len(passed(3))), (8, 8))
+        self.assertIsNone(passed(4))
+        self.assertIsNone(passed(6), "and stay none through whatever joins them")
+
+    def test_a_call_no_path_reaches_is_refused(self):
+        words = routine((ZERO, "out"), ori(V0, ZERO, 0), jal(PLAY), ori(A1, ZERO, 0))
+        made = flow.run(Image(struct.pack(f"<{len(words)}I", *words), LOAD), LOAD, LOAD + 4 * len(words) - 8)
+        with self.assertRaisesRegex(RuntimeError, "no path of the routine at 0x80010000 reaches 0x80010010"):
+            soundcalls.orders(made, {}, LOAD + 16)
+
+
+class Tables(unittest.TestCase):
+    def test_the_census_of_a_game_whole(self):
+        made, found = census()
+        overlays = ["D1.OVL", "F1.OVL", "R1.OVL"]
+        self.assertEqual(told(made.table()), {
+            "effects": {"GreenTick": {"volume": 65, "pitch": [0, 0]}, "RedTick": {"volume": 65, "pitch": [0, 0]},
+                        "Dove": {"volume": 70, "pitch": [0, 0]}, "PossessEffect#21": {"volume": 90, "pitch": [0, 0]},
+                        "Leaf": {"volume": 50, "pitch": [-2, -2]}, "Bat1": {"volume": 20, "pitch": [-127, 127]},
+                        "Bat2": {"volume": 20, "pitch": [-127, 127]}, "Alarm": {"volume": 70, "pitch": [-900, -900]},
+                        "HintFly": {"volume": 50, "pitch": [-127, 127]}, "LeverPull": {"volume": 60, "pitch": [0, 0]}},
+            "paths": {"D1": {"1": {"classes": "D1.OVL", "factories": "D1.OVL"}},
+                      "F1": {"3": {"classes": "F1.OVL", "factories": "F1.OVL"}},
+                      "R1": {"1": {"classes": "R1.OVL", "factories": "R1.OVL"},
+                             "2": {"classes": "R1.OVL", "factories": "R1.OVL"}}},
+            "builds": {"D1.OVL": ["Bat", "HintFly", "UXB"], "F1.OVL": ["Bat", "UXB"],
+                       "R1.OVL": ["Bat", "HintFly", "UXB"]},
+            "calls": [
+                {"owners": ["Bat: under update"], "routine": "plain", "effect": ["Bat1", "Bat2"], "volume": [40, 90],
+                 "object": 0, "function": 0, "at": 8, "linked": overlays},
+                {"owners": ["HintFly: under update"], "routine": "plain", "effect": "HintFly",
+                 "volume": "roll(18, 24)", "object": 0, "dice": [["roll(0, 100)", "roll(18, 24)"]], "function": 1,
+                 "at": 52, "linked": ["D1.OVL", "R1.OVL"]},
+                {"owners": ["HintFly: under update"], "routine": "pitched", "effect": "HintFly",
+                 "volume": "roll(24, 30)", "pitch": [0, "computed"], "object": 0,
+                 "dice": [["roll(0, 100)", "roll(24, 30)"]], "function": 1, "at": 116, "linked": ["D1.OVL", "R1.OVL"]},
+                {"owners": ["UXB: slot 6"], "routine": "plain", "effect": "PossessEffect#21", "volume": 35,
+                 "object": 0, "function": 2, "at": 16, "linked": ["EXE"]},
+                {"owners": ["UXB: update"], "routine": "plain", "effect": ["GreenTick", "RedTick"], "volume": 35,
+                 "object": 0, "function": 3, "at": 28, "linked": ["EXE"]},
+                {"owners": [], "routine": "note", "block": 0, "program": 0, "note": 36, "volume": 90, "low": 32767,
+                 "high": 0, "function": 4, "at": 32, "linked": ["EXE"]},
+                {"owners": [], "routine": "stereo", "row": "LeverPull", "left": 80, "right": 90, "low": 32767,
+                 "high": 400, "function": 4, "at": 64, "linked": ["EXE"]},
+                {"owners": [], "routine": "mono", "row": "row(0, 5, 61, 118, 0, 0)", "volume": 0, "low": 32767,
+                 "high": 32767, "function": 4, "at": 88, "linked": ["EXE"]},
+                {"owners": [], "routine": "mono", "row": f"rows[{found['spoken']:#x}]", "volume": 0, "low": 0,
+                 "high": 0, "function": 4, "at": 128, "linked": ["EXE"]},
+                {"owners": [], "routine": "mono", "row": 0, "volume": 1, "low": 2, "high": 3, "function": 4,
+                 "at": 148, "linked": ["EXE"]},
+                {"owners": [], "routine": "pitched", "effect": "Alarm", "volume": "byte", "pitch": 300, "object": 0,
+                 "dice": [["byte"]], "function": 5, "at": 36, "linked": ["EXE"]},
+                {"owners": [], "routine": "plain", "effect": "Dove", "volume": "s16(call@8)", "object": 0,
+                 "function": 6, "at": 28, "linked": ["EXE"]},
+                {"owners": [], "routine": "pitched", "effect": "Dove", "volume": "hu[overlay + arg1]", "pitch": 0,
+                 "object": 0, "function": 7, "at": 28, "linked": overlays},
+                {"owners": [], "routine": "plain", "effect": "Dove", "volume": "h[overlay]", "object": 0,
+                 "function": 7, "at": 48, "linked": overlays},
+                {"owners": [], "routine": "mono", "row": "row(0, 7, 62, 99, -2, 2)", "volume": 0, "low": 32767,
+                 "high": 32767, "function": 7, "at": 72, "linked": overlays},
+                {"owners": [], "routine": "mono", "row": "row(0, 3, 59, 67, -1, 1)", "volume": 0, "low": 32767,
+                 "high": 32767, "function": 7, "at": 96, "linked": overlays},
+                {"owners": [], "routine": "mono", "row": "rows[overlay]", "volume": 0, "low": 0, "high": 0,
+                 "function": 7, "at": 128, "linked": overlays},
+                {"owners": [], "routine": "plain", "effect": "Leaf", "volume": 5, "object": 0, "dice": None,
+                 "function": 8, "at": 80, "linked": ["EXE"]},
+            ]})
+        self.assertEqual(made.counted, {"EXE": 10, "R1.OVL": 8, "D1.OVL": 8, "F1.OVL": 6})
+
+    def test_a_table_is_written_a_value_a_line_and_alike_twice(self):
+        first, second = (soundcalls.written(census()[0].table()) for _ in range(2))
+        self.assertEqual(first, second)
+        self.assertEqual(first, json.dumps(json.loads(first), indent=1) + "\n")
+        self.assertEqual(list(json.loads(first)), ["effects", "paths", "builds", "calls"])
+        self.assertEqual(list(json.loads(first)["calls"][1]),
+                         ["owners", "routine", "effect", "volume", "object", "dice", "function", "at", "linked"])
+        self.assertRegex(json.loads(first)["calls"][0]["function"], "^[0-9a-f]{12}$")
+
+    def test_what_a_routines_callers_hand_it_is_followed_two_calls_up_and_no_further(self):
+        def first(**shape):
+            lain = {"R1.OVL": shape, "D1.OVL": {"pad": 5}, "F1.OVL": {"flies": False}}
+            row = told(census(overlays=lain)[0].table())["calls"][0]
+            self.assertEqual((row["owners"], row["linked"]), (["Bat: under update"], ["D1.OVL", "F1.OVL", "R1.OVL"]))
+            return row["effect"], row["volume"]
+        self.assertEqual(first(shrill=True),
+                         (["Bat1", "Bat2", "arg0"], [40, 90, 300, "arg1", "roll(100, 120)", "s16(arg1)"]))
+        self.assertEqual(first(far=True), (["Bat1", "Bat2", "arg0"], [40, 55, 90, "arg1"]))
+        made, found = census(overlays={"R1.OVL": {"shrill": True}, "D1.OVL": {"pad": 5}, "F1.OVL": {"flies": False}})
+        unit = made.linked.units["R1.OVL"]
+        cry = [entry for entry, _site in unit.callers[found["plain"]] if len(unit.calls[entry]) == 1][0]
+        rolled = ("roll", 100, 120)
+        near = {flow.lit(40), flow.lit(300), ("arg", 1), ("cut", "s16", rolled), ("cut", "s16", ("arg", 1))}
+        self.assertEqual(made._handed("R1.OVL", cry, 1), ("one", frozenset(near | {flow.lit(90)})))
+        self.assertEqual(made._handed("R1.OVL", cry, 1, deep=1), ("one", frozenset(near)))
+        self.assertEqual(made._handed("R1.OVL", cry, 3), ("arg", 3), "an argument its callers leave alone is its own")
+        self.assertEqual(made._handed("EXE", found["dead"], 0), ("arg", 0), "as is one of a routine nothing calls")
+        self.assertEqual(made.followed("R1.OVL", cry, ("cut", "u8", ("arg", 1))), ("one", frozenset({
+            flow.lit(40), flow.lit(90), flow.lit(44), ("cut", "u8", ("arg", 1)), ("cut", "u8", ("cut", "s16", rolled)),
+            ("cut", "u8", ("cut", "s16", ("arg", 1)))})))
+        self.assertEqual(made.followed("R1.OVL", cry, ("load", "h", ("arg", 1), 4)), ("load", "h", ("arg", 1), 4))
+        self.assertEqual(made.followed("R1.OVL", cry, flow.join(flow.lit(7), ("arg", 3))),
+                         flow.join(flow.lit(7), ("arg", 3)))
+
+    def test_a_call_after_one_that_takes_the_dice_beneath_it_has_dice_the_census_cannot_tell(self):
+        made, found = census(beneath=True)
+        exe = made.linked.units["EXE"]
+
+        def dice(name, call=0):
+            site = [site for site, target in exe.calls[found[name]] if target == found["plain"]][call]
+            return made.row("EXE", found[name], site, found["plain"]).get("dice", [])
+        self.assertEqual([dice("under"), dice("aside")], [None, None],
+                         "the roll two calls down, and a byte read by a call on one way of two")
+        self.assertEqual([dice("after"), dice("twice"), dice("twice", 1)], [[], [], []],
+                         "the dice taken after the call, and none by another call for an effect")
+        taking = {name for name, at in found.items() if ("EXE", at) in made.dicing}
+        self.assertEqual(taking, {"dicer", "deeper", "reader", "under", "aside", "after", "gamble", "dead"})
+        fly = made.linked.units["R1.OVL"]
+        ticks = {entry for entry, _site in fly.callers[found["roll"]]}
+        self.assertEqual({entry for name, entry in made.dicing if name == "R1.OVL"},
+                         ticks | {entry for tick in ticks for entry, _site in fly.callers[tick]},
+                         "the flies' tick, which calls the executable's roll, and the update that calls it")
+
+    def test_a_routine_belongs_to_the_objects_whose_routines_lead_to_it_by_the_fewest_steps(self):
+        made, found = census()
+        self.assertEqual(made.owners("EXE", found["update"]), ["UXB: update"])
+        self.assertEqual(made.owners("EXE", found["slapped"]), ["UXB: slot 6"])
+        self.assertEqual(made.owners("EXE", found["built"]), ["UXB: constructor"])
+        self.assertEqual(made.owners("EXE", found["undone"]), ["UXB: destructor"],
+                         "a destructor stores its object's table and makes none")
+        self.assertEqual(made.owners("EXE", found["undo"]), ["UXB: under destructor"], "nor does what it calls")
+        self.assertEqual(made.owners("EXE", found["dead"]), [])
+        near = ["UXB: under slot 6", "UXB: under update"]
+        self.assertEqual(made.owners("EXE", found["plain"]), near, "and not to the overlays' objects, a call further")
+        self.assertEqual(made.owners("EXE", found["mono"]), near)
+        self.assertEqual(made.owners("EXE", found["pit"]), near, "four steps under an object's own")
+        self.assertEqual(made.owners("EXE", found["abyss"]), [], "and to none a step further")
+        self.assertEqual(made.owners("EXE", found["pitched"]), ["HintFly: under update"],
+                         "a routine of the executable's belongs to an overlay's object that leads to it")
+        unit = made.linked.units["R1.OVL"]
+        squeak, shriek = objects.members(unit).popitem()[1][1:]
+        self.assertEqual((made.owners("R1.OVL", squeak), made.owners("R1.OVL", shriek)),
+                         (["Bat: under update"], ["Bat: under render"]),
+                         "a table of an object's own routines is its namer's from where it is named")
+        with mock.patch.object(soundcalls, "NEAR", 1):
+            self.assertEqual(made.owners("EXE", found["plain"]), near)
+            self.assertEqual(made.owners("EXE", found["mono"]), [], "past the steps the census follows")
+            self.assertEqual(made.owners("EXE", found["pitched"]), [])
+
+    def test_a_value_is_said_as_the_table_holds_it(self):
+        made, found = census()
+        unit = made.linked.units["R1.OVL"]
+        cry = [entry for entry, _site in unit.callers[found["plain"]] if len(unit.calls[entry]) == 1][0]
+        named, _rolls = made.reader("R1.OVL", cry)
+        table, rows = found["table"], len(linked.ROWS)
+        for value, what, want in [
+            (flow.lit(35), "volume", 35), (flow.lit(-127), "pitch", -127), (flow.lit(0x10000), "scale", 65536),
+            (flow.lit(0x80012345), "volume", "0x80012345"), (flow.lit(OVERLAYS + 8), "volume", "overlay"),
+            (flow.lit(0x100 | 60), "effect", "HintFly"), (flow.lit(21), "effect", "PossessEffect#21"),
+            (flow.lit(rows - 1), "effect", "SligBleh"), (flow.lit(rows), "effect", rows),
+            (flow.lit(0), "effect", "Unknown"),
+            (flow.lit(table), "row", "Unknown"), (flow.lit(table + 20 * (rows - 1)), "row", "SligBleh"),
+            (flow.lit(table + 20 * rows), "row", "row(0, 0, 0, 0, 0, 263)"),
+            (flow.lit(table + 4), "row", "row(0, 36, 75, 0, 0, 0)"), (flow.lit(0), "row", 0),
+            (flow.join(flow.lit(90), flow.lit(60)), "volume", [60, 90]),
+            (flow.join(flow.join(flow.lit(90), ("arg", 1)), flow.TOP), "volume", [90, "arg1", "computed"]),
+            (flow.join(flow.TOP, flow.MANY), "volume", "computed"),
+            (flow.op("+", flow.lit(table + 40), flow.op("<<", ("arg", 1), flow.lit(2))), "row",
+             f"rows[{table + 40:#x}]"),
+            (flow.op("+", flow.lit(OVERLAYS + 8), ("arg", 1)), "row", "rows[overlay]"),
+            (flow.op("+", flow.lit(table), flow.op("+", flow.lit(table + 20), ("arg", 1))), "row",
+             f"({table:#x} + ({table + 20:#x} + arg1))"),
+            (flow.op("+", flow.lit(table), ("arg", 1)), "volume", f"({table:#x} + arg1)"),
+            (("at", "h", OVERLAYS + 8), "volume", "h[overlay]"), (("at", "h", found["cursor"]), "volume",
+                                                                 f"h[{found['cursor']:#x}]"),
+            (("tab", "bu", OVERLAYS + 8, ("arg", 1)), "volume", "bu[overlay + arg1]"),
+            (("tab", "bu", found["dice"], ("at", "bu", found["cursor"])), "volume", "byte"),
+            (("tab", "bu", found["dice"], flow.cut("u8", flow.op("+", ("at", "bu", found["cursor"]), flow.lit(1)))),
+             "volume", "byte"),
+            (("tab", "bu", found["dice"], ("load", "bu", ("arg", 0), 0x104)), "volume",
+             f"bu[{found['dice']:#x} + bu[arg0+0x104]]"),
+            (("tab", "hu", found["dice"], ("at", "bu", found["cursor"])), "volume",
+             f"hu[{found['dice']:#x} + bu[{found['cursor']:#x}]]"),
+            (("ret", cry + 32), "volume", "call@32"),
+        ]:
+            self.assertEqual(made.said("R1.OVL", value, named, what), want, (value, what))
+
+    def test_a_cut_of_a_roll_that_lies_within_it_is_the_roll(self):
+        made, found = census()
+        named, _rolls = made.reader("EXE", found["dead"])
+        for cut, low, high, whole in [
+            ("s16", 18, 24, True), ("u8", 41, 42, True), ("s8", -128, 127, True), ("s8", -128, 128, False),
+            ("s8", -129, 0, False), ("u8", 0, 255, True), ("u8", -1, 5, False), ("u8", 0, 256, False),
+            ("u16", 0, 255, True), ("u16", 0, 256, False), ("u16", 256, 511, True), ("s16", 300, 700, True),
+            ("s16", -16384, 16383, False), ("s16", -32768, -32514, True), ("s16", 32513, 32767, True),
+            ("s16", 32512, 32768, False), ("s16", -32769, -32768, False), ("s16", 100, 355, True),
+            ("s16", 100, 356, True), ("s16", -32668, -32412, False), ("s16", 24, 18, True), ("s8", 0, 128, False),
+            ("u8", 2, 256, False), ("s16", 32600, 32768, False), ("u16", 65500, 65536, False),
+        ]:
+            self.assertEqual(named(("cut", cut, ("roll", low, high))),
+                             f"roll({low}, {high})" if whole else None, (cut, low, high))
+        unit = made.linked.units["R1.OVL"]
+        tick = [entry for entry, _site in unit.callers[found["pitched"]] if len(unit.calls[entry]) > 4][0]
+        named, rolls = made.reader("R1.OVL", tick)
+        self.assertEqual(sorted(rolls.values()), ["roll(0, 100)", "roll(0, 100)", "roll(18, 24)", "roll(24, 30)"])
+        first = min(rolls)
+        self.assertEqual(named(("cut", "u8", ("ret", first))), "roll(0, 100)")
+        self.assertEqual(named(("cut", "s8", ("ret", first))), "roll(0, 100)")
+        self.assertIsNone(named(("cut", "s8", ("ret", first + 4))), "a cut of what another call returned stays")
+        self.assertEqual(flow.text(("cut", "s8", ("ret", first + 4)), named), f"s8(call@{first + 4 - tick})")
+        self.assertIsNone(named(("cut", "s8", ("arg", 1))))
+        self.assertIsNone(named(flow.lit(5)))
+        shrill, found = census(overlays={"R1.OVL": {"shrill": True}, "D1.OVL": {"pad": 5}, "F1.OVL": {"flies": False}})
+        unit, cuts = shrill.linked.units["R1.OVL"], {}
+        for entry, site in unit.callers[found["roll"]]:
+            named, rolls = shrill.reader("R1.OVL", entry)
+            cuts[rolls[site]] = named(("cut", "s16", ("ret", site)))
+        self.assertEqual(cuts, {"roll(0, 100)": "roll(0, 100)", "roll(18, 24)": "roll(18, 24)",
+                                "roll(24, 30)": "roll(24, 30)", "roll(100, 120)": "roll(100, 120)",
+                                "roll(100, computed)": None, "roll(computed, 120)": None},
+                         "a roll between ends the code does not say is not known to lie within a cut")
+
+    def test_where_the_calls_of_an_object_or_an_effect_lie(self):
+        made, found = census()
+        made.table()
+        fly = {(row["routine"], tuple(places)) for row, places in made.where(["HintFly"])}
+        tick = {name: entry for name, entry in [(name, entry) for name, entry, _site in
+                                                next(made.where(["HintFly"]))[1]]}
+        self.assertEqual(fly, {("plain", (("D1.OVL", tick["D1.OVL"], tick["D1.OVL"] + 52),
+                                          ("R1.OVL", tick["R1.OVL"], tick["R1.OVL"] + 52))),
+                               ("pitched", (("D1.OVL", tick["D1.OVL"], tick["D1.OVL"] + 116),
+                                            ("R1.OVL", tick["R1.OVL"], tick["R1.OVL"] + 116)))})
+        self.assertEqual(tick["D1.OVL"] - tick["R1.OVL"], 20)
+        self.assertEqual([(row["routine"], places) for row, places in made.where(["Alarm", "LeverPull"])],
+                         [("stereo", [("EXE", found["menu"], found["menu"] + 64)]),
+                          ("pitched", [("EXE", found["dead"], found["dead"] + 36)])])
+        self.assertEqual(list(made.where(["Slig"])), [])
+
+    def test_the_rows_of_a_call_in_the_units_that_link_it_are_one(self):
+        base = {"routine": "plain", "function": "0123456789ab", "at": 8}
+        self.assertEqual(soundcalls._one([
+            ("R1.OVL", {"owners": ["Bat: update"], **base, "effect": "Bat1", "volume": [40, "arg1"], "dice": [("a",)]}),
+            ("D1.OVL", {"owners": [], **base, "effect": "Bat1", "volume": 90, "dice": [("b", "c"), ("a",)]}),
+            ("F1.OVL", {"owners": ["Bat: update", "Slog: under update"], **base, "effect": ["Bat2", 7], "volume": 40,
+                        "dice": [("a",)]}),
+        ]), {"owners": ["Bat: update", "Slog: under update"], **base, "effect": [7, "Bat1", "Bat2"],
+             "volume": [40, 90, "arg1"], "dice": [["a"], ["b", "c"]], "linked": ["D1.OVL", "F1.OVL", "R1.OVL"]})
+        many = soundcalls._one([("EXE", {"owners": [], **base, "dice": None}), ("EXE", {"owners": [], **base,
+                                                                                    "dice": [("a",)]})])
+        self.assertEqual((many["dice"], many["linked"]), (None, ["EXE"]))
+
+    def test_a_word_of_compiled_code(self):
+        coded = {*range(16), 18, *range(32, 39), 40, 41, 42, 43, 46, 50, 58}
+        for op in range(64):
+            self.assertEqual(soundcalls._coded(op << 26 | 5 << 21 | 0x1234), op in coded, op)
+        for op in (32, 35, 38, 40, 43, 46):
+            self.assertFalse(soundcalls._coded(op << 26 | 0x0A5364), "a load or a store through the register of none")
+        for word in (0, 0x27BDFFE8, 0x0C012D38, 0x8FBF0010, 0x3C048009, 50 << 26 | 0x1234, 0x34020063):
+            self.assertTrue(soundcalls._coded(word), hex(word))
+        self.assertFalse(soundcalls._coded(0x800A5364))
+
+
+class Refusals(unittest.TestCase):
+    def test_a_routine_reached_otherwise_than_by_a_call_is_refused(self):
+        for held in ("word", "built", "jumped"):
+            with self.assertRaisesRegex(RuntimeError, "EXE reaches plain, a routine that plays an effect, otherwise "
+                                                      "than by a call, which the census cannot read", msg=held):
+                census(held=held)[0].table()
+
+    def test_a_routine_that_holds_what_is_no_code_is_refused(self):
+        made, _found = census(overlays={"R1.OVL": {"coded": False}, "D1.OVL": {}, "F1.OVL": {"flies": False}})
+        with self.assertRaisesRegex(RuntimeError, "R1.OVL: the routine at 0x800a[0-9a-f]{4} holds a word that is no "
+                                                  "instruction of compiled code, so where it begins is not known"):
+            made.table()
+
+    def test_a_call_no_path_of_its_routine_reaches_is_refused(self):
+        made, _found = census(overlays={"R1.OVL": {}, "D1.OVL": {"reached": False}, "F1.OVL": {"flies": False}})
+        with self.assertRaisesRegex(RuntimeError, "D1.OVL: no path of the routine at 0x800a[0-9a-f]{4} reaches its "
+                                                  "call at 0x800a[0-9a-f]{4}"):
+            made.table()
+
+    def test_discs_whose_executables_differ_in_a_routine_that_sounds_are_refused(self):
+        executables, blobs, load, found = linked.game()
+        other, _blobs, _load, _found = linked.game(volume=36)
+        refusal = f"the discs' executables differ in the routine at {found['update']:#x}, which calls for a sound"
+        with self.assertRaisesRegex(RuntimeError, refusal):
+            Census(Linked("AO", executables + other, blobs, load)).table()
+        image = Image(executables[0])
+
+        def ends(routine):
+            return image.offset(found[routine]), image.offset(Unit("EXE", image).end(found[routine])) + 4
+
+        def differing(at):
+            changed = bytearray(executables[0])
+            changed[at] ^= 1
+            return Census(Linked("AO", executables + [bytes(changed)], blobs, load)).table()
+        (first, last), (_begun, ended) = ends("update"), ends("echo")
+        for at in (first, first + 3, last, last + 3):
+            with self.assertRaisesRegex(RuntimeError, refusal, msg=at - first):
+                differing(at)
+        with self.assertRaisesRegex(RuntimeError, f"differ in the routine at {found['echo']:#x}"):
+            differing(ended + 3)
+        for at in (first - 1, ended + 4, image.offset(found["built"]) + 12, 0x18, len(executables[0]) - 1):
+            self.assertEqual(differing(at), census()[0].table(), at - first)
+
+
+class Tool(unittest.TestCase):
+    def run_tool(self, *argv, made=None):
+        out = io.StringIO()
+        with mock.patch.object(sound_calls, "Disc", lambda image: image), \
+                mock.patch.object(sound_calls.Linked, "read", lambda discs, key: made or census()[0].linked), \
+                mock.patch.dict(sound_calls.os.environ, {"ODDWORLD_DISC_AO": ""}), contextlib.redirect_stdout(out), \
+                contextlib.redirect_stderr(out):
+            sound_calls.main(["--game", "AO", *argv])
+        return out.getvalue()
+
+    def test_a_run_writes_the_games_table_and_says_what_it_counted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            said = self.run_tool("--disc", "one.bin", "--out", tmp)
+            self.assertEqual([p.name for p in Path(tmp).iterdir()], ["sound_calls_ao.json"])
+            self.assertEqual((Path(tmp) / "sound_calls_ao.json").read_text(),
+                             soundcalls.written(census()[0].table()))
+        self.assertEqual(said, "AO: 32 calls in 4 units, 18 told apart in 9 routines; 5 belong to an object\n")
+
+    def test_where_prints_each_place_a_call_lies_at_and_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            said = self.run_tool("--disc", "one.bin", "--out", tmp, "--where", "UXB", "Alarm")
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+        found = census()[1]
+        self.assertEqual(said.splitlines(), [
+            "UXB: slot 6 plain PossessEffect#21 " + said.splitlines()[0].split()[-1],
+            f"    EXE {found['slapped']:#x} {found['slapped'] + 16:#x}",
+            "UXB: update plain ['GreenTick', 'RedTick'] " + said.splitlines()[2].split()[-1],
+            f"    EXE {found['update']:#x} {found['update'] + 28:#x}",
+            "no object pitched Alarm " + said.splitlines()[4].split()[-1],
+            f"    EXE {found['dead']:#x} {found['dead'] + 36:#x}"])
+        self.assertRegex(said.splitlines()[0], r" [0-9a-f]{12}\+16$")
+
+    def test_a_run_with_no_disc_or_of_a_game_the_census_refuses_ends_on_why(self):
+        with self.assertRaises(SystemExit) as raised:
+            self.run_tool()
+        self.assertEqual(raised.exception.code, 2)
+        with self.assertRaises(SystemExit) as raised, tempfile.TemporaryDirectory() as tmp:
+            self.run_tool("--disc", "one.bin", "--out", tmp, made=census(held="word")[0].linked)
+        self.assertRegex(str(raised.exception.code), "^AO: EXE reaches plain, a routine that plays an effect")
+
+
+class Committed(unittest.TestCase):
+    """the tables as committed: their shape, and the effects they name to
+    the cache of the decomp's rows"""
+    COUNTED = {"AO": (333, 154, {"plain": 160, "pitched": 129, "camera": 27, "sided": 4, "mono": 7, "stereo": 5,
+                                 "note": 1}),
+               "AE": (404, 188, {"plain": 179, "pitched": 161, "camera": 37, "sided": 4, "mono": 10, "stereo": 11,
+                                 "note": 2})}
+
+    def tables(self):
+        for key in sorted(GAMES):
+            text = (HERE / "data" / GAMES[key]["sound_calls_file"]).read_text()
+            yield key, game_setup(key), text, json.loads(text)
+
+    def test_a_table_is_as_a_run_writes_it(self):
+        for key, _game, text, table in self.tables():
+            self.assertEqual(text, soundcalls.written(table), key)
+            self.assertEqual(list(table), ["effects", "paths", "builds", "calls"], key)
+
+    def test_a_row_is_its_routines_arguments_between_its_owners_and_where_it_lies(self):
+        for key, _game, _text, table in self.tables():
+            handed = {**CALLS[key], **PLAYERS}
+            for row in table["calls"]:
+                where = f"{key} {row['function']}+{row['at']}"
+                dice = ["dice"] if "dice" in row else []
+                self.assertEqual(list(row), ["owners", "routine", *handed[row["routine"]], *dice, "function", "at",
+                                             "linked"], where)
+                self.assertRegex(row["function"], "^[0-9a-f]{12}$", where)
+                self.assertTrue(row["at"] > 0 and not row["at"] % 4, where)
+                self.assertTrue(row["linked"] and row["linked"] == sorted(set(row["linked"])), where)
+                self.assertEqual(row["owners"], sorted(set(row["owners"])), where)
+                for owner in row["owners"]:
+                    self.assertRegex(owner, r"^[A-Za-z0-9 ]+: (under )?(update|render|destructor|constructor|"
+                                            r"screen change|stop audio|slot \d+)$", where)
+                for what in handed[row["routine"]]:
+                    parts = row[what] if isinstance(row[what], list) else [row[what]]
+                    numbers = [part for part in parts if isinstance(part, int)]
+                    words = [part for part in parts if isinstance(part, str)]
+                    self.assertEqual(parts, sorted(set(numbers)) + sorted(set(words)), f"{where} {what}")
+                    self.assertTrue(parts and (len(parts) > 1) == isinstance(row[what], list), f"{where} {what}")
+                if dice and row["dice"] is not None:
+                    self.assertTrue(row["dice"] and row["dice"] == sorted(row["dice"]) and row["dice"] != [[]], where)
+                    self.assertTrue(all(isinstance(taken, str) and taken for order in row["dice"] for taken in order),
+                                    where)
+
+    def test_the_rows_are_in_order_and_each_call_is_one_row(self):
+        for key, _game, _text, table in self.tables():
+            rows, routines, counted = self.COUNTED[key]
+            calls = table["calls"]
+            self.assertEqual(calls, sorted(calls, key=lambda row: (row["owners"] or ["~"], row["function"],
+                                                                   row["at"])), key)
+            self.assertEqual(len({(row["function"], row["at"]) for row in calls}), len(calls), key)
+            self.assertEqual((len(calls), len({row["function"] for row in calls})), (rows, routines), key)
+            self.assertEqual(collections.Counter(row["routine"] for row in calls), counted, key)
+
+    def test_every_effect_a_row_names_is_a_row_of_the_decomps_as_the_cache_has_it(self):
+        for key, game, _text, table in self.tables():
+            rows = sound.load_effects(key, game)["SoundEffect"]
+            words = collections.Counter(row.name for row in rows)
+            known = {row.name if words[row.name] == 1 else f"{row.name}#{place}":
+                     {"volume": row.volume, "pitch": [row.pitch_min, row.pitch_max]} for place, row in enumerate(rows)}
+            self.assertEqual(table["effects"], {word: known[word] for word in known if word in table["effects"]}, key)
+            named = set()
+            for row in table["calls"]:
+                for what in ("effect", "row"):
+                    parts = row.get(what, [])
+                    named |= set(parts if isinstance(parts, list) else [parts]) & set(known)
+            self.assertEqual(named, set(table["effects"]), key)
+
+    def test_the_paths_are_the_games_and_their_overlays_the_ones_the_rows_and_the_factories_lie_in(self):
+        for key, game, _text, table in self.tables():
+            paths = {(short, int(path)): names for short, held in table["paths"].items()
+                     for path, names in held.items()}
+            shipped = json.loads((SITE / game["data_file"]).read_text())["levels"]
+            self.assertEqual({(level["short"], path["id"]) for level in shipped for path in level["paths"]}
+                             - set(paths), set(), key)
+            self.assertEqual({tuple(names) for names in paths.values()}, {("classes", "factories")}, key)
+            classes = {names["classes"] for names in paths.values()}
+            self.assertEqual(set(table["builds"]), {names["factories"] for names in paths.values()}, key)
+            self.assertTrue({name for row in table["calls"] for name in row["linked"]} <= classes | {"EXE"}, key)
+            kinds = set(game["tlv_names"].values())
+            owning = {owner.split(": ")[0] for row in table["calls"] for owner in row["owners"]}
+            for name, built in table["builds"].items():
+                self.assertEqual(built, sorted(set(built)), f"{key} {name}")
+                self.assertTrue(set(built) <= kinds & owning, f"{key} {name}")
+            self.assertEqual(owning & kinds, {word for built in table["builds"].values() for word in built}, key)
+
+
+if __name__ == "__main__":
+    unittest.main()

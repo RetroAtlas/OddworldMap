@@ -63,9 +63,12 @@ def maker(code, held, kind=None):
 
 
 def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, rolling=True, noted=True, bare=False,
-               dice=1, cursors=1, held=None, volume=35, kind=UXB):
+               dice=1, cursors=1, held=None, volume=35, kind=UXB, beneath=False):
     """(a synthetic executable's text, what the readers are to find in it),
-    each part of its shape set by an argument"""
+    each part of its shape set by an argument; where `beneath`, routines
+    that call for an effect after or before calling one that takes the
+    dice, by the roll a call or two down or by reading a byte, or another
+    call for an effect"""
     code = Assembly(LOAD)
     emit = code.emit
     packed = b"".join(struct.pack(GAME["effect_row"], *row[1:]) for row in ROWS)
@@ -116,6 +119,18 @@ def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, r
                            ori(A0, ZERO, PLACE["Leaf"]), ori(A1, ZERO, 5), jal(plain), move(A2, ZERO)))
     echo = emit(*routine(jal(leaf), NOP, sll(A1, V0, 16), sra(A1, A1, 16), ori(A0, ZERO, PLACE["Dove"]), jal(plain),
                          move(A2, ZERO)))
+    taken = {}
+    if beneath:
+        bat1 = (ori(A0, ZERO, PLACE["Bat1"]), ori(A1, ZERO, 40), jal(plain), move(A2, ZERO))
+        bat2 = (ori(A0, ZERO, PLACE["Bat2"]), ori(A1, ZERO, 40), jal(plain), move(A2, ZERO))
+        taken["dicer"] = emit(*routine(jal(roll), NOP))
+        taken["deeper"] = emit(*routine(jal(taken["dicer"]), NOP))
+        taken["reader"] = emit(lui(V0, (cursor + 0x8000) >> 16), lbu(V0, cursor, V0), lui(AT, (rolled + 0x8000) >> 16),
+                               addu(AT, AT, V0), lbu(V0, rolled, AT), JR_RA, NOP)
+        taken["under"] = emit(*routine(jal(taken["deeper"]), NOP, *bat1))
+        taken["aside"] = emit(*routine((A1, "past"), NOP, jal(taken["reader"]), NOP, "past", *bat2))
+        taken["after"] = emit(*routine(*bat1, jal(taken["dicer"]), NOP))
+        taken["twice"] = emit(*routine(*bat1, *bat2))
     undo = maker(code, uxb)
     undone = emit(*routine(*named(V0, uxb), sw(V0, 12, A0), jal(undo), NOP))
     table(code, uxb, [undone, update, leaf, leaf, leaf, slapped])
@@ -130,7 +145,7 @@ def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, r
                                   camera=by_camera, mono=mono, stereo=stereo, note=note, roll=roll, cursor=cursor,
                                   dice=rolled, leaf=leaf, uxb=uxb, built=built, undo=undo, undone=undone, update=update,
                                   slapped=slapped, dead=dead, menu=menu, spoken=spoken, gamble=gamble, echo=echo,
-                                  pit=pit, abyss=abyss)
+                                  pit=pit, abyss=abyss, **taken)
 
 
 def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, far=False, orbs=False):
