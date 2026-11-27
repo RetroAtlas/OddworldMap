@@ -5,8 +5,8 @@ given."""
 import collections
 import struct
 
-from oddmap.exe import (A1, argument, bytes_loaded, callers, calls, end, entry, first_argument, halves_loaded,
-                        halves_stored, one, references, words_loaded)
+from oddmap.exe import (A1, argument, bytes_loaded, bytes_stored, callers, calls, end, entry, first_argument,
+                        halves_loaded, halves_stored, one, references, words_loaded)
 from oddmap.voice import AFTER, BEFORE, PITCHES, UNPITCHED, VOICES
 
 SPU = 0x1F801C00                    # where a console's SPU has its registers
@@ -101,7 +101,9 @@ def code(exe, rows, fmt):
     with the two sides it hands it. Of the halves the set-up stores by name,
     the one that the two sides and the noise both load and the flush does
     not is the library's mono word, and the one that the sample and envelope
-    load and the key-on proper does not is its damper.
+    load and the key-on proper does not is its damper. Of the bytes it
+    stores by name, the one that the flush loads and the allocator does not
+    is the library's hold on silent voices.
 
     The one routine that stores a register at the word the players load
     loads a level's banks, each by the routine it calls twice running; of
@@ -171,7 +173,9 @@ def code(exe, rows, fmt):
                  "the library's mono word, the half the set-up stores that the two sides and the noise load"),
              one((quiet & halves_loaded(exe, assign)) - halves_loaded(exe, key_on),
                  "the library's damper, the half the set-up stores that the sample and envelope load"),
-             one(halves_loaded(exe, mono), "the game's word for a varied pitch, the half the players load"))
+             one(halves_loaded(exe, mono), "the game's word for a varied pitch, the half the players load"),
+             one((bytes_stored(exe, set_up) & bytes_loaded(exe, flush)) - bytes_loaded(exe, allot),
+                 "the library's hold on silent voices, the byte the set-up stores that the flush loads"))
     load = _targets(exe, one(_storing(exe, bank), "the loader of a level's banks, which stores that word"))
     each = one({target for target, after in zip(load, load[1:]) if target == after},
                "the loading of a bank, the routine the loader calls twice running")

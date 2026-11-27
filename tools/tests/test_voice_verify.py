@@ -15,8 +15,8 @@ from unittest import mock
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 
 import voice_verify  # noqa: E402
-from synthetic import (JR_RA, NOP, Assembly, addiu, addu, jal, lbu, lh, lhu, lui, lw, named, ori, sh,  # noqa: E402
-                       sw, word_at)
+from synthetic import (JR_RA, NOP, Assembly, addiu, addu, jal, lbu, lh, lhu, lui, lw, named, ori, sb,  # noqa: E402
+                       sh, sw, word_at)
 from oddmap import sound, voice, voicecode  # noqa: E402
 from oddmap.exe import Image  # noqa: E402
 from oddmap.fixed import FP  # noqa: E402
@@ -30,7 +30,7 @@ MONK = voice.made_up({0: (127, 64, 1, [dict()])}, (16,))
 
 LOAD, AWAY = 0x80010000, 0x80100000
 BANKED, CURSOR, RECORDS, HELD, CHANGED = AWAY + 0x8100, AWAY + 0x8200, AWAY + 0x8300, AWAY + 0x8400, AWAY + 0x8500
-MONO, DAMPER, VARIED = AWAY + 0x9000, AWAY + 0xA100, AWAY + 0xB000
+MONO, DAMPER, VARIED, HOLD, COUNT = AWAY + 0x9000, AWAY + 0xA100, AWAY + 0xB000, AWAY + 0xC000, AWAY + 0xC100
 AT, V0, V1, A0, A1, A2, S0, T0 = 1, 2, 3, 4, 5, 6, 16, 8
 TABLED = [Effect("First", 0, 3, 60, 100, -5, 5), Effect("Second", 0, 4, 61, 90, 0, 0),
           Effect("Third", 0, 5, 62, 80, 1, 1)]
@@ -41,7 +41,7 @@ def executable(tables=1, lone=2, sided=1, unpitched=1, made=3, alike=True, rolls
                turned=False, balanced=1, under=8, shared=True, tabled=True, tuned=True, hushes=1, flushes=1, ticks=1,
                set_ups=1, blanks=1, starts=1, handed=True, counted=True, heard=True, sets=1, banks=1, loaders=1,
                twice=True, forms=1, opens=True, after=2, cursors=1, events=1, recorded=1, kept=True, changed=True,
-               monos=1, dampers=1, varies=1):
+               monos=1, dampers=1, varies=1, holds=1):
     """(a synthetic executable's image, what voicecode.code is to find in it):
     the game's calls and players, the library beneath them and the loading
     of a bank in the shapes the executable compiles them to, with a table of
@@ -70,20 +70,26 @@ def executable(tables=1, lone=2, sided=1, unpitched=1, made=3, alike=True, rolls
         """each half stored by name"""
         return [w for at in halves for w in (lui(AT, (at + 0x8000) >> 16), sh(0, at, AT))]
 
+    def byte_loads(*at):
+        """each byte loaded by name"""
+        return [w for a in at for w in (lui(V0, (a + 0x8000) >> 16), lbu(V0, a, V0))]
+
     leaf = [emit(JR_RA, NOP) for _ in range(9)]
     other, banked, toned, hush, main, event, install, send, freed = leaf
     single, damped = [MONO + 0x10 * k for k in range(monos)], [DAMPER + 0x10 * k for k in range(dampers)]
+    held = [COUNT] + [HOLD + 0x10 * k for k in range(holds)]
     assign = emit(*loads(*damped, DAMPER + 0x100, DAMPER + 0x200), JR_RA, NOP)
     noise = emit(*loads(*single, MONO + 0x100, MONO + 0x200, MONO + 0x400), JR_RA, NOP)
     sides = emit(*loads(*single, MONO + 0x100, MONO + 0x200, MONO + 0x300), JR_RA, NOP)
     cleared = stores(MONO, MONO + 0x10, MONO + 0x100, MONO + 0x300, MONO + 0x400, DAMPER, DAMPER + 0x10, DAMPER + 0x100)
+    cleared += [w for at in held + [HOLD + 0x200] for w in (lui(AT, (at + 0x8000) >> 16), sb(0, at, AT))]
     roll = emit(*(w for k in range(cursors) for w in (lui(V0, (CURSOR + 0x8000 + 8 * k) >> 16),
                                                       lbu(V0, CURSOR + 8 * k, V0))),
                 *((jal(other), NOP, jal(other), NOP, jal(other), NOP) if not rolls else ()), JR_RA, NOP)
     keyed = emit(*(index if tabled else ()), JR_RA, NOP)
     repitch = emit(*index, JR_RA, NOP)
     key_off = emit(jal(other), NOP, JR_RA, NOP)
-    allot = emit(*(w for k in range(recorded) for w in named(A1, RECORDS + 0x40 * k)),
+    allot = emit(*byte_loads(COUNT), *(w for k in range(recorded) for w in named(A1, RECORDS + 0x40 * k)),
                  lui(A1, (AWAY + 0x8000) >> 16), addiu(V0, A1, AWAY),
                  *(w for _ in range(hushes) for w in (jal(hush), NOP)), JR_RA, NOP)
     key_on = emit(*loads(DAMPER + 0x100),
@@ -108,7 +114,8 @@ def executable(tables=1, lone=2, sided=1, unpitched=1, made=3, alike=True, rolls
     emit(*named(V0, table), jal(mono), NOP, jal(stereo), NOP, jal(mono), NOP, JR_RA, NOP)
     builds = (*(named(V0, HELD) if kept else ()), *named(A1, CHANGED),
               *(named(V1, CHANGED + VOICES) if changed else ()))
-    flush = [emit(*builds, *loads(MONO + 0x100), jal(hush), NOP, JR_RA, NOP) for _ in range(flushes)]
+    flush = [emit(*builds, *loads(MONO + 0x100), *byte_loads(*held, HOLD + 0x300), jal(hush), NOP, JR_RA, NOP)
+             for _ in range(flushes)]
     drain = flush[0] if flush else other
     tick = [emit(jal(drain), NOP, jal(other), NOP, JR_RA, NOP) for _ in range(ticks)]
     set_up = [emit(*named(V1, HELD), *cleared, jal(other), NOP, jal(drain), NOP, JR_RA, NOP) for _ in range(set_ups)]
@@ -136,7 +143,7 @@ def executable(tables=1, lone=2, sided=1, unpitched=1, made=3, alike=True, rolls
         blank=blank[0] if blank else None,
         set_up=set_up[0] if set_up else None, count=16, open=opened, send=send, end=end, event=event,
         bank=BANKED, main=main, volumes=(127, 100), records=RECORDS, kept=HELD, changed=CHANGED, pointers=pointers,
-        words=(MONO, DAMPER, VARIED))
+        words=(MONO, DAMPER, VARIED, HOLD))
 
 
 class Routines(unittest.TestCase):
@@ -204,6 +211,8 @@ class Routines(unittest.TestCase):
             (dict(dampers=2), "2 candidates for the library's damper"),
             (dict(varies=0), "0 candidates for the game's word for a varied pitch, the half the players load"),
             (dict(varies=2), "2 candidates for the game's word for a varied pitch"),
+            (dict(holds=0), "0 candidates for the library's hold on silent voices, the byte the set-up stores that"),
+            (dict(holds=2), "2 candidates for the library's hold on silent voices"),
             (dict(loaders=0), "0 candidates for the loader of a level's banks"),
             (dict(loaders=2), "2 candidates for the loader of a level's banks"),
             (dict(twice=False), "0 candidates for the loading of a bank, the routine the loader calls twice running"),
@@ -324,7 +333,7 @@ class Verifier(unittest.TestCase):
         self.assertEqual([step[1:] for step in steps if step[0] == "word"],
                          [("mono", 1), ("mono", 2), ("mono", 0xFFFF), ("mono", 0), ("damper", 2), ("damper", 1),
                           ("damper", 0xFFFF), ("damper", 0), ("varied", 0), ("varied", 2), ("varied", 0x8000),
-                          ("varied", 1)])
+                          ("varied", 1), ("holding", 1), ("holding", 2), ("holding", 0x80), ("holding", 0)])
 
     def test_the_steps_by_hand_run_every_line_of_the_law_but_its_refusals(self):
         law = {"clamp", "thirds", "balance", "tones", "body", "half", "_whole", "_raised", "pitch", "repitch", "bend",
@@ -362,11 +371,11 @@ class Verifier(unittest.TestCase):
             got = take(made, rows, step)
             answers[step[0], "keyed" if got and got > 0 else got] += 1
         self.assertEqual(answers, {
-            ("stand", None): 16320, ("word", None): 12, ("blank", None): 3476, ("change", None): 244,
-            ("key_on", "keyed"): 305, ("key_on", -1): 7, ("key_on", 0): 128, ("play", "keyed"): 956, ("play", -1): 351,
-            ("play", 0): 32, ("play_sides", "keyed"): 104, ("play_sides", -1): 137, ("play_sides", 0): 43,
+            ("stand", None): 16320, ("word", None): 16, ("blank", None): 3548, ("change", None): 244,
+            ("key_on", "keyed"): 309, ("key_on", -1): 7, ("key_on", 0): 128, ("play", "keyed"): 960, ("play", -1): 359,
+            ("play", 0): 32, ("play_sides", "keyed"): 108, ("play_sides", -1): 137, ("play_sides", 0): 43,
             ("effect", "keyed"): 16, ("effect", -1): 2, ("effect", 0): 3, ("effect_at", "keyed"): 12,
-            ("effect_at", -1): 6, ("effect_at", 0): 3, ("effect_sides", "keyed"): 23, ("effect_sides", -1): 6,
+            ("effect_at", -1): 6, ("effect_at", 0): 3, ("effect_sides", "keyed"): 27, ("effect_sides", -1): 6,
             ("effect_sides", 0): 4})
 
     def test_a_run_counts_what_its_steps_came_to(self):
@@ -438,6 +447,13 @@ class Verifier(unittest.TestCase):
         self.assertEqual([m.r32(voice_verify.RAM + at) for at in (0x100, 0x104)], [voice_verify.PAGE] * 2)
         self.assertEqual([m.r16(voice_verify.RAM + at) for at in (0x100, 0x102, 0x104, 0x106)],
                          [0x1C00, 0x1F80, voice_verify.PAGE & 0xFFFF, voice_verify.PAGE >> 16])
+
+    def test_a_word_set_by_hand_is_stored_as_wide_as_the_machine_keeps_it(self):
+        image, code = executable()
+        console = voice_verify.Console(image, code, ROW)
+        for name in voice.WORDS:
+            console.word(name, 0x1234)
+        self.assertEqual([console.m.r16(at) for at in code.words], [0x1234, 0x1234, 0x1234, 0x34])
 
     def test_a_runs_line_says_what_it_covered_or_the_first_thing_that_differed(self):
         got = voice_verify.Tally(1200, 300, 900, 40, 7, 60, 75, 8, 5, 123456, frozenset())

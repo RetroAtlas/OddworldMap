@@ -468,6 +468,19 @@ class Library(unittest.TestCase):
             made.blank([0, level] + [0] * 22)
         self.assertEqual([(held.on, held.age) for held in made.voices[:2]], [(False, 1), (True, 0)])
 
+    def test_a_library_that_holds_on_to_silent_voices_lets_none_go_and_counts_their_silence_all_the_same(self):
+        made = world()
+        made.key_on(0, 2, 54, 24, 24)
+        made.holding = 0x80
+        self.assertEqual(sorted(made.blank([0] * VOICES).voices[0]), sorted(KEPT))
+        for _ in range(19):
+            made.blank([0] * VOICES)
+        self.assertEqual((made.voices[0].on, made.voices[0].level), (True, 0))
+        made.key_on(0, 2, 60, 24, 24)
+        made.holding = 0
+        made.blank([0] * VOICES)
+        self.assertEqual([held.on for held in made.voices[:2]], [False, True])
+
     def test_a_voice_keyed_again_begins_its_silence_again(self):
         made = world()
         made.key_on(0, 2, 54, 24, 24)

@@ -69,6 +69,8 @@ LEVEL, WIDE = 12, 16
 CHANGED = {1: ("left", "right"), 4: ("pitch",), 8: ("body",), 16: ("adsr1", "adsr2")}
 MAIN, KEY_ON, KEY_OFF, REVERB = 0x180, 0x188, 0x18C, 0x198
 UNSET = 0xA5A5                      # what a register holds that no blank handed a word
+# how the machine keeps each word the law reads beside a call
+WIDTHS = {"mono": "w16", "damper": "w16", "varied": "w16", "holding": "w8"}
 HEARD = (0, 1, 64, 100, 126, 127, 128, 255, 256, -1, 0x7FFF)       # the main volumes set by hand
 # the routines the model stands for
 MODELLED = ("plain", "pitched", "sided", "mono", "stereo", "roll", "enter", "balance", "key_on", "banked", "tones",
@@ -203,7 +205,7 @@ class Console:
 
     def word(self, name, value):
         """a word of the machine the law reads, set by hand"""
-        self.m.w16(self.code.words[voice.WORDS.index(name)], value)
+        getattr(self.m, WIDTHS[name])(self.code.words[voice.WORDS.index(name)], value)
 
     def blank(self, levels):
         """a vertical blank as the game's routine answers one, the SPU

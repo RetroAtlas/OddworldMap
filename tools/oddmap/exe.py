@@ -239,6 +239,12 @@ def halves_stored(img, start):
     return _loaded(img, start, 41)
 
 
+def bytes_stored(img, start):
+    """the addresses the function at start stores a byte at by name: an `sb`
+    through the register a `lui` has just set"""
+    return _loaded(img, start, 40)
+
+
 # --- the readers ---
 
 def video_mode(data):

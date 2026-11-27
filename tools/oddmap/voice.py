@@ -36,7 +36,7 @@ PITCHES = tuple(int(0x1000 * 2 ** (place / (12 * STEPS))) for place in range(12 
 BEFORE, AFTER = 11 * STEPS, STEPS   # how far off either end of that table a pitch can be read
 
 # the words of the machine the law reads beside what a call hands it, as a World names them
-WORDS = ("mono", "damper", "varied")
+WORDS = ("mono", "damper", "varied", "holding")
 RECORD = ("on", "level", "priority", "age", "bank", "program", "note", "slot", "pan")
 KEPT = ("left", "right", "pitch", "body", "adsr1", "adsr2")
 Handed = collections.namedtuple("Handed", "voices on reverb")
@@ -206,9 +206,9 @@ class World:
     holds about its pitch table, the banks opened, by number, and the ones a
     row's block counts, the voices, the voices a blank is to key on and the
     ones sent to the reverb, and the blanks each voice has stood silent at;
-    and three words of the machine as the voices' set-up leaves them, the
-    library's mono word and its damper at none and the game's word for a
-    varied pitch at one"""
+    and four words of the machine as the voices' set-up leaves them, the
+    library's mono word, its damper and its hold on silent voices at none
+    and the game's word for a varied pitch at one"""
     def __init__(self, game, dice, cursor=0, around=()):
         if game != "AO":
             raise ValueError(f"{game}'s is another build of the library, and none of it has run beside a model")
@@ -217,7 +217,7 @@ class World:
         self.voices = [Voice() for _ in range(VOICES)]
         self.on = self.reverb = 0
         self.turn, self.silent = 1, [0] * ROUND
-        self.mono, self.damper, self.varied = 0, 0, 1
+        self.mono, self.damper, self.varied, self.holding = 0, 0, 1, 0
 
     def byte(self):
         """the next byte of the dice"""
@@ -379,16 +379,17 @@ class World:
     def blank(self, levels):
         """a vertical blank, handed the level the SPU reports of each voice's
         envelope: a voice that stood silent at the last blank of each of a
-        round's first fifteen places is let go, and the SPU is handed the
-        words that changed of each voice, the voices to key on and the ones
-        sent to the reverb"""
+        round's first fifteen places is let go, none where the library's
+        hold on silent voices is not none, and the SPU is handed the words
+        that changed of each voice, the voices to key on and the ones sent
+        to the reverb"""
         self.turn = (self.turn + 1) % ROUND
         self.silent[self.turn] = 0
         for index, (voice, level) in enumerate(zip(self.voices, levels)):
             voice.level = level
             if not level:
                 self.silent[self.turn] |= 1 << index
-        spent = functools.reduce(operator.and_, self.silent[:ROUND - 1])
+        spent = 0 if self.holding else functools.reduce(operator.and_, self.silent[:ROUND - 1])
         handed = {}
         for index, voice in enumerate(self.voices):
             if spent >> index & 1:
@@ -462,7 +463,7 @@ def by_hand(seed=1):
     off, of levels and priorities that tie and do not and of ages either
     side of sixteen bits' sign, then all on at the two highest levels, and
     all at the highest and no older than none; blanks of silence run past a
-    round after a key-on at each of its places; and each of the three words
+    round after a key-on at each of its places; and each of the four words
     the law reads beside a call set to one, to more and to none, under both
     players, the call at two sides and the library's key-on."""
     bank = made_up({
@@ -538,7 +539,8 @@ def by_hand(seed=1):
     for place in range(ROUND):
         steps += [("blank", silence)] * (ROUND + 1 + place) + [("play", three, 100, 0, 0)]
     steps += [("blank", silence)] * (2 * ROUND)
-    for word, values in (("mono", (1, 2, 0xFFFF, 0)), ("damper", (2, 1, 0xFFFF, 0)), ("varied", (0, 2, 0x8000, 1))):
+    for word, values in (("mono", (1, 2, 0xFFFF, 0)), ("damper", (2, 1, 0xFFFF, 0)), ("varied", (0, 2, 0x8000, 1)),
+                         ("holding", (1, 2, 0x80, 0))):
         for value in values:
             steps += [("word", word, value), ("play", three, 100, -1, 1), ("play", three, 100, 0, 0),
                       ("play_sides", pair, 30, 90, UNPITCHED, 0), ("play", past, 100, -1, 1),

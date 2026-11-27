@@ -141,6 +141,15 @@ class NamedLoads(unittest.TestCase):
         self.assertEqual((exe.halves_loaded(image, start), exe.halves_stored(image, start)),
                          ({0x8008F000, 0x80020044}, {0x80050010}))
 
+    def test_a_byte_stored_by_name_is_told_from_a_half_and_from_one_stored_otherwise(self):
+        p = Program()
+        p.words(JR_RA, NOP)
+        start = p.words(lui(A0, 0x8005), sb(V0, 0x10, A0), lui(A0, 0x8002), sh(V0, 0x44, A0),
+                        lui(AT, 0x8003), addu(AT, AT, A0), sb(V0, 8, AT), lui(A0, 0x8004), sb(V0, 4, A1),
+                        lui(A0, 0x8009), sb(0, -0x1000, A0), JR_RA, NOP)
+        image = exe.Image(p.image())
+        self.assertEqual(exe.bytes_stored(image, start), {0x80050010, 0x8008F000})
+
 
 class Constants(unittest.TestCase):
     """what a function's code hands, steps and adds, off its instructions"""
@@ -265,6 +274,7 @@ def lbu(rt, imm, rs): return (36 << 26) | (rs << 21) | (rt << 16) | (imm & 0xFFF
 def lh(rt, imm, rs): return (33 << 26) | (rs << 21) | (rt << 16) | (imm & 0xFFFF)
 def lhu(rt, imm, rs): return (37 << 26) | (rs << 21) | (rt << 16) | (imm & 0xFFFF)
 def sh(rt, imm, rs): return (41 << 26) | (rs << 21) | (rt << 16) | (imm & 0xFFFF)
+def sb(rt, imm, rs): return (40 << 26) | (rs << 21) | (rt << 16) | (imm & 0xFFFF)
 def sll(rd, rt, sh): return (rt << 16) | (rd << 11) | (sh << 6)
 
 

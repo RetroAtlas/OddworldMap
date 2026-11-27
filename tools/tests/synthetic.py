@@ -15,6 +15,7 @@ def lh(rt, value, rs): return 33 << 26 | rs << 21 | rt << 16 | value & 0xFFFF
 def lb(rt, value, rs): return 32 << 26 | rs << 21 | rt << 16 | value & 0xFFFF
 def lbu(rt, value, rs): return 36 << 26 | rs << 21 | rt << 16 | value & 0xFFFF
 def lhu(rt, value, rs): return 37 << 26 | rs << 21 | rt << 16 | value & 0xFFFF
+def sb(rt, value, rs): return 40 << 26 | rs << 21 | rt << 16 | value & 0xFFFF
 def sh(rt, value, rs): return 41 << 26 | rs << 21 | rt << 16 | value & 0xFFFF
 def sw(rt, value, rs): return 43 << 26 | rs << 21 | rt << 16 | value & 0xFFFF
 def addu(rd, rs, rt): return rs << 21 | rt << 16 | rd << 11 | 33
