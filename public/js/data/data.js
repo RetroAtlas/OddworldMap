@@ -13,6 +13,8 @@ import { materializeRelease } from "./release.js";
 export const GAME_FILES = { AO: "map_data_ao.json", AE: "map_data_ae.json" };
 export const GAME_IDS = Object.keys(GAME_FILES);
 export const knownGame = (id) => Object.hasOwn(GAME_FILES, id);
+// the games whose sound the site carries, each by its sidecar
+export const SOUND_FILES = { AO: "sounds_ao.json" };
 
 export async function loadJson(file, init) {
   try {
@@ -175,4 +177,34 @@ export function loadSprites(id, low) {
     spriteData.set(id, p);
   }
   return p;
+}
+
+// a game's sound sidecar, one fetch a game and none for a game without, a failed one forgotten
+const soundData = new Map();
+export function loadSounds(id) {
+  if (!Object.hasOwn(SOUND_FILES, id)) return Promise.resolve(null);
+  let p = soundData.get(id);
+  if (!p) {
+    p = loadJson(SOUND_FILES[id]).then((d) => {
+      const whole = (part) => !!part && typeof part === "object" && !Array.isArray(part);
+      if (typeof d?.volume !== "number" || !whole(d.levels) || !whole(d.effects)) {
+        soundData.delete(id);
+        return null;
+      }
+      return d;
+    });
+    soundData.set(id, p);
+  }
+  return p;
+}
+
+// a file's bytes, or null where it did not load; a file named for its bytes is never revalidated
+export async function loadBytes(file) {
+  try {
+    const r = await fetch(file);
+    if (r.ok) return new Uint8Array(await r.arrayBuffer());
+  } catch {
+    /* tolerate a missing file */
+  }
+  return null;
 }

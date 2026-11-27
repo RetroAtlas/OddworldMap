@@ -1,0 +1,156 @@
+// The listener a view elects, the zoom's gain, a page's silences and a pass over a paint's records.
+
+import { SPRITE_ZOOM } from "../config.js";
+import { heardAs } from "../engine/hearing.js";
+import { resolveSounds } from "../engine/motion.js";
+import { HERTZ, grid, keyed, sounded, tones } from "../engine/spu.js";
+import { drawX, drawY, worldX, worldY } from "../model/geometry.js";
+import { cellAt } from "../model/model.js";
+import { showing } from "../painter/artorder.js";
+import { buffer } from "../ui/audio.js";
+
+// to a 256th of a unit: a middle the Gaps toggle carries there and back reads an ulp off its line
+const held = (v) => Math.round(v * 256) / 256;
+
+// the screen nearest a view's middle, the screens judged as lying edge to edge
+export function elect(view, path, layout) {
+  const flat = { ...layout, cellW: layout.visW, cellH: layout.visH };
+  const x = held(drawX(worldX(view.x + view.w / 2, layout), flat)),
+    y = held(drawY(worldY(view.y + view.h / 2, layout), flat));
+  // an edge is the screen's it opens
+  const under = cellAt(x, y, path, flat);
+  let nearest = null,
+    least = Infinity;
+  for (const cam of path.cams) {
+    if (cam.cell === under) return cam;
+    const dx = x - (cam.cell % path.w) * flat.cellW,
+      dy = y - Math.floor(cam.cell / path.w) * flat.cellH;
+    const far = Math.max(-dx, 0, dx - flat.visW) ** 2 + Math.max(-dy, 0, dy - flat.visH) ** 2;
+    if (far < least) [least, nearest] = [far, cam];
+  }
+  return nearest;
+}
+
+// the camera a view is heard from: the elected screen while it shows in the view, else none
+export function listener(view, path, layout) {
+  const cam = elect(view, path, layout);
+  return cam && showing(cam.cell, path, layout, view) ? cam : null;
+}
+
+// the zoom as the effects' gain: whole from the art's own size up, none below the zoom at which
+// a path fetches its sprites
+export const zoomGain = (z) => (z < SPRITE_ZOOM ? 0 : Math.min(z, 1));
+
+// why a page asks for none of a dataset's sound, in the words of the setting's row, or null
+export function soundless(page) {
+  if (page.embedded) return "Not played in an embedded map.";
+  if (page.unsounded) return `Nothing of ${page.unsounded} sounds yet.`;
+  if (page.release) return "Only the release the map is built on plays sound.";
+  return null;
+}
+
+// why a page plays none of its objects' sounds as it stands, in the same words, or null
+export function silence(page) {
+  const lasting = soundless(page);
+  if (lasting) return lasting;
+  if (page.failed) return "A sound file did not load. Switch this off and on to try again.";
+  if (page.graph) return "Silent while the world graph is up.";
+  if (page.edit) return "Silent in edit mode.";
+  if (!page.objects) return "Silent while “Objects as themselves” is off.";
+  if (page.reduced) return "Silent while motion is reduced.";
+  if (!page.animate) return "Silent while “Animate the objects” is off.";
+  if (zoomGain(page.zoom) === 0) return "Silent this far zoomed out.";
+  return null;
+}
+
+// what a pass keeps for the next: the tick each record is heard through, and the records it held
+export const newMemo = () => ({ through: new WeakMap(), last: new Set() });
+
+// what a camera hears of the records a live paint stepped, each asking once, and the records to cut
+export function hear(stepped, cam, memo) {
+  const heard = [],
+    cut = [],
+    now = new Set();
+  for (const [record, was] of stepped) {
+    const got = resolveSounds(record, was.set, was.tick, was.patrolAt);
+    if (!got) continue;
+    now.add(record);
+    const old = memo.through.get(record);
+    const same = old !== undefined && old.gen === got.gen;
+    if (old && !same) cut.push(record);
+    // a record new to the pass or to its generation is heard from all its brain still holds
+    const through = same ? old.tick : -Infinity;
+    let newest = through;
+    for (const shot of got.shots) {
+      if (shot.tick <= through) continue;
+      newest = Math.max(newest, shot.tick);
+      const handed = heardAs(shot, was.cam ? was.cam.cell : null, cam ? cam.cell : null);
+      if (handed)
+        heard.push({ record, effect: shot.effect, tick: shot.tick, pitch: shot.pitch, ...handed });
+    }
+    memo.through.set(record, { gen: got.gen, tick: newest });
+  }
+  for (const record of memo.last) if (!now.has(record)) cut.push(record);
+  memo.last = now;
+  return { heard, cut };
+}
+
+// the bank a level's paths sound through, or null where a sidecar names none for it
+export const bankOf = (sounds, lvl) => sounds.levels[lvl.short]?.bank ?? null;
+
+// the files of the bodies a sidecar's effects play in a bank, each once
+export const bodyFiles = (sounds, bank) => [
+  ...new Set(
+    Object.values(sounds.effects).flatMap((row) => tones(row, bank).map((tone) => tone.file)),
+  ),
+];
+
+// the voices to start for what a pass heard, by a sidecar's rows and the tones a bank keys of them
+export function voices(heard, sounds, bank) {
+  const out = [];
+  for (const { record, effect, volume, pitch } of heard) {
+    if (!Object.hasOwn(sounds.effects, effect)) continue;
+    for (const voice of keyed(sounds.effects[effect], bank, volume, pitch))
+      out.push({
+        record,
+        file: voice.file,
+        ...sounded(voice, sounds.volume),
+        reverb: voice.reverb,
+        priority: voice.priority,
+        adsr1: voice.adsr1,
+        adsr2: voice.adsr2,
+      });
+  }
+  return out;
+}
+
+// a body's bytes as what a voice of it plays: its grid, at the rate the SPU gives its frames
+export const bodyBuffer = (bytes) => buffer(grid(bytes), HERTZ);
+
+const EFFECTS = "effects"; // the bus the objects' sounds play on
+
+// what a view's elected screen hears of a paint's stepped records, cut and started on a mixer
+export function soundPass(mix, memo, scene, when = 0) {
+  const { stepped, view, path, layout, sounds, bank, buffers } = scene;
+  const bus = mix.bus(EFFECTS);
+  const gain = zoomGain(view.z);
+  const cam = gain > 0 ? listener(view, path, layout) : null;
+  const { heard, cut } = hear(stepped, cam, memo);
+  for (const record of cut) bus.cut(record, when || undefined);
+  bus.level(gain, when || undefined);
+  let started = 0;
+  for (const voice of voices(heard, sounds, bank)) {
+    const buffer = buffers.get(voice.file);
+    if (!buffer) continue;
+    const { rate, left, right, reverb: wet, record: key } = voice;
+    bus.play({ buffer, rate, left, right, wet, key, when });
+    started++;
+  }
+  return { listener: cam, gain, heard: heard.length, started };
+}
+
+// a pass that plays nothing: the stepped records are passed over, and no voice is left sounding
+export function quietPass(mix, memo, stepped) {
+  hear(stepped, null, memo);
+  mix?.bus(EFFECTS).cut();
+}

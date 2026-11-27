@@ -29,6 +29,7 @@ export const SETTINGS_DEFAULTS = {
   editObjects: false,
   animate: true,
   labelScenery: false,
+  sound: false,
   get reduceMotion() {
     return systemMotion()?.matches ?? false;
   },

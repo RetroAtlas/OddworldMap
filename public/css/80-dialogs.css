@@ -292,10 +292,12 @@
 /* storing a whole game's artwork: one row per game, under the setting that
    makes storing possible at all */
 #offlineStore,
-#editsHeld {
+#editsHeld,
+#soundWhy {
   margin-left: 20px;
 }
-#editsHeld[hidden] {
+#editsHeld[hidden],
+#soundWhy[hidden] {
   display: none;
 }
 .ofl-intro {

@@ -1,15 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import {
   GAME_FILES,
   GAME_IDS,
+  SOUND_FILES,
   bootGame,
   gamesReleased,
   knownGame,
+  loadBytes,
   loadGame,
   loadRelease,
   loadReleaseIndex,
+  loadSounds,
   loadSprites,
   releaseGames,
 } from "../../public/js/data/data.js";
@@ -104,6 +107,74 @@ test("loadSprites refuses a sidecar of another shape, and the next ask fetches a
     assert.deepEqual(d, bodies[5]);
     assert.equal(await loadSprites("AE"), d);
     assert.deepEqual(fetched, Array(6).fill("sprites_ae.json"));
+  } finally {
+    globalThis.fetch = was;
+  }
+});
+
+test("the games whose sound is asked for are the games the site holds a sound sidecar of", async () => {
+  const held = (await readdir("public")).filter((f) => /^sounds_\w+\.json$/.test(f)).sort();
+  assert.deepEqual(Object.values(SOUND_FILES).sort(), held);
+  for (const [id, file] of Object.entries(SOUND_FILES)) {
+    assert.ok(knownGame(id), id);
+    assert.equal(file, `sounds_${id.toLowerCase()}.json`);
+  }
+});
+
+test("loadSounds asks for nothing of a game with no sidecar, refuses one of another shape, and the next ask fetches again", async () => {
+  const bodies = [
+    { levels: {}, effects: {} },
+    { volume: "127", levels: {}, effects: {} },
+    { volume: 127, effects: {} },
+    { volume: 127, levels: [], effects: {} },
+    { volume: 127, levels: {}, effects: null },
+    { volume: 127, levels: {}, effects: {} },
+  ];
+  const fetched = [];
+  const was = globalThis.fetch;
+  globalThis.fetch = async (file) => {
+    fetched.push(file);
+    return { ok: true, json: async () => bodies[fetched.length - 1] };
+  };
+  try {
+    for (const id of ["AE", "XX", "constructor"]) assert.equal(await loadSounds(id), null);
+    assert.deepEqual(fetched, []);
+    for (let i = 0; i < 5; i++) assert.equal(await loadSounds("AO"), null);
+    const d = await loadSounds("AO");
+    assert.deepEqual(d, bodies[5]);
+    assert.equal(await loadSounds("AO"), d);
+    assert.deepEqual(fetched, Array(6).fill("sounds_ao.json"));
+  } finally {
+    globalThis.fetch = was;
+  }
+});
+
+test("loadBytes gives a file's bytes, and none of one that is missing or cannot be reached", async () => {
+  const was = globalThis.fetch;
+  const asked = [];
+  const answers = [
+    async () => ({ ok: true, arrayBuffer: async () => Uint8Array.of(7, 0, 255).buffer }),
+    async () => ({ ok: false, arrayBuffer: async () => Uint8Array.of(1).buffer }),
+    async () => {
+      throw new TypeError("offline");
+    },
+  ];
+  globalThis.fetch = (...args) => {
+    asked.push(args);
+    return answers[asked.length - 1]();
+  };
+  try {
+    const bytes = await loadBytes("sounds/ao/e65f2a6fe42f.vb");
+    assert.ok(bytes instanceof Uint8Array);
+    assert.deepEqual([...bytes], [7, 0, 255]);
+    assert.equal(await loadBytes("sounds/ao/gone.vb"), null);
+    assert.equal(await loadBytes("sounds/ao/e65f2a6fe42f.vb"), null);
+    // a file named for its bytes is asked for plainly, the browser's own cache answering
+    assert.deepEqual(asked, [
+      ["sounds/ao/e65f2a6fe42f.vb"],
+      ["sounds/ao/gone.vb"],
+      ["sounds/ao/e65f2a6fe42f.vb"],
+    ]);
   } finally {
     globalThis.fetch = was;
   }

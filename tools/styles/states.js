@@ -340,6 +340,14 @@ export const states = [
     steps: click("#placeBtn"),
     stands: "#placePanel",
   },
+  {
+    name: "the sound row's line",
+    screen: WIDE,
+    hash: MI,
+    settings: { sound: true },
+    steps: click("#settingsBtn"),
+    stands: "#soundWhy:not([hidden])",
+  },
 ];
 
 /** Open a state's page at a tree: seeded, settled with both games in, aimed at a door, the mode armed. */

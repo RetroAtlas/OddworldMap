@@ -140,6 +140,10 @@ export function initSettings() {
     window.dispatchEvent(new CustomEvent("settings-changed", { detail: { key: "demoPaths" } })),
   );
 
+  bind("sSound", "sound", () =>
+    window.dispatchEvent(new CustomEvent("settings-changed", { detail: { key: "sound" } })),
+  );
+
   applyCacheMap(s.cacheMap); // boot: register, or sweep leftovers from a mid-session disable
   bind("sCacheMap", "cacheMap", (on) => {
     applyCacheMap(on);

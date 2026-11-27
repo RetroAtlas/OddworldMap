@@ -106,6 +106,7 @@ const PURE_FILES = [
   "painter/artorder.js",
   "painter/kept.js",
   "painter/placement.js",
+  "chrome/soundmix.js",
 ];
 
 const isPure = (f) => PURE_FOLDERS.includes(posix.dirname(f)) || PURE_FILES.includes(f);

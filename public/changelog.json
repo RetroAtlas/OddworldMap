@@ -1,6 +1,12 @@
 {
  "entries": [
   {
+   "date": "2026-11-27",
+   "tag": "new",
+   "title": "The hint flies hum",
+   "detail": "The map can be heard. Settings has a new group, Sound, with one switch in it, \"Sound effects\", off until you turn it on. With it on, and \"Objects as themselves\" animating, Oddysee's hint flies hum: 27 of its 28 swarms, the one in Scrabania Escape standing in a level whose sounds hold no hum. A swarm at rest asks for its hum six or seven times a second, each time at a pitch the game rolls, and the map plays each one at the pitch and the level the PlayStation would, from the disc's own sample. Rest the pointer on a swarm and it hums more, and louder, while it spells. You hear one screen at a time, as the game does: the one nearest the middle of the view, at full strength from the artwork's own size up and quieter the further you zoom out. Nothing sounds before your first click or key press of a visit, which is every browser's rule, and nothing in the other releases or in an embedded map; where nothing can sound, the switch's row says why. The hum is the first of the map's sounds, carried the whole way from the disc."
+  },
+  {
    "date": "2026-11-26",
    "tag": "fixed",
    "title": "Lifts and trapdoors at the foot of a screen show up",

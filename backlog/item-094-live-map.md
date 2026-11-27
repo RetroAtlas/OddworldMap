@@ -176,6 +176,6 @@ A read-only pass over the images, before any decoder is ported; the answers deci
 
 Since 2026-10-14 each game's atlas is a sheet per family ([99](item-099-sprite-sheets-per-family.md)), so a rebuild re-packs and re-encodes only the families it changes, where every re-pack above was the whole game's.
 
-[22](item-022-level-path-music.md)'s ruling against serving the soundtrack is lifted, and the audio class *Size and rights* sets apart from the imagery is planned as well: that item is now the level's music, and [109](item-109-sound-effects.md) the sounds of the objects this item runs. The README, the `LICENSE` and the About dialog come to name sound in the first slice that serves any.
+[22](item-022-level-path-music.md)'s ruling against serving the soundtrack is lifted, and the audio class *Size and rights* sets apart from the imagery is planned as well: that item is now the level's music, and [109](item-109-sound-effects.md) the sounds of the objects this item runs. The README, the `LICENSE` and the About dialog name sound since the first slice that served any.
 
 What a switch starts, which the tiers above leave out, has a plan of its own, undecided ([110](item-110-switches-come-alive.md)): the angry workers at their levers and wheel with what those drive, on a switch table a path's objects share, and after them a visitor's press on a switch. What a press would make fall or die is left there to slices of its own, falls of the kind this item leaves open at a line's end.

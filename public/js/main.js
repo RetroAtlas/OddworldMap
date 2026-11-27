@@ -22,6 +22,7 @@ import { storedLocationHash, clearStoredLocation } from "./data/settings.js";
 import { state } from "./data/state.js";
 import { initSpriteArt, warmSprites } from "./painter/spriteart.js";
 import { initRender, resize } from "./painter/render.js";
+import { initSound } from "./chrome/sound.js";
 import { initNavigate, addGame, selectGame, applyHash } from "./navigation/navigate.js";
 import { initEditPanel } from "./panels/editpanel.js";
 import { initSidebar, syncNeeds } from "./chrome/sidebar.js";
@@ -48,6 +49,7 @@ import { initFieldPanel } from "./panels/fieldpanel.js";
 // order they were registered, which is the order of this list
 initSpriteArt();
 initRender();
+initSound();
 initNavigate();
 initEditPanel();
 initSidebar();
