@@ -131,37 +131,69 @@ const cycled = (animName, cycle) => ({
   cycle,
 });
 
-test("cycle: a UXB flashes two ticks in twelve and spells its pattern, so many red cycles then a green", () => {
+test("cycle: a UXB flashes on the first two updates of twelve, lights on the third and spells its pattern, so many red cycles then a green", () => {
   const r = cycled("Bomb_RedGreenTick", { kind: "uxb", digits: [2] });
   const at = (t) => resolveRecord(r, cycleSet, t);
-  assert.equal(at(0).name, "Bomb_Flash");
-  assert.equal(at(1).name, "Bomb_Flash");
-  assert.equal(at(2).name, "Bomb_RedGreenTick");
-  assert.equal(at(2).frame, 0, "the tick light counts from the flash's end");
+  const shown = (t) => [at(t).name, at(t).frame];
+  assert.deepEqual(shown(0), ["Bomb_RedGreenTick", 0], "the light as built, before any update");
+  assert.deepEqual(shown(1), ["Bomb_Flash", 0]);
+  assert.deepEqual(shown(2), ["Bomb_Flash", 1], "the flash a frame on at its second tick");
+  assert.deepEqual(shown(3), ["Bomb_RedGreenTick", 0], "the tick light from the third update");
   assert.equal(at(4).frame, 1);
-  assert.equal(at(11).frame, 8);
-  assert.equal(at(12).name, "Bomb_Flash");
+  assert.deepEqual(shown(12), ["Bomb_RedGreenTick", 9]);
+  assert.deepEqual(shown(13), ["Bomb_Flash", 0]);
+  assert.deepEqual(shown(14), ["Bomb_Flash", 1]);
   assert.equal(
-    at(14).name,
+    at(15).name,
     "Bomb_RedGreenTick@GreenFlash",
     "the second cycle of a 2 is the green one",
   );
+  assert.equal(at(24).name, "Bomb_RedGreenTick@GreenFlash");
   assert.equal(
-    at(26).name,
+    at(27).name,
     "Bomb_RedGreenTick",
     "the cycle after the green loads the digit red again",
   );
-  assert.equal(at(38).name, "Bomb_RedGreenTick");
+  assert.equal(at(39).name, "Bomb_RedGreenTick");
   assert.equal(
-    at(50).name,
+    at(51).name,
     "Bomb_RedGreenTick@GreenFlash",
     "and the pattern repeats three cycles on",
   );
   const two = cycled("Bomb_RedGreenTick", { kind: "uxb", digits: [1, 3] });
-  const names = [2, 14, 26, 38, 50, 62, 74, 86].map((t) =>
+  const names = [3, 15, 27, 39, 51, 63, 75, 87].map((t) =>
     resolveRecord(two, cycleSet, t).name.endsWith("@GreenFlash") ? "G" : "r",
   );
   assert.deepEqual(names, ["G", "r", "r", "r", "G", "r", "G", "r"], "1 then 3: the digits in turn");
+  const none = cycled("Bomb_RedGreenTick", { kind: "uxb", digits: [1, 0] });
+  const reds = [3, 15, 27, 39].map((t) =>
+    resolveRecord(none, cycleSet, t).name.endsWith("@GreenFlash") ? "G" : "r",
+  );
+  assert.deepEqual(reds, ["G", "r", "r", "G"], "a digit of none is one red cycle");
+});
+
+test("cycle: two UXBs the games place flash and light on the ticks their discs' own update leaves them so", () => {
+  // a tick's light: r or G for the tick light, F and f for the flash's two frames
+  const blink = (digits, ticks) => {
+    const r = cycled("Bomb_RedGreenTick", { kind: "uxb", digits });
+    let out = "";
+    for (let t = 0; t <= ticks; t++) {
+      const s = resolveRecord(r, cycleSet, t);
+      out += s.name === "Bomb_Flash" ? "Ff"[s.frame] : s.name.endsWith("@GreenFlash") ? "G" : "r";
+    }
+    return out;
+  };
+  assert.equal(
+    blink([2, 1], 27),
+    "rFfrrrrrrrrrrFfGGGGGGGGGGFfr",
+    "one of Necrum Mines P1, its pattern 21",
+  );
+  const boardRoom = blink([3, 1, 3], 150);
+  assert.deepEqual(
+    [...boardRoom].flatMap((c, t) => (c === "G" && boardRoom[t - 1] !== "G" ? [t] : [])),
+    [27, 51, 99, 147],
+    "one of the Board Room's P6, its pattern 313, comes on green",
+  );
 });
 
 test("cycle: a motion detector's laser sweeps to the far edge, stands eighteen ticks there, and comes back", () => {

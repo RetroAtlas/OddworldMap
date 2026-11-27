@@ -131,17 +131,21 @@ const cos256 = (a) => Math.cos(((a & 255) * Math.PI) / 128);
 // the ticks a laser rests at an end: the engine's timer and three about it
 const LASER_REST = 15 + 3;
 
-// a UXB blinks its pattern: every cycle is twelve ticks, two of the flash and
-// ten of the tick light, and each digit spells so many red cycles before a
-// green one, the cycle after the green loading the next digit red
+// a UXB blinks its pattern: every cycle is twelve updates, the first setting
+// the flash and the third the tick light, and each digit spells so many red
+// cycles before a green one, the cycle after the green loading the next red
 function uxbState(digits, tick) {
+  if (tick < 1) return { flash: false, green: false, at: 0 }; // as built
+  const p = (tick - 1) % 12;
+  const flash = p < 2;
+  const at = flash ? p + 1 : p - 1;
   const period = digits.reduce((n, d) => n + d + 1, 0);
-  let k = Math.floor(tick / 12) % period;
+  let k = Math.floor((tick - 1) / 12) % period;
   for (const d of digits) {
-    if (k <= d) return { flash: tick % 12 < 2, green: k === d - 1 };
+    if (k <= d) return { flash, at, green: k === d - 1 };
     k -= d + 1;
   }
-  return { flash: tick % 12 < 2, green: false };
+  return { flash, at, green: false };
 }
 
 const brainStates = new WeakMap();
@@ -328,7 +332,7 @@ export function poseAt(r, set, tick, patrolAt = tick) {
       const st = uxbState(cy.digits, tick);
       if (st.flash) anim = "Bomb_Flash";
       else anim = st.green ? "Bomb_RedGreenTick@GreenFlash" : "Bomb_RedGreenTick";
-      at = st.flash ? tick % 12 : (tick % 12) - 2;
+      at = st.at;
     } else if (cy.kind === "laser") {
       // out to the far edge and back, each way the sweep and then the rest
       const n = Math.ceil((cy.x2 - cy.x1) / cy.speed);

@@ -4,6 +4,13 @@
    "date": "2026-11-27",
    "tag": "fixed",
    "tiny": true,
+   "title": "A UXB blinks on the game's own ticks",
+   "detail": "With \"Objects as themselves\" animating, a UXB's blink ran a thirtieth of a second ahead of the game's: its flash came a tick early, and so did the red or green light after it. The flash also lingered. The map held its bright bar for two ticks, where the game shows it for one, with the dim light back on the next, a row higher. All 78 armed UXBs, 16 in Oddysee and 62 in Exoddus, now flash and light when the PlayStation's do. With the animation off, and in an exported image, an armed UXB shows the dim red light it is built with, where it used to stand frozen in its flash."
+  },
+  {
+   "date": "2026-11-27",
+   "tag": "fixed",
+   "tiny": true,
    "title": "Motion detectors' lasers turn when the game turns them",
    "detail": "A motion detector's laser stood sixteen of the game's ticks at each end of its sweep and then set off back. Both games hold it there for eighteen, so on the map every laser turned a fifteenth of a second early at each end, and after fifteen passes ran a full second ahead of the game's. All thirty lasers that sweep, twelve in Oddysee and eighteen in Exoddus, now stand at each end as long as the PlayStation stands them."
   },
