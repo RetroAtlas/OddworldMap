@@ -1,12 +1,13 @@
-"""The PlayStation's voicing of an effect in Abe's Oddysee: a model of the
-game's calls for an effect, of its players over a row of a table of effects
-and of the library beneath them, from the tones a note keys and the voice
-each is given to the words kept for the SPU's registers and what a vertical
-blank hands over.
+"""The PlayStation's voicing of an effect in Abe's Oddysee and in Abe's
+Exoddus: a model of a game's calls for an effect, of its players over a row
+of a table of effects and of the library beneath them, from the tones a note
+keys and the voice each is given to the words kept for the SPU's registers
+and what a vertical blank hands over. The two games link other builds of the
+sound library, and where the builds part the model takes the game.
 
-The model is the routines as the disc has them, which is not the decomp's PC
-code, and is right only as far as a disc's own code agrees with it. What the
-SPU makes of a word is the hardware's and on no disc: `rate` and `gain`
+The model is the routines as the discs have them, which is not the decomp's
+PC code, and is right only as far as a disc's own code agrees with it. What
+the SPU makes of a word is the hardware's and on no disc: `rate` and `gain`
 follow its published description, but for where a pitch is held."""
 import collections
 import functools
@@ -20,7 +21,8 @@ VOICES = 24                         # the voices the library is set up with
 BANKS = 16                          # the banks it holds open at once
 ROUND = 16                          # the blanks it counts to a round
 UNPITCHED = 0x7FFF                  # the pitch a player takes for its row's own
-QUIET, LOUD = 10, 127               # what a player holds a volume between
+QUIET, LOUD = 10, 127               # what a player holds a side between
+HALF = FP // 2                      # the scale of an object drawn at half size
 CENTRE = 64                         # the pan of two sides alike, from the left's 0 to the right's 127
 FULL = 0x3FFF                       # a side at its fullest
 SOUNDING = 0x7FFF                   # the level a voice's envelope is taken to stand at as it is keyed
@@ -35,16 +37,40 @@ M32 = 0xFFFFFFFF
 PITCHES = tuple(int(0x1000 * 2 ** (place / (12 * STEPS))) for place in range(12 * STEPS))
 BEFORE, AFTER = 11 * STEPS, STEPS   # how far off either end of that table a pitch can be read
 
-# the words of the machine the law reads beside what a call hands it, as a World names them
-WORDS = ("mono", "damper", "varied", "holding")
+# what a game's build of the library has apart from the other's
+Build = collections.namedtuple("Build", (
+    "signed "                       # it reads signed the bytes of a row, a program and a tone the other reads whole
+    "least "                        # the least its mono player holds a volume to
+    "given "                        # its calls ask two thirds of a volume they are given
+    "squared "                      # it squares an effect's sides
+    "fifteen "                      # a blank hands a side in fifteen bits
+    "words"))                       # the words of the machine its law reads beside what a call hands it
+BUILDS = {"AO": Build(False, QUIET, False, True, False, ("mono", "damper", "varied", "holding")),
+          "AE": Build(True, 1, True, False, True, ("mono", "damper", "varied", "holding", "reserved"))}
 RECORD = ("on", "level", "priority", "age", "bank", "program", "note", "slot", "pan")
 KEPT = ("left", "right", "pitch", "body", "adsr1", "adsr2")
+SIDES = KEPT[:2]
 Handed = collections.namedtuple("Handed", "voices on reverb")
 
 
-def clamp(volume):
-    """a volume as a player hands it on"""
-    return QUIET if volume < QUIET else LOUD if volume >= LOUD else volume
+def build(game):
+    """a game's build of the library, by what it has apart from the other's"""
+    if game not in BUILDS:
+        raise ValueError(f"{game}'s is no build of the library the model knows")
+    return BUILDS[game]
+
+
+def _signed(game, byte):
+    """a byte where the builds part in reading it: Oddysee's library takes
+    it as it is, Exoddus's as a signed one"""
+    byte &= 0xFF
+    return byte - 0x100 if build(game).signed and byte >> 7 else byte
+
+
+def clamp(volume, least=QUIET):
+    """a volume as a player hands it on, held between the least it takes
+    and 127"""
+    return least if volume < least else LOUD if volume >= LOUD else volume
 
 
 def thirds(volume):
@@ -62,16 +88,17 @@ def balance(left, right):
     return right, 127 - (left << 6) // right
 
 
-def tones(bank, program, note):
+def tones(game, bank, program, note):
     """the slots of a program a note keys, in their order: of its first
     slots, as many as the program counts tones, each whose key range holds
-    the note"""
-    counted = bank.programs[program].tones
+    the note. Exoddus's library reads the count and the note signed, so
+    that either past 127 keys nothing"""
+    counted, note = _signed(game, bank.programs[program].tones), _signed(game, note)
     if counted > SLOTS:
         raise ValueError(f"a program counting {counted} tones, where the console reads the next program's past its "
                          f"own {SLOTS}")
-    held = bank.tones.get(program, ())[:counted]
-    return [slot for slot, tone in enumerate(held) if tone.key_min <= note & 0xFF <= tone.key_max]
+    held = bank.tones.get(program, ())[:max(counted, 0)]
+    return [slot for slot, tone in enumerate(held) if tone.key_min <= note <= tone.key_max]
 
 
 def body(bank, tone):
@@ -112,11 +139,16 @@ def _raised(word, steps):
     return word >> (-by & 31)
 
 
-def pitch(note, tone, around=()):
+def pitch(game, note, tone, around=()):
     """the pitch a tone is keyed at: its centre sounds the middle note, and
-    its shift is counted in sixteenths of a semitone, fifteen at most"""
-    steps = (note & 0xFF) + MIDDLE - tone.centre
-    return _raised(half((steps - 12 * _whole(steps)) * STEPS + min(tone.shift >> 3, STEPS - 1), around), steps)
+    its shift is counted in sixteenths of a semitone, fifteen at most.
+    Exoddus's library reads the note, the centre and the shift signed, and
+    a shift under none, as it reads one past 127, comes to fifteen
+    sixteenths, but for the seven nearest none, which come to none"""
+    steps = _signed(game, note) + MIDDLE - _signed(game, tone.centre)
+    shift = _signed(game, tone.shift)
+    sixteenths = min(((shift + 7 if shift < 0 else shift) & M32) >> 3 & 0xFFFF, STEPS - 1)
+    return _raised(half((steps - 12 * _whole(steps)) * STEPS + sixteenths, around), steps)
 
 
 def repitch(note, fine, tone, around=()):
@@ -137,23 +169,29 @@ def bend(pitch):
     return ~(-pitch >> 7), (pitch - 1) & 127
 
 
-def sides(volume, pan, bank, program, tone, mono=0):
+def sides(game, volume, pan, bank, program, tone, mono=0):
     """(the left, the right) a voice is keyed at: the volume through the
     bank's, the program's and the tone's, each a part of 127, then through
     the tone's pan, the program's and the caller's, each of which lowers one
-    side, both taken for the larger where the library's mono word is one,
-    and each side squared over the fullest"""
-    level = (volume & 0xFF) * bank.header.volume * FULL // (127 * 127)
-    level = level * bank.programs[program].volume * tone.volume // (127 * 127)
+    side, both taken for the larger where the library's mono word is one.
+    Oddysee's library then squares each side over the fullest. Exoddus's
+    leaves an effect's sides as they are, and reads the volume, the
+    program's and the tone's signed, the first quotient cut toward zero"""
+    held = bank.programs[program]
+    level = _signed(game, volume) * bank.header.volume * FULL
+    level = abs(level) // (127 * 127) * (-1 if level < 0 else 1)
+    level = (level * _signed(game, held.volume) * _signed(game, tone.volume) & M32) // (127 * 127)
     left = right = level
-    for across in (tone.pan, bank.programs[program].pan, pan):
+    for across in (tone.pan, held.pan, pan):
         if across < CENTRE:
-            right = right * across // (CENTRE - 1)
+            right = (right * across & M32) // (CENTRE - 1)
         else:
             left = (left * (127 - across) & M32) // (CENTRE - 1)
     if mono == 1:
         left = right = max(left, right)
-    return (left * left & M32) // FULL & 0xFFFF, (right * right & M32) // FULL & 0xFFFF
+    if build(game).squared:
+        left, right = (left * left & M32) // FULL, (right * right & M32) // FULL
+    return left & 0xFFFF, right & 0xFFFF
 
 
 def main(volume):
@@ -201,23 +239,23 @@ class Voice:
 
 
 class World:
-    """what a call for an effect shares with the game and the library: the
-    dice and the cursor every roll of the engine's moves, what the executable
-    holds about its pitch table, the banks opened, by number, and the ones a
-    row's block counts, the voices, the voices a blank is to key on and the
-    ones sent to the reverb, and the blanks each voice has stood silent at;
-    and four words of the machine as the voices' set-up leaves them, the
-    library's mono word, its damper and its hold on silent voices at none
-    and the game's word for a varied pitch at one"""
+    """what a call for an effect shares with a game and its library: the
+    dice and the cursor every roll of the engine's moves, what the
+    executable holds about its pitch table, the banks opened, by number, and
+    the ones a row's block counts, the voices, the voices a blank is to key
+    on and the ones sent to the reverb, and the blanks each voice has stood
+    silent at; and the words of the machine no call hands the law, as the
+    voices' set-up leaves them: the library's mono word, its damper and its
+    hold on silent voices at none and the game's word for a varied pitch at
+    one, with Exoddus's mask of reserved voices at none"""
     def __init__(self, game, dice, cursor=0, around=()):
-        if game != "AO":
-            raise ValueError(f"{game}'s is another build of the library, and none of it has run beside a model")
+        self.game, self.build = game, build(game)
         self.dice, self.cursor, self.around = dice, cursor & 255, dict(around)
         self.banks, self.blocks = {}, []
         self.voices = [Voice() for _ in range(VOICES)]
         self.on = self.reverb = 0
         self.turn, self.silent = 1, [0] * ROUND
-        self.mono, self.damper, self.varied, self.holding = 0, 0, 1, 0
+        self.mono, self.damper, self.varied, self.holding, self.reserved = 0, 0, 1, 0, 0
 
     def byte(self):
         """the next byte of the dice"""
@@ -246,33 +284,42 @@ class World:
         self.banks[number] = bank
         return number
 
+    def asked(self, row, volume, scale):
+        """the volume a call asks its player for, for an object of a scale.
+        Oddysee's call asks two thirds of the row's own where it is given
+        none for an object at half scale. Exoddus's takes a volume of none
+        for the row's own and asks two thirds of whichever stands"""
+        if self.build.given:
+            volume = volume if volume & 0xFFFF else self.own(row)
+            return thirds(s16(volume)) if scale & M32 == HALF else volume
+        return thirds(self.own(row)) if not volume & 0xFFFF and scale & M32 == HALF else volume
+
+    def own(self, row):
+        """a row's own volume: Exoddus's row keeps it in a byte, which its
+        build reads signed"""
+        return _signed(self.game, row.volume) if self.build.signed else row.volume
+
     def effect(self, rows, number, volume=0, scale=0):
-        """the game's call for an effect at its row's own pitch: one given no
-        volume, for an object at half scale, is played at two thirds of its
-        row's"""
+        """the game's call for an effect at its row's own pitch"""
         row = _row(rows, number)
-        if not volume & 0xFFFF and scale == FP // 2:
-            volume = thirds(row.volume)
-        return self.play(row, volume)
+        return self.play(row, self.asked(row, volume, scale))
 
     def effect_at(self, rows, number, volume, pitch, scale=0):
         """the game's call for an effect at a pitch"""
         row = _row(rows, number)
-        if not volume & 0xFFFF and scale == FP // 2:
-            volume = thirds(row.volume)
-        return self.play(row, volume, pitch, pitch)
+        return self.play(row, self.asked(row, volume, scale), pitch, pitch)
 
     def effect_sides(self, rows, number, left, right, scale=0):
         """the game's call for an effect at two sides, each of which an
         object at half scale has at two thirds"""
-        if scale == FP // 2:
+        if scale & M32 == HALF:
             left, right = thirds(s16(left)), thirds(s16(right))
         return self.play_sides(_row(rows, number), left, right)
 
     def play(self, row, volume=0, low=UNPITCHED, high=UNPITCHED):
-        """the game's player over a row: at the volume given, or for none the
-        row's own, held between 10 and 127"""
-        volume = clamp(s16(volume if volume & 0xFFFF else row.volume))
+        """the game's mono player over a row: at the volume given, or for
+        none the row's own, held between the least the game's takes and 127"""
+        volume = clamp(s16(volume if volume & 0xFFFF else self.own(row)), self.build.least)
         return self.keyed(row, volume, volume, low, high)
 
     def play_sides(self, row, left, right, low=UNPITCHED, high=UNPITCHED):
@@ -285,22 +332,27 @@ class World:
         is not zero, each voice keyed changed in pitch by a roll between
         them; an end not given is the row's own. The voices keyed, a bit
         each, or -1; where the game's word for a varied pitch is none there
-        is no roll and no change, and the answer is nothing"""
+        is no roll and no change, and the answer is nothing. Exoddus's
+        players read a row's block, program and note signed, and a program
+        under none runs into its bank's number, which then names no bank"""
         low = row.pitch_min if s16(low) == UNPITCHED else s16(low)
         high = row.pitch_max if s16(high) == UNPITCHED else s16(high)
-        if not 0 <= row.block < len(self.blocks):
-            raise ValueError(f"a row of block {row.block}, where the level's list holds {len(self.blocks)}")
-        if not 0 <= row.program < 256:
-            raise ValueError(f"a row of program {row.program}, which runs into its bank's number")
-        number = self.blocks[row.block]
-        mask = self.key_on(number, row.program, row.note, left, right)
+        block, program, note = row.block, row.program, row.note
+        if self.build.signed:
+            block, program, note = (_signed(self.game, part) for part in (block, program, note))
+        elif not 0 <= program < 256:
+            raise ValueError(f"a row of program {program}, which runs into its bank's number")
+        if not 0 <= block < len(self.blocks):
+            raise ValueError(f"a row of block {block}, where the level's list holds {len(self.blocks)}")
+        number = self.blocks[block]
+        mask = self.key_on(number if program >= 0 else -1, program & 0xFF, note, left, right)
         if not self.varied:
             return 0
         if low or high:
             semitones, fine = bend(s16(self.roll(low, high)))
             for index in range(VOICES):
                 if mask >> index & 1:
-                    self.change(index, number, row.program, row.note, row.note + semitones, fine)
+                    self.change(index, number, program, note, note + semitones, fine)
         return mask
 
     def key_on(self, number, program, note, left, right):
@@ -315,12 +367,12 @@ class World:
             return -1
         if not volume:
             raise ValueError("a key-on of no volume keys off instead, which is the sequencer's and not modelled")
-        slots = tones(bank, program, note)
+        slots = tones(self.game, bank, program, note)
         bodies = [body(bank, bank.tones[program][slot]) for slot in slots]
         mask = 0
         for slot, held in zip(slots, bodies):
             tone = bank.tones[program][slot]
-            index = self.allot(tone.priority)
+            index = self.allot(_signed(self.game, tone.priority))
             if index is None:
                 mask = -1
                 continue
@@ -329,8 +381,8 @@ class World:
             voice.bank, voice.program, voice.note, voice.slot, voice.pan = number, program, note & 0xFFFF, slot, pan
             self.silent = [seen & ~bit for seen in self.silent]
             voice.body, voice.adsr1, voice.adsr2 = held, tone.adsr1, (tone.adsr2 + self.damper) & 0xFFFF
-            voice.pitch = pitch(note, tone, self.around)
-            voice.left, voice.right = sides(volume, pan, bank, program, tone, self.mono)
+            voice.pitch = pitch(self.game, note, tone, self.around)
+            voice.left, voice.right = sides(self.game, volume, pan, bank, program, tone, self.mono)
             voice.changed = set(KEPT)
             self.reverb = self.reverb | bit if tone.mode & REVERB else self.reverb & ~bit
             self.on |= bit
@@ -342,22 +394,27 @@ class World:
         of the voices whose priority is no higher than the tone's, the lowest
         in priority, then in level, then the one keyed longest ago; none
         where every voice ranks higher. Every voice ages by the key-on, and
-        the one given starts over at the tone's priority"""
-        chosen, bar, low, oldest = None, priority, 0xFFFF, 0
-        for index, voice in enumerate(self.voices):
+        the one given starts over at the tone's priority. A voice Exoddus's
+        mask reserves is passed over, and does not age. A priority is told
+        from the tone's by its low sixteen bits, so that one under none, as
+        Exoddus's reads a byte past 127, ranks above every voice"""
+        chosen, bar, low, oldest = None, priority & 0xFFFF, 0xFFFF, 0
+        free = [index for index in range(VOICES) if not self.reserved >> index & 1]
+        for index in free:
+            voice = self.voices[index]
             if not voice.on and not voice.level:
                 chosen = index
                 break
             if voice.priority < bar:
-                chosen, bar, low, oldest = index, voice.priority, voice.level, voice.age
+                chosen, bar, low, oldest = index, voice.priority & 0xFFFF, voice.level, voice.age
             elif voice.priority == bar:
                 if voice.level < low:
                     chosen, low, oldest = index, voice.level, voice.age
                 elif voice.level == low and oldest < s16(voice.age):
                     chosen, oldest = index, s16(voice.age)
         if chosen is not None:
-            for voice in self.voices:
-                voice.age = (voice.age + 1) & 0xFFFF
+            for index in free:
+                self.voices[index].age = (self.voices[index].age + 1) & 0xFFFF
             self.voices[chosen].age, self.voices[chosen].priority = 0, priority
         return chosen
 
@@ -382,7 +439,7 @@ class World:
         round's first fifteen places is let go, none where the library's
         hold on silent voices is not none, and the SPU is handed the words
         that changed of each voice, the voices to key on and the ones sent
-        to the reverb"""
+        to the reverb. Exoddus's library hands a side in fifteen bits"""
         self.turn = (self.turn + 1) % ROUND
         self.silent[self.turn] = 0
         for index, (voice, level) in enumerate(zip(self.voices, levels)):
@@ -396,6 +453,9 @@ class World:
                 voice.on = False
             if voice.changed:
                 handed[index] = {name: getattr(voice, name) for name in KEPT if name in voice.changed}
+                if self.build.fifteen:
+                    handed[index].update({side: handed[index][side] & 0x7FFF for side in SIDES
+                                          if side in handed[index]})
                 voice.changed = set()
         on, self.on = self.on, 0
         return Handed(handed, on, self.reverb)
@@ -435,37 +495,59 @@ def written(bank):
             + struct.pack("<256H", *sizes, *[0] * (256 - len(sizes))))
 
 
-def by_hand(seed=1):
+def by_hand(game, seed=1):
     """(a bank made up, the steps taken over it) for what the rows and banks
-    of a disc cannot be relied on to reach, the bank being the second opened.
+    of a game's discs cannot be relied on to reach, the bank being the
+    second opened. The bank is one for both games, and so are the steps but
+    for the last, which are of what Exoddus's build alone has.
 
-    The bank's own volume and its programs' are other than full. One
-    program has three tones whose ranges meet on a note, of every priority,
-    pan and mode between them, and a slot past its count that holds the
-    note. One has tones that sound their centres at the top note and at the
-    bottom, shifted past a semitone and by what reads either half of the
-    word before the pitch table, of a volume and a pan past 127, one of them
-    naming no body. One has sixteen tones that every note keys, one has none,
-    and one has no volume.
+    The bank's own volume and its programs' are other than full, its own
+    past 127. One program has three tones whose ranges meet on a note, of
+    every priority, pan and mode between them, and a slot past its count
+    that holds the note. One has tones that sound their centres at the top
+    note and at the bottom, shifted past a semitone and by what reads either
+    half of the word before the pitch table, of a volume and a pan past 127,
+    one of them naming no body. One has sixteen tones that every note keys,
+    one has none, and one has no volume. One, of a volume past 127, has
+    tones of what the builds read apart: ranges that end past note 127,
+    centres, volumes and priorities past 127, and shifts either side of
+    where a signed one comes to none. And two count more tones than a
+    program has, 255 and 128, which Exoddus's library reads as none.
 
-    The steps are every call and player over rows of those programs, of a
-    program past the bank's last, of one past 127 and of a block whose bank
-    is not open, at volumes either side of what a player holds one to and
-    past sixteen bits, at ends of a pitch that meet, lie the wrong way round,
-    span 255, 256 and all of sixteen bits and reach the greatest and the
-    least, and at every seventh pitch of two octaves; the library's key-on
-    at sides apart either way, of none, past a byte and past sixteen bits,
-    and at every note; its change of pitch at a voice past the last, at one
-    of another note, program or bank, at one let go, by more octaves than a
-    shift counts, by a shift that carries on to the octave below, by numbers
-    past sixteen bits, and with a blank between it and the key-on; voices
-    stood by hand before a key-on of the three tones, at every mix of on and
-    off, of levels and priorities that tie and do not and of ages either
-    side of sixteen bits' sign, then all on at the two highest levels, and
-    all at the highest and no older than none; blanks of silence run past a
-    round after a key-on at each of its places; and each of the four words
-    the law reads beside a call set to one, to more and to none, under both
-    players, the call at two sides and the library's key-on."""
+    The steps open on a key-on whose pitch is read off the front of the
+    pitch table, before any blank. Then every call and player over rows of
+    those programs, of a program past the bank's last, of one past 127 and
+    of a block whose bank is not open, at volumes either side of what a
+    player holds one to and past sixteen bits, at ends of a pitch that meet,
+    lie the wrong way round, span 255, 256 and all of sixteen bits and reach
+    the greatest and the least, and at every seventh pitch of two octaves;
+    the library's key-on at sides apart either way, of none, past a byte and
+    past sixteen bits, and at every note; its change of pitch at a voice
+    past the last, at one of another note, program or bank, at one let go,
+    by more octaves than a shift counts, by a shift that carries on to the
+    octave below, by numbers past sixteen bits, and with a blank between it
+    and the key-on; voices stood by hand before a key-on of the three tones,
+    at every mix of on and off, of levels and priorities that tie and do not
+    and of ages either side of sixteen bits' sign, then all on at the two
+    highest levels, and all at the highest and no older than none; blanks of
+    silence run past a round after a key-on at each of its places; and each
+    of the words the law reads beside a call set to one, to more and to
+    none, under both players, the call at two sides and the library's key-
+    on.
+
+    Then what the builds read apart: rows of a volume and a note past 127
+    through both players, the tones of the program made for it keyed at
+    notes either side of 127 and changed in pitch, and voices stood by hand
+    at priorities either side of none before a key-on of them; the calls at
+    volumes of one and two and past sixteen bits for an object at half
+    scale, and at scales that are half a scale's in their low sixteen bits
+    alone; and the key-on of a bank and a program past the last a library
+    can hold. Last, for Exoddus, the two programs that count past a
+    program's tones, and its mask of reserved voices set to one voice, to
+    every other, to all but one, to all, past the last and to none, under
+    each a voice changed to the two pitches read off the front of the pitch
+    table where the base discs' library keeps the mask, with tables of
+    voices stood by hand under masks drawn."""
     bank = made_up({
         0: (127, CENTRE, 3, [dict(high=63), dict(low=60, priority=5, mode=0, volume=100, pan=0, centre=72, shift=8,
                                                  adsr1=0x1234, adsr2=0xFFFF, body=0x102),
@@ -477,22 +559,33 @@ def by_hand(seed=1):
         2: (255, 127, SLOTS, [dict(priority=slot, mode=REVERB * (slot % 2), volume=255 - 8 * slot, pan=17 * slot,
                                    centre=MIDDLE + slot, shift=16 * slot, body=1 + slot % 4) for slot in range(SLOTS)]),
         4: (0, CENTRE, 1, [dict()]),
-    }, (16, 32, 48, 64), volume=100)
+        5: (200, 70, 4, [dict(high=255, priority=200, volume=200, pan=130, centre=250, shift=248, body=2),
+                         dict(low=100, high=200, priority=128, volume=128, centre=110, shift=249),
+                         dict(low=128, high=255, priority=127, mode=0, centre=200, shift=128, body=3),
+                         dict(high=40, priority=255, volume=255, centre=128, shift=120)]),
+        100: (127, CENTRE, 255, [dict()]),
+        101: (127, CENTRE, 128, [dict()]),
+    }, (16, 32, 48, 64), volume=200)
     three, pair, all_of, bare, mute = (Effect("", 0, program, 60, 50, low, high) for program, low, high in
                                        ((0, 0, 0), (1, -300, 300), (2, 0, 0), (3, -5, 5), (4, 0, 0)))
-    past, far, shut = (Effect("", block, program, 60, 100, at, at) for block, program, at in ((0, 9, 0), (0, 200, 1),
+    past, far, shut = (Effect("", block, program, 60, 100, at, at) for block, program, at in ((0, 120, 0), (0, 200, 1),
                                                                                              (1, 0, 0)))
-    numbers, steps, silence = drawn(seed), [], [0] * VOICES
+    numbers, steps, silence = drawn(seed), [("key_on", 1, 1, 0, 90, 90)], [0] * VOICES
 
     def levels():
         return [next(numbers) % (SOUNDING + 1) * (next(numbers) % 3 > 0) for _ in range(VOICES)]
+
+    def stood(on, level, priority, age):
+        return [("stand", index, dict(on=on[next(numbers) % len(on)], level=level[next(numbers) % len(level)],
+                                      priority=priority[next(numbers) % len(priority)],
+                                      age=age[next(numbers) % len(age)])) for index in range(VOICES)]
 
     for row in (three, pair, all_of, bare, mute, past, far, shut):
         for volume in (0, 1, QUIET - 1, QUIET, 64, LOUD - 1, LOUD, LOUD + 1, 200, -3, 0xFFFD, 0x10000, 0x10032):
             steps += [("play", row, volume, UNPITCHED, UNPITCHED), ("play_sides", row, volume, 77, UNPITCHED, 0),
                       ("play_sides", row, 30, volume, 0, UNPITCHED), ("blank", levels())]
         steps += [("blank", silence)] * (ROUND + 1)
-    for number, scale in ((0, 0), (1, FP // 2), (258, FP), (259, FP // 2), (5, FP // 2), (6, 0), (263, FP // 2)):
+    for number, scale in ((0, 0), (1, HALF), (258, FP), (259, HALF), (5, HALF), (6, 0), (263, HALF)):
         steps += [("effect", number, 0, scale), ("effect", number, 33, scale), ("effect", number, 0x10000, scale),
                   ("effect_at", number, 0, 5, scale), ("effect_at", number, 99, -700, scale),
                   ("effect_at", number, 0x10000, 0, scale), ("effect_sides", number, 0, 90, scale),
@@ -531,19 +624,52 @@ def by_hand(seed=1):
             ((True,), (0xFFFF,), (5, 9), (0, 0, 0x8000, 0xFFFF, 1), 60),
             ((True,), (0xFFFF,), (5,), (0, 0x8000, 0xFFFF), 20)):
         for _ in range(tables):
-            for index in range(VOICES):
-                steps.append(("stand", index, dict(
-                    on=on[next(numbers) % len(on)], level=level[next(numbers) % len(level)],
-                    priority=priority[next(numbers) % len(priority)], age=age[next(numbers) % len(age)])))
-            steps += [("play", three, 100, -1, 1), ("blank", levels())]
+            steps += stood(on, level, priority, age) + [("play", three, 100, -1, 1), ("blank", levels())]
     for place in range(ROUND):
         steps += [("blank", silence)] * (ROUND + 1 + place) + [("play", three, 100, 0, 0)]
     steps += [("blank", silence)] * (2 * ROUND)
-    for word, values in (("mono", (1, 2, 0xFFFF, 0)), ("damper", (2, 1, 0xFFFF, 0)), ("varied", (0, 2, 0x8000, 1)),
-                         ("holding", (1, 2, 0x80, 0))):
+    words = [("mono", (1, 2, 0xFFFF, 0)), ("damper", (2, 1, 0xFFFF, 0)), ("varied", (0, 2, 0x8000, 1)),
+             ("holding", (1, 2, 0x80, 0))]
+    for word, values in words:
         for value in values:
             steps += [("word", word, value), ("play", three, 100, -1, 1), ("play", three, 100, 0, 0),
                       ("play_sides", pair, 30, 90, UNPITCHED, 0), ("play", past, 100, -1, 1),
-                      ("effect_sides", 1, 91, -300, FP // 2), ("key_on", 1, 1, 66, 15, 106), ("blank", levels())]
+                      ("effect_sides", 1, 91, -300, HALF), ("key_on", 1, 1, 66, 15, 106), ("blank", levels())]
             steps += [("blank", silence)] * (ROUND + 1)
+    apart = [Effect("", 0, 5, note, volume, low, high) for note, volume, low, high in
+             ((30, 200, 0, 0), (60, 128, -40, 40), (150, 255, 0, 0), (200, 100, -3, 300), (255, 127, 0, 0))]
+    for row in apart:
+        for volume in (0, 1, 60, 0x10000):
+            steps += [("play", row, volume, UNPITCHED, UNPITCHED), ("play_sides", row, volume, 70, UNPITCHED, 0),
+                      ("blank", levels())]
+        steps += [("blank", silence)] * (ROUND + 1)
+    for note in (*range(0, 256, 5), 127, 128, 255):
+        steps += [("key_on", 1, 5, note, 100, 60), ("blank", levels() if note % 3 else silence)]
+    steps += [("blank", silence)] * (ROUND + 1) + [("key_on", 1, 5, 30, 90, 90)]
+    steps += [("change", index, 1, 5, 30, 28 + index % 5, 9 * index) for index in range(VOICES)] + [("blank", levels())]
+    for _ in range(80):
+        steps += stood((True,), (0x100, SOUNDING), (-128, -56, -1, 0, 5, 127, 128, 200), (0, 1, VOICES))
+        steps += [("play", apart[next(numbers) % 2], 100, 0, 0), ("blank", levels())]
+    for number, scale in ((0, HALF), (1, FP + HALF), (258, HALF - 1), (5, -HALF), (6, HALF)):
+        steps += [("effect", number, volume, scale) for volume in (0, 1, 2, 3, 127, 128, 0x10032)]
+        steps += [("effect_at", number, 1, 40, scale), ("effect_at", number, 0x1FFFD, -40, scale),
+                  ("effect_sides", number, 1, 2, scale), ("effect_sides", number, 90, 30, scale), ("blank", levels())]
+    for number, program in ((16, 0), (100, 0), (0xFF, 0), (1, 128), (1, 255)):
+        steps += [("key_on", number, program, 60, 80, 80)]
+    steps += [("blank", silence)] * (ROUND + 1)
+    if "reserved" in build(game).words:
+        many, more = (Effect("", 0, program, 60, 100, -3, 3) for program in (100, 101))
+        steps += [("play", many, 100, UNPITCHED, UNPITCHED), ("play_sides", more, 90, 30, 0, 0),
+                  ("key_on", 1, 100, 60, 80, 80), ("key_on", 1, 101, 0, 80, 80), ("blank", levels())]
+        for value in (1, 0xAAAAAA, 0xFFFFFE, 0xFFFFFF, 1 << VOICES, 0):
+            steps += [("word", "reserved", value), ("play", three, 100, -1, 1), ("play", three, 100, 0, 0),
+                      ("play_sides", pair, 30, 90, UNPITCHED, 0), ("play", all_of, 100, 0, 0),
+                      ("key_on", 1, 1, 66, 15, 106)]
+            steps += [("change", index, 1, 1, 66, 63, fine) for fine in (20, 28) for index in range(VOICES)]
+            steps += [("blank", levels())] + [("blank", silence)] * (ROUND + 1)
+        for _ in range(120):
+            steps += [("word", "reserved", next(numbers) | next(numbers) % (1 << VOICES - 15) << 15)]
+            steps += stood((False, True, True), (0, 1, SOUNDING, 0xFFFF), (0, 3, 5, 9), (0, 1, VOICES, 0x8000))
+            steps += [("play", three, 100, -1, 1), ("blank", levels())]
+        steps += [("word", "reserved", 0)]
     return bank, steps

@@ -65,85 +65,98 @@ def programmed(bank, program, **fields):
 
 class Keyed(unittest.TestCase):
     def test_a_row_keys_the_tones_whose_range_holds_its_note_in_their_order_each_with_its_body(self):
-        self.assertEqual(sounds.keyed(HUM, BANK), [(FLY, THREE), (LOW, TWO)])
-        self.assertEqual(sounds.keyed(HUM._replace(note=54), BANK), [(FLY, THREE)])
-        self.assertEqual(sounds.keyed(HUM._replace(note=60), BANK), [(LOW, TWO)])
-        self.assertEqual(sounds.keyed(ONCE, BANK), [(BANK.tones[5][0], ONE)])
-        self.assertEqual(sounds.keyed(ONCE._replace(note=61), BANK), [])
-        self.assertEqual(sounds.keyed(HUM._replace(program=3), BANK), [])
+        self.assertEqual(sounds.keyed("AO", HUM, BANK), [(FLY, THREE), (LOW, TWO)])
+        self.assertEqual(sounds.keyed("AO", HUM._replace(note=54), BANK), [(FLY, THREE)])
+        self.assertEqual(sounds.keyed("AO", HUM._replace(note=60), BANK), [(LOW, TWO)])
+        self.assertEqual(sounds.keyed("AO", ONCE, BANK), [(BANK.tones[5][0], ONE)])
+        self.assertEqual(sounds.keyed("AO", ONCE._replace(note=61), BANK), [])
+        self.assertEqual(sounds.keyed("AO", HUM._replace(program=3), BANK), [])
 
     def test_a_row_of_another_block_program_or_note_than_a_port_knows_is_refused(self):
         for row, said in ((HUM._replace(block=1), "a row of block 1"), (HUM._replace(program=128), "program 128"),
                           (HUM._replace(program=-1), "program -1"), (HUM._replace(note=128), "note 128"),
                           (HUM._replace(note=-1), "note -1")):
             with self.subTest(row=row), self.assertRaisesRegex(ValueError, said):
-                sounds.keyed(row, BANK)
-        self.assertEqual(len(sounds.keyed(HUM._replace(program=127, note=127), BANK)), 0)
+                sounds.keyed("AO", row, BANK)
+        self.assertEqual(len(sounds.keyed("AO", HUM._replace(program=127, note=127), BANK)), 0)
 
     def test_a_pitch_whose_roll_takes_two_bytes_of_the_dice_is_refused_either_way_round(self):
         for low, high in ((-128, 127), (127, -128), (0, 255)):
-            self.assertEqual(len(sounds.keyed(HUM._replace(pitch_min=low, pitch_max=high), BANK)), 2)
+            self.assertEqual(len(sounds.keyed("AO", HUM._replace(pitch_min=low, pitch_max=high), BANK)), 2)
         for low, high in ((-128, 128), (128, -128), (0, 256)):
             with self.subTest(low=low, high=high), self.assertRaisesRegex(ValueError, "a span the viewer rolls"):
-                sounds.keyed(HUM._replace(pitch_min=low, pitch_max=high), BANK)
+                sounds.keyed("AO", HUM._replace(pitch_min=low, pitch_max=high), BANK)
 
     def test_a_bank_or_a_program_that_lowers_or_pans_a_voice_is_refused_where_the_row_keys_a_tone(self):
         quiet = BANK._replace(header=BANK.header._replace(volume=126))
         for bank, said in ((quiet, "a bank of volume 126"), (programmed(BANK, 2, volume=100), "a program of volume 100"),
                            (programmed(BANK, 2, pan=63), "pan 63")):
             with self.subTest(said=said), self.assertRaisesRegex(ValueError, said):
-                sounds.keyed(HUM, bank)
-            self.assertEqual(sounds.keyed(HUM._replace(program=3), bank), [])
-        self.assertEqual(len(sounds.keyed(ONCE, programmed(BANK, 2, volume=100, pan=0))), 1)
+                sounds.keyed("AO", HUM, bank)
+            self.assertEqual(sounds.keyed("AO", HUM._replace(program=3), bank), [])
+        self.assertEqual(len(sounds.keyed("AO", ONCE, programmed(BANK, 2, volume=100, pan=0))), 1)
 
     def test_a_tone_of_a_volume_or_a_pan_past_the_most_is_refused(self):
         for fields in (dict(volume=128), dict(pan=128)):
             with self.subTest(fields=fields), self.assertRaisesRegex(ValueError, "past the most of either"):
-                sounds.keyed(HUM, toned(BANK, 2, **fields))
-        self.assertEqual(len(sounds.keyed(HUM, toned(BANK, 2, volume=127, pan=127))), 2)
-        self.assertEqual(len(sounds.keyed(HUM._replace(note=60), toned(BANK, 2, volume=128))), 1)
+                sounds.keyed("AO", HUM, toned(BANK, 2, **fields))
+        self.assertEqual(len(sounds.keyed("AO", HUM, toned(BANK, 2, volume=127, pan=127))), 2)
+        self.assertEqual(len(sounds.keyed("AO", HUM._replace(note=60), toned(BANK, 2, volume=128))), 1)
 
     def test_a_pitch_that_reads_off_the_table_at_the_row_s_note_or_in_its_range_is_refused(self):
         with self.assertRaisesRegex(ValueError, "a pitch read -80 halves off its table"):
-            sounds.keyed(ONCE, toned(BANK, 5, centre=125))
-        self.assertEqual(len(sounds.keyed(ONCE, toned(BANK, 5, centre=132))), 1)
+            sounds.keyed("AO", ONCE, toned(BANK, 5, centre=125))
+        self.assertEqual(len(sounds.keyed("AO", ONCE, toned(BANK, 5, centre=132))), 1)
         edge = toned(BANK, 5, centre=120)
-        self.assertEqual(len(sounds.keyed(ONCE, edge)), 1)
-        self.assertEqual(len(sounds.keyed(ONCE._replace(pitch_max=5), edge)), 1)
+        self.assertEqual(len(sounds.keyed("AO", ONCE, edge)), 1)
+        self.assertEqual(len(sounds.keyed("AO", ONCE._replace(pitch_max=5), edge)), 1)
         for low, high in ((-1, 0), (0, -1), (-200, -1)):
             with self.subTest(low=low, high=high), self.assertRaisesRegex(ValueError, "halves off its table"):
-                sounds.keyed(ONCE._replace(pitch_min=low, pitch_max=high), edge)
+                sounds.keyed("AO", ONCE._replace(pitch_min=low, pitch_max=high), edge)
         past = toned(BANK, 5, centre=62, shift=255)
-        self.assertEqual(len(sounds.keyed(ONCE, past)), 1)
-        self.assertEqual(len(sounds.keyed(ONCE._replace(pitch_min=128, pitch_max=128), past)), 1)
+        self.assertEqual(len(sounds.keyed("AO", ONCE, past)), 1)
+        self.assertEqual(len(sounds.keyed("AO", ONCE._replace(pitch_min=128, pitch_max=128), past)), 1)
         for low, high in ((0, 1), (1, 0), (-5, 1), (0, 128)):
             with self.subTest(low=low, high=high), self.assertRaisesRegex(ValueError, "a pitch read 192 halves off"):
-                sounds.keyed(ONCE._replace(pitch_min=low, pitch_max=high), past)
+                sounds.keyed("AO", ONCE._replace(pitch_min=low, pitch_max=high), past)
         with self.assertRaisesRegex(ValueError, "a pitch read -15 halves off its table"):
-            sounds.keyed(ONCE._replace(pitch_min=127, pitch_max=127), toned(BANK, 5, centre=121, shift=8))
+            sounds.keyed("AO", ONCE._replace(pitch_min=127, pitch_max=127), toned(BANK, 5, centre=121, shift=8))
 
     def test_what_the_model_of_the_voice_refuses_is_refused(self):
         with self.assertRaisesRegex(ValueError, "a tone of noise"):
-            sounds.keyed(HUM, toned(BANK, 2, body=255))
+            sounds.keyed("AO", HUM, toned(BANK, 2, body=255))
         with self.assertRaisesRegex(ValueError, "a tone of body 4 in a bank of 3"):
-            sounds.keyed(HUM, toned(BANK, 2, body=4))
+            sounds.keyed("AO", HUM, toned(BANK, 2, body=4))
         with self.assertRaisesRegex(ValueError, "a program counting 17 tones"):
-            sounds.keyed(HUM, programmed(BANK, 2, tones=17))
+            sounds.keyed("AO", HUM, programmed(BANK, 2, tones=17))
+
+    def test_a_row_is_keyed_as_its_game_s_build_of_the_library_keys_it(self):
+        many = programmed(BANK, 2, tones=255)
+        self.assertEqual(sounds.keyed("AE", HUM, many), [])
+        with self.assertRaisesRegex(ValueError, "a program counting 255 tones"):
+            sounds.keyed("AO", HUM, many)
+        high = toned(BANK, 5, centre=133, shift=128)
+        self.assertEqual(len(sounds.keyed("AE", ONCE, high)), 1)
+        with self.assertRaisesRegex(ValueError, "a pitch read -1 halves off its table"):
+            sounds.keyed("AO", ONCE, high)
+        with self.assertRaisesRegex(ValueError, "ZZ's is no build of the library the model knows"):
+            sounds.keyed("ZZ", HUM, BANK)
 
     def test_a_body_the_spu_s_model_cannot_play_is_refused(self):
         for held, said in ((body(0, 0), "a body with no end"), (body(0, 3), "goes round to no block of its own"),
                            (body(0, 9), "a block flagged 0x9"), (ONE + bytes(8), "a body of 72 bytes, which is no whole"),
                            (b"", "a body with no end")):
             with self.subTest(said=said), self.assertRaisesRegex(ValueError, said):
-                sounds.keyed(ONCE, BANK._replace(bodies=[b"", held, TWO, THREE]))
-        self.assertEqual(sounds.keyed(ONCE, BANK._replace(bodies=[b"", body(4, 3), TWO, THREE]))[0][1], body(4, 3))
+                sounds.keyed("AO", ONCE, BANK._replace(bodies=[b"", held, TWO, THREE]))
+        played = BANK._replace(bodies=[b"", body(4, 3), TWO, THREE])
+        self.assertEqual(sounds.keyed("AO", ONCE, played)[0][1], body(4, 3))
 
 
 class Sidecar(unittest.TestCase):
     LEVELS = {"BB": ("LOUD", 23), "AA": None, "CC": ("MUTE", 16)}
 
     def made(self, effects=None, banks=None):
-        return sounds.sidecar(GAME, effects or {"Hum": HUM, "Once": ONCE}, banks or {"LOUD": BANK, "MUTE": BARE},
+        return sounds.sidecar("AO", GAME, effects or {"Hum": HUM, "Once": ONCE}, banks or {"LOUD": BANK, "MUTE": BARE},
                               self.LEVELS, 100)
 
     def test_it_holds_the_volume_each_level_s_bank_and_each_effect_s_row_and_tones_by_bank(self):
@@ -192,7 +205,7 @@ class Sidecar(unittest.TestCase):
 
     def test_the_banks_and_the_effects_in_another_order_make_the_same_sidecar(self):
         doc, files = self.made()
-        again = sounds.sidecar(GAME, {"Once": ONCE, "Hum": HUM}, {"MUTE": BARE, "LOUD": BANK}, self.LEVELS, 100)
+        again = sounds.sidecar("AO", GAME, {"Once": ONCE, "Hum": HUM}, {"MUTE": BARE, "LOUD": BANK}, self.LEVELS, 100)
         self.assertEqual(json.dumps(again[0]), json.dumps(doc))
         self.assertEqual(again[1], files)
 
@@ -255,8 +268,8 @@ class Reading(unittest.TestCase):
                                   rows.get((data[0], known[0].name), known)), \
                 mock.patch.object(sounds.sound, "levels", side_effect=lambda data, shorts:
                                   asked.append((which(data), shorts)) or records[data[0]]), \
-                mock.patch.object(sounds.voicecode, "code", side_effect=lambda exe, played, fmt:
-                                  asked.append((which(exe.data), played, fmt)) or code[exe.data[0]]), \
+                mock.patch.object(sounds.voicecode, "code", side_effect=lambda game, exe, played, fmt:
+                                  asked.append((game, which(exe.data), played, fmt)) or code[exe.data[0]]), \
                 mock.patch.object(sounds.records, "archives", return_value=archives) as opened:
             read = sounds.read_sound("ZZ", GAME, list(discs), list(tables))
         loaded.assert_called_once_with("ZZ", GAME)
@@ -293,8 +306,8 @@ class Reading(unittest.TestCase):
         disc_s, played = [HUM._replace(name="Hi", volume=99)], [ONCE._replace(volume=98)]
         read, asked = self.read(rows={(1, "Hi"): disc_s, (1, "Hum"): played})
         self.assertEqual(read.tables, {"Spoken": disc_s})
-        self.assertEqual([what for what in asked if len(what) == 3],
-                         [(1, "Hum", "<3i3h2x"), (1, "Hi", "<3i3h2x"), (1, tuple(played), "<3i3h2x")])
+        self.assertEqual([what for what in asked if len(what) == 3], [(1, "Hum", "<3i3h2x"), (1, "Hi", "<3i3h2x")])
+        self.assertEqual([what for what in asked if len(what) == 4], [("ZZ", 1, tuple(played), "<3i3h2x")])
         self.assertEqual([what for what in asked if len(what) == 2], [(1, GAME["level_short"])])
         self.assertEqual(self.read(tables=("SoundEffect",))[0].tables, {"SoundEffect": [HUM, ONCE]})
         self.assertEqual(self.read(tables=())[0].tables, {})
@@ -335,7 +348,8 @@ class Writing(unittest.TestCase):
         asked, said = [], io.StringIO()
         with mock.patch.object(sounds, "curated", return_value=tables), \
                 mock.patch.object(sounds, "read_sound", side_effect=lambda *args: asked.append(args) or
-                                  (read or self.READ)), contextlib.redirect_stdout(said):
+                                  (read or self.READ)), \
+                mock.patch.dict(voice.BUILDS, {"ZZ": voice.BUILDS["AO"]}), contextlib.redirect_stdout(said):
             dst = sounds.write_sounds("ZZ", GAME, ["one", "two"], out)
         self.assertEqual(asked, [("ZZ", GAME, ["one", "two"], tables)])
         return dst, said.getvalue()
@@ -349,8 +363,8 @@ class Writing(unittest.TestCase):
             out = Path(tmp) / "site"
             dst, said = self.write(out)
             self.assertEqual(dst, out / "sounds_zz.json")
-            doc, files = sounds.sidecar(GAME, {"Once": ONCE, "Hi": self.READ.tables["Spoken"][0]}, self.READ.banks,
-                                        self.READ.levels, 100)
+            doc, files = sounds.sidecar("AO", GAME, {"Once": ONCE, "Hi": self.READ.tables["Spoken"][0]},
+                                        self.READ.banks, self.READ.levels, 100)
             self.assertEqual(self.held(out), {"sounds_zz.json": json.dumps(doc, indent=1).encode(), **files})
             self.assertEqual(files, {name(ONE): ONE, name(TWO): TWO})
             self.assertEqual(list(doc["effects"]), ["Hi", "Once"])

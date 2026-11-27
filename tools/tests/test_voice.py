@@ -1,5 +1,5 @@
-"""The voice's model over a bank, rows and dice of its own: stdlib only, no
-disc."""
+"""The voice's model over banks, rows and dice of its own, for each game's
+build of the library: stdlib only, no disc."""
 
 import sys
 import unittest
@@ -37,19 +37,19 @@ def words(made, index, names=("left", "right", "pitch")):
 
 class Law(unittest.TestCase):
     def test_a_note_keys_the_tones_whose_range_holds_it_of_the_slots_its_program_counts(self):
-        self.assertEqual([voice.tones(BANK, 2, note) for note in (54, 55, 59, 60, 127, 128, 256 + 57)],
+        self.assertEqual([voice.tones("AO", BANK, 2, note) for note in (54, 55, 59, 60, 127, 128, 256 + 57)],
                          [[0], [0, 1], [0, 1], [1], [1], [], [0, 1]])
-        self.assertEqual([voice.tones(BANK, 5, note) for note in (59, 60, 61)], [[], [0], []])
-        self.assertEqual([voice.tones(BANK, program, 60) for program in (3, 127)], [[], []])
+        self.assertEqual([voice.tones("AO", BANK, 5, note) for note in (59, 60, 61)], [[], [0], []])
+        self.assertEqual([voice.tones("AO", BANK, program, 60) for program in (3, 127)], [[], []])
         past = BANK.tones[2][2]
         self.assertEqual((past.key_min, past.key_max, BANK.programs[2].tones), (0, 127, 2))
 
     def test_a_program_counting_more_tones_than_its_sixteen_is_refused(self):
         counts = BANK._replace(programs=[held._replace(tones=held.tones and count) for held, count
                                          in zip(BANK.programs, [16] * 5 + [17] * 123)])
-        self.assertEqual(voice.tones(counts, 2, 57), list(range(16)))
+        self.assertEqual(voice.tones("AO", counts, 2, 57), list(range(16)))
         with self.assertRaisesRegex(ValueError, "a program counting 17 tones, where the console reads the next"):
-            voice.tones(counts, 5, 60)
+            voice.tones("AO", counts, 5, 60)
 
     def test_a_tones_body_is_the_one_its_low_byte_names_and_the_second_for_none(self):
         self.assertEqual([voice.body(BANK, tone) for tone in (FLY, LOW, ONE, FLY._replace(body=0x103))], [1, 2, 3, 3])
@@ -65,25 +65,25 @@ class Law(unittest.TestCase):
         self.assertEqual([PITCHES[place] for place in (15, 16, 18, 47, 100, 176)], [4323, 4339, 4371, 4853, 5876, 7732])
 
     def test_a_tone_sounds_its_centre_at_the_middle_note_and_an_octave_of_the_table_at_the_fifth(self):
-        self.assertEqual([voice.pitch(note, FLY) for note in (60, 59, 72, 84, 96, 256 + 60)],
+        self.assertEqual([voice.pitch("AO", note, FLY) for note in (60, 59, 72, 84, 96, 256 + 60)],
                          [0x400, 966, 0x800, 0x1000, 0x2000, 0x400])
-        self.assertEqual([voice.pitch(note, LOW) for note in (60, 61, 72)], [4125, 4371, 8250])
+        self.assertEqual([voice.pitch("AO", note, LOW) for note in (60, 61, 72)], [4125, 4371, 8250])
 
     def test_a_shift_is_sixteenths_of_a_semitone_cut_down_and_fifteen_at_most(self):
-        self.assertEqual([voice.pitch(84, FLY._replace(shift=shift)) for shift in (7, 8, 127, 128, 255)],
+        self.assertEqual([voice.pitch("AO", 84, FLY._replace(shift=shift)) for shift in (7, 8, 127, 128, 255)],
                          [4096, 4110, 4323, 4323, 4323])
 
     def test_a_pitch_raised_past_sixteen_bits_keeps_its_low_sixteen(self):
-        self.assertEqual([voice.pitch(60, FLY._replace(centre=centre)) for centre in (24, 12, 23, 11)],
+        self.assertEqual([voice.pitch("AO", 60, FLY._replace(centre=centre)) for centre in (24, 12, 23, 11)],
                          [0x8000, 0, 34712, 3888])
 
     def test_a_note_under_its_tones_centre_by_more_than_five_octaves_reads_before_the_table(self):
         under, about = FLY._replace(centre=127), {-16: 0x8000, -2: 0x1C00, -1: 0x1F80}
-        self.assertEqual([voice.pitch(66, under._replace(shift=shift), about) for shift in (0, 113, 127, 200)],
+        self.assertEqual([voice.pitch("AO", 66, under._replace(shift=shift), about) for shift in (0, 113, 127, 200)],
                          [0x400, 0xE0, 0xFC, 0xFC])
-        self.assertEqual(voice.pitch(54, under, about), 0x200)
+        self.assertEqual(voice.pitch("AO", 54, under, about), 0x200)
         with self.assertRaisesRegex(ValueError, "a pitch read -16 halves off its table"):
-            voice.pitch(66, under)
+            voice.pitch("AO", 66, under)
 
     def test_a_changed_pitch_is_a_note_and_128ths_above_it_in_sixteenths_with_the_shift(self):
         self.assertEqual([voice.repitch(note, fine, FLY) for note, fine in ((60, 0), (59, 0), (59, 126), (60, 127),
@@ -96,6 +96,7 @@ class Law(unittest.TestCase):
         self.assertEqual(voice.repitch(60, 127, sharp), 1213)
         self.assertEqual(voice.repitch(60, 127, sharp._replace(centre=62), {207: 0x4000}), 0x2000)
         self.assertEqual(voice.repitch(-70, 0, FLY, {-160: 0xF000}), 0xF)
+        self.assertEqual(voice.repitch(200, 0, FLY._replace(centre=200)), 0x1000)
         with self.assertRaisesRegex(ValueError, "a pitch read 207 halves off its table"):
             voice.repitch(60, 127, sharp._replace(centre=62))
 
@@ -117,32 +118,32 @@ class Law(unittest.TestCase):
                          [(50, 64), (127, 5), (127, 122), (65, 64), (65, 63), (50, 127), (50, 0)])
 
     def test_a_side_is_the_volume_through_three_volumes_and_three_pans_squared(self):
-        self.assertEqual([voice.sides(volume, pan, BANK, 2, FLY) for volume, pan in
+        self.assertEqual([voice.sides("AO", volume, pan, BANK, 2, FLY) for volume, pan in
                           ((24, 64), (127, 64), (10, 64), (256 + 24, 64), (24, 0), (24, 127), (24, 32), (24, 96),
                            (24, 63))],
                          [(585, 585), (0x3FFF, 0x3FFF), (101, 101), (585, 585), (585, 0), (0, 585), (585, 150),
                           (141, 585), (585, 585)])
-        self.assertEqual(voice.sides(127, 64, BANK, 2, LOW), (4160, 1073))
-        self.assertEqual(voice.sides(127, 64, BANK, 5, ONE), (2458, 10157))
+        self.assertEqual(voice.sides("AO", 127, 64, BANK, 2, LOW), (4160, 1073))
+        self.assertEqual(voice.sides("AO", 127, 64, BANK, 5, ONE), (2458, 10157))
         quiet = BANK._replace(header=BANK.header._replace(volume=100))
-        self.assertEqual(voice.sides(127, 64, quiet, 2, FLY), (10157, 10157))
+        self.assertEqual(voice.sides("AO", 127, 64, quiet, 2, FLY), (10157, 10157))
 
     def test_a_side_is_cut_down_at_each_volume_and_each_pan_in_their_order(self):
         quiet = BANK._replace(header=BANK.header._replace(volume=100))
-        self.assertEqual(voice.sides(81, 64, quiet, 2, LOW), (1048, 270))
-        self.assertEqual(voice.sides(24, 62, BANK, 2, FLY._replace(pan=13)), (585, 23))
+        self.assertEqual(voice.sides("AO", 81, 64, quiet, 2, LOW), (1048, 270))
+        self.assertEqual(voice.sides("AO", 24, 62, BANK, 2, FLY._replace(pan=13)), (585, 23))
 
     def test_both_sides_are_the_larger_where_the_mono_word_is_one_and_at_no_other(self):
-        self.assertEqual([voice.sides(127, 64, BANK, 2, LOW, mono) for mono in (1, 2, 0xFFFF, 0)],
+        self.assertEqual([voice.sides("AO", 127, 64, BANK, 2, LOW, mono) for mono in (1, 2, 0xFFFF, 0)],
                          [(4160, 4160), (4160, 1073), (4160, 1073), (4160, 1073)])
-        self.assertEqual(voice.sides(127, 64, BANK, 5, ONE, 1), (10157, 10157))
-        self.assertEqual([voice.sides(41, 64, BANK, 2, FLY._replace(pan=200), mono) for mono in (0, 1)],
+        self.assertEqual(voice.sides("AO", 127, 64, BANK, 5, ONE, 1), (10157, 10157))
+        self.assertEqual([voice.sides("AO", 41, 64, BANK, 2, FLY._replace(pan=200), mono) for mono in (0, 1)],
                          [(1000, 1707), (1000, 1000)])
 
     def test_a_side_past_what_a_bank_of_full_volumes_gives_comes_round(self):
         loud = voice.made_up({0: (255, 64, 1, [dict(volume=255)])}, (16,), volume=255)
-        self.assertEqual(voice.sides(255, 64, loud, 0, loud.tones[0][0]), (2332, 2332))
-        self.assertEqual(voice.sides(24, 64, BANK, 2, FLY._replace(pan=200)), (43178, 585))
+        self.assertEqual(voice.sides("AO", 255, 64, loud, 0, loud.tones[0][0]), (2332, 2332))
+        self.assertEqual(voice.sides("AO", 24, 64, BANK, 2, FLY._replace(pan=200)), (43178, 585))
 
     def test_the_main_volume_is_129_to_one_in_fifteen_bits(self):
         self.assertEqual([voice.main(volume) for volume in (127, 100, 0, 255, -1)], [0x3FFF, 0x3264, 0, 127, 0x7F7F])
@@ -249,8 +250,8 @@ class Players(unittest.TestCase):
         self.assertEqual((words(made, 0)[:2], words(made, 1)[:2]), ((103, 0x3FFF), (26, 1073)))
 
     def test_a_call_of_no_volume_for_an_object_at_half_scale_is_two_thirds_of_its_rows(self):
-        for scale, volume, side in ((FP // 2, 0, 3656), (FP, 0, 8227), (0, 0, 8227), (FP // 2, 12, 146),
-                                    (FP // 2, 0x10000, 3656)):
+        for scale, volume, side in ((FP // 2, 0, 3656), (FP, 0, 8227), (0, 0, 8227), (FP + FP // 2, 0, 8227),
+                                    (FP // 2, 12, 146), (FP // 2, 0x10000, 3656)):
             made, pitched = world(), world()
             self.assertEqual((made.effect(ROWS, 1, volume, scale), pitched.effect_at(ROWS, 1, volume, 0, scale)),
                              (1, 1))
@@ -280,8 +281,8 @@ class Players(unittest.TestCase):
             world().play(HUM._replace(block=1))
         with self.assertRaisesRegex(ValueError, "a row of program 258, which runs into its bank's number"):
             world().play(HUM._replace(program=258))
-        with self.assertRaisesRegex(ValueError, "AE's is another build of the library"):
-            voice.World("AE", DICE)
+        with self.assertRaisesRegex(ValueError, "ZZ's is no build of the library the model knows"):
+            voice.World("ZZ", DICE)
 
 
 class Library(unittest.TestCase):
@@ -499,6 +500,156 @@ class Library(unittest.TestCase):
         self.assertEqual([made.open(BANK) for _ in range(15)], list(range(1, 16)))
         with self.assertRaisesRegex(ValueError, "a bank opened past the library's 16"):
             made.open(BANK)
+
+# a program of what the two builds read apart: a range, a centre, a shift, a volume and a priority past 127; and
+# two that count more tones than a program has
+APART = voice.made_up({3: (200, 64, 3, [dict(high=255, priority=200, volume=200, centre=250, shift=248),
+                                        dict(low=128, high=255, priority=127, centre=60),
+                                        dict(high=127, volume=100, body=2)]),
+                       6: (127, 64, 255, [dict()]), 7: (127, 64, 128, [dict()])}, (16, 32), volume=200)
+
+
+def exoddus(bank=BANK, cursor=0):
+    made = voice.World("AE", DICE, cursor)
+    made.blocks = [made.open(bank)]
+    return made
+
+
+class Exoddus(unittest.TestCase):
+    def test_a_count_of_tones_and_a_note_are_read_signed_so_that_either_past_127_keys_nothing(self):
+        notes = (54, 55, 59, 60, 127, 128, 256 + 57)
+        self.assertEqual([voice.tones("AE", BANK, 2, note) for note in notes],
+                         [voice.tones("AO", BANK, 2, note) for note in notes])
+        self.assertEqual([(voice.tones("AO", APART, 3, note), voice.tones("AE", APART, 3, note))
+                          for note in (100, 127, 128, 200, 255)],
+                         [([0, 2], [0, 2]), ([0, 2], [0, 2]), ([0, 1], []), ([0, 1], []), ([0, 1], [])])
+        self.assertEqual([voice.tones("AE", APART, program, 60) for program in (6, 7)], [[], []])
+        for game, counted in (("AO", 255), ("AO", 128), ("AE", 17)):
+            counts = APART._replace(programs=[held._replace(tones=held.tones and counted) for held in APART.programs])
+            with self.assertRaisesRegex(ValueError, f"a program counting {counted} tones"):
+                voice.tones(game, counts, 6, 60)
+
+    def test_a_note_a_centre_and_a_shift_are_read_signed_as_a_tone_is_keyed(self):
+        notes = (60, 59, 72, 84, 96, 256 + 60)
+        self.assertEqual([voice.pitch("AE", note, FLY) for note in notes],
+                         [voice.pitch("AO", note, FLY) for note in notes])
+        shifts = (7, 8, 127, 128, 248, 249, 255)
+        self.assertEqual([[voice.pitch(game, 84, FLY._replace(shift=shift)) for shift in shifts]
+                          for game in ("AE", "AO")],
+                         [[4096, 4110, 4323, 4323, 4323, 4096, 4096], [4096, 4110, 4323, 4323, 4323, 4323, 4323]])
+        self.assertEqual([voice.pitch("AE", note, FLY._replace(centre=centre))
+                          for note, centre in ((6, 250), (0, 250), (60, 133), (127, 128))], [0x2000, 5792, 0, 0])
+        self.assertEqual(voice.pitch("AE", 200, FLY._replace(centre=60), {-128: 0x4400}), 0x22)
+        with self.assertRaisesRegex(ValueError, "a pitch read -64 halves off its table"):
+            voice.pitch("AO", 6, FLY._replace(centre=250))
+
+    def test_a_voice_keyed_by_a_shift_read_signed_is_changed_by_the_shift_as_it_is(self):
+        for game, keyed in (("AE", 4096), ("AO", 4323)):
+            made = voice.World(game, DICE)
+            made.open(voice.made_up({0: (127, 64, 1, [dict(shift=249)])}, (16,)))
+            self.assertEqual((made.key_on(0, 0, 60, 24, 24), made.voices[0].pitch), (1, keyed))
+            made.change(0, 0, 0, 60, 60, 0)
+            self.assertEqual(made.voices[0].pitch, 4581)
+
+    def test_an_effects_side_is_the_level_through_the_pans_and_is_not_squared(self):
+        self.assertEqual([voice.sides("AE", volume, pan, BANK, 2, FLY) for volume, pan in
+                          ((24, 64), (127, 64), (1, 64), (256 + 24, 64), (24, 0), (24, 127), (24, 32), (24, 96))],
+                         [(3096, 3096), (0x3FFF, 0x3FFF), (129, 129), (3096, 3096), (3096, 0), (0, 3096),
+                          (3096, 1572), (1523, 3096)])
+        self.assertEqual(voice.sides("AE", 35, 64, BANK, 2, FLY._replace(volume=100)), (0xDE3, 0xDE3))
+        self.assertEqual((voice.sides("AE", 127, 64, BANK, 2, LOW), voice.sides("AE", 127, 64, BANK, 5, ONE)),
+                         ((8256, 4193), (6347, 12900)))
+        self.assertEqual([voice.sides("AE", 127, 64, BANK, 2, LOW, mono) for mono in (1, 2, 0)],
+                         [(8256, 8256), (8256, 4193), (8256, 4193)])
+
+    def test_a_volume_a_programs_and_a_tones_are_read_signed_and_the_first_quotient_is_cut_toward_zero(self):
+        self.assertEqual([voice.sides("AE", volume, 64, BANK, 2, FLY) for volume in (200, 255)],
+                         [(62456, 62456), (4015, 4015)])
+        self.assertEqual(voice.sides("AE", 127, 64, BANK, 2, FLY._replace(volume=255)), (4015, 4015))
+        loud, plain = APART.tones[3][0], APART.tones[3][2]
+        self.assertEqual((voice.sides("AE", 24, 64, APART, 3, loud), voice.sides("AO", 24, 64, APART, 3, loud)),
+                         ((947, 947), (8921, 8921)))
+        self.assertEqual(voice.sides("AE", 200, 64, APART, 3, plain), (3949, 3949))
+        self.assertEqual(voice.sides("AE", 24, 64, BANK, 2, FLY._replace(pan=200)), (13056, 3096))
+
+    def test_a_call_takes_none_for_its_rows_volume_and_asks_two_thirds_of_whichever_stands_at_half_scale(self):
+        for scale, volume, side in ((FP // 2, 0, 7740), (FP // 2, 12, 1032), (FP // 2, 0x10000, 7740),
+                                    (FP // 2, 0x10032, 4257), (FP // 2, 300, 0x3FFF), (FP // 2, -3, 129),
+                                    (FP, 0, 11610), (0, 0, 11610), (FP + FP // 2, 0, 11610)):
+            made, pitched = exoddus(), exoddus()
+            self.assertEqual((made.effect(ROWS, 1, volume, scale), pitched.effect_at(ROWS, 1, volume, 0, scale)),
+                             (1, 1))
+            self.assertEqual((words(made, 0), words(pitched, 0)), ((side, side, 322),) * 2, (scale, volume))
+
+    def test_two_thirds_that_come_to_none_are_the_rows_volume_again(self):
+        for volume, side in ((1, 11610), (2, 129)):
+            made = exoddus()
+            made.effect(ROWS, 1, volume, FP // 2)
+            self.assertEqual(words(made, 0)[:2], (side, side))
+
+    def test_a_call_at_two_sides_has_two_thirds_of_each_at_half_scale_as_oddysees(self):
+        for sides, scale, heard in (((90, 30), FP, (11610, 3870)), ((90, 30), FP // 2, (7740, 2580)),
+                                    ((90, 30), FP + FP // 2, (11610, 3870)), ((-300, 91), FP // 2, (1228, 7740))):
+            made = exoddus()
+            self.assertEqual((made.effect_sides(ROWS, 1, *sides, scale), words(made, 0)[:2]), (1, heard))
+
+    def test_the_mono_player_holds_a_volume_between_1_and_127_and_the_player_at_two_sides_between_10_and_127(self):
+        for volume, side in ((5, 645), (1, 129), (-3, 129), (0, 6450), (0x10000, 6450), (126, 16254),
+                             (127, 0x3FFF), (300, 0x3FFF)):
+            made = exoddus()
+            made.play(HUM, volume, 0, 0)
+            self.assertEqual(words(made, 0)[:2], (side, side), volume)
+        made = exoddus()
+        self.assertEqual((made.play_sides(HUM, 5, 300, 0, 0), words(made, 0)[:2]), (3, (1300, 0x3FFF)))
+
+    def test_a_rows_volume_program_and_note_are_read_signed(self):
+        for volume, side in ((200, 129), (128, 129), (127, 0x3FFF)):
+            made = exoddus()
+            made.play(HUM._replace(volume=volume), 0, 0, 0)
+            self.assertEqual(words(made, 0)[:2], (side, side), volume)
+        made, other = exoddus(APART), voice.World("AO", DICE)
+        other.blocks = [other.open(APART)]
+        self.assertEqual([made.play(Effect("", 0, 3, note, 50, 0, 0)) for note in (200, 100)], [0, 0b11])
+        self.assertEqual(other.play(Effect("", 0, 3, 200, 50, 0, 0)), 0b11)
+        self.assertEqual((made.play(Effect("", 0, 200, 60, 50, -1, 1)), made.cursor), (-1, 1))
+        self.assertEqual(made.play(Effect("", 0, 6, 60, 50, 0, 0)), 0)
+        with self.assertRaisesRegex(ValueError, "a row of block -1, where the level's list holds 1"):
+            made.play(HUM._replace(block=255))
+
+    def test_a_reserved_voice_is_passed_over_and_does_not_age(self):
+        made = exoddus()
+        made.reserved = 0b101
+        self.assertEqual((made.key_on(0, 2, 57, 24, 24), [held.age for held in made.voices[:5]]),
+                         (0b1010, [VOICES, 1, VOICES, 0, VOICES + 2]))
+        made.reserved = (1 << VOICES) - 1
+        self.assertEqual((made.key_on(0, 2, 54, 24, 24), [held.age for held in made.voices[:5]]),
+                         (-1, [VOICES, 1, VOICES, 0, VOICES + 2]))
+        other = world()
+        other.reserved = 0b101
+        self.assertEqual(other.key_on(0, 2, 57, 24, 24), 0b1010)
+        self.assertEqual([exoddus().key_on(0, 2, 57, 24, 24) for _ in range(12)][-1], 0b11)
+        fresh = exoddus()
+        self.assertEqual([fresh.key_on(0, 2, 57, 24, 24) for _ in range(12)][-1], 0b11 << 22)
+
+    def test_a_tones_priority_is_read_signed_and_one_under_none_ranks_above_every_voice(self):
+        made = exoddus(APART)
+        for held in made.voices:
+            held.on, held.level, held.priority, held.age = True, SOUNDING, 5, 3
+        made.voices[7].priority = -1
+        self.assertEqual(made.key_on(0, 3, 100, 24, 24), 0b11 << 8)
+        self.assertEqual([(index, held.priority) for index, held in enumerate(made.voices) if held.priority != 5],
+                         [(7, -1), (8, -56), (9, 0)])
+        self.assertEqual((made.allot(0), made.allot(-128), made.allot(-128)), (9, 9, 10))
+
+    def test_a_blank_hands_a_side_in_fifteen_bits(self):
+        made, other = exoddus(), world()
+        for held in (made, other):
+            held.key_on(0, 2, 54, 200, 200)
+        self.assertEqual((words(made, 0)[:2], words(other, 0)[:2]), ((62456, 62456), (40629, 40629)))
+        handed = made.blank([0] * VOICES).voices[0]
+        self.assertEqual((handed["left"], handed["right"], handed["pitch"]), (29688, 29688, 724))
+        self.assertEqual((handed["adsr1"], handed["adsr2"], words(made, 0)[:2]), (0x80FF, 0xDFE0, (62456, 62456)))
+        self.assertEqual(other.blank([0] * VOICES).voices[0]["left"], 40629)
 
 
 if __name__ == "__main__":

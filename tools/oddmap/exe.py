@@ -169,9 +169,11 @@ def end(img, start):
 
 def entry(img, addr):
     """where the function holding addr begins: past the return of the one
-    before it"""
+    before it and the words of nothing a build pads a function with"""
     while img.holds(addr - 8) and img.word(addr - 8) != JR_RA:
         addr -= 4
+    while not img.word(addr):
+        addr += 4
     return addr
 
 
@@ -196,10 +198,11 @@ def words_loaded(img, start):
     return _loaded(img, start, 35)
 
 
-def bytes_loaded(img, start):
+def bytes_loaded(img, start, signed=False):
     """the addresses the function at start loads a byte from by name: an
-    `lbu` through the register a `lui` has just set"""
-    return _loaded(img, start, 36)
+    `lbu` through the register a `lui` has just set, or a signed one's, an
+    `lb`"""
+    return _loaded(img, start, 32 if signed else 36)
 
 
 def steps(img, start):

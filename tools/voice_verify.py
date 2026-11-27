@@ -8,21 +8,26 @@ names of every voice's record and the words kept for the SPU, and after every
 vertical blank what the SPU's registers were handed.
 
     python3 tools/voice_verify.py --game AO               # every bank the levels load
-    python3 tools/voice_verify.py --game AO --bank F1SNDFX --seed 7
+    python3 tools/voice_verify.py --game AE --bank MINES --seed 7
     python3 tools/voice_verify.py --game AO --disc <a release's image> --unrun
 
---disc defaults to $ODDWORLD_DISC_AO. Exoddus's library is another build,
-which the model holds nothing of: its executable is refused by the part of
-the shape that is off. The SPU's registers are a page of the machine's RAM,
-the library's voices are set up by its own routine, and a bank is opened as
-the game's loader opens one, after the bank the loader keeps open beside
-every level's, with the sending of its bodies to the SPU and the BIOS's event
-answered. A bank's run is every row of the table of effects called for at
-every volume a player hands on, at its own pitch, by a roll from every place
-of the dice where its row's range is one, and through each of the game's
-calls and players at volumes, sides and pitches drawn from --seed, under a
-main volume that changes and blanks that find some voices silent and others
-not.
+--disc defaults to $ODDWORLD_DISC_AO or $ODDWORLD_DISC_AE. Exoddus takes both
+of its discs: each disc's executable is run over the banks its own archives
+hold, and a bank no disc holds is refused. The two games link other builds of
+the sound library, which the model answers for alike and the tool lays out
+apart: a voice's record, the row a player is handed and what a call is
+handed of the object that sounds. The SPU's registers are a page of the
+machine's RAM, the library's voices are set up by its own routine, and a bank
+is opened as the game's loader opens one, after the bank the loader keeps
+open beside every level's, with the sending of its bodies to the SPU and the
+BIOS's event answered. A bank's run is every row of the table of effects
+called for at every volume the game's player hands on, at its own pitch, by a
+roll from every place of the dice where its row's range is one, and through
+each of the game's calls and players at volumes, sides and pitches drawn from
+--seed, under a main volume that changes and blanks that find some voices
+silent and others not. What the machine holds about the pitch table is handed
+to the model again after every blank and every word set by hand, a library
+keeping words of its own there.
 
 What the discs' rows and banks do not reach is put there by hand, over a
 bank made up: see by_hand in oddmap/voice.py. The last line counts the
@@ -51,17 +56,25 @@ from oddmap.fixed import FP  # noqa: E402
 from oddmap.games import GAMES, game_setup  # noqa: E402
 from oddmap.r3000 import M32, RAM, STACK, Fault, Machine, signed  # noqa: E402
 from oddmap.sprites import read_dice  # noqa: E402
-from oddmap.voice import KEPT, LOUD, QUIET, ROUND, SOUNDING, UNPITCHED, VOICES, drawn  # noqa: E402
+from oddmap.voice import (AFTER, BEFORE, BUILDS, KEPT, LOUD, PITCHES, ROUND, SOUNDING, UNPITCHED,  # noqa: E402
+                          VOICES, drawn)
 from oddmap.voicecode import SPU  # noqa: E402
 
 ROW, LIST, THING, PAGE, HEADERS, BODIES = 0x80100000, 0x80100100, 0x80100200, 0x80110000, 0x80120000, 0x801D0000
 APART = 0x10000                     # the room a bank's header is given
-SCALE = 0xB4                        # where an object keeps its scale
+SCALE = 0xB4                        # where an object of Oddysee's keeps its scale
 OTHERS = "MONK"                     # the bank the game's loader opens once, before any level's own
-# where a voice's record keeps what the model names, and how each is read; its size
-RECORD = {"on": (27, "r8"), "level": (6, "r16"), "priority": (24, "s16"), "age": (2, "r16"), "bank": (22, "s16"),
-          "program": (18, "s16"), "note": (12, "r16"), "slot": (20, "r16"), "pan": (10, "r8")}
-SIZE = 52
+# a voice's record in a game's build of the library: its size, and where it keeps what the model names with how
+# each is read
+Layout = collections.namedtuple("Layout", "size record")
+LAYOUTS = {
+    "AO": Layout(52, {"on": (27, "r8"), "level": (6, "r16"), "priority": (24, "s16"), "age": (2, "r16"),
+                      "bank": (22, "s16"), "program": (18, "s16"), "note": (12, "r16"), "slot": (20, "r16"),
+                      "pan": (10, "r8")}),
+    "AE": Layout(54, {"on": (29, "r8"), "level": (6, "r16"), "priority": (26, "s16"), "age": (2, "r16"),
+                      "bank": (24, "s16"), "program": (20, "s16"), "note": (14, "r16"), "slot": (22, "r16"),
+                      "pan": (10, "r8")}),
+}
 # a voice's registers, as the library keeps a word for each and as the SPU has them, with the level it reports
 REGISTERS = {"left": 0, "right": 2, "pitch": 4, "body": 6, "adsr1": 8, "adsr2": 10}
 LEVEL, WIDE = 12, 16
@@ -70,7 +83,7 @@ CHANGED = {1: ("left", "right"), 4: ("pitch",), 8: ("body",), 16: ("adsr1", "ads
 MAIN, KEY_ON, KEY_OFF, REVERB = 0x180, 0x188, 0x18C, 0x198
 UNSET = 0xA5A5                      # what a register holds that no blank handed a word
 # how the machine keeps each word the law reads beside a call
-WIDTHS = {"mono": "w16", "damper": "w16", "varied": "w16", "holding": "w8"}
+WIDTHS = {"mono": "w16", "damper": "w16", "varied": "w16", "holding": "w8", "reserved": "w32"}
 HEARD = (0, 1, 64, 100, 126, 127, 128, 255, 256, -1, 0x7FFF)       # the main volumes set by hand
 # the routines the model stands for
 MODELLED = ("plain", "pitched", "sided", "mono", "stereo", "roll", "enter", "balance", "key_on", "banked", "tones",
@@ -98,19 +111,22 @@ class Wired(Machine):
 
 
 class Console:
-    """a disc's sound: its executable in a machine of its own, the voices set
-    up and a bank opened by the library's own routines, and every call run as
-    the disc's code down to the words it keeps for the SPU. Answered are the
-    calls a bank's sending makes, with nothing, and the BIOS's test of the
-    event that ends it, with its having come; the noise, the key-off and the
-    silencing of the noise are refused, the model having none of them."""
-    def __init__(self, exe, code, fmt):
-        self.m, self.code, self.fmt = Wired(code.pointers), code, fmt
+    """a disc's sound: its game's executable in a machine of its own, the
+    voices set up and a bank opened by the library's own routines, and every
+    call run as the disc's code down to the words it keeps for the SPU.
+    Answered are the calls a bank's sending makes, with nothing, and the
+    BIOS's test of the event that ends it, with its having come; the noise,
+    the key-off and Oddysee's silencing of the noise are refused, the model
+    having none of them."""
+    def __init__(self, game, exe, code, fmt):
+        self.m, self.game, self.code, self.fmt = Wired(code.pointers), game, code, fmt
+        self.layout = LAYOUTS[game]
+        self.records = code.levels - self.layout.record["level"][0]
         self.m.load(exe.load, exe.data[exe.head:])
         for pointer in code.pointers:
             self.m.w32(pointer, PAGE)
         self.loaded, self.first, self.sizes = bytes(self.m.mem), {}, {}
-        self.refused = {routine: self.unmodelled for routine in (code.noise, code.key_off, code.hush)}
+        self.refused = {routine: self.unmodelled for routine in (code.noise, code.key_off, code.hush) if routine}
         self.sending = {target: self.nothing for _, target in calls(exe, code.send)}
 
     def nothing(self, m):
@@ -166,15 +182,28 @@ class Console:
         return (self.first[number] + (sum(self.sizes[number][:body]) >> 3)) & 0xFFFF
 
     def thing(self, scale):
-        """an object of a scale, or none"""
+        """what a call is handed of the object that sounds: Oddysee's the
+        object, of a scale, or none, and Exoddus's the scale"""
+        if self.game == "AE":
+            return scale
         self.m.w32(THING + SCALE, scale)
         return THING if scale else 0
 
     def row(self, row):
-        """a row laid where a player is handed one"""
-        packed = struct.pack(self.fmt, *row[1:])
+        """a row laid where a player is handed one, a byte of Exoddus's by
+        its low eight bits"""
+        fields = row[1:]
+        if self.game == "AE":
+            fields = [*(field & 0xFF for field in fields[:4]), *fields[4:]]
+        packed = struct.pack(self.fmt.replace("b", "B"), *fields)
         self.m.mem[ROW - RAM:ROW - RAM + len(packed)] = packed
         return ROW
+
+    def around(self):
+        """what the machine holds about the pitch table, by the place a
+        pitch read off either end of the table reads it at"""
+        places = (*range(-BEFORE, 0), *range(len(PITCHES), len(PITCHES) + AFTER))
+        return {place: self.m.r16(self.code.pitches + 2 * place) for place in places}
 
     def effect(self, rows, number, volume=0, scale=0):
         return self.call(self.code.plain, number, volume, self.thing(scale))
@@ -200,12 +229,12 @@ class Console:
     def stand(self, index, **fields):
         """a voice's record set by hand"""
         for name, value in fields.items():
-            at, read = RECORD[name]
-            getattr(self.m, "w8" if read == "r8" else "w16")(self.code.records + SIZE * index + at, int(value))
+            at, read = self.layout.record[name]
+            getattr(self.m, "w8" if read == "r8" else "w16")(self.records + self.layout.size * index + at, int(value))
 
     def word(self, name, value):
         """a word of the machine the law reads, set by hand"""
-        getattr(self.m, WIDTHS[name])(self.code.words[voice.WORDS.index(name)], value)
+        getattr(self.m, WIDTHS[name])(self.code.words[BUILDS[self.game].words.index(name)], value)
 
     def blank(self, levels):
         """a vertical blank as the game's routine answers one, the SPU
@@ -232,7 +261,8 @@ class Console:
         record, the words kept for the SPU and which of them changed"""
         m, code, out = self.m, self.code, []
         for index in range(VOICES):
-            held = {name: getattr(m, read)(code.records + SIZE * index + at) for name, (at, read) in RECORD.items()}
+            held = {name: getattr(m, read)(self.records + self.layout.size * index + at)
+                    for name, (at, read) in self.layout.record.items()}
             held.update({name: m.r16(code.kept + WIDE * index + at) for name, at in REGISTERS.items()})
             bits = m.r8(code.changed + index)
             held["changed"] = {name for bit, names in CHANGED.items() if bits & bit for name in names}
@@ -240,10 +270,10 @@ class Console:
         return out
 
 
-def sweep(rows, seed, heard):
+def sweep(game, rows, seed, heard):
     """the steps of a bank's run: the main volume as the game's start sets
     it; then for every row a main volume drawn, the game's call at every
-    volume a player hands on and at volumes either side of them, at its own
+    volume its player hands on and at volumes either side of them, at its own
     pitch from every place of the dice where its range is one, and each of
     the game's calls and players at volumes, sides and pitches drawn from
     the seed; and between them blanks, a third of the voices found silent
@@ -263,7 +293,8 @@ def sweep(rows, seed, heard):
     for number, row in enumerate(rows):
         crowded = number % 4 == 3
         yield ("main", next(numbers) % 128, next(numbers) % 128)
-        for volume in (0, 1, QUIET - 1, *range(QUIET, LOUD + 1), LOUD + 1, 300, -5):
+        least = BUILDS[game].least
+        for volume in (*sorted({0, 1, least - 1, *range(least, LOUD + 1)}), LOUD + 1, 300, -5):
             yield ("effect", number, volume, pick(0, 0, FP, FP // 2))
             if not next(numbers) % 3:
                 yield blank(crowded)
@@ -325,6 +356,7 @@ def run(console, world, rows, steps, where):
         elif kind == "word":
             console.word(*args)
             setattr(world, *args)
+            world.around = console.around()
         elif kind == "main":
             differ("the main volume the SPU is handed", console.main(*args), tuple(map(voice.main, args)))
         elif kind == "blank":
@@ -342,6 +374,7 @@ def run(console, world, rows, steps, where):
             differ("the voices the SPU is handed for its reverb", reverb, handed.reverb)
             seen["blanks"] += 1
             seen["let_go"] += sum(on and not held.on for on, held in zip(was, world.voices))
+            world.around = console.around()
         else:
             cursor = world.cursor
             was = [(held.on or held.level, held.pitch, set(held.changed)) for held in world.voices]
@@ -370,14 +403,13 @@ def run(console, world, rows, steps, where):
 @functools.lru_cache(maxsize=None)
 def opened(image, game_key):
     """a disc's sound in a machine, kept between a worker's banks: (the
-    console, the rows of the table of effects, the dice, what lies about the
-    pitch table, every bank of the disc's archives, each its header's bytes
-    and as the reader has it)"""
+    console, the rows of the table of effects, the dice, every bank of the
+    disc's archives, each its header's bytes and as the reader has it)"""
     disc = Disc(image)
     data = executable(disc)[1]
     game, exe = game_setup(game_key), Image(data)
     rows = sound.table(data, sound.load_effects(game_key, game)["SoundEffect"], game["effect_row"])
-    code = voicecode.code(exe, rows, game["effect_row"])
+    code = voicecode.code(game_key, exe, rows, game["effect_row"])
     if code.count != VOICES:
         raise RuntimeError(f"the library is set up with {code.count} voices, not the model's {VOICES}")
     banks = {}
@@ -386,7 +418,7 @@ def opened(image, game_key):
             if held.endswith(".VH") and held[:-3] not in banks and f"{held[:-3]}.VB" in lvl.files:
                 header = lvl.read(held)
                 banks[held[:-3]] = header, sound.bank(header, lvl.read(f"{held[:-3]}.VB"))
-    return Console(exe, code, game["effect_row"]), rows, read_dice(disc), voicecode.around(exe, code.pitches), banks
+    return Console(game_key, exe, code, game["effect_row"]), rows, read_dice(disc), banks
 
 
 def check(job):
@@ -394,12 +426,12 @@ def check(job):
     how it failed"""
     image, game_key, name, seed = job
     try:
-        console, rows, dice, around, banks = opened(image, game_key)
+        console, rows, dice, banks = opened(image, game_key)
         console.fresh()
-        world = voice.World(game_key, dice, console.m.r8(console.code.cursor), around)
-        steps = sweep(rows, seed, console.code.volumes)
+        world = voice.World(game_key, dice, console.m.r8(console.code.cursor), console.around())
+        steps = sweep(game_key, rows, seed, console.code.volumes)
         if not name:
-            made, steps = voice.by_hand(seed)
+            made, steps = voice.by_hand(game_key, seed)
             banks = {**banks, name: (voice.written(made), made)}
             steps = [("main", volume, HEARD[-1 - place]) for place, volume in enumerate(HEARD)] + steps
         for held in (OTHERS, name):
@@ -411,6 +443,14 @@ def check(job):
         return run(console, world, rows, steps, name or "by hand")
     except (Differs, Fault, RuntimeError, ValueError) as e:
         return str(e)
+
+
+def spread(asked, held):
+    """(the banks each disc runs, the ones asked for that no disc holds): a
+    disc runs the banks its archives hold of the ones asked for, and the run
+    by hand where that is asked for"""
+    runs = [[bank for bank in asked if not bank or bank in banks] for banks in held]
+    return runs, sorted(set(asked) - set().union(*runs))
 
 
 def report(disc, name, got):
@@ -456,21 +496,24 @@ def main(argv=None):
     images = args.disc or [p for p in os.environ.get(env, "").split(os.pathsep) if p]
     if not images:
         ap.error(f"no disc image: pass --disc or set ${env}")
-    lines, jobs = [], []
+    lines, found = [], []
     for image in images:
         name, data = executable(Disc(image))
         try:
-            console, _, _, _, banks = opened(image, args.game)
+            console, _, _, banks = opened(image, args.game)
             levels = sound.levels(data, game_setup(args.game)["level_short"])
             named = sorted({level.vh[:-3] for level in levels.values()})
         except RuntimeError as e:
             lines.append((image, name, None, f"{name}: {e}"))
             continue
-        wanted = list(dict.fromkeys(args.bank or named + [""]))
-        missing = sorted(set(wanted + [OTHERS]) - set(banks) - {""})
-        if missing:
-            sys.exit(f"{name}: no bank {', '.join(missing)} in the disc's archives")
-        jobs += [(image, args.game, bank, args.seed) for bank in wanted]
+        if OTHERS not in banks:
+            sys.exit(f"{name}: no bank {OTHERS} in the disc's archives")
+        found.append((image, name, console, set(banks), list(dict.fromkeys(args.bank or named + [""]))))
+    runs, missing = spread(found[0][4], [banks for _, _, _, banks, _ in found]) if found else ([], [])
+    if missing:
+        sys.exit(f"no bank {', '.join(missing)} in the archives of the discs given")
+    jobs = [(image, args.game, bank, args.seed) for (image, *_), wanted in zip(found, runs) for bank in wanted]
+    for (image, name, console, _, _), wanted in zip(found, runs):
         lines += [(image, name, bank, None) for bank in wanted] + [(image, name, None, console)]
     with ProcessPoolExecutor() as pool:
         results = dict(zip(jobs, pool.map(check, jobs)))

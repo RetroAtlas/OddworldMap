@@ -120,6 +120,19 @@ class LoadedCode(unittest.TestCase):
                          [False, True, True, True])
 
 
+class Functions(unittest.TestCase):
+    def test_a_function_begins_past_the_one_before_it_and_the_words_of_nothing_it_is_padded_with(self):
+        p = Program()
+        p.words(JR_RA, NOP)
+        first = p.words(lui(V0, 0x8009), JR_RA, lw(V0, 4, V0))
+        p.words(NOP, NOP, NOP)
+        second = p.words(lui(V0, 0x8002), NOP, lw(V0, 4, V0), JR_RA, NOP)
+        image = exe.Image(p.image())
+        self.assertEqual([exe.entry(image, at) for at in (first, first + 4, first + 8)], [first] * 3)
+        self.assertEqual([exe.entry(image, second + at) for at in (0, 4, 8, 12, 16)], [second] * 5)
+        self.assertEqual((exe.end(image, first), exe.end(image, second)), (first + 4, second + 12))
+
+
 class NamedLoads(unittest.TestCase):
     def test_a_word_and_a_byte_loaded_by_name_are_told_apart_and_from_one_loaded_otherwise(self):
         p = Program()
@@ -130,6 +143,7 @@ class NamedLoads(unittest.TestCase):
         image = exe.Image(p.image())
         self.assertEqual((exe.words_loaded(image, start), exe.bytes_loaded(image, start)),
                          ({0x8008F000}, {0x80020044}))
+        self.assertEqual(exe.bytes_loaded(image, start, signed=True), {0x80040004})
 
     def test_a_half_loaded_by_name_is_one_signed_or_not_and_is_told_from_one_stored(self):
         p = Program()

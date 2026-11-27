@@ -1,20 +1,22 @@
 """Where an executable holds the routines that voice an effect in Abe's
-Oddysee, the ones tools/oddmap/voice.py is the model of: each found by its
-shape, from the table of effects down, so that no release needs an address
-given."""
+Oddysee or Abe's Exoddus, the ones tools/oddmap/voice.py is the model of:
+each found by its shape, from the table of effects down, so that no release
+needs an address given. The two games link other builds of the sound
+library, and a shape is one both answer to but where it names a game."""
 import collections
 import struct
 
 from oddmap.exe import (A1, argument, bytes_loaded, bytes_stored, callers, calls, end, entry, first_argument,
                         halves_loaded, halves_stored, one, references, words_loaded)
-from oddmap.voice import AFTER, BEFORE, PITCHES, UNPITCHED, VOICES
+from oddmap.voice import BUILDS, PITCHES, UNPITCHED
 
 SPU = 0x1F801C00                    # where a console's SPU has its registers
 FORM = 0x564142                     # the form of a bank's header past its first letter
+LH, LBU, LHU, SH, SW = 33, 36, 37, 41, 43     # the loads and stores a table or a word is told by
 
 Code = collections.namedtuple("Code", "table plain pitched sided mono stereo roll cursor enter change balance key_on "
                               "banked key_off tones allot assign noise pitch sides repitch pitches hush flush tick "
-                              "blank set_up count open send end event bank main volumes records kept changed "
+                              "blank set_up count open send end event bank main volumes levels kept changed "
                               "pointers words")
 
 
@@ -39,41 +41,44 @@ def _built(img, start):
     return out
 
 
-def _indexed(img, start):
-    """the tables the function at start loads a half from by an index: an
-    `lhu` through the assembler's register, a `lui` and an `addu` before it"""
+def _indexed(img, start, op):
+    """the tables the function at start reaches by an index with a load or
+    a store: a `lui`, an `addu` of an index to its register and the load or
+    store through it"""
     out = set()
     for a in range(start, end(img, start), 4):
         hi, add, lo = img.word(a), img.word(a + 4), img.word(a + 8)
-        if hi >> 16 == 0x3C01 and add >> 26 == 0 and add & 0x7FF == 33 and add >> 11 & 31 == 1 and lo >> 21 == 0x4A1:
+        base = hi >> 16 & 31
+        if (hi >> 26 == 15 and add >> 26 == 0 and add & 0x7FF == 33 and add >> 11 & 31 == base
+                and base in (add >> 21 & 31, add >> 16 & 31) and lo >> 26 == op and lo >> 21 & 31 == base):
             out.add(((hi & 0xFFFF) << 16) + (lo & 0xFFFF) - (lo & 0x8000) * 2)
     return out
 
 
-def _storing(img, addr):
-    """the routines that store a register's word at an address by name: an
-    `sw` of any but the zero register through the one a `lui` has just set"""
+def _signed_or_not(img, start):
+    """the addresses the function at start loads a byte from by name, signed
+    or not"""
+    return bytes_loaded(img, start) | bytes_loaded(img, start, signed=True)
+
+
+def _naming(img, addr, ops):
+    """the routines that reach an address by name with one of the loads or
+    stores given, of any but the zero register, through the one a `lui` has
+    just set"""
     hi, lo = (addr + 0x8000) >> 16 & 0xFFFF, addr & 0xFFFF
     out = set()
     for at in range(img.head, len(img.data) - 7, 4):
-        first, store = struct.unpack_from("<2I", img.data, at)
-        if (first >> 26 == 15 and first & 0xFFFF == hi and store >> 26 == 43 and store & 0xFFFF == lo
-                and store >> 21 & 31 == first >> 16 & 31 and store >> 16 & 31):
+        first, second = struct.unpack_from("<2I", img.data, at)
+        if (first >> 26 == 15 and first & 0xFFFF == hi and second >> 26 in ops and second & 0xFFFF == lo
+                and second >> 21 & 31 == first >> 16 & 31 and second >> 16 & 31):
             out.add(entry(img, img.addr(at)))
     return out
 
 
-def around(exe, table):
-    """what an executable holds about its pitch table, by the place a pitch
-    read off either end of the table reads it at"""
-    places = list(range(-BEFORE, 0)) + list(range(len(PITCHES), len(PITCHES) + AFTER))
-    return {place: struct.unpack_from("<H", exe.data, exe.offset(table + 2 * place))[0] for place in places}
-
-
-def code(exe, rows, fmt):
-    """where an executable holds the routines that voice an effect, given
-    its image and the rows of its table of effects as the disc has them, in
-    the layout `fmt`.
+def code(game, exe, rows, fmt):
+    """where a game's executable holds the routines that voice an effect,
+    given its image and the rows of its table of effects as the disc has
+    them, in the layout `fmt`.
 
     The routines that build the table's address are the game's calls for an
     effect, and what they call are its two players: the mono player, which
@@ -92,28 +97,36 @@ def code(exe, rows, fmt):
     index, which the key-on's pitch loads too, is the pitch table, held to
     the model's.
 
-    The allocator's one call silences the noise, and what else calls that is
-    the flush. Of the flush's two callers the one that opens on it is the
-    library's tick, whose one caller is the game's routine for a vertical
-    blank, and the one that ends on it sets the voices up, handed their count
-    by its one caller. The one routine that builds the blank routine's
-    address starts the game's sound, and its last call sets the main volume,
-    with the two sides it hands it. Of the halves the set-up stores by name,
-    the one that the two sides and the noise both load and the flush does
-    not is the library's mono word, and the one that the sample and envelope
-    load and the key-on proper does not is its damper. Of the bytes it
-    stores by name, the one that the flush loads and the allocator does not
-    is the library's hold on silent voices.
+    The half both players store by name is the guard they raise about a
+    key-on, and the one routine that loads it is the game's routine for a
+    vertical blank. Its one call is the library's tick, whose first call is
+    the flush, and of the flush's callers the one that ends on it sets the
+    voices up, handed their count by its one caller. The one routine that
+    builds the blank routine's address starts the game's sound, and its last
+    call sets the main volume, with the two sides it hands it.
+
+    Of the halves the set-up stores by name, the one that the two sides and
+    the noise both load and the flush loads neither whole nor by a byte is
+    the library's mono word, and the one that the sample and envelope load
+    and the key-on proper does not is its damper. Of the bytes it stores by
+    name, the one that the flush loads and the allocator does not is the
+    library's hold on silent voices. The allocator is where the builds
+    part: Oddysee's makes one call, which silences the noise, and loads no
+    word by name; Exoddus's makes none and loads one, its mask of reserved
+    voices.
 
     The one routine that stores a register at the word the players load
     loads a level's banks, each by the routine it calls twice running; of
     that one's calls the one that goes on to test a header's form opens a
     bank, and the two after it send its bodies and wait for the sending's
-    end, which asks the BIOS for an event. The voices' records are the table
-    the allocator builds the address of, the words kept for the SPU the one
-    both the flush and the set-up build, what changed of each voice the one
-    the flush builds with its end, and the dice's cursor the byte the roll
-    loads by name."""
+    end, which asks the BIOS for an event. The table the flush builds or
+    stores a half at by an index that the sample and envelope store a half
+    at by an index is the voices' levels, each in its voice's record, the
+    words kept for the SPU the one both the flush and the set-up build,
+    what changed of each voice the bytes the sample and envelope load by an
+    index, and the dice's cursor the byte the roll loads by name."""
+    if game not in BUILDS:
+        raise RuntimeError(f"{game}'s is no build of the library the finder knows")
     packed = b"".join(struct.pack(fmt, *row[1:]) for row in rows)
     if exe.data.count(packed) != 1:
         raise RuntimeError(f"{exe.data.count(packed)} places hold the table of effects, expected one")
@@ -147,17 +160,20 @@ def code(exe, rows, fmt):
                            "the change of pitch calls too")
     banked, key_off, toned, allot, assign, noise, keyed, sides_ = under
     repitch_ = one(set(_targets(exe, change)) - {banked}, "the pitch of a change, the change of pitch's other call")
-    pitches = one(_indexed(exe, repitch_) & _indexed(exe, keyed),
+    pitches = one(_indexed(exe, repitch_, LHU) & _indexed(exe, keyed, LHU),
                   "the pitch table, the halves both pitches load by an index")
     if struct.unpack_from(f"<{len(PITCHES)}H", exe.data, exe.offset(pitches)) != PITCHES:
         raise RuntimeError("the pitch table is not the model's")
-    hush = one(set(_targets(exe, allot)), "the noise's silencing, the allocator's one call")
-    flush = one(_makers(exe, hush) - {allot}, "the flush, what else silences the noise")
-    tick = one({routine for routine in _makers(exe, flush) if _targets(exe, routine)[0] == flush},
-               "the library's tick, the flush's caller that opens on it")
+    guard = one(halves_stored(exe, mono) & halves_stored(exe, stereo),
+                "the guard about a key-on, the half both players store by name")
+    blank = one(_naming(exe, guard, (LH, LHU)),
+                "the game's routine for a vertical blank, the one that loads the guard")
+    tick = one(set(_targets(exe, blank)), "the library's tick, the blank routine's one call")
+    if not calls(exe, tick):
+        raise RuntimeError("the library's tick makes no call to open on the flush by")
+    flush = _targets(exe, tick)[0]
     set_up = one({routine for routine in _makers(exe, flush) if _targets(exe, routine)[-1] == flush},
                  "the voices' set-up, the flush's caller that ends on it")
-    blank = one(_makers(exe, tick), "the game's routine for a vertical blank, the tick's caller")
     start = one({entry(exe, site) for site in references(exe, blank)},
                 "the start of the game's sound, the routine that builds the blank routine's address")
     if not calls(exe, start):
@@ -169,14 +185,20 @@ def code(exe, rows, fmt):
         raise RuntimeError("the voices' count or a side of the main volume is handed as no number")
     bank = one(words_loaded(exe, mono), "where the level's banks are listed, the word the players load")
     quiet = halves_stored(exe, set_up)
-    words = (one((quiet & halves_loaded(exe, sides_) & halves_loaded(exe, noise)) - halves_loaded(exe, flush),
+    words = [one((quiet & halves_loaded(exe, sides_) & halves_loaded(exe, noise)) - halves_loaded(exe, flush)
+                 - bytes_loaded(exe, flush),
                  "the library's mono word, the half the set-up stores that the two sides and the noise load"),
              one((quiet & halves_loaded(exe, assign)) - halves_loaded(exe, key_on),
                  "the library's damper, the half the set-up stores that the sample and envelope load"),
              one(halves_loaded(exe, mono), "the game's word for a varied pitch, the half the players load"),
-             one((bytes_stored(exe, set_up) & bytes_loaded(exe, flush)) - bytes_loaded(exe, allot),
-                 "the library's hold on silent voices, the byte the set-up stores that the flush loads"))
-    load = _targets(exe, one(_storing(exe, bank), "the loader of a level's banks, which stores that word"))
+             one((bytes_stored(exe, set_up) & _signed_or_not(exe, flush)) - _signed_or_not(exe, allot),
+                 "the library's hold on silent voices, the byte the set-up stores that the flush loads")]
+    silenced, reserved = set(_targets(exe, allot)), words_loaded(exe, allot)
+    if (len(silenced), len(reserved)) != ((0, 1) if "reserved" in BUILDS[game].words else (1, 0)):
+        raise RuntimeError(f"the allocator makes {len(silenced)} calls and loads {len(reserved)} words by name, where "
+                           "Oddysee's makes one call, to silence the noise, and Exoddus's loads one word, its mask of "
+                           "reserved voices")
+    load = _targets(exe, one(_naming(exe, bank, (SW,)), "the loader of a level's banks, which stores that word"))
     each = one({target for target, after in zip(load, load[1:]) if target == after},
                "the loading of a bank, the routine the loader calls twice running")
     form = one({entry(exe, site) for site in references(exe, FORM)}, "the test of a header's form")
@@ -189,14 +211,16 @@ def code(exe, rows, fmt):
                 cursor=one(bytes_loaded(exe, roll), "the dice's cursor, the byte the roll loads by name"),
                 enter=enter, change=change, balance=balance_, key_on=key_on, banked=banked, key_off=key_off,
                 tones=toned, allot=allot, assign=assign, noise=noise, pitch=keyed, sides=sides_, repitch=repitch_,
-                pitches=pitches, hush=hush, flush=flush, tick=tick, blank=blank, set_up=set_up, count=count,
-                open=open_, send=after[0], end=after[1],
+                pitches=pitches, hush=next(iter(silenced), None), flush=flush, tick=tick, blank=blank, set_up=set_up,
+                count=count, open=open_, send=after[0], end=after[1],
                 event=one({target for inner in _targets(exe, after[1]) for target in _targets(exe, inner)},
                           "the BIOS's test of an event, what the wait for a sending's end asks"),
                 bank=bank, main=main_, volumes=volumes,
-                records=one(_built(exe, allot), "the voices' records, the table the allocator builds"),
+                levels=one((_built(exe, flush) | _indexed(exe, flush, SH)) & _indexed(exe, assign, SH),
+                           "the voices' levels, the table the flush builds or stores at by an index that the sample "
+                           "and envelope store at"),
                 kept=one(_built(exe, flush) & _built(exe, set_up),
                          "the words kept for the SPU, a table the flush and the set-up build"),
-                changed=one({addr for addr in _built(exe, flush) if addr + VOICES in _built(exe, flush)},
-                            "what changed of each voice, the table the flush builds with its end"),
-                pointers=exe.words_equal(SPU), words=words)
+                changed=one(_indexed(exe, assign, LBU),
+                            "what changed of each voice, the bytes the sample and envelope load by an index"),
+                pointers=exe.words_equal(SPU), words=tuple(words) + tuple(reserved))

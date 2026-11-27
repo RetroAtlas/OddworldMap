@@ -62,7 +62,7 @@ class Trace(unittest.TestCase):
         self.assertEqual([number for number, held in enumerate(made.programs) if held.tones], [5])
         self.assertEqual((made.programs[5].tones, made.programs[5].volume, made.programs[5].pan), (2, 127, 64))
         self.assertEqual([(held.centre, held.shift, held.body) for held in made.tones[5]], [(60, 0, 1), (72, 255, 0)])
-        self.assertEqual(voice.tones(made, 5, 60), [0, 1])
+        self.assertEqual(voice.tones("AO", made, 5, 60), [0, 1])
         empty = voice_trace.bank(ROW, ())
         self.assertEqual((empty.header.programs, empty.tones, [held.tones for held in empty.programs]),
                          (0, {}, [0] * 128))
@@ -127,8 +127,21 @@ class Trace(unittest.TestCase):
                          [{"volume": 0, "pitch": None, "voices": []}])
         with self.assertRaisesRegex(ValueError, "off its table"):
             voice_trace.call(TABLES, "Bell", "ONE", 50, -7809)
-        with self.assertRaisesRegex(ValueError, "another build of the library"):
-            voice_trace.call(TABLES._replace(game="AE"), "Bell", "ONE", 50)
+        with self.assertRaisesRegex(ValueError, "ZZ's is no build of the library the model knows"):
+            voice_trace.call(TABLES._replace(game="ZZ"), "Bell", "ONE", 50)
+
+    def test_a_call_is_its_own_game_s_player_and_library_over_the_same_readings(self):
+        theirs = TABLES._replace(game="AE")
+        plain, other = voice_trace.call(theirs, "Bell", "ONE", 50)
+        self.assertEqual(plain, {**PLAIN, "left": 6450, "right": 6450,
+                                 "gains": [0.30996277928352356, 0.30996277928352356]})
+        self.assertEqual(other, {**OTHER, "pitch": 2048, "left": 5078, "right": 1612, "rate": 2.0,
+                                 "gains": [0.24402961134910583, 0.07746666669845581]})
+        self.assertEqual(voice_trace.call(theirs, "Bell", "ONE"), [plain, other])
+        self.assertEqual([[(held["left"], held["right"]) for held in voice_trace.call(tables, "Bell", "ONE", 6)]
+                          for tables in (theirs, TABLES)], [[(774, 774), (609, 193)], [(101, 101), (62, 6)]])
+        self.assertEqual([held["pitch"] for held in voice_trace.call(theirs, "Bell", "ONE", 50, 16)], [4125, 2307])
+        self.assertEqual(voice_trace.calls(theirs, "Bell", "ONE", [6])["game"], "AE")
 
     def test_samples_are_told_by_their_count_their_digest_the_first_that_sounds_and_their_ends(self):
         self.assertEqual(voice_trace.told([0, 0, 5, -3, 7]), {
@@ -714,11 +727,12 @@ class PortLiterals(unittest.TestCase):
         self.stands(self.spu, "for (let note = 60; note < 72; note++) for (let shift = 0; shift < 128; shift += 8) "
                     "table.push(pitch(note, tone(60, shift))); assert.equal(digest(table), sha); "
                     "assert.deepEqual([table[0], table[1], table[191]], [first, second, last]);")
-        table = [voice.pitch(note, self.toned(60, shift)[1]) for note in range(60, 72) for shift in range(0, 128, 8)]
+        table = [voice.pitch("AO", note, self.toned(60, shift)[1])
+                 for note in range(60, 72) for shift in range(0, 128, 8)]
         self.assertEqual([spu.digest(table), table[0], table[1], table[191]], [sha, first, second, last])
         after = ") if (word === null) assert.throws(() => pitch(note, tone(centre, shift)), /off its table/);"
         for note, centre, shift, word in self.table(self.spu, "for (const [note, centre, shift, word] of ", after, 18):
-            self.answers(word, "off its table", voice.pitch, note, self.toned(centre, shift)[1])
+            self.answers(word, "off its table", voice.pitch, "AO", note, self.toned(centre, shift)[1])
         before = "for (const [note, fine, centre, shift, word] of "
         after = ") if (word === null) assert.throws(() => repitch(note, fine, tone(centre, shift)), /off its table/);"
         for note, fine, centre, shift, word in self.table(self.spu, before, after, 20):
@@ -738,7 +752,7 @@ class PortLiterals(unittest.TestCase):
         after = ") assert.deepEqual(sides(volume, pan, tone(60, 0, loud, across)), [left, right],"
         for volume, pan, loud, across, left, right in self.table(self.spu, before, after, 24):
             made, held = self.toned(60, 0, loud, across)
-            self.assertEqual(voice.sides(volume, pan, made, self.row.program, held), (left, right),
+            self.assertEqual(voice.sides("AO", volume, pan, made, self.row.program, held), (left, right),
                              (volume, pan, loud, across))
         after = ") assert.equal(main(volume), word,"
         for volume, word in self.table(self.spu, "for (const [volume, word] of ", after, 6):
@@ -785,7 +799,7 @@ class PortLiterals(unittest.TestCase):
             bank, toned = self.tone(name)
             self.assertEqual([keyed[part] for part in parts],
                              [file, voice.repitch(int(note), int(fine), toned),
-                              *voice.sides(int(loud), int(pan), bank, self.row.program, toned),
+                              *voice.sides("AO", int(loud), int(pan), bank, self.row.program, toned),
                               word(adsr1), word(adsr2), json.loads(reverb), int(priority)], name)
         self.stands(text, "assert.notDeepEqual(sides(50, 64, two), sides(50, 64, one)); "
                     "assert.notEqual(repitch(60, 16, two), repitch(60, 16, one));")
@@ -802,7 +816,7 @@ class PortLiterals(unittest.TestCase):
         self.stands(text, f'assert.equal(keyed(row, "BANK", {volume})[0].pitch, pitch({note}, {name})); '
                     f"assert.notEqual(repitch({note}, {fine}, {name}), pitch({note}, {name}));")
         keyed = voice_trace.call(made, "Row", "BANK", int(volume))[0]["pitch"]
-        self.assertEqual(keyed, voice.pitch(int(note), self.tone(name)[1]))
+        self.assertEqual(keyed, voice.pitch("AO", int(note), self.tone(name)[1]))
         self.assertNotEqual(changed, keyed)
 
     def test_a_tone_that_reads_off_the_table_as_keyed_is_refused_by_the_model_as_the_test_has_it(self):

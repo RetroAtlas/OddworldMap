@@ -38,9 +38,9 @@ def body_file(game, body):
     return f"{game['sounds_dir']}/{hashlib.sha1(body).hexdigest()[:NAMED]}.vb"
 
 
-def keyed(row, bank):
+def keyed(game_key, row, bank):
     """[(a tone, the body its voice plays)] for the tones a row keys in a
-    bank, in their order, as the model of the voice has them.
+    bank of a game's, in their order, as the model of the voice has them.
 
     A port of the law has the row, each tone's record and its body, and
     takes the rest for granted, so the rest is refused where it is
@@ -59,7 +59,7 @@ def keyed(row, bank):
         raise ValueError(f"a row of program {row.program} and note {row.note}, past the last of either")
     if high - low >= WIDE:
         raise ValueError(f"a pitch rolled between {low} and {high}, a span the viewer rolls as the PC build does")
-    slots = voice.tones(bank, row.program, row.note)
+    slots = voice.tones(game_key, bank, row.program, row.note)
     program = bank.programs[row.program]
     if slots and (bank.header.volume, program.volume, program.pan) != (WHOLE, WHOLE, voice.CENTRE):
         raise ValueError(f"a bank of volume {bank.header.volume} and a program of volume {program.volume} and pan "
@@ -69,7 +69,7 @@ def keyed(row, bank):
         tone = bank.tones[row.program][slot]
         if tone.volume > WHOLE or tone.pan > WHOLE:
             raise ValueError(f"a tone of volume {tone.volume} and pan {tone.pan}, past the most of either")
-        voice.pitch(row.note, tone)
+        voice.pitch(game_key, row.note, tone)
         for pitch in range(low, high + 1):
             semitones, fine = voice.bend(pitch)
             voice.repitch(row.note + semitones, fine, tone)
@@ -81,7 +81,7 @@ def keyed(row, bank):
     return out
 
 
-def sidecar(game, effects, banks, levels, volume):
+def sidecar(game_key, game, effects, banks, levels, volume):
     """(the sidecar, {a body's file: its bytes}): the game's main volume;
     each level's bank and reverb depth, or none for a level with no record;
     and each effect by its word, its row and the tones it keys in each bank
@@ -95,7 +95,7 @@ def sidecar(game, effects, banks, levels, volume):
         tones = {}
         for name, bank in sorted(banks.items()):
             try:
-                held = keyed(row, bank)
+                held = keyed(game_key, row, bank)
             except ValueError as refused:
                 raise SystemExit(f"sound: {word} in {name}: {refused}") from None
             tones[name] = []
@@ -136,7 +136,7 @@ def read_sound(game_key, game, discs, tables):
     for disc in discs:
         data = executable(disc)[1]
         rows = {name: tuple(sound.table(data, known[name], game["effect_row"])) for name in sorted({PLAYED, *tables})}
-        code = voicecode.code(Image(data), rows[PLAYED], game["effect_row"])
+        code = voicecode.code(game_key, Image(data), rows[PLAYED], game["effect_row"])
         if code.count != voice.VOICES:
             raise SystemExit(f"sound: the library is set up with {code.count} voices, not the model's {voice.VOICES}")
         said.add((tuple(rows.items()), tuple(sorted(sound.levels(data, game["level_short"]).items())), code.volumes))
@@ -178,7 +178,7 @@ def write_sounds(game_key, game, discs, out):
             if word in effects:
                 raise SystemExit(f"sound: {SOUND_EFFECTS.name} names {word} twice")
             effects[word] = sound.effect(read.tables[name], word)
-    doc, files = sidecar(game, effects, read.banks, read.levels, read.volume)
+    doc, files = sidecar(game_key, game, effects, read.banks, read.levels, read.volume)
     folder = out / game["sounds_dir"]
     kept = set(files)
     for overlay in sorted(out.glob(f"release_{game_key.lower()}_*.json")):
