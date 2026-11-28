@@ -1,4 +1,5 @@
-// The live map heard: a pass a frame, the files a path sounds from, and the setting's line.
+// The live map heard: a pass a frame, the files a path sounds from, each body kept as the promise of
+// its buffer, and the setting's line.
 
 import { SOUND_GAIN } from "../config.js";
 import { loadBytes, loadSounds } from "../data/data.js";
@@ -15,6 +16,7 @@ const line = $("soundWhy");
 let passed; // what the passes have heard, kept for the page's life
 const sidecars = {}; // a game's sidecar: null while it is coming, false once it failed
 const bodies = new Map(); // a body's file to its buffer: null while coming, false once failed
+const landing = new Map(); // a body's file to the promise of its buffer
 
 const wanted = () => getSettings().sound && !embedded;
 
@@ -80,25 +82,43 @@ function ask() {
     });
   }
   if (!sidecars[G.id]) return;
-  for (const file of standing(sidecars[G.id]).files) {
-    if (bodies.has(file)) continue;
+  for (const file of standing(sidecars[G.id]).files) body(file);
+}
+
+// a body asked for once a visit, drawn onto its grid as it lands
+function body(file) {
+  if (!landing.has(file)) {
     bodies.set(file, null);
-    loadBytes(file).then((bytes) => {
-      let held = false;
+    const held = loadBytes(file).then((bytes) => {
+      let drawn = false;
       try {
-        held = !!bytes && bodyBuffer(bytes);
+        drawn = !!bytes && bodyBuffer(bytes);
       } catch {
         /* bytes that are no body */
       }
-      bodies.set(file, held);
+      bodies.set(file, drawn);
       say();
+      return drawn;
     });
+    landing.set(file, held);
   }
+  return landing.get(file);
+}
+
+function forget(file) {
+  bodies.delete(file);
+  landing.delete(file);
+}
+
+// a body's buffer, asked for again where it failed, as a retry does
+export function bodyFor(file) {
+  if (bodies.get(file) === false) forget(file);
+  return body(file);
 }
 
 function retry() {
   for (const id of Object.keys(sidecars)) if (sidecars[id] === false) delete sidecars[id];
-  for (const [file, held] of bodies) if (held === false) bodies.delete(file);
+  for (const [file, held] of bodies) if (held === false) forget(file);
   sync();
 }
 
