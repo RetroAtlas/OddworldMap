@@ -90,8 +90,12 @@ class TablesByShape(unittest.TestCase):
            " " * 31 + "The end of it"]
 
     def test_the_table_opening_on_the_lead_is_found_and_gives_the_load_address(self):
-        strings, base = messages.lead_table(self.overlay(self.LCD), len(self.LCD))
+        blob = self.overlay(self.LCD)
+        strings, base = messages.lead_table(blob, len(self.LCD))
         self.assertEqual((strings, base), (self.LCD, self.BASE))
+        table, base = messages.lead_place(blob, len(self.LCD))
+        self.assertEqual((struct.unpack_from("<2I", blob, 4 * table), base), ((self.BASE, self.BASE + 4), self.BASE))
+        self.assertEqual((messages.lead_place(self.overlay(self.HINTS), 6), messages.lead_table(b"", 9)), (None, None))
 
     def test_a_lead_in_another_character_is_a_lead(self):
         lcd = [s.replace(" ", "\x02") for s in self.LCD]

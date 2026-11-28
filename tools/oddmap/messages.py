@@ -88,10 +88,10 @@ def string_table(blob, anchor, lead, count):
 
 LEAD_RUN = re.compile(rb"(.)\1{%d}(?!\1)[^\x00]" % (LEAD - 1), re.S)
 
-def lead_table(blob, count):
-    """(strings, the overlay's load address) of the table whose entry 1 is the
-    first string opening on a run of the scroll-in lead, in whatever character
-    the release's font spaces with, or None"""
+def lead_place(blob, count):
+    """(the table's first word, the overlay's load address) of the table whose
+    entry 1 is the first string opening on a run of the scroll-in lead, in
+    whatever character the release's font spaces with, or None"""
     for m in LEAD_RUN.finditer(blob):
         at = m.start()
         if m.group(1) == b"\x00" or not (at == 0 or blob[at - 1] == 0 or at % 4 == 0) \
@@ -100,9 +100,16 @@ def lead_table(blob, count):
         anchor = blob[at:blob.find(b"\x00", at)].decode("latin1")
         found = _locate(blob, anchor, 1, count)
         if found is not None:
-            words = struct.unpack_from(f"<{len(blob) // 4}I", blob, 0)
-            return _read(blob, words, found[0], found[1], count), found[1]
+            return found
     return None
+
+def lead_table(blob, count):
+    """(strings, the overlay's load address) of that table, or None"""
+    found = lead_place(blob, count)
+    if found is None:
+        return None
+    words = struct.unpack_from(f"<{len(blob) // 4}I", blob, 0)
+    return _read(blob, words, found[0], found[1], count), found[1]
 
 TEXT = re.compile(rb"[\x08-\x13\x20-\xfe]{1,160}\x00")
 
