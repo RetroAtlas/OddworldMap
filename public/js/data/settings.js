@@ -8,6 +8,7 @@ import { parseHash } from "../model/model.js";
 const SETTINGS_KEY = "owm:settings";
 const VIEW_KEY = "owm:view";
 const LOC_KEY = "owm:lastloc";
+const FOLDS_KEY = "owm:folds";
 
 // what the visitor's system asks of motion, as a media query asked once and
 // kept; where there is no system to ask, it asks for nothing
@@ -252,4 +253,35 @@ export function clearStoredLocation() {
 
 export function clearStoredView() {
   store.remove(VIEW_KEY);
+}
+
+// the folds a surface keeps as the visitor last left them, by name, each as it stands by default
+export const FOLD_DEFAULTS = { sounds: false };
+
+// the stored folds the visitor has set away from their defaults: only known names, as booleans
+export function sanitizeFolds(raw) {
+  let p;
+  try {
+    p = JSON.parse(raw);
+  } catch {
+    return {};
+  }
+  const kept = {};
+  if (p && typeof p === "object")
+    for (const [name, dflt] of Object.entries(FOLD_DEFAULTS))
+      if (typeof p[name] === "boolean" && p[name] !== dflt) kept[name] = p[name];
+  return kept;
+}
+
+export const foldOpen = (name) =>
+  sanitizeFolds(store.get(FOLDS_KEY))[name] ?? FOLD_DEFAULTS[name] ?? false;
+
+// kept only while away from its default, so a default that changes reaches whoever left it alone
+export function keepFold(name, open) {
+  if (!(name in FOLD_DEFAULTS)) return;
+  const kept = sanitizeFolds(store.get(FOLDS_KEY));
+  if (open === FOLD_DEFAULTS[name]) delete kept[name];
+  else kept[name] = open;
+  if (Object.keys(kept).length) store.set(FOLDS_KEY, JSON.stringify(kept));
+  else store.remove(FOLDS_KEY);
 }

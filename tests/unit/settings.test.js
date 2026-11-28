@@ -5,8 +5,11 @@ import {
   SETTINGS_DEFAULTS,
   SHOW_KEYS,
   displayLabel,
+  foldOpen,
+  keepFold,
   offDefault,
   sanitizeChosen,
+  sanitizeFolds,
   sanitizeLocationHash,
   sanitizeSettings,
   sanitizeView,
@@ -309,6 +312,54 @@ test("getViewSnapshot: the stored snapshot seeds the kept set, which viewChanged
   } finally {
     delete globalThis.localStorage;
   }
+});
+
+test("sanitizeFolds: the stored folds of known names set away from their defaults", () => {
+  assert.deepEqual(sanitizeFolds(null), {});
+  assert.deepEqual(sanitizeFolds("{not json"), {});
+  assert.deepEqual(sanitizeFolds('"open"'), {});
+  assert.deepEqual(sanitizeFolds('{"sounds":true,"bogus":true}'), { sounds: true });
+  assert.deepEqual(sanitizeFolds('{"sounds":false}'), {}, "a fold at its default is no choice");
+  assert.deepEqual(sanitizeFolds('{"sounds":"yes"}'), {});
+});
+
+test("keepFold: a fold opened is kept and stands open, and closed again is forgotten with the key", () => {
+  const stored = new Map();
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: (k) => stored.get(k) ?? null,
+      setItem: (k, v) => stored.set(k, v),
+      removeItem: (k) => stored.delete(k),
+    },
+  });
+  try {
+    assert.equal(foldOpen("sounds"), false);
+    keepFold("sounds", true);
+    assert.deepEqual([...stored], [["owm:folds", '{"sounds":true}']]);
+    assert.equal(foldOpen("sounds"), true);
+    keepFold("sounds", false);
+    assert.deepEqual([...stored], []);
+    assert.equal(foldOpen("sounds"), false);
+    keepFold("bogus", true);
+    assert.deepEqual([...stored], [], "a fold no surface keeps is not kept");
+    assert.equal(foldOpen("bogus"), false);
+    stored.set("owm:folds", '{"sounds":true,"bogus":true}');
+    assert.equal(foldOpen("sounds"), true);
+    keepFold("sounds", true);
+    assert.deepEqual(
+      [...stored],
+      [["owm:folds", '{"sounds":true}']],
+      "what names no fold is left behind as the kept set is written",
+    );
+  } finally {
+    delete globalThis.localStorage;
+  }
+  assert.equal(
+    foldOpen("sounds"),
+    false,
+    "a device with no storage keeps every fold at its default",
+  );
 });
 
 test("SHOW_KEYS: every sidebar Display toggle is remembered, ruler and route excepted", () => {
