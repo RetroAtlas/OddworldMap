@@ -60,7 +60,7 @@ class PortLiterals(Literals):
         """the swarms the test has a pass hear as a path places them: each its name there, its place among its
         path's objects, the bank of its level, the ticks it is heard through and the askings the test holds"""
         runs = re.findall(r'const (\w+) = placed\("\w+", \d+, (\d+)\); assert\.deepEqual\(\[\1\.cam\.name, '
-                          r'bankOf\(SOUNDS, \1\.lvl\)\], \["\w+", "(\w+)"\]\); const heard = heardOf\(\1, (\d+)\); '
+                          r'bankOf\(SOUNDS, \1\.lvl, \1\.path\)\], \["\w+", "(\w+)"\]\); const heard = heardOf\(\1, (\d+)\); '
                           r"assert\.deepEqual\(told\(heard\), (\[.*?\])\);", self.passed)
         self.assertEqual(len(runs), self.HEARD)
         return [(name, int(place), bank, int(ticks), json.loads(held)) for name, place, bank, ticks, held in runs]

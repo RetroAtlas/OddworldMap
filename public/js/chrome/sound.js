@@ -26,12 +26,12 @@ const bodies = new Map(); // a body's file to its buffer: null while coming, fal
 
 const wanted = () => getSettings().sound && !embedded;
 
-// the bank the standing level sounds through and the bodies it plays there, by a sidecar
-let stood = { sounds: null, lvl: null, bank: null, files: [] };
+// the bank the standing path sounds through and the bodies it plays there, by a sidecar
+let stood = { sounds: null, path: null, bank: null, files: [] };
 function standing(sounds) {
-  if (stood.sounds !== sounds || stood.lvl !== state.lvl) {
-    const bank = bankOf(sounds, state.lvl);
-    stood = { sounds, lvl: state.lvl, bank, files: bodyFiles(sounds, bank) };
+  if (stood.sounds !== sounds || stood.path !== state.path) {
+    const bank = bankOf(sounds, state.lvl, state.path);
+    stood = { sounds, path: state.path, bank, files: bodyFiles(sounds, bank) };
   }
   return stood;
 }

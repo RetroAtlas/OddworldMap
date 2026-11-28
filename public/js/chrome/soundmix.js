@@ -96,8 +96,12 @@ export function hear(stepped, cam, memo) {
   return { heard, cut };
 }
 
-// the bank a level's paths sound through, or null where a sidecar names none for it
-export const bankOf = (sounds, lvl) => sounds.levels[lvl.short]?.bank ?? null;
+// the bank a path sounds through, its level's ender's where it carries a section and else its
+// level's own, or null where a sidecar names none for it
+export const bankOf = (sounds, lvl, path) => {
+  const level = sounds.levels[lvl.short];
+  return (path.section ? level?.ender : level)?.bank ?? null;
+};
 
 // the files of the bodies a bank plays of a sidecar's effects that can be heard, each once
 export const bodyFiles = (sounds, bank) => [

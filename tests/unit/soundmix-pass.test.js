@@ -23,7 +23,7 @@ import { creature } from "./creatures.js";
 import { pitches } from "./fixtures.js";
 
 const pub = (f) => JSON.parse(readFileSync(new URL(`../../public/${f}`, import.meta.url), "utf8"));
-const data = { AO: pub("map_data_ao.json") };
+const data = { AO: pub("map_data_ao.json"), AE: pub("map_data_ae.json") };
 const sprites = pub("sprites_ao.json");
 const SOUNDS = pub("sounds_ao.json");
 armFieldData("AO", pub("field_types_ao.json"), pub("enum_labels_ao.json"));
@@ -89,7 +89,10 @@ const SOUNDING = [
 test("soundmix: a swarm's askings come to voices in the bank its level loads, from what a paint leaves", () => {
   resetScene();
   const stock = placed("E1", 1, 44);
-  assert.deepEqual([stock.cam.name, bankOf(SOUNDS, stock.lvl)], ["E1P01C01", "E1SNDFX"]);
+  assert.deepEqual(
+    [stock.cam.name, bankOf(SOUNDS, stock.lvl, stock.path)],
+    ["E1P01C01", "E1SNDFX"],
+  );
   const heard = heardOf(stock, 20);
   assert.deepEqual(told(heard), [
     [1, 18, 90],
@@ -193,7 +196,10 @@ test("soundmix: an asking is voiced by the law of the game its sidecar says it i
 test("soundmix: a swarm whose level's bank keys nothing of the row asks all the same, and is silence", () => {
   resetScene();
   const escape = placed("D7", 11, 113);
-  assert.deepEqual([escape.cam.name, bankOf(SOUNDS, escape.lvl)], ["D7P11C01", "D2ENDER"]);
+  assert.deepEqual(
+    [escape.cam.name, bankOf(SOUNDS, escape.lvl, escape.path)],
+    ["D7P11C01", "D2ENDER"],
+  );
   const heard = heardOf(escape, 20);
   assert.deepEqual(told(heard), [
     [5, 20, -2],
@@ -211,13 +217,53 @@ test("soundmix: an effect or a bank the sidecar does not hold is silence", () =>
     assert.deepEqual(voices([{ ...heard[0], effect }], SOUNDS, "E1SNDFX"), [], effect);
 });
 
-test("soundmix: a level sounds through the bank its record names, or through none", () => {
+test("soundmix: a path sounds through the bank its level's record names, or through none", () => {
   assert.deepEqual(
-    ["R1", "L1", "D7", "S1"].map((short) => bankOf(SOUNDS, { short })),
+    ["R1", "L1", "D7", "S1"].map((short) => bankOf(SOUNDS, { short }, {})),
     ["RFSNDFX", "MLSNDFX", "D2ENDER", "OPTSNDFX"],
   );
-  assert.equal(bankOf(SOUNDS, { short: "ZZ" }), null);
-  assert.equal(bankOf({ ...SOUNDS, levels: { R1: null } }, { short: "R1" }), null);
+  assert.equal(bankOf(SOUNDS, { short: "ZZ" }, {}), null);
+  assert.equal(bankOf({ ...SOUNDS, levels: { R1: null } }, { short: "R1" }, {}), null);
+});
+
+test("soundmix: a path that carries a section sounds through its level's ender's bank, or through none where the level has no ender", () => {
+  const exoddus = pub("sounds_ae.json");
+  const through = (short, id) => bankOf(exoddus, ...Object.values(place("AE", short, id)));
+  assert.deepEqual(
+    [through("BA", 11), through("BA", 5), through("BW", 14), through("BW", 2), through("PV", 13)],
+    ["BAENDER", "BARRACKS", "BWENDER", "BONEWERK", "PVENDER"],
+  );
+  const section = { section: "Barracks Ender" };
+  assert.equal(bankOf(exoddus, { short: "BA" }, section), "BAENDER");
+  assert.equal(bankOf(exoddus, { short: "BA" }, { section: "" }), "BARRACKS");
+  for (const short of ["MI", "ZZ"]) assert.equal(bankOf(exoddus, { short }, section), null, short);
+  const levels = { BA: { bank: "BARRACKS", ender: null }, BW: null };
+  for (const short of ["BA", "BW"])
+    assert.equal(bankOf({ ...exoddus, levels }, { short }, section), null, short);
+  // how many of Exoddus's paths sound through each bank
+  const paths = {};
+  for (const lvl of data.AE.levels)
+    for (const path of lvl.paths) {
+      const bank = bankOf(exoddus, lvl, path);
+      paths[bank] = (paths[bank] ?? 0) + 1;
+    }
+  assert.deepEqual(paths, {
+    MINES: 12,
+    NECRUM: 7,
+    PARVAULT: 14,
+    PVENDER: 1,
+    SCRVAULT: 10,
+    SVENDER: 4,
+    FEECO: 11,
+    FEENDER: 3,
+    BARRACKS: 11,
+    BAENDER: 2,
+    BONEWERK: 7,
+    BWENDER: 3,
+    BREWERY: 28,
+    BRENDER: 1,
+    OPTION: 3,
+  });
 });
 
 test("soundmix: a bank's files are the bodies the tones of its effects that can be heard play, each once", () => {

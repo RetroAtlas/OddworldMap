@@ -634,7 +634,7 @@ test("the hum a pass hears of a hint fly reaches the destination as its body alo
       const spriteart = await import(u("painter/spriteart.js"));
       const { stepped } = await import(u("painter/spritepaint.js"));
       const sounds = await (await fetch("sounds_ao.json")).json();
-      const bank = mixed.bankOf(sounds, st.state.lvl);
+      const bank = mixed.bankOf(sounds, st.state.lvl, st.state.path);
       const grids = new Map(),
         buffers = new Map();
       for (const file of mixed.bodyFiles(sounds, bank)) {
