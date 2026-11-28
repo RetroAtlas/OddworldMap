@@ -1,9 +1,9 @@
 // The listener a view elects, the zoom's gain, a page's silences and a pass over a paint's records.
 
-import { SPRITE_ZOOM } from "../config.js";
+import { LOGIC_FPS, SPRITE_ZOOM } from "../config.js";
 import { audible, heardAs } from "../engine/hearing.js";
 import { resolveSounds } from "../engine/motion.js";
-import { HERTZ, grid, keyed, sounded, tones } from "../engine/spu.js";
+import { HERTZ, SOUNDING, allot, blank, grid, keyed, pool, sounded, tones } from "../engine/spu.js";
 import { drawX, drawY, worldX, worldY } from "../model/geometry.js";
 import { cellAt } from "../model/model.js";
 import { showing } from "../painter/artorder.js";
@@ -63,8 +63,9 @@ export function silence(page) {
   return null;
 }
 
-// what a pass keeps for the next: the tick each record is heard through, and the records it held
-export const newMemo = () => ({ through: new WeakMap(), last: new Set() });
+// what a pass keeps for the next: the tick each record is heard through, the records it held and
+// the effects' voices
+export const newMemo = () => ({ through: new WeakMap(), last: new Set(), kept: null });
 
 // what a camera hears of the records a live paint stepped, each asking once, and the records to cut
 export function hear(stepped, cam, memo) {
@@ -128,29 +129,73 @@ export function voices(heard, sounds, bank) {
 export const bodyBuffer = (bytes) => buffer(grid(bytes), HERTZ);
 
 const EFFECTS = "effects"; // the bus the objects' sounds play on
+const BLANKS = 2; // the vertical blanks to a tick of the engine's
+const BLANK = HERTZ / (BLANKS * LOGIC_FPS); // the frames the SPU gives from one blank to the next
 
-// what a view's elected screen hears of a paint's stepped records, cut and started on a mixer
+// the effects' voices as the passes keep them: the library's pool for a sidecar's game, the tick it
+// is blanked through and, by its place, each voice keyed there and neither cut nor let go since
+const keep = (sounds, tick) => ({ sounds, tick, pool: pool(sounds), held: new Map() });
+
+// a pool's blanks up to a tick: a voice sounds until its body's end and is silent from there
+function blanked(kept, tick) {
+  for (let at = BLANKS * kept.tick + 1; at <= BLANKS * tick; at++) {
+    const levels = kept.pool.voices.map((_, place) =>
+      kept.held.get(place)?.ends > at ? SOUNDING : 0,
+    );
+    blank(kept.pool, levels);
+    for (const place of kept.held.keys()) if (!kept.pool.voices[place].on) kept.held.delete(place);
+  }
+  kept.tick = tick;
+}
+
+// what a view's elected screen hears of a paint's stepped records, cut and started on a mixer, each
+// voice in the place the effects' pool gives its tone
 export function soundPass(mix, memo, scene, when = 0) {
   const { stepped, view, path, layout, sounds, bank, buffers } = scene;
   const bus = mix.bus(EFFECTS);
+  const at = when || undefined;
   const gain = zoomGain(view.z);
   const cam = gain > 0 ? listener(view, path, layout) : null;
   const { heard, cut } = hear(stepped, cam, memo);
-  for (const record of cut) bus.cut(record, when || undefined);
-  bus.level(gain, when || undefined);
-  let started = 0;
+  const [asked] = stepped.values();
+  const tick = asked?.tick ?? memo.kept?.tick ?? 0;
+  // the pool starts over with a sidecar of another game and where the scene's ticks began again
+  if (memo.kept?.sounds !== sounds || tick < memo.kept.tick) {
+    for (const place of memo.kept?.held.keys() ?? []) bus.cut(place, at);
+    memo.kept = keep(sounds, tick);
+  }
+  const { held } = memo.kept;
+  blanked(memo.kept, tick);
+  for (const [place, voice] of held)
+    if (cut.includes(voice.record)) {
+      bus.cut(place, at);
+      held.delete(place);
+    }
+  bus.level(gain, at);
+  let started = 0,
+    refused = 0;
   for (const voice of voices(heard, sounds, bank)) {
     const buffer = buffers.get(voice.file);
     if (!buffer) continue;
-    const { rate, left, right, reverb: wet, record: key } = voice;
-    bus.play({ buffer, rate, left, right, wet, key, when });
+    const place = allot(memo.kept.pool, voice.priority);
+    if (place === null) {
+      refused++;
+      continue;
+    }
+    // a tone given the place of a voice still held takes it
+    if (held.has(place)) bus.cut(place, at);
+    const { rate, left, right, reverb: wet, record } = voice;
+    held.set(place, { record, ends: BLANKS * tick + buffer.length / (rate * BLANK) });
+    bus.play({ buffer, rate, left, right, wet, key: place, when });
     started++;
   }
-  return { listener: cam, gain, heard: heard.length, started };
+  return { listener: cam, gain, heard: heard.length, started, refused };
 }
 
-// a pass that plays nothing: the stepped records are passed over, and no voice is left sounding
+// a pass that plays nothing: the stepped records are passed over, no voice is left sounding and
+// the effects' pool is let go
 export function quietPass(mix, memo, stepped) {
   hear(stepped, null, memo);
   mix?.bus(EFFECTS).cut();
+  memo.kept = null;
 }

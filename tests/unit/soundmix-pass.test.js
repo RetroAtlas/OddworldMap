@@ -13,11 +13,13 @@ import {
   voices,
 } from "../../public/js/chrome/soundmix.js";
 import { resetScene } from "../../public/js/engine/motion.js";
+import { BRAINS, play } from "../../public/js/engine/patrolkit.js";
 import { grid, keyed, sounded } from "../../public/js/engine/spu.js";
 import { armFieldData } from "../../public/js/model/fields.js";
 import { drawX, drawY } from "../../public/js/model/geometry.js";
 import { centerCam, worldCam } from "../../public/js/model/model.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
+import { creature } from "./creatures.js";
 import { pitches } from "./fixtures.js";
 
 const pub = (f) => JSON.parse(readFileSync(new URL(`../../public/${f}`, import.meta.url), "utf8"));
@@ -255,13 +257,14 @@ const sceneOf = ({ path, record, cam }, tick, zoom = 1, buffers = new Map([[LONG
     buffers,
   };
 };
-const played = (record, rate, gain, when = 0) => [
+// a voice asked of the mixer, by the place of the pool it is keyed in
+const played = (place, rate, gain, when = 0) => [
   "effects",
   "play",
-  { buffer: BUFFER, rate, left: gain, right: gain, wet: true, key: record, when },
+  { buffer: BUFFER, rate, left: gain, right: gain, wet: true, key: place, when },
 ];
 
-test("soundmix: a pass sets the effects' level by the zoom and starts each voice it hears with its body's buffer", () => {
+test("soundmix: a pass sets the effects' level by the zoom and starts each voice it hears with its body's buffer, in a place of its own", () => {
   resetScene();
   const stock = placed("E1", 1, 44);
   const mix = mixer(),
@@ -270,13 +273,19 @@ test("soundmix: a pass sets the effects' level by the zoom and starts each voice
   for (let tick = 1; tick <= 5; tick++) said.push(soundPass(mix, memo, sceneOf(stock, tick)));
   assert.deepEqual(mix.asked, [
     ["effects", "level", 1, undefined],
-    played(stock.record, ...SOUNDING[0]),
+    played(0, ...SOUNDING[0]),
     ...[2, 3, 4, 5].map(() => ["effects", "level", 1, undefined]),
-    played(stock.record, ...SOUNDING[1]),
+    played(1, ...SOUNDING[1]),
   ]);
   assert.deepEqual(
     said,
-    [1, 0, 0, 0, 1].map((n) => ({ listener: stock.cam, gain: 1, heard: n, started: n })),
+    [1, 0, 0, 0, 1].map((n) => ({
+      listener: stock.cam,
+      gain: 1,
+      heard: n,
+      started: n,
+      refused: 0,
+    })),
   );
 });
 
@@ -290,10 +299,10 @@ test("soundmix: a pass at a time of the mixer's clock cuts, sets the level and s
   soundPass(mix, memo, sceneOf(stock, 1, 0.5), 1.5);
   assert.deepEqual(mix.asked, [
     ["effects", "level", 1, 0.5],
-    played(stock.record, ...SOUNDING[0], 0.5),
-    ["effects", "cut", stock.record, 1.5],
+    played(0, ...SOUNDING[0], 0.5),
+    ["effects", "cut", 0, 1.5],
     ["effects", "level", 0.5, 1.5],
-    played(stock.record, ...SOUNDING[0], 1.5),
+    played(1, ...SOUNDING[0], 1.5),
   ]);
 });
 
@@ -303,7 +312,7 @@ test("soundmix: a pass under the sprites' zoom elects no listener, sets the leve
   const mix = mixer();
   const said = soundPass(mix, newMemo(), sceneOf(stock, 1, 0.1199));
   assert.deepEqual(mix.asked, [["effects", "level", 0, undefined]]);
-  assert.deepEqual(said, { listener: null, gain: 0, heard: 0, started: 0 });
+  assert.deepEqual(said, { listener: null, gain: 0, heard: 0, started: 0, refused: 0 });
 });
 
 test("soundmix: a voice whose body's buffer is not in is not started, and is not heard again once it is", () => {
@@ -313,7 +322,7 @@ test("soundmix: a voice whose body's buffer is not in is not started, and is not
     const mix = mixer(),
       memo = newMemo();
     const said = soundPass(mix, memo, sceneOf(stock, 1, 1, held));
-    assert.deepEqual(said, { listener: stock.cam, gain: 1, heard: 1, started: 0 });
+    assert.deepEqual(said, { listener: stock.cam, gain: 1, heard: 1, started: 0, refused: 0 });
     soundPass(mix, memo, sceneOf(stock, 1));
     assert.deepEqual(
       mix.asked,
@@ -333,7 +342,7 @@ test("soundmix: a quiet pass cuts every voice and passes over what the paint ste
     for (let tick = 1; tick <= 5; tick++) soundPass(after, memo, sceneOf(stock, tick));
     assert.deepEqual(
       after.asked.filter(([, what]) => what !== "level"),
-      [played(stock.record, ...SOUNDING[1])],
+      [played(0, ...SOUNDING[1])],
     );
   }
 });
@@ -361,7 +370,7 @@ test("soundmix: a pass at no time cuts and sets the level from now", () => {
   resetScene();
   soundPass(mix, memo, sceneOf(stock, 1));
   assert.deepEqual(mix.asked.slice(2, 4), [
-    ["effects", "cut", stock.record, undefined],
+    ["effects", "cut", 0, undefined],
     ["effects", "level", 1, undefined],
   ]);
 });
@@ -384,5 +393,254 @@ test("soundmix: a body's bytes become a buffer of its grid, one channel at the S
   } finally {
     if (was === undefined) delete globalThis.AudioBuffer;
     else globalThis.AudioBuffer = was;
+  }
+});
+
+// a record whose brain asks for the hum as often as its tick is listed for
+BRAINS.asker = (st, now, rnd) => {
+  for (let n = st.p[st.tick] ?? 0; n > 0; n--) play(st, rnd, "HintFly", 30);
+};
+const asker = (asks) => creature(null, "asker", asks);
+// a tone of the hum's of a priority and a body, keyed at the hum's own pitch or an octave over it
+const toned = (priority, file = "long", octave = 0) => ({
+  ...HUM,
+  priority,
+  file,
+  centre: HUM.centre - 12 * octave,
+});
+const row = (count, tone) => Array.from({ length: count }, () => tone);
+// a game's sidecar whose hum keys the tones of a bank of the pool's tests
+const banked = (game) => ({
+  ...SOUNDS,
+  game,
+  effects: {
+    HintFly: {
+      ...SOUNDS.effects.HintFly,
+      tones: {
+        LOW: [toned(0)],
+        HIGH: [toned(127)],
+        NINE: [toned(0, "nine")],
+        UNDER_NINE: [toned(0, "under")],
+        OVER_NINE: [toned(0, "over")],
+        TEN: [toned(0, "ten")],
+        NINETEEN: [toned(0, "nineteen")],
+        OCTAVE: [toned(0, "eighteen", 1)],
+        PAIR: [toned(5), toned(5)],
+        UNLOADED: [toned(0, "missing"), toned(0)],
+        FULL: row(24, toned(127)),
+        SPENT: [...row(5, toned(0)), toned(0, "one"), ...row(18, toned(0))],
+        OVER: [...row(7, toned(127)), toned(0), ...row(16, toned(127))],
+        PAST: row(24, toned(200)),
+      },
+    },
+  },
+});
+const [OF_AO, OF_AE] = [banked("AO"), banked("AE")];
+// a body's buffer by the vertical blanks it lasts at its grid's own rate, 735 frames a blank, and
+// two a frame under and over nine blanks
+const BODIES = new Map([
+  ...Object.entries({ long: 1000, one: 1, nine: 9, ten: 10, eighteen: 18, nineteen: 19 }).map(
+    ([file, blanks]) => [file, { length: 735 * blanks }],
+  ),
+  ["under", { length: 735 * 9 - 1 }],
+  ["over", { length: 735 * 9 + 1 }],
+]);
+// a pass over records that stand on the first swarm's screen with the view on it, through a bank
+const STOOD = placed("E1", 1, 44);
+const passAt = (mix, memo, tick, bank, records, sounds = OF_AO, when = 0) =>
+  soundPass(
+    mix,
+    memo,
+    {
+      stepped: new Map(
+        records.map((record) => [
+          record,
+          { set: { anims: {}, dice: [] }, tick, patrolAt: tick, cam: STOOD.cam },
+        ]),
+      ),
+      view: sceneOf(STOOD, tick).view,
+      path: STOOD.path,
+      layout: PACKED,
+      sounds,
+      bank,
+      buffers: BODIES,
+    },
+    when,
+  );
+// what was asked of the mixer but its level, in order: +3 a voice played in place 3, -3 that place
+// cut, -all every voice cut
+const laid = (mix) =>
+  mix.asked
+    .filter(([, what]) => what !== "level")
+    .map(([, what, of]) => (what === "play" ? `+${of.key}` : of === undefined ? "-all" : `-${of}`))
+    .join(" ");
+// the places the voices of an asking a tick are given through so many ticks, each tick's in a bank
+const places = (banks, sounds = OF_AO) => {
+  const mix = mixer(),
+    memo = newMemo(),
+    record = asker(Object.fromEntries(Object.keys(banks).map((tick) => [tick, 1])));
+  const last = Math.max(...Object.keys(banks));
+  for (let tick = 1; tick <= last; tick++)
+    passAt(mix, memo, tick, banks[tick] ?? "LOW", [record], sounds);
+  return laid(mix);
+};
+
+test("soundmix: a voice holds its place through its body and the round of blanks that find it silent, two blanks a tick", () => {
+  // nine blanks of body from tick 1, silent from the first blank of tick 6, let go by tick 13's
+  assert.equal(places({ 1: "NINE", 12: "LOW", 13: "LOW" }), "+0 +1 +0");
+  assert.equal(places({ 1: "NINE", 13: "LOW" }), "+0 +0");
+  // a frame under nine blanks is silent at the same blank, and a frame over at the next
+  assert.equal(places({ 1: "UNDER_NINE", 12: "LOW", 13: "LOW" }), "+0 +1 +0");
+  assert.equal(places({ 1: "OVER_NINE", 13: "LOW", 14: "LOW" }), "+0 +1 +0");
+  // ten, silent from the second blank of tick 6 and let go by tick 14's
+  assert.equal(places({ 1: "TEN", 13: "LOW", 14: "LOW" }), "+0 +1 +0");
+  // nineteen, silent from the first blank of tick 11 and let go by tick 18's
+  assert.equal(places({ 1: "NINETEEN", 17: "LOW", 18: "LOW" }), "+0 +1 +0");
+  // a body an octave up is spent in half its frames: eighteen blanks' in nine
+  assert.equal(places({ 1: "OCTAVE", 12: "LOW", 13: "LOW" }), "+0 +1 +0");
+  // keyed on a later tick, a body is counted from that tick
+  assert.equal(places({ 3: "NINE", 14: "LOW", 15: "LOW" }), "+0 +1 +0");
+});
+
+test("soundmix: each tone of an asking is given the first place free, one whose body's buffer is not in taking none", () => {
+  const mix = mixer(),
+    memo = newMemo(),
+    record = asker({ 1: 2, 2: 1 });
+  const said = passAt(mix, memo, 1, "PAIR", [record]);
+  assert.deepEqual([said.heard, said.started, said.refused], [2, 4, 0]);
+  assert.equal(laid(mix), "+0 +1 +2 +3");
+  assert.equal(passAt(mix, memo, 2, "UNLOADED", [record]).started, 1);
+  assert.equal(laid(mix), "+0 +1 +2 +3 +4");
+});
+
+test("soundmix: a tone no voice of a full pool ranks under is given no place, and is not played", () => {
+  const mix = mixer(),
+    memo = newMemo(),
+    record = asker({ 1: 1, 2: 1, 3: 2 });
+  assert.equal(passAt(mix, memo, 1, "FULL", [record]).started, 24);
+  const full = laid(mix);
+  assert.equal(full, Array.from({ length: 24 }, (_, place) => `+${place}`).join(" "));
+  const low = passAt(mix, memo, 2, "LOW", [record]);
+  assert.deepEqual([low.heard, low.started, low.refused], [1, 0, 1]);
+  assert.equal(laid(mix), full);
+  const pair = passAt(mix, memo, 3, "PAIR", [record]);
+  assert.deepEqual([pair.heard, pair.started, pair.refused], [2, 0, 4]);
+  assert.equal(laid(mix), full);
+});
+
+test("soundmix: a tone takes the place of the voice keyed longest ago of those that rank no higher, which is cut", () => {
+  const mix = mixer(),
+    memo = newMemo(),
+    record = asker({ 1: 1, 2: 1, 3: 1 });
+  passAt(mix, memo, 1, "FULL", [record]);
+  mix.asked.length = 0;
+  const said = passAt(mix, memo, 2, "HIGH", [record]);
+  assert.deepEqual([said.started, said.refused], [1, 0]);
+  assert.equal(laid(mix), "-0 +0");
+  passAt(mix, memo, 3, "HIGH", [record], OF_AO, 2.5);
+  assert.equal(laid(mix), "-0 +0 -1 +1");
+  assert.deepEqual(
+    mix.asked.filter(([, what]) => what === "cut"),
+    [
+      ["effects", "cut", 0, undefined],
+      ["effects", "cut", 1, 2.5],
+    ],
+  );
+});
+
+test("soundmix: a pass's later tone takes the voice keyed longest ago, not the one the pass keyed", () => {
+  const mix = mixer(),
+    memo = newMemo(),
+    record = asker({ 1: 1, 2: 2 });
+  passAt(mix, memo, 1, "FULL", [record]);
+  mix.asked.length = 0;
+  passAt(mix, memo, 2, "HIGH", [record]);
+  assert.equal(laid(mix), "-0 +0 -1 +1");
+});
+
+test("soundmix: a voice whose body has ended is taken ahead of the sounding ones of its priority", () => {
+  const mix = mixer(),
+    memo = newMemo(),
+    record = asker({ 1: 1, 3: 1 });
+  passAt(mix, memo, 1, "SPENT", [record]);
+  passAt(mix, memo, 2, "LOW", [record]);
+  mix.asked.length = 0;
+  passAt(mix, memo, 3, "LOW", [record]);
+  assert.equal(laid(mix), "-5 +5");
+});
+
+test("soundmix: a later tone of an asking takes the voice an earlier one was just given, where it alone ranks no higher", () => {
+  const mix = mixer(),
+    memo = newMemo(),
+    record = asker({ 1: 1, 2: 1 });
+  passAt(mix, memo, 1, "OVER", [record]);
+  mix.asked.length = 0;
+  const said = passAt(mix, memo, 2, "PAIR", [record]);
+  assert.deepEqual([said.started, said.refused], [2, 0]);
+  assert.equal(laid(mix), "-7 +7 -7 +7");
+});
+
+test("soundmix: a record cut has its voices cut by their places, which the blanks let go as of the cut", () => {
+  const mix = mixer(),
+    memo = newMemo(),
+    gone = asker({ 1: 2 }),
+    stays = asker({ 1: 1, 3: 1, 10: 1, 11: 1 });
+  passAt(mix, memo, 1, "LOW", [gone, stays]);
+  passAt(mix, memo, 2, "LOW", [gone, stays]);
+  assert.equal(laid(mix), "+0 +1 +2");
+  for (let tick = 3; tick <= 11; tick++) passAt(mix, memo, tick, "LOW", [stays]);
+  assert.equal(laid(mix), "+0 +1 +2 -0 -1 +3 +4 +0");
+});
+
+test("soundmix: the pool starts over where the scene's ticks began again, its voices cut", () => {
+  resetScene();
+  const mix = mixer(),
+    memo = newMemo(),
+    record = asker({ 1: 1, 5: 2 });
+  for (let tick = 1; tick <= 5; tick++) passAt(mix, memo, tick, "LOW", [record]);
+  assert.equal(laid(mix), "+0 +1 +2");
+  resetScene();
+  passAt(mix, memo, 1, "LOW", [record], OF_AO, 4.5);
+  assert.equal(laid(mix), "+0 +1 +2 -0 -1 -2 +0");
+  assert.deepEqual(
+    mix.asked.filter(([, what]) => what === "cut"),
+    [0, 1, 2].map((place) => ["effects", "cut", place, 4.5]),
+  );
+});
+
+test("soundmix: a paint that stepped no record leaves the pool where it stood", () => {
+  const mix = mixer(),
+    memo = newMemo(),
+    record = asker({ 5: 1, 6: 1 });
+  for (let tick = 1; tick <= 5; tick++) passAt(mix, memo, tick, "LOW", [record]);
+  passAt(mix, memo, 5, "LOW", []);
+  passAt(mix, memo, 6, "LOW", [record]);
+  assert.equal(laid(mix), "+0 -0 +1");
+});
+
+test("soundmix: the pool starts over after a quiet pass, and with a sidecar of another game", () => {
+  const mix = mixer(),
+    memo = newMemo(),
+    record = asker({ 1: 2, 2: 1, 3: 1 });
+  passAt(mix, memo, 1, "LOW", [record]);
+  quietPass(mix, memo, new Map());
+  passAt(mix, memo, 2, "LOW", [record]);
+  assert.equal(laid(mix), "+0 +1 -all +0");
+  passAt(mix, memo, 3, "LOW", [record], OF_AE);
+  assert.equal(laid(mix), "+0 +1 -all +0 -0 +0");
+});
+
+test("soundmix: the pool is the library's of the game its sidecar says, which reads a tone's priority its own way", () => {
+  for (const [sounds, after, refused] of [
+    [OF_AO, "", 1],
+    [OF_AE, " -23 +23", 0],
+  ]) {
+    const mix = mixer(),
+      memo = newMemo(),
+      record = asker({ 1: 1, 2: 1 });
+    passAt(mix, memo, 1, "PAST", [record], sounds);
+    const full = laid(mix);
+    assert.equal(passAt(mix, memo, 2, "HIGH", [record], sounds).refused, refused, sounds.game);
+    assert.equal(laid(mix), full + after, sounds.game);
   }
 });
