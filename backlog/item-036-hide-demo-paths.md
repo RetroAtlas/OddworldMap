@@ -28,7 +28,7 @@ Filtering the entry marks, the connection arrows or their off-path stubs. Measur
 2. The composition had nowhere good to live. `annotations.js` is a leaf module, and reaching `isDemoPath` from it would drag `settings.js` and its imports in behind it, so all three callers ended up wrapping a general lookup in a demo-shaped one by hand.
 3. `demoLabel` could not justify its own existence without naming the chip, the buttons and the place panel — a comment about consumers, which this repo's comment convention forbids outright.
 
-So the marker stays written into the string, and the coupling test is what keeps it honest. The general lesson: a leaf module that cannot reach the fact it would need is a signal the composition belongs in the data, not that the callers should carry it. Built and reverted 2026-07-29 (*Derive a demo path's marker instead of curating it*, `6e884f1`, and its revert `cc0aad4`); the net effect on the tree is one clause in [CLAUDE.md](../CLAUDE.md), so a later session reads a decision rather than a smell.
+So the marker stays written into the string, and the coupling test is what keeps it honest. The general lesson: a leaf module that cannot reach the fact it would need is a signal the composition belongs in the data, not that the callers should carry it. Built and reverted (*Derive a demo path's marker instead of curating it*, `6e884f1`, and its revert `cc0aad4`); the net effect on the tree is one clause in [CLAUDE.md](../CLAUDE.md), so a later reader finds a decision rather than a smell.
 
 ## Findings
 

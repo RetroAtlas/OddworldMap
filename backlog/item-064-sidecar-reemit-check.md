@@ -4,7 +4,7 @@
 
 ## What it is
 
-`field_types_{ao,ae}.json` and `enum_labels_{ao,ae}.json` are generated and committed, and re-emitted on every normal build so they stay in sync. Nothing verifies that the *committed* files match what the *committed inputs* would produce. Edit `_FIELD_TYPE_OVERRIDES` or a `tools/data/objects_*.json` cache without re-emitting and the tree is quietly inconsistent until the next disc session.
+`field_types_{ao,ae}.json` and `enum_labels_{ao,ae}.json` are generated and committed, and re-emitted on every normal build so they stay in sync. Nothing verifies that the *committed* files match what the *committed inputs* would produce. Edit `_FIELD_TYPE_OVERRIDES` or a `tools/data/objects_*.json` cache without re-emitting and the tree is quietly inconsistent until the next rebuild.
 
 ## The blocker
 

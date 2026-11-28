@@ -4,7 +4,7 @@
 
 ## Symptom
 
-The `tools/` tree had **zero** automated coverage of any kind. ESLint ignored it, Prettier ignored it, and the CI workflow never invoked Python. A syntax error, a bad import or a broken regex in the 1,260-line builder was discovered only on the next disc-machine session — which is the scarce resource this project schedules around.
+The `tools/` tree had **zero** automated coverage of any kind. ESLint ignored it, Prettier ignored it, and the CI workflow never invoked Python. A syntax error, a bad import or a broken regex in the 1,260-line builder was discovered only at the next rebuild on a machine with the discs — which is the scarce resource this project schedules around.
 
 ## Why it matters more than the line count suggests
 

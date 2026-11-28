@@ -1,8 +1,8 @@
 // The exporter's oracle, linked against relive_api itself so the reference
 // implementation judges our JSON. `check` runs a document through the reader
 // that ImportPathJsonToBinary runs first — every required key, every property,
-// every enum label — with no LVL involved; `enum` and `export` are for the disc
-// session, when a real LVL is on hand to diff against. Built by
+// every enum label — with no LVL involved; `enum` and `export` are for when a real
+// LVL is on hand to diff against. Built by
 // tools/relive_verify.py.
 
 // relive_api.hpp first: ApiContext.hpp needs the Types.hpp it pulls in

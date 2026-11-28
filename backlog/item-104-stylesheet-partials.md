@@ -4,7 +4,7 @@
 
 ## What and why
 
-`public/css/main.css` was held by no size cap ([101](item-101-file-size-caps.md) covers the modules, the tests and the tools): 2,020 lines on 2026-11-10 (`wc -l`), two and a half times the cap a module or a spec is held to, and the reason the caps give, that a file is read whole, applies to it as to any of them: an agent's whole read stops at 2,000 lines, so the reduced-motion block at its end was the part no session saw. It already fell into subjects, each opened by a heading comment or by a bare selector after the previous rule's brace, so a cut at those seams moves every line verbatim and in order and changes nothing the page computes: the cascade is the order of the rules, and files linked in the order they were cut carry it exactly. Partials also say where a rule goes by file name, which a 2,020-line file with grep as its only index did not.
+`public/css/main.css` was held by no size cap ([101](item-101-file-size-caps.md) covers the modules, the tests and the tools): 2,020 lines (`wc -l`), two and a half times the cap a module or a spec is held to, and the reason the caps give, that a file is read whole, applies to it as to any of them: a whole read stops at 2,000 lines, so the reduced-motion block at its end was the part no reading reached. It already fell into subjects, each opened by a heading comment or by a bare selector after the previous rule's brace, so a cut at those seams moves every line verbatim and in order and changes nothing the page computes: the cascade is the order of the rules, and files linked in the order they were cut carry it exactly. Partials also say where a rule goes by file name, which a 2,020-line file with grep as its only index did not.
 
 ## Decided
 

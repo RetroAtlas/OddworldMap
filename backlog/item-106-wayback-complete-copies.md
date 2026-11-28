@@ -106,7 +106,7 @@ Option A, as one tool, `tools/archive_site.py`, run by two jobs around each depl
 
 ## The decision to make
 
-Whether to build option A as sketched, and in which order: the three experiments need the account first, and the first pass needs nothing but the tool and a few scheduled runs. What only the owner can do: create or choose the archive.org account and read its two keys off archive.org/account/s3.php, add them as `IA_ACCESS_KEY` and `IA_SECRET_KEY` to the repository, approve the three experiments (each a handful of captures beyond the premise test), and decide [105](item-105-purge-edge-at-deploy.md), whose purge is what lets the post-deploy job stop waiting out the edge.
+Whether to build option A as sketched, and in which order: the three experiments need the account first, and the first pass needs nothing but the tool and a few scheduled runs. What is done by hand: create or choose the archive.org account and read its two keys off archive.org/account/s3.php, add them as `IA_ACCESS_KEY` and `IA_SECRET_KEY` to the repository, approve the three experiments (each a handful of captures beyond the premise test), and decide [105](item-105-purge-edge-at-deploy.md), whose purge is what lets the post-deploy job stop waiting out the edge.
 
 ## Grown since filing
 

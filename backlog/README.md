@@ -1,6 +1,6 @@
 # Backlog
 
-What this map plans, what a review of it found, and what happened to both — one file per item. Most of it is history rather than queue: an item is kept after it ships, because what was decided and what was ruled out are worth more then than before. A working list, not user-facing documentation — [README.md](../README.md) and [docs/viewer.md](../docs/viewer.md) are that, and [CLAUDE.md](../CLAUDE.md) carries the conventions a fresh session should read first and indexes the topic docs under [docs/](../docs/), the format gotchas among them. Each item states why it is worth doing and sketches enough to be picked up cold.
+What this map plans, what a review of it found, and what happened to both — one file per item. Most of it is history rather than queue: an item is kept after it ships, because what was decided and what was ruled out are worth more then than before. A working list, not user-facing documentation — [README.md](../README.md) and [docs/viewer.md](../docs/viewer.md) are that, and [CLAUDE.md](../CLAUDE.md) carries the conventions to read first and indexes the topic docs under [docs/](../docs/), the format gotchas among them. Each item states why it is worth doing and sketches enough to be picked up cold.
 
 One id space, minted once and never reused or renumbered, numbered from `1` with no gaps. The sequence is emphatically not chronological. `1`–`45` is roughly the order things were thought of; everything after arrived in batches, each a review's findings appended once they had been triaged. A source worth preserving — a review, audit or investigation — is recorded on the item in its **Filed:** line rather than encoded in its number; an organic idea needs no synthetic provenance line. A measurement carries the date it was taken, points at the check that reproduces it, or says plainly that it is stale and must be measured again.
 
@@ -33,7 +33,7 @@ Item-specific reasoning and cross-references stay inside this folder. An item ma
 
 **Field system:** every gameplay object carries its full field archive, each value transform is write-once and collision-safe and keyed by the field's game type, enum values are generated straight from the decomp, and per-object default visibility is curated. A bare-int field carries the unit it is measured in ([28](item-028-readable-units.md)). The one open branch is upstream label fixes ([29](item-029-decomp-label-sweep.md), ongoing).
 
-**Machine constraint:** a builder change that reads new data off the discs needs a rebuild, which needs the disc images. Batch those for a disc-machine session; one rebuild ships them all. Everything else can be built anywhere.
+**Machine constraint:** a builder change that reads new data off the discs needs a rebuild, which needs the disc images. Batch them, and one rebuild on a machine with the discs ships them all. Everything else can be built anywhere.
 
 ---
 
@@ -178,7 +178,7 @@ Newest first, and a finished item is worth reading for the same reason an open o
 
 ### Shipped without a file
 
-Four entries that never carried a number and have one sentence each to say. They describe features rather than decisions — there is nothing here a later session could get wrong — so they are said here rather than in a file of their own.
+Four entries that never carried a number and have one sentence each to say. They describe features rather than decisions — there is nothing here a later change could get wrong — so they are said here rather than in a file of their own.
 
 - **Mobile support** — one-finger pan, two-finger pinch-zoom into the canvas, tap-to-follow, and the sidebar collapsing to a drawer under 720px. _2026-07-14._
 - **Favicon, social cards, site metadata** — the original Mudokon SVG favicon, OG and Twitter cards, the manifest, robots.txt, the sitemap and CNAME. _2026-07-14._

@@ -10,7 +10,7 @@ It fails silently. The image is the right size and the right shape, the decode r
 
 ## Measured
 
-2026-08-28, two full `--game AO` builds started together into separate `--out` trees: one of the 110 PNGs the shorter run had written differed from the committed artwork, the other run's 935 were clean. The same collision hit a review of [56](item-056-split-build-map.md) from a second direction, an agent running the builder while a verification build was in flight, which is how it was noticed at all.
+Two full `--game AO` builds started together into separate `--out` trees: one of the 110 PNGs the shorter run had written differed from the committed artwork, the other run's 935 were clean. The same collision struck again from a second direction, a builder run started while a verification build of [56](item-056-split-build-map.md) was in flight, which is how it was noticed at all.
 
 Reproduce by running two builds at once and comparing each tree against `public/cams`; expect a handful of files at most, since the window is one subprocess call wide.
 

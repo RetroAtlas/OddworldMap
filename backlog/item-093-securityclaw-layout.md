@@ -19,6 +19,6 @@ A `_SCHEMA_LAYOUT_CORRECTIONS` entry, the same mechanism MovieHandStone uses and
 - derived, as the parser yields today: `[[0, "scale", "Scale_int"], [1, "disabled_resources"], [2, "unknown"]]`
 - corrected, the engine's own reading: `[[0, "scale", "Scale_int"], [2, "disabled_resources"], [3, "unknown"]]`
 
-The names reach `map_data` at the next disc rebuild — batch it with the collision-link capture [42](item-042-level-editor.md) already owes that session — and the glossary keys move with them. The rebuild also spends [42](item-042-level-editor.md)'s `("AE", "SecurityClaw", "Unknown")` export fallback, whose word becomes archived.
+The names reach `map_data` at the next disc rebuild — batch it with the collision-link capture [42](item-042-level-editor.md) already owes that rebuild — and the glossary keys move with them. The rebuild also spends [42](item-042-level-editor.md)'s `("AE", "SecurityClaw", "Unknown")` export fallback, whose word becomes archived.
 
 The upstream path to retiring the entry is renaming the two members in `AliveLibAE/SecurityOrb.hpp` to their true offsets; the correction is keyed to today's derived layout, so that fix spends it loudly.

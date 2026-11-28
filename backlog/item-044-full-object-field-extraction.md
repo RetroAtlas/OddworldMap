@@ -6,7 +6,7 @@ Never filed as an idea before it was built — it was done rather than planned, 
 
 ## What and why
 
-[16](item-016-creature-states.md) decoded creature states by hand, one field at a time, and every further field meant another disc session. Extracting *everything* raw inverts that: the builder emits the complete archive once, the viewer decides what to show, and **the disc is never needed again to surface or relabel a field.** That is the whole point of the change.
+[16](item-016-creature-states.md) decoded creature states by hand, one field at a time, and every further field meant another pass over the discs. Extracting *everything* raw inverts that: the builder emits the complete archive once, the viewer decides what to show, and **the disc is never needed again to surface or relabel a field.** That is the whole point of the change.
 
 ## Decided
 

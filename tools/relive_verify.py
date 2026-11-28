@@ -5,7 +5,7 @@ document and resolves every enum label without a silent remap.
 
     python3 tools/relive_verify.py                     # both games, every path
     python3 tools/relive_verify.py --game AO
-    python3 tools/relive_verify.py --dump-lvl AO R1 /tmp/R1.LVL   # for the disc session
+    python3 tools/relive_verify.py --dump-lvl AO R1 /tmp/R1.LVL   # at the discs
 
 Needs cmake and the alive_reversing checkout ($ODDWORLD_DECOMP, else beside this
 repo) sitting at the pin: every run (re)builds tools/relive_check against it, a
