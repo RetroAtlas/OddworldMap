@@ -10,6 +10,7 @@ async function graph(page) {
     const audio = await import(new URL("js/ui/audio.js", location.href).href);
     window.steady = (value, seconds = 1) =>
       audio.buffer(new Float32Array(seconds * RATE).fill(value), RATE);
+    window.PREVIEW = audio.PREVIEW;
     window.rendered = async (level, lay) => {
       const context = new OfflineAudioContext(2, RATE, RATE);
       const mix = audio.mixer(context, { level });
@@ -127,4 +128,126 @@ test("a bus's level is set at its first and eased to from then on", async ({ pag
   expect(got.before).toBeCloseTo(0.5, 6);
   expect(got.aConstantOn).toBeCloseTo(0.5 * (0.5 + 0.5 / Math.E), 4);
   expect(got.settled).toBeCloseTo(0.25, 6);
+});
+
+test("a duck eases every bus but the preview's to silence and back to its level, the preview's sounding on", async ({
+  page,
+}) => {
+  await graph(page);
+  const got = await page.evaluate(async () => {
+    const was = [];
+    const out = await window.rendered(1, (mix) => {
+      mix.bus("effects").play({ buffer: window.steady(1), rate: 1, left: 0.5, right: 0.5 });
+      mix.bus("music").play({ buffer: window.steady(1), rate: 1, left: 0.125, right: 0.125 });
+      mix.bus(window.PREVIEW).play({ buffer: window.steady(1), rate: 1, left: 0.25, right: 0.25 });
+      was.push(mix.ducked());
+      mix.duck(true, 0.2);
+      was.push(mix.ducked());
+      mix.duck(false, 0.5);
+      was.push(mix.ducked());
+    });
+    return {
+      was,
+      before: out.left(0.1),
+      aConstantOn: out.left(0.21),
+      ducked: out.left(0.45),
+      back: out.right(0.8),
+    };
+  });
+  expect(got.was).toEqual([false, true, false]);
+  expect(got.before).toBeCloseTo(0.875, 6);
+  expect(got.aConstantOn).toBeCloseTo(0.25 + 0.625 / Math.E, 4);
+  expect(got.ducked).toBeCloseTo(0.25, 6);
+  expect(got.back).toBeCloseTo(0.875, 6);
+});
+
+test("a bus first asked for while the duck is down starts ducked, the preview's sounding on", async ({
+  page,
+}) => {
+  await graph(page);
+  const heard = await page.evaluate(async () => {
+    const out = await window.rendered(1, (mix) => {
+      mix.duck(true, 0);
+      mix.bus("music").play({ buffer: window.steady(1), rate: 1, left: 0.5, right: 0.5 });
+      mix.bus(window.PREVIEW).play({ buffer: window.steady(1), rate: 1, left: 0.25, right: 0.25 });
+    });
+    return [out.left(0.001), out.left(0.5)];
+  });
+  for (const side of heard) expect(side).toBeCloseTo(0.25, 6);
+});
+
+test("a voice's handle stops that voice alone over its fade, counted once", async ({ page }) => {
+  await graph(page);
+  const got = await page.evaluate(async () => {
+    const out = await window.rendered(1, (mix) => {
+      const bus = mix.bus("effects");
+      const voice = (left) =>
+        bus.play({ buffer: window.steady(1, 0.9), rate: 1, left, right: left, key: "one" });
+      const [cut] = [voice(0.5), voice(0.25)];
+      cut.stop(0.1);
+      cut.stop(0.2);
+    });
+    return { readings: [0.0999, 0.2, 0.75, 0.95].map(out.left), counts: out.counts.effects };
+  });
+  [0.75, 0.25, 0.25, 0].forEach((sum, n) => expect(got.readings[n]).toBeCloseTo(sum, 6));
+  expect(got.counts).toEqual({ started: 2, cut: 1, ended: 2, sounding: 0 });
+});
+
+test("a voice's ended settles once its source has stopped, cut or played out", async ({ page }) => {
+  await graph(page);
+  const got = await page.evaluate(async () => {
+    let handles;
+    const settledAt = [];
+    await window.rendered(1, (mix) => {
+      const bus = mix.bus("effects");
+      const voice = (seconds) =>
+        bus.play({ buffer: window.steady(1, seconds), rate: 1, left: 0.5, right: 0.5 });
+      handles = [voice(0.9), voice(0.5)];
+      handles[0].stop(0.1);
+      for (const handle of handles)
+        handle.ended.then(() => settledAt.push(mix.context.currentTime));
+    });
+    const all = Promise.all(handles.map((handle) => handle.ended)).then(() => true);
+    const settled = await Promise.race([all, new Promise((no) => setTimeout(no, 2000, false))]);
+    return { settled, settledAt };
+  });
+  expect(got.settled).toBe(true);
+  expect(got.settledAt).toHaveLength(2);
+  expect(Math.min(...got.settledAt)).toBeGreaterThan(0);
+});
+
+test("a voice that has played out is cut no more by its handle", async ({ page }) => {
+  await graph(page);
+  const counts = await page.evaluate(async () => {
+    let mixed, handle;
+    await window.rendered(1, (mix) => {
+      mixed = mix;
+      handle = mix
+        .bus("effects")
+        .play({ buffer: window.steady(1, 0.2), rate: 1, left: 1, right: 1 });
+    });
+    await handle.ended;
+    handle.stop();
+    return mixed.counts().effects;
+  });
+  expect(counts).toEqual({ started: 1, cut: 0, ended: 1, sounding: 0 });
+});
+
+test("a bus says the last voice it played, at its level", async ({ page }) => {
+  await graph(page);
+  const said = await page.evaluate(async () => {
+    let held;
+    await window.rendered(1, (mix) => {
+      const bus = mix.bus("effects");
+      bus.level(0.5);
+      bus.play({ buffer: window.steady(1, 0.5), rate: 1, left: 1, right: 1 });
+      bus.play({ buffer: window.steady(1, 0.25), rate: 2, left: 0.25, right: 0.5, wet: true });
+      held = [mix.played("effects"), mix.played("music")];
+    });
+    return held;
+  });
+  expect(said).toEqual([
+    { rate: 2, left: 0.25, right: 0.5, wet: true, frames: 11025, level: 0.5 },
+    null,
+  ]);
 });

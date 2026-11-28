@@ -7,7 +7,7 @@ import { LAYOUT, state } from "../data/state.js";
 import { HERTZ } from "../engine/spu.js";
 import { bankOf, soundless } from "../model/soundcards.js";
 import { stepped } from "../painter/spritepaint.js";
-import { armAudio, audio, wake } from "../ui/audio.js";
+import { armAudio, audio, ready } from "../ui/audio.js";
 import { $, cv, embedded } from "../ui/dom.js";
 import { bodyBuffer, bodyFiles, newMemo, quietPass, silence, soundPass } from "./soundmix.js";
 
@@ -108,7 +108,7 @@ function turned() {
     say();
     return;
   }
-  if (wanted()) wake();
+  if (wanted()) ready();
   retry();
 }
 
