@@ -1,4 +1,5 @@
-// What the SPU makes of a sample body and a pitch, and how each game voices an effect's row.
+// What the SPU makes of a sample body and a pitch, how each game voices an effect's row, and which
+// voice of the library's a tone is given.
 
 import { SOUND_GRID } from "../config.js";
 
@@ -334,4 +335,67 @@ export function sounded(voice, volume, finer = SOUND_GRID) {
     left: gain(voice.left) * over,
     right: gain(voice.right) * over,
   };
+}
+
+const VOICES = 24; // the voices the library is set up with
+const ROUND = 16; // the blanks the library counts to a round
+export const SOUNDING = 0x7fff; // the level a voice is taken to stand at as it is keyed
+
+const idle = () => ({ on: false, level: 0, priority: 0, age: VOICES });
+
+// the voices of a sidecar's game as the library's set-up leaves them, for a caller to keep
+export function pool(sounds) {
+  build(sounds.game);
+  return {
+    game: sounds.game,
+    reserved: 0, // the voices kept from the library, a bit each
+    turn: 1, // the place of the round the last blank fell at
+    silent: new Array(ROUND).fill(0), // the voices found silent at each blank of the round
+    voices: Array.from({ length: VOICES }, idle),
+  };
+}
+
+// the place of the voice a pool gives a tone of a priority, keyed on, or null: the first off and
+// silent, else of those that rank no higher the lowest in priority, then in level, then the oldest
+export function allot(kept, priority) {
+  const read = signed(kept.game, priority);
+  const free = kept.voices.filter((_, place) => !((kept.reserved >> place) & 1));
+  let given = null,
+    bar = read & 0xffff,
+    low = 0xffff,
+    oldest = 0;
+  for (const voice of free) {
+    if (!voice.on && !voice.level) {
+      given = voice;
+      break;
+    }
+    if (voice.priority < bar)
+      [given, bar, low, oldest] = [voice, voice.priority & 0xffff, voice.level, voice.age];
+    else if (voice.priority === bar) {
+      if (voice.level < low) [given, low, oldest] = [voice, voice.level, voice.age];
+      else if (voice.level === low && oldest < s16(voice.age))
+        [given, oldest] = [voice, s16(voice.age)];
+    }
+  }
+  if (!given) return null;
+  for (const voice of free) voice.age = (voice.age + 1) & 0xffff;
+  Object.assign(given, { on: true, level: SOUNDING, priority: read, age: 0 });
+  const place = kept.voices.indexOf(given);
+  kept.silent = kept.silent.map((seen) => seen & ~(1 << place));
+  return place;
+}
+
+// a vertical blank of a pool's, handed the level each voice stands at: a voice found silent at each
+// of a round's places but its last is let go
+export function blank(kept, levels) {
+  kept.turn = (kept.turn + 1) % ROUND;
+  kept.silent[kept.turn] = 0;
+  kept.voices.forEach((voice, place) => {
+    voice.level = levels[place];
+    if (!voice.level) kept.silent[kept.turn] |= 1 << place;
+  });
+  const spent = kept.silent.slice(0, ROUND - 1).reduce((all, seen) => all & seen);
+  kept.voices.forEach((voice, place) => {
+    if ((spent >> place) & 1) voice.on = false;
+  });
 }
