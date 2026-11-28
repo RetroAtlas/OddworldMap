@@ -17,7 +17,7 @@ import {
   zoomGain,
 } from "../../public/js/chrome/soundmix.js";
 import { SPRITE_ZOOM } from "../../public/js/config.js";
-import { resetScene } from "../../public/js/engine/motion.js";
+import { ASKS, resetScene } from "../../public/js/engine/motion.js";
 import { BRAINS, play } from "../../public/js/engine/patrolkit.js";
 import { grid, keyed, sounded } from "../../public/js/engine/spu.js";
 import { armFieldData } from "../../public/js/model/fields.js";
@@ -443,7 +443,7 @@ test("soundmix: a tick asked behind the run replays nothing", () => {
   assert.deepEqual(hear(frame(24, [here, 5]), HERE, memo), { heard: [], cut: [] });
 });
 
-test("soundmix: a record with no brain is neither heard nor cut, and a patrol is asked at the patrols' tick", () => {
+test("soundmix: a record that sounds nothing is neither heard nor cut, and a patrol is asked at the patrols' tick", () => {
   const plain = { anim: "HintFly", x: 0, y: 0 },
     walker = swarm(),
     memo = newMemo();
@@ -458,6 +458,31 @@ test("soundmix: a record with no brain is neither heard nor cut, and a patrol is
   assert.equal(ASKINGS[2][0], 10);
   assert.deepEqual(hear(asked(null), HERE, memo), { heard: [], cut: [walker] });
   assert.deepEqual(hear(new Map(), HERE, memo), { heard: [], cut: [] });
+});
+
+// a record with no brain whose update asks for the hum on every third tick, louder by the tick
+ASKS.toll = (r, set, T) => (T % 3 ? null : { effect: "HintFly", volume: 20 + T, pitch: 0 });
+const toll = () => ({ anim: "HintFly", x: 0, y: 0, cycle: { kind: "toll" } });
+
+test("soundmix: a record with no brain is heard and cut as a brain's is", () => {
+  const here = toll(),
+    memo = newMemo();
+  const pass = (tick) => hear(frame(tick, [here, 5]), HERE, memo);
+  assert.deepEqual(pass(2), { heard: [], cut: [] });
+  assert.deepEqual(pass(4).heard, [
+    { record: here, effect: "HintFly", tick: 3, pitch: null, volume: 23 },
+  ]);
+  assert.deepEqual(pass(5), { heard: [], cut: [] }, "an asking that still stands is heard once");
+  assert.deepEqual(told(pass(13).heard), [[12, 32, null]], "a frame come late hears three ticks");
+  resetScene();
+  const again = pass(4);
+  assert.deepEqual(
+    [again.cut, told(again.heard)],
+    [[here], [[3, 23, null]]],
+    "a scene started over",
+  );
+  assert.deepEqual(hear(new Map(), HERE, memo), { heard: [], cut: [here] }, "no longer stepped");
+  assert.deepEqual(hear(frame(6, [toll(), 6]), HERE, newMemo()).heard, [], "on another screen");
 });
 
 // a brain that asks the player for what its record lists under each tick: [effect, volume, pitch]

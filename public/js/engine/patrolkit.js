@@ -34,7 +34,7 @@ export function play(st, rnd, effect, volume, low = 0, high = low) {
   st.sounds.push({ effect, tick: st.tick, volume, pitch });
 }
 
-// a sound asked for as its brain states it in SOUNDS, in the terms of the
+// a sound asked for as it is stated in SOUNDS, in the terms of the
 // game's own call: the game and the record whose object asks, the routine the
 // call is made through, the effect's word, the rolls its code makes before the
 // call's own, and a volume and a pitch, each a number or the ends of a roll,

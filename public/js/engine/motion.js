@@ -6,7 +6,7 @@
 import { LOGIC_FPS } from "../config.js";
 import { BRAINS, MOTIONS, SPAWN_FRAME, STARTS, burstParts, stepEffects } from "./brains.js";
 import { boundingRect, rectsMeet } from "./collide.js";
-import { sine16 } from "./patrolkit.js";
+import { sine16, sound } from "./patrolkit.js";
 
 // an animation holds each frame `fps` ticks: at construction frame 0 stands
 // with its counter at 1, so the first tick decodes frame 0 again and loads the
@@ -148,6 +148,9 @@ function uxbState(digits, tick) {
   return { flash, at, green: false };
 }
 
+// the ticks an asking stands for: its own and the two after it
+const HEARD = 3;
+
 const brainStates = new WeakMap();
 const variantOf = (r) => (r.anim?.includes("@") ? r.anim.slice(r.anim.indexOf("@")) : "");
 
@@ -236,7 +239,7 @@ function stepTo(st, r, set, want) {
     MOTIONS[st.cur]?.(st, last, frame, rnd, now);
     if (st.cur !== was) st.set = T;
     if (st.fx.length) stepEffects(st, now, rnd);
-    if (st.sounds.length) st.sounds = st.sounds.filter((s) => T - s.tick < 3);
+    if (st.sounds.length) st.sounds = st.sounds.filter((s) => T - s.tick < HEARD);
   }
 }
 
@@ -467,13 +470,29 @@ export function resolveEffects(r, set, tick, patrolAt = tick) {
   return out;
 }
 
-// what a record sounds at a tick: what its brain asked the engine's player for
-// on that tick and the two before it, an asking dropped three ticks on so that
-// a frame come late plays no burst, and the generation those ticks count in,
-// the scene's or the patrols'; null where the record sounds nothing
+// what the update of a record with no brain asks the engine's player for at a
+// tick, by its cycle's kind: one of the kind's statements in SOUNDS, or nothing
+export const ASKS = {};
+
+// what a record sounds at a tick: what its brain, or with no brain its update,
+// asked the engine's player for on that tick and the two before it, an asking
+// dropped three ticks on so that a frame come late plays no burst, and the
+// generation those ticks count in, the scene's or the patrols'; null where the
+// record sounds nothing
 export function resolveSounds(r, set, tick, patrolAt = tick) {
   const cy = r.cycle;
-  if (!cy || cy.kind !== "brain" || (cy.patrol && patrolAt === null)) return null;
+  if (!cy) return null;
+  if (cy.kind !== "brain") {
+    const asks = ASKS[cy.kind];
+    if (!asks) return null;
+    const shots = [];
+    for (let T = Math.max(tick - HEARD + 1, 1); T <= tick; T++) {
+      const stated = asks(r, set, T);
+      if (stated) sound({ tick: T, sounds: shots }, null, stated);
+    }
+    return { gen: sceneGen, shots };
+  }
+  if (cy.patrol && patrolAt === null) return null;
   const at = cy.patrol ? patrolAt : tick;
   const st = brainAt(r, set, at).state;
   return { gen: st.gen, shots: st.sounds.filter((s) => s.tick <= at) };

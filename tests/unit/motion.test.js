@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  ASKS,
   advance,
   brainAt,
   frameAt,
@@ -638,15 +639,65 @@ test("sounds: a record's ticks count in its generation, the scene's or the patro
   assert.deepEqual(rung(stood, 2), [1, 2], "stamped from the first tick again");
 });
 
-test("sounds: a record with no brain sounds nothing, and a brain that asks for none answers none", () => {
-  assert.equal(
-    resolveSounds(cycled("Bomb_RedGreenTick", { kind: "uxb", digits: [2] }), cycleSet, 5),
-    null,
-  );
+test("sounds: a record whose cycle asks for nothing sounds nothing, nor one with no cycle, and a brain that asks for none answers none", () => {
+  assert.equal(resolveSounds(cycled("ElectricWall_Idle", { kind: "flip8" }), cycleSet, 5), null);
   assert.equal(resolveSounds(cycled("ElectricWall_Idle"), cycleSet, 5), null);
   const mute = resolveSounds(creature(null, "ear"), earSet, 5);
   assert.deepEqual(mute.shots, []);
   assert.equal(mute.gen, resolveSounds(bell(0, 0), bells, 5).gen, "in the scene's generation");
+});
+
+// a record with no brain whose update asks for the sound its cycle states, on
+// every tick the cycle counts to
+ASKS.gong = (r, set, T) => (set === cycleSet && T % r.cycle.every === 0 ? r.cycle.stated : null);
+const GONG = { effect: "Gong", volume: 40, pitch: 0 };
+const gong = (every = 1, stated = GONG) =>
+  cycled("ElectricWall_Idle", { kind: "gong", every, stated });
+const struck = (r, tick) => resolveSounds(r, cycleSet, tick).shots.map((s) => s.tick);
+
+test("sounds: a record with no brain is answered what its update asks on the tick and the two before it", () => {
+  const r = gong();
+  assert.deepEqual(struck(r, 0), [], "a stopped clock's tick, before the first update");
+  assert.deepEqual(struck(r, 1), [1]);
+  assert.deepEqual(struck(r, 2), [1, 2]);
+  assert.deepEqual(struck(r, 3), [1, 2, 3]);
+  assert.deepEqual(struck(r, 4), [2, 3, 4], "the first is dropped three ticks on");
+  assert.deepEqual(struck(r, 64), [62, 63, 64], "sixty ticks at once leave the last three");
+  assert.deepEqual(struck(r, 5), [3, 4, 5], "a tick asked behind is answered the same again");
+  const third = gong(3);
+  assert.deepEqual(
+    [2, 3, 4, 5, 6, 7, 8, 9].map((tick) => struck(third, tick)),
+    [[], [3], [3], [3], [6], [6], [6], [9]],
+    "an asking stands for its tick and the two after, and none stands ahead of the tick asked",
+  );
+});
+
+test("sounds: a record with no brain asks as its statement says, through the engine's player", () => {
+  assert.deepEqual(resolveSounds(gong(), cycleSet, 64).shots[2], {
+    effect: "Gong",
+    tick: 64,
+    volume: 40,
+    pitch: null,
+  });
+  const said = (stated) => resolveSounds(gong(1, stated), cycleSet, 1).shots[0];
+  assert.equal(said({ ...GONG, volume: 0 }).volume, 0, "a volume of none is handed on as none");
+  assert.equal(said({ ...GONG, pitch: 7 }).pitch, 7);
+  assert.equal(said({ ...GONG, effect: "Bell" }).effect, "Bell");
+});
+
+test("sounds: a record with no brain counts its ticks in the scene's generation, the patrols on or off", () => {
+  const r = gong();
+  setPatrolsRunning(false);
+  const scene = resolveSounds(bell(0, 0), bells, 5).gen;
+  const off = resolveSounds(r, cycleSet, 5, patrolTick());
+  assert.equal(off.gen, scene, "as a standing brain's");
+  assert.equal(off.shots.length, 3, "and answered while the patrols are off");
+  setPatrolsRunning(true);
+  assert.equal(resolveSounds(r, cycleSet, 6, 1).gen, scene, "the patrols' toggle leaves it");
+  resetScene();
+  const again = resolveSounds(r, cycleSet, 2);
+  assert.notEqual(again.gen, scene, "a scene that starts over is a new one");
+  assert.equal(again.gen, resolveSounds(bell(0, 0), bells, 2).gen, "the one its brains are in");
 });
 
 test("sounds: the engine's player rolls a pitch between the ends its call gives, and changes none where both are zero", () => {
