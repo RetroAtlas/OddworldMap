@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import {
   AE_MUDOKONS_IN_LEVEL,
   LCD_FLICKER,
+  LCD_LEAD,
   LCD_PALETTES,
   STATS_PALETTE,
   TALLY_ROW,
@@ -13,15 +14,20 @@ import {
   lcdIds,
   measureOf,
 } from "../../public/js/engine/lcd.js";
-import { resolveEffects, resolveRecord } from "../../public/js/engine/motion.js";
+import {
+  brainAt,
+  resolveEffects,
+  resolveRecord,
+  resolveSounds,
+} from "../../public/js/engine/motion.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
 import { lcdMessages, objectMessages, setMessages } from "../../public/js/model/messages.js";
 import { armFieldData } from "../../public/js/model/fields.js";
 
 const pub = (f) => JSON.parse(readFileSync(new URL(`../../public/${f}`, import.meta.url), "utf8"));
 
-// a font on the PS1's own measures: seven-wide letters, a three-pixel gap, a
-// ten-pixel space, and buttons eighteen wide
+// a font on the PS1's own measures: seven-wide letters but a z of four, a
+// three-pixel gap, a ten-pixel space, buttons eighteen wide, and a brace of nine
 const FONT = (() => {
   const glyphs = Array.from({ length: 157 }, () => [0, 0, 6, 14]);
   glyphs[0] = [0, 0, 3, 0];
@@ -30,10 +36,12 @@ const FONT = (() => {
     glyphs[34 + k] = [9 * (k % 12), 9 + 14 * Math.floor(k / 12), 7, 14];
     glyphs[66 + k] = glyphs[34 + k];
   }
+  glyphs[91] = [0, 0, 4, 14];
+  glyphs[92] = [0, 0, 9, 14];
   for (let c = 0x08; c <= 0x13; c++) glyphs[c + 137] = [18 * (c % 6), 72, 18, 14];
   return { sheet: 0, w: 112, h: 109, glyphs };
 })();
-const TABLE = ["", "AB", "", "C"];
+const TABLE = ["", "AB", "", "C", "\x08B", "z{B", "\x07B"];
 const params = (over = {}) => ({
   x1: 100,
   x2: 300,
@@ -71,6 +79,13 @@ const textAt = (r, s, tick) => {
   assert.equal(fx.length, 1, `one text effect at ${tick}`);
   assert.equal(fx[0].kind, "text");
   return fx[0];
+};
+// the ticks a screen asks for its sound on
+const askedOn = (r, s, ticks) => {
+  const out = [];
+  for (let T = 1; T <= ticks; T++)
+    for (const shot of resolveSounds(r, s, T).shots) if (shot.tick === T) out.push(T);
+  return out;
 };
 
 test("lcd: a code's glyph follows the engine's rule, lowercase drawing as capitals", () => {
@@ -199,6 +214,69 @@ test("lcd: the text effect names the panel and the record resolves no sprite of 
   assert.equal(resolveRecord(r, flat(0), 5), null);
 });
 
+test("lcd: a screen ticks as the place its message is cut at moves onto a letter or its end, by Exoddus at every other move", () => {
+  // AB behind its lead on a panel 200 wide: the cut stands on a space of the lead until A's pen is
+  // the first at the panel's right edge or past it, 410 less two a tick, and then on B and on the end
+  const s = flat(0);
+  assert.deepEqual(askedOn(screen("AO", params()), s, 400), [51, 56, 61, 216, 221, 376, 381, 386]);
+  assert.deepEqual(resolveSounds(screen("AO", params()), s, 51).shots, [
+    { effect: "LCDScreen", tick: 51, volume: 0, pitch: null },
+  ]);
+  // Exoddus's cut has moved an odd count of times as it comes to A and to the end, and an even one at B
+  assert.deepEqual(askedOn(screen("AE", params()), s, 400), [34, 41, 147, 254, 361]);
+});
+
+test("lcd: a blank message ticks on a screen's first update, and never again while a blank one follows it", () => {
+  for (const game of ["AO", "AE"])
+    assert.deepEqual(askedOn(screen(game, params({ fixed1: 0, pool: [2, 2] })), flat(0), 400), [1]);
+  assert.deepEqual(
+    askedOn(screen("AO", params({ fixed1: 0 })), flat(0), 400),
+    [1, 56, 61, 166, 221, 226, 331, 386, 391],
+    "C by turns with the blank message",
+  );
+});
+
+test("lcd: the cut measures by its own reading: no glyph past z, and in Oddysee another glyph for a button than is drawn", () => {
+  // the button is 21 across as drawn and 12 as Oddysee's cut measures it, by the brace's glyph:
+  // B's pen passes the edge six ticks after the button's, where it is drawn ten after
+  const button = params({ fixed1: 4, pool: [4, 4] });
+  assert.deepEqual(askedOn(screen("AO", button), flat(0), 240), [51, 56, 62, 221, 226, 232]);
+  assert.deepEqual(askedOn(screen("AE", button), flat(0), 240), [34, 44, 151]);
+  // z is 7 across, and the brace after it a space's 10 to the cut where it is drawn 12
+  const brace = params({ fixed1: 5, pool: [5, 5] });
+  assert.deepEqual(
+    askedOn(screen("AO", brace), flat(0), 240),
+    [51, 56, 59, 64, 220, 225, 229, 234],
+  );
+  assert.deepEqual(askedOn(screen("AE", brace), flat(0), 240), [34, 40, 147, 153]);
+  // the code under the first button's is a space to Oddysee's cut and a button of 9 to Exoddus's
+  const under = params({ fixed1: 6, pool: [6, 6] });
+  assert.deepEqual(askedOn(screen("AO", under), flat(0), 100), [51, 56, 61]);
+  assert.deepEqual(askedOn(screen("AE", under), flat(0), 100), [34, 40]);
+});
+
+test("lcd: a message's place is its text's, so another message cut as far in is a move and the same one is none", () => {
+  // on a panel a screen wide both messages are cut at their ends, 33 characters in
+  const wide = { x2: 468 };
+  const s = flat(0);
+  assert.deepEqual(
+    askedOn(screen("AO", params({ ...wide, pool: [4, 4] })), s, 700),
+    [1, 166, 336, 501, 672],
+  );
+  assert.deepEqual(
+    askedOn(screen("AE", params({ ...wide, pool: [4, 4] })), s, 700),
+    [1, 224, 448, 672],
+  );
+  assert.deepEqual(askedOn(screen("AO", params({ ...wide, pool: [1, 1] })), s, 700), [1]);
+});
+
+test("lcd: a screen under a font that reads its codes its own way asks for nothing", () => {
+  const codes = Array.from({ length: 256 }, (_, code) => glyphOf(code));
+  const r = screen("AO", params({ font: { ...FONT, codes } }));
+  assert.deepEqual(askedOn(r, flat(0), 400), []);
+  assert.equal(textAt(r, flat(0), 60).run.length, 1, "and scrolls as before");
+});
+
 // the shipped boards
 const GAMES = ["AO", "AE"];
 const data = {},
@@ -258,6 +336,107 @@ test("lcd: the Mines board's first letter reaches its right edge on tick 36", ()
   assert.deepEqual(textAt(r, sheets.AE, 35).run, []);
   const [first] = textAt(r, sheets.AE, 36).run;
   assert.deepEqual([first.g, first.x], [glyphOf(84), 1361]);
+});
+
+// a shipped screen's run: the messages it shows, each by the first id of its
+// text and the ticks it lasts, a sum over its step and its place in the message
+// after every tick, another over its dice cursor, where that ends, and every
+// asking of its sound by tick and volume
+function run(g, short, id, place, ticks) {
+  const lvl = data[g].levels.find((l) => l.short === short);
+  const path = lvl.paths.find((p) => p.id === id);
+  const [r] = spriteDraws(data[g], lvl, path, path.tlvs[place], sheets[g]);
+  const table = lcdMessages({ id: g });
+  const out = { messages: [], sum: 0, rolls: 0, dice: 0, sounds: {} };
+  let was = null;
+  for (let T = 1; T <= ticks; T++) {
+    const st = brainAt(r, sheets[g], T).state;
+    if (T === 1 || st.pal !== was) out.messages.push([table.indexOf(st.msg.slice(LCD_LEAD)), 0]);
+    was = st.pal;
+    out.messages.at(-1)[1]++;
+    out.sum = (out.sum * 31 + st.xo * 7 + st.pos) % 2 ** 32;
+    out.rolls = (out.rolls * 31 + (st.seed & 255)) % 2 ** 32;
+    out.dice = st.seed & 255;
+    for (const s of resolveSounds(r, sheets[g], T).shots) {
+      if (s.tick !== T) continue;
+      const asking = [s.tick, s.volume, ...(s.pitch === null ? [] : [s.pitch])].join(":");
+      out.sounds[s.effect] = out.sounds[s.effect] ? `${out.sounds[s.effect]} ${asking}` : asking;
+    }
+  }
+  out.messages = out.messages.map(([message, lasts]) => `${message}x${lasts}`).join(" ");
+  return out;
+}
+
+test("lcd: a shipped screen steps, picks and ticks as the PlayStation's update does", () => {
+  // a Rupture Farms screen whose message names a button, then its one other message
+  assert.deepEqual(run("AO", "R1", 15, 3, 1000), {
+    messages: "66x412 80x423 66x165",
+    sum: 3835660282,
+    rolls: 3979670717,
+    dice: 202,
+    sounds: {
+      LCDScreen:
+        "12:0 17:0 27:0 32:0 38:0 43:0 51:0 56:0 61:0 66:0 76:0 87:0 92:0 98:0 103:0 105:0 114:0 119:0 124:0 134:0 139:0 144:0 150:0 155:0 165:0 176:0 181:0 184:0 188:0 193:0 197:0 205:0 210:0 221:0 230:0 237:0 242:0 245:0 251:0 253:0 258:0 263:0 268:0 271:0 424:0 429:0 435:0 440:0 448:0 453:0 458:0 463:0 479:0 484:0 489:0 499:0 504:0 509:0 514:0 516:0 526:0 531:0 536:0 541:0 551:0 556:0 561:0 567:0 572:0 576:0 587:0 592:0 602:0 607:0 612:0 618:0 623:0 633:0 638:0 643:0 653:0 658:0 668:0 673:0 678:0 680:0 685:0 691:0 696:0 848:0 853:0 863:0 868:0 874:0 879:0 886:0 891:0 897:0 902:0 911:0 922:0 927:0 933:0 939:0 941:0 950:0 955:0 960:0 970:0 975:0 980:0 986:0 990:0 1000:0",
+    },
+  });
+  // one whose fixed message is blank, over the picks its dice make of eleven
+  assert.deepEqual(run("AO", "R1", 15, 211, 1000), {
+    messages: "0x5 10x351 0x5 1x297 0x5 9x291 0x5 2x41",
+    sum: 117173769,
+    rolls: 1757009713,
+    dice: 67,
+    sounds: {
+      LCDScreen:
+        "1:0 70:0 75:0 81:0 86:0 97:0 102:0 107:0 112:0 118:0 125:0 130:0 135:0 142:0 147:0 152:0 157:0 162:0 167:0 174:0 179:0 185:0 193:0 198:0 203:0 208:0 212:0 217:0 222:0 227:0 236:0 241:0 246:0 252:0 254:0 259:0 264:0 269:0 357:0 426:0 431:0 436:0 446:0 451:0 456:0 462:0 467:0 471:0 473:0 483:0 488:0 493:0 498:0 503:0 508:0 510:0 520:0 525:0 530:0 540:0 545:0 550:0 554:0 559:0 565:0 570:0 659:0 728:0 733:0 738:0 742:0 747:0 752:0 757:0 759:0 764:0 769:0 774:0 776:0 786:0 791:0 796:0 801:0 810:0 815:0 820:0 830:0 835:0 842:0 847:0 853:0 858:0 862:0 867:0 955:0",
+    },
+  });
+  // the Mines board, its second message behind a switch that reads off
+  assert.deepEqual(run("AE", "MI", 1, 19, 1000), {
+    messages: "53x280 0x3 53x280 0x3 53x280 0x4 53x150",
+    sum: 599350075,
+    rolls: 2098487769,
+    dice: 76,
+    sounds: {
+      LCDScreen:
+        "33:0 46:0 53:0 66:0 73:0 80:0 86:0 93:0 100:0 106:0 112:0 124:0 130:0 139:0 146:0 153:0 163:0 170:0 175:0 181:0 188:0 195:0 201:0 208:0 281:0 320:0 326:0 333:0 340:0 346:0 353:0 366:0 380:0 386:0 392:0 397:0 404:0 410:0 415:0 419:0 426:0 450:0 457:0 468:0 481:0 488:0 494:0 600:0 613:0 620:0 633:0 640:0 646:0 653:0 660:0 666:0 672:0 679:0 690:0 697:0 706:0 713:0 719:0 730:0 737:0 742:0 748:0 755:0 761:0 768:0 775:0 847:0 886:0 893:0 900:0 906:0 913:0 920:0 933:0 946:0 953:0 959:0 963:0 970:0 977:0 981:0 986:0 993:0",
+    },
+  });
+  // a Bonewerkz one, blank by turns with a pick of sixteen
+  assert.deepEqual(run("AE", "BW", 7, 55, 1000), {
+    messages: "0x3 5x209 0x4 5x209 0x3 15x239 0x4 9x277 0x3 0x3 0x4 3x42",
+    sum: 151164819,
+    rolls: 3105740305,
+    dice: 43,
+    sounds: {
+      LCDScreen:
+        "1:0 38:0 45:0 51:0 58:0 65:0 71:0 77:0 81:0 87:0 93:0 107:0 114:0 122:0 129:0 136:0 142:0 213:0 251:0 258:0 264:0 271:0 278:0 284:0 289:0 293:0 299:0 306:0 320:0 327:0 334:0 341:0 349:0 355:0 426:0 464:0 470:0 476:0 482:0 489:0 495:0 507:0 515:0 528:0 534:0 540:0 553:0 560:0 567:0 573:0 580:0 587:0 593:0 600:0 709:0 715:0 728:0 734:0 741:0 747:0 754:0 761:0 768:0 775:0 780:0 784:0 797:0 805:0 809:0 814:0 818:0 824:0 837:0 842:0 848:0 852:0 857:0 864:0 870:0 876:0 882:0 996:0",
+    },
+  });
+});
+
+// every shipped screen's run: how many show anything and how many nothing, the
+// askings of them all, and a sum over every asking's tick and each screen's
+// count of them
+function sweep(g, ticks) {
+  const out = { screens: 0, dark: 0, asked: 0, sum: 0 };
+  for (const { lvl, path, t } of boards(g)) {
+    const [r] = spriteDraws(data[g], lvl, path, t, sheets[g]);
+    if (!r) {
+      out.dark++;
+      continue;
+    }
+    const on = askedOn(r, sheets[g], ticks);
+    for (const T of on) out.sum = (out.sum * 31 + T) % 2 ** 32;
+    out.sum = (out.sum * 31 + on.length) % 2 ** 32;
+    out.screens++;
+    out.asked += on.length;
+  }
+  return out;
+}
+
+test("lcd: every shipped screen ticks where the PlayStation's update asks for its sound", () => {
+  assert.deepEqual(sweep("AO", 1500), { screens: 25, dark: 20, asked: 4337, sum: 2915660428 });
+  assert.deepEqual(sweep("AE", 1500), { screens: 60, dark: 4, asked: 7793, sum: 4096058624 });
 });
 
 test("lcd: the raw table is on hand for the painter and null before it lands", () => {

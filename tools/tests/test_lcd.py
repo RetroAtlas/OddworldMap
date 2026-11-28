@@ -1,7 +1,11 @@
 """The LCD screens' model over a font and messages of its own, its routines
-found in a synthetic overlay and what the check adds to the model: stdlib
-only, no disc."""
+found in a synthetic overlay, what the two tools add to the model, and the
+numbers the viewer's test holds its screens to: stdlib only, no disc."""
 
+import contextlib
+import io
+import json
+import re
 import struct
 import sys
 import unittest
@@ -10,12 +14,14 @@ from unittest import mock
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 
+import lcd_trace  # noqa: E402
 import lcd_verify  # noqa: E402
 from synthetic import JR_RA, NOP, Assembly, addu, jal, lb, lbu, lui, lw, named, ori, sw, word_at  # noqa: E402
 from oddmap import lcd, messages, records  # noqa: E402
 from oddmap.exe import Image  # noqa: E402
 from oddmap.fixed import FP  # noqa: E402
 from oddmap.games import game_setup  # noqa: E402
+from oddmap.paths import ROOT  # noqa: E402
 
 # a font of a gap of 3 and a space of 10: letters 7 across but z, which is 4, buttons 18, the entry
 # at 92 9 and every other 6
@@ -779,6 +785,161 @@ class Verifier(unittest.TestCase):
                          ("SLUS_001.90 R1.OVL: R1 P15 #3, tick 9: the screen's cut", False))
         self.assertEqual(lcd_verify.report("SLUS_001.90", "R1.OVL", []),
                          ("SLUS_001.90 R1.OVL: no screen was run", False))
+
+
+class Trace(unittest.TestCase):
+    RECORD = lcd.Record(100, 300, 1, 3, 3, 0, 0)
+
+    def test_a_screen_shows_something_where_its_fixed_message_or_one_of_its_range_is_no_blank(self):
+        held = tables()
+        for record, shows in ((self.RECORD, True), (self.RECORD._replace(first=0, low=2, high=2), False),
+                              (self.RECORD._replace(first=0, low=2, high=3), True),
+                              (self.RECORD._replace(first=0, low=3, high=2), True),
+                              (self.RECORD._replace(first=0, low=0, high=0, second=1, switch=9), False),
+                              (self.RECORD._replace(first=0, low=7, high=99), False)):
+            self.assertEqual(lcd_trace.shows("AO", held, record), shows, record)
+        toggled = self.RECORD._replace(first=0, low=0, high=0, second=1)
+        self.assertEqual([lcd_trace.shows("AE", held, toggled._replace(switch=switch)) for switch in (0, 1, 9)],
+                         [False, True, False], "a fresh game's switches")
+        first = tables([b"A", b""])
+        self.assertEqual([lcd_trace.shows("AO", first, self.RECORD._replace(first=at, low=1, high=1))
+                          for at in (0, 1, -1, -2)], [True, False, False, False], "an id off the table shows nothing")
+
+    def test_the_map_draws_a_glyph_for_each_character_short_of_the_right_edge_that_the_measure_prints(self):
+        made, world = screen(first=5, low=5, high=5, x2=121)     # A B: A at 100, the space at 110, B at 120
+        self.assertEqual(lcd_trace.drawn(world, made), 2)
+        made.record = made.record._replace(x2=120)
+        self.assertEqual(lcd_trace.drawn(world, made), 1)
+        made.offset = 10
+        self.assertEqual(lcd_trace.drawn(world, made), 2, "from the step's offset")
+        made, world = screen()
+        self.assertEqual(lcd_trace.drawn(world, made), 0, "a lead draws none")
+
+    def test_a_trace_is_the_model_from_its_place_s_byte_of_the_dice_which_the_glyphs_drawn_move_on(self):
+        held = tables(dice=list(range(256)))
+        got = lcd_trace.trace("AO", held, 3 + 256, self.RECORD._replace(first=5, low=3, high=4), 400)
+        self.assertEqual(got["messages"], "5x15 4x170 5x15 4x171 5x15 3x14")
+        self.assertEqual(got["sounds"], {"LCDScreen": "1:0 66:0 71:0 77:0 186:0 251:0 256:0 262:0 372:0"})
+        self.assertEqual(lcd_trace.trace("AO", held, 3, self.RECORD._replace(first=5, low=3, high=4), 400), got)
+        short = lcd_trace.trace("AO", held, 3, self.RECORD._replace(first=5, low=3, high=4), 6)
+        self.assertEqual((short["dice"], short["rolls"]),
+                         (3 + 6 * 5 + 3, (((((9 * 31 + 15) * 31 + 21) * 31 + 27) * 31 + 33) * 31 + 36)))
+        self.assertEqual(short["sum"],
+                         ((((14 * 31 + 28) * 31 + 42) * 31 + 56) * 31 + 70) * 31 + 15, "seven steps and the place")
+        self.assertEqual(lcd_trace.trace("AO", held, 3, self.RECORD._replace(first=0, low=2, high=2), 9)["messages"],
+                         "0x5 0x4", "a blank message's turn is five ticks")
+        self.assertEqual(lcd_trace.trace("AO", held, 3, self.RECORD._replace(x2=100), 9)["sounds"], {})
+        with mock.patch.dict(lcd.SOUND, AO=6):
+            self.assertEqual(lcd_trace.effect("AO"), "SligShoot")
+
+    def test_a_sweep_is_every_screen_that_shows_anything_by_its_askings(self):
+        held = tables()
+        screens = [("R1", 15, 3, self.RECORD), ("R1", 15, 9, self.RECORD._replace(first=0, low=2, high=2)),
+                   ("R1", 16, 4, self.RECORD._replace(first=0))]
+        got = lcd_trace.sweep("AO", held, screens, 70)
+        total = 0
+        for value in (51, 56, 61, 3, 1, 56, 61, 3):
+            total = (total * 31 + value) % 2 ** 32
+        self.assertEqual(got, dict(ticks=70, screens=2, dark=1, asked=6, sum=total))
+
+    def test_the_shipped_tables_are_a_games_messages_behind_their_leads_its_font_its_dice_and_its_screens(self):
+        for game, count, texts, placed, first in (
+                ("AO", 90, 38, 45, ("R1", 15, 3, lcd.Record(1317, 1594, 66, 80, 80, 0, 0))),
+                ("AE", 101, 70, 64, ("MI", 1, 2, lcd.Record(825, 1075, 82, 0, 0, 0, 0)))):
+            held, screens = lcd_trace.committed(game)
+            self.assertEqual((len(held.messages), len(set(held.places)), len(held.widths), sorted(held.dice)),
+                             (count, texts, 157, list(range(256))))
+            self.assertTrue(lcd.merged(held))
+            self.assertEqual((held.messages[0], held.places[:2]), (b"", [lcd_trace.PLACE, lcd_trace.PLACE + 4]))
+            laid = sorted(set(zip(held.places, held.messages)))
+            gaps = [after - place - len(text) for (place, text), (after, _) in zip(laid, laid[1:])]
+            self.assertTrue(all(0 < gap <= 4 for gap in gaps), "each text ends in the word before the next")
+            self.assertTrue(all(text.startswith(LEAD) and text[31:32] != b" " for text in held.messages if text))
+            self.assertEqual((len(screens), screens[0]), (placed, first))
+            lcd.World(game, held)
+
+    def refused(self, *argv):
+        """what the trace says of arguments it will not take"""
+        said = io.StringIO()
+        with contextlib.redirect_stderr(said), self.assertRaises(SystemExit) as stopped:
+            lcd_trace.main(list(argv))
+        return f"{said.getvalue()}{stopped.exception.code}"
+
+    def test_the_trace_refuses_what_is_no_run_of_the_maps(self):
+        for argv, why in [
+            (("AO", "--ticks", "0"), "--ticks is at least one"),
+            (("AO", "R1", "15"), "a screen is named by a level, a path and its place"),
+            (("AO", "R1", "15", "x"), "a screen is named by a level, a path and its place"),
+            (("AO", "R1", "x", "3"), "a screen is named by a level, a path and its place"),
+            (("AO", "R1", "15", "4"), "AO places no LCDScreen at R1 P15 #4"),
+            (("AE", "R1", "15", "3"), "AE places no LCD at R1 P15 #3"),
+        ]:
+            with self.subTest(argv=argv):
+                self.assertIn(why, self.refused(*argv))
+        with mock.patch.object(lcd_trace, "sweep", side_effect=ValueError("message 99 is off the table's 90")):
+            self.assertEqual(self.refused("AO"), "message 99 is off the table's 90")
+
+    def printed(self, *argv):
+        """what the trace prints for its arguments, read back"""
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            lcd_trace.main(list(argv))
+        self.assertTrue(said.getvalue().startswith('{\n "'))
+        return json.loads(said.getvalue())
+
+    def test_the_trace_prints_the_run_its_arguments_name(self):
+        held, screens = lcd_trace.committed("AO")
+        got = self.printed("AO", "R1", "15", "3", "--ticks", "90")
+        self.assertEqual(got, lcd_trace.trace("AO", held, 3, screens[0][3], 90))
+        self.assertEqual(list(got), ["messages", "sum", "rolls", "dice", "sounds"])
+        self.assertEqual((got["messages"], got["sounds"]["LCDScreen"].split()[:3]), ("66x90", ["12:0", "17:0", "27:0"]))
+        self.assertEqual(self.printed("AO", "--ticks", "40"), lcd_trace.sweep("AO", held, screens, 40))
+        self.assertEqual(self.printed("AO", "R1", "15", "3", "--ticks", "1")["messages"], "66x1")
+        self.assertEqual(lcd_trace.sweep("AO", held, [])["ticks"], 2400)
+        self.assertEqual(self.printed("AO", "R2", "15", "0", "--ticks", "40")["sounds"], {"LCDScreen": "1:0"},
+                         "a screen the map draws none of")
+
+
+class PortLiterals(unittest.TestCase):
+    """the numbers tests/unit/lcd.test.js holds the viewer's screens to are
+    the model's, over what the site ships"""
+    # a run the test makes: its game, level, path, place and ticks
+    RUNS = [("AO", "R1", 15, 3, 1000), ("AO", "R1", 15, 211, 1000), ("AE", "MI", 1, 19, 1000),
+            ("AE", "BW", 7, 55, 1000)]
+    SWEEPS = [("AO", 1500), ("AE", 1500)]
+
+    @classmethod
+    def setUpClass(cls):
+        cls.source = " ".join((ROOT / "tests" / "unit" / "lcd.test.js").read_text().split())
+        cls.shipped = {game: lcd_trace.committed(game) for game in ("AO", "AE")}
+
+    def stands(self, literal):
+        return len(re.findall(r"(?<![\d\w])" + re.escape(literal) + r"(?!\d)", self.source))
+
+    def test_every_run_the_ports_test_makes_of_a_screen_is_the_models(self):
+        self.assertEqual(len(re.findall(r"\brun\(\"", self.source)), len(self.RUNS))
+        seen = []
+        for game, short, path, place, ticks in self.RUNS:
+            held, screens = self.shipped[game]
+            record = next(record for *named, record in screens if named == [short, path, place])
+            got = lcd_trace.trace(game, held, place, record, ticks)
+            literals = [f'run("{game}", "{short}", {path}, {place}, {ticks})', f'messages: "{got["messages"]}"',
+                        f'sum: {got["sum"]}, rolls: {got["rolls"]}, dice: {got["dice"]}',
+                        *(f'{effect}: "{said}"' for effect, said in got["sounds"].items())]
+            self.assertEqual(len(got["sounds"]), 1)
+            for literal in literals:
+                with self.subTest(game=game, short=short, path=path, place=place, literal=literal[:60]):
+                    self.assertEqual((self.stands(literal), literal in seen), (1, False))
+                seen.append(literal)
+
+    def test_every_sweep_the_ports_test_makes_is_the_models_over_every_screen(self):
+        self.assertEqual(len(re.findall(r"\bsweep\(\"", self.source)), len(self.SWEEPS))
+        for game, ticks in self.SWEEPS:
+            got = lcd_trace.sweep(game, *self.shipped[game], ticks)
+            for literal in (f'sweep("{game}", {ticks})', f'screens: {got["screens"]}, dark: {got["dark"]}, '
+                            f'asked: {got["asked"]}, sum: {got["sum"]}'):
+                with self.subTest(game=game, literal=literal):
+                    self.assertEqual(self.stands(literal), 1)
 
 
 if __name__ == "__main__":

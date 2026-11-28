@@ -3,11 +3,13 @@
 // render as the PS1 overlays run them rather than as the decomp has them, its
 // numbers being the PC build's: a screen's pen steps a fixed count of pixels a
 // tick, a character is spent once the step has carried it off and the
-// message's end hands over to the next; a board writes its counts right-aligned
-// a row at a time; and the render rolls every glyph's colour afresh each frame.
+// message's end hands over to the next, and it ticks as the place its message
+// is cut at by the panel's right edge moves; a board writes its counts
+// right-aligned a row at a time; and the render rolls every glyph's colour
+// afresh each frame.
 // No DOM, so it stays importable in bare Node.
 
-import { BRAINS, STARTS, randomRange, switchGet } from "./patrolkit.js";
+import { BRAINS, SOUNDS, STARTS, randomRange, sound, switchGet } from "./patrolkit.js";
 
 // every message opens on this many spaces, which the sidecar leaves out
 export const LCD_LEAD = 31;
@@ -54,6 +56,11 @@ export const AE_MUDOKONS_IN_LEVEL = [0, 75, 10, 5, 14, 26, 49, 14, 31, 90, 90, 5
 export const TALLY_ROW = 16;
 export const TALLY_EDGE = { AO: 22, AE: 33 };
 const NO_GLYPH = [0, 0, 0, 0];
+const SPACE = 0x20;
+// the last code the executable's cut of a message reads as a glyph
+const CUT_PRINTED = 0x7a;
+// the first code a game's cut reads as a button, and how far past the code it finds the glyph
+const CUT_BUTTON = { AO: [0x08, 84], AE: [0x07, 137] };
 
 // a code point's glyph: a printable counts from 31 below it, a button code from
 // 137 above; anything else has none
@@ -104,15 +111,58 @@ export function lcdIds(p) {
 function show(st, id) {
   const { font, table } = st.p;
   const raw = table[id] ?? "";
-  st.run = raw ? glyphRun(font, String.fromCharCode(font.lead ?? 0x20).repeat(LCD_LEAD) + raw) : [];
+  st.msg = raw ? String.fromCharCode(font.lead ?? SPACE).repeat(LCD_LEAD) + raw : "";
+  st.run = glyphRun(font, st.msg);
   st.pos = 0;
   st.cw = advance(font, st.run[0] ?? -1);
+}
+
+// a screen's tick as its update calls for it: no volume, which asks for the row's own
+const tick = (game, object) => ({
+  game,
+  object,
+  routine: "plain",
+  effect: "LCDScreen",
+  volume: 0,
+  pitch: 0,
+});
+const TICK = (SOUNDS.lcd = { AO: tick("AO", "LCDScreen"), AE: tick("AE", "LCD") });
+
+// how far the executable's cut moves its pen past a code, not always as far as the draw does
+function cutStep(game, font, code) {
+  const [button, past] = CUT_BUTTON[game];
+  if (code >= 0x21 && code <= CUT_PRINTED) return advance(font, code - 31);
+  if (code >= button && code <= 0x1f) return advance(font, code + past);
+  return advance(font, -1);
+}
+
+// where the executable cuts the message: at its first character whose pen
+// has come to the panel's right edge, or at its end
+function cutAt(st) {
+  const { font, x1, x2 } = st.p;
+  let x = x1 - st.xo;
+  let at = st.pos;
+  while (at < st.msg.length && x < x2) x += cutStep(st.game, font, st.msg.charCodeAt(at++));
+  return at;
+}
+
+// the update's sound, asked as the cut moves and stands on no space, by Exoddus
+// at every other move; a place is a message's text and how far into it
+function ask(st, rnd) {
+  const at = cutAt(st);
+  if (st.cut && st.cut[0] === st.msg && st.cut[1] === at) return;
+  st.cut = [st.msg, at];
+  if (st.game === "AE") st.odd ^= 1;
+  if (st.msg.charCodeAt(at) !== SPACE && (st.odd || st.game === "AO"))
+    sound(st, rnd, TICK[st.game]);
 }
 
 STARTS.lcd = (st) => {
   st.xo = 0;
   st.n = 0;
   st.pal = 0;
+  st.cut = null;
+  st.odd = 0;
   show(st, fixedId(st.p, st));
 };
 
@@ -134,6 +184,8 @@ BRAINS.lcd = (st, now, rnd) => {
       st.pal ^= 1;
     } else st.cw = advance(p.font, st.run[st.pos]);
   }
+  // a font that reads its codes its own way is cut by an executable of its own
+  if (!p.font.codes) ask(st, rnd);
   const run = [];
   let x = p.x1 - st.xo;
   for (let i = st.pos; i < st.run.length && x < p.x2; i++) {
