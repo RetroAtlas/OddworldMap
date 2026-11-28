@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   ASKS,
   advance,
@@ -18,6 +19,8 @@ import {
 } from "../../public/js/engine/motion.js";
 import { BRAINS, STARTS } from "../../public/js/engine/brains.js";
 import { play, sound } from "../../public/js/engine/patrolkit.js";
+import { armFieldData } from "../../public/js/model/fields.js";
+import { spriteDraws } from "../../public/js/rules/sprites.js";
 import { PATROL_ANIMS, anim, creature, tlv, walker, world } from "./creatures.js";
 
 test("frameAt: frame 0 stands at construction and the first tick decodes it again", () => {
@@ -698,6 +701,62 @@ test("sounds: a record with no brain counts its ticks in the scene's generation,
   const again = resolveSounds(r, cycleSet, 2);
   assert.notEqual(again.gen, scene, "a scene that starts over is a new one");
   assert.equal(again.gen, resolveSounds(bell(0, 0), bells, 2).gen, "the one its brains are in");
+});
+
+// the shipped records, for what the placed objects with no brain ask
+const pub = (f) => JSON.parse(readFileSync(new URL(`../../public/${f}`, import.meta.url), "utf8"));
+const shipped = {};
+for (const g of ["AO", "AE"]) {
+  const lg = g.toLowerCase();
+  armFieldData(g, pub(`field_types_${lg}.json`), pub(`enum_labels_${lg}.json`));
+  shipped[g] = { data: pub(`map_data_${lg}.json`), set: pub(`sprites_${lg}.json`) };
+}
+// the records of the object a path lists at a place
+function placed(g, short, id, place) {
+  const { data, set } = shipped[g];
+  const lvl = data.levels.find((l) => l.short === short);
+  const path = lvl.paths.find((p) => p.id === id);
+  return spriteDraws(data, lvl, path, path.tlvs[place], set);
+}
+// every asking of a record through so many ticks, read a tick at a time
+function askings(g, r, ticks) {
+  const out = [];
+  for (let tick = 0; tick <= ticks; tick++)
+    for (const s of resolveSounds(r, shipped[g].set, tick).shots) if (s.tick === tick) out.push(s);
+  return out;
+}
+// each asking's tick with the first letter of its effect
+const lettered = (shots) => shots.map((s) => s.tick + s.effect[0]).join(" ");
+
+test("sounds: a UXB asks for the tick of the light its update sets, on the third update of every twelve", () => {
+  const light = (...at) => placed(...at)[0];
+  // Block 2 Worker Camps' five on one screen, each a pattern of 2
+  for (const place of [178, 179, 180, 181, 182]) {
+    const asked = askings("AE", light("AE", "BA", 5, place), 63);
+    assert.equal(lettered(asked), "3R 15G 27R 39R 51G 63R", `the UXB at ${place}`);
+    assert.deepEqual(asked.slice(0, 2), [
+      { effect: "RedTick", tick: 3, volume: 35, pitch: null },
+      { effect: "GreenTick", tick: 15, volume: 35, pitch: null },
+    ]);
+  }
+  // one of To the Board Room, 313, and one of the Trial of the Swinging Boulder, 123
+  const boardRoom = askings("AO", light("AO", "R6", 6, 80), 111);
+  assert.equal(lettered(boardRoom), "3R 15R 27G 39R 51G 63R 75R 87R 99G 111R");
+  assert.deepEqual(boardRoom.slice(1, 3), [
+    { effect: "RedTick", tick: 15, volume: 35, pitch: null },
+    { effect: "GreenTick", tick: 27, volume: 35, pitch: null },
+  ]);
+  const trial = askings("AO", light("AO", "F2", 3, 14), 111);
+  assert.equal(lettered(trial), "3G 15R 27R 39G 51R 63R 75R 87G 99R 111G");
+  // one of Tunnel 1's pair, 21
+  assert.equal(lettered(askings("AE", light("AE", "MI", 1, 169), 63)), "3R 15G 27R 39G 51R 63R");
+});
+
+test("sounds: a UXB placed switched off asks for nothing, nor does an armed one's body", () => {
+  const [light, body] = placed("AO", "E1", 2, 5);
+  assert.deepEqual([light.anim, body.anim], ["Bomb_RedGreenTick@GreenFlash", "UXB_Disabled"]);
+  assert.equal(resolveSounds(light, shipped.AO.set, 3), null);
+  assert.equal(resolveSounds(placed("AE", "BA", 5, 178)[1], shipped.AE.set, 3), null);
 });
 
 test("sounds: the engine's player rolls a pitch between the ends its call gives, and changes none where both are zero", () => {

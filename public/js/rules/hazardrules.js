@@ -42,13 +42,13 @@ rule("AO", "Mine", (c) => {
   ];
 });
 
-function uxbCycle(f) {
+function uxbCycle({ game, f }) {
   let len = f.pattern_length;
   if (!(len >= 1 && len <= 4)) len = 1;
   let pattern = f.pattern || 11111;
   const digits = [];
   for (let i = 0; i < len; i++) digits.push(Math.floor(pattern / 10 ** (len - 1 - i)) % 10);
-  return { kind: "uxb", digits };
+  return { kind: "uxb", game, digits };
 }
 rule("AE", "UXB", (c) => {
   const { t, f } = c;
@@ -64,7 +64,7 @@ rule("AE", "UXB", (c) => {
       layer,
       rgb: [128, 128, 128],
       blend: 1,
-      cycle: off ? null : uxbCycle(f),
+      cycle: off ? null : uxbCycle(c),
     }),
     draw(c, off ? "UXB_Disabled" : "UXB_Active", x, y, { layer, rgb }),
   ];
@@ -83,7 +83,7 @@ rule("AO", "UXB", (c) => {
       layer,
       rgb: [128, 128, 128],
       blend: 1,
-      cycle: off ? null : uxbCycle(f),
+      cycle: off ? null : uxbCycle(c),
     }),
     draw(c, off ? "UXB_Disabled" : "UXB_Active", x, y, { layer, rgb }),
   ];

@@ -2,13 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
-import { SOUNDS } from "../../public/js/engine/brains.js";
-import { resolveSounds } from "../../public/js/engine/motion.js";
+import { BRAINS, SOUNDS } from "../../public/js/engine/brains.js";
+import { ASKS, resolveSounds } from "../../public/js/engine/motion.js";
 import { armFieldData } from "../../public/js/model/fields.js";
 import { setMessages } from "../../public/js/model/messages.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
 
-// every sound a brain states, held to the table of the game's own calls for one
+// every sound a brain or a cycle states, held to the table of the game's own calls for one
 
 const root = new URL("../../", import.meta.url);
 const json = (f) => JSON.parse(readFileSync(new URL(f, root), "utf8"));
@@ -65,7 +65,10 @@ test("soundcalls: a statement names a game's record, a routine and an effect's w
   const ends = (v) => Array.isArray(v) && v.length === 2 && v.every(Number.isInteger);
   const given = (v) => v === undefined || Number.isInteger(v) || ends(v);
   assert.ok(GAMES.some((g) => stated(g).length));
-  for (const [by, held] of Object.entries(SOUNDS))
+  for (const kind of Object.keys(ASKS))
+    assert.ok(kind in SOUNDS, `${kind} asks and states nothing`);
+  for (const [by, held] of Object.entries(SOUNDS)) {
+    assert.ok(by in BRAINS !== by in ASKS, `${by} is a brain or a cycle that asks`);
     for (const [name, s] of Object.entries(held)) {
       const where = `${by} ${name}`;
       const { game, object, routine, effect, before = [], volume, pitch, ...rest } = s;
@@ -77,7 +80,10 @@ test("soundcalls: a statement names a game's record, a routine and an effect's w
       );
       assert.ok(effect in calls[game].effects, where);
       assert.ok(before.every(ends) && volume !== undefined && given(volume) && given(pitch), where);
+      // a record with no brain has no dice, and no brain to give a pitch
+      if (by in ASKS) assert.ok(!before.length && [volume, pitch].every(Number.isInteger), where);
     }
+  }
 });
 
 // the rows of the hint fly's two calls, as the Oddysee table has them
@@ -207,9 +213,9 @@ const UNBUILT = {
   "AO HintFly L1 P2": 2,
 };
 // the records that sound, by game and type
-const SOUNDING = { AO: { HintFly: 28 }, AE: {} };
+const SOUNDING = { AO: { HintFly: 28, UXB: 16 }, AE: { UXB: 62 } };
 
-test("soundcalls: every sound a shipped record's brain states is a call of its object's, in code its path loads", () => {
+test("soundcalls: every sound a shipped record states is a call of its object's, in code its path loads", () => {
   const unbuilt = {};
   for (const g of GAMES) {
     const { paths, builds, effects, calls: rows } = calls[g];
@@ -238,9 +244,11 @@ test("soundcalls: every sound a shipped record's brain states is a call of its o
               t.name,
               `${where}: ${s.by} ${s.name} is stated of another object`,
             );
+            // what a cycle asks for is its object's update's own to call
             const held = rows.filter(
               (row) =>
                 fits(s, row, effects) &&
+                (s.by in BRAINS || row.owners.includes(`${s.object}: update`)) &&
                 (row.linked.includes("EXE") || row.linked.includes(place.classes)),
             );
             assert.ok(held.length, `${where}: no call for ${s.by} ${s.name} in ${place.classes}`);
@@ -266,6 +274,29 @@ test("soundcalls: every statement is some shipped record's", () => {
 
 // the updates a shipped record is asked of here
 const SPAN = 240;
+
+test("soundcalls: a shipped record with no brain asks by statements of its own kind and game, and each is asked by", () => {
+  const asked = new Set();
+  for (const g of GAMES)
+    for (const lvl of data[g].levels)
+      for (const path of lvl.paths)
+        for (const t of path.tlvs)
+          for (const r of spriteDraws(data[g], lvl, path, t, sheets[g])) {
+            const asks = ASKS[r.cycle?.kind];
+            for (let T = 1; asks && T <= SPAN; T++) {
+              const s = asks(r, sheets[g], T);
+              if (!s) continue;
+              const where = `${g} ${t.name} ${lvl.short} P${path.id} at ${T}`;
+              assert.ok(Object.values(SOUNDS[r.cycle.kind]).includes(s), `${where}: no statement`);
+              assert.equal(s.game, g, `${where}: another game's statement`);
+              asked.add(s);
+            }
+          }
+  for (const kind of Object.keys(ASKS))
+    for (const [name, s] of Object.entries(SOUNDS[kind]))
+      assert.ok(asked.has(s), `no shipped record asks by ${kind} ${name} in ${SPAN} updates`);
+});
+
 // whether a value is a number held or between a roll's two ends
 const gives = (held, v) => {
   const [low, high = low] = [held].flat();

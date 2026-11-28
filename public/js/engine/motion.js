@@ -4,7 +4,7 @@
 // No DOM at module top level, so it stays importable in bare Node.
 
 import { LOGIC_FPS } from "../config.js";
-import { BRAINS, MOTIONS, SPAWN_FRAME, STARTS, burstParts, stepEffects } from "./brains.js";
+import { BRAINS, MOTIONS, SOUNDS, SPAWN_FRAME, STARTS, burstParts, stepEffects } from "./brains.js";
 import { boundingRect, rectsMeet } from "./collide.js";
 import { sine16, sound } from "./patrolkit.js";
 
@@ -473,6 +473,28 @@ export function resolveEffects(r, set, tick, patrolAt = tick) {
 // what the update of a record with no brain asks the engine's player for at a
 // tick, by its cycle's kind: one of the kind's statements in SOUNDS, or nothing
 export const ASKS = {};
+
+// the plain call for an effect whose row has no pitch of its own
+const plain = (game, object, effect, volume) => ({
+  game,
+  object,
+  routine: "plain",
+  effect,
+  volume,
+  pitch: 0,
+});
+
+// a UXB asks as its update sets the tick light, for the tick of the light coming on
+SOUNDS.uxb = {
+  "AO green": plain("AO", "UXB", "GreenTick", 35),
+  "AO red": plain("AO", "UXB", "RedTick", 35),
+  "AE green": plain("AE", "UXB", "GreenTick", 35),
+  "AE red": plain("AE", "UXB", "RedTick", 35),
+};
+ASKS.uxb = ({ cycle }, set, T) => {
+  const { flash, at, green } = uxbState(cycle.digits, T);
+  return flash || at !== 1 ? null : SOUNDS.uxb[`${cycle.game} ${green ? "green" : "red"}`];
+};
 
 // what a record sounds at a tick: what its brain, or with no brain its update,
 // asked the engine's player for on that tick and the two before it, an asking
