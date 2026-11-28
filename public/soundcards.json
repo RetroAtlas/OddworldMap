@@ -1,0 +1,243 @@
+{
+ "AO": {
+  "HintFly": {
+   "sounds": [
+    {
+     "id": "circling",
+     "label": "While it circles",
+     "group": "Humming",
+     "map": true,
+     "calls": [
+      {
+       "call": "30c696f0842a@344",
+       "routine": "plain",
+       "effect": "HintFly",
+       "before": [
+        [
+         0,
+         100
+        ]
+       ],
+       "volume": [
+        18,
+        24
+       ],
+       "pitch": [
+        -127,
+        127
+       ]
+      }
+     ]
+    },
+    {
+     "id": "spelling",
+     "label": "As it spells a word",
+     "group": "Humming",
+     "map": true,
+     "calls": [
+      {
+       "call": "30c696f0842a@1012",
+       "routine": "pitched",
+       "effect": "HintFly",
+       "before": [
+        [
+         0,
+         100
+        ]
+       ],
+       "volume": [
+        24,
+        30
+       ],
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
+  "UXB": {
+   "sounds": [
+    {
+     "id": "red",
+     "label": "As its red light comes on",
+     "group": "Ticking",
+     "map": true,
+     "calls": [
+      {
+       "call": "08049d033479@688",
+       "routine": "plain",
+       "effect": "RedTick",
+       "volume": 35,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "green",
+     "label": "As its green light comes on",
+     "group": "Ticking",
+     "map": true,
+     "calls": [
+      {
+       "call": "08049d033479@688",
+       "routine": "plain",
+       "effect": "GreenTick",
+       "volume": 35,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
+  "Mine": {
+   "sounds": [
+    {
+     "id": "flashing",
+     "label": "As its light flashes",
+     "group": "Ticking",
+     "map": true,
+     "calls": [
+      {
+       "call": "613bfa6888c7@156",
+       "routine": "plain",
+       "effect": "RedTick",
+       "volume": 35,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
+  "LCDScreen": {
+   "sounds": [
+    {
+     "id": "scrolling",
+     "label": "As its message scrolls in",
+     "group": "Ticking",
+     "map": true,
+     "calls": [
+      {
+       "call": "a05d082a6ae8@532",
+       "routine": "plain",
+       "effect": "LCDScreen",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
+  "MotionDetector": {
+   "sounds": [
+    {
+     "id": "laser-stop",
+     "label": "As its laser stops at an end",
+     "group": "Blipping",
+     "map": true,
+     "calls": [
+      {
+       "call": "d42c3f0441de@1088",
+       "routine": "plain",
+       "effect": "MenuNavigation",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "AE": {
+  "UXB": {
+   "sounds": [
+    {
+     "id": "red",
+     "label": "As its red light comes on",
+     "group": "Ticking",
+     "map": true,
+     "calls": [
+      {
+       "call": "12b0d851aeb5@704",
+       "routine": "plain",
+       "effect": "RedTick",
+       "volume": 35,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "green",
+     "label": "As its green light comes on",
+     "group": "Ticking",
+     "map": true,
+     "calls": [
+      {
+       "call": "12b0d851aeb5@704",
+       "routine": "plain",
+       "effect": "GreenTick",
+       "volume": 35,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
+  "Mine": {
+   "sounds": [
+    {
+     "id": "flashing",
+     "label": "As its light flashes",
+     "group": "Ticking",
+     "map": true,
+     "calls": [
+      {
+       "call": "a949ae57ed3f@164",
+       "routine": "plain",
+       "effect": "RedTick",
+       "volume": 35,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
+  "LCD": {
+   "sounds": [
+    {
+     "id": "scrolling",
+     "label": "As its message scrolls in",
+     "group": "Ticking",
+     "map": true,
+     "calls": [
+      {
+       "call": "dc206458a22c@572",
+       "routine": "plain",
+       "effect": "LCDScreen",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
+  "MotionDetector": {
+   "sounds": [
+    {
+     "id": "laser-stop",
+     "label": "As its laser stops at an end",
+     "group": "Blipping",
+     "map": true,
+     "calls": [
+      {
+       "call": "2b89eab36686@1496",
+       "routine": "camera",
+       "effect": "MenuNavigation",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
