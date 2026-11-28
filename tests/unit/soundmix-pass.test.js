@@ -26,6 +26,7 @@ const pub = (f) => JSON.parse(readFileSync(new URL(`../../public/${f}`, import.m
 const data = { AO: pub("map_data_ao.json"), AE: pub("map_data_ae.json") };
 const sprites = pub("sprites_ao.json");
 const SOUNDS = pub("sounds_ao.json");
+const EXODDUS = pub("sounds_ae.json");
 armFieldData("AO", pub("field_types_ao.json"), pub("enum_labels_ao.json"));
 const place = (g, short, id) => {
   const lvl = data[g].levels.find((l) => l.short === short);
@@ -41,6 +42,15 @@ const told = (heard) => heard.map((asked) => [asked.tick, asked.volume, asked.pi
 
 const LONG = "sounds/ao/e65f2a6fe42f.vb",
   SHORT = "sounds/ao/70dce2fd71b6.vb";
+// the bodies of what ticks: the green tick's, the screens', the detectors' and the red tick's
+const GREEN = "sounds/ao/98d040cbc914.vb",
+  SCREEN = "sounds/ao/ace85db58d6d.vb",
+  BLIP = "sounds/ao/53dadcc3cf51.vb",
+  RED = "sounds/ao/c26623e8284f.vb";
+const AE_GREEN = "sounds/ae/e8ae0d059b73.vb",
+  AE_SCREEN = "sounds/ae/8ce23076abc3.vb",
+  AE_BLIP = "sounds/ae/546ddd396871.vb",
+  AE_RED = "sounds/ae/2af77889bef7.vb";
 // the swarm a path places, by its place in the path's list, as the rules make its record
 const placed = (short, id, index) => {
   const { lvl, path } = place("AO", short, id);
@@ -193,6 +203,33 @@ test("soundmix: an asking is voiced by the law of the game its sidecar says it i
   }
 });
 
+test("soundmix: what ticks is voiced by its own row in its path's bank, a tick at its call's volume and a screen's effect and a detector's at their rows' own", () => {
+  const record = {};
+  // a sidecar, an effect, a bank and the volume asked, then the rate and the gain a browser plays
+  // and whether the voice is sent to the reverb
+  for (const [file, effect, bank, volume, rate, gain, wet] of [
+    ["sounds_ao.json", "RedTick", "RFSNDFX", 35, 4, 0.047055233269929886, true],
+    ["sounds_ao.json", "RedTick", "E1SNDFX", 35, 4, 0.07592310011386871, false],
+    ["sounds_ao.json", "GreenTick", "RFENDER", 35, 8, 0.047055233269929886, true],
+    ["sounds_ao.json", "GreenTick", "F1SNDFX", 35, 8, 0.07592310011386871, false],
+    ["sounds_ao.json", "LCDScreen", "RFSNDFX", 0, 4, 0.010436374694108963, true],
+    ["sounds_ao.json", "MenuNavigation", "E2SNDFX", 0, 0.5146484375, 0.1549588032066822, true],
+    ["sounds_ae.json", "RedTick", "BAENDER", 35, 4, 0.17083995044231415, true],
+    ["sounds_ae.json", "GreenTick", "NECRUM", 35, 8, 0.17083995044231415, true],
+    ["sounds_ae.json", "LCDScreen", "MINES", 0, 4, 0.009370967745780945, true],
+    ["sounds_ae.json", "MenuNavigation", "BWENDER", 0, 0.5126953125, 0.15498138964176178, true],
+  ]) {
+    const sounds = pub(file);
+    const [tone] = sounds.effects[effect].tones[bank];
+    const ticked = [{ record, effect, tick: 1, pitch: null, volume }];
+    assert.deepEqual(
+      voices(ticked, sounds, bank),
+      [{ ...voiced(record, tone.file, rate, gain, tone), reverb: wet }],
+      `${file} ${effect} ${bank}`,
+    );
+  }
+});
+
 test("soundmix: a swarm whose level's bank keys nothing of the row asks all the same, and is silence", () => {
   resetScene();
   const escape = placed("D7", 11, 113);
@@ -227,24 +264,23 @@ test("soundmix: a path sounds through the bank its level's record names, or thro
 });
 
 test("soundmix: a path that carries a section sounds through its level's ender's bank, or through none where the level has no ender", () => {
-  const exoddus = pub("sounds_ae.json");
-  const through = (short, id) => bankOf(exoddus, ...Object.values(place("AE", short, id)));
+  const through = (short, id) => bankOf(EXODDUS, ...Object.values(place("AE", short, id)));
   assert.deepEqual(
     [through("BA", 11), through("BA", 5), through("BW", 14), through("BW", 2), through("PV", 13)],
     ["BAENDER", "BARRACKS", "BWENDER", "BONEWERK", "PVENDER"],
   );
   const section = { section: "Barracks Ender" };
-  assert.equal(bankOf(exoddus, { short: "BA" }, section), "BAENDER");
-  assert.equal(bankOf(exoddus, { short: "BA" }, { section: "" }), "BARRACKS");
-  for (const short of ["MI", "ZZ"]) assert.equal(bankOf(exoddus, { short }, section), null, short);
+  assert.equal(bankOf(EXODDUS, { short: "BA" }, section), "BAENDER");
+  assert.equal(bankOf(EXODDUS, { short: "BA" }, { section: "" }), "BARRACKS");
+  for (const short of ["MI", "ZZ"]) assert.equal(bankOf(EXODDUS, { short }, section), null, short);
   const levels = { BA: { bank: "BARRACKS", ender: null }, BW: null };
   for (const short of ["BA", "BW"])
-    assert.equal(bankOf({ ...exoddus, levels }, { short }, section), null, short);
+    assert.equal(bankOf({ ...EXODDUS, levels }, { short }, section), null, short);
   // how many of Exoddus's paths sound through each bank
   const paths = {};
   for (const lvl of data.AE.levels)
     for (const path of lvl.paths) {
-      const bank = bankOf(exoddus, lvl, path);
+      const bank = bankOf(EXODDUS, lvl, path);
       paths[bank] = (paths[bank] ?? 0) + 1;
     }
   assert.deepEqual(paths, {
@@ -267,8 +303,12 @@ test("soundmix: a path that carries a section sounds through its level's ender's
 });
 
 test("soundmix: a bank's files are the bodies the tones of its effects that can be heard play, each once", () => {
-  assert.deepEqual(bodyFiles(SOUNDS, "E1SNDFX"), [LONG]);
-  assert.deepEqual(bodyFiles(SOUNDS, "MLSNDFX"), [SHORT]);
+  assert.deepEqual(bodyFiles(SOUNDS, "E1SNDFX"), [GREEN, LONG, BLIP, RED]);
+  assert.deepEqual(bodyFiles(SOUNDS, "MLSNDFX"), [SHORT, RED]);
+  assert.deepEqual(bodyFiles(SOUNDS, "RFSNDFX"), [GREEN, SCREEN, RED]);
+  assert.deepEqual(bodyFiles(EXODDUS, "MINES"), [AE_GREEN, AE_SCREEN, AE_BLIP, AE_RED]);
+  assert.deepEqual(bodyFiles(EXODDUS, "BARRACKS"), [AE_GREEN, AE_RED]);
+  assert.deepEqual(bodyFiles(EXODDUS, "BAENDER"), [AE_RED]);
   assert.deepEqual(bodyFiles(SOUNDS, "D2ENDER"), []);
   assert.deepEqual(bodyFiles(SOUNDS, "NOWHERE"), []);
   const row = (...files) => ({ tones: { BANK: files.map((file) => ({ file })) } });

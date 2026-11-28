@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 
 import hintfly_trace  # noqa: E402
+import lcd_trace  # noqa: E402
 import voice_trace  # noqa: E402
 from literals import Literals, tones  # noqa: E402
 from oddmap import voice  # noqa: E402
@@ -24,9 +25,11 @@ class PortLiterals(Literals):
               'voices(heard, SOUNDS, "D1SNDFX")': 1, 'voices(heard, SOUNDS, "D2ENDER")': 1,
               'voices(heard, SOUNDS, "NOWHERE")': 1, "voices(heard, SOUNDS, null)": 1,
               'voices([{...heard[0], effect}], SOUNDS, "E1SNDFX")': 1}
-    HEARD, PLAYED = 2, 4            # the swarms the test has a pass hear, and the banks whose files it asks for
+    HEARD, PLAYED = 2, 8            # the swarms the test has a pass hear, and the banks whose files it asks for
+    TICKED, SCREENS = 10, 2         # the voices of what ticks the test holds, and the LCD screens it has heard
     # how often the test asks each thing a model answers: once more is a run for a test here to make
-    ASKED = {"bodyBuffer": 1, "bodyFiles": 6, "grid": 1, "keyed": 4, "sounded": 4, "voices": 12}
+    ASKED = {"bodyBuffer": 1, "bodyFiles": 10, "grid": 1, "keyed": 4, "sounded": 4, "voices": 13}
+    SIDECARS = {"SOUNDS": "AO", "EXODDUS": "AE"}        # the test's name for each game's sidecar
 
     @classmethod
     def setUpClass(cls):
@@ -36,10 +39,10 @@ class PortLiterals(Literals):
     def test_the_calls_the_test_makes_are_the_ones_made_here(self):
         self.assertEqual(collections.Counter(re.findall(r"\bvoices\([^()]*SOUNDS, [^()]*\)", self.passed)), self.VOICED)
         self.assertEqual(len(re.findall(r"= heardOf\(", self.passed)), self.HEARD)
-        self.assertEqual(len(re.findall(r"\bbodyFiles\(SOUNDS, ", self.passed)), self.PLAYED)
+        self.assertEqual(len(re.findall(rf"\bbodyFiles\((?:{'|'.join(self.SIDECARS)}), ", self.passed)), self.PLAYED)
         self.assertEqual(collections.Counter(re.findall(rf"\b({'|'.join(self.ASKED)})\(", self.passed)), self.ASKED)
-        file = voice_trace.GAMES[self.tables.game]["sounds_file"]
-        self.stands(self.passed, f'const SOUNDS = pub("{file}");')
+        for name, key in self.SIDECARS.items():
+            self.stands(self.passed, f'const {name} = pub("{voice_trace.GAMES[key]["sounds_file"]}");')
 
     def test_the_buffer_the_test_makes_of_a_shipped_body_is_as_long_as_the_models_grid_and_at_the_spus_rate(self):
         pad = int(self.one(self.spu, r"assert\.equal\(drawn\.length, count \+ (\d+), file\);"))
@@ -110,16 +113,45 @@ class PortLiterals(Literals):
         self.assertEqual(len(voice_trace.call(self.tables, self.WORD, bank, int(volume), int(to))), int(count))
 
     def test_the_files_the_test_has_a_bank_play_are_the_ones_the_models_voices_play_there_of_the_effects_heard(self):
-        files = dict(zip(("LONG", "SHORT"), self.one(self.passed, r'const LONG = "([^"]+)", SHORT = "([^"]+)";')))
+        files = dict(re.findall(r'\b([A-Z_]+) = "(sounds/[a-z]+/\w+\.vb)"', self.passed))
         hearing = " ".join((ROOT / "public" / "js" / "engine" / "hearing.js").read_text().split())
         heard = re.findall(r"(\w+): \w+", self.one(hearing, r"const TESTS = \{([^{}]*)\};"))
         self.assertIn(self.WORD, heard)
-        swept = [banks for word, banks in voice_trace.sweep(self.tables)["effects"].items() if word in heard]
-        played = re.findall(r'bodyFiles\(SOUNDS, "(\w+)"\), \[(LONG|SHORT)?\]\)', self.passed)
+        swept = {name: [banks for word, banks in voice_trace.sweep(self.games[key])["effects"].items() if word in heard]
+                 for name, key in self.SIDECARS.items()}
+        played = re.findall(rf"bodyFiles\(({'|'.join(self.SIDECARS)}), \"(\w+)\"\), \[([A-Z_, ]*)\]\)", self.passed)
         self.assertEqual(len(played), self.PLAYED)
-        for bank, file in played:
-            keyed = dict.fromkeys(held["file"] for banks in swept for held in banks.get(bank, ()))
-            self.assertEqual(list(keyed), [files[file]] if file else [], bank)
+        for name, bank, held in played:
+            keyed = dict.fromkeys(voice["file"] for banks in swept[name] for voice in banks.get(bank, ()))
+            self.assertEqual(list(keyed), [files[body] for body in held.split(", ") if body], (name, bank))
+
+    def test_the_voice_the_test_has_a_pass_start_of_each_thing_that_ticks_is_its_games_models(self):
+        self.stands(self.passed, "const sounds = pub(file); const [tone] = sounds.effects[effect].tones[bank]; "
+                    "const ticked = [{record, effect, tick: 1, pitch: null, volume}]; "
+                    "assert.deepEqual(voices(ticked, sounds, bank), "
+                    "[{...voiced(record, tone.file, rate, gain, tone), reverb: wet}], `${file} ${effect} ${bank}`);")
+        made = self.table(self.passed, "for (const [file, effect, bank, volume, rate, gain, wet] of ",
+                          ") {const sounds = pub(file);", self.TICKED)
+        games = {voice_trace.GAMES[key]["sounds_file"]: tables for key, tables in self.games.items()}
+        self.assertEqual({file for file, *_ in made}, set(games))
+        for tables in games.values():
+            self.assertEqual({effect for file, effect, *_ in made if games[file] is tables},
+                             set(tables.effects) - {self.WORD})
+        for file, effect, bank, volume, rate, gain, wet in made:
+            (held,) = voice_trace.call(games[file], effect, bank, volume)
+            self.assertEqual([held["rate"], *held["gains"], held["reverb"]], [rate, gain, gain, wet],
+                             (file, effect, bank))
+
+    def test_the_ticks_the_test_has_a_pass_hear_of_an_lcd_screen_are_the_lcd_screens_models(self):
+        made = self.table(self.mix, "for (const [g, short, id, at, name, ticks, last] of ",
+                          ") {const way = shipped(g, short, id);", self.SCREENS)
+        self.assertEqual({game for game, *_ in made}, set(self.games))
+        for game, short, path, place, _, ticks, last in made:
+            held, screens = lcd_trace.committed(game)
+            record = next(record for *named, record in screens if named == [short, path, place])
+            asked = lcd_trace.trace(game, held, place, record, last)["sounds"]
+            self.assertEqual(list(asked), ["LCDScreen"])
+            self.assertEqual(asked["LCDScreen"], " ".join(f"{tick}:0" for tick in ticks.split()), (game, short, path))
 
     def test_the_voices_the_test_has_a_pass_start_of_a_bank_of_two_tones_it_makes_up_are_the_models(self):
         self.stands(self.passed, f"const HUM = SOUNDS.effects.{self.WORD}.tones.{self.BANK}[0];")

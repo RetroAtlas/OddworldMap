@@ -44,7 +44,6 @@ export const zoomGain = (z) => (z < SPRITE_ZOOM ? 0 : Math.min(z, 1));
 // why a page asks for none of a dataset's sound, in the words of the setting's row, or null
 export function soundless(page) {
   if (page.embedded) return "Not played in an embedded map.";
-  if (page.unsounded) return `Nothing of ${page.unsounded} sounds yet.`;
   if (page.release) return "Only the release the map is built on plays sound.";
   return null;
 }
@@ -67,11 +66,22 @@ export function silence(page) {
 // the effects' voices
 export const newMemo = () => ({ through: new WeakMap(), last: new Set(), kept: null });
 
+// the Mines that sound: the game keeps a word for the one that does, which a camera with no past
+// gives the first Mine its list holds
+function sounders(stepped) {
+  const first = new Map();
+  for (const [record, was] of stepped)
+    if (record.cycle?.kind === "mine" && was.cam && !first.has(was.cam.cell))
+      first.set(was.cam.cell, record);
+  return new Set(first.values());
+}
+
 // what a camera hears of the records a live paint stepped, each asking once, and the records to cut
 export function hear(stepped, cam, memo) {
   const heard = [],
     cut = [],
-    now = new Set();
+    now = new Set(),
+    sounding = sounders(stepped);
   for (const [record, was] of stepped) {
     const got = resolveSounds(record, was.set, was.tick, was.patrolAt);
     if (!got) continue;
@@ -81,10 +91,12 @@ export function hear(stepped, cam, memo) {
     if (old && !same) cut.push(record);
     // a record new to the pass or to its generation is heard from all its brain still holds
     const through = same ? old.tick : -Infinity;
+    const mute = record.cycle?.kind === "mine" && !sounding.has(record);
     let newest = through;
     for (const shot of got.shots) {
       if (shot.tick <= through) continue;
       newest = Math.max(newest, shot.tick);
+      if (mute) continue;
       const handed = heardAs(shot, was.cam ? was.cam.cell : null, cam ? cam.cell : null);
       if (handed)
         heard.push({ record, effect: shot.effect, tick: shot.tick, pitch: shot.pitch, ...handed });

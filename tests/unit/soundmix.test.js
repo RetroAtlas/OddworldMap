@@ -13,9 +13,12 @@ import {
 import { SPRITE_ZOOM } from "../../public/js/config.js";
 import { ASKS, resetScene } from "../../public/js/engine/motion.js";
 import { BRAINS, play } from "../../public/js/engine/patrolkit.js";
+import { armFieldData } from "../../public/js/model/fields.js";
 import { drawX, drawY, worldX, worldY } from "../../public/js/model/geometry.js";
-import { camCenter, cellAt, centerCam } from "../../public/js/model/model.js";
+import { setMessages } from "../../public/js/model/messages.js";
+import { camCenter, cellAt, centerCam, worldCam } from "../../public/js/model/model.js";
 import { showing } from "../../public/js/painter/artorder.js";
+import { spriteDraws } from "../../public/js/rules/sprites.js";
 import { creature } from "./creatures.js";
 import { SYNTH_GEOMETRY, pitches } from "./fixtures.js";
 
@@ -199,7 +202,6 @@ test("soundmix: the zoom is the effects' gain, whole from the art's own size up 
 // first that holds being the one said
 const PLAYING = {
   embedded: false,
-  unsounded: null,
   release: false,
   failed: false,
   graph: false,
@@ -211,7 +213,6 @@ const PLAYING = {
 };
 const LASTING = [
   [{ embedded: true }, "Not played in an embedded map."],
-  [{ unsounded: "Abe's Exoddus" }, "Nothing of Abe's Exoddus sounds yet."],
   [{ release: true }, "Only the release the map is built on plays sound."],
 ];
 const PASSING = [
@@ -230,7 +231,7 @@ test("soundmix: a page that plays its sounds is given no reason for silence, dow
   for (const zoom of [SPRITE_ZOOM, 0.43, 4]) assert.equal(silence({ ...PLAYING, zoom }), null);
 });
 
-test("soundmix: an embed, a game with no sound yet and a release ask for no file, each saying why", () => {
+test("soundmix: an embed and a release ask for no file, each saying why", () => {
   for (const [stop, line] of LASTING) {
     assert.equal(soundless({ ...PLAYING, ...stop }), line);
     assert.equal(silence({ ...PLAYING, ...stop }), line);
@@ -497,4 +498,164 @@ test("soundmix: the askings of one tick are heard in their order, those of an ef
     { record: script, effect: "HintFly", tick: 2, pitch: null, volume: 0 },
     { record: script, effect: "HintFly", tick: 3, pitch: -3, volume: 127 },
   ]);
+});
+
+const SETS = { AO: sprites, AE: pub("sprites_ae.json") };
+for (const g of ["AO", "AE"]) {
+  const lg = g.toLowerCase();
+  armFieldData(g, pub(`field_types_${lg}.json`), pub(`enum_labels_${lg}.json`));
+}
+setMessages({ AO: pub("messages_ao.json"), AE: pub("messages_ae.json") });
+// a path as a frame of the running clock leaves it: every record its objects are drawn as, in the
+// path's order, each with its object's place in the path and the camera its anchor lies on
+function shipped(g, short, id) {
+  const { lvl, path } = place(g, short, id);
+  const records = path.tlvs.flatMap((t, at) =>
+    spriteDraws(data[g], lvl, path, t, SETS[g]).map((record) => ({
+      record,
+      at,
+      cam: worldCam(Math.trunc(record.x), Math.trunc(record.y), path, data[g].geometry),
+    })),
+  );
+  const frame = (tick, left = () => true) =>
+    new Map(
+      records
+        .filter(left)
+        .map(({ record, cam }) => [record, { set: SETS[g], tick, patrolAt: tick, cam }]),
+    );
+  return { records, frame, cam: (name) => path.cams.find((c) => c.name === name) };
+}
+// what a listener on a screen hears of such a path through so many ticks, a pass a tick: each
+// asking as its tick, its effect's first letter and its object's place, in the order heard
+function heardOn(way, name, ticks, left) {
+  const memo = newMemo(),
+    out = [];
+  for (let tick = 1; tick <= ticks; tick++)
+    for (const asked of hear(way.frame(tick, left), way.cam(name), memo).heard) {
+      const { at } = way.records.find(({ record }) => record === asked.record);
+      out.push(`${asked.tick}${asked.effect[0]}${at}`);
+    }
+  return out.join(" ");
+}
+
+test("soundmix: of the Mines a screen holds the first the path lists alone is heard, four ticks running of every eight", () => {
+  // To the Board Room: a UXB at 80 and ten Mines from 81 on one screen, six from 58 on the next
+  const boardRoom = shipped("AO", "R6", 6);
+  assert.equal(
+    heardOn(boardRoom, "R6P06C04", 25),
+    "3R80 6R81 7R81 8R81 9R81 14R81 15R80 15R81 16R81 17R81 22R81 23R81 24R81 25R81",
+  );
+  assert.equal(heardOn(boardRoom, "R6P06C05", 17), "6R58 7R58 8R58 9R58 14R58 15R58 16R58 17R58");
+  // Zulag 13's seventeen on one screen, from 8
+  const zulag = shipped("AE", "BR", 20);
+  assert.equal(heardOn(zulag, "BRP20C12", 17), "6R8 7R8 8R8 9R8 14R8 15R8 16R8 17R8");
+  // with the first of a screen's not among what a paint stepped, the next is its first
+  const less = ({ at }) => at !== 81 && at !== 82;
+  assert.equal(heardOn(boardRoom, "R6P06C04", 9, less), "3R80 6R83 7R83 8R83 9R83");
+});
+
+test("soundmix: a Mine is the first of its own screen wherever the path lists it, one on no screen is none's, and what a Mine asked unheard is not heard once it is the first", () => {
+  const mines = { anims: { Mine: sprites.anims.Mine }, dice: [] };
+  const mine = () => ({ anim: "Mine", x: 0, y: 0, frame: 0, cycle: { kind: "mine", game: "AO" } });
+  const [off, a, b, c] = [mine(), mine(), mine(), mine()];
+  const names = new Map([off, a, b, c].map((record, n) => [record, "oabc"[n]]));
+  const stood = (tick, ...held) =>
+    new Map(
+      held.map(([record, cell]) => [
+        record,
+        { set: mines, tick, patrolAt: tick, cam: cell === null ? null : { cell } },
+      ]),
+    );
+  const through = (from, to, cell, memo, ...held) => {
+    const out = [];
+    for (let tick = from; tick <= to; tick++) {
+      const { heard, cut } = hear(stood(tick, ...held), { cell }, memo);
+      out.push(...heard.map((asked) => `${asked.tick}${names.get(asked.record)}`));
+      out.push(...cut.map((record) => `cut ${names.get(record)}`));
+    }
+    return out.join(" ");
+  };
+  const all = [
+    [off, null],
+    [a, 5],
+    [b, 5],
+    [c, 6],
+  ];
+  assert.equal(through(1, 9, 5, newMemo(), ...all), "6a 7a 8a 9a");
+  assert.equal(through(1, 9, 6, newMemo(), ...all), "6c 7c 8c 9c");
+  assert.equal(through(1, 9, 7, newMemo(), ...all), "");
+  const memo = newMemo();
+  assert.equal(through(1, 9, 5, memo, ...all), "6a 7a 8a 9a");
+  assert.equal(through(10, 17, 5, memo, [off, null], [b, 5], [c, 6]), "cut a 14b 15b 16b 17b");
+});
+
+test("soundmix: a UXB's tick is heard on its own screen, the tick of the light coming on", () => {
+  // Block 2 Worker Camps' five on one screen, each a pattern of 2, and three two screens along
+  const camps = shipped("AE", "BA", 5);
+  assert.equal(
+    heardOn(camps, "BAP05C08", 27),
+    "3R178 3R179 3R180 3R181 3R182 15G178 15G179 15G180 15G181 15G182 27R178 27R179 27R180 27R181 27R182",
+  );
+  assert.equal(heardOn(camps, "BAP05C10", 15), "3R139 3R140 3R141 15G139 15G140 15G141");
+  // the Trial of the Swinging Boulder's three, each a pattern of 123
+  const trial = shipped("AO", "F2", 3);
+  assert.equal(
+    heardOn(trial, "F2P03C05", 39),
+    "3G14 3G15 3G16 15R14 15R15 15R16 27R14 27R15 27R16 39G14 39G15 39G16",
+  );
+  const [heard] = hear(trial.frame(3), trial.cam("F2P03C05"), newMemo()).heard;
+  assert.deepEqual(
+    { ...heard, record: null },
+    { record: null, effect: "GreenTick", tick: 3, pitch: null, volume: 35 },
+  );
+});
+
+test("soundmix: an LCD screen's ticks are heard on its own screen, at no volume, which asks for its row's own", () => {
+  // a screen's level, path, place and camera, the ticks heard and the last they are heard through
+  for (const [g, short, id, at, name, ticks, last] of [
+    ["AO", "R1", 15, 3, "R1P15C01", "12 17 27 32 38 43 51 56", 60],
+    ["AE", "MI", 1, 19, "MIP01C09", "33 46 53 66 73 80 86 93 100", 100],
+  ]) {
+    const way = shipped(g, short, id);
+    const want = ticks
+      .split(" ")
+      .map((tick) => `${tick}L${at}`)
+      .join(" ");
+    assert.equal(heardOn(way, name, last), want, name);
+    const memo = newMemo();
+    const heard = [];
+    for (let tick = 1; tick <= last; tick++)
+      heard.push(...hear(way.frame(tick), way.cam(name), memo).heard);
+    assert.ok(
+      heard.every((asked) => asked.volume === 0 && asked.pitch === null),
+      name,
+    );
+  }
+});
+
+test("soundmix: a motion detector's blip is heard on its own screen, at no volume, as its laser comes to rest", () => {
+  // the Stockyards' one of a screen and three of another, sweeps of 99, 127, 128 and 58 steps
+  const yards = shipped("AO", "E1", 6);
+  assert.equal(heardOn(yards, "E1P06C04", 216), "100M24 216M24");
+  assert.equal(heardOn(yards, "E1P06C01", 134), "59M73 128M71 129M72 134M73");
+  // the Brewery's one, of 138
+  const brewery = shipped("AE", "BR", 3);
+  assert.equal(heardOn(brewery, "BRP03C10", 139), "139M14");
+  const [heard] = hear(brewery.frame(139), brewery.cam("BRP03C10"), newMemo()).heard;
+  assert.deepEqual(
+    { ...heard, record: null },
+    { record: null, effect: "MenuNavigation", tick: 139, pitch: null, volume: 0 },
+  );
+});
+
+test("soundmix: each screen of a path hears what ticks on it and nothing of another's", () => {
+  // Free-Fire Zone IV Revisited: three detectors on one screen, three and two Mines on another,
+  // and a hint fly on a third
+  const zone = shipped("AO", "E2", 4);
+  assert.equal(heardOn(zone, "E2P04C06", 60), "20M3 55M4 56M3 59M9");
+  assert.equal(
+    heardOn(zone, "E2P04C03", 33),
+    "6R30 7R30 8R30 9R30 14R30 15R30 15M32 16R30 17R30 21M24 22R30 23R30 24R30 25R30 30R30 31R30 32R30 33M23 33R30",
+  );
+  assert.match(heardOn(zone, "E2P04C02", 60), /^(\d+H53 )+\d+H53$/);
 });

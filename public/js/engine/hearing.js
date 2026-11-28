@@ -1,11 +1,18 @@
 // The game's rule of who hears a sound: how a call for an effect is tested against the camera.
 
-// an untested call of an object that dies at a screen change: heard whole on its own screen alone
+// a call heard whole on its object's own screen alone: one made only while its object is on the
+// camera's screen, or one of an object that dies at a screen change
 const onItsScreen = (shot, screen, listener) =>
   screen === listener ? { volume: shot.volume } : null;
 
 // how the calls for each effect are tested, by the effect's word
-const TESTS = { HintFly: onItsScreen };
+const TESTS = {
+  GreenTick: onItsScreen,
+  HintFly: onItsScreen,
+  LCDScreen: onItsScreen,
+  MenuNavigation: onItsScreen,
+  RedTick: onItsScreen,
+};
 
 // whether the calls for an effect have a test here: one with none is heard nowhere
 export const audible = (effect) => Object.hasOwn(TESTS, effect);

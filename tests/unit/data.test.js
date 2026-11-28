@@ -113,7 +113,7 @@ test("loadSprites refuses a sidecar of another shape, and the next ask fetches a
 });
 
 // the sidecars the site carries of a game the page plays nothing of yet, which no game asks for
-const AHEAD = ["sounds_ae.json"];
+const AHEAD = [];
 
 test("the games whose sound is asked for are the games the site holds a sound sidecar of, but for those carried ahead of the page's playing of their game", async () => {
   const held = (await readdir("public")).filter((f) => /^sounds_\w+\.json$/.test(f)).sort();
@@ -134,6 +134,8 @@ test("loadSounds asks for nothing of a game with no sidecar, refuses one of anot
     { game: "AO", volume: 127, levels: [], effects: {} },
     { game: "AO", volume: 127, levels: {}, effects: null },
     { game: "AO", volume: 127, levels: {}, effects: {} },
+    { game: "AO", volume: 100, levels: {}, effects: {} },
+    { game: "AE", volume: 100, levels: {}, effects: {} },
   ];
   const fetched = [];
   const was = globalThis.fetch;
@@ -142,13 +144,16 @@ test("loadSounds asks for nothing of a game with no sidecar, refuses one of anot
     return { ok: true, json: async () => bodies[fetched.length - 1] };
   };
   try {
-    for (const id of ["AE", "XX", "constructor"]) assert.equal(await loadSounds(id), null);
+    for (const id of ["XX", "constructor"]) assert.equal(await loadSounds(id), null);
     assert.deepEqual(fetched, []);
     for (let i = 0; i < 7; i++) assert.equal(await loadSounds("AO"), null);
     const d = await loadSounds("AO");
     assert.deepEqual(d, bodies[7]);
     assert.equal(await loadSounds("AO"), d);
     assert.deepEqual(fetched, Array(8).fill("sounds_ao.json"));
+    assert.equal(await loadSounds("AE"), null);
+    assert.deepEqual(await loadSounds("AE"), bodies[9]);
+    assert.deepEqual(fetched.slice(8), Array(2).fill("sounds_ae.json"));
   } finally {
     globalThis.fetch = was;
   }

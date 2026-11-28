@@ -1,7 +1,7 @@
 // The live map heard: a pass a frame, the files a path sounds from, and the setting's line.
 
 import { SOUND_GAIN } from "../config.js";
-import { SOUND_FILES, loadBytes, loadSounds } from "../data/data.js";
+import { loadBytes, loadSounds } from "../data/data.js";
 import { getSettings } from "../data/settings.js";
 import { LAYOUT, state } from "../data/state.js";
 import { HERTZ } from "../engine/spu.js";
@@ -42,7 +42,6 @@ function page() {
   const sounds = sidecars[G.id];
   return {
     embedded,
-    unsounded: Object.hasOwn(SOUND_FILES, G.id) ? null : G.game.replace(/^Oddworld:\s*/, ""),
     release: !!G.release,
     failed:
       sounds === false ||

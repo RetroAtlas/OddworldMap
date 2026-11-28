@@ -29,8 +29,25 @@ test("hearing: an effect whose calls have no test here is not heard, and is said
   assert.equal(audible(hum.effect), true);
 });
 
+test("hearing: a tick, an LCD screen's sound and a motion detector's are each handed whole to a listener on their own screen, and to none on another", () => {
+  for (const [effect, volume] of [
+    ["GreenTick", 35],
+    ["RedTick", 35],
+    ["LCDScreen", 0],
+    ["LCDScreen", 13],
+    ["MenuNavigation", 0],
+    ["MenuNavigation", 50],
+  ]) {
+    const shot = { effect, tick: 3, volume, pitch: null };
+    assert.deepEqual(heardAs(shot, 7, 7), { volume }, effect);
+    for (const listener of [6, 8, 0, null]) assert.equal(heardAs(shot, 7, listener), null, effect);
+    assert.equal(heardAs(shot, null, 7), null, effect);
+    assert.equal(audible(effect), true, effect);
+  }
+});
+
 // the effects the sidecars carry ahead of the test their calls are heard by
-const AHEAD = ["GreenTick", "LCDScreen", "MenuNavigation", "RedTick"];
+const AHEAD = [];
 
 test("hearing: every effect a sidecar names is heard on its own screen, but for those carried ahead of their test", () => {
   const sidecars = readdirSync(site).filter((f) => /^sounds_[a-z]{2}\.json$/.test(f));

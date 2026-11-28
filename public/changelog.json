@@ -1,6 +1,12 @@
 {
  "entries": [
   {
+   "date": "2026-11-28",
+   "tag": "new",
+   "title": "UXBs, mines, LCD screens and motion detectors can be heard, in both games",
+   "detail": "With \"Sound effects\" on in Settings, four more kinds of object sound on the map as they do on the PlayStation, and Exoddus is heard for the first time. An armed UXB ticks as its light comes on, five times every two seconds, with one tick for a red light and another for a green, so its pattern can be heard as well as seen: 16 UXBs in Oddysee and 62 in Exoddus. A mine ticks in bursts of four, a thirtieth of a second apart, nearly four bursts a second. Only one mine on a screen ticks, the first the game builds there, as in the game itself, so the seventeen on one screen of Zulag 13 sound like one; 54 screens in Oddysee and 62 in Exoddus hold mines. An LCD screen ticks as the letters of its message come in at the right edge of its panel, at each letter in Oddysee and at every other character in Exoddus, and not for a space: 24 screens in Oddysee and 60 in Exoddus. A motion detector blips each time its laser comes to rest at an end of its sweep, on all 30 that sweep. Each sound plays from the disc's own sample at the pitch and the level its game gives it, and Exoddus gives its effects more level than Oddysee does. As with the hint flies' hum, you hear one screen at a time, the one nearest the middle of the view, quieter as you zoom out, and nothing in the other releases or in an embedded map. The setting's own description names what sounds."
+  },
+  {
    "date": "2026-11-27",
    "tag": "fixed",
    "tiny": true,

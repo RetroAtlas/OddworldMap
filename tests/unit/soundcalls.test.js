@@ -275,6 +275,35 @@ test("soundcalls: every statement is some shipped record's", () => {
   }
 });
 
+// a call handed its object's scale, or in Oddysee its object, asks its player for two thirds of a
+// volume where the object stands at half scale, which no asking carries
+const scaled = (row) =>
+  oneOf(row.scale ?? 65536).some((v) => v !== 65536) || oneOf(row.object ?? 0).some((v) => v !== 0);
+
+test("soundcalls: a call that is handed its object's scale is stated by no shipped record at half scale", () => {
+  const asked = {};
+  for (const g of GAMES) {
+    const { effects, calls: rows } = calls[g];
+    for (const lvl of data[g].levels)
+      for (const path of lvl.paths)
+        for (const t of path.tlvs)
+          for (const r of spriteDraws(data[g], lvl, path, t, sheets[g])) {
+            if (!r.cycle) continue;
+            const by = r.cycle.kind === "brain" ? r.cycle.brain : r.cycle.kind;
+            const handed = stated(g).some(
+              (s) =>
+                s.by === by &&
+                s.object === t.name &&
+                rows.some((row) => scaled(row) && fits(s, row, effects)),
+            );
+            if (!handed) continue;
+            asked[`${g} ${t.name}`] = (asked[`${g} ${t.name}`] ?? 0) + 1;
+            assert.equal(r.scale, 1, `${g} ${t.name} ${lvl.short} P${path.id} at half scale`);
+          }
+  }
+  assert.deepEqual(asked, { "AE MotionDetector": 18 });
+});
+
 // the updates a shipped record is asked of here
 const SPAN = 240;
 

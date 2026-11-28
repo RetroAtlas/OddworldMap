@@ -5,10 +5,24 @@ import { POLL, seedView, settle, settleArtwork, trackErrors } from "./helpers.js
 const HINT = { game: "AO", level: "E1", path: 1, x1: 5464, y1: 174 };
 const SIDECAR = "/sounds_ao.json",
   BODY = "/sounds/ao/e65f2a6fe42f.vb";
+// the bodies that level's bank plays, in the order a path asks for them: the hum's among the ticks'
+const BODIES = [
+  "/sounds/ao/98d040cbc914.vb",
+  BODY,
+  "/sounds/ao/53dadcc3cf51.vb",
+  "/sounds/ao/c26623e8284f.vb",
+];
 // a Monsaic Lines hint fly, whose level's bank plays the other body
 const OTHER = { game: "AO", level: "L1", path: 5, x1: 2478, y1: 722 };
 const OTHER_BODY = "/sounds/ao/70dce2fd71b6.vb";
-const MINES = { game: "AE", level: "MI", path: 1 };
+// Exoddus's Barracks: Block 2 Worker Camps, five UXBs on one screen, and a path of its ender's
+const CAMPS = { game: "AE", level: "BA", path: 5 },
+  ENDER = { game: "AE", level: "BA", path: 11 };
+const EXODDUS_SIDECAR = "/sounds_ae.json",
+  GREEN_TICK = "/sounds/ae/e8ae0d059b73.vb",
+  RED_TICK = "/sounds/ae/2af77889bef7.vb";
+// the Displays and the hazards, a UXB among them
+const TICKING = { screen: true, hazard: true };
 // a spot of the map clear of the swarm, which a pointer resting on it would set chanting
 const ASIDE = [420, 560];
 // the Displays alone, so a click on the map follows nothing
@@ -17,7 +31,6 @@ const FAILED = "A sound file did not load. Switch this off and on to try again."
 
 const hintLink = (zoom = "1.00") => `/#AO/E1/1/${HINT.x1}/${HINT.y1}/${zoom}`;
 const EMBED = `/?embed=1${hintLink().slice(1)}`,
-  EXODDUS = "/#AE/MI/1/1412/712/1.00",
   EUROPE = `${hintLink()}/eu`;
 // a view four times its canvas's size, which read as the canvas's own puts another screen in its middle
 const FAR = hintLink("0.25");
@@ -43,8 +56,8 @@ async function failingOnce(page, glob, garbled = false) {
 }
 
 // a visit's kept settings and its view, seeded ahead of the page
-async function seeded(page, kept = {}) {
-  await seedView(page, { show: { objects: true }, cats: CATS });
+async function seeded(page, kept = {}, cats = CATS) {
+  await seedView(page, { show: { objects: true }, cats });
   await page.addInitScript((kept) => localStorage.setItem("owm:settings", JSON.stringify(kept)), {
     sound: true,
     ...kept,
@@ -52,15 +65,15 @@ async function seeded(page, kept = {}) {
 }
 
 // a place opened with its objects shown and the settings a visit kept
-async function opened(page, link, place, kept) {
-  await seeded(page, kept);
+async function opened(page, link, place, kept, cats) {
+  await seeded(page, kept, cats);
   await page.goto(link);
   await settle(page, place);
 }
 
 // that place with its sprites moving, the page's own audio and motion modules in reach
-async function at(page, link, place, kept) {
-  await opened(page, link, place, kept);
+async function at(page, link, place, kept, cats) {
+  await opened(page, link, place, kept, cats);
   await settleArtwork(page);
   await page.evaluate(async () => {
     const u = (m) => new URL("js/" + m, location.href).href;
@@ -173,7 +186,7 @@ test("with the setting off, a path whose hint fly hums asks for no sound file", 
   expect(await audioState(page)).toBe("none");
 });
 
-test("with the setting on, a path asks once for its game's sidecar and for the body its level's bank plays, though selected again while one is coming", async ({
+test("with the setting on, a path asks once for its game's sidecar and for the bodies its bank plays, though selected again while one is coming", async ({
   page,
 }) => {
   const errors = trackErrors(page);
@@ -195,13 +208,35 @@ test("with the setting on, a path asks once for its game's sidecar and for the b
   await page.goBack();
   await settle(page, HINT);
   await ticksOn(page, 5);
-  expect(asked).toEqual([SIDECAR, BODY, OTHER_BODY]);
+  expect(asked).toEqual([SIDECAR, ...BODIES, OTHER_BODY]);
+  expect(errors).toEqual([]);
+});
+
+test("a path that carries a section asks for the bodies its level's ender's bank plays, and a path of the level's own then for what its bank plays besides", async ({
+  page,
+}) => {
+  const asked = soundFiles(page);
+  await opened(page, "/#AE/BA/11", ENDER);
+  await expect.poll(() => asked, POLL).toEqual([EXODDUS_SIDECAR, RED_TICK]);
+  await page.evaluate(() => {
+    location.hash = "#AE/BA/5";
+  });
+  await settle(page, CAMPS);
+  await expect.poll(() => asked, POLL).toEqual([EXODDUS_SIDECAR, RED_TICK, GREEN_TICK]);
+});
+
+test("on Exoddus a key wakes a kept setting's sound, and the UXBs' ticks start voices", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await at(page, "/#AE/BA/5/3559/1420/1.00", CAMPS, {}, TICKING);
+  await page.keyboard.press("g");
+  await expect.poll(() => started(page), POLL).toBeGreaterThanOrEqual(5);
   expect(errors).toEqual([]);
 });
 
 for (const [where, link, place] of [
   ["an embed", EMBED, HINT],
-  ["Exoddus, which the page does not sound yet,", EXODDUS, MINES],
   ["a release other than the one the map is built on", EUROPE, HINT],
 ])
   test(`${where} asks for no sound file and starts no voice though the setting is kept on`, async ({
@@ -231,8 +266,8 @@ test("an embed makes no context, at a click or as the setting is switched off an
 
 for (const [what, glob, file, garbled] of [
   ["the sidecar that fails", "**/sounds_ao.json", SIDECAR, false],
-  ["a body that fails", "**/sounds/ao/*.vb", BODY, false],
-  ["a body that comes as no body", "**/sounds/ao/*.vb", BODY, true],
+  ["a body that fails", `**${BODY}`, BODY, false],
+  ["a body that comes as no body", `**${BODY}`, BODY, true],
 ])
   test(`${what} is said by the row as it fails, and asked for again only as the setting is switched off and on`, async ({
     page,
@@ -263,13 +298,13 @@ for (const [what, glob, file, garbled] of [
 
 test("the connection coming back asks again for a sound file that failed", async ({ page }) => {
   const asked = soundFiles(page);
-  await failingOnce(page, "**/sounds/ao/*.vb");
+  await failingOnce(page, `**${BODY}`);
   await atHint(page);
   await openSettings(page);
   await expect(why(page)).toHaveText(FAILED);
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
   await expect(why(page)).toBeHidden();
-  await expect.poll(() => asked, POLL).toEqual([SIDECAR, BODY, BODY]);
+  await expect.poll(() => asked, POLL).toEqual([SIDECAR, ...BODIES, BODY]);
 });
 
 test("a kept setting makes no context until the page hears a press, and a voice starts after it", async ({
@@ -323,7 +358,7 @@ test("the setting switched on in its row wakes the sound and asks for its files,
   expect(await audioState(page)).toBe("none");
   await page.check("#sSound");
   expect(await audioState(page)).toBe("running");
-  await expect.poll(() => asked, POLL).toEqual([SIDECAR, BODY]);
+  await expect.poll(() => asked, POLL).toEqual([SIDECAR, ...BODIES]);
   await closeSettings(page);
   await expect.poll(() => started(page), POLL).toBeGreaterThan(0);
 });
@@ -430,7 +465,6 @@ test("a tab hidden and shown where no context was made makes none, and is no err
 // about and what then stands
 const STATES = [
   { state: "an embed", link: EMBED, line: "Not played in an embedded map." },
-  { state: "Exoddus", link: EXODDUS, place: MINES, line: "Nothing of Abe's Exoddus sounds yet." },
   { state: "a release", link: EUROPE, line: "Only the release the map is built on plays sound." },
   {
     state: "the world graph",
