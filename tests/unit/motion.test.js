@@ -819,6 +819,55 @@ test("sounds: a Mine asks by its body's frame, whatever its loop, and its body i
   );
 });
 
+test("sounds: a motion detector asks for its blip on the update after its laser comes to rest, at either end", () => {
+  const laser = (g, ...at) => placed(g, ...at).find((r) => r.anim === "MotionDetector_Laser");
+  // each game's detectors by their own sweeps: a level's path, the detector's place and its askings
+  for (const [g, short, id, place, ticks] of [
+    ["AO", "E2", 4, 3, [20, 56, 92, 128, 164, 200]],
+    ["AO", "E2", 4, 4, [55, 126, 197]],
+    ["AO", "E2", 4, 9, [59, 134, 209]],
+    ["AO", "E2", 4, 23, [33, 82, 131, 180]],
+    ["AO", "E2", 4, 24, [21, 58, 95, 132, 169, 206]],
+    ["AO", "E2", 4, 32, [15, 46, 77, 108, 139, 170, 201]],
+    ["AO", "E1", 6, 24, [100, 216]],
+    ["AE", "MI", 5, 78, [20, 56, 92, 128, 164, 200]],
+    ["AE", "MI", 5, 65, [139]],
+    ["AE", "MI", 5, 29, [49, 114, 179]],
+    ["AE", "BW", 2, 163, [115]],
+    ["AE", "BR", 3, 14, [139]],
+  ]) {
+    const r = laser(g, short, id, place);
+    const asked = askings(g, r, 216);
+    const where = `${g} ${short} P${id} #${place}`;
+    assert.deepEqual(
+      asked.map((s) => s.tick),
+      ticks,
+      where,
+    );
+    assert.deepEqual(
+      asked[0],
+      { effect: "MenuNavigation", tick: ticks[0], volume: 0, pitch: null },
+      where,
+    );
+    const x = (tick) => resolveRecord(r, shipped[g].set, tick).x;
+    for (const [k, tick] of ticks.entries()) {
+      assert.ok(x(tick - 2) !== x(tick - 1) && x(tick - 1) === x(tick), `${where} at ${tick}`);
+      assert.equal(x(tick) === r.x, k % 2 === 1, `${where}: the far end and then the near`);
+    }
+  }
+});
+
+test("sounds: a motion detector with no speed asks for nothing, nor does a detector's flare", () => {
+  for (const place of [9, 17]) {
+    const [still] = placed("AE", "BW", 14, place);
+    assert.equal(still.anim, "MotionDetector_Laser");
+    assert.equal(resolveSounds(still, shipped.AE.set, 1), null);
+  }
+  const [flare] = placed("AO", "E2", 4, 32);
+  assert.equal(flare.anim, "MotionDetector_Flare");
+  assert.equal(resolveSounds(flare, shipped.AO.set, 15), null);
+});
+
 test("sounds: the engine's player rolls a pitch between the ends its call gives, and changes none where both are zero", () => {
   // dice of 127, the byte that rolls the middle of 255
   const pitch = (...ends) => resolveSounds(bell(...ends), bells, 1).shots[0].pitch;

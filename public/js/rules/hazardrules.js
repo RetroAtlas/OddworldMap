@@ -244,7 +244,10 @@ both("MotionDetector", (c) => {
       scale: s,
       layer: 36,
       blend: 1,
-      cycle: speed > 0 && t.x2 > t.x1 ? { kind: "laser", x1: t.x1, x2: t.x2, speed, left } : null,
+      cycle:
+        speed > 0 && t.x2 > t.x1
+          ? { kind: "laser", game: c.game, x1: t.x1, x2: t.x2, speed, left }
+          : null,
     }),
   );
   return out;

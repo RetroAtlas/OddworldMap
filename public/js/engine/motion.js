@@ -130,6 +130,11 @@ const cos256 = (a) => Math.cos(((a & 255) * Math.PI) / 128);
 
 // the ticks a laser rests at an end: the engine's timer and three about it
 const LASER_REST = 15 + 3;
+// a laser's steps from edge to edge, and the ticks from its leaving one to its leaving the other
+function laserSweep(cy) {
+  const n = Math.ceil((cy.x2 - cy.x1) / cy.speed);
+  return [n, n + LASER_REST - 1];
+}
 
 // a UXB blinks its pattern: every cycle is twelve updates, the first setting
 // the flash and the third the tick light, and each digit spells so many red
@@ -338,8 +343,7 @@ export function poseAt(r, set, tick, patrolAt = tick) {
       at = st.at;
     } else if (cy.kind === "laser") {
       // out to the far edge and back, each way the sweep and then the rest
-      const n = Math.ceil((cy.x2 - cy.x1) / cy.speed);
-      const half = n + LASER_REST - 1;
+      const [n, half] = laserSweep(cy);
       const p = tick % (2 * half);
       const out = Math.min(p % half, n);
       const d = (p < half ? out : n - out) * cy.speed;
@@ -500,6 +504,17 @@ ASKS.uxb = ({ cycle }, set, T) => {
 SOUNDS.mine = { AO: plain("AO", "Mine", "RedTick", 35), AE: plain("AE", "Mine", "RedTick", 35) };
 ASKS.mine = (r, set, T) =>
   resolveRecord(r, set, T - 1)?.frame === 1 ? SOUNDS.mine[r.cycle.game] : null;
+
+// a motion detector asks on the update after the one that brings its laser to rest at an end, at
+// no volume, which asks for the row's own, and Exoddus's through the call that sides a sound
+SOUNDS.laser = {
+  AO: plain("AO", "MotionDetector", "MenuNavigation", 0),
+  AE: { ...plain("AE", "MotionDetector", "MenuNavigation", 0), routine: "camera" },
+};
+ASKS.laser = ({ cycle }, set, T) => {
+  const [n, half] = laserSweep(cycle);
+  return T % half === n + 1 ? SOUNDS.laser[cycle.game] : null;
+};
 
 // what a record sounds at a tick: what its brain, or with no brain its update,
 // asked the engine's player for on that tick and the two before it, an asking

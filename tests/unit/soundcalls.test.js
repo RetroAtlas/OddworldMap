@@ -213,7 +213,10 @@ const UNBUILT = {
   "AO HintFly L1 P2": 2,
 };
 // the records that sound, by game and type
-const SOUNDING = { AO: { HintFly: 28, UXB: 16, Mine: 152 }, AE: { UXB: 62, Mine: 233 } };
+const SOUNDING = {
+  AO: { HintFly: 28, UXB: 16, Mine: 152, MotionDetector: 12 },
+  AE: { UXB: 62, Mine: 233, MotionDetector: 18 },
+};
 
 test("soundcalls: every sound a shipped record states is a call of its object's, in code its path loads", () => {
   const unbuilt = {};
