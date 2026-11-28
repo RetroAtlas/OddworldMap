@@ -73,8 +73,10 @@ Tables = collections.namedtuple("Tables", "game volume effects bodies")
 def committed(game_key):
     """the tables the viewer ships for a game: its main volume, each effect's
     row with the tones the sidecar lists for it by bank, and the bodies those
-    name"""
+    name. The sidecar is to say it is the game's"""
     doc = json.loads((SITE / GAMES[game_key]["sounds_file"]).read_text())
+    if doc["game"] != game_key:
+        raise ValueError(f"the sidecar the site ships for {game_key} says it is {doc['game']}'s")
     effects = {word: (Effect(word, *(held[field] for field in Effect._fields[1:])), held["tones"])
                for word, held in doc["effects"].items()}
     files = dict.fromkeys(tone["file"] for _, banks in effects.values() for tones in banks.values() for tone in tones)
@@ -203,8 +205,8 @@ def main(argv=None):
         ap.error("--grid takes counts of frames to a sample that divide the 0x1000 a sample is")
     if not (SITE / GAMES[args.game]["sounds_file"]).is_file():
         sys.exit(f"the site ships no sound of {args.game}'s")
-    tables = committed(args.game)
     try:
+        tables = committed(args.game)
         if not args.what:
             if volumes or pitches or at or len(grids) > 1:
                 ap.error("a game's effects and bodies take --grid alone, and one")

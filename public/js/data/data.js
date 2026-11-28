@@ -187,7 +187,7 @@ export function loadSounds(id) {
   if (!p) {
     p = loadJson(SOUND_FILES[id]).then((d) => {
       const whole = (part) => !!part && typeof part === "object" && !Array.isArray(part);
-      if (typeof d?.volume !== "number" || !whole(d.levels) || !whole(d.effects)) {
+      if (d?.game !== id || typeof d.volume !== "number" || !whole(d.levels) || !whole(d.effects)) {
         soundData.delete(id);
         return null;
       }

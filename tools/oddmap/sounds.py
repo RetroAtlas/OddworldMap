@@ -116,15 +116,15 @@ def asked(stood, kinds):
 
 
 def sidecar(game_key, game, effects, banks, levels, volume, data):
-    """(the sidecar, {a body's file: its bytes}): the game's main volume;
-    its levels as they are read; and each effect by its word, its row and
-    the tones it keys in each bank
-    under which the map's data places an object that asks for it, a tone
-    its bank's whole record with its body's file. An effect is its row with
-    the types of object that ask for it. A type the data places nowhere
-    asks for nothing and is refused, as is an effect that keys nothing
-    under any of its objects, which would ship nothing."""
-    doc = {"volume": volume, "levels": levels, "effects": {}}
+    """(the sidecar, {a body's file: its bytes}): the game it is of, by
+    its key, which is whose law voices it; the game's main volume; its
+    levels as they are read; and each effect by its word, its row and the
+    tones it keys in each bank under which the map's data places an object
+    that asks for it, a tone its bank's whole record with its body's file.
+    An effect is its row with the types of object that ask for it. A type
+    the data places nowhere asks for nothing and is refused, as is an effect
+    that keys nothing under any of its objects, which would ship nothing."""
+    doc = {"game": game_key, "volume": volume, "levels": levels, "effects": {}}
     stood = standing(data, levels)
     files = {}
     for word, (row, kinds) in sorted(effects.items()):

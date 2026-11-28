@@ -273,6 +273,8 @@ class Trace(unittest.TestCase):
                 self.assertIn(why, self.refused(*argv))
         with tempfile.TemporaryDirectory() as bare, mock.patch.object(voice_trace, "SITE", Path(bare)):
             self.assertEqual(self.refused("AO"), "the site ships no sound of AO's")
+            (Path(bare) / "sounds_ao.json").write_text(json.dumps({"game": "AE", "volume": 100, "effects": {}}))
+            self.assertEqual(self.refused("AO"), "the sidecar the site ships for AO says it is AE's")
 
 
 if __name__ == "__main__":

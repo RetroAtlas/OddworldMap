@@ -90,10 +90,11 @@ test("sounds: the folder holds exactly the bodies the sidecars and the overlays 
   }
 });
 
-test("sounds: a sidecar is the game's main volume, each level's bank and each effect's row and tones", () => {
+test("sounds: a sidecar is its game, the game's main volume, each level's bank and each effect's row and tones", () => {
   const whole = (n, most) => Number.isInteger(n) && n >= 0 && n <= most;
   for (const [game, side] of Object.entries(SIDECARS)) {
-    assert.deepEqual(Object.keys(side), ["volume", "levels", "effects"], game);
+    assert.deepEqual(Object.keys(side), ["game", "volume", "levels", "effects"], game);
+    assert.equal(side.game, game.toUpperCase());
     assert.ok(whole(side.volume, 127), `${game} volume`);
     const records = Object.values(side.levels).flatMap((own) => {
       if (own === null) return [];

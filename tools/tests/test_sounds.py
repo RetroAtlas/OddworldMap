@@ -250,10 +250,10 @@ class Sidecar(unittest.TestCase):
             self.made(*args)
         return str(caught.exception)
 
-    def test_it_holds_the_volume_each_level_s_bank_and_each_effect_s_row_and_tones_by_bank(self):
+    def test_it_holds_its_game_the_volume_each_level_s_bank_and_each_effect_s_row_and_tones_by_bank(self):
         doc, files = self.made()
-        self.assertEqual(list(doc), ["volume", "levels", "effects"])
-        self.assertEqual(doc["volume"], 100)
+        self.assertEqual(list(doc), ["game", "volume", "levels", "effects"])
+        self.assertEqual((doc["game"], doc["volume"]), ("AO", 100))
         self.assertEqual(list(doc["levels"].items()), [("BB", {"bank": "LOUD", "reverb": 23}), ("AA", None),
                                                       ("CC", {"bank": "MUTE", "reverb": 16})])
         self.assertEqual(list(doc["effects"]), ["Hum", "Once"])
@@ -554,7 +554,8 @@ class Writing(unittest.TestCase):
             doc, files = sounds.sidecar("AO", GAME, {"Once": (ONCE, ["Lamp"]),
                                                      "Hi": (self.READ.tables["Spoken"][0], ["Fly"])},
                                         self.READ.banks, self.READ.levels, 100, self.MAP)
-            self.assertEqual(self.held(out), {"sounds_zz.json": json.dumps(doc, indent=1).encode(), **files})
+            self.assertEqual(self.held(out), {"sounds_zz.json": json.dumps({**doc, "game": "ZZ"}, indent=1).encode(),
+                                              **files})
             self.assertEqual(files, {name(ONE): ONE, name(TWO): TWO})
             self.assertEqual(list(doc["effects"]), ["Hi", "Once"])
             self.assertIn("effects: 2; bodies: 2, 96 bytes", said)
@@ -746,12 +747,13 @@ class Committed(unittest.TestCase):
                                          f"{side.name} is not of the map's objects: emit the sound again")
 
     def test_a_sidecar_is_as_the_emit_writes_one_and_names_each_body_for_bytes_the_spu_s_model_plays(self):
-        for game in games.GAMES.values():
+        for game_key, game in games.GAMES.items():
             side = SITE / game["sounds_file"]
             if not side.exists():
                 continue
             doc = json.loads(side.read_text())
             self.assertEqual(side.read_text(), json.dumps(doc, indent=1))
+            self.assertEqual(doc.get("game"), game_key, f"{side.name} is of another game: emit the sound again")
             files = sounds.named(doc, game["sounds_dir"])
             self.assertTrue(files, side.name)
             for file in files:
