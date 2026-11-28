@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Print what the PlayStation makes of the sound the site ships, off the models
-in tools/oddmap/voice.py and tools/oddmap/spu.py: what tests/unit/spu.test.js
-and tests/unit/soundmix.test.js hold the viewer's port of the two to.
+in tools/oddmap/voice.py and tools/oddmap/spu.py: what tests/unit/spu.test.js,
+tests/unit/spu-law.test.js and tests/unit/soundmix.test.js hold the viewer's
+port of the two to.
 
     python3 tools/voice_trace.py AO
     python3 tools/voice_trace.py AO HintFly E1SNDFX --volume 22 --pitch=-122
