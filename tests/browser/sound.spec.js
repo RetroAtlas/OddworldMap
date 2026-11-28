@@ -663,12 +663,13 @@ test("the hum a pass hears of a hint fly reaches the destination as its body alo
       const st = await import(u("data/state.js"));
       const audio = await import(u("ui/audio.js"));
       const mixed = await import(u("chrome/soundmix.js"));
+      const { bankOf } = await import(u("model/soundcards.js"));
       const spu = await import(u("engine/spu.js"));
       const render = await import(u("painter/render.js"));
       const spriteart = await import(u("painter/spriteart.js"));
       const { stepped } = await import(u("painter/spritepaint.js"));
       const sounds = await (await fetch("sounds_ao.json")).json();
-      const bank = mixed.bankOf(sounds, st.state.lvl, st.state.path);
+      const bank = bankOf(sounds, st.state.lvl, st.state.path);
       const grids = new Map(),
         buffers = new Map();
       for (const file of mixed.bodyFiles(sounds, bank)) {

@@ -7,7 +7,6 @@ import {
   listener,
   newMemo,
   silence,
-  soundless,
   zoomGain,
 } from "../../public/js/chrome/soundmix.js";
 import { SPRITE_ZOOM } from "../../public/js/config.js";
@@ -226,23 +225,16 @@ const PASSING = [
 ];
 
 test("soundmix: a page that plays its sounds is given no reason for silence, down to the sprites' zoom", () => {
-  assert.equal(soundless(PLAYING), null);
   assert.equal(silence(PLAYING), null);
   for (const zoom of [SPRITE_ZOOM, 0.43, 4]) assert.equal(silence({ ...PLAYING, zoom }), null);
 });
 
-test("soundmix: an embed and a release ask for no file, each saying why", () => {
-  for (const [stop, line] of LASTING) {
-    assert.equal(soundless({ ...PLAYING, ...stop }), line);
-    assert.equal(silence({ ...PLAYING, ...stop }), line);
-  }
+test("soundmix: an embed and a release are silent, each saying why", () => {
+  for (const [stop, line] of LASTING) assert.equal(silence({ ...PLAYING, ...stop }), line);
 });
 
-test("soundmix: what stills a page's sounds as it stands says why, and asks for its files all the same", () => {
-  for (const [stop, line] of PASSING) {
-    assert.equal(silence({ ...PLAYING, ...stop }), line);
-    assert.equal(soundless({ ...PLAYING, ...stop }), null);
-  }
+test("soundmix: what stills a page's sounds as it stands says why", () => {
+  for (const [stop, line] of PASSING) assert.equal(silence({ ...PLAYING, ...stop }), line);
 });
 
 test("soundmix: of several reasons for silence the first is said, the lasting ahead of the passing", () => {

@@ -5,19 +5,11 @@ import { loadBytes, loadSounds } from "../data/data.js";
 import { getSettings } from "../data/settings.js";
 import { LAYOUT, state } from "../data/state.js";
 import { HERTZ } from "../engine/spu.js";
+import { bankOf, soundless } from "../model/soundcards.js";
 import { stepped } from "../painter/spritepaint.js";
 import { armAudio, audio, wake } from "../ui/audio.js";
 import { $, cv, embedded } from "../ui/dom.js";
-import {
-  bankOf,
-  bodyBuffer,
-  bodyFiles,
-  newMemo,
-  quietPass,
-  silence,
-  soundPass,
-  soundless,
-} from "./soundmix.js";
+import { bodyBuffer, bodyFiles, newMemo, quietPass, silence, soundPass } from "./soundmix.js";
 
 const line = $("soundWhy");
 let passed; // what the passes have heard, kept for the page's life

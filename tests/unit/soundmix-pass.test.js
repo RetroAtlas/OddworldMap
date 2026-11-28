@@ -2,7 +2,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  bankOf,
   bodyBuffer,
   bodyFiles,
   hear,
@@ -18,12 +17,13 @@ import { grid, keyed, sounded } from "../../public/js/engine/spu.js";
 import { armFieldData } from "../../public/js/model/fields.js";
 import { drawX, drawY } from "../../public/js/model/geometry.js";
 import { centerCam, worldCam } from "../../public/js/model/model.js";
+import { bankOf } from "../../public/js/model/soundcards.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
 import { creature } from "./creatures.js";
 import { pitches } from "./fixtures.js";
 
 const pub = (f) => JSON.parse(readFileSync(new URL(`../../public/${f}`, import.meta.url), "utf8"));
-const data = { AO: pub("map_data_ao.json"), AE: pub("map_data_ae.json") };
+const data = { AO: pub("map_data_ao.json") };
 const sprites = pub("sprites_ao.json");
 const SOUNDS = pub("sounds_ao.json");
 const EXODDUS = pub("sounds_ae.json");
@@ -252,54 +252,6 @@ test("soundmix: an effect or a bank the sidecar does not hold is silence", () =>
   assert.deepEqual(voices(heard, SOUNDS, null), []);
   for (const effect of ["Bell", "constructor"])
     assert.deepEqual(voices([{ ...heard[0], effect }], SOUNDS, "E1SNDFX"), [], effect);
-});
-
-test("soundmix: a path sounds through the bank its level's record names, or through none", () => {
-  assert.deepEqual(
-    ["R1", "L1", "D7", "S1"].map((short) => bankOf(SOUNDS, { short }, {})),
-    ["RFSNDFX", "MLSNDFX", "D2ENDER", "OPTSNDFX"],
-  );
-  assert.equal(bankOf(SOUNDS, { short: "ZZ" }, {}), null);
-  assert.equal(bankOf({ ...SOUNDS, levels: { R1: null } }, { short: "R1" }, {}), null);
-});
-
-test("soundmix: a path that carries a section sounds through its level's ender's bank, or through none where the level has no ender", () => {
-  const through = (short, id) => bankOf(EXODDUS, ...Object.values(place("AE", short, id)));
-  assert.deepEqual(
-    [through("BA", 11), through("BA", 5), through("BW", 14), through("BW", 2), through("PV", 13)],
-    ["BAENDER", "BARRACKS", "BWENDER", "BONEWERK", "PVENDER"],
-  );
-  const section = { section: "Barracks Ender" };
-  assert.equal(bankOf(EXODDUS, { short: "BA" }, section), "BAENDER");
-  assert.equal(bankOf(EXODDUS, { short: "BA" }, { section: "" }), "BARRACKS");
-  for (const short of ["MI", "ZZ"]) assert.equal(bankOf(EXODDUS, { short }, section), null, short);
-  const levels = { BA: { bank: "BARRACKS", ender: null }, BW: null };
-  for (const short of ["BA", "BW"])
-    assert.equal(bankOf({ ...EXODDUS, levels }, { short }, section), null, short);
-  // how many of Exoddus's paths sound through each bank
-  const paths = {};
-  for (const lvl of data.AE.levels)
-    for (const path of lvl.paths) {
-      const bank = bankOf(EXODDUS, lvl, path);
-      paths[bank] = (paths[bank] ?? 0) + 1;
-    }
-  assert.deepEqual(paths, {
-    MINES: 12,
-    NECRUM: 7,
-    PARVAULT: 14,
-    PVENDER: 1,
-    SCRVAULT: 10,
-    SVENDER: 4,
-    FEECO: 11,
-    FEENDER: 3,
-    BARRACKS: 11,
-    BAENDER: 2,
-    BONEWERK: 7,
-    BWENDER: 3,
-    BREWERY: 28,
-    BRENDER: 1,
-    OPTION: 3,
-  });
 });
 
 test("soundmix: a bank's files are the bodies the tones of its effects that can be heard play, each once", () => {

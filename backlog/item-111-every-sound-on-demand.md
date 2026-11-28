@@ -1,6 +1,6 @@
 # 111. Every sound on demand
 
-**Status:** open · M0 done: the close-out, the hint flies' hum and the ticks heard beside the game with `SOUND_GAIN` at 1, and this record; M1, a Sounds section on the cards of the nine types the map sounds, under way: the store a fold is kept in stands, with the rules the map's sound shares with a card's, the catalogue, where a card voices a sound, the page's audio for a press, the live map's bodies as promises, what a press plays, the press's player, what a card's list says and the section still to come · **Effort:** large, in seven milestones one after another · **Where:** a disc machine for the reads, runs and emits of M2, M3, M5, M6 and M7, with the checkout of the console's captures for M3, then the viewer; M1 and M4 the viewer alone
+**Status:** open · M0 done: the close-out, the hint flies' hum and the ticks heard beside the game with `SOUND_GAIN` at 1, and this record; M1, a Sounds section on the cards of the nine types the map sounds, under way: the store a fold is kept in and the rules the map's sound shares with a card's stand, with the catalogue, where a card voices a sound, the page's audio for a press, the live map's bodies as promises, what a press plays, the press's player, what a card's list says and the section still to come · **Effort:** large, in seven milestones one after another · **Where:** a disc machine for the reads, runs and emits of M2, M3, M5, M6 and M7, with the checkout of the console's captures for M3, then the viewer; M1 and M4 the viewer alone
 
 **Filed:** 2026-11-28, from an inventory of 2026-11-28 of every sound both games' code can make, read off the base discs through the tree's readers and census with the pinned decomp for who makes each call, and a read of the type card for a section that plays them.
 
@@ -83,6 +83,8 @@ Held across them all:
 ## Shipped
 
 **A fold kept across visits** (`FOLD_DEFAULTS`, `foldOpen` and `keepFold` in `public/js/data/settings.js`), ahead of the card's section, which is to stand as the visitor last left it. No fold of the page outlived its visit, and the settings' kept set could hold none, keeping only the booleans a Settings row is bound to. A fold named in `FOLD_DEFAULTS` is kept under `owm:folds` only while it stands away from its default, the key going with the last, and is read from the device at each ask, so a default that changes reaches whoever left the fold alone and a device with no storage keeps every fold at its default. Nothing reads it yet. `tests/unit/settings.test.js` holds the sanitizer and the store over a stubbed storage, failing on 13 of 14 single changes to them, all but dropping the fallback to a fold's default, which only a fold open by default could show.
+
+**The rules the map's sound shares with a card's, in `model/`** (`bankOf` and `soundless` in `public/js/model/soundcards.js`), ahead of the card, which is to voice a sound by the bank a path sounds through and say the release's line from `panels/`, a folder that may not import `chrome/`. They move as they were from `public/js/chrome/soundmix.js`, the live map's modules take them from their new place, and nothing the map plays moves. Their tests move with them to `tests/unit/soundcards.test.js`, which holds every path of both games to the bank its level's record names, failing on 12 of 12 single changes to the two.
 
 ## Decided
 

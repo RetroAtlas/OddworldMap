@@ -6,6 +6,7 @@ import { resolveSounds } from "../engine/motion.js";
 import { HERTZ, SOUNDING, allot, blank, grid, keyed, pool, sounded, tones } from "../engine/spu.js";
 import { drawX, drawY, worldX, worldY } from "../model/geometry.js";
 import { cellAt } from "../model/model.js";
+import { soundless } from "../model/soundcards.js";
 import { showing } from "../painter/artorder.js";
 import { buffer } from "../ui/audio.js";
 
@@ -41,14 +42,7 @@ export function listener(view, path, layout) {
 // a path fetches its sprites
 export const zoomGain = (z) => (z < SPRITE_ZOOM ? 0 : Math.min(z, 1));
 
-// why a page asks for none of a dataset's sound, in the words of the setting's row, or null
-export function soundless(page) {
-  if (page.embedded) return "Not played in an embedded map.";
-  if (page.release) return "Only the release the map is built on plays sound.";
-  return null;
-}
-
-// why a page plays none of its objects' sounds as it stands, in the same words, or null
+// why a page plays none of its objects' sounds as it stands, in the setting's row's words, or null
 export function silence(page) {
   const lasting = soundless(page);
   if (lasting) return lasting;
@@ -107,13 +101,6 @@ export function hear(stepped, cam, memo) {
   memo.last = now;
   return { heard, cut };
 }
-
-// the bank a path sounds through, its level's ender's where it carries a section and else its
-// level's own, or null where a sidecar names none for it
-export const bankOf = (sounds, lvl, path) => {
-  const level = sounds.levels[lvl.short];
-  return (path.section ? level?.ender : level)?.bank ?? null;
-};
 
 // the files of the bodies a bank plays of a sidecar's effects that can be heard, each once
 export const bodyFiles = (sounds, bank) => [
