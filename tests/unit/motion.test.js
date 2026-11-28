@@ -16,7 +16,7 @@ import {
   setPatrolsRunning,
 } from "../../public/js/engine/motion.js";
 import { BRAINS, STARTS } from "../../public/js/engine/brains.js";
-import { play } from "../../public/js/engine/patrolkit.js";
+import { play, sound } from "../../public/js/engine/patrolkit.js";
 import { PATROL_ANIMS, anim, creature, tlv, walker, world } from "./creatures.js";
 
 test("frameAt: frame 0 stands at construction and the first tick decodes it again", () => {
@@ -662,4 +662,29 @@ test("sounds: the engine's player rolls a pitch between the ends its call gives,
   // a roll takes a byte of the dice a tick, a pitch given takes none
   const cursor = (...ends) => brainAt(bell(...ends), bells, 9).state.seed;
   assert.deepEqual([cursor(0, 0), cursor(5, 5), cursor(-127, 127)], [0, 0, 9]);
+});
+
+// a brain that asks for the sound its record states, with a pitch of its own
+BRAINS.chime = (st, now, rnd) => {
+  sound(st, rnd, st.p.stated, st.p.own);
+};
+
+test("sounds: a stated sound is asked at its statement's volume and pitch, a volume's roll taken ahead of the player's", () => {
+  const dice = [3, 200, ...new Array(254).fill(127)];
+  const said = (stated, own) =>
+    resolveSounds(creature(null, "chime", { stated, own }), { anims: {}, dice }, 1).shots[0];
+  const chime = { effect: "Chime", volume: 40 };
+  assert.deepEqual(said({ ...chime, pitch: 5 }), {
+    effect: "Chime",
+    tick: 1,
+    volume: 40,
+    pitch: 5,
+  });
+  assert.equal(said({ ...chime, pitch: 5 }, 9).pitch, 5, "a pitch stated stands over the brain's");
+  assert.equal(said(chime, 9).pitch, 9, "which is taken where the statement leaves it out");
+  assert.equal(said(chime).pitch, null, "and none where neither gives one");
+  // a byte of 3 rolls 21 of 18 to 24, and one of 200 rolls 73 of -127 to 127
+  const rolled = { effect: "Chime", tick: 1, volume: 21, pitch: 73 };
+  assert.deepEqual(said({ ...chime, volume: [18, 24], pitch: [-127, 127] }), rolled);
+  assert.deepEqual(said({ ...chime, volume: [18, 24] }, [-127, 127]), rolled, "the brain's ends");
 });

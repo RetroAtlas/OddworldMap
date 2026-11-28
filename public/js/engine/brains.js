@@ -8,7 +8,7 @@
 // No DOM, so it stays importable in bare Node.
 
 // the registry: every brain module, and the tables they fill
-export { BRAINS, MOTIONS, SPAWN_FRAME, STARTS } from "./patrolkit.js";
+export { BRAINS, MOTIONS, SOUNDS, SPAWN_FRAME, STARTS } from "./patrolkit.js";
 export { burstParts, stepEffects } from "./effects.js";
 import "./idlebrains.js";
 import "./slig.js";

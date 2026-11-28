@@ -8,10 +8,11 @@ import { camVoidX, camVoidY, gridSize, moveOnLine, raycast, tlvAt, wallHit } fro
 // absolute frame by the time a screen has loaded
 export const SPAWN_FRAME = 1000;
 
-// the brain, motion and construction tables
+// the brain, motion, construction and sound tables
 export const STARTS = {};
 export const BRAINS = {};
 export const MOTIONS = {};
+export const SOUNDS = {};
 
 // Math_RandomRange: equal ends roll nothing, a range past a byte rolls twice
 export function randomRange(st, rnd, min, max) {
@@ -31,6 +32,18 @@ export function randomRange(st, rnd, min, max) {
 export function play(st, rnd, effect, volume, low = 0, high = low) {
   const pitch = low || high ? randomRange(st, rnd, low, high) : null;
   st.sounds.push({ effect, tick: st.tick, volume, pitch });
+}
+
+// a sound asked for as its brain states it in SOUNDS, in the terms of the
+// game's own call: the game and the record whose object asks, the effect's
+// word, the rolls its code makes before the call's own, and a volume and a
+// pitch, each a number or the ends of a roll, the pitch left out where it is
+// the brain's own to give. A volume stated as a roll is rolled here, ahead of
+// the player's own roll
+export function sound(st, rnd, stated, own) {
+  const { effect, volume, pitch = own } = stated;
+  const loud = Array.isArray(volume) ? randomRange(st, rnd, ...volume) : volume;
+  play(st, rnd, effect, loud, ...[pitch].flat());
 }
 
 // a fresh game's switches: id 1 reads on, nothing else does until a device

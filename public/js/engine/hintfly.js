@@ -4,7 +4,7 @@
 // a letter. Kept in the engine's 16.16 and stepped off its sine.
 // No DOM, so it stays importable in bare Node.
 
-import { BRAINS, STARTS, cosine16, play, randomRange, sine16 } from "./patrolkit.js";
+import { BRAINS, SOUNDS, STARTS, cosine16, randomRange, sine16, sound } from "./patrolkit.js";
 
 const FP = 65536;
 const SWARM = 20; // the flies of a hint at rest
@@ -58,6 +58,22 @@ function show(st) {
 
 const fliesOf = (word) => word.reduce((n, dots) => n + dots.length, 0);
 
+// the swarm's sound as the flies' tick calls for it: a roll of a hundred that
+// decides each asking, then the volume's
+const hum = (volume, pitch) => ({
+  game: "AO",
+  object: "HintFly",
+  effect: "HintFly",
+  before: [[0, 100]],
+  volume,
+  pitch,
+});
+const HUM = (SOUNDS.hintfly = {
+  looping: hum([18, 24], [-127, 127]),
+  bound: hum([24, 30]),
+  dotted: hum([24, 30], 0),
+});
+
 // the next word's letters laid a cell apart and centred on the point, a fly
 // sent to each dot in a sixteenth of the way a tick, the pitch of its sound
 // rolled and moving on by a sixteenth of that roll a tick; the rest keep
@@ -99,9 +115,9 @@ function unwind(st) {
 // looping fly's is rolled over the sound's own range
 function stepFlies(st, rnd) {
   const own = () => st.dice[st.seed2++ & 255];
-  const hum = (i, odds, volume, low, high) => {
-    if (i !== 0 || randomRange(st, rnd, 0, 100) >= odds) return;
-    play(st, rnd, "HintFly", randomRange(st, rnd, volume, volume + 6), low, high);
+  const hummed = (i, odds, stated, pitch) => {
+    if (i !== 0 || randomRange(st, rnd, ...stated.before[0]) >= odds) return;
+    sound(st, rnd, stated, pitch);
   };
   for (let i = 0; i < st.count; i++) {
     const p = st.flies[i];
@@ -114,15 +130,15 @@ function stepFlies(st, rnd) {
         p.ry += p.vy;
         p.pitch += p.step;
       }
-      hum(i, 40, 24, p.pitch);
+      hummed(i, 40, HUM.bound, p.pitch);
     } else if (p.mode === ON_DOT) {
       if (!(own() & 3)) p.rx = p.tx + (own() & 1) * FP;
-      hum(i, 40, 24, 0);
+      hummed(i, 40, HUM.dotted);
     } else {
       p.angle = (p.angle + p.speed) & 255;
       p.rx += 5 * cosine16(p.angle);
       p.ry -= 2 * sine16(p.angle);
-      hum(i, 20, 18, -127, 127);
+      hummed(i, 20, HUM.looping);
     }
   }
 }
