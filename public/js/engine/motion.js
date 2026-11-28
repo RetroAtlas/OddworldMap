@@ -496,6 +496,11 @@ ASKS.uxb = ({ cycle }, set, T) => {
   return flash || at !== 1 ? null : SOUNDS.uxb[`${cycle.game} ${green ? "green" : "red"}`];
 };
 
+// a Mine asks on every update that finds its body's loop on its second frame
+SOUNDS.mine = { AO: plain("AO", "Mine", "RedTick", 35), AE: plain("AE", "Mine", "RedTick", 35) };
+ASKS.mine = (r, set, T) =>
+  resolveRecord(r, set, T - 1)?.frame === 1 ? SOUNDS.mine[r.cycle.game] : null;
+
 // what a record sounds at a tick: what its brain, or with no brain its update,
 // asked the engine's player for on that tick and the two before it, an asking
 // dropped three ticks on so that a frame come late plays no burst, and the

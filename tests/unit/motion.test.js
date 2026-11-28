@@ -759,6 +759,66 @@ test("sounds: a UXB placed switched off asks for nothing, nor does an armed one'
   assert.equal(resolveSounds(placed("AE", "BA", 5, 178)[1], shipped.AE.set, 3), null);
 });
 
+test("sounds: a Mine asks for its tick on every update that finds its body on its loop's second frame, four running of every eight", () => {
+  const TICKS = [6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 30, 31, 32, 33];
+  // of each game one of a screen's many, one of the background's and one of a level of its own tint or bank
+  for (const [g, short, id, place] of [
+    ["AO", "R1", 15, 52],
+    ["AO", "L1", 6, 20],
+    ["AO", "E1", 1, 3],
+    ["AE", "BR", 20, 8],
+    ["AE", "BW", 3, 42],
+    ["AE", "FD", 2, 96],
+  ]) {
+    const [flash, body] = placed(g, short, id, place);
+    const asked = askings(g, body, 33);
+    const where = `${g} ${short} P${id} #${place}`;
+    assert.deepEqual(
+      asked.map((s) => s.tick),
+      TICKS,
+      where,
+    );
+    assert.deepEqual(asked[0], { effect: "RedTick", tick: 6, volume: 35, pitch: null }, where);
+    assert.ok(
+      asked.every((s) => s.effect === "RedTick" && s.volume === 35 && s.pitch === null),
+      where,
+    );
+    assert.equal(resolveSounds(flash, shipped[g].set, 6), null, `${where}: its flash asks nothing`);
+    // the update finds the frame the tick before left the body on
+    const frames = TICKS.map((tick) => resolveRecord(body, shipped[g].set, tick - 1).frame);
+    assert.ok(
+      frames.every((frame) => frame === 1),
+      where,
+    );
+  }
+  assert.deepEqual(
+    [placed("AO", "L1", 6, 20)[1].scale, placed("AE", "BW", 3, 42)[1].scale],
+    [0.5, 0.5],
+    "a Mine at half scale asks at the same volume",
+  );
+});
+
+test("sounds: a Mine asks by its body's frame, whatever its loop, and its body is drawn as its loop stands", () => {
+  const set = { anims: { Mine: anim(3, 2, true) }, dice: [] };
+  const mine = cycled("Mine", { kind: "mine", game: "AO" });
+  const ticks = [];
+  for (let tick = 0; tick <= 13; tick++)
+    for (const s of resolveSounds(mine, set, tick).shots) if (s.tick === tick) ticks.push(tick);
+  assert.deepEqual(ticks, [4, 5, 10, 11], "the ticks after a loop of three frames, two ticks each");
+  const loop = { ...mine, cycle: null };
+  for (let tick = 0; tick <= 13; tick++)
+    assert.deepEqual(
+      resolveRecord(mine, set, tick),
+      resolveRecord(loop, set, tick),
+      `tick ${tick}`,
+    );
+  assert.deepEqual(
+    resolveSounds(mine, { anims: {}, dice: [] }, 9).shots,
+    [],
+    "one whose animation is not in asks nothing",
+  );
+});
+
 test("sounds: the engine's player rolls a pitch between the ends its call gives, and changes none where both are zero", () => {
   // dice of 127, the byte that rolls the middle of 255
   const pitch = (...ends) => resolveSounds(bell(...ends), bells, 1).shots[0].pitch;

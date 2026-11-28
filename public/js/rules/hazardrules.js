@@ -27,7 +27,7 @@ rule("AE", "Mine", (c) => {
   const layer = c.half ? 16 : 35;
   return [
     draw(c, "Mine_Flash", x, y, { layer, rgb: [128, 128, 128] }),
-    draw(c, "Mine", x, y, { layer }),
+    draw(c, "Mine", x, y, { layer, cycle: { kind: "mine", game: c.game } }),
   ];
 });
 rule("AO", "Mine", (c) => {
@@ -38,7 +38,7 @@ rule("AO", "Mine", (c) => {
   const rgb = AO_YARDS_TINT(c, [50, 50, 50], [105, 105, 105]);
   return [
     draw(c, "Mine_Flash", x, y, { layer, rgb: [128, 128, 128] }),
-    draw(c, "Mine", x, y, { layer, rgb }),
+    draw(c, "Mine", x, y, { layer, rgb, cycle: { kind: "mine", game: c.game } }),
   ];
 });
 
