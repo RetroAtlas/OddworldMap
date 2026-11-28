@@ -197,6 +197,50 @@ test("spu: a voice asked for by its frames is given so many, silent past its end
   }
 });
 
+// every body the site ships: [file, the block it ends on, the block flagged as a start, its samples,
+// their digest], and its grid: [file, its frames, their digest]
+const BODIES = [
+  ["sounds/ao/53dadcc3cf51.vb", 131, 1, 3696, "37e94dd27ba3b0ea8d9b8aceebe68e8d03ac60cd"],
+  ["sounds/ao/70dce2fd71b6.vb", 138, 1, 3892, "a02efb3cfe52325ac4fc930c98eb6a211ab02572"],
+  ["sounds/ao/98d040cbc914.vb", 222, 1, 6244, "4c4ee069c348a084e6934e569f3f16786543dd3c"],
+  ["sounds/ao/ace85db58d6d.vb", 186, 1, 5236, "8032c10de62fa8f58c8de88bd170fbf70286bae5"],
+  ["sounds/ao/c26623e8284f.vb", 195, 1, 5488, "f58aba25ac03d64ff3225fd4b4170974b2b16a0d"],
+  ["sounds/ao/e65f2a6fe42f.vb", 140, 1, 3948, "504a9fc3445dc38ed98436690635241d23c12f5a"],
+  ["sounds/ae/2af77889bef7.vb", 195, 1, 5488, "f58aba25ac03d64ff3225fd4b4170974b2b16a0d"],
+  ["sounds/ae/546ddd396871.vb", 131, 1, 3696, "37e94dd27ba3b0ea8d9b8aceebe68e8d03ac60cd"],
+  ["sounds/ae/8ce23076abc3.vb", 186, 1, 5236, "8032c10de62fa8f58c8de88bd170fbf70286bae5"],
+  ["sounds/ae/e8ae0d059b73.vb", 222, 1, 6244, "4c4ee069c348a084e6934e569f3f16786543dd3c"],
+];
+const DRAWN = [
+  ["sounds/ao/53dadcc3cf51.vb", 14737, "03e68fb1e69fa89db10fe63357e269c9520de17a"],
+  ["sounds/ao/70dce2fd71b6.vb", 15521, "6a6ead18b5cdfaeb6ff72a0852db18cb21ea8e85"],
+  ["sounds/ao/98d040cbc914.vb", 24929, "65ed05cb1561132b6dab2bc7fd44eb46d102e9de"],
+  ["sounds/ao/ace85db58d6d.vb", 20897, "277914ce04d83c3dfe83cec83b8505ef273b9172"],
+  ["sounds/ao/c26623e8284f.vb", 21905, "28d9b9bfc6ac8cbbbb1ed048736684f3704ce29e"],
+  ["sounds/ao/e65f2a6fe42f.vb", 15745, "30f21cc526ec326050f38b2819e9c0ac9adafdeb"],
+  ["sounds/ae/2af77889bef7.vb", 21905, "28d9b9bfc6ac8cbbbb1ed048736684f3704ce29e"],
+  ["sounds/ae/546ddd396871.vb", 14737, "03e68fb1e69fa89db10fe63357e269c9520de17a"],
+  ["sounds/ae/8ce23076abc3.vb", 20897, "277914ce04d83c3dfe83cec83b8505ef273b9172"],
+  ["sounds/ae/e8ae0d059b73.vb", 24929, "65ed05cb1561132b6dab2bc7fd44eb46d102e9de"],
+];
+
+test("spu: every body the site ships decodes to the model's samples and is drawn onto the model's grid", () => {
+  for (const [file, end, start, count, sha] of BODIES) {
+    const held = shipped(file);
+    assert.deepEqual(shape(held), { end, repeat: false, start }, file);
+    const { samples, loop } = decode(held);
+    assert.deepEqual([samples.length, loop, digest(samples)], [count, null, sha], file);
+  }
+  for (const [file, count, sha] of DRAWN) {
+    const frames = grid(shipped(file)).subarray(0, -2);
+    assert.deepEqual(
+      [frames.length, digest(frames.map((part) => part * 0x8000))],
+      [count, sha],
+      file,
+    );
+  }
+});
+
 // [file, pitch, frames of its voice there, their digest]
 const VOICES = [
   ["sounds/ao/e65f2a6fe42f.vb", 966, 16691, "f00e23b8841ab3be8ea90ebf7a23ed7c082ed8f9"],

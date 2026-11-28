@@ -18,9 +18,9 @@ from oddmap.paths import ROOT  # noqa: E402
 class PortLiterals(Literals):
     """the numbers the test holds the port to are the model's, over the bodies the viewer ships and over the
     bodies the test makes up"""
-    READ = 7                        # the bodies the test reads off the site: one more is a run to make here
+    READ = 9                        # the bodies the test reads off the site: one more is a run to make here
     # how often the test asks each thing a model answers: once more is a run for a test here to make
-    ASKED = {"decode": 8, "ends": 4, "gauss": 1, "grid": 6, "place": 1, "shape": 5, "step": 1, "stream": 2,
+    ASKED = {"decode": 9, "ends": 4, "gauss": 1, "grid": 7, "place": 1, "shape": 6, "step": 1, "stream": 2,
              "taken": 3, "voice": 17}
 
     @classmethod
@@ -57,6 +57,25 @@ class PortLiterals(Literals):
                     "assert.deepEqual(taken(held, count), [...samples], file);")
         for data in self.tables.bodies.values():
             self.assertEqual(list(spu.stream(data)), spu.decode(data).samples)
+
+    def test_the_samples_and_the_grid_the_test_holds_every_body_the_site_ships_to_are_the_models(self):
+        pad = int(self.one(self.spu, r"assert\.equal\(drawn\.length, count \+ (\d+), file\);"))
+        self.stands(self.spu, "for (const [file, end, start, count, sha] of BODIES) {const held = shipped(file); "
+                    "assert.deepEqual(shape(held), {end, repeat: false, start}, file); "
+                    "const {samples, loop} = decode(held); "
+                    "assert.deepEqual([samples.length, loop, digest(samples)], [count, null, sha], file);} "
+                    f"for (const [file, count, sha] of DRAWN) {{const frames = grid(shipped(file)).subarray(0, -{pad}); "
+                    "assert.deepEqual([frames.length, digest(frames.map((part) => part * 0x8000))], [count, sha], "
+                    "file);}")
+        held = [(tables, file) for tables in self.games.values() for file in tables.bodies]
+        bodies = self.table(self.spu, "const BODIES = ", ";", len(held))
+        drawn = self.table(self.spu, "const DRAWN = ", ";", len(held))
+        for (tables, file), body, grid in zip(held, bodies, drawn):
+            got = voice_trace.body(tables, file)
+            samples, frames = got["samples"], got["grids"][voice_trace.GRID]
+            self.assertEqual(body, [file, got["end"], got["start"], samples["count"], samples["digest"]])
+            self.assertEqual(grid, [file, frames["count"], frames["digest"]])
+            self.assertEqual((got["repeat"], got["loop"]), (False, None), file)
 
     def test_the_grids_the_test_draws_of_a_shipped_body_are_the_models_voice_at_each_grids_pitch(self):
         coarse = int(self.one(self.spu, r"const half = grid\(held, (\d+)\);"))
