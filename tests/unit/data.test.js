@@ -112,10 +112,10 @@ test("loadSprites refuses a sidecar of another shape, and the next ask fetches a
   }
 });
 
-// the sidecars the site carries ahead of the port of their game's law, which no game asks for
+// the sidecars the site carries of a game the page plays nothing of yet, which no game asks for
 const AHEAD = ["sounds_ae.json"];
 
-test("the games whose sound is asked for are the games the site holds a sound sidecar of, but for those carried ahead of their law", async () => {
+test("the games whose sound is asked for are the games the site holds a sound sidecar of, but for those carried ahead of the page's playing of their game", async () => {
   const held = (await readdir("public")).filter((f) => /^sounds_\w+\.json$/.test(f)).sort();
   assert.deepEqual([...Object.values(SOUND_FILES), ...AHEAD].sort(), held);
   for (const [id, file] of Object.entries(SOUND_FILES)) {

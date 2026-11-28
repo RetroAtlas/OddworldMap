@@ -110,9 +110,8 @@ export const bodyFiles = (sounds, bank) => [
 // the voices to start for what a pass heard, by a sidecar's rows and the tones a bank keys of them
 export function voices(heard, sounds, bank) {
   const out = [];
-  for (const { record, effect, volume, pitch } of heard) {
-    if (!Object.hasOwn(sounds.effects, effect)) continue;
-    for (const voice of keyed(sounds.effects[effect], bank, volume, pitch))
+  for (const { record, effect, volume, pitch } of heard)
+    for (const voice of keyed(sounds, effect, bank, volume, pitch))
       out.push({
         record,
         file: voice.file,
@@ -122,7 +121,6 @@ export function voices(heard, sounds, bank) {
         adsr1: voice.adsr1,
         adsr2: voice.adsr2,
       });
-  }
   return out;
 }
 

@@ -25,7 +25,7 @@ class PortLiterals(Literals):
               'voices([{...heard[0], effect}], SOUNDS, "E1SNDFX")': 1}
     HEARD, PLAYED = 2, 4            # the swarms the test has a pass hear, and the banks whose files it asks for
     # how often the test asks each thing a model answers: once more is a run for a test here to make
-    ASKED = {"bodyBuffer": 1, "bodyFiles": 6, "grid": 1, "keyed": 4, "sounded": 4, "voices": 11}
+    ASKED = {"bodyBuffer": 1, "bodyFiles": 6, "grid": 1, "keyed": 4, "sounded": 4, "voices": 12}
 
     @classmethod
     def setUpClass(cls):
@@ -147,7 +147,7 @@ class PortLiterals(Literals):
         bell = self.sidecar(self.mix, ["shifted"], volume=own)
         self.stands(self.mix, "const sounds = {...SOUNDS, effects: {...SOUNDS.effects, Bell: bell}}; "
                     'const asked = (volume, pitch) => voices([{record: {}, effect: "Bell", tick: 1, pitch, volume}], '
-                    'sounds, "BANK"); const want = (volume, pitch) => keyed(bell, "BANK", volume, pitch)'
+                    'sounds, "BANK"); const want = (volume, pitch) => keyed(sounds, "Bell", "BANK", volume, pitch)'
                     ".map((word) => sounded(word, sounds.volume));")
         self.stands(self.mix, f'assert.equal(voice.file, "{file}"); assert.deepEqual('
                     "[{rate: voice.rate, left: voice.left, right: voice.right}], want(volume, pitch));")
@@ -166,18 +166,35 @@ class PortLiterals(Literals):
                             r"const sounds = \{\.\.\.SOUNDS, volume: (\d+), effects: \{HintFly: row\}\};"))
         to, volume = self.one(self.mix, r"const \[voice\] = voices\(\[\{record: \{\}, "
                               rf'effect: "{self.WORD}", tick: 1, pitch: (-?\d+), volume: (\d+)\}}\], sounds, "BANK"\); '
-                              r'const \[word\] = keyed\(row, "BANK", \2, \1\);')
-        more = self.one(self.mix, rf'assert\.notEqual\(word\.left, keyed\(row, "BANK", (\d+), {to}\)\[0\]\.left\);')
+                              rf'const \[word\] = keyed\(sounds, "{self.WORD}", "BANK", \2, \1\);')
+        more = self.one(self.mix, rf'assert\.notEqual\(word\.left, keyed\(sounds, "{self.WORD}", "BANK", (\d+), {to}\)'
+                        r"\[0\]\.left\);")
         self.stands(self.mix, "assert.deepEqual([voice.rate, voice.left, voice.right], "
                     f"Object.values(sounded(word, {main}))); assert.ok(voice.left > voice.right && voice.right > 0); "
                     f"assert.notDeepEqual(sounded(word, {main}), sounded(word, SOUNDS.volume)); "
-                    f'assert.notEqual(word.pitch, keyed(row, "BANK", {volume})[0].pitch);')
+                    f'assert.notEqual(word.pitch, keyed(sounds, "{self.WORD}", "BANK", {volume})[0].pitch);')
         panned, full = self.sidecar(self.mix, ["panned"], main=main), self.sidecar(self.mix, ["panned"])
         (held,) = voice_trace.call(panned, "Row", "BANK", int(volume), int(to))
         self.assertTrue(held["gains"][0] > held["gains"][1] > 0)
         self.assertNotEqual(held["gains"], voice_trace.call(full, "Row", "BANK", int(volume), int(to))[0]["gains"])
         self.assertNotEqual(held["pitch"], voice_trace.call(panned, "Row", "BANK", int(volume))[0]["pitch"])
         self.assertNotEqual(held["left"], voice_trace.call(panned, "Row", "BANK", int(more), int(to))[0]["left"])
+
+    def test_the_voice_the_test_has_a_pass_start_of_an_asking_is_the_model_s_of_the_game_its_sidecar_says(self):
+        effect, volume = self.one(self.mix, r'const heard = \[\{record, effect: "(\w+)", tick: 1, pitch: null, '
+                                  r"volume: (\d+)\}\]; for \(const \[file, bank, rate, gain\] of ")
+        self.stands(self.mix, f"const sounds = pub(file); const [tick] = sounds.effects.{effect}.tones[bank]; "
+                    "assert.deepEqual(voices(heard, sounds, bank), [voiced(record, tick.file, rate, gain, tick)], file);")
+        made = self.table(self.mix, "for (const [file, bank, rate, gain] of ", ") {const sounds = pub(file);", 2)
+        self.assertEqual(sorted(file for file, *_ in made),
+                         sorted(voice_trace.GAMES[key]["sounds_file"] for key in self.games))
+        for key, tables in self.games.items():
+            (bank, rate, gain), = [row[1:] for row in made if row[0] == voice_trace.GAMES[key]["sounds_file"]]
+            (held,) = voice_trace.call(tables, effect, bank, int(volume))
+            tone, = tables.effects[effect][1][bank]
+            self.assertEqual([held["rate"], *held["gains"], held["reverb"]], [rate, gain, gain, True], key)
+            self.assertEqual([held[part] for part in ("file", "priority", "adsr1", "adsr2")],
+                             [tone[part] for part in ("file", "priority", "adsr1", "adsr2")], key)
 
 
 if __name__ == "__main__":

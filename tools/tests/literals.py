@@ -48,11 +48,12 @@ def tones(held):
 class Literals(unittest.TestCase):
     """the numbers a unit test of the viewer's holds its port of the two models to are the models', over
     the sidecar and the bodies the viewer ships and over the bodies and tones the test makes up"""
-    WORD, BANK = "HintFly", "E1SNDFX"
+    GAME, WORD, BANK = "AO", "HintFly", "E1SNDFX"
 
     @classmethod
     def setUpClass(cls):
-        cls.tables = voice_trace.committed("AO")
+        cls.games = {key: voice_trace.committed(key) for key in ("AO", "AE")}
+        cls.tables = cls.games[cls.GAME]
         cls.spu, cls.law, cls.mix = (source(name) for name in ("spu.test.js", "spu-law.test.js",
                                                                "soundmix.test.js"))
         cls.row, banks = cls.tables.effects[cls.WORD]
@@ -91,10 +92,11 @@ class Literals(unittest.TestCase):
         self.stands(held, 'const digest = (samples) => createHash("sha1") '
                     '.update(new Uint8Array(Int16Array.from(samples).buffer)) .digest("hex");')
 
-    def sidecar(self, held, names, main=None, **row):
-        """the tables of a sidecar whose one row keys, in a bank of its own, tones a test makes of the hum's"""
+    def sidecar(self, held, names, main=None, game=GAME, **row):
+        """the tables of a game's sidecar whose one row keys, in a bank of its own, tones a test makes of the
+        hum's"""
         made = dict(tones(held), HUM={})
-        return voice_trace.Tables("AO", self.tables.volume if main is None else main,
+        return voice_trace.Tables(game, self.tables.volume if main is None else main,
                                   {"Row": (self.row._replace(**row), {"BANK": [{**self.hum, **made[name]}
                                                                                for name in names]})}, {})
 

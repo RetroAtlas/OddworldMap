@@ -603,7 +603,7 @@ test("soundmix: an asking is voiced by its own effect's row, at its volume and i
   const asked = (volume, pitch) =>
     voices([{ record: {}, effect: "Bell", tick: 1, pitch, volume }], sounds, "BANK");
   const want = (volume, pitch) =>
-    keyed(bell, "BANK", volume, pitch).map((word) => sounded(word, sounds.volume));
+    keyed(sounds, "Bell", "BANK", volume, pitch).map((word) => sounded(word, sounds.volume));
   for (const [volume, pitch] of [
     [30, null],
     [30, 0],
@@ -636,12 +636,29 @@ test("soundmix: a voice's sides are its tone's own, each by its gain and the sid
     sounds,
     "BANK",
   );
-  const [word] = keyed(row, "BANK", 24, -40);
+  const [word] = keyed(sounds, "HintFly", "BANK", 24, -40);
   assert.deepEqual([voice.rate, voice.left, voice.right], Object.values(sounded(word, 100)));
   assert.ok(voice.left > voice.right && voice.right > 0);
   assert.notDeepEqual(sounded(word, 100), sounded(word, SOUNDS.volume));
-  assert.notEqual(word.pitch, keyed(row, "BANK", 24)[0].pitch);
-  assert.notEqual(word.left, keyed(row, "BANK", 25, -40)[0].left);
+  assert.notEqual(word.pitch, keyed(sounds, "HintFly", "BANK", 24)[0].pitch);
+  assert.notEqual(word.left, keyed(sounds, "HintFly", "BANK", 25, -40)[0].left);
+});
+
+test("soundmix: an asking is voiced by the law of the game its sidecar says it is", () => {
+  const record = {};
+  const heard = [{ record, effect: "RedTick", tick: 1, pitch: null, volume: 35 }];
+  for (const [file, bank, rate, gain] of [
+    ["sounds_ae.json", "MINES", 4, 0.17083995044231415],
+    ["sounds_ao.json", "RFSNDFX", 4, 0.047055233269929886],
+  ]) {
+    const sounds = pub(file);
+    const [tick] = sounds.effects.RedTick.tones[bank];
+    assert.deepEqual(
+      voices(heard, sounds, bank),
+      [voiced(record, tick.file, rate, gain, tick)],
+      file,
+    );
+  }
 });
 
 test("soundmix: a swarm whose level's bank keys nothing of the row asks all the same, and is silence", () => {

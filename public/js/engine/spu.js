@@ -1,4 +1,4 @@
-// What the SPU makes of a sample body and a pitch, and how Oddysee voices an effect's row.
+// What the SPU makes of a sample body and a pitch, and how each game voices an effect's row.
 
 import { SOUND_GRID } from "../config.js";
 
@@ -171,9 +171,10 @@ export function grid(body, finer = SOUND_GRID) {
   return out;
 }
 
-// what a player holds a volume between
+// what a player holds a side between
 const QUIET = 10,
   LOUD = 127;
+const WHOLE = 127; // a volume that lowers nothing
 const CENTRE = 64; // the pan of two sides alike, from the left's 0 to the right's 127
 const FULL = 0x3fff; // a side at its fullest
 const MIDDLE = 60; // the note a tone sounds its centre at
@@ -185,10 +186,29 @@ const PITCHES = Array.from({ length: 12 * STEPS }, (_, place) =>
   Math.floor(0x1000 * 2 ** (place / (12 * STEPS))),
 );
 
+// what a game's build of the sound library has apart from the other's
+const BUILDS = {
+  AO: { signed: false, least: QUIET, given: false, squared: true },
+  AE: { signed: true, least: 1, given: true, squared: false },
+};
+
+function build(game) {
+  if (!Object.hasOwn(BUILDS, game))
+    throw new Error(`${game}'s is no build of the library the port knows`);
+  return BUILDS[game];
+}
+
 const s16 = (value) => (value << 16) >> 16;
 
-// a volume as a player hands it on
-export const clamp = (volume) => (volume < QUIET ? QUIET : volume >= LOUD ? LOUD : volume);
+// a byte where the builds part in reading it
+const signed = (game, byte) => (build(game).signed ? (byte << 24) >> 24 : byte & 0xff);
+
+// a volume as a player hands it on, held from the least it takes
+export const clamp = (volume, least = QUIET) =>
+  volume < least ? least : volume >= LOUD ? LOUD : volume;
+
+// two thirds of a volume, cut toward zero
+export const thirds = (volume) => ((2 * volume) / 3) | 0;
 
 // [the volume, the pan] the library makes of two sides
 export function balance(left, right) {
@@ -213,10 +233,11 @@ function raised(word, steps) {
   return by > 0 ? (word << by) & 0xffff : word >> -by;
 }
 
-// the pitch a tone is keyed at
-export function pitch(note, tone) {
-  const steps = (note & 0xff) + MIDDLE - tone.centre;
-  const sixteenths = Math.min(tone.shift >> 3, STEPS - 1);
+// the pitch a game keys a tone at
+export function pitch(game, note, tone) {
+  const steps = signed(game, note) + MIDDLE - signed(game, tone.centre);
+  const shift = signed(game, tone.shift);
+  const sixteenths = Math.min(((shift < 0 ? shift + 7 : shift) >>> 3) & 0xffff, STEPS - 1);
   return raised(half((steps - 12 * whole(steps)) * STEPS + sixteenths), steps);
 }
 
@@ -231,18 +252,21 @@ export function repitch(note, fine, tone) {
 // [the semitones, the 128ths of one above them] of a pitch in 128ths of a semitone
 export const bend = (to) => (to >= 0 ? [to >> 7, to & 127] : [~(-to >> 7), (to - 1) & 127]);
 
-// [the left, the right] a voice of a tone is keyed at, its bank and program whole and centred
-export function sides(volume, pan, tone) {
+// [the left, the right] a game keys a tone's voice at, its bank and program whole and centred
+export function sides(game, volume, pan, tone) {
   // whole, the fullest being 127 times 129
-  const level = ((volume & 0xff) * FULL) / 127;
-  let left = Math.floor((level * tone.volume) / 127),
+  const level = (signed(game, volume) * FULL) / WHOLE;
+  const through = level * WHOLE * signed(game, tone.volume);
+  let left = Math.floor((through >>> 0) / (WHOLE * WHOLE)),
     right = left;
   for (const across of [tone.pan, pan]) {
     if (across < CENTRE) right = Math.floor((right * across) / (CENTRE - 1));
     else left = Math.floor(((left * (127 - across)) >>> 0) / (CENTRE - 1));
   }
-  const squared = (side) => Math.floor(((side * side) >>> 0) / FULL) & 0xffff;
-  return [squared(left), squared(right)];
+  const kept = build(game).squared
+    ? (side) => Math.floor(((side * side) >>> 0) / FULL) & 0xffff
+    : (side) => side & 0xffff;
+  return [kept(left), kept(right)];
 }
 
 // the word the SPU's main volume is set to by the volume the game hands the library
@@ -260,17 +284,38 @@ export function gain(word) {
 // the tones a sidecar's row keys in a bank, in the key-on's order
 export const tones = (row, bank) => row.tones[bank] ?? [];
 
-// the voices the game's player keys of a row in a bank, at a volume and changed to a pitch, or none
-export function keyed(row, bank, volume, to = null) {
-  const side = clamp(s16(volume & 0xffff ? volume : row.volume));
+// a row's own volume, as its game's build reads it
+const own = (game, row) => (build(game).signed ? signed(game, row.volume) : row.volume);
+
+// the volume a call of a sidecar's game asks its player for of an effect, for an object drawn at
+// half scale or not
+export function asked(sounds, effect, volume, half) {
+  const { game } = sounds;
+  const { given } = build(game);
+  if (!Object.hasOwn(sounds.effects, effect)) return volume;
+  const row = sounds.effects[effect];
+  // a call lowers the row's own volume alone, or a volume it is given too
+  if (!given) return !(volume & 0xffff) && half ? thirds(own(game, row)) : volume;
+  const stands = volume & 0xffff ? volume : own(game, row);
+  return half ? thirds(s16(stands)) : stands;
+}
+
+// the voices the player of a sidecar's game keys of an effect in a bank, at a volume and changed to
+// a pitch, or none
+export function keyed(sounds, effect, bank, volume, to = null) {
+  const { game } = sounds;
+  const { least } = build(game);
+  if (!Object.hasOwn(sounds.effects, effect)) return [];
+  const row = sounds.effects[effect];
+  const side = clamp(s16(volume & 0xffff ? volume : own(game, row)), least);
   const [loud, pan] = balance(side, side);
   const [semitones, fine] = to === null ? [0, 0] : bend(s16(to));
   return tones(row, bank).map((tone) => {
-    const [left, right] = sides(loud, pan, tone);
-    const own = pitch(row.note, tone);
+    const [left, right] = sides(game, loud, pan, tone);
+    const struck = pitch(game, row.note, tone);
     return {
       file: tone.file,
-      pitch: to === null ? own : repitch(row.note + semitones, fine, tone),
+      pitch: to === null ? struck : repitch(row.note + semitones, fine, tone),
       left,
       right,
       adsr1: tone.adsr1,

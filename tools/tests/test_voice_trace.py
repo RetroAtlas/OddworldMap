@@ -108,7 +108,7 @@ class Trace(unittest.TestCase):
     def test_calls_are_each_volume_at_each_pitch_and_one_the_model_refuses_is_told_in_its_words(self):
         got = voice_trace.calls(TABLES, "Bell", "ONE", [50, 200], [-7809, 16], 2)
         self.assertEqual({key: held for key, held in got.items() if key != "calls"},
-                         {"game": "AO", "effect": "Bell", "bank": "ONE", "grid": 2})
+                         {"game": "AO", "effect": "Bell", "bank": "ONE", "grid": 2, "half": False})
         self.assertEqual([(made["volume"], made["pitch"], sorted(made)[1]) for made in got["calls"]],
                          [(50, -7809, "refused"), (50, 16, "voices"), (200, -7809, "refused"), (200, 16, "voices")])
         self.assertEqual(got["calls"][0]["refused"],
@@ -134,6 +134,21 @@ class Trace(unittest.TestCase):
                           for tables in (theirs, TABLES)], [[(774, 774), (609, 193)], [(101, 101), (62, 6)]])
         self.assertEqual([held["pitch"] for held in voice_trace.call(theirs, "Bell", "ONE", 50, 16)], [4125, 2307])
         self.assertEqual(voice_trace.calls(theirs, "Bell", "ONE", [6])["game"], "AE")
+
+    def test_a_call_for_an_object_at_half_scale_asks_its_player_for_two_thirds_as_its_game_s_law_has_it(self):
+        theirs = TABLES._replace(game="AE")
+        for tables, volume, asked in ((TABLES, 0, 33), (TABLES, 30, 30), (TABLES, 0x10000, 33), (theirs, 0, 33),
+                                      (theirs, 30, 20), (theirs, 2, 1), (theirs, 1, 0), (theirs, 0x10032, 33)):
+            with self.subTest(game=tables.game, volume=volume):
+                self.assertEqual(voice_trace.call(tables, "Bell", "ONE", volume, half=True),
+                                 voice_trace.call(tables, "Bell", "ONE", asked))
+        self.assertNotEqual(voice_trace.call(theirs, "Bell", "ONE", 30, half=True),
+                            voice_trace.call(theirs, "Bell", "ONE", 30))
+        self.assertEqual(voice_trace.call(TABLES, "Bell", "ONE", 0, 16, 2, True),
+                         voice_trace.call(TABLES, "Bell", "ONE", 33, 16, 2))
+        got = voice_trace.calls(theirs, "Bell", "ONE", [30], [None, 16], 2, True)
+        self.assertEqual((got["half"], [made["voices"] for made in got["calls"]]),
+                         (True, [voice_trace.call(theirs, "Bell", "ONE", 20, to, 2) for to in (None, 16)]))
 
     def test_samples_are_told_by_their_count_their_digest_the_first_that_sounds_and_their_ends(self):
         self.assertEqual(voice_trace.told([0, 0, 5, -3, 7]), {
@@ -231,6 +246,10 @@ class Trace(unittest.TestCase):
         self.assertEqual(self.printed("AO", "--grid", "2"), read(voice_trace.sweep(shipped, 2)))
         self.assertEqual(self.printed("AO", "HintFly", "D2ENDER"),
                          read(voice_trace.calls(shipped, "HintFly", "D2ENDER")))
+        theirs = voice_trace.committed("AE")
+        got = self.printed("AE", "MenuNavigation", "MINES", "--half", "--volume", "0,30")
+        self.assertEqual(got, read(voice_trace.calls(theirs, "MenuNavigation", "MINES", [0, 30], half=True)))
+        self.assertEqual([made["voices"][0]["left"] for made in got["calls"]], [0x810, 0xA14])
         got = self.printed("AO", "HintFly", "E1SNDFX", "--volume", "22,0x18", "--pitch=-122..-120,5", "--grid", "2")
         self.assertEqual(got, read(voice_trace.calls(shipped, "HintFly", "E1SNDFX", [22, 24], [-122, -121, -120, 5],
                                                      2)))
@@ -249,19 +268,21 @@ class Trace(unittest.TestCase):
             (("AO", "--volume", "5"), "a game's effects and bodies take --grid alone, and one"),
             (("AO", "--pitch", "5"), "a game's effects and bodies take --grid alone, and one"),
             (("AO", "--at", "5"), "a game's effects and bodies take --grid alone, and one"),
+            (("AO", "--half"), "a game's effects and bodies take --grid alone, and one"),
             (("AO", "--grid", "4,2"), "a game's effects and bodies take --grid alone, and one"),
             (("AO", "--grid", "3"), "--grid takes counts of frames to a sample that divide"),
             (("AO", "--grid", "0"), "--grid takes counts of frames to a sample that divide"),
             (("AO", "--grid", "8192"), "--grid takes counts of frames to a sample that divide"),
             ((*held, "--grid", "4,3"), "--grid takes counts of frames to a sample that divide"),
-            ((*call, "--at", "5"), "a call takes --volume, --pitch and one --grid"),
-            ((*call, "--grid", "4,2"), "a call takes --volume, --pitch and one --grid"),
+            ((*call, "--at", "5"), "a call takes --volume, --pitch, --half and one --grid"),
+            ((*call, "--grid", "4,2"), "a call takes --volume, --pitch, --half and one --grid"),
             ((*call, "--volume", "loud"), "--volume takes whole numbers between commas"),
             ((*call, "--pitch", "5..3"), "--pitch takes whole numbers between commas"),
             ((*call, "--pitch", "5.."), "--pitch takes whole numbers between commas"),
             ((*call, "--pitch", "..5"), "--pitch takes whole numbers between commas"),
             ((*held, "--volume", "5"), "a body takes --at and --grid"),
             ((*held, "--pitch", "5"), "a body takes --at and --grid"),
+            ((*held, "--half"), "a body takes --at and --grid"),
             ((*held, "--at", "1.5"), "--at takes whole numbers between commas"),
             ((*held, "--at", "0"), "a voice that never ends, asked for all its frames"),
             (("AO", "HintFly", "NOWHERE"), "the sidecar lists no effect HintFly in a bank NOWHERE"),
