@@ -60,18 +60,19 @@ const fliesOf = (word) => word.reduce((n, dots) => n + dots.length, 0);
 
 // the swarm's sound as the flies' tick calls for it: a roll of a hundred that
 // decides each asking, then the volume's
-const hum = (volume, pitch) => ({
+const hum = (routine, volume, pitch) => ({
   game: "AO",
   object: "HintFly",
+  routine,
   effect: "HintFly",
   before: [[0, 100]],
   volume,
   pitch,
 });
 const HUM = (SOUNDS.hintfly = {
-  looping: hum([18, 24], [-127, 127]),
-  bound: hum([24, 30]),
-  dotted: hum([24, 30], 0),
+  looping: hum("plain", [18, 24], [-127, 127]),
+  bound: hum("pitched", [24, 30]),
+  dotted: hum("pitched", [24, 30], 0),
 });
 
 // the next word's letters laid a cell apart and centred on the point, a fly

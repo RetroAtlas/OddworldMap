@@ -44,9 +44,12 @@ const says = (held, s) =>
 
 // the calls that hand the player no pitch, which is then the effect's own row's
 const UNPITCHED = ["plain", "camera"];
+// the routines a statement's call can be made through
+const ROUTINES = [...UNPITCHED, "pitched"];
 // whether a statement is a row's call, in everything it says
 function fits(s, row, effects) {
   if (!row.owners.some((owner) => owner.split(": ")[0] === s.object)) return false;
+  if (row.routine !== s.routine) return false;
   if (!oneOf(row.effect).includes(s.effect) || !says(row.volume, s.volume)) return false;
   const pitched = row.routine === "pitched";
   if (pitched ? !says(row.pitch, s.pitch) : !UNPITCHED.includes(row.routine)) return false;
@@ -58,16 +61,16 @@ function fits(s, row, effects) {
   return orders !== null && orders.some((taken) => isDeepStrictEqual(taken, order));
 }
 
-test("soundcalls: a statement names a game's record and an effect's word, and gives numbers and rolls' ends", () => {
+test("soundcalls: a statement names a game's record, a routine and an effect's word, and gives numbers and rolls' ends", () => {
   const ends = (v) => Array.isArray(v) && v.length === 2 && v.every(Number.isInteger);
   const given = (v) => v === undefined || Number.isInteger(v) || ends(v);
   assert.ok(GAMES.some((g) => stated(g).length));
   for (const [by, held] of Object.entries(SOUNDS))
     for (const [name, s] of Object.entries(held)) {
       const where = `${by} ${name}`;
-      const { game, object, effect, before = [], volume, pitch, ...rest } = s;
+      const { game, object, routine, effect, before = [], volume, pitch, ...rest } = s;
       assert.deepEqual(rest, {}, where);
-      assert.ok(GAMES.includes(game), where);
+      assert.ok(GAMES.includes(game) && ROUTINES.includes(routine), where);
       assert.ok(
         data[game].levels.some((l) => l.paths.some((p) => p.tlvs.some((t) => t.name === object))),
         where,
@@ -118,13 +121,15 @@ test("soundcalls: the hint fly's three sounds are its two calls in the table, by
 
 test("soundcalls: a statement fits a row by each thing it says", () => {
   const hum = { game: "AO", object: "HintFly", effect: "HintFly", before: [[0, 100]] };
-  const looping = { ...hum, volume: [18, 24], pitch: [-127, 127] };
-  const bound = { ...hum, volume: [24, 30], pitch: undefined };
+  const looping = { ...hum, routine: "plain", volume: [18, 24], pitch: [-127, 127] };
+  const bound = { ...hum, routine: "pitched", volume: [24, 30], pitch: undefined };
   assert.ok(fits(looping, LOOPING, OWN));
   assert.ok(fits(bound, BOUND, OWN));
   assert.ok(fits({ ...bound, pitch: 0 }, BOUND, OWN), "a number the row has among several");
   const not = (s, row, why) => assert.ok(!fits(s, row, OWN), why);
   not({ ...looping, object: "Bat" }, LOOPING, "another object");
+  not({ ...looping, routine: "camera" }, LOOPING, "another routine");
+  not({ ...bound, routine: "plain" }, BOUND, "the plain call where the row's is at a pitch");
   not({ ...looping, effect: "Tick" }, LOOPING, "another effect");
   not({ ...looping, volume: [18, 25] }, LOOPING, "a roll of other ends");
   not({ ...looping, volume: 18 }, LOOPING, "a number where the row has a roll");
@@ -157,8 +162,16 @@ test("soundcalls: a statement fits a row by each thing it says", () => {
   not({ ...bound, volume: 24 }, BOUND, "a number where the row has a roll");
   not(bound, { ...BOUND, pitch: 0 }, "a pitch left to the brain where the row has a number");
   not(bound, { ...BOUND, pitch: "roll(0, 9)" }, "or a roll");
-  not(bound, { ...BOUND, routine: "mono" }, "a routine the fit does not read");
-  const tick = { game: "AO", object: "UXB", effect: "Tick", volume: 35, pitch: 0 };
+  const mono = { ...bound, routine: "mono" };
+  not(mono, { ...BOUND, routine: "mono" }, "a routine the fit does not read");
+  const tick = {
+    game: "AO",
+    object: "UXB",
+    routine: "plain",
+    effect: "Tick",
+    volume: 35,
+    pitch: 0,
+  };
   const row = {
     owners: ["UXB: update", "Mine: slot 9"],
     routine: "plain",
@@ -174,6 +187,10 @@ test("soundcalls: a statement fits a row by each thing it says", () => {
   assert.ok(fits(tick, { ...row, dice: [[], ["roll(0, 3)"]] }, OWN));
   not(tick, { ...row, dice: [["roll(0, 3)"]] }, "a roll the statement leaves out");
   not(tick, { ...row, dice: null }, "dice in more orders than the table keeps");
+  const sided = { ...row, routine: "camera", direction: "s16(call@8)" };
+  assert.ok(fits({ ...tick, routine: "camera" }, sided, OWN), "a call by the camera");
+  not(tick, sided, "the plain call where the row's is by the camera");
+  not({ ...tick, routine: "camera", pitch: 5 }, sided, "which hands the player no pitch either");
 });
 
 // the records the console never makes, their path's factories building none
