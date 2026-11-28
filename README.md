@@ -50,7 +50,7 @@ python3 tools/build_map.py --game AE --disc "/path/to/Exoddus (Disc 1).bin" "/pa
 
 Beside the builder, [tools/visit.py](tools/visit.py) writes a PlayStation memory card whose saves start either game at the place a permalink names, so what the map shows can be checked against the game itself, [tools/relive_export.py](tools/relive_export.py) and its siblings write every path as the level editor's JSON and run each document through the editor's own reader, [tools/hintfly_verify.py](tools/hintfly_verify.py), [tools/fallingitem_verify.py](tools/fallingitem_verify.py) and [tools/well_verify.py](tools/well_verify.py) run a disc's own hint fly, falling item and well code beside the models the viewer's are tested against, [tools/voice_verify.py](tools/voice_verify.py) runs each game's own voicing of a sound effect beside a model of it, and [tools/spu_verify.py](tools/spu_verify.py) holds a model of the console's sound chip to captures of a console's own voice.
 
-[tools/sound_calls.py](tools/sound_calls.py) reads off the same images every call the games' code makes for a sound effect, with what each is handed and the object it belongs to, into a committed table a game ([docs/sound.md](docs/sound.md)).
+[tools/sound_calls.py](tools/sound_calls.py) reads off the same images every call the games' code makes for a sound effect, with what each is handed and the object it belongs to, into a committed table a game that the sounds the map's objects make are tested against ([docs/sound.md](docs/sound.md)).
 
 ## Where the rest is
 
