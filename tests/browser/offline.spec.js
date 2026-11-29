@@ -115,3 +115,111 @@ test("storing a release's file retires that file's earlier copies, and nothing e
   await expect.poll(stored, POLL).toEqual([BASE, OTHER, PLACE, own].sort());
   expect(errors).toEqual([]);
 });
+
+// the bucket the worker keeps the sound files in, by its own name for it
+const SOUNDS = /^const SOUNDS = "([^"]+)";$/m.exec(pub("sw.js"))[1];
+const E1 = JSON.parse(pub("sounds_ao.json")).banks.E1SNDFX;
+const HUM = "sounds/ao/e65f2a6fe42f.vb";
+
+// the setting on over a view, with the worker controlling the page
+async function keeping(page) {
+  await page.goto("/#AO/R1/15/9781/786/1.00");
+  await settle(page, VIEW);
+  await page.click("#settingsBtn");
+  await page.check("#sCacheMap");
+  await page.click("#settingsClose");
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+}
+
+test("storing a bank's file retires that game's other files of the bank, and nothing else", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  // a file of another bank, the other game's file of a bank of the name, a body and a stale copy
+  const OTHER = "sounds/ao/banks/E2SNDFX.000000000000.json";
+  const THEIRS = "sounds/ae/banks/E1SNDFX.000000000000.json";
+  const BODY = "sounds/ao/000000000000.vb";
+  const OLD = "sounds/ao/banks/E1SNDFX.000000000000.json";
+  await keeping(page);
+  await page.evaluate(
+    async ({ name, seeded }) => {
+      const cache = await caches.open(name);
+      for (const f of seeded) await cache.put(new URL(f, location.href).href, new Response(f));
+    },
+    { name: SOUNDS, seeded: [OTHER, THEIRS, BODY, OLD] },
+  );
+  await page.evaluate(
+    async (files) => {
+      for (const f of files) await (await fetch(f)).blob();
+    },
+    [E1, HUM],
+  );
+  const stored = () =>
+    page.evaluate(async (name) => {
+      const keys = await (await caches.open(name)).keys();
+      return keys.map((k) => new URL(k.url).pathname.slice(1)).sort();
+    }, SOUNDS);
+  await expect.poll(stored, POLL).toEqual([BODY, OTHER, THEIRS, E1, HUM].sort());
+  expect(errors).toEqual([]);
+});
+
+test("a sound file the worker keeps is answered from its bucket ahead of the network", async ({
+  page,
+}) => {
+  await keeping(page);
+  await page.evaluate(
+    async ({ name, files }) => {
+      const cache = await caches.open(name);
+      for (const f of files)
+        await cache.put(new URL(f, location.href).href, new Response(`kept ${f}`));
+    },
+    { name: SOUNDS, files: [E1, HUM] },
+  );
+  const read = await page.evaluate(
+    async (files) => Promise.all(files.map(async (f) => (await fetch(f)).text())),
+    [E1, HUM],
+  );
+  expect(read).toEqual([`kept ${E1}`, `kept ${HUM}`]);
+});
+
+// the sound files the worker's bucket holds, by their paths
+const kept = (page) =>
+  page.evaluate(async (name) => {
+    if (!(await caches.has(name))) return [];
+    const keys = await (await caches.open(name)).keys();
+    return keys.map((k) => new URL(k.url).pathname.slice(1)).sort();
+  }, SOUNDS);
+
+test("a sound file the network answers with an error is not stored, and the next ask goes to the network", async ({
+  page,
+}) => {
+  const GONE = "sounds/ao/000000000001.vb";
+  await keeping(page);
+  const answered = await page.evaluate(
+    async (files) => {
+      const statuses = [];
+      for (const f of files) statuses.push((await fetch(f)).status);
+      return statuses;
+    },
+    [GONE, HUM, GONE],
+  );
+  expect(answered).toEqual([404, 200, 404]);
+  await expect.poll(() => kept(page), POLL).toEqual([HUM]);
+});
+
+test("with the setting switched off, a sound file the worker still answers for is not stored", async ({
+  page,
+}) => {
+  await keeping(page);
+  await page.click("#settingsBtn");
+  await page.uncheck("#sCacheMap");
+  await page.click("#settingsClose");
+  await page.waitForFunction(async () =>
+    (await caches.keys()).every((n) => !/^(cams|shell|sounds)-/.test(n)),
+  );
+  await page.evaluate(async (file) => {
+    await (await fetch(file)).blob();
+  }, HUM);
+  expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  expect(await kept(page)).toEqual([]);
+});

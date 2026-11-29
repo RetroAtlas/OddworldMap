@@ -335,7 +335,35 @@ test("the connection coming back asks again for a sound file that failed", async
   await expect(why(page)).toHaveText(FAILED);
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
   await expect(why(page)).toBeHidden();
-  await expect.poll(() => asked, POLL).toEqual([INDEX, BANK, ...BODIES, BODY]);
+  await expect.poll(() => asked, POLL).toEqual([INDEX, BANK, ...BODIES, INDEX, BODY]);
+});
+
+test("a body gone missing has the game's index asked for again, and the body the new index names is asked for", async ({
+  page,
+}) => {
+  const asked = soundFiles(page);
+  const site = (file) => new URL(`../../public${file}`, import.meta.url);
+  const index = JSON.parse(readFileSync(site(INDEX), "utf8"));
+  const [renamed, moved] = [
+    "/sounds/ao/banks/E1SNDFX.ffffffffffff.json",
+    "/sounds/ao/ffffffffffff.vb",
+  ];
+  let indexes = 0;
+  await page.route(`**${INDEX}`, (route) =>
+    ++indexes === 1
+      ? route.continue()
+      : route.fulfill({ json: { ...index, banks: { ...index.banks, E1SNDFX: renamed.slice(1) } } }),
+  );
+  await page.route(`**${renamed}`, (route) =>
+    route.fulfill({
+      contentType: "application/json",
+      body: readFileSync(site(BANK), "utf8").replaceAll(BODY.slice(1), moved.slice(1)),
+    }),
+  );
+  await page.route(`**${BODY}`, (route) => route.abort());
+  await page.route(`**${moved}`, (route) => route.fulfill({ body: readFileSync(site(BODY)) }));
+  await atHint(page);
+  await expect.poll(() => asked, POLL).toEqual([INDEX, BANK, ...BODIES, INDEX, renamed, moved]);
 });
 
 test("a kept setting makes no context until the page hears a press, and a voice starts after it", async ({

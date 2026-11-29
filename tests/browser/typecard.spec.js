@@ -392,12 +392,20 @@ test("a press clears the line its sound's last failure left", async ({ page }) =
   await expect(line(page)).toBeEmpty();
 });
 
-test("offline, a press says sounds are not kept for offline use", async ({ page, context }) => {
+// what an offline line says with the device keeping no sound
+const UNKEPT = "“Keep the map on this device” in Settings keeps the sounds you play.";
+
+test("offline, a press of a sound not on the device says it plays once back online", async ({
+  page,
+  context,
+}) => {
   await card(page, "UXB", { folds: { sounds: true } });
   await expect(sound(page, RED_TICK)).toBeVisible();
   await context.setOffline(true);
   await sound(page, RED_TICK).click();
-  await expect(line(page)).toHaveText("Sounds aren't kept for offline use yet.");
+  await expect(line(page)).toHaveText(
+    `This sound isn't on this device yet. It plays once you're back online. ${UNKEPT}`,
+  );
 });
 
 test("back online, a card that could not list its sounds lists them", async ({ page, context }) => {
@@ -408,7 +416,9 @@ test("back online, a card that could not list its sounds lists them", async ({ p
   await settle(page, ZONE);
   await context.setOffline(true);
   await opened(page, "UXB");
-  await expect(line(page)).toHaveText("Sounds aren't kept for offline use yet.");
+  await expect(line(page)).toHaveText(
+    `These sounds aren't on this device yet. They list once you're back online. ${UNKEPT}`,
+  );
   await context.setOffline(false);
   await expect(sound(page, RED_TICK)).toBeVisible();
   await expect(line(page)).toBeEmpty();

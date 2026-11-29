@@ -2,7 +2,7 @@
 // its buffer, and the setting's line.
 
 import { SOUND_GAIN } from "../config.js";
-import { loadBank, loadBytes, loadSounds } from "../data/data.js";
+import { loadBank, loadBytes, loadSounds, refreshSounds } from "../data/data.js";
 import { getSettings } from "../data/settings.js";
 import { LAYOUT, state } from "../data/state.js";
 import { HERTZ } from "../engine/spu.js";
@@ -109,10 +109,19 @@ function ask() {
     banks.set(file, null);
     loadBank(sounds, bank).then((held) => {
       banks.set(file, held || false);
+      if (held) loadSounds(G.id).then((latest) => adopt(G.id, latest));
       sync();
     });
   }
   for (const each of standing(sounds).files) body(each);
+}
+
+// a newer index a file gone missing brought, taken for the files it names
+function adopt(game, latest) {
+  if (latest && indexes[game] && latest !== indexes[game]) {
+    indexes[game] = latest;
+    sync();
+  }
 }
 
 // a body asked for once a visit, drawn onto its grid as it lands
@@ -127,6 +136,9 @@ function body(file) {
         /* bytes that are no body */
       }
       bodies.set(file, drawn);
+      const game = state.data.id;
+      if (!bytes && indexes[game])
+        refreshSounds(indexes[game]).then((latest) => adopt(game, latest));
       say();
       return drawn;
     });

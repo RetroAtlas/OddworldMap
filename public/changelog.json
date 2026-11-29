@@ -2,6 +2,13 @@
  "entries": [
   {
    "date": "2026-11-29",
+   "tag": "improved",
+   "title": "The map kept on your device keeps the sounds you have heard",
+   "detail": "With \"Keep the map on this device\" on in Settings, the sounds the map or an encyclopedia card has played are kept as well, so offline the map sounds what you heard on an earlier visit and a card plays the sounds you pressed before; a sound you never played still waits for a connection, and the card says so. Turning the setting off clears them with the rest.",
+   "tiny": true
+  },
+  {
+   "date": "2026-11-29",
    "tag": "new",
    "title": "Press to hear an object's sounds on its encyclopedia card",
    "detail": "The encyclopedia card of every kind of object the map sounds, the ⓘ beside an object in a screen's list, now has a Sounds section under its counts: open it and press a sound to hear it as the game's own call plays it, at the level and pitch the PlayStation gives it, whether or not \"Sound effects on the map\" is on. It holds twelve sounds over nine cards, the hum of Oddysee's hint flies and the ticks and blips of both games' UXBs, mines, LCD screens and motion detectors, each under a plain name, and the game's own word for it when you hover. One sound plays at a time: press it again, close the card or its Sounds, or leave the tab, and it stops, and the map's own sounds fall silent while it plays. A sound is voiced as in the level you are looking at, or as in the level where the game builds most of its kind, which the card names, and it says where the game itself is silent, as Oddysee's hint flies are in Scrabania Escape. Once you open the section it stays open on every card, on later visits too. The Settings switch for the map's own sounds now reads \"Sound effects on the map\"."

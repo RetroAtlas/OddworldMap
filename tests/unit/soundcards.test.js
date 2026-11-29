@@ -6,6 +6,7 @@ import { SOUNDS as STATED } from "../../public/js/engine/brains.js";
 import "../../public/js/engine/motion.js"; // the cycles' statements
 import { decode, keyed, tones } from "../../public/js/engine/spu.js";
 import {
+  KEEP,
   LOADING,
   UNPLAYED,
   bankOf,
@@ -820,11 +821,13 @@ test("soundcards: a card's summary counts the type's sounds in the game in hand,
   assert.equal(soundsSummary(2, "Oddysee", "Europe"), "Sounds · none on Europe");
   assert.deepEqual(UNPLAYED, {
     mute: "This browser plays no sound.",
-    offline: "Sounds aren't kept for offline use yet.",
+    offline: "This sound isn't on this device yet. It plays once you're back online.",
+    away: "These sounds aren't on this device yet. They list once you're back online.",
     unloaded: "This sound did not load. Press it again to try again.",
     unlisted: "These sounds did not load. Open the card again to try again.",
     unfiled: "This sound did not load. Press it to try again.",
     released: "A card's sounds play on the release the map is built on.",
   });
   assert.equal(LOADING, "Loading sounds…");
+  assert.equal(KEEP, "“Keep the map on this device” in Settings keeps the sounds you play.");
 });

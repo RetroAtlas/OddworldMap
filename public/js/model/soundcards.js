@@ -154,12 +154,16 @@ export function cardSounds(entries, sounds, levels, type, lvl, path) {
 // why a card's list, or a press of it, plays nothing, in the list's words for each reason
 export const UNPLAYED = {
   mute: "This browser plays no sound.",
-  offline: "Sounds aren't kept for offline use yet.",
+  offline: "This sound isn't on this device yet. It plays once you're back online.",
+  away: "These sounds aren't on this device yet. They list once you're back online.",
   unloaded: "This sound did not load. Press it again to try again.",
   unlisted: "These sounds did not load. Open the card again to try again.",
   unfiled: "This sound did not load. Press it to try again.",
   released: "A card's sounds play on the release the map is built on.",
 };
+
+// what an offline line adds where the device keeps no sound
+export const KEEP = "“Keep the map on this device” in Settings keeps the sounds you play.";
 
 // what a list says while its files are coming
 export const LOADING = "Loading sounds…";

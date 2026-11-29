@@ -17,6 +17,12 @@ const SPRITES = /^\/cams\/([^/]+)\/sprites\//;
 // for its pixels, outside the hash too: storing one retires the release's other
 // files of the same name
 const RELEASE_ART = /^\/cams\/([^/]+)\/([a-z]{2}(?:-r\d+)?)\/(.+)\.([0-9a-f]{12})\.png$/;
+// a game's sound files, a bank's and a body's, are each named for its bytes, so
+// they are kept cache-first in a bucket of their own that no camera stamp
+// retires, and storing a bank's file retires that game's other files of the bank
+const SOUND_FILE =
+  /^\/sounds\/([a-z]{2})\/(?:banks\/([A-Z0-9]+)\.[0-9a-f]{12}\.json|[0-9a-f]{12}\.vb)$/;
+const SOUNDS = "sounds-v1";
 // the shell bucket self-refreshes per request, so its name never has to move;
 // bumping it is only for retiring an incompatible storage scheme
 const SHELL = "shell-v1";
@@ -38,7 +44,8 @@ self.addEventListener("activate", (event) => {
       for (const name of await caches.keys())
         if (
           (name.startsWith("cams-") && name !== CACHE_NAME && name !== ENABLED) ||
-          (name.startsWith("shell-") && name !== SHELL)
+          (name.startsWith("shell-") && name !== SHELL) ||
+          (name.startsWith("sounds-") && name !== SOUNDS)
         )
           await caches.delete(name);
       await self.clients.claim();
@@ -50,6 +57,12 @@ function isCamRequest(request) {
   if (request.method !== "GET") return false;
   const url = new URL(request.url);
   return url.origin === self.location.origin && /^\/cams\/.+\.png$/.test(url.pathname);
+}
+
+function isSoundRequest(request) {
+  if (request.method !== "GET") return false;
+  const url = new URL(request.url);
+  return url.origin === self.location.origin && SOUND_FILE.test(url.pathname);
 }
 
 // the files the app is made of; the SEO statics (og-image, robots, sitemap)
@@ -89,6 +102,40 @@ async function retireReleaseArt(cache, request) {
     const [, g, c, f, n] = RELEASE_ART.exec(new URL(key.url).pathname) || [];
     if (g === game && c === code && f === file && n !== name) await cache.delete(key);
   }
+}
+
+async function retireBanks(cache, request) {
+  const at = new URL(request.url).pathname;
+  const [, game, bank] = SOUND_FILE.exec(at) || [];
+  if (!bank) return;
+  for (const key of await cache.keys()) {
+    const path = new URL(key.url).pathname;
+    const [, g, b] = SOUND_FILE.exec(path) || [];
+    if (g === game && b === bank && path !== at) await cache.delete(key);
+  }
+}
+
+async function soundResponse(event) {
+  let cache = null;
+  try {
+    if (await caches.has(ENABLED)) {
+      cache = await caches.open(SOUNDS);
+      const hit = await cache.match(event.request);
+      if (hit) return hit;
+    }
+  } catch {
+    cache = null;
+  }
+  const response = await fetch(event.request);
+  if (cache && response.ok) {
+    try {
+      await cache.put(event.request, response.clone());
+      event.waitUntil(retireBanks(cache, event.request).catch(() => {}));
+    } catch {
+      /* the response still counts even if it can't be stored */
+    }
+  }
+  return response;
 }
 
 async function camResponse(event) {
@@ -154,6 +201,7 @@ function isAppNavigation(request) {
 
 self.addEventListener("fetch", (event) => {
   if (isCamRequest(event.request)) event.respondWith(camResponse(event));
+  else if (isSoundRequest(event.request)) event.respondWith(soundResponse(event));
   else if (isAppNavigation(event.request)) event.respondWith(shellResponse(event, "index.html"));
   else if (isShellRequest(event.request)) event.respondWith(shellResponse(event));
 });

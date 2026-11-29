@@ -145,3 +145,37 @@ test("the cap comment and the viewer doc quote the artwork as it ships", () => {
   const quote = /~(\d+) MB for Oddysee, ~(\d+) MB for Exoddus/;
   assert.deepEqual(quote.exec(doc).slice(1).map(Number), mb);
 });
+
+// the worker keeps a game's sound files by its own rule, so each bank's file and body the indexes
+// name has to read to it as its game's, a bank's file as its bank's too, and no other file to it
+test("the worker reads each sound file as its game's and a bank's file as its bank's, and no other file", () => {
+  const src = read("sw.js");
+  const rule = new RegExp(/^const SOUND_FILE =\s*\/(.+)\/;$/m.exec(src)[1]);
+  assert.match(src, /^const SOUNDS = "sounds-v1";$/m);
+  for (const game of ["ao", "ae"]) {
+    const index = load(`sounds_${game}.json`);
+    assert.equal(rule.exec(`/sounds_${game}.json`), null, "the index stays the shell's");
+    const bodies = new Set();
+    for (const [bank, file] of Object.entries(index.banks)) {
+      assert.deepEqual(rule.exec(`/${file}`)?.slice(1), [game, bank], file);
+      for (const tone of load(file).tones) bodies.add(tone.file);
+    }
+    assert.ok(bodies.size, game);
+    for (const file of bodies) assert.deepEqual(rule.exec(`/${file}`)?.slice(1), [game, undefined]);
+  }
+  for (const [file, , sp] of GAMES)
+    for (const f of [...camFiles(load(file)), ...sheets(sp)])
+      assert.equal(rule.exec(`/${f}`), null, f);
+  for (const f of allReleaseFiles()) assert.equal(rule.exec(`/${f}`), null, f);
+});
+
+// turning the setting off is to leave nothing the worker stored
+test("the worker keeps the sound bucket over a camera stamp, and turning the cache off sweeps it", () => {
+  const src = read("sw.js");
+  assert.match(src, /\(name\.startsWith\("sounds-"\) && name !== SOUNDS\)/);
+  const settings = readFileSync(
+    new URL("../../public/js/chrome/settingsdialog.js", import.meta.url),
+    "utf8",
+  );
+  assert.match(settings, /\["cams-", "shell-", "sounds-"\]\.some/);
+});

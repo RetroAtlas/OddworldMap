@@ -203,18 +203,32 @@ export function loadSounds(id) {
   return p;
 }
 
-// the file of a bank an index names, one fetch a file and none for a bank it names none for, a
-// failed one forgotten; a file is refused that is not of the index's game and that bank, and one
-// named for its bytes is never revalidated
+// an index asked for again where a file it names has gone missing, as after a deploy that renamed
+// it under a page holding the index it had: once for each index, a re-ask that brought none
+// forgotten, and the game's next ask answered with the new one
+const reasked = new WeakMap();
+export function refreshSounds(sounds) {
+  let p = reasked.get(sounds);
+  if (!p) {
+    soundData.delete(sounds.game);
+    p = loadSounds(sounds.game).then((fresh) => {
+      if (!fresh) reasked.delete(sounds);
+      return fresh;
+    });
+    reasked.set(sounds, p);
+  }
+  return p;
+}
+
+// a bank's file, one fetch a file, a failed one forgotten; a file is refused that is not of the
+// game and the bank asked for, and one named for its bytes is never revalidated
 const bankData = new Map();
-export function loadBank(sounds, bank) {
-  const file = sounds.banks[bank];
-  if (typeof file !== "string") return Promise.resolve(null);
+function bankFile(game, bank, file) {
   let p = bankData.get(file);
   if (!p) {
     p = loadJson(file, { cache: "default" }).then((d) => {
       const shaped = Array.isArray(d?.tones) && whole(d?.keys);
-      if (d?.format !== SOUND_FORMAT || d.game !== sounds.game || d.bank !== bank || !shaped) {
+      if (d?.format !== SOUND_FORMAT || d.game !== game || d.bank !== bank || !shaped) {
         bankData.delete(file);
         return null;
       }
@@ -223,6 +237,23 @@ export function loadBank(sounds, bank) {
     bankData.set(file, p);
   }
   return p;
+}
+
+// the file of a bank an index names, none for a bank it names none for, and where the file has gone
+// missing the one the index asked for again names instead
+export function loadBank(sounds, bank) {
+  const file = sounds.banks[bank];
+  if (typeof file !== "string") return Promise.resolve(null);
+  return bankFile(sounds.game, bank, file).then(
+    (held) =>
+      held ??
+      refreshSounds(sounds).then((fresh) => {
+        const other = fresh?.banks[bank];
+        return typeof other === "string" && other !== file
+          ? bankFile(sounds.game, bank, other)
+          : null;
+      }),
+  );
 }
 
 // a file's bytes, or null where it did not load; a file named for its bytes is never revalidated

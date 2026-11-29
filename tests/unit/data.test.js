@@ -176,8 +176,19 @@ test("loadSounds asks for nothing of a game with no index, refuses one of anothe
   }
 });
 
+// an index of a game naming a file for each bank given
+const indexed = (game, banks) => ({
+  format: 2,
+  game,
+  volume: 127,
+  levels: {},
+  banks,
+  sounds: {},
+  unbuilt: {},
+});
+
 test("loadBank asks for nothing of a bank an index names no file for, refuses a file of another format, game, bank or shape, and the next ask fetches again", async () => {
-  const index = { game: "AO", banks: { E1SNDFX: "sounds/ao/banks/E1SNDFX.0123456789ab.json" } };
+  const index = indexed("AO", { E1SNDFX: "sounds/ao/banks/E1SNDFX.0123456789ab.json" });
   const shaped = { format: 2, game: "AO", bank: "E1SNDFX", tones: [], keys: {} };
   const bodies = [
     { ...shaped, format: 1 },
@@ -191,7 +202,8 @@ test("loadBank asks for nothing of a bank an index names no file for, refuses a 
   const was = globalThis.fetch;
   globalThis.fetch = async (file, init) => {
     fetched.push([file, init]);
-    return { ok: true, json: async () => bodies[fetched.length - 1] };
+    const answer = file === "sounds_ao.json" ? index : bodies.shift();
+    return { ok: true, json: async () => answer };
   };
   try {
     for (const bank of ["E2SNDFX", "constructor"]) assert.equal(await loadBank(index, bank), null);
@@ -200,8 +212,79 @@ test("loadBank asks for nothing of a bank an index names no file for, refuses a 
     const d = await loadBank(index, "E1SNDFX");
     assert.deepEqual(d, shaped);
     assert.equal(await loadBank(index, "E1SNDFX"), d);
-    // a file named for its bytes is asked for with no revalidation
-    assert.deepEqual(fetched, Array(6).fill([index.banks.E1SNDFX, { cache: "default" }]));
+    // a file named for its bytes is asked for with no revalidation, and the index once again
+    const file = [index.banks.E1SNDFX, { cache: "default" }];
+    assert.deepEqual(fetched, [
+      file,
+      ["sounds_ao.json", { cache: "no-cache" }],
+      ...Array(5).fill(file),
+    ]);
+  } finally {
+    globalThis.fetch = was;
+  }
+});
+
+test("loadBank asks for the index again, once, where a file it names has gone missing, and takes the file the new index names", async () => {
+  const banks = (e1, e2) => ({
+    E1SNDFX: `sounds/ae/banks/E1SNDFX.${e1}.json`,
+    E2SNDFX: `sounds/ae/banks/E2SNDFX.${e2}.json`,
+  });
+  const [had, now] = [
+    indexed("AE", banks("aaaaaaaaaaaa", "cccccccccccc")),
+    indexed("AE", banks("bbbbbbbbbbbb", "cccccccccccc")),
+  ];
+  const there = {
+    [now.banks.E1SNDFX]: { format: 2, game: "AE", bank: "E1SNDFX", tones: [], keys: {} },
+  };
+  const fetched = [];
+  const was = globalThis.fetch;
+  globalThis.fetch = async (file) => {
+    fetched.push(file);
+    const answer = file === "sounds_ae.json" ? now : there[file];
+    return answer ? { ok: true, json: async () => answer } : { ok: false };
+  };
+  try {
+    assert.deepEqual(await loadBank(had, "E1SNDFX"), there[now.banks.E1SNDFX]);
+    assert.equal(await loadSounds("AE"), now, "the game's next ask is answered with the new index");
+    assert.equal(await loadBank(had, "E2SNDFX"), null, "a file the new index names too is gone");
+    assert.deepEqual(fetched, [
+      had.banks.E1SNDFX,
+      "sounds_ae.json",
+      now.banks.E1SNDFX,
+      had.banks.E2SNDFX,
+    ]);
+  } finally {
+    globalThis.fetch = was;
+  }
+});
+
+test("loadBank asks for the index again after a re-ask that brought none, and takes the file the index it brings names", async () => {
+  const banks = (e1) => ({ E1SNDFX: `sounds/ao/banks/E1SNDFX.${e1}.json` });
+  const [had, now] = [indexed("AO", banks("dddddddddddd")), indexed("AO", banks("eeeeeeeeeeee"))];
+  const there = {
+    [now.banks.E1SNDFX]: { format: 2, game: "AO", bank: "E1SNDFX", tones: [], keys: {} },
+  };
+  let reached = false;
+  const fetched = [];
+  const was = globalThis.fetch;
+  globalThis.fetch = async (file) => {
+    fetched.push(file);
+    if (file !== "sounds_ao.json")
+      return there[file] ? { ok: true, json: async () => there[file] } : { ok: false };
+    if (!reached) throw new TypeError("offline");
+    return { ok: true, json: async () => now };
+  };
+  try {
+    assert.equal(await loadBank(had, "E1SNDFX"), null, "a re-ask that brought no index");
+    reached = true;
+    assert.deepEqual(await loadBank(had, "E1SNDFX"), there[now.banks.E1SNDFX]);
+    assert.deepEqual(fetched, [
+      had.banks.E1SNDFX,
+      "sounds_ao.json",
+      had.banks.E1SNDFX,
+      "sounds_ao.json",
+      now.banks.E1SNDFX,
+    ]);
   } finally {
     globalThis.fetch = was;
   }

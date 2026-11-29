@@ -3,7 +3,8 @@
 
 import { loadBank, loadSounds } from "../data/data.js";
 import { pristineLevels } from "../data/edits.js";
-import { LOADING, UNPLAYED, cardList, cardSounds, cardsOf } from "../model/soundcards.js";
+import { getSettings } from "../data/settings.js";
+import { KEEP, LOADING, UNPLAYED, cardList, cardSounds, cardsOf } from "../model/soundcards.js";
 import { pressList, ready } from "../ui/audio.js";
 
 const landed = new Map(); // a list's files once they are in, by its game, type and place, so it stands at once
@@ -19,6 +20,9 @@ function shown(button) {
 }
 
 const mark = () => document.querySelectorAll(".sl-play").forEach(shown);
+
+// an offline line, with how to keep sounds where the device keeps none
+const unkept = (line) => (getSettings().cacheMap ? line : `${line} ${KEEP}`);
 
 function say(list, line) {
   const why = list?.querySelector(".sl-why");
@@ -39,7 +43,7 @@ function fetched(button, request) {
   ready();
   loadBank(request.sounds, request.named).then((file) => {
     if (!file) {
-      const why = navigator.onLine === false ? UNPLAYED.offline : UNPLAYED.unfiled;
+      const why = navigator.onLine === false ? unkept(UNPLAYED.offline) : UNPLAYED.unfiled;
       return say(button.closest(".sl-list"), why);
     }
     request.bank = file;
@@ -154,7 +158,7 @@ export function soundList(G, type, lvl, path) {
         if (got.whole) landed.set(key, got);
         fill(got);
       } else if (navigator.onLine === false) {
-        why.textContent = UNPLAYED.offline;
+        why.textContent = unkept(UNPLAYED.away);
         stalled.set(list, ask);
       } else why.textContent = UNPLAYED.unlisted;
     });
@@ -175,7 +179,7 @@ function online() {
     if (list.isConnected) ask();
   }
   for (const why of document.querySelectorAll(".sl-why"))
-    if (why.textContent === UNPLAYED.offline) why.textContent = "";
+    if (why.textContent.startsWith(UNPLAYED.offline)) why.textContent = "";
 }
 
 export function initSoundList() {
@@ -187,7 +191,8 @@ export function initSoundList() {
     const over = presses.answer(e.detail);
     if (!over) return;
     mark();
-    if (over.state === "failed") say(over.kept, UNPLAYED[over.why]);
+    if (over.state === "failed")
+      say(over.kept, over.why === "offline" ? unkept(UNPLAYED.offline) : UNPLAYED[over.why]);
   });
   window.addEventListener("online", online);
 }

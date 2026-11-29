@@ -196,7 +196,7 @@ function applyCacheMap(on) {
         caches.keys().then(
           (names) =>
             names
-              .filter((n) => n.startsWith("cams-") || n.startsWith("shell-"))
+              .filter((n) => ["cams-", "shell-", "sounds-"].some((kind) => n.startsWith(kind)))
               .forEach((n) => caches.delete(n)),
           () => {},
         ),
