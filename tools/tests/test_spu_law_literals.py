@@ -24,6 +24,7 @@ class PortLiterals(Literals):
              "keyed(sounds, effect, BANKS[sounds.game][bank], 0)": 1, "keyed(sounds, effect, held, 0)": 1,
              "keyed(sounds, effect, held, 0, null)": 1, "keyed(sounds, effect, BANKS[sounds.game][bank], handed)": 1,
              'keyed(AE, "RedTick", MINES, volume)': 1, 'keyed(theirs, "RedTick", MINES, volume)': 1,
+             'keyed(AE, "LCDScreen", MINES, 1)': 1, 'keyed(AO, "HintFly", E1, 50, 7)': 1,
              'keyed(sounds, "Row", bank, 0)': 1, 'keyed(sounds, "Row", bank, 0, 0)': 1,
              # the port's silence and its refusals, which no model answers
              'keyed(AO, "HintFly", NOWHERE, 50, 7)': 1, 'keyed(AE, "RedTick", NOWHERE, 50, 7)': 1,
@@ -32,7 +33,8 @@ class PortLiterals(Literals):
     NAMED = "E1"                    # the test's name for the file of the bank it asks most of
     MADE = 6                        # the calls it makes of a row of its own, a game's key in hand
     # how often the test asks each thing a model answers: once more is a run for a test here to make
-    ASKED = {"asked": 6, "balance": 1, "bend": 1, "clamp": 2, "gain": 2, "keyed": 28, "main": 1, "pitch": 8,
+    ASKED = {"asked": 6, "askedSides": 2, "balance": 1, "bend": 1, "clamp": 2, "gain": 2, "keyed": 30,
+             "keyedSides": 6, "main": 1, "pitch": 8,
              "rate": 1, "repitch": 9, "sides": 9, "sounded": 12, "thirds": 1}
 
     def toned(self, *given):
@@ -122,6 +124,31 @@ class PortLiterals(Literals):
         for volume, part in self.table(self.law, "for (const [volume, part] of ", after, 16):
             self.assertEqual(voice.thirds(volume), part, volume)
 
+    SIDED = 7                       # the calls at two sides the test holds by their numbers
+
+    def test_the_voices_the_test_holds_a_call_at_two_sides_to_are_each_game_s_model_s(self):
+        self.stands(self.law, "for (const [sounds, effect, bank, left, right, half, to, ...voice] of SIDED) {")
+        self.stands(self.law, "const handed = askedSides(left, right, half); const voices = keyedSides(sounds, effect, "
+                    "BANKS[sounds.game][bank], ...handed, to); assert.deepEqual(voices.map((v) => [v.pitch, v.left, "
+                    "v.right]), [voice], said);}")
+        rows = re.findall(r"\[(AO|AE), (\"\w+\", \"\w+\", [^\[\]]*)\]", self.one(self.law, r"const SIDED = \[(.*?)\];"))
+        self.assertEqual(len(rows), self.SIDED)
+        for key, held in rows:
+            word, bank, left, right, half, to, *want = json.loads(f"[{held}]")
+            (got,) = voice_trace.call(self.games[key], word, bank, to=to, half=half, sides=(left, right))
+            self.assertEqual([got["pitch"], got["left"], got["right"]], want, (key, word, bank, left, right, half))
+        self.assertTrue(any(key == "AE" for key, _ in rows) and any(key == "AO" for key, _ in rows))
+        self.stands(self.law, 'assert.notDeepEqual(keyedSides(AE, "LCDScreen", MINES, 1, 1).map((v) => v.left), '
+                    'keyed(AE, "LCDScreen", MINES, 1).map((v) => v.left));')
+        self.assertNotEqual(voice_trace.call(self.games["AE"], "LCDScreen", "MINES", sides=(1, 1)),
+                            voice_trace.call(self.games["AE"], "LCDScreen", "MINES", 1))
+        self.stands(self.law, 'assert.deepEqual(keyedSides(AO, "HintFly", E1, 50, 50, 7), keyed(AO, "HintFly", E1, 50, 7));')
+        self.assertEqual(voice_trace.call(self.tables, self.WORD, self.BANK, to=7, sides=(50, 50)),
+                         voice_trace.call(self.tables, self.WORD, self.BANK, 50, 7))
+        after = ") assert.deepEqual(askedSides(left, right, half), held,"
+        for left, right, half, *held in self.table(self.law, "for (const [left, right, half, ...held] of ", after, 4):
+            self.assertEqual(list(voice.World.asked_sides(left, right, voice.HALF if half else 0)), held, (left, right))
+
     def test_the_sides_the_test_holds_an_index_to_under_the_game_it_says_are_that_game_s_model_s(self):
         self.stands(self.law, 'const theirs = {...AE, game: "AO"};')
         after = (') {const [own] = keyed(AE, "RedTick", MINES, volume); '
@@ -136,9 +163,10 @@ class PortLiterals(Literals):
         named = self.one(self.law, r"for \(const game of \[undefined, ([^\]]*)\]\) \{const none = \{\.\.\.AE, game\};")
         for game in [None, *json.loads(f"[{named}]")]:
             self.refused("no build of the library", voice.build, game)
-        asked = (r'assert\.throws\(\(\) => (keyed\(none, "\w+", MINES, 35\)|asked\(none, "\w+", 35, false\)|'
-                 r"pitch\(game, 60, tone\(\)\)|sides\(game, 50, 64, tone\(\)\)), /no build of the library/, `\$\{game\}`\);")
-        self.assertEqual(len(re.findall(asked, self.law)), 6)
+        asked = (r'assert\.throws\(\(\) => (keyed\(none, "\w+", MINES, 35\)|keyedSides\(none, "Bell", MINES, 35, 35\)|'
+                 r'asked\(none, "\w+", 35, false\)|pitch\(game, 60, tone\(\)\)|sides\(game, 50, 64, tone\(\)\)), '
+                 r"/no build of the library/, `\$\{game\}`\);")
+        self.assertEqual(len(re.findall(asked, self.law)), 7)
 
     def test_the_sides_the_test_holds_a_volume_to_are_the_models(self):
         after = f') {{const [held] = keyed({self.GAME}, "{self.WORD}", {self.NAMED}, volume);'

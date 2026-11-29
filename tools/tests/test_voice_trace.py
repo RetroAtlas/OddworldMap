@@ -150,6 +150,25 @@ class Trace(unittest.TestCase):
         self.assertEqual((got["half"], [made["voices"] for made in got["calls"]]),
                          (True, [voice_trace.call(theirs, "Bell", "ONE", 20, to, 2) for to in (None, 16)]))
 
+    def test_a_call_at_two_sides_is_the_models_player_at_two_sides_of_what_the_call_asks_for(self):
+        theirs = TABLES._replace(game="AE")
+        for tables in (TABLES, theirs):
+            with self.subTest(game=tables.game):
+                left, right = voice_trace.call(tables, "Bell", "ONE", sides=(90, 15))[0], \
+                    voice_trace.call(tables, "Bell", "ONE", sides=(15, 90))[0]
+                self.assertEqual((left["left"], left["right"]), (right["right"], right["left"]))
+                self.assertGreater(left["left"], left["right"])
+                self.assertEqual(voice_trace.call(tables, "Bell", "ONE", sides=(90, 15), half=True),
+                                 voice_trace.call(tables, "Bell", "ONE", sides=(60, 10)))
+                self.assertEqual(voice_trace.call(tables, "Bell", "ONE", 50, 16, sides=None),
+                                 voice_trace.call(tables, "Bell", "ONE", to=16, sides=(50, 50)))
+        self.assertNotEqual(voice_trace.call(theirs, "Bell", "ONE", sides=(1, 1)),
+                            voice_trace.call(theirs, "Bell", "ONE", 1))
+        got = voice_trace.calls(theirs, "Bell", "ONE", pitches=[None, 16], half=True, sides=(90, 15))
+        self.assertEqual([(made["sides"], made["pitch"]) for made in got["calls"]], [([90, 15], None), ([90, 15], 16)])
+        self.assertEqual([made["voices"] for made in got["calls"]],
+                         [voice_trace.call(theirs, "Bell", "ONE", to=to, sides=(60, 10)) for to in (None, 16)])
+
     def test_samples_are_told_by_their_count_their_digest_the_first_that_sounds_and_their_ends(self):
         self.assertEqual(voice_trace.told([0, 0, 5, -3, 7]), {
             "count": 5, "digest": "3c2fe7db7e6bc10cc83c100f20c2e63614a67d33", "sounds": 2, "first": [5, -3, 7],
@@ -255,6 +274,9 @@ class Trace(unittest.TestCase):
                                                      2)))
         self.assertEqual([(made["volume"], made["pitch"]) for made in got["calls"]],
                          [(volume, to) for volume in (22, 24) for to in (-122, -121, -120, 5)])
+        got = self.printed("AO", "RedTick", "E1SNDFX", "--sides", "90,15", "--half")
+        self.assertEqual(got, read(voice_trace.calls(shipped, "RedTick", "E1SNDFX", half=True, sides=(90, 15))))
+        self.assertEqual([made["voices"][0]["left"] for made in got["calls"]], [3656])
         got = self.printed("AO", long, "--at", "0x1000,16382..16383", "--grid", "4,1")
         self.assertEqual(got, read(voice_trace.body(shipped, long, [0x1000, 0x3FFE, 0x3FFF], [4, 1])))
         self.assertEqual((list(got["voices"]), list(got["grids"])), (["4096", "16382", "16383"], ["4", "1"]))
@@ -274,8 +296,11 @@ class Trace(unittest.TestCase):
             (("AO", "--grid", "0"), "--grid takes counts of frames to a sample that divide"),
             (("AO", "--grid", "8192"), "--grid takes counts of frames to a sample that divide"),
             ((*held, "--grid", "4,3"), "--grid takes counts of frames to a sample that divide"),
-            ((*call, "--at", "5"), "a call takes --volume, --pitch, --half and one --grid"),
-            ((*call, "--grid", "4,2"), "a call takes --volume, --pitch, --half and one --grid"),
+            ((*call, "--at", "5"), "a call takes --volume or --sides, --pitch, --half and one --grid"),
+            ((*call, "--grid", "4,2"), "a call takes --volume or --sides, --pitch, --half and one --grid"),
+            ((*call, "--sides", "90"), "--sides takes two whole numbers, the left and the right"),
+            ((*call, "--sides", "90,15", "--volume", "5"), "--sides takes two whole numbers, the left and the right"),
+            (("AO", "--sides", "90,15"), "a game's effects and bodies take --grid alone, and one"),
             ((*call, "--volume", "loud"), "--volume takes whole numbers between commas"),
             ((*call, "--pitch", "5..3"), "--pitch takes whole numbers between commas"),
             ((*call, "--pitch", "5.."), "--pitch takes whole numbers between commas"),
@@ -283,6 +308,7 @@ class Trace(unittest.TestCase):
             ((*held, "--volume", "5"), "a body takes --at and --grid"),
             ((*held, "--pitch", "5"), "a body takes --at and --grid"),
             ((*held, "--half"), "a body takes --at and --grid"),
+            ((*held, "--sides", "90,15"), "a body takes --at and --grid"),
             ((*held, "--at", "1.5"), "--at takes whole numbers between commas"),
             ((*held, "--at", "0"), "a voice that never ends, asked for all its frames"),
             (("AO", "HintFly", "NOWHERE"), "the index lists no sound HintFly in a bank NOWHERE"),

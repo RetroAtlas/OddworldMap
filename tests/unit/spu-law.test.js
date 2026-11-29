@@ -5,11 +5,13 @@ import { readFileSync } from "node:fs";
 import {
   HERTZ,
   asked,
+  askedSides,
   balance,
   bend,
   clamp,
   gain,
   keyed,
+  keyedSides,
   main,
   pitch,
   rate,
@@ -602,6 +604,47 @@ test("spu: a call asks its player for a volume by its game's law, and the player
   assert.equal(asked(AE, "Bell", 30, true), 30);
 });
 
+// calls at two sides: [index, sound, bank, left, right, an object at half scale, pitch, then the
+// pitch and the two sides the SPU is handed of the one voice keyed]: a call heard from one side, the
+// same with a side handed past sixteen bits, one at half scale, a side held from 10 under a pitch changed, and Exoddus's sides left unsquared, one
+// held from 10 where its mono player holds a volume from 1, and one at half scale
+const SIDED = [
+  [AO, "RedTick", "E1SNDFX", 90, 15, false, null, 4096, 8227, 207],
+  [AO, "RedTick", "E1SNDFX", 65626, 15, false, null, 4096, 8227, 207],
+  [AO, "MenuNavigation", "E1SNDFX", 60, 60, true, null, 527, 1625, 1625],
+  [AO, "HintFly", "E1SNDFX", 3, 127, false, 77, 1057, 103, 16383],
+  [AE, "RedTick", "MINES", 105, 25, false, null, 4096, 10665, 2539],
+  [AE, "LCDScreen", "MINES", 1, 1, false, null, 4096, 325, 325],
+  [AE, "MenuNavigation", "MINES", 90, 15, true, null, 525, 7740, 1228],
+];
+
+test("spu: a call at two sides asks two thirds of each for an object at half scale, and its player holds each from 10 in either game and keys the pan the two come to", () => {
+  for (const [sounds, effect, bank, left, right, half, to, ...voice] of SIDED) {
+    const said = `${sounds.game} ${effect} ${bank} at ${left} and ${right}, half scale ${half}`;
+    const handed = askedSides(left, right, half);
+    const voices = keyedSides(sounds, effect, BANKS[sounds.game][bank], ...handed, to);
+    assert.deepEqual(
+      voices.map((v) => [v.pitch, v.left, v.right]),
+      [voice],
+      said,
+    );
+  }
+  assert.notDeepEqual(
+    keyedSides(AE, "LCDScreen", MINES, 1, 1).map((v) => v.left),
+    keyed(AE, "LCDScreen", MINES, 1).map((v) => v.left),
+  );
+  assert.deepEqual(keyedSides(AO, "HintFly", E1, 50, 50, 7), keyed(AO, "HintFly", E1, 50, 7));
+  for (const [left, right, half, ...held] of [
+    [90, 15, true, 60, 10],
+    [90, 15, false, 90, 15],
+    [1, 2, true, 0, 1],
+    [65626, 3, true, 60, 2],
+  ])
+    assert.deepEqual(askedSides(left, right, half), held, `${left} and ${right}`);
+  assert.deepEqual(keyedSides(AO, "Bell", E1, 90, 90), []);
+  assert.deepEqual(keyedSides(AO, "HintFly", null, 90, 90), []);
+});
+
 test("spu: a call of no volume asks for the row's own, and for an object at half scale Oddysee's lowers the row's alone where Exoddus's lowers a volume it is given too", () => {
   for (const [own, volume, half, ...handed] of [
     [50, 0, false, 0, 50],
@@ -664,6 +707,11 @@ test("spu: an index is voiced by the law of the game it says it is, and one that
     const none = { ...AE, game };
     assert.throws(() => keyed(none, "RedTick", MINES, 35), /no build of the library/, `${game}`);
     assert.throws(() => keyed(none, "Bell", MINES, 35), /no build of the library/, `${game}`);
+    assert.throws(
+      () => keyedSides(none, "Bell", MINES, 35, 35),
+      /no build of the library/,
+      `${game}`,
+    );
     assert.throws(() => asked(none, "RedTick", 35, false), /no build of the library/, `${game}`);
     assert.throws(() => asked(none, "Bell", 35, false), /no build of the library/, `${game}`);
     assert.throws(() => pitch(game, 60, tone()), /no build of the library/, `${game}`);

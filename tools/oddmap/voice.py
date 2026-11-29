@@ -312,12 +312,15 @@ class World:
         row = _row(rows, number)
         return self.play(row, self.asked(row, volume, scale), pitch, pitch)
 
+    @staticmethod
+    def asked_sides(left, right, scale):
+        """the two sides the call at two sides asks its player for, each of
+        which an object at half scale has at two thirds"""
+        return (thirds(s16(left)), thirds(s16(right))) if scale & M32 == HALF else (left, right)
+
     def effect_sides(self, rows, number, left, right, scale=0):
-        """the game's call for an effect at two sides, each of which an
-        object at half scale has at two thirds"""
-        if scale & M32 == HALF:
-            left, right = thirds(s16(left)), thirds(s16(right))
-        return self.play_sides(_row(rows, number), left, right)
+        """the game's call for an effect at two sides"""
+        return self.play_sides(_row(rows, number), *self.asked_sides(left, right, scale))
 
     def play(self, row, volume=0, low=UNPITCHED, high=UNPITCHED):
         """the game's mono player over a row: at the volume given, or for

@@ -8,6 +8,7 @@ viewer's port of the two to.
     python3 tools/voice_trace.py AO HintFly E1SNDFX --volume 22 --pitch=-122
     python3 tools/voice_trace.py AO HintFly E1SNDFX --volume 24 --pitch=-260..-1,1..260
     python3 tools/voice_trace.py AE MenuNavigation MINES --half
+    python3 tools/voice_trace.py AO RedTick E1SNDFX --sides 90,15
     python3 tools/voice_trace.py AO sounds/ao/e65f2a6fe42f.vb --at 0x3c6,0x438 --grid 4,2
 
 A game, then one of three. Nothing, for every effect in every bank, at its
@@ -15,43 +16,44 @@ row's own volume with its voices left as keyed, and every body. An effect's
 word and a bank, for the game's call for the effect there: --volume, the
 volumes the call is handed (default 0, which is the row's own), --pitch, the
 pitches its voices are changed to, in 128ths of a semitone (default none, which
-changes no voice), and --half for an object drawn at half scale, of whose
-volume the call asks its player for two thirds as the game's law has it. Or a
-body's file: --at, the pitches a voice of it is drawn at, as the SPU is handed
-one, 0x1000 a sample. --grid is how many frames to a sample a body is drawn at
-for a browser (default 4, the viewer's), one for a call and any for a body. A
-list is numbers between commas, a run of them its two ends about two dots. The
-tables are the ones the viewer ships: the game's index of its sound, the files
-of its banks and the bodies they name.
+changes no voice), --sides, the two sides of the game's call at two sides in
+place of a volume, and --half for an object drawn at half scale, of whose
+volume or sides the call asks its player for two thirds as the game's law has
+it. Or a body's file: --at, the pitches a voice of it is drawn at, as the SPU
+is handed one, 0x1000 a sample. --grid is how many frames to a sample a body is
+drawn at for a browser (default 4, the viewer's), one for a call and any for a
+body. A list is numbers between commas, a run of them its two ends about two
+dots. The tables are the ones the viewer ships: the game's index of its sound,
+the files of its banks and the bodies they name.
 
 Four readings in it are the map's and live here, not in the models. A bank is
 what a bank's file carries of one: the row's program alone, counting the tones
-its key lists for the row in their order, the bank's own volume and the program's
-whole and centred, as the emit refuses any that is not, the second bank opened,
-as a level's is, and a voice's body the file listed with its tone. A call is
-the game's call at its row's own pitch or at one, and the mono player beneath
-it, in a library that sounds nothing else, so every tone finds a voice of its
-own, as every tone has in the page. Its pitch is not rolled here: a brain of
-the map's settles a sound's pitch on dice of its own, so the player's roll
-comes to the pitch given, and for none it is handed ends at which it changes no
-voice. And what a browser plays of a voice is the page's: the rate of its
-body's grid, which is the voice's rate over the rate of the pitch the grid is
-drawn at, 0x1000 over its frames to a sample, and each side's gain with the
-gain of the game's main volume.
+its key lists for the row in their order, the bank's own volume and the
+program's whole and centred, as the emit refuses any that is not, the second
+bank opened, as a level's is, and a voice's body the file listed with its tone.
+A call is the game's call at its row's own pitch, at one or at two sides, and
+the player beneath it, in a library that sounds nothing else, so every tone
+finds a voice of its own, as every tone has in the page. Its pitch is not
+rolled here: a brain of the map's settles a sound's pitch on dice of its own,
+so the player's roll comes to the pitch given, and for none it is handed ends
+at which it changes no voice. And what a browser plays of a voice is the
+page's: the rate of its body's grid, which is the voice's rate over the rate of
+the pitch the grid is drawn at, 0x1000 over its frames to a sample, and each
+side's gain with the gain of the game's main volume.
 
 Prints JSON. For a call, `half`, whether its object is drawn at half scale, and
-`calls`, each its `volume`, its `pitch` and its `voices` in the key-on's order,
-or `refused` with the model's words for it: a voice is its body's `file`, the
-`pitch`, `left` and `right` the SPU is handed, the tone's `adsr1` and `adsr2`,
-whether it is sent to the `reverb`, its `priority`, and of what a browser plays
-the `rate` and the two `gains`. For a body, its `bytes`, the block it ends on
-(`end`), whether it goes round from there (`repeat`), the block it goes back to
-(`start`) and the sample (`loop`); its `samples`, with the place and the size
-of their `peak`; and `voices` by pitch and `grids` by frames to a sample.
-Samples and frames are told alike: their `count`, their `digest`, the place of
-the first that `sounds`, the twelve from there (`first`) and the `last` four.
-For a game, the main `volume` the index has; `effects`, by word and by bank,
-the call's voices; and `bodies`, by file.
+`calls`, each its `volume`, or its two `sides`, its `pitch` and its `voices` in
+the key-on's order, or `refused` with the model's words for it: a voice is its
+body's `file`, the `pitch`, `left` and `right` the SPU is handed, the tone's
+`adsr1` and `adsr2`, whether it is sent to the `reverb`, its `priority`, and of
+what a browser plays the `rate` and the two `gains`. For a body, its `bytes`,
+the block it ends on (`end`), whether it goes round from there (`repeat`), the
+block it goes back to (`start`) and the sample (`loop`); its `samples`, with
+the place and the size of their `peak`; and `voices` by pitch and `grids` by
+frames to a sample. Samples and frames are told alike: their `count`, their
+`digest`, the place of the first that `sounds`, the twelve from there (`first`)
+and the `last` four. For a game, the main `volume` the index has; `effects`, by
+word and by bank, the call's voices; and `bodies`, by file.
 """
 import argparse
 import collections
@@ -134,31 +136,37 @@ def played(keyed, volume, finer):
             "gains": [voice.gain(keyed.left) * over, voice.gain(keyed.right) * over]}
 
 
-def call(tables, word, name, volume=0, to=None, finer=GRID, half=False):
+def call(tables, word, name, volume=0, to=None, finer=GRID, half=False, sides=None):
     """the voices the game's call keys of an effect's row in a bank through
-    its player, in the key-on's order, at a volume and changed to a pitch, or
-    to none, for an object drawn at half scale or not"""
+    its player, in the key-on's order, at a volume, or at two sides through
+    the player at two sides, and changed to a pitch, or to none, for an
+    object drawn at half scale or not"""
     row, banks = tables.effects[word]
     world = Rolled(tables.game, to)
     world.open(bank(row, ()))
     world.blocks = [world.open(bank(row, banks[name]))]
-    mask = world.play(row, world.asked(row, volume, voice.HALF if half else 0), *(NONE if to is None else ROLLED))
+    scale, ends = voice.HALF if half else 0, NONE if to is None else ROLLED
+    if sides is None:
+        mask = world.play(row, world.asked(row, volume, scale), *ends)
+    else:
+        mask = world.play_sides(row, *world.asked_sides(*sides, scale), *ends)
     return [{"file": banks[name][keyed.slot]["file"], "pitch": keyed.pitch, "left": keyed.left, "right": keyed.right,
              "adsr1": keyed.adsr1, "adsr2": keyed.adsr2, "reverb": bool(world.reverb >> index & 1),
              "priority": keyed.priority, **played(keyed, tables.volume, finer)}
             for index, keyed in enumerate(world.voices) if mask != -1 and mask >> index & 1]
 
 
-def calls(tables, word, name, volumes=(0,), pitches=(None,), finer=GRID, half=False):
-    """the calls for an effect in a bank at each volume and each pitch, as the
-    JSON's object"""
+def calls(tables, word, name, volumes=(0,), pitches=(None,), finer=GRID, half=False, sides=None):
+    """the calls for an effect in a bank at each volume, or at two sides, and
+    at each pitch, as the JSON's object"""
     out = []
-    for volume in volumes:
+    for volume in volumes if sides is None else (None,):
         for to in pitches:
+            said = {"volume": volume} if sides is None else {"sides": list(sides)}
             try:
-                out.append({"volume": volume, "pitch": to, "voices": call(tables, word, name, volume, to, finer, half)})
+                out.append({**said, "pitch": to, "voices": call(tables, word, name, volume, to, finer, half, sides)})
             except ValueError as refused:
-                out.append({"volume": volume, "pitch": to, "refused": str(refused)})
+                out.append({**said, "pitch": to, "refused": str(refused)})
     return {"game": tables.game, "effect": word, "bank": name, "grid": finer, "half": half, "calls": out}
 
 
@@ -205,6 +213,7 @@ def main(argv=None):
     ap.add_argument("--at", default="")
     ap.add_argument("--grid", default="")
     ap.add_argument("--half", action="store_true")
+    ap.add_argument("--sides", default="")
     args = ap.parse_args(argv)
 
     def numbers(option):
@@ -220,7 +229,9 @@ def main(argv=None):
             ap.error(f"--{option} takes whole numbers between commas, a run of them as its two ends about two dots")
         return out
 
-    volumes, pitches, at, grids = (numbers(option) for option in ("volume", "pitch", "at", "grid"))
+    volumes, pitches, at, grids, sides = (numbers(option) for option in ("volume", "pitch", "at", "grid", "sides"))
+    if sides and (len(sides) != 2 or volumes):
+        ap.error("--sides takes two whole numbers, the left and the right, in place of --volume")
     grids = grids or [GRID]
     if any(finer < 1 or 0x1000 % finer for finer in grids):
         ap.error("--grid takes counts of frames to a sample that divide the 0x1000 a sample is")
@@ -229,18 +240,18 @@ def main(argv=None):
     try:
         tables = committed(args.game)
         if not args.what:
-            if volumes or pitches or at or args.half or len(grids) > 1:
+            if volumes or pitches or at or args.half or sides or len(grids) > 1:
                 ap.error("a game's effects and bodies take --grid alone, and one")
             out = sweep(tables, *grids)
         elif len(args.what) == 2:
             word, name = args.what
             if at or len(grids) > 1:
-                ap.error("a call takes --volume, --pitch, --half and one --grid")
+                ap.error("a call takes --volume or --sides, --pitch, --half and one --grid")
             if name not in tables.effects.get(word, (None, ()))[1]:
                 sys.exit(f"the index lists no sound {word} in a bank {name}")
-            out = calls(tables, word, name, volumes or [0], pitches or [None], *grids, args.half)
+            out = calls(tables, word, name, volumes or [0], pitches or [None], *grids, args.half, sides or None)
         elif len(args.what) == 1:
-            if volumes or pitches or args.half:
+            if volumes or pitches or args.half or sides:
                 ap.error("a body takes --at and --grid")
             if args.what[0] not in tables.bodies:
                 sys.exit(f"the bank files name no body {args.what[0]}")

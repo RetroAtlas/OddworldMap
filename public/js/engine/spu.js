@@ -302,15 +302,13 @@ export function asked(sounds, effect, volume, half) {
   return half ? thirds(s16(stands)) : stands;
 }
 
-// the voices the player of an index's game keys of a sound in a bank, by the bank's file, at a volume
-// and changed to a pitch, or none
-export function keyed(sounds, effect, bank, volume, to = null) {
-  const { game } = sounds;
-  const { least } = build(game);
-  if (!Object.hasOwn(sounds.sounds, effect)) return [];
-  const row = sounds.sounds[effect];
-  const side = clamp(s16(volume & 0xffff ? volume : own(game, row)), least);
-  const [loud, pan] = balance(side, side);
+// two thirds of each side the game's call at two sides is handed, for an object drawn at half scale
+export const askedSides = (left, right, half) =>
+  half ? [thirds(s16(left)), thirds(s16(right))] : [left, right];
+
+// the voices a player of an index's game keys of a row in a bank, by the bank's file, at the volume
+// and the pan two sides come to and changed to a pitch, or none
+function voiced(game, row, bank, [loud, pan], to) {
   const [semitones, fine] = to === null ? [0, 0] : bend(s16(to));
   return tones(row, bank).map((tone) => {
     const [left, right] = sides(game, loud, pan, tone);
@@ -326,6 +324,27 @@ export function keyed(sounds, effect, bank, volume, to = null) {
       priority: tone.priority,
     };
   });
+}
+
+// the voices the mono player of an index's game keys of a sound in a bank, by the bank's file, at a
+// volume and changed to a pitch, or none
+export function keyed(sounds, effect, bank, volume, to = null) {
+  const { game } = sounds;
+  const { least } = build(game);
+  if (!Object.hasOwn(sounds.sounds, effect)) return [];
+  const row = sounds.sounds[effect];
+  const side = clamp(s16(volume & 0xffff ? volume : own(game, row)), least);
+  return voiced(game, row, bank, balance(side, side), to);
+}
+
+// the voices the player at two sides of an index's game keys of a sound in a bank, by the bank's
+// file, each side held between 10 and 127 in either game, and changed to a pitch, or none
+export function keyedSides(sounds, effect, bank, left, right, to = null) {
+  const { game } = sounds;
+  build(game);
+  if (!Object.hasOwn(sounds.sounds, effect)) return [];
+  const held = balance(clamp(s16(left)), clamp(s16(right)));
+  return voiced(game, sounds.sounds[effect], bank, held, to);
 }
 
 // what a browser plays of a voice: its grid's speed and each side's gain, the game's main volume in

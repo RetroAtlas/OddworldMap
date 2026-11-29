@@ -275,6 +275,9 @@ class Players(unittest.TestCase):
         made = world()
         self.assertEqual((made.effect_sides(ROWS, 1, 0x10000 + 90, 0x20000 + 30, FP // 2), words(made, 0)[:2]),
                          (1, (3656, 406)))
+        for left, right, scale, asked in ((90, 30, FP // 2, (60, 20)), (90, 30, FP, (90, 30)), (90, 30, 0, (90, 30)),
+                                          (-300, 91, FP // 2, (-200, 60)), (0x10000 + 90, 3, FP // 2, (60, 2))):
+            self.assertEqual(voice.World.asked_sides(left, right, scale), asked, (left, right, scale))
 
     def test_a_row_of_a_block_the_level_does_not_list_or_of_a_program_past_a_byte_is_refused(self):
         with self.assertRaisesRegex(ValueError, "a row of block 1, where the level's list holds 1"):
