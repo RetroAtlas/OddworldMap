@@ -45,6 +45,9 @@ const key = (k) => (p) => p.keyboard.press(k);
 const hold = (k) => (p) => p.keyboard.down(k);
 // a file asked for that never arrives
 const stall = (file) => (p) => p.route(`**/${file}`, () => {});
+// a file that arrives as bytes that are none of its kind, which unlike a file not found logs no error
+const garbled = (file) => (p) =>
+  p.route(`**/${file}`, (route) => route.fulfill({ body: "no sample body" }));
 // a press dragged further than a click slips and held there, at a spot of the surface that holds
 // nothing, since the cursor an object sets under the pointer stands over the drag's
 const drag = (id) => async (p) => {
@@ -58,6 +61,15 @@ const typeCard = (p) =>
   p.evaluate(() =>
     window.dispatchEvent(new CustomEvent("typecard-open", { detail: { type: "Mudokon" } })),
   );
+// the hint fly's card where its level's sounds hold no hum, its sounds opened and one pressed: each
+// voiced as in another level, under the silence its group shares
+const soundsCard = async (p) => {
+  await p.evaluate(() =>
+    window.dispatchEvent(new CustomEvent("typecard-open", { detail: { type: "HintFly" } })),
+  );
+  await p.click(".tc-sounds > summary");
+  await p.click(".sl-play");
+};
 // the feed's first entries are no flagship, so the flagship tag's foil and the entry's sheen show
 // only with the other kinds switched off
 const flagships = async (p) => {
@@ -197,6 +209,20 @@ export const states = [
     hash: MI,
     steps: typeCard,
     stands: "#typeCardOverlay.open .tc-fnote",
+  },
+  {
+    name: "a type card's sounds",
+    screen: WIDE,
+    hash: "#AO/D7/11",
+    steps: [stall("sounds/ao/*.vb"), soundsCard],
+    stands: ['.sl-play[aria-pressed="true"]', ".sl-named", ".sl-group > .sl-note"],
+  },
+  {
+    name: "a phone's type card sounds, a press failed",
+    screen: PHONE,
+    hash: "#AO/E1/1",
+    steps: [garbled("sounds/ao/*.vb"), soundsCard],
+    stands: ['.sl-play[aria-pressed="false"]', ".sl-why:not(:empty)"],
   },
   { name: "a tooltip", screen: WIDE, hash: MI, steps: hover, stands: "#tip", held: true },
   {

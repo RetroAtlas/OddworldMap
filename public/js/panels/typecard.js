@@ -1,17 +1,21 @@
 // The type encyclopedia card: what an object type is, in one dialog — the
 // curated paragraph (glossary_types.json), its category, live per-game placement
-// counts, and the type's curated field meanings — with a button that seeds
-// search with the type name. Any surface opens it by dispatching the
-// "typecard-open" window event, so none has to import this module.
+// counts, its sounds in the game in hand (soundcards.json), and the type's
+// curated field meanings — with a button that seeds search with the type name.
+// Any surface opens it by dispatching the "typecard-open" window event, so none
+// has to import this module.
 
 import { $, narrowMQ, searchInput } from "../ui/dom.js";
 import { esc } from "../model/util.js";
 import { state } from "../data/state.js";
 import { catOf } from "../config.js";
 import { census } from "../data/census.js";
+import { foldOpen, keepFold } from "../data/settings.js";
 import { fieldHelp, unitNote } from "../model/fields.js";
+import { cardsOf, soundsSummary } from "../model/soundcards.js";
 import { typeProse } from "../model/typeinfo.js";
 import { closeDialog, openDialog, trapDialogKeys } from "../ui/dialog.js";
+import { hushSounds, soundList } from "./soundlist.js";
 
 const overlay = $("typeCardOverlay"),
   panel = $("typeCard"),
@@ -82,6 +86,30 @@ function render(name) {
   }
   body.append(counts);
 
+  // the type's sounds in the game in hand, folded as the visitor last left the fold, their list
+  // asked for only once it is open
+  const sounds = cardsOf(state.data.id, name);
+  if (sounds.length) {
+    const fold = document.createElement("details");
+    fold.className = "fold tc-sounds";
+    const summary = document.createElement("summary");
+    const game = GAME_SHORT[state.data.id] ?? state.data.id;
+    summary.textContent = soundsSummary(sounds.length, game, state.data.release?.name);
+    fold.append(summary);
+    const fill = () => {
+      if (!fold.querySelector(".sl-list"))
+        fold.append(soundList(state.data, name, state.lvl, state.path));
+    };
+    fold.open = foldOpen("sounds");
+    if (fold.open) fill();
+    fold.ontoggle = () => {
+      keepFold("sounds", fold.open);
+      if (fold.open) fill();
+      else hushSounds();
+    };
+    body.append(fold);
+  }
+
   // the fields the glossary has meanings for, in the current game's terms. The
   // card shows every field at once, so the frame rate is stated under the
   // heading rather than repeated on each of the type's timers.
@@ -141,6 +169,7 @@ function open(name) {
 
 function close() {
   shown = null;
+  hushSounds();
   closeDialog(overlay);
   // the opener may be gone or hidden by now (its surface re-rendered or closed)
   if (openedBy?.isConnected && openedBy.offsetParent) openedBy.focus();
@@ -151,14 +180,21 @@ export function initTypeCard() {
   window.addEventListener("typecard-open", (e) => open(e.detail.type));
   // the counts are per game, so a dataset landing behind the boot one changes
   // what an open card is claiming. The rebuild empties the scroller, so where the
-  // reader had got to, and the keyboard if it was inside, are put back
+  // reader had got to, and the keyboard if it was inside, are put back: on the
+  // sound or the fold it was on, else on the search button
   window.addEventListener("games-changed", () => {
     if (!shown) return;
     const top = body.scrollTop,
-      held = body.contains(document.activeElement);
+      held = body.contains(document.activeElement) ? document.activeElement : null;
+    const sound = held?.dataset.sound;
     render(shown);
     body.scrollTop = top;
-    if (held) body.querySelector(".tc-find")?.focus();
+    if (!held) return;
+    const again =
+      (sound &&
+        [...body.querySelectorAll("[data-sound]")].find((b) => b.dataset.sound === sound)) ||
+      (held.matches(".tc-sounds > summary") && body.querySelector(".tc-sounds > summary"));
+    (again || body.querySelector(".tc-find"))?.focus();
   });
   closeBtn.onclick = close;
   overlay.onclick = (e) => {

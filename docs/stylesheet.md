@@ -10,7 +10,7 @@ The stylesheet is the partials under [css/](../public/css/), each linked by its 
   - [40-readouts.css](../public/css/40-readouts.css): the tooltips, the corner readouts, the minimap, the toasts and the route readout.
   - [50-panels.css](../public/css/50-panels.css): the screen list, the edit form, the numbers panel and the list rows they share.
   - [70-chrome.css](../public/css/70-chrome.css): the controls over the map, the menu, embed mode, the place chip and the path details.
-  - [80-dialogs.css](../public/css/80-dialogs.css): the dialog shell, What's New, the settings and offline rows, the shortcuts, About and the type card.
+  - [80-dialogs.css](../public/css/80-dialogs.css): the dialog shell, What's New, the settings and offline rows, the shortcuts, About and the type card with the list of its sounds.
   - [90-narrow.css](../public/css/90-narrow.css): the narrow drawer, last because it overrides the others at equal weight, and reduced motion.
 - **Controls inherit the page font.** Browsers hand `button`/`input`/`select`/`textarea` a font of their own, so a reset beside the `*` rule gives them the page's, and no rule below it has to name a family to undo that — the three that do name one are asking for something (`--serif` for the What's New masthead and its dates, `inherit` on `kbd` to escape the UA's monospace).
   - Reach for `font-family`, never the `font:` shorthand, which also resets size, weight and line-height — measured, that takes the level and path buttons from 12px to 13px and the close glyph's box from 18x24 to 12x19.

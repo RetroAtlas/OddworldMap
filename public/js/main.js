@@ -17,12 +17,14 @@ import { setAnnotations } from "./model/annotations.js";
 import { setFieldTypes, setEnumLabels } from "./model/fields.js";
 import { setGlossary } from "./model/glossary.js";
 import { setMessages } from "./model/messages.js";
+import { setSoundCards } from "./model/soundcards.js";
 import { setTypeInfo } from "./model/typeinfo.js";
 import { storedLocationHash, clearStoredLocation } from "./data/settings.js";
 import { state } from "./data/state.js";
 import { initSpriteArt, warmSprites } from "./painter/spriteart.js";
 import { initRender, resize } from "./painter/render.js";
 import { initSound } from "./chrome/sound.js";
+import { initPreview } from "./chrome/preview.js";
 import { initNavigate, addGame, selectGame, applyHash } from "./navigation/navigate.js";
 import { initEditPanel } from "./panels/editpanel.js";
 import { initSidebar, syncNeeds } from "./chrome/sidebar.js";
@@ -37,6 +39,7 @@ import { initExport } from "./chrome/export.js";
 import { initA11y } from "./chrome/a11y.js";
 import { initWhatsNew } from "./panels/whatsnew.js";
 import { initAbout } from "./panels/about.js";
+import { initSoundList } from "./panels/soundlist.js";
 import { initTypeCard } from "./panels/typecard.js";
 import { initShuffle } from "./navigation/shuffle.js";
 import { initNumbers } from "./panels/numbers.js";
@@ -50,6 +53,7 @@ import { initFieldPanel } from "./panels/fieldpanel.js";
 initSpriteArt();
 initRender();
 initSound();
+initPreview();
 initNavigate();
 initEditPanel();
 initSidebar();
@@ -64,6 +68,7 @@ initExport();
 initA11y();
 initWhatsNew();
 initAbout();
+initSoundList();
 initTypeCard();
 initShuffle();
 initNumbers();
@@ -99,15 +104,17 @@ Promise.all([
   loadFieldSidecars("AE"),
   loadJson("glossary_fields.json"),
   loadJson("glossary_types.json"),
+  loadJson("soundcards.json"),
   loadJson("messages_ao.json"),
   loadJson("messages_ae.json"),
-]).then(async ([annotations, fdAo, fdAe, glossary, types, msgAo, msgAe]) => {
+]).then(async ([annotations, fdAo, fdAe, glossary, types, cards, msgAo, msgAe]) => {
   setAnnotations(annotations); // before the path buttons build their labels
   // before any tooltip/search prettifies
   setFieldTypes({ AO: fdAo.fieldTypes || {}, AE: fdAe.fieldTypes || {} });
   setEnumLabels({ AO: fdAo.enumLabels || {}, AE: fdAe.enumLabels || {} });
   setGlossary(glossary);
   setTypeInfo(types);
+  setSoundCards(cards);
   setMessages({ AO: msgAo, AE: msgAe });
   // a dataset that fails still leaves the other game a map to draw
   let G = await booting;

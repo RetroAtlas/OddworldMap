@@ -48,7 +48,7 @@ export function trapDialogKeys(isOpen, panel, close) {
         close();
         e.preventDefault();
       } else if (e.key === "Tab") {
-        const items = [...panel.querySelectorAll("button, input, a[href]")].filter(
+        const items = [...panel.querySelectorAll("button, input, a[href], summary")].filter(
           (el) => el.offsetParent,
         );
         if (items.length) {

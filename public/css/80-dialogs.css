@@ -426,3 +426,77 @@ kbd {
   margin-top: 12px;
   font-size: 12px;
 }
+.tc-sounds > summary {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 0 3px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+.tc-sounds > summary::before {
+  content: "\25B8" / "";
+}
+.tc-sounds > summary:hover {
+  color: var(--accent);
+}
+/* a list of sounds: a group's name over its sounds and any silence they share, each a toggle
+   with its notes after, wrapping */
+.sl-ghead {
+  margin: 9px 0 4px;
+  color: var(--dim);
+  font-size: 11px;
+}
+.sl-sound {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
+  margin: 5px 0;
+}
+.sl-play {
+  min-height: 32px;
+  padding: 4px 10px;
+  background: var(--panel2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 12px;
+  text-align: left;
+}
+.sl-play:hover,
+.sl-play:focus-visible {
+  border-color: var(--accent);
+}
+.sl-play[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.sl-glyph {
+  display: inline-block;
+  width: 10px;
+  margin-right: 6px;
+  font-size: 10px;
+  line-height: 1;
+  text-align: center;
+}
+.sl-play[aria-pressed="true"] .sl-glyph {
+  font-size: 13px;
+}
+.sl-group > .sl-note {
+  display: block;
+  margin-bottom: 4px;
+}
+.sl-named,
+.sl-note,
+.sl-why {
+  color: var(--dim);
+}
+.sl-note,
+.sl-why {
+  font-size: 11px;
+}
+.sl-why:not(:empty) {
+  margin-top: 7px;
+}

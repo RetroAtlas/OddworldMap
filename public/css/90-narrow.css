@@ -46,6 +46,9 @@
     padding-top: 6px;
     padding-bottom: 6px;
   }
+  .sl-play {
+    min-height: 44px;
+  }
   .overlay {
     padding: 10px;
     align-items: end;
