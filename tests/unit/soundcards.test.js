@@ -6,13 +6,16 @@ import { SOUNDS as STATED } from "../../public/js/engine/brains.js";
 import "../../public/js/engine/motion.js"; // the cycles' statements
 import { decode, keyed } from "../../public/js/engine/spu.js";
 import {
+  UNPLAYED,
   bankOf,
+  cardList,
   cardSounds,
   cardsOf,
   placesOf,
   sanitizeSoundCards,
   setSoundCards,
   soundless,
+  soundsSummary,
   unbuiltOf,
 } from "../../public/js/model/soundcards.js";
 import { fits } from "./soundrows.js";
@@ -655,4 +658,178 @@ test("soundcards: each sound a card offers is one recording wherever its type st
   );
   const [hum, tick] = ["sounds/ao/e65f2a6fe42f.vb", "sounds/ao/c26623e8284f.vb"].map(samples);
   assert.ok(alike(hum, tick) < ONE, "a hum and a tick are two recordings");
+});
+
+// what a card lists seen from a path, group by group, each sound by its key, label, level voiced as
+// in, title, notes and the bank its press asks for
+const listed = (game, type, short, id) =>
+  cardList(game, type, offered(game, type, short, id)).map(({ name, note, sounds }) => [
+    name,
+    note,
+    sounds.map(({ key, label, as, title, notes, request }) => [
+      key,
+      label,
+      as,
+      title,
+      notes,
+      request.bank,
+    ]),
+  ]);
+
+test("soundcards: a card lists its sounds by group, each under a key of its game, type, id and bank, with its label, the level it is voiced as in, the game's words for it and its notes", () => {
+  const hum = (id, label) => [
+    `AO HintFly ${id} E1SNDFX`,
+    label,
+    "(as in Stock Yards)",
+    "HintFly",
+    ["heard on the map"],
+    "E1SNDFX",
+  ];
+  assert.deepEqual(listed("AO", "HintFly", "D7", 11), [
+    [
+      "Humming",
+      "silent in Scrabania Escape, as in the game",
+      [hum("circling", "While it circles"), hum("spelling", "As it spells a word")],
+    ],
+  ]);
+  assert.deepEqual(listed("AO", "LCDScreen", "E1", 6), [
+    [
+      "Ticking",
+      "silent in Stock Yards, as in the game",
+      [
+        [
+          "AO LCDScreen scrolling RFSNDFX",
+          "As its message scrolls in",
+          "(as in Rupture Farms)",
+          "LCDScreen",
+          ["heard on the map"],
+          "RFSNDFX",
+        ],
+      ],
+    ],
+  ]);
+  const tick = (id, light, effect) => [
+    `AO UXB ${id} RFSNDFX`,
+    `As its ${light} light comes on`,
+    null,
+    effect,
+    ["heard on the map"],
+    "RFSNDFX",
+  ];
+  assert.deepEqual(listed("AO", "UXB", "R1", 15), [
+    ["Ticking", null, [tick("red", "red", "RedTick"), tick("green", "green", "GreenTick")]],
+  ]);
+});
+
+test("soundcards: from every path of both games a card lists each sound it offers once, under a key of its own, the request a press makes its offer's", () => {
+  for (const [game, types] of Object.entries(CARDS))
+    for (const [type, { sounds: entries, unbuilt }] of Object.entries(types))
+      for (const lvl of data[game].levels)
+        for (const path of lvl.paths) {
+          const sounds = SIDECARS[game];
+          const offer = cardSounds(entries, sounds, data[game].levels, type, lvl, path, unbuilt);
+          const rows = cardList(game, type, offer).flatMap((group) => group.sounds);
+          const where = `${game} ${type} ${lvl.short} P${path.id}`;
+          assert.equal(new Set(rows.map((sound) => sound.key)).size, offer.length, where);
+          assert.deepEqual(
+            rows.map((sound) => sound.request),
+            offer.map(({ bank, calls }) => ({ bank, calls })),
+            where,
+          );
+        }
+});
+
+test("soundcards: a silence every sound of a group shares is said once under its heading, and one they part on beside each sound it is of, the groups and their sounds in the order offered", () => {
+  const sound = (id, group, silent, map = false) => ({
+    id,
+    label: "As it ticks",
+    group,
+    map,
+    calls: [CALL],
+    bank: "BA",
+    as: "Level A",
+    silent,
+  });
+  const told = (offer) =>
+    cardList("AO", "Box", offer).map(({ name, note, sounds }) => [
+      name,
+      note,
+      sounds.map(({ key, notes }) => [key, notes]),
+    ]);
+  const silence = "silent in Level D, as in the game";
+  assert.deepEqual(
+    told([sound("tick", "Ticking", "Level D"), sound("tock", "Ticking", "Level D", true)]),
+    [
+      [
+        "Ticking",
+        silence,
+        [
+          ["AO Box tick BA", []],
+          ["AO Box tock BA", ["heard on the map"]],
+        ],
+      ],
+    ],
+  );
+  assert.deepEqual(told([sound("tick", "Ticking", "Level D"), sound("tock", "Ticking", null)]), [
+    [
+      "Ticking",
+      null,
+      [
+        ["AO Box tick BA", [silence]],
+        ["AO Box tock BA", []],
+      ],
+    ],
+  ]);
+  assert.deepEqual(
+    told([sound("tick", "Ticking", "Level D"), sound("tock", "Ticking", "Level E")]),
+    [
+      [
+        "Ticking",
+        null,
+        [
+          ["AO Box tick BA", [silence]],
+          ["AO Box tock BA", ["silent in Level E, as in the game"]],
+        ],
+      ],
+    ],
+  );
+  assert.deepEqual(
+    told([sound("a", "Ticking", null), sound("b", "Humming", null), sound("c", "Ticking", null)]),
+    [
+      [
+        "Ticking",
+        null,
+        [
+          ["AO Box a BA", []],
+          ["AO Box c BA", []],
+        ],
+      ],
+      ["Humming", null, [["AO Box b BA", []]]],
+    ],
+  );
+  const [
+    {
+      sounds: [both],
+    },
+  ] = cardList("AO", "Box", [
+    {
+      ...sound("both", "Ticking", null),
+      as: null,
+      calls: [CALL, { ...CALL, effect: "Tock" }, CALL],
+    },
+  ]);
+  assert.deepEqual([both.as, both.title], [null, "Tick, Tock"]);
+});
+
+test("soundcards: a card's summary counts the type's sounds in the game in hand, or says none plays on a release, and its lines say why nothing plays", () => {
+  assert.equal(soundsSummary(2, "Oddysee"), "Sounds · 2 in Oddysee");
+  assert.equal(soundsSummary(1, "Exoddus", null), "Sounds · 1 in Exoddus");
+  assert.equal(soundsSummary(2, "Oddysee", "Europe"), "Sounds · none on Europe");
+  assert.deepEqual(UNPLAYED, {
+    mute: "This browser plays no sound.",
+    offline: "Sounds aren't kept for offline use yet.",
+    unloaded: "This sound did not load. Press it again to try again.",
+    unlisted: "These sounds did not load. Open the card again to try again.",
+    released: "A card's sounds play on the release the map is built on.",
+  });
 });

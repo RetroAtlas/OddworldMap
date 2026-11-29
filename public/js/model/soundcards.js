@@ -157,3 +157,41 @@ export function cardSounds(entries, sounds, levels, type, lvl, path, unbuilt = {
     ];
   });
 }
+
+// why a card's list, or a press of it, plays nothing, in the list's words for each reason
+export const UNPLAYED = {
+  mute: "This browser plays no sound.",
+  offline: "Sounds aren't kept for offline use yet.",
+  unloaded: "This sound did not load. Press it again to try again.",
+  unlisted: "These sounds did not load. Open the card again to try again.",
+  released: "A card's sounds play on the release the map is built on.",
+};
+
+// a card's Sounds summary: how many sounds the type has in the game in hand, or none on a release
+export const soundsSummary = (count, game, release = null) =>
+  release ? `Sounds · none on ${release}` : `Sounds · ${count} in ${game}`;
+
+const silentIn = (place) => `silent in ${place}, as in the game`;
+
+// what a card lists of what it offers, group by group: each sound's button by its key, its label, the
+// level it is voiced as in, the game's words for its effects and the notes beside it, and the request
+// a press of it makes; a silence every sound of a group shares is said once, under its heading
+export function cardList(game, type, offer) {
+  const groups = new Map();
+  for (const sound of offer) groups.set(sound.group, [...(groups.get(sound.group) ?? []), sound]);
+  return [...groups].map(([name, sounds]) => {
+    const shared = sounds.every((s) => s.silent && s.silent === sounds[0].silent);
+    return {
+      name,
+      note: shared ? silentIn(sounds[0].silent) : null,
+      sounds: sounds.map(({ id, label, as, silent, map, calls, bank }) => ({
+        key: `${game} ${type} ${id} ${bank}`,
+        label,
+        as: as && `(as in ${as})`,
+        title: [...new Set(calls.map((call) => call.effect))].join(", "),
+        notes: [map && "heard on the map", !shared && silent && silentIn(silent)].filter(Boolean),
+        request: { bank, calls },
+      })),
+    };
+  });
+}
