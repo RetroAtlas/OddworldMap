@@ -307,8 +307,8 @@ def index(game_key, game, effects, banks, levels, volume, data, calls):
     the tones it keys, in the order the key-on takes them.
     A sound is its row with the entries asking for it, each with its type. A
     type the data places nowhere asks for nothing and is refused, as is a
-    sound that keys nothing under any of its records and is refused under
-    none, which would ship nothing. A bank a sound is refused in carries
+    sound asked for under no bank, which would ship nothing; one that keys
+    nothing under any is silent in each. A bank a sound is refused in carries
     nothing of it, and what a port takes for granted is not read of it."""
     doc = {"format": FORMAT, "game": game_key, "volume": volume, "levels": levels, "banks": {}, "sounds": {}}
     stood = standing(data, levels)
@@ -337,8 +337,8 @@ def index(game_key, game, effects, banks, levels, volume, data, calls):
             if toned:
                 keys[name][row.program, row.note] = [{**tone._asdict(), "file": body_file(game, body)}
                                                      for tone, body in toned]
-        if not (held["in"] or held["refused"]):
-            raise SystemExit(f"sound: {word} keys no tone in any bank its objects stand under")
+        if not (held["in"] or held["silent"] or held["refused"]):
+            raise SystemExit(f"sound: {word} is asked for under no bank, none of its records standing under one")
         own = {field: value for field, value in row._asdict().items() if field != "name"}
         doc["sounds"][word] = {**own, **held, "recordings": recordings(sounding)}
     texts = {}

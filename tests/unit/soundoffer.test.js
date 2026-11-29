@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { decode, keyed, tones } from "../../public/js/engine/spu.js";
 import {
+  ON_THE_WAY,
   bankOf,
   cardList,
   cardSounds,
@@ -245,17 +246,104 @@ const TICK = [
 const offer = (levels, short, { card = TICK, sounds = MADE, unbuilt } = {}) =>
   told(cardSounds(card, { ...sounds, unbuilt: { Box: unbuilt } }, levels, "Box", { short }, {}));
 
-test("soundcards: a sound keyed in no bank where its type stands is not offered, and a tie goes to the first", () => {
-  assert.deepEqual(cardSounds(TICK, MADE, [level("D", 4)], "Box", { short: "D" }, {}), []);
+test("soundcards: a sound every bank where its type stands is silent in is offered on no level's sounds, and a tie goes to the first", () => {
+  const [none] = cardSounds(TICK, MADE, [level("D", 4)], "Box", { short: "D" }, {});
+  assert.deepEqual(
+    [none.bank, none.as, none.silent, none.also, none.unplayed],
+    [null, null, null, [], "nowhere"],
+  );
   assert.deepEqual(offer([level("D", 4), level("B", 2), level("A", 2)], "D"), [
     ["tick", "BB", "Level B", "Level D"],
   ]);
-  assert.deepEqual(cardSounds(TICK, MADE, [level("A", 3)], "Crate", { short: "A" }, {}), []);
+  const [crate] = cardSounds(TICK, MADE, [level("A", 3)], "Crate", { short: "A" }, {});
+  assert.equal(crate.unplayed, "nowhere", "a type that stands nowhere");
   const [unmarked] = cardSounds(TICK, MADE, [level("A", 3)], "Box", { short: "A" }, {});
   assert.equal(unmarked.map, false, "a sound with no mark is none the map plays");
+  assert.equal(unmarked.unplayed, null);
+  const tock = [{ ...TICK[0], id: "tock", calls: [{ ...CALL, effect: "Tock" }] }];
+  assert.deepEqual(
+    cardList("AO", "Box", cardSounds(tock, MADE, [level("A", 3)], "Box", { short: "A" }, {})),
+    [
+      {
+        name: "Ticking",
+        note: null,
+        sounds: [
+          {
+            key: "AO Box tock",
+            label: "As it ticks",
+            as: null,
+            title: "Tock",
+            notes: ["Called for, but no level's sounds hold it"],
+            request: null,
+            also: [],
+          },
+        ],
+      },
+    ],
+    "a sound on no level's sounds listed with no request",
+  );
+  const refused = {
+    ...MADE,
+    sounds: {
+      ...MADE.sounds,
+      Tock: {
+        volume: 35,
+        in: [],
+        silent: ["BA"],
+        refused: { BB: "a body that goes round" },
+        recordings: [],
+      },
+    },
+  };
+  assert.deepEqual(
+    cardSounds(tock, refused, [level("A", 3), level("B", 1)], "Box", { short: "A" }, {}).map(
+      (s) => s.unplayed,
+    ),
+    ["later"],
+    "a sound a bank of its places refuses and none keys is on its way",
+  );
 });
 
-test("soundcards: a sound is voiced where the records it is made by stand, by their fields and the places it is made in, and one a milestone is to bring is offered nowhere", () => {
+test("soundcards: a sound a milestone is to bring, or one its own records' banks key nowhere and refuse somewhere, is on its way, listed after the rest with no button", () => {
+  const boxes = (short, size) => ({
+    short,
+    name: `Level ${short}`,
+    paths: [{ id: 1, tlvs: [{ name: "Box", fields: { size } }] }],
+  });
+  const levels = [boxes("A", 1), boxes("B", 2)];
+  const sounds = {
+    ...MADE,
+    sounds: {
+      ...MADE.sounds,
+      Tick: { ...MADE.sounds.Tick, in: ["BA"], refused: { BB: "an envelope that moves" } },
+    },
+  };
+  const unplayed = (entry) =>
+    cardSounds([{ ...TICK[0], ...entry }], sounds, levels, "Box", { short: "A" }, {})[0].unplayed;
+  assert.equal(unplayed({}), null, "keyed where one of its records stands");
+  assert.equal(
+    unplayed({ record: { size: 1 } }),
+    null,
+    "its records clear of the bank refusing it",
+  );
+  assert.equal(unplayed({ record: { size: 2 } }), "later", "refused where its records stand");
+  assert.equal(unplayed({ pending: "M5", calls: [] }), "later", "a milestone's");
+  const later = { ...TICK[0], id: "later", label: "As it waits", group: "Waiting", pending: "M5" };
+  const offer = cardSounds([later, ...TICK], sounds, levels, "Box", { short: "A" }, {});
+  assert.deepEqual(
+    cardList("AO", "Box", offer).map(({ name, sounds }) => [
+      name,
+      sounds.map(({ key, notes, request }) => [key, notes, request]),
+    ]),
+    [
+      ["Ticking", [["AO Box tick BA", [], { bank: "BA", calls: TICK[0].calls }]]],
+      [ON_THE_WAY, [["AO Box later", [], null]]],
+    ],
+  );
+  assert.equal(ON_THE_WAY, "On the way");
+});
+
+test("soundcards: a sound is voiced where the records it is made by stand, by their fields and the places it is made in, and one a milestone is to bring is voiced nowhere", () => {
   const boxes = (short, ...sizes) => ({
     short,
     name: `Level ${short}`,
@@ -279,12 +367,20 @@ test("soundcards: a sound is voiced where the records it is made by stand, by th
   assert.deepEqual(at({ record: [{ size: 3 }, { size: 9 }] }), [
     ["tick", "BC", "Level C", "Level D"],
   ]);
-  assert.deepEqual(at({ record: { kind: 1 } }), [], "a field no record holds");
+  assert.deepEqual(
+    at({ record: { kind: 1 } }),
+    [["tick", null, null, null]],
+    "a field no record holds",
+  );
   assert.deepEqual(at({ levels: ["B", "C"] }), [["tick", "BB", "Level B", null]]);
   assert.deepEqual(at({ except: ["A"] }), [["tick", "BB", "Level B", "Level D"]]);
   assert.deepEqual(at({ levels: ["E ender"] }), [["tick", "BB", "Level E Ender", null]]);
-  assert.deepEqual(at({ pending: "M5", calls: [] }), []);
-  assert.deepEqual(at({ pending: "M5" }), [], "though calls of its moment key a tone");
+  assert.deepEqual(at({ pending: "M5", calls: [] }), [["tick", null, null, null]]);
+  assert.deepEqual(
+    at({ pending: "M5" }),
+    [["tick", null, null, null]],
+    "though calls of its moment key a tone",
+  );
   assert.deepEqual(
     placesOf(levels, sounds, "Box", { record: { size: 2 } }).map((p) => [p.key, p.count]),
     [
@@ -355,6 +451,7 @@ test("soundcards: a card's list asks for the file of each bank its sounds and th
     { bank: "S1SNDFX", also: [{ bank: "E1SNDFX" }, { bank: "R1SNDFX" }] },
     { bank: "E1SNDFX", also: [] },
     { bank: "S1SNDFX", also: [{ bank: "D1SNDFX" }] },
+    { bank: null, also: [] },
   ];
   assert.deepEqual(offerBanks(offer), ["S1SNDFX", "E1SNDFX", "R1SNDFX", "D1SNDFX"]);
 });
@@ -399,7 +496,11 @@ test("soundcards: a bank the index says nothing of for a sound's call says nothi
   assert.deepEqual(offer([level("D", 3), level("B", 2)], "D", { sounds }), [
     ["tick", "BB", "Level B", "Level D"],
   ]);
-  assert.deepEqual(offer([level("A", 3)], "A", { sounds }), [], "keyed in no bank it carries");
+  assert.deepEqual(
+    offer([level("A", 3)], "A", { sounds }),
+    [["tick", null, null, null]],
+    "keyed in no bank it carries, and named silent in none",
+  );
 });
 
 test("soundcards: the indexes ask for every sound of the catalogue under each bank the records it is made by stand under", () => {
@@ -449,16 +550,15 @@ function recounted(game, type, lvl, path) {
   };
   const sounds = (entry, bank) =>
     entry.calls.some(({ effect }) => keyed(INDEXES[game], effect, FILES[game][bank], 0).length > 0);
-  return CARDS[game][type].sounds.flatMap((entry) => {
-    if (entry.pending) return [];
-    const places = placed(entry);
+  return CARDS[game][type].sounds.map((entry) => {
+    const places = entry.pending ? new Map() : placed(entry);
     const here = places.get(path.section ? `${lvl.short} ender` : lvl.short) ?? null;
     const heard = [...places.values()].filter((p) => sounds(entry, p.bank));
-    if (!heard.length) return [];
+    if (!heard.length) return [entry.id, null, null, null];
     const most = Math.max(...heard.map((p) => p.n));
     const at = heard.includes(here) ? here : heard.find((p) => p.n === most);
     const silent = here && at !== here && !sounds(entry, here.bank) ? here.name : null;
-    return [[entry.id, at.bank, at === here ? null : at.name, silent]];
+    return [entry.id, at.bank, at === here ? null : at.name, silent];
   });
 }
 
@@ -471,7 +571,17 @@ test("soundcards: from every path of both games a card voices each sound as a co
           const offer = cardSounds(entries, sounds, data[game].levels, type, lvl, path);
           const where = `${game} ${type} ${lvl.short} P${path.id}`;
           assert.deepEqual(told(offer), recounted(game, type, lvl, path), where);
-          assert.equal(offer.length, entries.length, `${where}: every sound offered`);
+        }
+});
+
+test("soundcards: from every path of both games a card lists a row for each of its type's sounds, so that its summary counts the rows it shows", () => {
+  for (const [game, types] of Object.entries(CARDS))
+    for (const [type, { sounds: entries }] of Object.entries(types))
+      for (const lvl of data[game].levels)
+        for (const path of lvl.paths) {
+          const offer = cardSounds(entries, INDEXES[game], data[game].levels, type, lvl, path);
+          const rows = cardList(game, type, offer).flatMap((group) => group.sounds);
+          assert.equal(rows.length, entries.length, `${game} ${type} ${lvl.short} P${path.id}`);
         }
 });
 
@@ -623,10 +733,12 @@ test("soundcards: from every path of both games a card lists each sound it offer
           const offer = cardSounds(entries, sounds, data[game].levels, type, lvl, path);
           const rows = cardList(game, type, offer).flatMap((group) => group.sounds);
           const where = `${game} ${type} ${lvl.short} P${path.id}`;
+          const later = offer.filter((sound) => sound.unplayed === "later");
+          const listed = [...offer.filter((sound) => !later.includes(sound)), ...later];
           assert.equal(new Set(rows.map((sound) => sound.key)).size, offer.length, where);
           assert.deepEqual(
             rows.map((sound) => sound.request),
-            offer.map(({ bank, calls }) => ({ bank, calls })),
+            listed.map(({ bank, calls, unplayed }) => (unplayed ? null : { bank, calls })),
             where,
           );
         }

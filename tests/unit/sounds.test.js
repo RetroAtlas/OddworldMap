@@ -162,7 +162,10 @@ test("sounds: an index is its format, its game, the game's main volume, each lev
         );
       for (const field of ROW) assert.ok(Number.isInteger(sound[field]), `${id} ${field}`);
       const refused = Object.keys(sound.refused);
-      assert.ok(sound.in.length || refused.length, `${id} keys a tone somewhere or is refused`);
+      assert.ok(
+        sound.in.length + sound.silent.length + refused.length,
+        `${id} is asked for under a bank`,
+      );
       for (const list of [sound.in, sound.silent, refused])
         assert.deepEqual(list, [...list].sort(), id);
       const asked = [...sound.in, ...sound.silent, ...refused];

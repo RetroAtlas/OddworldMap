@@ -325,6 +325,54 @@ test("a sound another level records apart has a button that plays that level's r
   await expect.poll(async () => (await preview(page)).started, POLL).toBe(1);
 });
 
+// the hint fly's card with a sound added that no level's sounds hold and one a milestone is to bring
+async function unplayed(page) {
+  await page.route("**/soundcards.json", async (route) => {
+    const response = await route.fetch();
+    const cards = await response.json();
+    const call = { call: "30c696f0842a@344", routine: "plain", volume: 10, pitch: 0 };
+    cards.AO.HintFly.sounds.push(
+      {
+        id: "unheard",
+        label: "As it waits",
+        group: "Humming",
+        calls: [{ ...call, effect: "Unheard" }],
+      },
+      { id: "later", label: "As it is to come", group: "Humming", pending: "M5", calls: [] },
+    );
+    await route.fulfill({ response, json: cards });
+  });
+  await page.route("**/sounds_ao.json", async (route) => {
+    const response = await route.fetch();
+    const index = await response.json();
+    const { in: keyed, silent } = index.sounds.HintFly;
+    const none = { in: [], silent: [...keyed, ...silent].sort(), refused: {}, recordings: [] };
+    index.sounds.Unheard = { ...index.sounds.HintFly, ...none };
+    await route.fulfill({ response, json: index });
+  });
+  await card(page, "HintFly", { folds: { sounds: true } });
+}
+
+test("a sound on no level's sounds is listed by its label and its note, with no button", async ({
+  page,
+}) => {
+  await unplayed(page);
+  const unheard = page.locator(".sl-sound", { hasText: "As it waits" });
+  await expect(unheard.locator(".sl-unplayed")).toHaveText("As it waits");
+  await expect(unheard.locator(".sl-note")).toHaveText("Called for, but no level's sounds hold it");
+  await expect(unheard.locator("button")).toHaveCount(0);
+});
+
+test("a sound on its way is listed by its label under On the way, last and with no button", async ({
+  page,
+}) => {
+  await unplayed(page);
+  const later = page.locator(".sl-group").last();
+  await expect(later.locator(".sl-ghead")).toHaveText("On the way");
+  await expect(later.locator(".sl-unplayed")).toHaveText("As it is to come");
+  await expect(later.locator("button")).toHaveCount(0);
+});
+
 test("a press sets the browser's audio session to playback", async ({ page }) => {
   await page.addInitScript(() => {
     const kept = { type: "auto" };

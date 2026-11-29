@@ -380,23 +380,25 @@ class Index(unittest.TestCase):
         self.assertEqual(json.dumps(doc["levels"]), json.dumps(levels))
         self.assertEqual({word: held["in"] + held["silent"] for word, held in doc["sounds"].items()},
                          {"Hum": ["LOUD", "MUTE"], "Once": ["LOUD"]})
-        self.assertIn("Once keys no tone in any bank its objects stand under",
-                      self.refused({"Once": (ONCE, mapped("Lamp"))}, None, placed(("BB", [["Lamp"]])), levels))
+        once = self.made({"Once": (ONCE, mapped("Lamp"))}, None, placed(("BB", [["Lamp"]])), levels)[0]
+        self.assertEqual((once["sounds"]["Once"]["in"], once["sounds"]["Once"]["silent"]), ([], ["MUTE"]))
 
-    def test_an_effect_whose_objects_stand_under_no_bank_that_keys_it_is_refused_by_its_word(self):
-        for kinds in (["Bell"], ["Moth"], ["Bell", "Moth"]):
+    def test_a_sound_no_bank_its_records_stand_under_keys_is_silent_in_each_and_one_under_no_bank_is_refused(self):
+        for kinds, silent in ((["Bell"], ["MUTE"]), (["Bell", "Moth"], ["MUTE"])):
             with self.subTest(kinds=kinds):
-                self.assertIn("Once keys no tone in any bank its objects stand under",
-                              self.refused({"Hum": (HUM, mapped("Fly")), "Once": (ONCE, mapped(*kinds))}))
-        self.assertIn("Nothing keys no tone in any bank its objects stand under",
-                      self.refused({"Hum": (HUM, mapped("Fly")), "Nothing": (HUM._replace(program=3), mapped("Fly"))}))
+                held = self.made({"Hum": (HUM, mapped("Fly")), "Once": (ONCE, mapped(*kinds))})[0]["sounds"]["Once"]
+                self.assertEqual((held["in"], held["silent"], held["recordings"]), ([], silent, []))
+        nothing = self.made({"Hum": (HUM, mapped("Fly")), "Nothing": (HUM._replace(program=3), mapped("Fly"))})[0]
+        self.assertEqual(nothing["sounds"]["Nothing"]["silent"], ["LOUD", "MUTE"])
+        self.assertIn("Once is asked for under no bank, none of its records standing under one",
+                      self.refused({"Hum": (HUM, mapped("Fly")), "Once": (ONCE, mapped("Moth"))}))
 
     def test_a_type_the_map_places_nowhere_is_refused_with_the_effect_it_is_to_ask_for(self):
         for kinds in (["Ghost"], ["Fly", "Ghost"], ["Ghost", "Fly"], []):
             said = self.refused({"Hum": (HUM, mapped(*kinds))})
             with self.subTest(kinds=kinds):
                 self.assertIn("Ghost is to ask for Hum, and the map's data places none" if kinds else
-                              "Hum keys no tone in any bank its objects stand under", said)
+                              "Hum is asked for under no bank, none of its records standing under one", said)
 
     def test_a_bank_is_keyed_and_refused_only_where_an_object_asks_for_the_effect_under_it(self):
         odd = {"LOUD": BANK, "MUTE": toned(BANK, 5, volume=200)}
