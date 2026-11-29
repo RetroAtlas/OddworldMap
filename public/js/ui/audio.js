@@ -1,4 +1,5 @@
-// The page's sound: a graph of buses on any context it is handed, and the page's own context.
+// The page's sound: a graph of buses on any context it is handed, the page's own context, and a
+// sound pressed and played one at a time over what it is handed, which runs in bare Node too.
 
 const CUT = 0.005; // the seconds a cut voice falls to nothing over
 const EASE = 0.01; // the seconds' constant a bus's level comes to a new one by
@@ -175,4 +176,123 @@ export function armAudio(wanted, { level, hertz }) {
   for (const type of GESTURES)
     window.addEventListener(type, gesture, { capture: true, passive: true });
   document.addEventListener("visibilitychange", shown);
+}
+
+let asked = 0; // the requests made on the page, by the last one's id
+
+// what a list asks of a player, send saying whether one heard it, and the answers it takes
+export function pressList(send) {
+  let held = null;
+  function stop() {
+    if (!held) return;
+    held = null;
+    send({ stop: true });
+  }
+  return {
+    held: () => held,
+    stop,
+    press(key, request, kept = null) {
+      if (held?.key === key) {
+        stop();
+        return "stopped";
+      }
+      held = { id: ++asked, key, kept };
+      if (send({ id: held.id, ...request })) return "pressed";
+      held = null;
+      return "unheard";
+    },
+    answer({ id, state, why = null }) {
+      if (id !== held?.id || state === "playing") return null;
+      const over = { ...held, state, why };
+      held = null;
+      return over;
+    },
+  };
+}
+
+// a list's player, over the page's mixer, its bodies, what a request plays and the audio session
+export function pressPlayer({ ready, bodies, voicesOf, session, online, said }) {
+  let current = 0;
+  let voices = null;
+  let ducking = null;
+  let was = null; // the session's type before a press set it, while one is in hand
+
+  // so that a press plays through a phone's silent switch, from the first request to the last
+  function hearable(on) {
+    if (!session || on === (was !== null)) return;
+    const to = on ? "playback" : was;
+    was = on ? session.type : null;
+    try {
+      session.type = to;
+    } catch {
+      /* a session that refuses the document */
+    }
+  }
+
+  function cut() {
+    for (const voice of voices ?? []) voice.stop();
+    voices = null;
+  }
+
+  function letGo() {
+    const id = current;
+    current = 0;
+    cut();
+    if (id) said(id, "ended");
+  }
+
+  function rest() {
+    ducking?.duck(false);
+    ducking = null;
+    hearable(false);
+  }
+
+  function fail(id, why) {
+    if (id !== current) return;
+    current = 0;
+    cut();
+    rest();
+    said(id, "failed", why);
+  }
+
+  // the context woken ahead of any wait, while the gesture that made the request still stands
+  async function sound(id, request) {
+    const woken = ready();
+    const asking = voicesOf(request);
+    const landing = Promise.all(asking.voices.map((voice) => bodies(voice.file)));
+    const mix = await woken;
+    if (!mix) return fail(id, "mute");
+    const buffers = await landing;
+    if (id !== current) return;
+    if (!buffers.every(Boolean)) return fail(id, online() ? "unloaded" : "offline");
+    const bus = mix.bus(PREVIEW);
+    bus.level(asking.level);
+    voices = asking.voices.map(({ rate, left, right, wet }, n) =>
+      bus.play({ buffer: buffers[n], rate, left, right, wet }),
+    );
+    mix.duck(true);
+    ducking = mix;
+    said(id, "playing");
+    await Promise.all(voices.map((voice) => voice.ended));
+    if (id !== current) return;
+    voices = null;
+    letGo();
+    rest();
+  }
+
+  // a request takes the place of whatever was in hand, the session and the duck standing as they are
+  function heard(detail) {
+    letGo();
+    if (detail.stop) return rest();
+    const id = (current = detail.id);
+    hearable(true);
+    sound(id, detail).catch(() => fail(id, "unloaded"));
+  }
+
+  function hush() {
+    letGo();
+    rest();
+  }
+
+  return { heard, hush, inHand: () => current };
 }

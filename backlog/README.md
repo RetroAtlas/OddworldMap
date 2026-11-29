@@ -28,7 +28,7 @@ Item-specific reasoning and cross-references stay inside this folder. An item ma
 
 **Next up**:
 
-- [111. Every sound on demand](item-111-every-sound-on-demand.md): M0 done, the hum and the ticks heard beside the game with `SOUND_GAIN` at 1; M1 under way, a Sounds section on the cards of the nine types the map sounds, the store a fold is kept in, the rules the map's sound shares with a card's, the catalogue, where a card voices a sound, the page's audio for a press, the live map's bodies as promises and what a press plays standing: then the press's player, what a card's list says and the section.
+- [111. Every sound on demand](item-111-every-sound-on-demand.md): M0 done, the hum and the ticks heard beside the game with `SOUND_GAIN` at 1; M1 under way, a Sounds section on the cards of the nine types the map sounds, the store a fold is kept in, the rules the map's sound shares with a card's, the catalogue, where a card voices a sound, the page's audio for a press, the live map's bodies as promises, what a press plays and the press's player standing: then what a card's list says and the section.
 - [105. Purge the edge's copies of the code after each deploy](item-105-purge-edge-at-deploy.md): the zone id and a purge token as secrets, then the step and one deploy watched.
 - [109. Sound effects on the live map](item-109-sound-effects.md): its two slices heard beside the game, `SOUND_GAIN` standing at 1; what follows them on the live map planned once every sound is on demand, with a first class's cost measured.
 

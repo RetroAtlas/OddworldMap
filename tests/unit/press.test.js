@@ -1,0 +1,278 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { pressList, pressPlayer } from "../../public/js/ui/audio.js";
+
+const defer = () => {
+  let settle;
+  const promise = new Promise((done) => (settle = done));
+  return { promise, settle };
+};
+const flush = async () => {
+  for (let k = 0; k < 12; k++) await Promise.resolve();
+};
+
+// a page's sound in stand-ins that wait to be told, and a list, wired as the page wires them
+function world({ session: refusing = false } = {}) {
+  const w = { running: false, waking: [], bodies: new Map(), voices: [], ducked: false };
+  Object.assign(w, { online: true, errors: [], said: [], log: [] });
+  const session = {
+    kept: "auto",
+    get type() {
+      return this.kept;
+    },
+    set type(to) {
+      if (refusing) throw new Error("the document is not fully active");
+      w.log.push(to);
+      this.kept = to;
+    },
+  };
+  const mix = {
+    duck: (on) => (w.ducked = on),
+    bus: () => ({
+      level() {},
+      play({ buffer }) {
+        const over = defer();
+        const voice = { request: player.inHand(), file: buffer, cut: false, done: false, over };
+        if (!voice.request) w.errors.push("a voice started with no request in hand");
+        over.promise.then(() => (voice.done = true));
+        w.voices.push(voice);
+        return {
+          ended: over.promise,
+          stop() {
+            if (voice.done) w.errors.push("a voice that had played out was cut");
+            voice.cut = true;
+          },
+        };
+      },
+    }),
+  };
+  const ready = () => {
+    if (w.running) return Promise.resolve(mix);
+    const waking = defer();
+    w.waking.push(waking);
+    return waking.promise;
+  };
+  const bodies = (file) => {
+    const had = w.bodies.get(file);
+    if (had && had.state !== false) return had.promise;
+    const coming = { ...defer(), state: null };
+    w.bodies.set(file, coming);
+    return coming.promise;
+  };
+  const voicesOf = ({ calls }) => {
+    if (!Array.isArray(calls)) throw new Error("a request of another shape");
+    return { level: 1, voices: calls.map((file) => ({ file, rate: 1, left: 1, right: 1 })) };
+  };
+  let list = null;
+  const player = pressPlayer({
+    ready,
+    bodies,
+    voicesOf,
+    session,
+    online: () => w.online,
+    said: (id, state, why = null) => {
+      w.said.push({ id, state, why });
+      list.answer({ id, state, why });
+    },
+  });
+  list = pressList((detail) => (player.heard(detail), true));
+  const land = (file, held) => {
+    const coming = w.bodies.get(file);
+    if (!coming || coming.state !== null) return false;
+    coming.state = held && file;
+    coming.settle(coming.state);
+  };
+  const steps = {
+    pressA: () => list.press("A", { calls: ["a"] }),
+    pressB: () => list.press("B", { calls: ["b"] }),
+    close: () => (list.held() ? list.stop() : false),
+    hide: () => player.hush(),
+    wake: () => {
+      if (!w.waking.length) return false;
+      w.running = true;
+      for (const waking of w.waking.splice(0)) waking.settle(mix);
+    },
+    refuse: () => {
+      if (!w.waking.length) return false;
+      for (const waking of w.waking.splice(0)) waking.settle(null);
+    },
+    landA: () => land("a", true),
+    landB: () => land("b", true),
+    failA: () => land("a", false),
+    fade: () => {
+      const cut = w.voices.filter((v) => v.cut && !v.done);
+      if (!cut.length) return false;
+      for (const v of cut) v.over.settle();
+    },
+    playOut: () => {
+      const on = w.voices.filter((v) => !v.cut && !v.done);
+      if (!on.length) return false;
+      for (const v of on) v.over.settle();
+    },
+  };
+  return { w, session, player, list, steps };
+}
+
+// what a step leaves that the press is never to: each the shortest sequence of steps found to leave it
+function broken(W, was) {
+  const { w, session, player, list } = W;
+  const now = player.inHand();
+  const bad = [...w.errors];
+  const sounding = w.voices.filter((v) => !v.cut && !v.done);
+  if (sounding.some((v) => v.request !== now)) bad.push("a voice sounds for a request not in hand");
+  if (new Set(sounding.map((v) => v.request)).size > 1)
+    bad.push("voices of two requests sound at once");
+  if (sounding.length && !w.ducked) bad.push("a press sounds with the map's effects not ducked");
+  if (w.ducked && !now) bad.push("the map's effects ducked with no request in hand");
+  if (was.ducked && was.now && now && !w.ducked)
+    bad.push("a request taking another's place lifted the duck");
+  if ((session.kept === "playback") !== !!now)
+    bad.push("the session other than playback exactly while a request is in hand");
+  const set = w.log.length - was.log;
+  if (set > 1 || (set === 1 && !was.now === !now))
+    bad.push("the session set again with a request still in hand");
+  if ((list.held()?.id ?? 0) !== now) bad.push("the list holds another request than the player");
+  const over = new Map();
+  for (const { id, state } of w.said)
+    if (state !== "playing") over.set(id, (over.get(id) ?? 0) + 1);
+  if ([...over.values()].some((n) => n > 1)) bad.push("a request answered over more than once");
+  return bad;
+}
+
+async function explore(depth, names) {
+  const found = new Map();
+  let runs = 0;
+  async function walk(prefix) {
+    if (prefix.length === depth) return;
+    for (const name of names) {
+      const W = world();
+      let applied = true;
+      for (const [n, step] of [...prefix, name].entries()) {
+        const was = { now: W.player.inHand(), ducked: W.w.ducked, log: W.w.log.length };
+        if (W.steps[step]() === false) {
+          applied = false;
+          break;
+        }
+        await flush();
+        if (n === prefix.length)
+          for (const why of broken(W, was)) if (!found.has(why)) found.set(why, [...prefix, name]);
+      }
+      if (!applied) continue;
+      runs++;
+      await walk([...prefix, name]);
+    }
+  }
+  await walk([]);
+  return { runs, found: Object.fromEntries([...found].map(([why, seq]) => [why, seq.join(" ")])) };
+}
+
+const STEPS = [
+  "pressA",
+  "pressB",
+  "close",
+  "hide",
+  "wake",
+  "refuse",
+  "landA",
+  "landB",
+  "failA",
+  "fade",
+  "playOut",
+];
+
+test("press: over every interleaving of two presses, a stop, a hidden tab, a context waking or refusing, bodies landing or failing and voices fading or playing out, one request sounds at a time and only the one in hand, the map's effects are ducked from its first sound until none is in hand, the audio session stands at playback exactly while one is, and the list holds what the player holds", async () => {
+  const { runs, found } = await explore(6, STEPS);
+  assert.deepEqual(found, {});
+  assert.equal(runs, 29412);
+});
+
+test("press: a request answers its list once, playing and then over, or failed with why", async () => {
+  const W = world();
+  W.steps.pressA();
+  W.steps.wake();
+  W.steps.landA();
+  await flush();
+  W.steps.playOut();
+  await flush();
+  const id = W.w.said[0].id;
+  assert.deepEqual(W.w.said, [
+    { id, state: "playing", why: null },
+    { id, state: "ended", why: null },
+  ]);
+  assert.deepEqual(W.w.log, ["playback", "auto"]);
+  for (const [why, steps] of [
+    ["unloaded", ["pressA", "wake", "failA"]],
+    ["offline", ["offline", "pressA", "wake", "failA"]],
+  ]) {
+    const F = world();
+    for (const step of steps)
+      if (step === "offline") F.w.online = false;
+      else F.steps[step]();
+    await flush();
+    assert.equal(F.w.said.at(-1).why, why);
+    assert.equal(F.player.inHand(), 0, why);
+  }
+});
+
+test("press: a context that refuses to run answers its request as mute", async () => {
+  const W = world();
+  W.steps.pressA();
+  W.steps.refuse();
+  await flush();
+  assert.deepEqual(
+    W.w.said.map(({ state, why }) => [state, why]),
+    [["failed", "mute"]],
+  );
+  assert.equal(W.list.held(), null);
+});
+
+test("press: a request whose sound cannot be told fails and lets go of all it held", async () => {
+  const W = world();
+  assert.equal(W.list.press("C", { calls: "x" }), "pressed");
+  await flush();
+  assert.deepEqual(
+    W.w.said.map(({ state, why }) => [state, why]),
+    [["failed", "unloaded"]],
+  );
+  assert.equal(W.player.inHand(), 0);
+  assert.equal(W.list.held(), null);
+  assert.deepEqual(W.w.log, ["playback", "auto"]);
+});
+
+test("press: a session that refuses to be set leaves the press to play and to be let go", async () => {
+  const W = world({ session: true });
+  W.steps.pressA();
+  W.steps.wake();
+  W.steps.landA();
+  await flush();
+  assert.equal(W.w.voices.length, 1);
+  W.steps.close();
+  await flush();
+  assert.equal(W.player.inHand(), 0);
+  assert.equal(W.w.ducked, false);
+});
+
+test("press: a list's press of what it holds stops it, and one no player hears holds nothing", () => {
+  const sent = [];
+  const list = pressList((detail) => (sent.push(detail), true));
+  assert.equal(list.press("A", { calls: [] }, "kept"), "pressed");
+  const { id } = list.held();
+  assert.deepEqual(list.held(), { id, key: "A", kept: "kept" });
+  assert.equal(list.press("A", { calls: [] }), "stopped");
+  assert.deepEqual(sent, [{ id, calls: [] }, { stop: true }]);
+  assert.equal(list.held(), null);
+  const deaf = pressList(() => false);
+  assert.equal(deaf.press("A", { calls: [] }), "unheard");
+  assert.equal(deaf.held(), null);
+  assert.equal(list.press("B", { calls: [] }), "pressed");
+  assert.ok(list.held().id > id, "ids made over the page, whatever list asks");
+  assert.equal(list.answer({ id: list.held().id, state: "playing" }), null);
+  assert.deepEqual(list.answer({ id: list.held().id, state: "failed", why: "mute" }), {
+    id: id + 2,
+    key: "B",
+    kept: null,
+    state: "failed",
+    why: "mute",
+  });
+  assert.equal(list.answer({ id, state: "ended" }), null, "an answer to a request let go");
+});
