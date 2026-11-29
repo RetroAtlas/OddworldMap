@@ -368,11 +368,20 @@ test("soundcards: a path the console builds none of a type on stands for none of
   assert.deepEqual(offer(silent, "D", { unbuilt: { D: [1] } }), [["tick", "BB", "Level B", null]]);
 });
 
-test("soundcards: a sound of several calls is offered where one of them keys a tone", () => {
+test("soundcards: a sound of several calls is offered where one of them keys a tone and the bank refuses none of them", () => {
   const card = [{ ...TICK[0], calls: [{ ...CALL, effect: "Tock" }, ...TICK[0].calls] }];
   assert.deepEqual(offer([level("A", 3)], "A", { card }), [["tick", "BA", null, null]]);
   assert.deepEqual(offer([level("D", 3), level("B", 1)], "D", { card }), [
     ["tick", "BB", "Level B", "Level D"],
+  ]);
+  const tock = {
+    ...MADE.sounds.Tock,
+    silent: ["BB", "BC", "BD"],
+    refused: { BA: "a body that goes round" },
+  };
+  const sounds = { ...MADE, sounds: { ...MADE.sounds, Tock: tock } };
+  assert.deepEqual(offer([level("A", 3), level("B", 1)], "A", { card, sounds }), [
+    ["tick", "BB", "Level B", null],
   ]);
 });
 

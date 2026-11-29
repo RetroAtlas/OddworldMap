@@ -167,16 +167,15 @@ export function placesOf(levels, sounds, type, entry = null) {
   return [...out.values()];
 }
 
-// whether a sound sounds in a bank: true where a call of it keys a tone there, false where every
-// call keys none, and null where the index says neither of the bank for a call, which says nothing
-// of the game
+// whether a sound sounds in a bank: null where the index says neither of the bank for a call, which
+// a bank the port cannot play the call in yet is, and which says nothing of the game, and else true
+// where a call of it keys a tone there and false where every call keys none
 function keys(entry, sounds, bank) {
   const held = entry.calls.map(({ effect }) => {
     const one = sounds.sounds[effect];
     return one?.in.includes(bank) ? true : one?.silent.includes(bank) ? false : null;
   });
-  if (held.includes(true)) return true;
-  return held.includes(null) ? null : false;
+  return held.includes(null) ? null : held.includes(true);
 }
 
 // the place where most of a sound's records stand among some, the first of those as many
@@ -192,7 +191,8 @@ const recording = (entry, sounds, bank) =>
 // the level in view where they stand and its bank keys it, else in the level where most of them
 // stand among those whose bank does, which it names, with the level in view named where its bank
 // keys none of it, and each other recording its places' banks hold as where most of those stand;
-// none of a sound keyed nowhere they stand, nor of one a milestone is to bring
+// none of a sound keyed nowhere they stand, nor in a bank that cannot play one of its calls yet, nor
+// of one a milestone is to bring
 export function cardSounds(entries, sounds, levels, type, lvl, path) {
   const key = placeKey(lvl, path);
   return entries.flatMap((entry) => {
