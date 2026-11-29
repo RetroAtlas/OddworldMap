@@ -1,8 +1,8 @@
 """What of a game's sound the site serves: an index a game, a file a bank
 named for its bytes, and a file for each sample body a bank's file names, the
-disc's own bytes named for them. Only the effects tools/data/sound_effects.json
-names ship, each for the banks under which the map places an object that asks
-for it, and of a bank only the tones their rows key and the bodies those play.
+disc's own bytes named for them. Only the sounds the site's catalogue lists a
+card offering ship, each for the banks under which a record that makes it
+stands, and of a bank only the tones their rows key and the bodies those play.
 
 The viewer voices an effect from the index and a bank's file alone. The index
 carries each sound's row, the banks whose file keys it, those it is silent in
@@ -16,12 +16,13 @@ for granted."""
 import collections
 import hashlib
 import json
+import re
 
 from oddmap import records, sound, spu, voice, voicecode
 from oddmap.exe import Image, executable, one
 from oddmap.paths import HERE, SITE
 
-SOUND_EFFECTS = HERE / "data" / "sound_effects.json"
+CATALOGUE = "soundcards.json"       # the site's file of the sounds each type's card offers
 FORMAT = 2                          # what a loader may take for granted of the index and a bank's file, the refusals among it
 PLAYED = "SoundEffect"              # the table the game's calls for an effect index, which its players are found by
 NAMED = 12                          # the hexadecimal characters of a body's name
@@ -33,10 +34,37 @@ FLAT = (0, 0, 11, 15, 31, 3)        # an attack's shift and field, the least dec
 Read = collections.namedtuple("Read", "tables banks levels volume")
 
 
-def curated(game_key):
-    """{a table of effects: {the word of a row that ships: the types of
-    object that ask for it}} for a game, as the curated file names them"""
-    return json.loads(SOUND_EFFECTS.read_text())[game_key]
+def catalogue(game_key, site=SITE):
+    """{a type: its entries} of a game, as the site's catalogue lists the
+    sounds a type's card offers"""
+    cards = json.loads((site / CATALOGUE).read_text()).get(game_key, {})
+    return {kind: held["sounds"] for kind, held in sorted(cards.items())}
+
+
+def asking(cards):
+    """{a sound's id: [(a type, an entry)]}, by the sound each call of an
+    entry names, for every entry a milestone is not to bring"""
+    out = collections.defaultdict(list)
+    for kind, entries in sorted(cards.items()):
+        for entry in entries:
+            for call in [] if entry.get("pending") else entry["calls"]:
+                if (kind, entry) not in out[call["effect"]]:
+                    out[call["effect"]].append((kind, entry))
+    return dict(sorted(out.items()))
+
+
+def row_of(rows, sid):
+    """the row of the main table a sound's id names: by its word, and by its
+    place where rows share the word"""
+    named = re.fullmatch(r"([A-Za-z][A-Za-z0-9_]*)(?:#(0|[1-9][0-9]*))?", sid)
+    if not named:
+        raise SystemExit(f"sound: {sid} is no row of the main table, the one table the emit reads")
+    word, place = named.groups()
+    held = [row for at, row in enumerate(rows) if row.name == word and (place is None or at == int(place))]
+    if len(held) != 1 or (sum(row.name == word for row in rows) > 1) != (place is not None):
+        raise SystemExit(f"sound: {sid} is not the id of one row of the main table, its place given where rows "
+                         "share its word and only there")
+    return held[0]
 
 
 def census(game_key, game):
@@ -132,31 +160,65 @@ def keyed(game_key, row, bank):
     return out
 
 
+def bank_of(levels, short, path):
+    """the bank a path plays through: its level's, or its level's ender's
+    where it carries a section, or None for a level with no record"""
+    if short not in levels:
+        raise SystemExit(f"sound: the map's data lists {short}, of which the discs given hold no archive")
+    held = levels[short]
+    if path.get("section"):
+        if not held or "ender" not in held:
+            raise SystemExit(f"sound: {short} P{path['id']} carries a section, and {short} has no ender")
+        held = held["ender"]
+    return held and held["bank"]
+
+
 def standing(data, levels):
     """{a bank: the types of the objects placed on the paths played through
     it}, by a game's map data and its levels as the index has them, what
-    is placed on a path that plays through no bank standing under none. A
-    path plays through its level's bank, or through its level's ender's
-    where it carries a section."""
+    is placed on a path that plays through no bank standing under none"""
     out = {}
     for level in data["levels"]:
-        short = level["short"]
-        if short not in levels:
-            raise SystemExit(f"sound: the map's data lists {short}, of which the discs given hold no archive")
         for path in level["paths"]:
-            held = levels[short]
-            if path.get("section"):
-                if not held or "ender" not in held:
-                    raise SystemExit(f"sound: {short} P{path['id']} carries a section, and {short} has no ender")
-                held = held["ender"]
-            out.setdefault(held and held["bank"], set()).update(placed["name"] for placed in path["tlvs"])
+            out.setdefault(bank_of(levels, level["short"], path), set()).update(
+                placed["name"] for placed in path["tlvs"])
     return out
 
 
-def asked(stood, kinds):
-    """the banks under which an object of one of the types given is placed,
-    in order"""
-    return sorted(name for name, placed in stood.items() if name and placed.intersection(kinds))
+def meets(condition, record):
+    """whether a record holds what an entry's condition asks of its fields:
+    every field of a set, the value or one of the values, and any one of
+    several sets"""
+    sets = condition if isinstance(condition, list) else [condition or {}]
+    return any(all(record.get("fields", {}).get(field) in (value if isinstance(value, list) else [value])
+                   for field, value in held.items()) for held in sets)
+
+
+def made_in(entry, key):
+    """whether an entry is made in a level, or its ender's part"""
+    return key in entry.get("levels", [key]) and key not in entry.get("except", [])
+
+
+def asked(data, levels, calls, asks):
+    """the banks under which a sound is asked for, in order: for each entry
+    asking for it, those under which a record of its type the console builds
+    meets its condition in a place it is made in, and for an entry the map
+    plays, those under which the map places a record of its type at all, as
+    the map's own brains sound every one"""
+    out = set()
+    for level in data["levels"]:
+        short = level["short"]
+        for path in level["paths"]:
+            at = calls["paths"].get(short, {}).get(str(path["id"]))
+            if not at:
+                raise SystemExit(f"sound: {short} P{path['id']} is in no census of the game's calls")
+            key, built = short + (" ender" if path.get("section") else ""), calls["builds"].get(at["factories"], ())
+            for kind, entry in asks:
+                placed = [record for record in path["tlvs"] if record["name"] == kind]
+                if placed and (entry.get("map") or kind in built and made_in(entry, key) and any(
+                        meets(entry.get("record"), record) for record in placed)):
+                    out.add(bank_of(levels, short, path))
+    return sorted(name for name in out if name)
 
 
 def unbuilt(data, calls, kinds):
@@ -188,20 +250,20 @@ def index(game_key, game, effects, banks, levels, volume, data, calls):
     A bank's file holds each tone a carried row keys there once, its bank's
     whole record with its body's file, and by each row's program and note
     the tones it keys, in the order the key-on takes them.
-    An effect is its row with the types of object that ask for it. A type the
-    data places nowhere asks for nothing and is refused, as is an effect that
-    keys nothing under any of its objects and is refused under none, which
-    would ship nothing. A bank an effect is refused in carries nothing of it,
-    and what a port takes for granted is not read of it."""
+    A sound is its row with the entries asking for it, each with its type. A
+    type the data places nowhere asks for nothing and is refused, as is a
+    sound that keys nothing under any of its records and is refused under
+    none, which would ship nothing. A bank a sound is refused in carries
+    nothing of it, and what a port takes for granted is not read of it."""
     doc = {"format": FORMAT, "game": game_key, "volume": volume, "levels": levels, "banks": {}, "sounds": {}}
     stood = standing(data, levels)
     keys, files = collections.defaultdict(dict), {}
-    for word, (row, kinds) in sorted(effects.items()):
-        for kind in kinds:
+    for word, (row, asks) in sorted(effects.items()):
+        for kind, _entry in asks:
             if not any(kind in placed for placed in stood.values()):
                 raise SystemExit(f"sound: {kind} is to ask for {word}, and the map's data places none")
         held = {"in": [], "silent": [], "refused": {}}
-        for name in asked(stood, kinds):
+        for name in asked(data, levels, calls, asks):
             toned, why = [], wide(row)
             try:
                 toned = [] if why else keyed(game_key, row, banks[name])
@@ -232,7 +294,7 @@ def index(game_key, game, effects, banks, levels, volume, data, calls):
         text = json.dumps({"format": FORMAT, "game": game_key, "bank": name, "tones": tones, "keys": kept}, indent=1)
         doc["banks"][name] = bank_file(game, name, text)
         texts[doc["banks"][name]] = text
-    doc["unbuilt"] = unbuilt(data, calls, {kind for _, kinds in effects.values() for kind in kinds})
+    doc["unbuilt"] = unbuilt(data, calls, {kind for _, asks in effects.values() for kind, _entry in asks})
     return doc, texts, files
 
 
@@ -310,20 +372,15 @@ def write_sounds(game_key, game, discs, out, site=SITE):
     """the game's index of its sound, a file for each bank the index names
     and a file for each body those name, in the game's folder of sounds, from
     which whatever neither they nor an overlay beside them names goes first.
-    Which objects stand where is read off the site's own map data, wherever
-    the sound is written, and which a path's factories build off the census
-    of the game's calls."""
-    tables = curated(game_key)
+    What ships is read off the site's own catalogue, which records stand
+    where off its own map data, wherever the sound is written, and which a
+    path's factories build off the census of the game's calls."""
+    asks = asking(catalogue(game_key, site))
     try:
-        read = read_sound(game_key, game, discs, tables)
+        read = read_sound(game_key, game, discs, {PLAYED})
     except RuntimeError as refused:
         raise SystemExit(f"sound: {refused}") from None
-    effects = {}
-    for name, words in sorted(tables.items()):
-        for word, kinds in words.items():
-            if word in effects:
-                raise SystemExit(f"sound: {SOUND_EFFECTS.name} names {word} twice")
-            effects[word] = sound.effect(read.tables[name], word), kinds
+    effects = {sid: (row_of(read.tables[PLAYED], sid), held) for sid, held in asks.items()}
     data = json.loads((site / game["data_file"]).read_text())
     doc, texts, files = index(game_key, game, effects, read.banks, read.levels, read.volume, data,
                               census(game_key, game))

@@ -2,7 +2,7 @@
 site made up by hand: what a row keys and what is refused of it, which objects
 stand under which bank, the index and the banks' files, the paths the console
 builds none of a type on, what a document names, what is read of the discs,
-what is written and removed, the tool's switch, the curated file and the
+what is written and removed, the tool's switch, the catalogue as it is read and the
 committed index. Stdlib only, no disc."""
 
 import contextlib
@@ -72,6 +72,11 @@ def census(data, never=()):
             kinds = {placed["name"] for placed in path["tlvs"]}
             builds[unit] = sorted(kind for kind in kinds if (level["short"], path["id"], kind) not in never)
     return {"paths": paths, "builds": builds}
+
+
+def mapped(*kinds):
+    """the entries asking for a sound as the map plays it, one a type, which every record of it placed asks"""
+    return [(kind, {"map": True}) for kind in kinds]
 
 
 def banked(texts):
@@ -259,17 +264,17 @@ class Refusals(unittest.TestCase):
         self.assertEqual(later["sounds"]["Hum"]["refused"],
                          {"LOUD": "an envelope of words 0x84ff and 0x1fc1, which moves before a key-off"})
         rounded = BANK._replace(bodies=[b"", body(4, 3), TWO, THREE])
-        doc = written({"Once": (ONCE, ["Lamp"])}, {"LOUD": rounded, "MUTE": BARE})[0]
+        doc = written({"Once": (ONCE, mapped("Lamp"))}, {"LOUD": rounded, "MUTE": BARE})[0]
         self.assertEqual(doc["sounds"]["Once"]["refused"], {"LOUD": "a body that goes round"})
         self.assertEqual(doc["banks"], {})
         rolled = HUM._replace(pitch_min=-200, pitch_max=200)
         loud = toned(BANK, 2, volume=200)
-        doc, texts, files = written({"Hum": (rolled, ["Fly"])}, {"LOUD": loud, "MUTE": BARE})
+        doc, texts, files = written({"Hum": (rolled, mapped("Fly"))}, {"LOUD": loud, "MUTE": BARE})
         why = "a pitch rolled between -200 and 200, which takes two bytes of the dice"
         self.assertEqual(doc["sounds"]["Hum"]["refused"], {"LOUD": why, "MUTE": why})
         self.assertEqual((doc["sounds"]["Hum"]["in"], doc["sounds"]["Hum"]["silent"], texts, files), ([], [], {}, {}))
         with self.assertRaises(SystemExit) as caught:
-            written({"Hum": (HUM, ["Fly"])}, {"LOUD": loud, "MUTE": BARE})
+            written({"Hum": (HUM, mapped("Fly"))}, {"LOUD": loud, "MUTE": BARE})
         self.assertIn("sound: Hum in LOUD: a tone of volume 200", str(caught.exception))
 
 
@@ -306,21 +311,38 @@ class Standing(unittest.TestCase):
                 sounds.standing(placed((short, [["Fly"], ("Late", ["Fly"])])), self.ENDED)
             self.assertIn(f"{short} P2 carries a section, and {short} has no ender", str(caught.exception))
 
-    def test_the_banks_asked_for_are_the_ones_under_which_one_of_the_types_is_placed_in_order(self):
-        stood = {"MUTE": {"Fly", "Bell"}, None: {"Moth", "Fly"}, "LOUD": {"Fly", "Lamp"}, "BARE": set()}
-        self.assertEqual(sounds.asked(stood, ["Fly"]), ["LOUD", "MUTE"])
-        self.assertEqual(sounds.asked(stood, ["Lamp"]), ["LOUD"])
-        self.assertEqual(sounds.asked(stood, ["Bell", "Lamp"]), ["LOUD", "MUTE"])
-        self.assertEqual(sounds.asked(stood, ["Moth"]), [])
-        self.assertEqual(sounds.asked(stood, ["Ghost"]), [])
-        self.assertEqual(sounds.asked(stood, []), [])
+    def test_a_sound_is_asked_for_under_the_banks_a_built_record_meeting_an_entry_stands_under_or_one_the_map_plays(self):
+        def path(at, *jobs, section=None):
+            return {"id": at, "tlvs": [{"name": "Fly", "fields": {"job": job}} for job in jobs] +
+                    [{"name": "Lamp", "fields": {}}], **({"section": section} if section else {})}
+        data = {"levels": [{"short": "AA", "paths": [path(1, 0), path(2, 1, section="Late")]},
+                           {"short": "CC", "paths": [path(1, 1)]}, {"short": "DD", "paths": [path(1, 2)]},
+                           {"short": "BB", "paths": [path(1, 0)]}]}
+
+        def asked(*asks, never=()):
+            return sounds.asked(data, self.ENDED, census(data, never), list(asks))
+        self.assertEqual(asked(("Fly", {})), ["LOUD", "MUTE", "SOFT"])
+        self.assertEqual(asked(("Fly", {"record": {"job": 1}})), ["MUTE", "SOFT"])
+        self.assertEqual(asked(("Fly", {"record": {"job": [0, 2]}})), ["LOUD"])
+        self.assertEqual(asked(("Fly", {"record": [{"job": 1}, {"job": 2}]})), ["LOUD", "MUTE", "SOFT"])
+        self.assertEqual(asked(("Fly", {"record": {"job": 1, "size": 1}})), [], "a field no record holds")
+        self.assertEqual(asked(("Fly", {"levels": ["AA ender"]})), ["SOFT"])
+        self.assertEqual(asked(("Fly", {"except": ["AA", "DD"]})), ["MUTE", "SOFT"])
+        self.assertEqual(asked(("Fly", {}), never={("CC", 1, "Fly")}), ["LOUD", "SOFT"], "a record never built")
+        self.assertEqual(asked(("Fly", {"map": True, "record": {"job": 9}}), never={("CC", 1, "Fly")}),
+                         ["LOUD", "MUTE", "SOFT"], "where the map plays it, every record placed")
+        self.assertEqual(asked(("Lamp", {"levels": ["CC"]}), ("Fly", {"levels": ["DD"]})), ["LOUD", "MUTE"])
+        self.assertEqual(asked(("Moth", {})), [])
+        with self.assertRaises(SystemExit) as caught:
+            sounds.asked(data, self.ENDED, {"paths": {}, "builds": {}}, [("Fly", {})])
+        self.assertIn("AA P1 is in no census of the game's calls", str(caught.exception))
 
 
 class Index(unittest.TestCase):
     LEVELS = {"BB": {"bank": "LOUD", "reverb": 23}, "AA": None, "CC": {"bank": "MUTE", "reverb": 16}}
     # Fly and Lamp under the one bank, Fly and Bell under the other, and a Fly and a Moth where no bank is played through
     MAP = placed(("BB", [["Fly", "Lamp"], []]), ("AA", [["Fly", "Moth"]]), ("CC", [["Bell", "Fly"]]))
-    EFFECTS = {"Hum": (HUM, ["Fly"]), "Once": (ONCE, ["Lamp"])}
+    EFFECTS = {"Hum": (HUM, mapped("Fly")), "Once": (ONCE, mapped("Lamp"))}
 
     def made(self, effects=None, banks=None, data=None, levels=None, calls=None):
         data = data or self.MAP
@@ -366,7 +388,7 @@ class Index(unittest.TestCase):
     def test_rows_of_one_program_and_note_share_a_key_and_a_tone_two_keys_name_is_held_once(self):
         echo = HUM._replace(name="Echo", volume=20, pitch_min=0, pitch_max=0)
         near = HUM._replace(name="Near", note=56)
-        doc, texts, _ = self.made({"Hum": (HUM, ["Fly"]), "Echo": (echo, ["Lamp"]), "Near": (near, ["Fly"])})
+        doc, texts, _ = self.made({"Hum": (HUM, mapped("Fly")), "Echo": (echo, mapped("Lamp")), "Near": (near, mapped("Fly"))})
         held = banked(texts)["LOUD"]
         self.assertEqual(held["keys"], {"2/56": [0, 1], "2/57": [0, 1]})
         self.assertEqual(list(held["keys"]), ["2/56", "2/57"])
@@ -375,7 +397,7 @@ class Index(unittest.TestCase):
 
     def test_a_sound_is_asked_for_under_exactly_the_banks_under_which_the_map_places_an_object_that_asks_for_it(self):
         def banks(kinds, data=None):
-            doc, texts, files = self.made({"Once": (ONCE, kinds)}, None, data)
+            doc, texts, files = self.made({"Once": (ONCE, mapped(*kinds))}, None, data)
             held = doc["sounds"]["Once"]
             return held["in"], held["silent"], sorted(files)
         self.assertEqual(banks(["Lamp"]), (["LOUD"], [], [name(ONE)]))
@@ -389,32 +411,32 @@ class Index(unittest.TestCase):
         levels = {"BB": {"bank": "MUTE", "reverb": 23, "ender": {"bank": "LOUD", "reverb": 5}}, "AA": None,
                   "CC": {"bank": "MUTE", "reverb": 16, "ender": None}}
         data = placed(("BB", [["Bell"], ("Late", ["Lamp"])]), ("CC", [("Late", ["Lamp"]), ["Fly"]]))
-        doc, _, _ = self.made({"Once": (ONCE, ["Lamp"]), "Hum": (HUM, ["Lamp", "Fly"])}, None, data, levels)
+        doc, _, _ = self.made({"Once": (ONCE, mapped("Lamp")), "Hum": (HUM, mapped("Lamp", "Fly"))}, None, data, levels)
         self.assertEqual(json.dumps(doc["levels"]), json.dumps(levels))
         self.assertEqual({word: held["in"] + held["silent"] for word, held in doc["sounds"].items()},
                          {"Hum": ["LOUD", "MUTE"], "Once": ["LOUD"]})
         self.assertIn("Once keys no tone in any bank its objects stand under",
-                      self.refused({"Once": (ONCE, ["Lamp"])}, None, placed(("BB", [["Lamp"]])), levels))
+                      self.refused({"Once": (ONCE, mapped("Lamp"))}, None, placed(("BB", [["Lamp"]])), levels))
 
     def test_an_effect_whose_objects_stand_under_no_bank_that_keys_it_is_refused_by_its_word(self):
         for kinds in (["Bell"], ["Moth"], ["Bell", "Moth"]):
             with self.subTest(kinds=kinds):
                 self.assertIn("Once keys no tone in any bank its objects stand under",
-                              self.refused({"Hum": (HUM, ["Fly"]), "Once": (ONCE, kinds)}))
+                              self.refused({"Hum": (HUM, mapped("Fly")), "Once": (ONCE, mapped(*kinds))}))
         self.assertIn("Nothing keys no tone in any bank its objects stand under",
-                      self.refused({"Hum": (HUM, ["Fly"]), "Nothing": (HUM._replace(program=3), ["Fly"])}))
+                      self.refused({"Hum": (HUM, mapped("Fly")), "Nothing": (HUM._replace(program=3), mapped("Fly"))}))
 
     def test_a_type_the_map_places_nowhere_is_refused_with_the_effect_it_is_to_ask_for(self):
         for kinds in (["Ghost"], ["Fly", "Ghost"], ["Ghost", "Fly"], []):
-            said = self.refused({"Hum": (HUM, kinds)})
+            said = self.refused({"Hum": (HUM, mapped(*kinds))})
             with self.subTest(kinds=kinds):
                 self.assertIn("Ghost is to ask for Hum, and the map's data places none" if kinds else
                               "Hum keys no tone in any bank its objects stand under", said)
 
     def test_a_bank_is_keyed_and_refused_only_where_an_object_asks_for_the_effect_under_it(self):
         odd = {"LOUD": BANK, "MUTE": toned(BANK, 5, volume=200)}
-        self.assertEqual(self.made({"Once": (ONCE, ["Lamp"])}, odd)[0]["sounds"]["Once"]["in"], ["LOUD"])
-        self.assertIn("sound: Once in MUTE: a tone of volume 200", self.refused({"Once": (ONCE, ["Bell", "Lamp"])}, odd))
+        self.assertEqual(self.made({"Once": (ONCE, mapped("Lamp"))}, odd)[0]["sounds"]["Once"]["in"], ["LOUD"])
+        self.assertIn("sound: Once in MUTE: a tone of volume 200", self.refused({"Once": (ONCE, mapped("Bell", "Lamp"))}, odd))
         self.assertIn("sound: Hum in MUTE: a tone of volume 200",
                       self.refused(None, {"LOUD": BANK, "MUTE": toned(BANK, 2, volume=200)}))
 
@@ -435,16 +457,16 @@ class Index(unittest.TestCase):
 
     def test_a_body_two_tones_play_is_one_file_and_two_bodies_of_one_name_are_refused(self):
         twice = BANK._replace(bodies=[b"", ONE, THREE, THREE])
-        doc, texts, files = self.made({"Hum": (HUM, ["Fly"])}, {"LOUD": twice, "MUTE": twice})
+        doc, texts, files = self.made({"Hum": (HUM, mapped("Fly"))}, {"LOUD": twice, "MUTE": twice})
         self.assertEqual(files, {name(THREE): THREE})
         self.assertEqual([tone["file"] for held in banked(texts).values() for tone in held["tones"]], [name(THREE)] * 4)
         with mock.patch.object(sounds, "NAMED", 0):
-            self.assertIn("two bodies would share the name sounds/zz/.vb", self.refused({"Hum": (HUM, ["Fly"])}))
+            self.assertIn("two bodies would share the name sounds/zz/.vb", self.refused({"Hum": (HUM, mapped("Fly"))}))
 
     def test_the_banks_the_effects_and_the_map_in_another_order_make_the_same_index(self):
         doc, texts, files = self.made()
         data = placed(("CC", [["Fly", "Bell"]]), ("AA", [["Moth", "Fly"]]), ("BB", [[], ["Lamp", "Fly"]]))
-        again = sounds.index("AO", GAME, {"Once": (ONCE, ["Lamp"]), "Hum": (HUM, ["Fly"])},
+        again = sounds.index("AO", GAME, {"Once": (ONCE, mapped("Lamp")), "Hum": (HUM, mapped("Fly"))},
                              {"MUTE": BARE, "LOUD": BANK}, dict(self.LEVELS), 100, data, census(data))
         self.assertEqual(json.dumps(again[0]), json.dumps(doc))
         self.assertEqual(again[1:], (texts, files))
@@ -639,23 +661,28 @@ class Reading(unittest.TestCase):
 
 class Writing(unittest.TestCase):
     """what is written, the discs' reading answered by hand"""
-    READ = sounds.Read({"SoundEffect": [HUM, ONCE], "Spoken": [HUM._replace(name="Hi", note=60)]},
-                       {"LOUD": BANK, "MUTE": BARE},
+    HI = HUM._replace(name="Hi", note=60)
+    READ = sounds.Read({"SoundEffect": [HUM, ONCE, HI]}, {"LOUD": BANK, "MUTE": BARE},
                        {"AA": {"bank": "LOUD", "reverb": 23}, "BB": None, "DD": {"bank": "LOUD", "reverb": 16}}, 100)
     MAP = placed(("AA", [["Lamp"]]), ("BB", [["Fly"]]), ("DD", [[], ["Fly"]]))
 
-    def write(self, out, tables=None, read=None, data=None):
-        tables = {"SoundEffect": {"Once": ["Lamp"]}, "Spoken": {"Hi": ["Fly"]}} if tables is None else tables
+    @staticmethod
+    def entry(sid, **more):
+        return {"id": sid.lower(), "map": True, "calls": [{"effect": sid}], **more}
+
+    def write(self, out, cards=None, read=None, data=None):
+        cards = {"Fly": [self.entry("Hi")], "Lamp": [self.entry("Once")]} if cards is None else cards
         asked, said = [], io.StringIO()
         with tempfile.TemporaryDirectory() as site, \
-                mock.patch.object(sounds, "curated", return_value=tables), \
                 mock.patch.object(sounds, "read_sound", side_effect=lambda *args: asked.append(args) or
                                   (read or self.READ)), \
                 mock.patch.object(sounds, "census", return_value=census(data or self.MAP)), \
                 mock.patch.dict(voice.BUILDS, {"ZZ": voice.BUILDS["AO"]}), contextlib.redirect_stdout(said):
             (Path(site) / "map_data_zz.json").write_text(json.dumps(data or self.MAP))
+            (Path(site) / sounds.CATALOGUE).write_text(json.dumps(
+                {"ZZ": {kind: {"sounds": entries} for kind, entries in cards.items()}}))
             dst = sounds.write_sounds("ZZ", GAME, ["one", "two"], out, Path(site))
-        self.assertEqual(asked, [("ZZ", GAME, ["one", "two"], tables)])
+        self.assertEqual(asked, [("ZZ", GAME, ["one", "two"], {"SoundEffect"})])
         return dst, said.getvalue()
 
     @staticmethod
@@ -668,8 +695,8 @@ class Writing(unittest.TestCase):
             dst, said = self.write(out)
             self.assertEqual(dst, out / "sounds_zz.json")
             with mock.patch.dict(voice.BUILDS, {"ZZ": voice.BUILDS["AO"]}):
-                doc, texts, files = sounds.index("ZZ", GAME, {"Once": (ONCE, ["Lamp"]),
-                                                              "Hi": (self.READ.tables["Spoken"][0], ["Fly"])},
+                doc, texts, files = sounds.index("ZZ", GAME, {"Once": (ONCE, mapped("Lamp")),
+                                                              "Hi": (self.HI, mapped("Fly"))},
                                                  self.READ.banks, self.READ.levels, 100, self.MAP, census(self.MAP))
             self.assertEqual(self.held(out), {"sounds_zz.json": json.dumps(doc, indent=1).encode(), **files,
                                               **{file: text.encode() for file, text in texts.items()}})
@@ -677,7 +704,7 @@ class Writing(unittest.TestCase):
             self.assertEqual((list(doc["sounds"]), list(doc["banks"])), (["Hi", "Once"], ["LOUD"]))
             self.assertIn("sounds: 2; banks: 1; bodies: 2, 96 bytes", said)
             self.assertIn("removed from it: 0", said)
-            self.assertIn("sounds: 1; banks: 1; bodies: 2, 80 bytes", self.write(out, {"SoundEffect": {"Hum": ["Fly"]}})[1])
+            self.assertIn("sounds: 1; banks: 1; bodies: 2, 80 bytes", self.write(out, {"Fly": [self.entry("Hum")]})[1])
 
     def test_which_objects_stand_where_is_read_off_the_site_s_map_wherever_the_sound_is_written(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -688,7 +715,7 @@ class Writing(unittest.TestCase):
             with self.assertRaises(SystemExit) as caught:
                 self.write(out, data=placed(("AA", [["Fly"]]), ("BB", [[]])))
             self.assertIn("Lamp is to ask for Once, and the map's data places none", str(caught.exception))
-            with mock.patch.object(sounds, "curated", return_value={"SoundEffect": {"Once": ["Lamp"]}}), \
+            with mock.patch.object(sounds, "catalogue", return_value={"Lamp": [self.entry("Once")]}), \
                     mock.patch.object(sounds, "read_sound", return_value=self.READ), \
                     mock.patch.object(sounds, "census", return_value=census(self.MAP)), \
                     self.assertRaises(FileNotFoundError) as missed:
@@ -729,7 +756,7 @@ class Writing(unittest.TestCase):
             out = Path(tmp)
             self.write(out)
             self.assertTrue((out / "sounds/zz/banks").is_dir())
-            _, said = self.write(out, {"SoundEffect": {"Rolled": ["Fly"]}}, read)
+            _, said = self.write(out, {"Fly": [self.entry("Rolled")]}, read)
             index = json.loads((out / "sounds_zz.json").read_text())
             self.assertEqual((index["banks"], list(index["sounds"]["Rolled"]["refused"])), ({}, ["LOUD"]))
             self.assertEqual(list((out / "sounds/zz").iterdir()), [])
@@ -744,24 +771,25 @@ class Writing(unittest.TestCase):
             self.assertEqual(self.held(out), first)
             self.assertIn("removed from it: 0", said)
 
-    def test_an_effect_is_the_row_of_its_own_table_that_goes_by_its_word(self):
+    def test_a_sound_is_the_row_of_the_main_table_its_id_names_and_a_pending_entry_asks_for_none(self):
+        twice = sounds.Read({"SoundEffect": [HUM, ONCE, HUM._replace(note=60)]}, self.READ.banks, self.READ.levels,
+                            100)
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
-            self.write(out, {"Spoken": {"Hi": ["Fly"]}})
-            self.assertEqual(json.loads((out / "sounds_zz.json").read_text())["sounds"]["Hi"]["note"], 60)
-            with self.assertRaisesRegex(RuntimeError, "0 candidates for the effect Hi"):
-                self.write(out, {"SoundEffect": {"Hi": ["Fly"]}})
-
-    def test_a_word_two_tables_name_is_refused(self):
-        twice = sounds.Read({"SoundEffect": [HUM], "Spoken": [HUM]}, self.READ.banks, self.READ.levels, 100)
-        with tempfile.TemporaryDirectory() as tmp, self.assertRaises(SystemExit) as caught:
-            self.write(Path(tmp), {"SoundEffect": {"Hum": ["Fly"]}, "Spoken": {"Hum": ["Fly"]}}, twice)
-        self.assertIn("names Hum twice", str(caught.exception))
+            self.write(out, {"Fly": [self.entry("Hi"), self.entry("Ho", pending="M5")]})
+            self.assertEqual(list(json.loads((out / "sounds_zz.json").read_text())["sounds"]), ["Hi"])
+            self.write(out, {"Fly": [self.entry("Hum#2")]}, twice)
+            self.assertEqual(json.loads((out / "sounds_zz.json").read_text())["sounds"]["Hum#2"]["note"], 60)
+            for sid, read in (("Ho", None), ("Hum", twice), ("Hum#0", None), ("Hum#1", twice), ("Hum#9", twice),
+                              ("spoken/0", None), ("seq/BELL", None), ("note/hum", None)):
+                with self.subTest(sid=sid), self.assertRaises(SystemExit) as caught:
+                    self.write(out, {"Fly": [self.entry(sid)]}, read)
+                self.assertIn(f"sound: {sid} is", str(caught.exception))
 
     def test_what_the_reading_of_the_discs_refuses_is_refused_with_why_and_nothing_is_written(self):
         refusal = "0 candidates for the voices' levels, expected one"
         with tempfile.TemporaryDirectory() as tmp:
-            with mock.patch.object(sounds, "curated", return_value={"SoundEffect": {"Once": ["Lamp"]}}), \
+            with mock.patch.object(sounds, "catalogue", return_value={"Lamp": [self.entry("Once")]}), \
                     mock.patch.object(sounds, "read_sound", side_effect=RuntimeError(refusal)), \
                     self.assertRaises(SystemExit) as caught:
                 sounds.write_sounds("ZZ", GAME, ["one"], Path(tmp))
@@ -771,12 +799,13 @@ class Writing(unittest.TestCase):
 
 class Switch(unittest.TestCase):
     """build_map.py --emit-sound"""
+    MINE = {"AE": {"Mine": [{"id": "tick", "calls": [{"effect": "RedTick"}]}]}}
 
-    def run_tool(self, *argv, tables=None):
+    def run_tool(self, *argv, cards=None):
         calls, said = [], io.StringIO()
         with mock.patch.object(sys, "argv", ["build_map.py", *argv]), \
                 mock.patch.dict("os.environ", {"ODDWORLD_DISC_AO": "", "ODDWORLD_DISC_AE": ""}), \
-                mock.patch.object(build_map, "curated", side_effect=lambda game_key: (tables or {}).get(game_key, {})), \
+                mock.patch.object(build_map, "catalogue", side_effect=lambda game_key: (cards or {}).get(game_key, {})), \
                 mock.patch.object(build_map, "Disc", side_effect=lambda image: f"disc of {image}"), \
                 mock.patch.object(build_map, "write_sounds", side_effect=lambda *args: calls.append(args)), \
                 mock.patch.object(build_map, "ensure_tools", side_effect=AssertionError("a build went on")), \
@@ -784,106 +813,103 @@ class Switch(unittest.TestCase):
             build_map.main()
         return calls, said.getvalue()
 
-    def test_a_game_with_nothing_curated_is_said_to_write_nothing_before_a_disc_is_asked_for(self):
-        calls, said = self.run_tool("--game", "AE", "--emit-sound",
-                                    tables={"AO": {"SoundEffect": {"HintFly": ["HintFly"]}}})
-        self.assertEqual(calls, [])
-        self.assertEqual(said, "AE: sound_effects.json names no effect of it, so no sound is written\n")
+    def test_a_game_whose_catalogue_asks_for_no_sound_is_said_to_write_nothing_before_a_disc_is_asked_for(self):
+        pending = {"AE": {"Mine": [{"id": "later", "pending": "M5", "calls": [{"effect": "RedTick"}]}]}}
+        for cards in ({"AO": {"HintFly": [{"id": "hum", "calls": [{"effect": "HintFly"}]}]}}, pending):
+            calls, said = self.run_tool("--game", "AE", "--emit-sound", cards=cards)
+            self.assertEqual(calls, [])
+            self.assertEqual(said, "AE: soundcards.json lists no sound of it a card offers, so no sound is written\n")
 
-    def test_a_game_with_something_curated_is_written_from_its_discs_and_nothing_else_is_built(self):
-        tables = {"AE": {"SoundEffect": {"RedTick": ["Mine"]}}}
+    def test_a_game_whose_catalogue_asks_for_a_sound_is_written_from_its_discs_and_nothing_else_is_built(self):
         with tempfile.TemporaryDirectory() as tmp:
             calls, said = self.run_tool("--game", "AE", "--emit-sound", "--disc", "one.bin", "two.bin", "--out", tmp,
-                                        tables=tables)
+                                        cards=self.MINE)
             self.assertEqual(said, "")
             self.assertEqual(len(calls), 1)
             game_key, game, discs, out = calls[0]
             self.assertEqual((game_key, discs, out), ("AE", ["disc of one.bin", "disc of two.bin"], Path(tmp)))
             self.assertEqual((game["sounds_file"], game["sounds_dir"]), ("sounds_ae.json", "sounds/ae"))
         with self.assertRaises(SystemExit) as caught:
-            self.run_tool("--game", "AE", "--emit-sound", tables=tables)
+            self.run_tool("--game", "AE", "--emit-sound", cards=self.MINE)
         self.assertEqual(caught.exception.code, 2)
 
-    def test_a_build_goes_on_whatever_is_curated(self):
-        for tables in ({}, {"AE": {"SoundEffect": {"RedTick": ["Mine"]}}}):
-            with self.subTest(tables=tables), self.assertRaisesRegex(AssertionError, "a build went on"):
-                self.run_tool("--game", "AE", "--disc", "one.bin", "two.bin", tables=tables)
+    def test_a_build_goes_on_whatever_the_catalogue_asks_for(self):
+        for cards in ({}, self.MINE):
+            with self.subTest(cards=cards), self.assertRaisesRegex(AssertionError, "a build went on"):
+                self.run_tool("--game", "AE", "--disc", "one.bin", "two.bin", cards=cards)
 
 
-class Curated(unittest.TestCase):
-    """the curated file: each game's effects that ship, by table and word, each with the types of object that ask
-    for it"""
+class Catalogue(unittest.TestCase):
+    """the site's catalogue as the emit reads it"""
 
-    def setUp(self):
-        self.table = json.loads(sounds.SOUND_EFFECTS.read_text())
+    def test_a_game_s_types_are_its_entries_and_a_game_it_lists_nothing_of_has_none(self):
+        with tempfile.TemporaryDirectory() as site:
+            (Path(site) / sounds.CATALOGUE).write_text(json.dumps({"ZZ": {"Lamp": {"sounds": [1]},
+                                                                          "Fly": {"sounds": [2]}}}))
+            self.assertEqual(list(sounds.catalogue("ZZ", Path(site)).items()), [("Fly", [2]), ("Lamp", [1])])
+            self.assertEqual(sounds.catalogue("YY", Path(site)), {})
+        shipped = json.loads((SITE / sounds.CATALOGUE).read_text())
+        self.assertEqual(sounds.catalogue("AO"), {kind: held["sounds"] for kind, held in shipped["AO"].items()})
 
-    def test_it_names_each_game_and_for_each_its_tables_words_in_order_each_once_with_the_types_that_ask(self):
-        self.assertEqual(sorted(self.table), sorted(games.GAMES))
-        for game_key, tables in self.table.items():
-            self.assertEqual(sounds.curated(game_key), tables)
-            self.assertLessEqual(set(tables), set(sound.TABLES), game_key)
-            words = [word for held in tables.values() for word in held]
-            self.assertEqual(len(set(words)), len(words), f"{game_key} names a word twice")
-            for name_, held in tables.items():
-                with self.subTest(game=game_key, table=name_):
-                    self.assertTrue(held)
-                    self.assertEqual(list(held), sorted(held))
-                    for word, kinds in held.items():
-                        self.assertTrue(kinds and all(isinstance(kind, str) for kind in kinds), word)
-                        self.assertEqual(kinds, sorted(set(kinds)), word)
+    def test_each_sound_is_asked_for_by_the_entries_whose_calls_name_it_but_one_a_milestone_is_to_bring(self):
+        lamp = {"id": "once", "calls": [{"effect": "Once"}, {"effect": "Once"}]}
+        fly = {"id": "both", "calls": [{"effect": "Once"}, {"effect": "Hum"}]}
+        later = {"id": "later", "pending": "M5", "calls": [{"effect": "Ho"}]}
+        self.assertEqual(sounds.asking({"Lamp": [lamp], "Fly": [fly, later]}),
+                         {"Hum": [("Fly", fly)], "Once": [("Fly", fly), ("Lamp", lamp)]})
+        self.assertEqual(list(sounds.asking({"Lamp": [lamp], "Fly": [fly]})), ["Hum", "Once"])
+        self.assertEqual(sounds.asking({"Fly": [later]}), {})
 
-    def test_each_type_that_asks_is_one_the_game_s_map_places(self):
-        for game_key, tables in self.table.items():
-            data = json.loads((SITE / games.GAMES[game_key]["data_file"]).read_text())
-            stand = {held["name"] for level in data["levels"] for path in level["paths"] for held in path["tlvs"]}
-            for held in tables.values():
-                for word, kinds in held.items():
-                    with self.subTest(game=game_key, word=word):
-                        self.assertLessEqual(set(kinds), stand)
+    def test_an_id_names_a_row_of_the_main_table_by_its_word_and_by_its_place_as_its_own_number_where_rows_share_it(self):
+        rows = [HUM, ONCE, HUM._replace(note=60)]
+        self.assertEqual((sounds.row_of(rows, "Once"), sounds.row_of(rows, "Hum#2")), (ONCE, rows[2]))
+        self.assertEqual(sounds.row_of(rows, "Hum#0"), HUM)
+        for sid in ("Hum", "Once#1", "Hum#1", "Hum#3", "Ho"):
+            with self.subTest(sid=sid), self.assertRaisesRegex(SystemExit, "is not the id of one row"):
+                sounds.row_of(rows, sid)
+        for sid in ("spoken/0", "seq/BELL", "note/hum", "2Hum", "Hum#x", "#2", "Hum#02", "Hum#", "Hum#²", "Hüm"):
+            with self.subTest(sid=sid), self.assertRaisesRegex(SystemExit, f"{sid} is no row of the main table"):
+                sounds.row_of(rows, sid)
 
-    def test_each_word_is_one_row_s_in_its_table_as_the_decomp_has_it(self):
-        for game_key, tables in self.table.items():
-            known = sound.load_effects(game_key, games.GAMES[game_key])
-            for name_, held in tables.items():
-                for word in held:
-                    with self.subTest(game=game_key, word=word):
-                        self.assertEqual(sound.effect(known[name_], word).name, word)
-
-    def test_the_file_is_written_as_the_other_curated_tables_are(self):
-        self.assertEqual(sounds.SOUND_EFFECTS.read_text(), json.dumps(self.table, indent=1) + "\n")
+    def test_each_sound_the_shipped_catalogue_asks_for_is_a_row_of_the_main_table_as_the_decomp_has_it(self):
+        for game_key, game in games.GAMES.items():
+            known = sound.load_effects(game_key, game)["SoundEffect"]
+            for sid in sounds.asking(sounds.catalogue(game_key)):
+                with self.subTest(game=game_key, sid=sid):
+                    self.assertEqual(sounds.row_of(known, sid).name, sid.partition("#")[0])
 
 
 class Committed(unittest.TestCase):
     """the committed indexes, banks' files and bodies, as far as the tree holds them without a disc"""
 
-    def test_a_game_ships_an_index_of_exactly_the_effects_curated_for_it_and_none_with_nothing_curated(self):
+    def test_a_game_ships_an_index_of_exactly_the_sounds_its_catalogue_asks_for_and_none_where_it_asks_for_none(self):
         for game_key, game in games.GAMES.items():
             with self.subTest(game=game_key):
-                words = sorted(word for held in sounds.curated(game_key).values() for word in held)
+                words = list(sounds.asking(sounds.catalogue(game_key)))
                 side = SITE / game["sounds_file"]
                 self.assertEqual(side.exists(), bool(words))
                 self.assertEqual((SITE / game["sounds_dir"]).exists(), bool(words))
                 if words:
                     self.assertEqual(list(json.loads(side.read_text())["sounds"]), words,
-                                     f"{side.name} is not of the curated effects: emit the sound again")
+                                     f"{side.name} is not of the catalogue's sounds: emit the sound again")
 
-    def test_a_sound_is_asked_for_under_exactly_the_banks_under_which_the_map_places_what_asks_for_it(self):
+    def test_a_sound_is_asked_for_under_exactly_the_banks_its_records_stand_under_as_its_entries_ask(self):
         for game_key, game in games.GAMES.items():
             side = SITE / game["sounds_file"]
             if not side.exists():
                 continue
             doc = json.loads(side.read_text())
             data = json.loads((SITE / game["data_file"]).read_text())
-            stood = sounds.standing(data, doc["levels"])
-            for held in sounds.curated(game_key).values():
-                for word, kinds in held.items():
-                    with self.subTest(game=game_key, word=word):
-                        held = doc["sounds"][word]
-                        asked = sorted(held["in"] + held["silent"] + list(held["refused"]))
-                        self.assertEqual(asked, sounds.asked(stood, kinds),
-                                         f"{side.name} is not of the map's objects: emit the sound again")
-            kinds = {kind for held in sounds.curated(game_key).values() for word in held for kind in held[word]}
-            self.assertEqual(doc["unbuilt"], sounds.unbuilt(data, sounds.census(game_key, game), kinds),
+            calls = sounds.census(game_key, game)
+            asking = sounds.asking(sounds.catalogue(game_key))
+            for word, asks in asking.items():
+                with self.subTest(game=game_key, word=word):
+                    held = doc["sounds"][word]
+                    asked = sorted(held["in"] + held["silent"] + list(held["refused"]))
+                    self.assertEqual(asked, sounds.asked(data, doc["levels"], calls, asks),
+                                     f"{side.name} is not of the map's records: emit the sound again")
+            kinds = {kind for asks in asking.values() for kind, _entry in asks}
+            self.assertEqual(doc["unbuilt"], sounds.unbuilt(data, calls, kinds),
                              f"{side.name} is not of the census's builds: emit the sound again")
 
     def test_an_index_and_its_banks_files_are_as_the_emit_writes_them_and_name_each_body_for_bytes_the_spu_s_model_plays(self):

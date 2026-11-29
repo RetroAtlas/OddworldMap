@@ -34,7 +34,7 @@ from oddmap.messages import write_messages
 from oddmap.paths import HERE, SITE
 from oddmap.release import Base, Release, census_lines, compare, compare_code, write_release
 from oddmap.releases import load_releases, order_discs, release_images
-from oddmap.sounds import SOUND_EFFECTS, curated, write_sounds
+from oddmap.sounds import CATALOGUE, asking, catalogue, write_sounds
 from oddmap.sprites import SHEETS_DIR, write_sprites
 from oddmap.tables import AE_LEVEL_DISPLAY, AO_R2_ZULAGS
 from oddmap.tlv import resolve_path_meta, walk_obj_region
@@ -96,9 +96,9 @@ def main():
                          "needed) and exit")
     ap.add_argument("--emit-sound", action="store_true",
                     help="write the game's index of its sound sounds_{ao,ae}.json and, under sounds/, a file for "
-                         "each bank it names and for each sample body those name, read off the discs for the effects "
-                         "tools/data/sound_effects.json names, each where the committed map places an object that "
-                         "asks for it, and exit")
+                         "each bank it names and for each sample body those name, read off the discs for the sounds "
+                         "the site's catalogue lists a card offering, each where a record that makes it stands, and "
+                         "exit")
     ap.add_argument("--reencode-images", action="store_true",
                     help="re-emit every PNG under --out/cams from its own pixels through the installed "
                          "oxipng, restamp sw.js and exit (no disc needed): the committed pixels are the "
@@ -141,8 +141,8 @@ def main():
         return
 
     game = game_setup(args.game)
-    if args.emit_sound and not curated(args.game):
-        print(f"{args.game}: {SOUND_EFFECTS.name} names no effect of it, so no sound is written")
+    if args.emit_sound and not asking(catalogue(args.game)):
+        print(f"{args.game}: {CATALOGUE} lists no sound of it a card offers, so no sound is written")
         return
     discs_arg = args.disc or [p for p in os.environ.get(game["env"], "").split(os.pathsep) if p]
     if not discs_arg:
