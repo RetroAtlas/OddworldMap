@@ -66,6 +66,8 @@ class Values(unittest.TestCase):
             (">>>", 0x80000000, 31, 1), (">>", 0x80000000, 31, 0xFFFFFFFF), ("<", 0xFFFFFFFF, 0, 1),
             ("<u", 0xFFFFFFFF, 0, 0), ("*", 0xFFFFFFFE, 3, 0xFFFFFFFA), ("*hi", 0xFFFFFFFE, 3, 0xFFFFFFFF),
             ("*u", 0xFFFFFFFE, 3, 0xFFFFFFFA), ("*uhi", 0xFFFFFFFE, 3, 2), ("*hi", 0x30000, 0x55555556, 0x10000),
+            ("*.", 0x8980000, 0x8000, 0x44C0000), ("*.", 0xFFFF0000, 0x28000, 0xFFFD8000),
+            ("*.", 0x18000, 0x18000, 0x24000),
         ]:
             self.assertEqual(flow.op(name, lit(a), lit(b)), lit(want), name)
         self.assertEqual(flow.op("/", lit(6), lit(3)), ("op", "/", lit(6), lit(3)))
@@ -100,6 +102,43 @@ class Values(unittest.TestCase):
         self.assertEqual(flow.op("+", flow.op("+", own, lit(5)), lit(0xFFFFFFFF)), ("op", "+", own, lit(4)))
         self.assertEqual(flow.op("+", ("sp", -32), lit(16)), ("sp", -16))
         self.assertEqual(flow.op("+", lit(0xFFFFFFF0), ("sp", -32)), ("sp", -48))
+
+    def test_the_engines_product_is_told_in_the_arithmetic_compiled_code_works_it_in(self):
+        x, y = ("arg", 1), ("load", "w", ("arg", 0), 0xB4)
+        high, low = flow.op("<<", flow.op("*hi", x, y), lit(16)), flow.op(">>>", flow.op("*", x, y), lit(16))
+        for name in ("+", "|"):
+            self.assertEqual(flow.op(name, high, low), ("op", "*.", x, y), name)
+            self.assertEqual(flow.op(name, low, high), ("op", "*.", x, y), name)
+        self.assertEqual(flow.op("+", high, flow.op(">>>", flow.op("*", y, x), lit(16)))[1], "+",
+                         "of other factors it is none")
+        self.assertEqual(flow.op("+", flow.op("<<", flow.op("*hi", x, y), lit(15)), low)[1], "+")
+        self.assertEqual(flow.op("+", flow.op("<<", flow.op("*", x, y), lit(16)), low)[1], "+")
+        self.assertEqual(flow.op("+", flow.op("<<", flow.op("*hi", lit(0x8980000), lit(0x8000)), lit(16)),
+                                 flow.op(">>>", flow.op("*", lit(0x8980000), lit(0x8000)), lit(16))), lit(0x44C0000))
+        self.assertEqual(flow.text(("op", "*.", lit(0x8980000), y)), "(0x8980000 *. w[arg0+0xb4])")
+
+    def test_a_value_is_worked_out_again_with_the_parts_given_it(self):
+        scale = ("load", "w", ("arg", 0), 0xB4)
+        product = ("op", "*.", lit(0x8980000), scale)
+        smoke = flow.op(">>", flow.join(product, flow.op("+", product, lit(0xFFFF))), lit(16))
+        both = flow.join(lit(0x8000), lit(0x10000))
+        self.assertEqual(flow.substituted(smoke, lambda part: both if part == scale else None),
+                         flow.join(lit(1100), lit(2200)))
+        self.assertEqual(flow.substituted(smoke, lambda part: None), smoke)
+        swing = flow.cut("s16", flow.op("+", ("load", "hu", ("arg", 0), 0xE2), lit(-2400)))
+        self.assertEqual(flow.substituted(swing, lambda part: lit(0xFCE0) if part[0] == "load" else None),
+                         lit(-3200))
+        self.assertEqual(flow.substituted(("load", "w", ("arg", 1), 8),
+                                          lambda part: lit(0x80012340) if part == ("arg", 1) else None),
+                         ("at", "w", 0x80012348))
+        table = ("tab", "bu", 0x80015DF8, ("arg", 2))
+        self.assertEqual(flow.substituted(table, lambda part: lit(5) if part == ("arg", 2) else None),
+                         ("at", "bu", 0x80015DFD))
+        self.assertEqual(flow.substituted(table, lambda part: ("arg", 3) if part == ("arg", 2) else None),
+                         ("tab", "bu", 0x80015DF8, ("arg", 3)))
+        self.assertEqual(flow.substituted(flow.cut("u8", ("arg", 1)), lambda part: lit(0x1FF) if part == ("arg", 1)
+                                          else None), lit(0xFF))
+        self.assertEqual(flow.substituted(TOP, lambda part: lit(1) if part == ("arg", 0) else None), TOP)
 
     def test_a_value_is_cut_to_a_byte_or_a_half(self):
         own = ("arg", 1)
@@ -297,6 +336,22 @@ class Handed(unittest.TestCase):
                          "a call's arguments it hands on, and it leaves what it may use and the frame written")
         self.assertEqual(reads(special(8, 0, V0), addu(T0, A1, A1), sll(T1, S1, 2)), {("reg", A1)},
                          "a jump through a register reads it only to go there")
+
+    def test_a_call_leaves_in_the_frame_what_the_routine_called_stores_through_the_address_it_hands_first(self):
+        class Keeping(Image):
+            def kept(self, target):
+                return [(0, ("op", "*.", ("arg", 1), ("arg", 2))), (4, ("arg", 1))] if target == OTHER else None
+        words = (addiu(SP, SP, -32), addiu(A0, SP, 16), lui(A1, 0x0898), jal(OTHER), ori(A2, ZERO, 0x8000),
+                 lw(A0, 16, SP), lw(A1, 20, SP), lw(A2, 24, SP), jal(CALLED), NOP, addiu(SP, SP, 32))
+        code = struct.pack(f"<{len(words) + 2}I", *words, JR_RA, NOP)
+        made = flow.run(Keeping(code, LOAD), LOAD, LOAD + 4 * len(words))
+        self.assertEqual(handed(made, LOAD + 32, 3), ["0x44c0000", "0x8980000", "computed"])
+        made = flow.run(Image(code, LOAD), LOAD, LOAD + 4 * len(words))
+        self.assertEqual(handed(made, LOAD + 32, 3), ["computed", "computed", "computed"])
+        other = struct.pack(f"<{len(words) + 2}I", *words[:1], addiu(A0, SP, 0x40), *words[2:], JR_RA, NOP)
+        made = flow.run(Keeping(other, LOAD), LOAD, LOAD + 4 * len(words))
+        self.assertEqual(handed(made, LOAD + 32, 3), ["computed", "computed", "computed"],
+                         "a store past the frame's own slots is what the caller's caller left there")
 
     def test_a_call_leaves_the_saved_registers_and_what_it_returned(self):
         made, (first, second) = passed(ori(S0, ZERO, 7), ori(T0, ZERO, 9), jal(OTHER), move(S1, A1), move(A0, S0),

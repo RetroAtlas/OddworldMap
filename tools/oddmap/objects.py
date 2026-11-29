@@ -128,6 +128,25 @@ class Unit:
             self.flows[entry] = flow.run(self, entry, self.end(entry))
         return self.flows[entry]
 
+    def kept(self, target):
+        """what the routine at target stores through the address it is handed
+        first, as (offset, value) in its own arguments in the order it stores
+        them, where it makes no call, takes one path and stores nowhere else
+        off its frame; or None"""
+        unit = self
+        while unit is not None and not unit.img.holds(target):
+            unit = unit.under
+        if unit is None or unit.calls.get(target):
+            return None
+        try:
+            made = unit.flow(target)
+        except RuntimeError:
+            return None
+        if made.calls or any(len(leads) > 1 for leads in made.edges.values()) or any(
+                base != ("arg", 0) for base, _offset, _value, _width in made.stores.values()):
+            return None
+        return [(offset, value) for _at, (_base, offset, value, _width) in sorted(made.stores.items())] or None
+
     def builders(self, addr):
         """the routines that build an address whole"""
         return {self.entry(self.address(i)) for i in self.built.get(addr, ())}

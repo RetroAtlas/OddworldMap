@@ -4755,7 +4755,10 @@
    "routine": "pitched",
    "effect": "Vaporize",
    "volume": 25,
-   "pitch": "computed",
+   "pitch": [
+    "(((0x8980000 *. w[arg0+0xcc]) + 65535) >> 16)",
+    "((0x8980000 *. w[arg0+0xcc]) >> 16)"
+   ],
    "scale": 65536,
    "dice": null,
    "function": "9ac56bd1bcef",
@@ -6619,7 +6622,10 @@
    "routine": "pitched",
    "effect": "Vaporize",
    "volume": 25,
-   "pitch": "computed",
+   "pitch": [
+    "(((0x8980000 *. w[arg0+0xcc]) + 65535) >> 16)",
+    "((0x8980000 *. w[arg0+0xcc]) >> 16)"
+   ],
    "scale": 65536,
    "dice": null,
    "function": "d1fdc062109e",
@@ -8297,7 +8303,10 @@
    "routine": "pitched",
    "effect": "Vaporize",
    "volume": 25,
-   "pitch": "computed",
+   "pitch": [
+    "(((0x8980000 *. w[arg0+0xcc]) + 65535) >> 16)",
+    "((0x8980000 *. w[arg0+0xcc]) >> 16)"
+   ],
    "scale": 65536,
    "dice": null,
    "function": "5dbb6d90d398",
@@ -8507,7 +8516,10 @@
    "routine": "pitched",
    "effect": "Vaporize",
    "volume": 25,
-   "pitch": "computed",
+   "pitch": [
+    "(((0x8980000 *. w[arg0+0xcc]) + 65535) >> 16)",
+    "((0x8980000 *. w[arg0+0xcc]) >> 16)"
+   ],
    "scale": 65536,
    "dice": null,
    "function": "dc4131d961e4",
@@ -8943,7 +8955,10 @@
    "routine": "pitched",
    "effect": "Vaporize",
    "volume": 25,
-   "pitch": "computed",
+   "pitch": [
+    "(((0x8980000 *. w[arg0+0xcc]) + 65535) >> 16)",
+    "((0x8980000 *. w[arg0+0xcc]) >> 16)"
+   ],
    "scale": 65536,
    "dice": null,
    "function": "fce98031cdbd",
@@ -9960,7 +9975,10 @@
    "routine": "pitched",
    "effect": "Vaporize",
    "volume": 25,
-   "pitch": "computed",
+   "pitch": [
+    "(((0x8980000 *. w[arg0+0xcc]) + 65535) >> 16)",
+    "((0x8980000 *. w[arg0+0xcc]) >> 16)"
+   ],
    "scale": 65536,
    "dice": null,
    "function": "dae2e1a06518",
@@ -10592,7 +10610,10 @@
    "routine": "pitched",
    "effect": "Vaporize",
    "volume": 25,
-   "pitch": "computed",
+   "pitch": [
+    "(((0x8980000 *. w[arg0+0xcc]) + 65535) >> 16)",
+    "((0x8980000 *. w[arg0+0xcc]) >> 16)"
+   ],
    "scale": 65536,
    "dice": null,
    "function": "73471f2f181d",

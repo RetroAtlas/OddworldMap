@@ -15,7 +15,7 @@ A value is a tuple:
     ("load", kind, base, offset)    a byte, half or word loaded through a value
     ("at", kind, address)           one loaded from an address the code names
     ("tab", kind, address, index)   one loaded from a table by an index
-    ("op", name, a, b)              arithmetic
+    ("op", name, a, b)              arithmetic, "*." the engine's product of two 16.16 numbers
     ("cut", kind, a)                a value cut to a byte or a half
     ("one", {values})               one of several, by the path taken
     TOP                             a value the pass does not keep
@@ -101,7 +101,7 @@ def _worked(name, x, y):
         return None
     return {"+": x + y, "-": x - y, "&": x & y, "|": x | y, "^": x ^ y, "nor": ~(x | y), "<<": x << (y & 31),
             ">>>": x >> (y & 31), ">>": sx >> (y & 31), "<": int(sx < sy), "<u": int(x < y), "*": sx * sy,
-            "*hi": (sx * sy) >> 32, "*u": x * y, "*uhi": (x * y) >> 32}[name]
+            "*hi": (sx * sy) >> 32, "*u": x * y, "*uhi": (x * y) >> 32, "*.": (sx * sy) >> 16}[name]
 
 
 def _width(value):
@@ -152,6 +152,12 @@ def _op(name, a, b):
         return _cut(("s" if name == ">>" else "u") + str(32 - b[1]), a[2])
     if name == "&" and b[0] == "lit" and b[1] in (0xFF, 0xFFFF):
         return _cut("u8" if b[1] == 0xFF else "u16", a)
+    if name in ("+", "|"):
+        for high, low in ((a, b), (b, a)):
+            if (high[0] == low[0] == "op" and (high[1], high[3], low[1], low[3]) == ("<<", lit(16), ">>>", lit(16))
+                    and high[2][0] == low[2][0] == "op" and (high[2][1], low[2][1]) == ("*hi", "*")
+                    and high[2][2:] == low[2][2:]):
+                return _op("*.", *high[2][2:])
     return _kept(("op", name, a, b))
 
 
@@ -385,6 +391,21 @@ def _left(state, site, taken):
         state.slots[delta] = TOP
 
 
+def _through(space, call, state):
+    """what a call leaves in the frame through the address it hands first:
+    what the routine called stores there, where the space answers `kept`
+    for it, in the call's values"""
+    target, called = call
+    stored = space.kept(target) if target is not None and hasattr(space, "kept") else None
+    at = called.get(4)
+
+    def handed(part):
+        return argument(called, part[1]) if part[0] == "arg" else None
+    if stored and at[0] == "sp":
+        for offset, value in stored:
+            state.slots[at[1] + offset] = substituted(value, handed)
+
+
 def _leads(space, start, end, value):
     """where a jump through a register leads: the words of the table the
     register was loaded from, for as long as they lie in the function"""
@@ -411,6 +432,7 @@ def _walk(space, start, end, words, leaders, taken, first, state):
             _step(state, words.get(a + 4, 0), a + 4, taken, stores, loads)
             calls[a] = (target if code == 3 else None, state.copy())
             _left(state, a, taken)
+            _through(space, calls[a], state)
             a += 8
         elif code in (1, 2, 4, 5, 6, 7) or (code == 0 and fn == 8):
             _step(state, words.get(a + 4, 0), a + 4, taken, stores, loads)
@@ -433,7 +455,10 @@ def _walk(space, start, end, words, leaders, taken, first, state):
 
 def run(space, start, end):
     """the pass over the function from its entry to the address of its
-    return, in an address space that answers `holds` and `word`: the state
+    return, in an address space that answers `holds` and `word`, and may
+    answer `kept`, what a routine called stores through the address it is
+    handed first, each value at its offset and in the routine's own
+    arguments: the state
     each of its calls is made in, by the call's address, with the call's
     target, or None for one through a register; what it stores off its
     frame, by the store's address, as the value stored through, the offset,
@@ -506,6 +531,31 @@ def text(value, named=lambda value: None):
         return f"({parts[0]} {value[1]} {parts[1]})"
     said = sorted({text(part, named) for part in value[1]})
     return said[0] if len(said) == 1 else "one of {" + ", ".join(said) + "}"
+
+
+def substituted(value, given):
+    """a value with each part `given` answers for replaced by its answer,
+    and the arithmetic over it worked out again"""
+    said = given(value)
+    if said is not None:
+        return said
+    kind = value[0]
+    if kind == "one":
+        out = None
+        for part in value[1]:
+            made = substituted(part, given)
+            out = made if out is None else join(out, made)
+        return out
+    if kind == "op":
+        return op(value[1], substituted(value[2], given), substituted(value[3], given))
+    if kind == "cut":
+        return cut(value[1], substituted(value[2], given))
+    if kind == "load":
+        return _spread(lambda base: _load(value[1], base, value[3]), substituted(value[2], given))
+    if kind == "tab":
+        return _spread(lambda index: _load(value[1], _op("+", lit(value[2]), index), 0),
+                       substituted(value[3], given))
+    return value
 
 
 def leaves(value):

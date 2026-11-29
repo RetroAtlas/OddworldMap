@@ -3967,7 +3967,10 @@
    "routine": "pitched",
    "effect": "Vaporize",
    "volume": 25,
-   "pitch": "computed",
+   "pitch": [
+    "(((0x8980000 *. w[arg0+0xb4]) + 65535) >> 16)",
+    "((0x8980000 *. w[arg0+0xb4]) >> 16)"
+   ],
    "object": 0,
    "dice": null,
    "function": "43218f0a2891",
@@ -4529,7 +4532,10 @@
    "routine": "pitched",
    "effect": "Vaporize",
    "volume": 25,
-   "pitch": "computed",
+   "pitch": [
+    "(((0x8980000 *. w[arg0+0xb4]) + 65535) >> 16)",
+    "((0x8980000 *. w[arg0+0xb4]) >> 16)"
+   ],
    "object": 0,
    "dice": null,
    "function": "585b189f3f41",
@@ -4889,7 +4895,10 @@
    "routine": "pitched",
    "effect": "Vaporize",
    "volume": 25,
-   "pitch": "computed",
+   "pitch": [
+    "(((0x8980000 *. w[arg0+0xb4]) + 65535) >> 16)",
+    "((0x8980000 *. w[arg0+0xb4]) >> 16)"
+   ],
    "object": 0,
    "dice": null,
    "function": "dc98164d3946",
@@ -5674,7 +5683,10 @@
    "routine": "pitched",
    "effect": "Vaporize",
    "volume": 25,
-   "pitch": "computed",
+   "pitch": [
+    "(((0x8980000 *. w[arg0+0xb4]) + 65535) >> 16)",
+    "((0x8980000 *. w[arg0+0xb4]) >> 16)"
+   ],
    "object": 0,
    "dice": null,
    "function": "908bd37edd41",
@@ -6368,7 +6380,10 @@
    "routine": "pitched",
    "effect": "Vaporize",
    "volume": 25,
-   "pitch": "computed",
+   "pitch": [
+    "(((0x8980000 *. w[arg0+0xb4]) + 65535) >> 16)",
+    "((0x8980000 *. w[arg0+0xb4]) >> 16)"
+   ],
    "object": 0,
    "dice": null,
    "function": "febd4bda31b0",

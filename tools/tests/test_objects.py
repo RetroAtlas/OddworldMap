@@ -14,7 +14,7 @@ import linked  # noqa: E402
 from oddmap import objects  # noqa: E402
 from oddmap.exe import Image  # noqa: E402
 from oddmap.objects import Linked, Maker, Unit  # noqa: E402
-from linked import A0, A1, A2, AT, LOAD, OVERLAYS, S0, SP, V0, ZERO, move, routine  # noqa: E402
+from linked import A0, A1, A2, A3, AT, LOAD, OVERLAYS, S0, SP, V0, ZERO, move, routine, sll  # noqa: E402
 from synthetic import JR_RA, NOP, Assembly, addiu, addu, jal, j, lbu, lh, lui, lw, named, ori, sh, sw  # noqa: E402
 
 
@@ -172,6 +172,32 @@ class Units(unittest.TestCase):
         self.assertNotEqual(here[0], here[1])
         for other in (lain(OVERLAYS, 0, volume=36), lain(OVERLAYS, 0, field=0x1A8)):
             self.assertEqual((other[0] == here[0], other[1]), (False, here[1]))
+
+    def test_what_a_routine_stores_through_the_address_it_is_handed_first_is_kept_where_it_takes_one_path(self):
+        mult, mfhi, mflo = A1 << 21 | A2 << 16 | 24, V0 << 11 | 16, A3 << 11 | 18
+        srl = A3 << 16 | A3 << 11 | 16 << 6 | 2
+        code = Assembly(LOAD, bytes(8))
+        product = code.emit(mult, mfhi, mflo, sll(V0, V0, 16), srl, addu(V0, V0, A3), sw(V0, 0, A0), sw(A1, 4, A0),
+                            JR_RA, NOP)
+        calling = code.emit(*routine(jal(product), NOP, sw(A1, 0, A0)))
+        branching = code.emit(*routine((A1, "out"), NOP, sw(A1, 0, A0)))
+        elsewhere = code.emit(*routine(sw(A1, 0, A0), sw(A1, 8, A2)))
+        storing = code.emit(*routine(ori(V0, ZERO, 7)))
+        made = unit(code)
+        self.assertEqual(made.kept(product), [(0, ("op", "*.", ("arg", 1), ("arg", 2))), (4, ("arg", 1))])
+        for other in (calling, branching, elsewhere, storing, LOAD + 0x1000):
+            self.assertIsNone(made.kept(other), hex(other))
+        above = unit(Assembly(OVERLAYS, struct.pack("<2I", jal(product), NOP)), "R1.OVL", made)
+        self.assertEqual(above.kept(product), made.kept(product), "a routine of the unit beneath is its own")
+        code = Assembly(LOAD, bytes(8))
+        first = code.at + len(code.data)
+        second = first + 4 * len(routine(jal(0), NOP))
+        code.emit(*routine(jal(second), NOP))
+        code.emit(*routine(jal(first), NOP))
+        made = unit(code)
+        self.assertEqual(sorted(made.flow(first).calls), [first + 8], "two routines that call each other are read")
+        self.assertNotIn(second, made.flows, "a routine that calls is not read for what it keeps")
+        self.assertEqual((made.kept(first), made.kept(second)), (None, None))
 
     def test_the_pass_over_a_routine_is_made_once(self):
         code, (_first, second, third, _fourth, _fifth) = self.made()
