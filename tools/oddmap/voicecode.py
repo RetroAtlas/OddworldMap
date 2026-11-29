@@ -6,18 +6,20 @@ library, and a shape is one both answer to but where it names a game."""
 import collections
 import struct
 
-from oddmap.exe import (A1, argument, bytes_loaded, bytes_stored, callers, calls, end, entry, first_argument,
-                        halves_loaded, halves_stored, one, references, words_loaded)
-from oddmap.voice import BUILDS, PITCHES, UNPITCHED
+from oddmap.exe import (A0, A1, argument, bytes_loaded, bytes_stored, callers, calls, end, entry, first_argument,
+                        halves_loaded, halves_stored, one, references, words_loaded, written)
+from oddmap.voice import BUILDS, PITCHES, UNPITCHED, VOICES
 
 SPU = 0x1F801C00                    # where a console's SPU has its registers
 FORM = 0x564142                     # the form of a bank's header past its first letter
+SLTI, SLTIU = 10, 11                # the comparisons with a number
+ADDU, OR = 33, 37                   # the operations a register is copied by
 LH, LBU, LHU, SH, SW = 33, 36, 37, 41, 43     # the loads and stores a table or a word is told by
 
 Code = collections.namedtuple("Code", "table plain pitched sided mono stereo roll cursor enter change balance key_on "
-                              "banked key_off tones allot assign noise pitch sides repitch pitches hush flush tick "
-                              "blank set_up count open send end event bank main volumes levels kept changed "
-                              "pointers words")
+                              "banked key_off silence voice_off place_off stop tones allot assign noise pitch sides "
+                              "repitch pitches hush flush tick blank set_up count open send end event bank main "
+                              "volumes levels kept changed pointers words")
 
 
 def _targets(img, start):
@@ -61,6 +63,30 @@ def _signed_or_not(img, start):
     return bytes_loaded(img, start) | bytes_loaded(img, start, signed=True)
 
 
+def _handed(img, start, addr):
+    """whether the function at start stores its first argument at an
+    address by name: an `sh` of its register, or of one it is copied to,
+    neither written over since, through the register a `lui` has just
+    set"""
+    hi, lo, held = (addr + 0x8000) >> 16 & 0xFFFF, addr & 0xFFFF, {A0}
+    for a in range(start, end(img, start), 4):
+        w, after = img.word(a), img.word(a + 4)
+        sources = w >> 21 & 31, w >> 16 & 31
+        if w >> 26 == 0 and w & 63 in (ADDU, OR) and 0 in sources and sources[0] | sources[1] in held:
+            held.add(w >> 11 & 31)
+        else:
+            held.discard(written(w))
+        if (w >> 26 == 15 and w & 0xFFFF == hi and after >> 26 == SH and after & 0xFFFF == lo
+                and after >> 16 & 31 in held and after >> 21 & 31 == w >> 16 & 31):
+            return True
+    return False
+
+
+def _bounds(img, start):
+    """the numbers the function at start compares a register with"""
+    return {img.word(a) & 0xFFFF for a in range(start, end(img, start), 4) if img.word(a) >> 26 in (SLTI, SLTIU)}
+
+
 def _naming(img, addr, ops):
     """the routines that reach an address by name with one of the loads or
     stores given, of any but the zero register, through the one a `lui` has
@@ -91,11 +117,19 @@ def code(game, exe, rows, fmt):
     the game's word for a varied pitch. The key-on's call is the routine
     that makes a volume and a pan of two sides, and its one call the key-on
     proper, which makes eight: the bank's set-up, which the change of pitch
-    calls too, the key-off, the choice of tones, the allocator, the sample
-    and envelope, the noise, the pitch and the two sides. The change of
-    pitch's other call is its pitch, and the table of halves it loads by an
-    index, which the key-on's pitch loads too, is the pitch table, held to
-    the model's.
+    calls too, the key-off of a note, the choice of tones, the allocator,
+    the sample and envelope, the noise, the pitch and the two sides. The
+    change of pitch's other call is its pitch, and the table of halves it
+    loads by an index, which the key-on's pitch loads too, is the pitch
+    table, held to the model's.
+
+    The key-off of a note makes two calls: the silencing of a voice of
+    noise, which nothing else calls, and the key-off of a voice, which
+    others call too and which loads by name the half that says which voice,
+    the one half the key-off of a note stores by name. Of its callers, the
+    one that stores its first argument at that half, or a copy of it, is the
+    key-off of a voice by its place, and that one's caller that compares a
+    number with the library's 24 voices is the game's stop of a mask.
 
     The half both players store by name is the guard they raise about a
     key-on, and the one routine that loads it is the game's routine for a
@@ -159,6 +193,21 @@ def code(game, exe, rows, fmt):
         raise RuntimeError(f"the key-on makes {len(under)} calls, not eight that open on the bank's set-up, which "
                            "the change of pitch calls too")
     banked, key_off, toned, allot, assign, noise, keyed, sides_ = under
+    walked = _targets(exe, key_off)
+    if len(walked) != 2:
+        raise RuntimeError(f"the key-off of a note makes {len(walked)} calls, not two")
+    silence = one({target for target in walked if _makers(exe, target) == {key_off}},
+                  "the silencing of a voice of noise, the call of the key-off of a note's that nothing else makes")
+    voice_off = one(set(walked) - {silence}, "the key-off of a voice, the key-off of a note's other call")
+    current = one(halves_loaded(exe, voice_off) & halves_stored(exe, key_off),
+                  "the voice a key-off of a voice keys off, the half it loads by name that the key-off of a note "
+                  "stores")
+    place_off = one({routine for routine in _makers(exe, voice_off) if _handed(exe, routine, current)},
+                    "the key-off of a voice by its place, the caller of the key-off of a voice that stores its first "
+                    "argument at the half that says which voice")
+    stop = one({routine for routine in _makers(exe, place_off) if VOICES in _bounds(exe, routine)},
+               "the game's stop of a mask, the caller of the key-off by place that compares a number with the 24 "
+               "voices")
     repitch_ = one(set(_targets(exe, change)) - {banked}, "the pitch of a change, the change of pitch's other call")
     pitches = one(_indexed(exe, repitch_, LHU) & _indexed(exe, keyed, LHU),
                   "the pitch table, the halves both pitches load by an index")
@@ -210,6 +259,7 @@ def code(game, exe, rows, fmt):
     return Code(table=table, plain=plain, pitched=pitched, sided=sided, mono=mono, stereo=stereo, roll=roll,
                 cursor=one(bytes_loaded(exe, roll), "the dice's cursor, the byte the roll loads by name"),
                 enter=enter, change=change, balance=balance_, key_on=key_on, banked=banked, key_off=key_off,
+                silence=silence, voice_off=voice_off, place_off=place_off, stop=stop,
                 tones=toned, allot=allot, assign=assign, noise=noise, pitch=keyed, sides=sides_, repitch=repitch_,
                 pitches=pitches, hush=next(iter(silenced), None), flush=flush, tick=tick, blank=blank, set_up=set_up,
                 count=count, open=open_, send=after[0], end=after[1],

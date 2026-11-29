@@ -15,8 +15,8 @@ from unittest import mock
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 
 import voice_verify  # noqa: E402
-from synthetic import (JR_RA, NOP, Assembly, addiu, addu, jal, lb, lbu, lh, lhu, lui, lw, named, ori,  # noqa: E402
-                       sb, sh, sw, word_at)
+from synthetic import (JR_RA, NOP, Assembly, addiu, addu, jal, lb, lbu, lh, lhu, lui, lw, named, or_,  # noqa: E402
+                       ori, sb, sh, slti, sltiu, sw, word_at)
 from oddmap import sound, voice, voicecode  # noqa: E402
 from oddmap.exe import Image  # noqa: E402
 from oddmap.fixed import FP  # noqa: E402
@@ -31,10 +31,11 @@ MONK = voice.made_up({0: (127, 64, 1, [dict()])}, (16,))
 LOAD, AWAY = 0x80010000, 0x80100000
 BANKED, CURSOR, LEVELS, HELD, CHANGED = AWAY + 0x8100, AWAY + 0x8200, AWAY + 0x8306, AWAY + 0x8400, AWAY + 0x8500
 MONO, DAMPER, VARIED, HOLD, COUNT = AWAY + 0x9000, AWAY + 0xA100, AWAY + 0xB000, AWAY + 0xC000, AWAY + 0xC100
-GUARD, RESERVED = AWAY + 0xD100, AWAY + 0xE000
+GUARD, RESERVED, CURRENT = AWAY + 0xD100, AWAY + 0xE000, AWAY + 0xF100
 MASKED = -48                        # the place about the pitch table a double keeps its mask of reserved voices at
 ABOUT = {place: 0x1111 for place in range(-176, 208)}
 AT, V0, V1, A0, A1, A2, S0, T0 = 1, 2, 3, 4, 5, 6, 16, 8
+ZERO = 0
 TABLED = [Effect("First", 0, 3, 60, 100, -5, 5), Effect("Second", 0, 4, 61, 90, 0, 0),
           Effect("Third", 0, 5, 62, 80, 1, 1)]
 ROW = "<3i3h2x"
@@ -45,7 +46,8 @@ def executable(game="AO", tables=1, lone=2, sided=1, unpitched=1, made=3, alike=
                ticks=1, flushed=True, set_ups=1, starts=1, handed=True, counted=True, heard=True, sets=1, banks=1,
                loaders=1, twice=True, forms=1, opens=True, after=2, cursors=1, events=1, levelled=1, kept=True,
                stepping=True, changed=1, monos=1, dampers=1, varies=1, holds=1, bytes_=True, hushes=None,
-               reserves=None):
+               reserves=None, walks=2, silences=1, currents=1, placed=A0, copied=addu, places=1, decoys=False,
+               stops=1, compared=slti, counts=VOICES):
     """(a synthetic executable's image, what voicecode.code is to find in it):
     the game's calls and players, the library beneath them and the loading
     of a bank in the shapes a game's executable compiles them to, with a
@@ -54,7 +56,9 @@ def executable(game="AO", tables=1, lone=2, sided=1, unpitched=1, made=3, alike=
     pitch table through another register as it keys, loads signed the bytes
     Oddysee's loads as they are, and has an allocator that makes no call and
     loads its mask of reserved voices. A flush that does not step along the
-    voices' levels from their table's address stores each by an index"""
+    voices' levels from their table's address stores each by an index, and a
+    key-off by place that copies its argument to another register stores
+    that one"""
     theirs = game == "AE"
     hushes, reserves = int(not theirs) if hushes is None else hushes, int(theirs) if reserves is None else reserves
     head = bytearray(0x800)
@@ -115,7 +119,22 @@ def executable(game="AO", tables=1, lone=2, sided=1, unpitched=1, made=3, alike=
                 *((jal(other), NOP, jal(other), NOP, jal(other), NOP) if not rolls else ()), JR_RA, NOP)
     keyed = emit(*(index(V1 if theirs else AT) if tabled else ()), *indexed(lhu, AWAY + 0x80), JR_RA, NOP)
     repitch = emit(*index(AT), *indexed(lhu, AWAY + 0xC0), JR_RA, NOP)
-    key_off = emit(jal(other), NOP, JR_RA, NOP)
+    silence = emit(JR_RA, NOP)
+    voice_off = emit(*loads(CURRENT, CURRENT + 0x10), JR_RA, NOP)
+    key_off = emit(*(w for target in (silence, voice_off, other)[:walks] for w in (jal(target), NOP)),
+                   *(w for k in range(currents) for w in (lui(AT, (CURRENT + 0x10 * k + 0x8000) >> 16),
+                                                          sh(V0, CURRENT + 0x10 * k, AT))), JR_RA, NOP)
+    for _ in range(silences - 1):
+        emit(jal(silence), NOP, JR_RA, NOP)
+    place_off = [emit(*(copied(A1, A0, ZERO),) * (placed == A1), lui(AT, (CURRENT + 0x8000) >> 16),
+                      sh(placed, CURRENT, AT), jal(voice_off), NOP, JR_RA, NOP) for _ in range(places)]
+    upper = (CURRENT + 0x8000) >> 16
+    for decoy in ((addu(A1, A0, A0), lui(AT, upper), sh(A1, CURRENT, AT)), (lui(AT, upper), sh(A0, CURRENT, V1)),
+                  (addiu(A0, ZERO, 5), lui(AT, upper), sh(A0, CURRENT, AT)),
+                  (lui(A0, upper), sh(A0, CURRENT, A0)))[:4 * decoys]:
+        emit(*decoy, jal(voice_off), NOP, JR_RA, NOP)
+    stop = [emit(compared(V0, S0, counts), jal(place_off[0] if place_off else other), NOP, JR_RA, NOP)
+            for _ in range(stops)]
     allot = emit(*byte_loads(COUNT, signed=theirs),
                  *(w for k in range(reserves) for w in word_at(V0, RESERVED + 16 * k)),
                  lui(A1, (AWAY + 0x8000) >> 16), addiu(V0, A1, AWAY),
@@ -147,7 +166,8 @@ def executable(game="AO", tables=1, lone=2, sided=1, unpitched=1, made=3, alike=
                  *(byte_loads(MONO + 0x500) if bytes_ else ()), jal(other), NOP, JR_RA, NOP)
     tick = [emit(*((jal(flush), NOP) if flushed else ()), *((jal(other), NOP) if flushed else ()), JR_RA, NOP)
             for _ in range(2)]
-    set_up = [emit(*named(V1, HELD), *cleared, jal(other), NOP, jal(flush), NOP, JR_RA, NOP) for _ in range(set_ups)]
+    set_up = [emit(*named(V1, HELD), *cleared, jal(other), NOP, jal(voice_off), NOP, jal(flush), NOP, JR_RA, NOP)
+              for _ in range(set_ups)]
     for _ in range(sets):
         emit(jal(set_up[0] if set_up else other), addiu(A0, 0, 16) if counted else lw(A0, 8, A1), JR_RA, NOP)
     blank = [emit(lui(V0, (GUARD + 0x8000) >> 16), (lhu if theirs else lh)(V0, GUARD, V0),
@@ -168,7 +188,9 @@ def executable(game="AO", tables=1, lone=2, sided=1, unpitched=1, made=3, alike=
     return Image(bytes(head + code.data)), voicecode.Code(
         table=table, plain=plain, pitched=pitched[0] if pitched else None, sided=two[0] if two else None, mono=mono,
         stereo=stereo, roll=roll, cursor=CURSOR, enter=enter, change=change, balance=balance, key_on=key_on,
-        banked=banked, key_off=key_off, tones=toned, allot=allot, assign=assign, noise=noise, pitch=keyed, sides=sides,
+        banked=banked, key_off=key_off, silence=silence, voice_off=voice_off,
+        place_off=place_off[0] if place_off else None,
+        stop=stop[0] if stop else None, tones=toned, allot=allot, assign=assign, noise=noise, pitch=keyed, sides=sides,
         repitch=repitch, pitches=pitches, hush=None if theirs else hush, flush=flush, tick=tick[0],
         blank=blank[0] if blank else None,
         set_up=set_up[0] if set_up else None, count=16, open=opened, send=send, end=end, event=event,
@@ -195,6 +217,14 @@ class Routines(unittest.TestCase):
         self.assertEqual(*self.found(stepping=False))
         self.assertEqual(*self.found("AE", stepping=False))
 
+    def test_a_key_off_by_place_stores_its_argument_from_its_own_register_or_one_it_copies_it_to(self):
+        for shape in (dict(placed=A1), dict(placed=A1, copied=or_), dict(decoys=True)):
+            self.assertEqual(*self.found(**shape))
+            self.assertEqual(*self.found("AE", **shape))
+
+    def test_the_games_stop_compares_with_the_24_voices_signed_or_not(self):
+        self.assertEqual(*self.found(compared=sltiu))
+
     def test_an_executable_of_another_shape_is_refused_by_the_part_that_is_off(self):
         for shape, refusal in [
             (dict(tables=0), "0 places hold the table of effects"),
@@ -219,6 +249,19 @@ class Routines(unittest.TestCase):
             (dict(under=7), "the key-on makes 7 calls, not eight"),
             (dict(under=9), "the key-on makes 9 calls, not eight"),
             (dict(shared=False), "the key-on makes 8 calls, not eight that open on the bank's set-up"),
+            (dict(walks=1), "the key-off of a note makes 1 calls, not two"),
+            (dict(walks=3), "the key-off of a note makes 3 calls, not two"),
+            (dict(silences=2), "0 candidates for the silencing of a voice of noise, the call of the key-off of a "
+                               "note's that nothing else makes"),
+            (dict(currents=0), "0 candidates for the voice a key-off of a voice keys off, the half it loads by name"),
+            (dict(currents=2), "2 candidates for the voice a key-off of a voice keys off"),
+            (dict(placed=V0), "0 candidates for the key-off of a voice by its place, the caller of the key-off of a "
+                              "voice that stores its first argument"),
+            (dict(places=2), "2 candidates for the key-off of a voice by its place"),
+            (dict(stops=0), "0 candidates for the game's stop of a mask, the caller of the key-off by place that "
+                            "compares a number with the 24 voices"),
+            (dict(stops=2), "2 candidates for the game's stop of a mask"),
+            (dict(counts=23), "0 candidates for the game's stop of a mask"),
             (dict(third=False), "0 candidates for the change of pitch, a player's third call"),
             (dict(changes=1), "2 candidates for the library's key-on"),
             (dict(changes=3), "2 candidates for the pitch of a change"),
@@ -333,7 +376,8 @@ class Double:
                 now["body"] = self.address(self.world.voices[index].bank, now["body"])
         if self.lie == "handed" and handed.voices:
             held[min(handed.voices)]["adsr2"] ^= 1
-        return held, [handed.on ^ (self.lie == "keyed"), int(self.lie == "off"), handed.reverb ^ (self.lie == "sent")]
+        return held, [handed.on ^ (self.lie == "keyed"), handed.off ^ (self.lie == "off"),
+                      handed.reverb ^ (self.lie == "sent")]
 
     def voices(self):
         out = []
@@ -363,8 +407,9 @@ def hand(game="AO"):
     return made, [Effect("", 0, number % 5, 60, 50 + number, -number, number) for number in range(113)], steps
 
 
-def take(made, rows, step):
-    """a step of a run taken on a model alone: what it answers"""
+def take(made, rows, step, answered=None):
+    """a step of a run taken on a model alone, a stop of None being of what
+    the call before it answered: what it answers"""
     kind, *args = step
     if kind == "blank":
         made.blank(args[0])
@@ -376,7 +421,17 @@ def take(made, rows, step):
     elif kind == "word":
         setattr(made, *args)
     elif kind != "main":
+        args = [answered] if kind == "stop" and args[0] is None else args
         return getattr(made, kind)(*((rows, *args) if kind.startswith("effect") else args))
+
+
+def taking(made, rows, steps):
+    """[what each step of a run taken on a model alone answers]"""
+    out, answered = [], None
+    for step in steps:
+        out.append(take(made, rows, step, answered))
+        answered = out[-1] if step[0] not in ("blank", "stand", "cursor", "word", "main") else answered
+    return out
 
 
 def taken(lie=None, steps=None, game="AO"):
@@ -425,7 +480,8 @@ class Verifier(unittest.TestCase):
     def test_the_steps_by_hand_run_every_line_of_the_law_but_its_refusals(self):
         law = {"build", "_signed", "clamp", "thirds", "balance", "tones", "body", "half", "_whole", "_raised", "pitch",
                "repitch", "bend", "sides", "_row", "asked", "own", "effect", "effect_at", "effect_sides", "play",
-               "play_sides", "keyed", "key_on", "allot", "change", "blank", "byte", "roll"}
+               "play_sides", "keyed", "key_on", "allot", "change", "_off", "key_off", "key_off_note", "stop", "blank",
+               "byte", "roll"}
         lines = set()
         for node in ast.walk(ast.parse(Path(voice.__file__).read_text())):
             if isinstance(node, ast.FunctionDef) and node.name in law:
@@ -444,10 +500,7 @@ class Verifier(unittest.TestCase):
         try:
             for game in ("AO", "AE"):
                 made, rows, steps = hand(game)
-                for step in steps:
-                    if not lines:
-                        break
-                    take(made, rows, step)
+                taking(made, rows, steps)
         finally:
             sys.settrace(None)
         self.assertEqual(sorted(lines), [])
@@ -455,21 +508,22 @@ class Verifier(unittest.TestCase):
     def test_each_games_model_takes_every_step_by_hand(self):
         both = {("stand", None): 18240, ("effect", "keyed"): 51, ("effect", -1): 2, ("effect", 0): 3,
                 ("effect_at", "keyed"): 22, ("effect_at", -1): 6, ("effect_at", 0): 3,
-                ("effect_sides", "keyed"): 37, ("effect_sides", -1): 6, ("effect_sides", 0): 4}
+                ("effect_sides", "keyed"): 37, ("effect_sides", -1): 6, ("effect_sides", 0): 4,
+                ("key_off", -1): 30, ("key_off", 0): 322}
         for game, apart in (
-                ("AO", {("word", None): 16, ("blank", None): 3828, ("change", None): 268, ("key_on", "keyed"): 331,
-                        ("key_on", -1): 47, ("key_on", 0): 128, ("play", "keyed"): 1060, ("play", -1): 359,
-                        ("play", 0): 32, ("play_sides", "keyed"): 127, ("play_sides", -1): 138,
-                        ("play_sides", 0): 43}),
-                ("AE", {("word", None): 143, ("blank", None): 4057, ("change", None): 556, ("key_on", "keyed"): 341,
-                        ("key_on", -1): 15, ("key_on", 0): 158, ("play", "keyed"): 1177, ("play", -1): 368,
+                ("AO", {("word", None): 16, ("blank", None): 3931, ("change", None): 268, ("key_on", "keyed"): 349,
+                        ("key_on", -1): 53, ("key_on", 0): 134, ("play", "keyed"): 1077, ("play", -1): 370,
+                        ("play", 0): 32, ("play_sides", "keyed"): 126, ("play_sides", -1): 139,
+                        ("play_sides", 0): 43, ("stop", None): 348, ("key_off_note", "keyed"): 4,
+                        ("key_off_note", 0): 8}),
+                ("AE", {("word", None): 143, ("blank", None): 4160, ("change", None): 556, ("key_on", "keyed"): 364,
+                        ("key_on", -1): 22, ("key_on", 0): 164, ("play", "keyed"): 1196, ("play", -1): 383,
                         ("play", 0): 45, ("play_sides", "keyed"): 119, ("play_sides", -1): 140,
-                        ("play_sides", 0): 56, ("stand", None): 21120})):
+                        ("play_sides", 0): 56, ("stand", None): 21120, ("stop", None): 354,
+                        ("key_off_note", "keyed"): 7, ("key_off_note", 0): 11})):
             made, rows, steps = hand(game)
-            answers = collections.Counter()
-            for step in steps:
-                got = take(made, rows, step)
-                answers[step[0], "keyed" if got and got > 0 else got] += 1
+            answers = collections.Counter((step[0], "keyed" if got and got > 0 else got)
+                                          for step, got in zip(steps, taking(made, rows, steps)))
             self.assertEqual(answers, {**both, **apart}, game)
 
     def checked(self, game, bank, lie=None):
@@ -482,14 +536,14 @@ class Verifier(unittest.TestCase):
         return got
 
     def test_a_check_takes_its_games_steps_on_its_games_model(self):
-        for game, by_hand, swept in (("AO", (2667, 3828), (682, 222)), ("AE", (3109, 4057), (703, 236))):
+        for game, by_hand, swept in (("AO", (3437, 3931), (684, 229)), ("AE", (3903, 4160), (707, 235))):
             got = self.checked(game, "")
             self.assertEqual((got.calls, got.blanks), by_hand, game)
             got = self.checked(game, "ONE")
             self.assertEqual((got.calls, got.blanks), swept, game)
         self.assertRegex(self.checked("AE", "", "pitch"),
                          "^by hand, step 12, key_on .*: voice 1's pitch: the disc's 4097, the model's 4096$")
-        self.assertRegex(self.checked("AO", "ONE", "answer"), "^ONE, step 791, effect .*: what the call answers: ")
+        self.assertRegex(self.checked("AO", "ONE", "answer"), "^ONE, step 793, effect .*: what the call answers: ")
 
     def test_a_run_counts_what_its_steps_came_to(self):
         steps = [("main", 127, 127), ("cursor", 9), ("word", "damper", 2),
@@ -498,9 +552,11 @@ class Verifier(unittest.TestCase):
         steps += [("stand", index, dict(on=False, level=1)) for index in range(VOICES)]
         steps += [("play", HUM._replace(program=0), 24, 0, 300), ("key_on", 1, 120, 60, 24, 24), ("effect", 3, 0, 0)]
         steps += [("blank", [0] * VOICES)] * 17
+        steps += [("key_on", 1, 0, 57, 24, 24), ("stop", None), ("blank", [0] * VOICES), ("key_on", 1, 0, 57, 0, 0),
+                  ("key_off", 30)]
         got = taken(steps=steps)
-        self.assertEqual(got._asdict(), dict(calls=6, blanks=18, keyed=2, taken=1, none=1, rolled=3, bytes=4, changed=1,
-                                             let_go=1, steps=0, ran=frozenset()))
+        self.assertEqual(got._asdict(), dict(calls=10, blanks=19, keyed=3, taken=1, off=3, none=2, rolled=3, bytes=4,
+                                             changed=1, let_go=1, steps=0, ran=frozenset()))
 
     def test_a_run_names_the_first_word_the_disc_and_the_model_differ_on(self):
         for lie, said in (("answer", "by hand, step 1, key_on .*: what the call answers: the disc's 6, the model's 7"),
@@ -510,6 +566,7 @@ class Verifier(unittest.TestCase):
                           ("priority", "voice 1's priority"), ("age", "voice 1's age: the disc's 0, the model's 1"),
                           ("bank", "voice 1's bank"), ("program", "voice 1's program"), ("note", "voice 1's note"),
                           ("slot", "voice 1's slot"), ("pan", "voice 1's pan: the disc's 65, the model's 64"),
+                          ("kind", "voice 1's kind: the disc's 32, the model's 33"),
                           ("left", "voice 1's left"), ("right", "voice 1's right"),
                           ("pitch", "voice 1's pitch"), ("body", "voice 1's body"), ("adsr1", "voice 1's adsr1"),
                           ("adsr2", "voice 1's adsr2"), ("changed", "voice 1's changed"),
@@ -546,6 +603,9 @@ class Verifier(unittest.TestCase):
         self.assertEqual({steps[place + 1][:2] for place in at}, {("effect", 0)})
         self.assertEqual({kind: sum(step[0] == kind for step in steps) for kind in ("main", "play", "play_sides")},
                          dict(main=4, play=12, play_sides=12))
+        stops = [place for place, step in enumerate(steps) if step[0] == "stop"]
+        self.assertEqual(({steps[place - 1][0] for place in stops}, {steps[place] for place in stops}, len(stops)),
+                         ({"play"}, {("stop", None)}, 2))
         blanks = [step[1] for step in steps if step[0] == "blank"]
         self.assertEqual(({len(levels) for levels in blanks}, max(map(max, blanks)) <= SOUNDING, min(map(min, blanks))),
                          ({VOICES}, True, 0))
@@ -578,27 +638,41 @@ class Verifier(unittest.TestCase):
             self.assertEqual([console.m.r16(at) for at in code.words], held)
         self.assertEqual(console.m.r32(code.words[4]), 0x12345678)
 
-    def test_the_noise_a_key_off_and_oddysees_silencing_of_the_noise_are_refused_where_a_call_reaches_one(self):
-        for game, refused in (("AO", ("noise", "key_off", "hush")), ("AE", ("noise", "key_off"))):
+    def test_the_noise_and_the_silencing_of_a_voice_of_noise_are_refused_where_a_call_reaches_one(self):
+        for game, refused in (("AO", ("noise", "silence", "hush")), ("AE", ("noise", "silence"))):
             console, code = self.console(game)
             self.assertEqual(set(console.refused), {getattr(code, name) for name in refused}, game)
-            for routine in (code.key_on, code.allot)[:len(refused) - 1]:
-                with self.assertRaisesRegex(voice_verify.Differs, "reaches the noise or a key-off"):
+            for routine in (code.key_off, code.key_on, code.allot)[:len(refused)]:
+                with self.assertRaisesRegex(voice_verify.Differs, "reaches the noise, which the model holds none of"):
                     console.call(routine)
+            self.assertEqual(console.call(code.voice_off) & voice_verify.M32, 0)
         self.assertEqual(console.call(code.allot) & voice_verify.M32, AWAY)
 
+    def test_a_key_off_by_place_and_a_stop_are_called_as_the_game_calls_them_and_a_stop_answers_nothing(self):
+        console, code = self.console("AO")
+        made = {}
+        with mock.patch.object(console, "call", side_effect=lambda routine, *args, **_: made.setdefault(routine, args)
+                               and 7):
+            self.assertEqual((console.key_off(3), console.key_off_note(33, 1, 2, 60), console.stop(0x810005)),
+                             (7, 7, None))
+        self.assertEqual(made, {code.place_off: (3,), code.key_off: (33, 1, 2, 60), code.stop: (0x810005,)})
+
     def test_a_voices_record_is_read_and_stood_where_its_games_build_keeps_each_word(self):
-        fields = dict(on=True, level=0x7654, priority=-56, age=0x8001, bank=3, program=5, note=0x1234, slot=2, pan=77)
+        fields = dict(on=True, level=0x7654, priority=-56, age=0x8001, bank=3, program=5, note=0x1234, slot=2, pan=77,
+                      kind=-3)
         for game, size, places in (
-                ("AO", 52, dict(on=27, level=6, priority=24, age=2, bank=22, program=18, note=12, slot=20, pan=10)),
-                ("AE", 54, dict(on=29, level=6, priority=26, age=2, bank=24, program=20, note=14, slot=22, pan=10))):
+                ("AO", 52, dict(on=27, level=6, priority=24, age=2, bank=22, program=18, note=12, slot=20, pan=10,
+                                kind=14)),
+                ("AE", 54, dict(on=29, level=6, priority=26, age=2, bank=24, program=20, note=14, slot=22, pan=10,
+                                kind=16))):
             console, code = self.console(game)
             mine = code.levels - 6 + 2 * size
             for name in ("on", "pan"):
                 console.m.w8(mine + places[name] + 1, 0xEE)
             console.stand(2, **fields)
             self.assertEqual({name: (console.m.r8 if name in ("on", "pan") else console.m.r16)(mine + at)
-                              for name, at in places.items()}, {**fields, "on": 1, "priority": 0xFFC8}, game)
+                              for name, at in places.items()}, {**fields, "on": 1, "priority": 0xFFC8, "kind": 0xFFFD},
+                             game)
             self.assertEqual([console.m.r8(mine + places[name] + 1) for name in ("on", "pan")], [0xEE, 0xEE], game)
             held = console.voices()
             self.assertEqual({name: held[2][name] for name in fields}, fields, game)
@@ -638,11 +712,12 @@ class Verifier(unittest.TestCase):
         self.assertEqual(voice_verify.spread([""], [set()]), ([[""]], []))
 
     def test_a_runs_line_says_what_it_covered_or_the_first_thing_that_differed(self):
-        got = voice_verify.Tally(1200, 300, 900, 40, 7, 60, 75, 8, 5, 123456, frozenset())
+        got = voice_verify.Tally(1200, 300, 900, 40, 33, 7, 60, 75, 8, 5, 123456, frozenset())
         self.assertEqual(voice_verify.report("SLUS_000.00", "F1SNDFX", got), (
             "SLUS_000.00 F1SNDFX: the disc's code and the model agree over 1,200 calls and 300 blanks, 900 voices "
-            "keyed, 40 of them taken from a voice not yet let go, 7 calls answered with none, 60 rolls of 75 bytes of "
-            "the dice, 8 voices of earlier calls changed in pitch and 5 let go, in 123,456 instructions", True))
+            "keyed, 40 of them taken from a voice not yet let go, 33 keyed off, 7 calls answered with none, 60 rolls "
+            "of 75 bytes of the dice, 8 voices of earlier calls changed in pitch and 5 let go, in 123,456 "
+            "instructions", True))
         self.assertEqual(voice_verify.report("SLUS_000.00", "", got)[0][:60],
                          "SLUS_000.00, by hand over a bank made up: the disc's code an")
         self.assertEqual(voice_verify.report("SLUS_000.00", "F1SNDFX", "step 3: voice 0's left"),
@@ -656,7 +731,7 @@ class Verifier(unittest.TestCase):
                     for name in voice_verify.MODELLED) // 4
         lines = voice_verify.reached("SLUS_000.00", image, code, ran, True)
         self.assertEqual(lines, [
-            f"SLUS_000.00: the runs reach {total - 5} of the {total} instructions of the 19 routines the model stands "
+            f"SLUS_000.00: the runs reach {total - 5} of the {total} instructions of the 23 routines the model stands "
             "for; the game's start sets the main volume to 127 and 100",
             f"   mono {code.mono:#x}: {code.mono + 8:#x} to {code.mono + 12:#x}, {code.mono + 24:#x}",
             f"   flush {code.flush:#x}: {code.flush:#x}", f"   main {code.main:#x}: {code.main + 4:#x}"])

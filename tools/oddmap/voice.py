@@ -30,6 +30,8 @@ MIDDLE = 60                         # the note a tone sounds its centre at
 STEPS = 16                          # the halves of the pitch table to a semitone
 REVERB = 4                          # the bit of a tone's mode that sends its voice to the reverb
 NOISE = 255                         # the body a tone of noise names
+EFFECT = 0x21                       # the kind of voice a key-on of the library's own keys, an effect's
+UNKEYED = -1                        # the kind the voices' set-up leaves a voice of
 HERTZ = 44100                       # the rate the SPU plays a pitch of 0x1000 at
 M32 = 0xFFFFFFFF
 
@@ -47,10 +49,10 @@ Build = collections.namedtuple("Build", (
     "words"))                       # the words of the machine its law reads beside what a call hands it
 BUILDS = {"AO": Build(False, QUIET, False, True, False, ("mono", "damper", "varied", "holding")),
           "AE": Build(True, 1, True, False, True, ("mono", "damper", "varied", "holding", "reserved"))}
-RECORD = ("on", "level", "priority", "age", "bank", "program", "note", "slot", "pan")
+RECORD = ("on", "level", "priority", "age", "bank", "program", "note", "slot", "pan", "kind")
 KEPT = ("left", "right", "pitch", "body", "adsr1", "adsr2")
 SIDES = KEPT[:2]
-Handed = collections.namedtuple("Handed", "voices on reverb")
+Handed = collections.namedtuple("Handed", "voices on off reverb")
 
 
 def build(game):
@@ -225,15 +227,16 @@ def _row(rows, number):
 class Voice:
     """a voice as the library keeps one: whether it is on, the level its
     envelope last stood at, its tone's priority and the key-ons since its
-    own; the bank, program, note and slot it was keyed with, and the pan its
-    caller's two sides came to; and the words kept for the SPU's registers,
-    with the ones a blank has yet to hand over"""
+    own; the bank, program, note and slot it was keyed with, the pan its
+    caller's two sides came to, and the kind of key-on that keyed it; and
+    the words kept for the SPU's registers, with the ones a blank has yet to
+    hand over"""
     __slots__ = RECORD + KEPT + ("changed",)
 
     def __init__(self):
         self.on, self.level, self.priority, self.age = False, 0, 0, VOICES
         self.bank = self.program = self.note = 0
-        self.slot, self.body, self.pan = None, None, CENTRE
+        self.slot, self.body, self.pan, self.kind = None, None, CENTRE, UNKEYED
         self.left = self.right = self.pitch = self.adsr1 = self.adsr2 = 0
         self.changed = set()
 
@@ -243,17 +246,17 @@ class World:
     dice and the cursor every roll of the engine's moves, what the
     executable holds about its pitch table, the banks opened, by number, and
     the ones a row's block counts, the voices, the voices a blank is to key
-    on and the ones sent to the reverb, and the blanks each voice has stood
-    silent at; and the words of the machine no call hands the law, as the
-    voices' set-up leaves them: the library's mono word, its damper and its
-    hold on silent voices at none and the game's word for a varied pitch at
-    one, with Exoddus's mask of reserved voices at none"""
+    on and off and the ones sent to the reverb, and the blanks each voice
+    has stood silent at; and the words of the machine no call hands the
+    law, as the voices' set-up leaves them: the library's mono word, its
+    damper and its hold on silent voices at none and the game's word for a
+    varied pitch at one, with Exoddus's mask of reserved voices at none"""
     def __init__(self, game, dice, cursor=0, around=()):
         self.game, self.build = game, build(game)
         self.dice, self.cursor, self.around = dice, cursor & 255, dict(around)
         self.banks, self.blocks = {}, []
         self.voices = [Voice() for _ in range(VOICES)]
-        self.on = self.reverb = 0
+        self.on = self.off = self.reverb = 0
         self.turn, self.silent = 1, [0] * ROUND
         self.mono, self.damper, self.varied, self.holding, self.reserved = 0, 0, 1, 0, 0
 
@@ -358,15 +361,18 @@ class World:
     def key_on(self, number, program, note, left, right):
         """the library's key-on of a program's note at two sides: each tone
         the note keys is given a voice and the words the SPU is to have of
-        it, the second of its envelope with the library's damper added. The
-        voices given, a bit each, or -1 where the bank or the program is not
-        there or a tone found no voice"""
+        it, the second of its envelope with the library's damper added, and
+        the voice is of an effect's kind, to be keyed on at the next blank,
+        where no voice to be keyed on is to be keyed off. The voices given,
+        a bit each, or -1 where the bank or the program is not there or a
+        tone found no voice; at no volume the note is keyed off instead, and
+        the answer is how many voices were"""
         volume, pan = balance(left & 0xFFFF, right & 0xFFFF)
         bank = self.banks.get(number)
         if bank is None or sum(1 for held in bank.programs[:program] if held.tones) >= bank.header.programs:
             return -1
         if not volume:
-            raise ValueError("a key-on of no volume keys off instead, which is the sequencer's and not modelled")
+            return self.key_off_note(EFFECT, number, program, note)
         slots = tones(self.game, bank, program, note)
         bodies = [body(bank, bank.tones[program][slot]) for slot in slots]
         mask = 0
@@ -377,7 +383,7 @@ class World:
                 mask = -1
                 continue
             voice, bit = self.voices[index], 1 << index
-            voice.on, voice.level = True, SOUNDING
+            voice.on, voice.level, voice.kind = True, SOUNDING, EFFECT
             voice.bank, voice.program, voice.note, voice.slot, voice.pan = number, program, note & 0xFFFF, slot, pan
             self.silent = [seen & ~bit for seen in self.silent]
             voice.body, voice.adsr1, voice.adsr2 = held, tone.adsr1, (tone.adsr2 + self.damper) & 0xFFFF
@@ -386,6 +392,7 @@ class World:
             voice.changed = set(KEPT)
             self.reverb = self.reverb | bit if tone.mode & REVERB else self.reverb & ~bit
             self.on |= bit
+            self.off &= ~self.on
             mask |= bit
         return mask
 
@@ -433,13 +440,53 @@ class World:
         voice.pitch = repitch(to, fine, tone, self.around)
         voice.changed.add("pitch")
 
+    def _off(self, index):
+        """the library's key-off of a voice: it is no longer on, it is to be
+        keyed off at the next blank, and no voice to be keyed off is to be
+        keyed on. Its level is the SPU's to bring down"""
+        self.voices[index].on = False
+        self.off |= 1 << index
+        self.on &= ~self.off
+
+    def key_off(self, index):
+        """the library's key-off of a voice by its place: none, and the
+        answer -1, for a place past the last by its low sixteen bits; else
+        the voice is keyed off and the answer is none"""
+        if index & 0xFFFF >= VOICES:
+            return -1
+        self._off(index & 0xFFFF)
+        return 0
+
+    def key_off_note(self, kind, bank, program, note):
+        """the library's key-off of a note: every voice keyed by a key-on of
+        the kind, with the bank, the program and the note named, each told
+        by its low sixteen bits, is keyed off, and how many were is the
+        answer. A voice's note is read signed and the one named not, so that
+        no voice of a note past 0x7FFF is ever keyed off so. Exoddus's
+        passes over the voices its mask reserves"""
+        out = 0
+        for index, voice in enumerate(self.voices):
+            if not self.reserved >> index & 1 and (voice.kind, voice.bank, voice.program, s16(voice.note)) == (
+                    s16(kind), s16(bank), s16(program), note & 0xFFFF):
+                self._off(index)
+                out += 1
+        return out
+
+    def stop(self, mask):
+        """the game's stop of the voices of a mask, each of the library's 24
+        whose bit is set keyed off by its place"""
+        for index in range(VOICES):
+            if mask >> index & 1:
+                self.key_off(index)
+
     def blank(self, levels):
         """a vertical blank, handed the level the SPU reports of each voice's
         envelope: a voice that stood silent at the last blank of each of a
         round's first fifteen places is let go, none where the library's
         hold on silent voices is not none, and the SPU is handed the words
-        that changed of each voice, the voices to key on and the ones sent
-        to the reverb. Exoddus's library hands a side in fifteen bits"""
+        that changed of each voice, the voices to key off, the voices to key
+        on of the rest and the ones sent to the reverb. Exoddus's library
+        hands a side in fifteen bits"""
         self.turn = (self.turn + 1) % ROUND
         self.silent[self.turn] = 0
         for index, (voice, level) in enumerate(zip(self.voices, levels)):
@@ -457,8 +504,8 @@ class World:
                     handed[index].update({side: handed[index][side] & 0x7FFF for side in SIDES
                                           if side in handed[index]})
                 voice.changed = set()
-        on, self.on = self.on, 0
-        return Handed(handed, on, self.reverb)
+        on, off, self.on, self.off = self.on & ~self.off, self.off, 0, 0
+        return Handed(handed, on, off, self.reverb)
 
 
 def drawn(seed):
@@ -522,18 +569,29 @@ def by_hand(game, seed=1):
     lie the wrong way round, span 255, 256 and all of sixteen bits and reach
     the greatest and the least, and at every seventh pitch of two octaves;
     the library's key-on at sides apart either way, of none, past a byte and
-    past sixteen bits, and at every note; its change of pitch at a voice
-    past the last, at one of another note, program or bank, at one let go,
-    by more octaves than a shift counts, by a shift that carries on to the
-    octave below, by numbers past sixteen bits, and with a blank between it
-    and the key-on; voices stood by hand before a key-on of the three tones,
+    past sixteen bits, at both of none, which keys a note off, and at every
+    note; its change of pitch at a voice past the last, at one of another
+    note, program or bank, at one let go, by more octaves than a shift
+    counts, by a shift that carries on to the octave below, by numbers past
+    sixteen bits, and with a blank between it and the key-on; its key-off of
+    a voice by its place, past the last, at places past it whose low byte
+    names a voice, and by sixteen bits, after a key-on of sixteen tones; the
+    game's stop of the voices of a mask, of the one a player answered, of
+    none, one, every other and all, past the last and of every bit, each
+    between two key-ons the later of which may take the voices it keyed off;
+    the library's key-off of a note, of an effect's kind and of others, at
+    notes past 0x7FFF and past sixteen bits, at banks and programs past
+    them, and at a kind, a bank and a program whose low byte is a keyed
+    voice's and whose low sixteen bits are not, the voices of those notes
+    keyed before; voices stood by hand before a key-on of the three tones,
     at every mix of on and off, of levels and priorities that tie and do not
     and of ages either side of sixteen bits' sign, then all on at the two
-    highest levels, and all at the highest and no older than none; blanks of
-    silence run past a round after a key-on at each of its places; and each
-    of the words the law reads beside a call set to one, to more and to
-    none, under both players, the call at two sides and the library's key-
-    on.
+    highest levels, and all at the highest and no older than none, each
+    table's voices then stopped as the player answered or one keyed off by
+    its place; blanks of silence run past a round after a key-on at each of
+    its places; and each of the words the law reads beside a call set to
+    one, to more and to none, under both players, the call at two sides and
+    the library's key-on.
 
     Then what the builds read apart: rows of a volume and a note past 127
     through both players, the tones of the program made for it keyed at
@@ -542,12 +600,16 @@ def by_hand(game, seed=1):
     volumes of one and two and past sixteen bits for an object at half
     scale, and at scales that are half a scale's in their low sixteen bits
     alone; and the key-on of a bank and a program past the last a library
-    can hold. Last, for Exoddus, the two programs that count past a
-    program's tones, and its mask of reserved voices set to one voice, to
-    every other, to all but one, to all, past the last and to none, under
-    each a voice changed to the two pitches read off the front of the pitch
-    table where the base discs' library keeps the mask, with tables of
-    voices stood by hand under masks drawn."""
+    can hold, at two sides and at none, and of a bank not open at none.
+    Last, for Exoddus, the two programs that count past a program's tones,
+    and its mask of reserved voices set to one voice, to every other, to all
+    but one, to all, past the last and to none, each after a key-on of a
+    note, and under each a voice changed to the two pitches read off the
+    front of the pitch table where the base discs' library keeps the mask,
+    that note keyed off and the voices a player answered stopped, with
+    tables of voices stood by hand under masks drawn.
+
+    A stop of None is of the mask the call before it answered."""
     bank = made_up({
         0: (127, CENTRE, 3, [dict(high=63), dict(low=60, priority=5, mode=0, volume=100, pan=0, centre=72, shift=8,
                                                  adsr1=0x1234, adsr2=0xFFFF, body=0x102),
@@ -601,7 +663,7 @@ def by_hand(game, seed=1):
         steps += [("play", pair, 100, at, at), ("blank", silence if at % 5 else levels())]
     for left, right in ((127, 127), (127, 10), (10, 127), (64, 65), (65, 64), (0, 50), (50, 0), (300, 7), (7, 300),
                         (0x7FFF, 1), (1, 0xFFFF), (255, 255), (256, 256), (0x14D, 0x14D), (1, 1), (0x10005, 9),
-                        (9, 0x10005)):
+                        (9, 0x10005), (0, 0), (0x10000, 0x20000)):
         for program, note in ((0, 59), (0, 60), (0, 61), (0, 63), (0, 64), (0, 127), (0, 0), (0, 0x1013C), (1, 66),
                               (2, 1)):
             steps += [("key_on", 1, program, note, left, right), ("blank", levels())]
@@ -617,14 +679,26 @@ def by_hand(game, seed=1):
     steps += [("blank", silence)] * (ROUND + 1) + [("key_on", 1, 1, 66, 80, 80)]
     steps += [("change", index, 1, 1, 66, 55, 20) for index in range(VOICES)] + [("blank", silence)] * (ROUND + 1)
     steps += [("change", index, 1, 1, 66, 70, 3) for index in range(VOICES)] + [("blank", levels())]
+    for index in (VOICES, VOICES + 1, 0x103, 0x8005, 0xFFFF, -1, 0x10003, *range(0, VOICES, 5)):
+        steps += [("play", all_of, 100, 0, 0), ("key_off", index), ("blank", levels())]
+    for mask in (None, 0, 1, 0xAAAAAA, 0xFFFFFF, 1 << VOICES, -1, 0x1000001):
+        steps += [("play", three, 100, 0, 0), ("stop", mask), ("play", pair, 100, 0, 0), ("blank", levels())]
+    steps += [("key_on", 1, 0, note, 80, 80) for note in (61, 0x803D, 0x1003D)] + [("key_on", 1, 1, 66, 80, 80)]
+    for kind, number, program, note in ((EFFECT + 0x100, 1, 0, 61), (EFFECT, 0x101, 0, 61), (EFFECT, 1, 0x100, 61),
+                                        (EFFECT, 1, 0, 61), (EFFECT, 1, 0, 0x803D), (EFFECT, 0x10001, 0x10000, 61),
+                                        (EFFECT + 0x10000, 1, 0, 0x1003D), (0, 1, 1, 66), (UNKEYED, 1, 1, 66),
+                                        (EFFECT, 0, 1, 66), (EFFECT, 1, 2, 66), (EFFECT, 1, 1, 66)):
+        steps += [("key_off_note", kind, number, program, note), ("blank", levels())]
+    steps += [("blank", silence)] * (ROUND + 1)
     ages = (0, 1, VOICES, 0x7FFF, 0x8000, 0xFFFF)
     for on, level, priority, age, tables in (
             ((False, True, True, True), (0, 0, 1, 0x100, SOUNDING, 0xFFFF), (0, 3, 5, 9, 200), ages, 400),
             ((True,), (SOUNDING, 0xFFFF), (3, 5, 9), ages, 200),
             ((True,), (0xFFFF,), (5, 9), (0, 0, 0x8000, 0xFFFF, 1), 60),
             ((True,), (0xFFFF,), (5,), (0, 0x8000, 0xFFFF), 20)):
-        for _ in range(tables):
-            steps += stood(on, level, priority, age) + [("play", three, 100, -1, 1), ("blank", levels())]
+        for table in range(tables):
+            steps += stood(on, level, priority, age) + [("play", three, 100, -1, 1)]
+            steps += [("stop", None) if table % 2 else ("key_off", table % (VOICES + 2)), ("blank", levels())]
     for place in range(ROUND):
         steps += [("blank", silence)] * (ROUND + 1 + place) + [("play", three, 100, 0, 0)]
     steps += [("blank", silence)] * (2 * ROUND)
@@ -655,17 +729,19 @@ def by_hand(game, seed=1):
         steps += [("effect_at", number, 1, 40, scale), ("effect_at", number, 0x1FFFD, -40, scale),
                   ("effect_sides", number, 1, 2, scale), ("effect_sides", number, 90, 30, scale), ("blank", levels())]
     for number, program in ((16, 0), (100, 0), (0xFF, 0), (1, 128), (1, 255)):
-        steps += [("key_on", number, program, 60, 80, 80)]
-    steps += [("blank", silence)] * (ROUND + 1)
+        steps += [("key_on", number, program, 60, 80, 80), ("key_on", number, program, 60, 0, 0)]
+    steps += [("key_on", 2, 0, 60, 0, 0)] + [("blank", silence)] * (ROUND + 1)
     if "reserved" in build(game).words:
         many, more = (Effect("", 0, program, 60, 100, -3, 3) for program in (100, 101))
         steps += [("play", many, 100, UNPITCHED, UNPITCHED), ("play_sides", more, 90, 30, 0, 0),
                   ("key_on", 1, 100, 60, 80, 80), ("key_on", 1, 101, 0, 80, 80), ("blank", levels())]
         for value in (1, 0xAAAAAA, 0xFFFFFE, 0xFFFFFF, 1 << VOICES, 0):
-            steps += [("word", "reserved", value), ("play", three, 100, -1, 1), ("play", three, 100, 0, 0),
+            steps += [("key_on", 1, 1, 66, 80, 80), ("word", "reserved", value), ("play", three, 100, -1, 1),
+                      ("play", three, 100, 0, 0),
                       ("play_sides", pair, 30, 90, UNPITCHED, 0), ("play", all_of, 100, 0, 0),
                       ("key_on", 1, 1, 66, 15, 106)]
             steps += [("change", index, 1, 1, 66, 63, fine) for fine in (20, 28) for index in range(VOICES)]
+            steps += [("key_off_note", EFFECT, 1, 1, 66), ("play", pair, 100, 0, 0), ("stop", None)]
             steps += [("blank", levels())] + [("blank", silence)] * (ROUND + 1)
         for _ in range(120):
             steps += [("word", "reserved", next(numbers) | next(numbers) % (1 << VOICES - 15) << 15)]

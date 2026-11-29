@@ -9,6 +9,8 @@ JR_RA, JR_V0, NOP = 0x03E00008, 0x00400008, 0
 
 def lui(rt, value): return 15 << 26 | rt << 16 | value & 0xFFFF
 def addiu(rt, rs, value): return 9 << 26 | rs << 21 | rt << 16 | value & 0xFFFF
+def slti(rt, rs, value): return 10 << 26 | rs << 21 | rt << 16 | value & 0xFFFF
+def sltiu(rt, rs, value): return 11 << 26 | rs << 21 | rt << 16 | value & 0xFFFF
 def ori(rt, rs, value): return 13 << 26 | rs << 21 | rt << 16 | value & 0xFFFF
 def lw(rt, value, rs): return 35 << 26 | rs << 21 | rt << 16 | value & 0xFFFF
 def lh(rt, value, rs): return 33 << 26 | rs << 21 | rt << 16 | value & 0xFFFF
@@ -19,6 +21,7 @@ def sb(rt, value, rs): return 40 << 26 | rs << 21 | rt << 16 | value & 0xFFFF
 def sh(rt, value, rs): return 41 << 26 | rs << 21 | rt << 16 | value & 0xFFFF
 def sw(rt, value, rs): return 43 << 26 | rs << 21 | rt << 16 | value & 0xFFFF
 def addu(rd, rs, rt): return rs << 21 | rt << 16 | rd << 11 | 33
+def or_(rd, rs, rt): return rs << 21 | rt << 16 | rd << 11 | 37
 def jal(target): return 3 << 26 | target >> 2 & 0x3FFFFFF
 def j(target): return 2 << 26 | target >> 2 & 0x3FFFFFF
 

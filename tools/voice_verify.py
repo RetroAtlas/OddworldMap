@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Run a disc's own voicing of an effect beside the model of it: the game's
-calls for an effect, its players and the library's key-on beneath them, found
-in the executable by their shape and run in tools/oddmap/r3000.py's
-interpreter, against tools/oddmap/voice.py over the same banks, rows and dice,
-comparing after every call what it answers, the dice's cursor, what the model
-names of every voice's record and the words kept for the SPU, and after every
+calls for an effect, its players and the library's key-on beneath them, the
+library's key-offs and the game's stop of the voices of a mask, found in the
+executable by their shape and run in tools/oddmap/r3000.py's interpreter,
+against tools/oddmap/voice.py over the same banks, rows and dice, comparing
+after every call what it answers, the dice's cursor, what the model names of
+every voice's record and the words kept for the SPU, and after every
 vertical blank what the SPU's registers were handed.
 
     python3 tools/voice_verify.py --game AO               # every bank the levels load
@@ -24,8 +25,9 @@ BIOS's event answered. A bank's run is every row of the table of effects
 called for at every volume the game's player hands on, at its own pitch, by a
 roll from every place of the dice where its row's range is one, and through
 each of the game's calls and players at volumes, sides and pitches drawn from
---seed, under a main volume that changes and blanks that find some voices
-silent and others not. What the machine holds about the pitch table is handed
+--seed, a player's voices stopped now and then as the game stops them, under
+a main volume that changes and blanks that find some voices silent and
+others not. What the machine holds about the pitch table is handed
 to the model again after every blank and every word set by hand, a library
 keeping words of its own there.
 
@@ -70,10 +72,10 @@ Layout = collections.namedtuple("Layout", "size record")
 LAYOUTS = {
     "AO": Layout(52, {"on": (27, "r8"), "level": (6, "r16"), "priority": (24, "s16"), "age": (2, "r16"),
                       "bank": (22, "s16"), "program": (18, "s16"), "note": (12, "r16"), "slot": (20, "r16"),
-                      "pan": (10, "r8")}),
+                      "pan": (10, "r8"), "kind": (14, "s16")}),
     "AE": Layout(54, {"on": (29, "r8"), "level": (6, "r16"), "priority": (26, "s16"), "age": (2, "r16"),
                       "bank": (24, "s16"), "program": (20, "s16"), "note": (14, "r16"), "slot": (22, "r16"),
-                      "pan": (10, "r8")}),
+                      "pan": (10, "r8"), "kind": (16, "s16")}),
 }
 # a voice's registers, as the library keeps a word for each and as the SPU has them, with the level it reports
 REGISTERS = {"left": 0, "right": 2, "pitch": 4, "body": 6, "adsr1": 8, "adsr2": 10}
@@ -86,9 +88,11 @@ UNSET = 0xA5A5                      # what a register holds that no blank handed
 WIDTHS = {"mono": "w16", "damper": "w16", "varied": "w16", "holding": "w8", "reserved": "w32"}
 HEARD = (0, 1, 64, 100, 126, 127, 128, 255, 256, -1, 0x7FFF)       # the main volumes set by hand
 # the routines the model stands for
-MODELLED = ("plain", "pitched", "sided", "mono", "stereo", "roll", "enter", "balance", "key_on", "banked", "tones",
-            "allot", "assign", "pitch", "sides", "change", "repitch", "flush", "main")
-Tally = collections.namedtuple("Tally", "calls blanks keyed taken none rolled bytes changed let_go steps ran")
+MODELLED = ("plain", "pitched", "sided", "mono", "stereo", "roll", "enter", "balance", "key_on", "banked", "key_off",
+            "voice_off", "place_off", "stop", "tones", "allot", "assign", "pitch", "sides", "change", "repitch",
+            "flush", "main")
+MASKS = ("effect", "effect_at", "effect_sides", "play", "play_sides")   # the calls whose answer is a mask of voices
+Tally = collections.namedtuple("Tally", "calls blanks keyed taken off none rolled bytes changed let_go steps ran")
 
 
 class Differs(Exception):
@@ -116,8 +120,8 @@ class Console:
     call run as the disc's code down to the words it keeps for the SPU.
     Answered are the calls a bank's sending makes, with nothing, and the
     BIOS's test of the event that ends it, with its having come; the noise,
-    the key-off and Oddysee's silencing of the noise are refused, the model
-    having none of them."""
+    Oddysee's silencing of the noise and the key-off's silencing of a voice
+    of noise are refused, the model having no voice of noise."""
     def __init__(self, game, exe, code, fmt):
         self.m, self.game, self.code, self.fmt = Wired(code.pointers), game, code, fmt
         self.layout = LAYOUTS[game]
@@ -126,7 +130,7 @@ class Console:
         for pointer in code.pointers:
             self.m.w32(pointer, PAGE)
         self.loaded, self.first, self.sizes = bytes(self.m.mem), {}, {}
-        self.refused = {routine: self.unmodelled for routine in (code.noise, code.key_off, code.hush) if routine}
+        self.refused = {routine: self.unmodelled for routine in (code.noise, code.silence, code.hush) if routine}
         self.sending = {target: self.nothing for _, target in calls(exe, code.send)}
 
     def nothing(self, m):
@@ -136,7 +140,7 @@ class Console:
         return 1
 
     def unmodelled(self, m):
-        raise Differs("the disc's code reaches the noise or a key-off, which the model holds none of")
+        raise Differs("the disc's code reaches the noise, which the model holds none of")
 
     def call(self, routine, *args, stack=(), stubs=None):
         m = self.m
@@ -226,6 +230,15 @@ class Console:
     def change(self, index, number, program, note, to, fine):
         self.call(self.code.change, index, number, program, note, stack=(0, to, fine))
 
+    def key_off(self, index):
+        return self.call(self.code.place_off, index)
+
+    def key_off_note(self, kind, number, program, note):
+        return self.call(self.code.key_off, kind, number, program, note)
+
+    def stop(self, mask):
+        self.call(self.code.stop, mask)
+
     def stand(self, index, **fields):
         """a voice's record set by hand"""
         for name, value in fields.items():
@@ -276,8 +289,9 @@ def sweep(game, rows, seed, heard):
     volume its player hands on and at volumes either side of them, at its own
     pitch from every place of the dice where its range is one, and each of
     the game's calls and players at volumes, sides and pitches drawn from
-    the seed; and between them blanks, a third of the voices found silent
-    under three rows of four and none under the fourth"""
+    the seed, a third of the mono player's calls followed by the game's stop
+    of the voices it answered; and between them blanks, a third of the
+    voices found silent under three rows of four and none under the fourth"""
     numbers, blanks = drawn(seed), 0
 
     def blank(crowded):
@@ -312,6 +326,8 @@ def sweep(game, rows, seed, heard):
             low = next(numbers) % 1200 - 600
             high = low + pick(0, 1, 255, 256, 700, -3, -300)
             yield ("play", row, volume, pick(low, UNPITCHED), pick(high, UNPITCHED))
+            if not next(numbers) % 3:
+                yield ("stop", None)
             yield blank(crowded)
             left, right = next(numbers) % 150 - 10, next(numbers) % 150 - 10
             yield ("play_sides", row, left, right, pick(low, UNPITCHED), pick(high, UNPITCHED))
@@ -323,9 +339,10 @@ def sweep(game, rows, seed, heard):
 
 def run(console, world, rows, steps, where):
     """steps taken on the disc's code and on the model, everything compared
-    after each: what they came to"""
+    after each, a stop of None being of what the call before it answered:
+    what they came to"""
     m, code = console.m, console.code
-    seen, before = collections.Counter(), m.steps
+    seen, before, answered = collections.Counter(), m.steps, None
 
     def differ(what, disc, ours):
         if disc != ours:
@@ -370,13 +387,15 @@ def run(console, world, rows, steps, where):
                         want = console.address(world.voices[index].bank, want)
                     differ(f"what the SPU is handed for voice {index}'s {name}", held[index][name], want)
             differ("the voices the SPU is handed to key on", on, handed.on)
-            differ("the voices the SPU is handed to key off", off, 0)
+            differ("the voices the SPU is handed to key off", off, handed.off)
             differ("the voices the SPU is handed for its reverb", reverb, handed.reverb)
             seen["blanks"] += 1
             seen["let_go"] += sum(on and not held.on for on, held in zip(was, world.voices))
             world.around = console.around()
         else:
-            cursor = world.cursor
+            if kind == "stop" and args[0] is None:
+                args, step = [answered], (kind, answered)
+            cursor, off = world.cursor, world.off
             was = [(held.on or held.level, held.pitch, set(held.changed)) for held in world.voices]
             handed = (rows, *args) if kind.startswith("effect") else args
             ours = getattr(world, kind)(*handed)
@@ -386,18 +405,21 @@ def run(console, world, rows, steps, where):
                 raise Fault(f"{where}, step {seen['steps']}, {step}: {e}") from None
             differ("what the call answers", disc, ours)
             seen["calls"] += 1
+            masked = kind in MASKS or kind == "key_on" and (args[3] | args[4]) & 0xFFFF
             for index, (busy, pitch, changed) in enumerate(was):
-                if ours is not None and ours >= 0 and ours >> index & 1:
+                if masked and ours >= 0 and ours >> index & 1:
                     seen["keyed"] += 1
                     seen["taken"] += bool(busy)
                 elif world.voices[index].pitch != pitch or "pitch" in world.voices[index].changed - changed:
                     seen["changed"] += 1
+            seen["off"] += bin(world.off & ~off).count("1")
             seen["none"] += ours == -1
             seen["rolled"] += world.cursor != cursor
             seen["bytes"] += (world.cursor - cursor) & 255
+            answered = ours
         compare()
-    return Tally(seen["calls"], seen["blanks"], seen["keyed"], seen["taken"], seen["none"], seen["rolled"],
-                 seen["bytes"], seen["changed"], seen["let_go"], m.steps - before, frozenset(m.code))
+    return Tally(seen["calls"], seen["blanks"], seen["keyed"], seen["taken"], seen["off"], seen["none"],
+                 seen["rolled"], seen["bytes"], seen["changed"], seen["let_go"], m.steps - before, frozenset(m.code))
 
 
 @functools.lru_cache(maxsize=None)
@@ -459,9 +481,10 @@ def report(disc, name, got):
     if isinstance(got, str):
         return f"{where}: {got}", False
     return (f"{where}: the disc's code and the model agree over {got.calls:,} calls and {got.blanks:,} blanks, "
-            f"{got.keyed:,} voices keyed, {got.taken:,} of them taken from a voice not yet let go, {got.none:,} calls "
-            f"answered with none, {got.rolled:,} rolls of {got.bytes:,} bytes of the dice, {got.changed:,} voices of "
-            f"earlier calls changed in pitch and {got.let_go:,} let go, in {got.steps:,} instructions"), True
+            f"{got.keyed:,} voices keyed, {got.taken:,} of them taken from a voice not yet let go, {got.off:,} keyed "
+            f"off, {got.none:,} calls answered with none, {got.rolled:,} rolls of {got.bytes:,} bytes of the dice, "
+            f"{got.changed:,} voices of earlier calls changed in pitch and {got.let_go:,} let go, in {got.steps:,} "
+            "instructions"), True
 
 
 def reached(disc, exe, code, ran, listed):
