@@ -2,7 +2,7 @@
 // its buffer, and the setting's line.
 
 import { SOUND_GAIN } from "../config.js";
-import { loadBytes, loadSounds } from "../data/data.js";
+import { loadBank, loadBytes, loadSounds } from "../data/data.js";
 import { getSettings } from "../data/settings.js";
 import { LAYOUT, state } from "../data/state.js";
 import { HERTZ } from "../engine/spu.js";
@@ -10,22 +10,39 @@ import { bankOf, soundless } from "../model/soundcards.js";
 import { stepped } from "../painter/spritepaint.js";
 import { armAudio, audio, ready } from "../ui/audio.js";
 import { $, cv, embedded } from "../ui/dom.js";
-import { bodyBuffer, bodyFiles, newMemo, quietPass, silence, soundPass } from "./soundmix.js";
+import { asking, bodyBuffer, newMemo, quietPass, silence, soundPass } from "./soundmix.js";
 
 const line = $("soundWhy");
 let passed; // what the passes have heard, kept for the page's life
-const sidecars = {}; // a game's sidecar: null while it is coming, false once it failed
+const indexes = {}; // a game's index: null while it is coming, false once it failed
+const banks = new Map(); // a bank's file to what it holds: null while coming, false once failed
 const bodies = new Map(); // a body's file to its buffer: null while coming, false once failed
 const landing = new Map(); // a body's file to the promise of its buffer
 
 const wanted = () => getSettings().sound && !embedded;
 
-// the bank the standing path sounds through and the bodies it plays there, by a sidecar
-let stood = { sounds: null, path: null, bank: null, files: [] };
+// the bank the standing path sounds through, its file, none where nothing its records state keys
+// there, and the bodies it plays there of what they state, by an index
+let stood = {
+  sounds: null,
+  path: null,
+  types: null,
+  held: null,
+  bank: null,
+  file: null,
+  files: [],
+};
 function standing(sounds) {
   if (stood.sounds !== sounds || stood.path !== state.path) {
     const bank = bankOf(sounds, state.lvl, state.path);
-    stood = { sounds, path: state.path, bank, files: bodyFiles(sounds, bank) };
+    const types = new Set(state.path.tlvs.map((t) => t.name));
+    stood = { sounds, path: state.path, types, held: null, bank, files: [] };
+    stood.file = asking(sounds, state.data.id, bank, types).file;
+  }
+  const held = stood.file ? (banks.get(stood.file) ?? null) : null;
+  if (held !== stood.held) {
+    const { files } = asking(sounds, state.data.id, stood.bank, stood.types, held || null);
+    stood = { ...stood, held, files };
   }
   return stood;
 }
@@ -33,13 +50,15 @@ function standing(sounds) {
 // the page as its silences are read off it
 function page() {
   const G = state.data;
-  const sounds = sidecars[G.id];
+  const sounds = indexes[G.id];
   return {
     embedded,
     release: !!G.release,
     failed:
       sounds === false ||
-      (!!sounds && standing(sounds).files.some((file) => bodies.get(file) === false)),
+      (!!sounds &&
+        (standing(sounds).held === false ||
+          standing(sounds).files.some((file) => bodies.get(file) === false))),
     graph: state.graph,
     edit: state.edit,
     objects: !!state.show.objects,
@@ -54,18 +73,20 @@ const still = () => quietPass(audio(), passed, new Map());
 function pass() {
   if (!wanted()) return;
   const mix = audio();
-  const sounds = state.path && sidecars[state.data.id];
+  const sounds = state.path && indexes[state.data.id];
   if (!mix || !sounds || silence(page())) return quietPass(mix, passed, stepped);
   const { x, y, z } = state.cam;
   const view = { x, y, w: cv.clientWidth / z, h: cv.clientHeight / z, z };
-  const { bank } = standing(sounds);
+  // a bank's file still coming plays nothing, its askings passed over
+  const { file, held } = standing(sounds);
+  if (file && !held) return quietPass(mix, passed, stepped);
   soundPass(mix, passed, {
     stepped,
     view,
     path: state.path,
     layout: LAYOUT,
     sounds,
-    bank,
+    bank: held,
     buffers: bodies,
   });
 }
@@ -74,15 +95,24 @@ function pass() {
 function ask() {
   const G = state.data;
   if (!wanted() || !state.path || soundless(page())) return;
-  if (!(G.id in sidecars)) {
-    sidecars[G.id] = null;
+  if (!(G.id in indexes)) {
+    indexes[G.id] = null;
     loadSounds(G.id).then((sounds) => {
-      sidecars[G.id] = sounds || false;
+      indexes[G.id] = sounds || false;
       sync();
     });
   }
-  if (!sidecars[G.id]) return;
-  for (const file of standing(sidecars[G.id]).files) body(file);
+  const sounds = indexes[G.id];
+  if (!sounds) return;
+  const { bank, file } = standing(sounds);
+  if (file && !banks.has(file)) {
+    banks.set(file, null);
+    loadBank(sounds, bank).then((held) => {
+      banks.set(file, held || false);
+      sync();
+    });
+  }
+  for (const each of standing(sounds).files) body(each);
 }
 
 // a body asked for once a visit, drawn onto its grid as it lands
@@ -117,7 +147,8 @@ export function bodyFor(file) {
 }
 
 function retry() {
-  for (const id of Object.keys(sidecars)) if (sidecars[id] === false) delete sidecars[id];
+  for (const id of Object.keys(indexes)) if (indexes[id] === false) delete indexes[id];
+  for (const [file, held] of banks) if (held === false) banks.delete(file);
   for (const [file, held] of bodies) if (held === false) forget(file);
   sync();
 }
@@ -156,6 +187,8 @@ export function initSound() {
   window.addEventListener("frame-due", pass);
   window.addEventListener("clock-changed", clocked);
   window.addEventListener("selection-changed", sync);
+  window.addEventListener("data-changed", sync);
+  window.addEventListener("edit-changed", sync);
   window.addEventListener("settings-opened", say);
   window.addEventListener("settings-changed", (e) => (e.detail.key === "sound" ? turned() : say()));
   window.addEventListener("online", retry);

@@ -5,9 +5,11 @@ import {
   GAME_FILES,
   GAME_IDS,
   SOUND_FILES,
+  SOUND_FORMAT,
   bootGame,
   gamesReleased,
   knownGame,
+  loadBank,
   loadBytes,
   loadGame,
   loadRelease,
@@ -112,10 +114,10 @@ test("loadSprites refuses a sidecar of another shape, and the next ask fetches a
   }
 });
 
-// the sidecars the site carries of a game the page plays nothing of yet, which no game asks for
+// the indexes the site carries of a game the page plays nothing of yet, which no game asks for
 const AHEAD = [];
 
-test("the games whose sound is asked for are the games the site holds a sound sidecar of, but for those carried ahead of the page's playing of their game", async () => {
+test("the games whose sound is asked for are the games the site holds an index of the sound of, but for those carried ahead of the page's playing of their game", async () => {
   const held = (await readdir("public")).filter((f) => /^sounds_\w+\.json$/.test(f)).sort();
   assert.deepEqual([...Object.values(SOUND_FILES), ...AHEAD].sort(), held);
   for (const [id, file] of Object.entries(SOUND_FILES)) {
@@ -124,18 +126,32 @@ test("the games whose sound is asked for are the games the site holds a sound si
   }
 });
 
-test("loadSounds asks for nothing of a game with no sidecar, refuses one of another game or shape, and the next ask fetches again", async () => {
+test("loadSounds asks for nothing of a game with no index, refuses one of another format, game or shape, and the next ask fetches again", async () => {
+  const shaped = {
+    format: 2,
+    game: "AO",
+    volume: 127,
+    levels: {},
+    banks: {},
+    sounds: {},
+    unbuilt: {},
+  };
   const bodies = [
-    { volume: 127, levels: {}, effects: {} },
-    { game: "AE", volume: 127, levels: {}, effects: {} },
-    { game: "AO", levels: {}, effects: {} },
-    { game: "AO", volume: "127", levels: {}, effects: {} },
-    { game: "AO", volume: 127, effects: {} },
-    { game: "AO", volume: 127, levels: [], effects: {} },
-    { game: "AO", volume: 127, levels: {}, effects: null },
-    { game: "AO", volume: 127, levels: {}, effects: {} },
-    { game: "AO", volume: 100, levels: {}, effects: {} },
-    { game: "AE", volume: 100, levels: {}, effects: {} },
+    { ...shaped, format: undefined },
+    { ...shaped, format: 1 },
+    { ...shaped, format: 3 },
+    { ...shaped, game: undefined },
+    { ...shaped, game: "AE" },
+    { ...shaped, volume: undefined },
+    { ...shaped, volume: "127" },
+    { ...shaped, levels: undefined },
+    { ...shaped, levels: [] },
+    { ...shaped, banks: null },
+    { ...shaped, sounds: [] },
+    { ...shaped, unbuilt: "x" },
+    shaped,
+    { ...shaped, volume: 100 },
+    { ...shaped, game: "AE", volume: 100 },
   ];
   const fetched = [];
   const was = globalThis.fetch;
@@ -144,16 +160,48 @@ test("loadSounds asks for nothing of a game with no sidecar, refuses one of anot
     return { ok: true, json: async () => bodies[fetched.length - 1] };
   };
   try {
+    assert.equal(SOUND_FORMAT, 2);
     for (const id of ["XX", "constructor"]) assert.equal(await loadSounds(id), null);
     assert.deepEqual(fetched, []);
-    for (let i = 0; i < 7; i++) assert.equal(await loadSounds("AO"), null);
+    for (let i = 0; i < 12; i++) assert.equal(await loadSounds("AO"), null, `${i}`);
     const d = await loadSounds("AO");
-    assert.deepEqual(d, bodies[7]);
+    assert.deepEqual(d, shaped);
     assert.equal(await loadSounds("AO"), d);
-    assert.deepEqual(fetched, Array(8).fill("sounds_ao.json"));
+    assert.deepEqual(fetched, Array(13).fill("sounds_ao.json"));
     assert.equal(await loadSounds("AE"), null);
-    assert.deepEqual(await loadSounds("AE"), bodies[9]);
-    assert.deepEqual(fetched.slice(8), Array(2).fill("sounds_ae.json"));
+    assert.deepEqual(await loadSounds("AE"), bodies[14]);
+    assert.deepEqual(fetched.slice(13), Array(2).fill("sounds_ae.json"));
+  } finally {
+    globalThis.fetch = was;
+  }
+});
+
+test("loadBank asks for nothing of a bank an index names no file for, refuses a file of another format, game, bank or shape, and the next ask fetches again", async () => {
+  const index = { game: "AO", banks: { E1SNDFX: "sounds/ao/banks/E1SNDFX.0123456789ab.json" } };
+  const shaped = { format: 2, game: "AO", bank: "E1SNDFX", tones: [], keys: {} };
+  const bodies = [
+    { ...shaped, format: 1 },
+    { ...shaped, game: "AE" },
+    { ...shaped, bank: "E2SNDFX" },
+    { ...shaped, tones: {} },
+    { ...shaped, keys: [] },
+    shaped,
+  ];
+  const fetched = [];
+  const was = globalThis.fetch;
+  globalThis.fetch = async (file, init) => {
+    fetched.push([file, init]);
+    return { ok: true, json: async () => bodies[fetched.length - 1] };
+  };
+  try {
+    for (const bank of ["E2SNDFX", "constructor"]) assert.equal(await loadBank(index, bank), null);
+    assert.deepEqual(fetched, []);
+    for (let i = 0; i < 5; i++) assert.equal(await loadBank(index, "E1SNDFX"), null, `${i}`);
+    const d = await loadBank(index, "E1SNDFX");
+    assert.deepEqual(d, shaped);
+    assert.equal(await loadBank(index, "E1SNDFX"), d);
+    // a file named for its bytes is asked for with no revalidation
+    assert.deepEqual(fetched, Array(6).fill([index.banks.E1SNDFX, { cache: "default" }]));
   } finally {
     globalThis.fetch = was;
   }

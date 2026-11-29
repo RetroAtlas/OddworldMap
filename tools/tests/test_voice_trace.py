@@ -19,7 +19,7 @@ ROW = Effect("Bell", 0, 5, 60, 50, -8, 8)
 
 
 def tone(file, **fields):
-    """a tone as a sidecar lists one, plain but for the fields given"""
+    """a tone as a bank's file lists one, plain but for the fields given"""
     return {"priority": 0, "mode": 4, "volume": 127, "pan": 64, "centre": 60, "shift": 0, "key_min": 0, "key_max": 127,
             "vibrato_width": 0, "vibrato_time": 0, "portamento_width": 0, "portamento_time": 0, "bend_min": 0,
             "bend_max": 0, "reserved1": 0xB1, "reserved2": 0xB2, "adsr1": 0x80FF, "adsr2": 0x5FC0, "program": 5,
@@ -285,17 +285,27 @@ class Trace(unittest.TestCase):
             ((*held, "--half"), "a body takes --at and --grid"),
             ((*held, "--at", "1.5"), "--at takes whole numbers between commas"),
             ((*held, "--at", "0"), "a voice that never ends, asked for all its frames"),
-            (("AO", "HintFly", "NOWHERE"), "the sidecar lists no effect HintFly in a bank NOWHERE"),
-            (("AO", "Bell", "E1SNDFX"), "the sidecar lists no effect Bell in a bank E1SNDFX"),
-            (("AO", "sounds/ao/none.vb"), "the sidecar names no body sounds/ao/none.vb"),
+            (("AO", "HintFly", "NOWHERE"), "the index lists no sound HintFly in a bank NOWHERE"),
+            (("AO", "Bell", "E1SNDFX"), "the index lists no sound Bell in a bank E1SNDFX"),
+            (("AO", "sounds/ao/none.vb"), "the bank files name no body sounds/ao/none.vb"),
             (("ZZ",), "invalid choice"),
         ]:
             with self.subTest(argv=argv):
                 self.assertIn(why, self.refused(*argv))
         with tempfile.TemporaryDirectory() as bare, mock.patch.object(voice_trace, "SITE", Path(bare)):
             self.assertEqual(self.refused("AO"), "the site ships no sound of AO's")
-            (Path(bare) / "sounds_ao.json").write_text(json.dumps({"game": "AE", "volume": 100, "effects": {}}))
-            self.assertEqual(self.refused("AO"), "the sidecar the site ships for AO says it is AE's")
+            index = {"format": 2, "game": "AE", "volume": 100, "levels": {}, "banks": {}, "sounds": {}, "unbuilt": {}}
+            (Path(bare) / "sounds_ao.json").write_text(json.dumps({**index, "format": 1}))
+            self.assertEqual(self.refused("AO"), "the index the site ships for AO is of format 1, not 2")
+            (Path(bare) / "sounds_ao.json").write_text(json.dumps(index))
+            self.assertEqual(self.refused("AO"), "the index the site ships for AO says it is AE's")
+            (Path(bare) / "sounds" / "ao" / "banks").mkdir(parents=True)
+            for held, file in (({"bank": "E2SNDFX"}, "A"), ({"game": "AE"}, "B"), ({"format": 1}, "C")):
+                bank = {"format": 2, "game": "AO", "bank": "E1SNDFX", "tones": [], "keys": {}, **held}
+                (Path(bare) / f"sounds/ao/banks/{file}.json").write_text(json.dumps(bank))
+                (Path(bare) / "sounds_ao.json").write_text(json.dumps(
+                    {**index, "game": "AO", "banks": {"E1SNDFX": f"sounds/ao/banks/{file}.json"}}))
+                self.assertEqual(self.refused("AO"), f"sounds/ao/banks/{file}.json is no file of AO's bank E1SNDFX")
 
 
 if __name__ == "__main__":

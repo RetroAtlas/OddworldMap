@@ -1,23 +1,26 @@
-"""What of a game's sound the site serves: the sidecar the viewer voices an
-effect from, and a file for each sample body it names, the disc's own bytes
-named for them. Only the effects tools/data/sound_effects.json names ship,
-each for the banks under which the map places an object that asks for it,
-and of a bank only the bodies that the tones their rows key play.
+"""What of a game's sound the site serves: an index a game, a file a bank
+named for its bytes, and a file for each sample body a bank's file names, the
+disc's own bytes named for them. Only the effects tools/data/sound_effects.json
+names ship, each for the banks under which the map places an object that asks
+for it, and of a bank only the tones their rows key and the bodies those play.
 
-The viewer voices an effect from the sidecar alone. It carries a row, each
-tone the row keys as its bank's whole record and each tone's body; what else
-the model of the voice reads is refused here wherever it is not what a port
-of the law takes for granted."""
+The viewer voices an effect from the index and a bank's file alone. The index
+carries each sound's row, the banks whose file keys it and those it is silent
+in, and the paths whose factories build none of a type that asks; a bank's file
+carries each tone a carried row keys there as its bank's whole record, with its
+body, and the tones each row's program and note key. What else the model of
+the voice reads is refused here wherever it is not what a port of the law takes
+for granted."""
 import collections
 import hashlib
 import json
-import shutil
 
 from oddmap import records, sound, spu, voice, voicecode
 from oddmap.exe import Image, executable, one
 from oddmap.paths import HERE, SITE
 
 SOUND_EFFECTS = HERE / "data" / "sound_effects.json"
+FORMAT = 2                          # what a loader may take for granted of the index and a bank's file, refused where it knows another
 PLAYED = "SoundEffect"              # the table the game's calls for an effect index, which its players are found by
 NAMED = 12                          # the hexadecimal characters of a body's name
 NOTES = 128                         # the notes a row may name
@@ -33,10 +36,22 @@ def curated(game_key):
     return json.loads(SOUND_EFFECTS.read_text())[game_key]
 
 
+def census(game_key, game):
+    """the committed census of a game's calls for a sound, which says which
+    types a path's factories build"""
+    return json.loads((HERE / "data" / game["sound_calls_file"]).read_text())
+
+
 def body_file(game, body):
     """where the site keeps a body, as its bank's sizes cut it: in the game's
     folder, named for its bytes"""
     return f"{game['sounds_dir']}/{hashlib.sha1(body).hexdigest()[:NAMED]}.vb"
+
+
+def bank_file(game, name, text):
+    """where the site keeps a bank's file: under the game's folder of banks,
+    named for the bank and for the file's bytes"""
+    return f"{game['sounds_dir']}/banks/{name}.{hashlib.sha1(text.encode()).hexdigest()[:NAMED]}.json"
 
 
 def keyed(game_key, row, bank):
@@ -90,7 +105,7 @@ def keyed(game_key, row, bank):
 
 def standing(data, levels):
     """{a bank: the types of the objects placed on the paths played through
-    it}, by a game's map data and its levels as the sidecar has them, what
+    it}, by a game's map data and its levels as the index has them, what
     is placed on a path that plays through no bank standing under none. A
     path plays through its level's bank, or through its level's ender's
     where it carries a section."""
@@ -115,39 +130,72 @@ def asked(stood, kinds):
     return sorted(name for name, placed in stood.items() if name and placed.intersection(kinds))
 
 
-def sidecar(game_key, game, effects, banks, levels, volume, data):
-    """(the sidecar, {a body's file: its bytes}): the game it is of, by
-    its key, which is whose law voices it; the game's main volume; its
-    levels as they are read; and each effect by its word, its row and the
-    tones it keys in each bank under which the map's data places an object
-    that asks for it, a tone its bank's whole record with its body's file.
-    An effect is its row with the types of object that ask for it. A type
-    the data places nowhere asks for nothing and is refused, as is an effect
-    that keys nothing under any of its objects, which would ship nothing."""
-    doc = {"game": game_key, "volume": volume, "levels": levels, "effects": {}}
+def unbuilt(data, calls, kinds):
+    """{a type: {a level: [the paths]}} for the types given: each path where
+    the map places one and whose factories, as the census of the game's calls
+    has them, make no object for it, which the console never builds. A path
+    the census does not hold is refused"""
+    out = {}
+    for level in data["levels"]:
+        for path in level["paths"]:
+            at = calls["paths"].get(level["short"], {}).get(str(path["id"]))
+            if not at:
+                raise SystemExit(f"sound: {level['short']} P{path['id']} is in no census of the game's calls")
+            for kind in sorted(set(kinds) & {placed["name"] for placed in path["tlvs"]}):
+                if kind not in calls["builds"].get(at["factories"], ()):
+                    out.setdefault(kind, {}).setdefault(level["short"], []).append(path["id"])
+    return {kind: out[kind] for kind in sorted(out)}
+
+
+def index(game_key, game, effects, banks, levels, volume, data, calls):
+    """(the index, {a bank's file: its text}, {a body's file: its bytes}).
+
+    The index holds the game it is of, by its key, which is whose law voices
+    it; the game's main volume; its levels as they are read; each bank's file
+    by the bank; each sound by its id, its row with the banks under which the
+    map places an object that asks for it split into those whose file keys
+    it and those it is silent in; and the paths whose factories build none of
+    a type that asks. A bank's file holds each tone a carried row keys there
+    once, its bank's whole record with its body's file, and by each row's
+    program and note the tones it keys, in the order the key-on takes them.
+    An effect is its row with the types of object that ask for it. A type the
+    data places nowhere asks for nothing and is refused, as is an effect that
+    keys nothing under any of its objects, which would ship nothing."""
+    doc = {"format": FORMAT, "game": game_key, "volume": volume, "levels": levels, "banks": {}, "sounds": {}}
     stood = standing(data, levels)
-    files = {}
+    keys, files = collections.defaultdict(dict), {}
     for word, (row, kinds) in sorted(effects.items()):
         for kind in kinds:
             if not any(kind in placed for placed in stood.values()):
                 raise SystemExit(f"sound: {kind} is to ask for {word}, and the map's data places none")
-        tones = {}
+        held = {"in": [], "silent": []}
         for name in asked(stood, kinds):
             try:
-                held = keyed(game_key, row, banks[name])
+                toned = keyed(game_key, row, banks[name])
             except ValueError as refused:
                 raise SystemExit(f"sound: {word} in {name}: {refused}") from None
-            tones[name] = []
-            for tone, body in held:
+            held["in" if toned else "silent"].append(name)
+            for tone, body in toned:
                 file = body_file(game, body)
                 if files.setdefault(file, body) != body:
                     raise SystemExit(f"sound: two bodies would share the name {file}")
-                tones[name].append({**tone._asdict(), "file": file})
-        if not any(tones.values()):
+            if toned:
+                keys[name][row.program, row.note] = [{**tone._asdict(), "file": body_file(game, body)}
+                                                     for tone, body in toned]
+        if not held["in"]:
             raise SystemExit(f"sound: {word} keys no tone in any bank its objects stand under")
-        doc["effects"][word] = {**{field: value for field, value in row._asdict().items() if field != "name"},
-                                "tones": tones}
-    return doc, files
+        doc["sounds"][word] = {**{field: value for field, value in row._asdict().items() if field != "name"}, **held}
+    texts = {}
+    for name in sorted(keys):
+        tones, kept = [], {}
+        for (program, note), toned in sorted(keys[name].items()):
+            kept[f"{program}/{note}"] = [tones.index(record) if record in tones else tones.append(record) or
+                                         len(tones) - 1 for record in toned]
+        text = json.dumps({"format": FORMAT, "game": game_key, "bank": name, "tones": tones, "keys": kept}, indent=1)
+        doc["banks"][name] = bank_file(game, name, text)
+        texts[doc["banks"][name]] = text
+    doc["unbuilt"] = unbuilt(data, calls, {kind for _, kinds in effects.values() for kind in kinds})
+    return doc, texts, files
 
 
 def named(document, folder):
@@ -183,12 +231,12 @@ def read_sound(game_key, game, discs, tables):
         said.add((tuple(rows.items()), tuple(sorted(sound.levels(data, game["level_short"]).items())), code.volumes))
     rows, by_id, (left, right) = one(said, "what the discs' executables hold of the game's sound")
     if left != right:
-        raise SystemExit(f"sound: a main volume of {left} and {right}, where the sidecar has one for both sides")
+        raise SystemExit(f"sound: a main volume of {left} and {right}, where the index has one for both sides")
     by_id, held = dict(by_id), [records.archives([disc], game) for disc in discs]
     banks, copies, levels = {}, {}, {}
 
     def named(short, record):
-        """a record as the sidecar has it, its bank read from every copy of
+        """a record as the index has it, its bank read from every copy of
         the level's archive that holds it"""
         name = record.vh.rsplit(".", 1)[0]
         if (record.vh, record.vb) != (f"{name}.VH", f"{name}.VB"):
@@ -212,7 +260,7 @@ def read_sound(game_key, game, discs, tables):
             continue
         enders = sorted(other for other, shared in game["level_short"].items() if shared == short and other != lid)
         if len(enders) > 1 or enders and lid not in by_id:
-            raise SystemExit(f"sound: {short} shares its archive with the levels {enders}, where the sidecar has a "
+            raise SystemExit(f"sound: {short} shares its archive with the levels {enders}, where the index has a "
                              "place for one ender beside a level's own record")
         levels[short] = by_id.get(lid) and named(short, by_id[lid])
         for ender in enders:
@@ -221,10 +269,12 @@ def read_sound(game_key, game, discs, tables):
 
 
 def write_sounds(game_key, game, discs, out, site=SITE):
-    """the game's sound sidecar and a file for each body it names in the
-    game's folder of sounds, from which whatever neither it nor an overlay
-    beside it names goes first. Which objects stand where is read off the
-    site's own map data, wherever the sound is written."""
+    """the game's index of its sound, a file for each bank the index names
+    and a file for each body those name, in the game's folder of sounds, from
+    which whatever neither they nor an overlay beside them names goes first.
+    Which objects stand where is read off the site's own map data, wherever
+    the sound is written, and which a path's factories build off the census
+    of the game's calls."""
     tables = curated(game_key)
     try:
         read = read_sound(game_key, game, discs, tables)
@@ -237,25 +287,28 @@ def write_sounds(game_key, game, discs, out, site=SITE):
                 raise SystemExit(f"sound: {SOUND_EFFECTS.name} names {word} twice")
             effects[word] = sound.effect(read.tables[name], word), kinds
     data = json.loads((site / game["data_file"]).read_text())
-    doc, files = sidecar(game_key, game, effects, read.banks, read.levels, read.volume, data)
+    doc, texts, files = index(game_key, game, effects, read.banks, read.levels, read.volume, data,
+                              census(game_key, game))
     folder = out / game["sounds_dir"]
-    kept = set(files)
+    kept = set(files) | set(texts)
     for overlay in sorted(out.glob(f"release_{game_key.lower()}_*.json")):
         kept |= named(json.loads(overlay.read_text()), game["sounds_dir"])
     gone = 0
-    for old in sorted(folder.iterdir()) if folder.is_dir() else ():
+    for old in sorted(folder.rglob("*"), reverse=True) if folder.is_dir() else ():
         if old.is_dir():
-            shutil.rmtree(old)
-        elif f"{game['sounds_dir']}/{old.name}" not in kept:
+            if not any(old.iterdir()):
+                old.rmdir()
+        elif old.relative_to(out).as_posix() not in kept:
             old.unlink()
-        else:
-            continue
-        gone += 1
-    folder.mkdir(parents=True, exist_ok=True)
+            gone += 1
     for file, body in files.items():
+        (out / file).parent.mkdir(parents=True, exist_ok=True)
         (out / file).write_bytes(body)
+    for file, text in texts.items():
+        (out / file).parent.mkdir(parents=True, exist_ok=True)
+        (out / file).write_text(text)
     dst = out / game["sounds_file"]
     dst.write_text(json.dumps(doc, indent=1))
-    print(f"sound -> {dst} (effects: {len(effects)}; bodies: {len(files)}, "
+    print(f"sound -> {dst} (sounds: {len(doc['sounds'])}; banks: {len(texts)}; bodies: {len(files)}, "
           f"{sum(len(body) for body in files.values()):,} bytes, in {folder}; removed from it: {gone})")
     return dst

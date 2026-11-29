@@ -46,19 +46,19 @@ test("hearing: a tick, an LCD screen's sound and a motion detector's are each ha
   }
 });
 
-// the effects the sidecars carry ahead of the test their calls are heard by
+// the effects the indexes carry ahead of the test their calls are heard by
 const AHEAD = [];
 
-test("hearing: every effect a sidecar names is heard on its own screen, but for those carried ahead of their test", () => {
-  const sidecars = readdirSync(site).filter((f) => /^sounds_[a-z]{2}\.json$/.test(f));
-  assert.ok(sidecars.length);
+test("hearing: every effect an index names is heard on its own screen, but for those carried ahead of their test", () => {
+  const indexes = readdirSync(site).filter((f) => /^sounds_[a-z]{2}\.json$/.test(f));
+  assert.ok(indexes.length);
   const named = new Set();
-  for (const f of sidecars)
-    for (const effect of Object.keys(JSON.parse(readFileSync(new URL(f, site), "utf8")).effects)) {
+  for (const f of indexes)
+    for (const effect of Object.keys(JSON.parse(readFileSync(new URL(f, site), "utf8")).sounds)) {
       named.add(effect);
       if (AHEAD.includes(effect))
         assert.equal(audible(effect), false, `${effect} has its test: it leaves the list`);
       else assert.notEqual(heardAs({ ...hum, effect }, 3, 3), null, `${f} ${effect}`);
     }
-  for (const effect of AHEAD) assert.ok(named.has(effect), `no sidecar names ${effect}`);
+  for (const effect of AHEAD) assert.ok(named.has(effect), `no index names ${effect}`);
 });

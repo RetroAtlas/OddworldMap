@@ -218,7 +218,7 @@ export function balance(left, right) {
   return [right, 127 - Math.floor((left * 64) / right)];
 }
 
-// off the table the console reads what its executable holds there, which no sidecar carries
+// off the table the console reads what its executable holds there, which no index carries
 function half(place) {
   if (!(place >= 0 && place < PITCHES.length))
     throw new Error(`a pitch read ${place} halves off its table`);
@@ -282,32 +282,33 @@ export function gain(word) {
   return word / 0x4000;
 }
 
-// the tones a sidecar's row keys in a bank, in the key-on's order
-export const tones = (row, bank) => row.tones[bank] ?? [];
+// the tones a row keys in a bank, by its file, in the key-on's order
+export const tones = (row, bank) =>
+  bank?.keys[`${row.program}/${row.note}`]?.map((at) => bank.tones[at]) ?? [];
 
 // a row's own volume, as its game's build reads it
 const own = (game, row) => (build(game).signed ? signed(game, row.volume) : row.volume);
 
-// the volume a call of a sidecar's game asks its player for of an effect, for an object drawn at
-// half scale or not
+// the volume a call of an index's game asks its player for of a sound, for an object drawn at half
+// scale or not
 export function asked(sounds, effect, volume, half) {
   const { game } = sounds;
   const { given } = build(game);
-  if (!Object.hasOwn(sounds.effects, effect)) return volume;
-  const row = sounds.effects[effect];
+  if (!Object.hasOwn(sounds.sounds, effect)) return volume;
+  const row = sounds.sounds[effect];
   // a call lowers the row's own volume alone, or a volume it is given too
   if (!given) return !(volume & 0xffff) && half ? thirds(own(game, row)) : volume;
   const stands = volume & 0xffff ? volume : own(game, row);
   return half ? thirds(s16(stands)) : stands;
 }
 
-// the voices the player of a sidecar's game keys of an effect in a bank, at a volume and changed to
-// a pitch, or none
+// the voices the player of an index's game keys of a sound in a bank, by the bank's file, at a volume
+// and changed to a pitch, or none
 export function keyed(sounds, effect, bank, volume, to = null) {
   const { game } = sounds;
   const { least } = build(game);
-  if (!Object.hasOwn(sounds.effects, effect)) return [];
-  const row = sounds.effects[effect];
+  if (!Object.hasOwn(sounds.sounds, effect)) return [];
+  const row = sounds.sounds[effect];
   const side = clamp(s16(volume & 0xffff ? volume : own(game, row)), least);
   const [loud, pan] = balance(side, side);
   const [semitones, fine] = to === null ? [0, 0] : bend(s16(to));
@@ -343,7 +344,7 @@ export const SOUNDING = 0x7fff; // the level a voice is taken to stand at as it 
 
 const idle = () => ({ on: false, level: 0, priority: 0, age: VOICES });
 
-// the voices of a sidecar's game as the library's set-up leaves them, for a caller to keep
+// the voices of an index's game as the library's set-up leaves them, for a caller to keep
 export function pool(sounds) {
   build(sounds.game);
   return {

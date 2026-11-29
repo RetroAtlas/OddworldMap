@@ -13,7 +13,7 @@ import { materializeRelease } from "./release.js";
 export const GAME_FILES = { AO: "map_data_ao.json", AE: "map_data_ae.json" };
 export const GAME_IDS = Object.keys(GAME_FILES);
 export const knownGame = (id) => Object.hasOwn(GAME_FILES, id);
-// the games whose sound the page plays, each by its sidecar
+// the games whose sound the page plays, each by its index
 export const SOUND_FILES = { AO: "sounds_ao.json", AE: "sounds_ae.json" };
 
 export async function loadJson(file, init) {
@@ -179,21 +179,48 @@ export function loadSprites(id, low) {
   return p;
 }
 
-// a game's sound sidecar, one fetch a game and none for a game without, a failed one forgotten
+// what the page takes for granted of a game's index of its sound and of a bank's file, which a file
+// of another format refuses
+export const SOUND_FORMAT = 2;
+const whole = (part) => !!part && typeof part === "object" && !Array.isArray(part);
+
+// a game's index of its sound, one fetch a game and none for a game without, a failed one forgotten
 const soundData = new Map();
 export function loadSounds(id) {
   if (!Object.hasOwn(SOUND_FILES, id)) return Promise.resolve(null);
   let p = soundData.get(id);
   if (!p) {
     p = loadJson(SOUND_FILES[id]).then((d) => {
-      const whole = (part) => !!part && typeof part === "object" && !Array.isArray(part);
-      if (d?.game !== id || typeof d.volume !== "number" || !whole(d.levels) || !whole(d.effects)) {
+      const shaped = [d?.levels, d?.banks, d?.sounds, d?.unbuilt].every(whole);
+      if (d?.format !== SOUND_FORMAT || d.game !== id || typeof d.volume !== "number" || !shaped) {
         soundData.delete(id);
         return null;
       }
       return d;
     });
     soundData.set(id, p);
+  }
+  return p;
+}
+
+// the file of a bank an index names, one fetch a file and none for a bank it names none for, a
+// failed one forgotten; a file is refused that is not of the index's game and that bank, and one
+// named for its bytes is never revalidated
+const bankData = new Map();
+export function loadBank(sounds, bank) {
+  const file = sounds.banks[bank];
+  if (typeof file !== "string") return Promise.resolve(null);
+  let p = bankData.get(file);
+  if (!p) {
+    p = loadJson(file, { cache: "default" }).then((d) => {
+      const shaped = Array.isArray(d?.tones) && whole(d?.keys);
+      if (d?.format !== SOUND_FORMAT || d.game !== sounds.game || d.bank !== bank || !shaped) {
+        bankData.delete(file);
+        return null;
+      }
+      return d;
+    });
+    bankData.set(file, p);
   }
   return p;
 }

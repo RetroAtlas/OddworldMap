@@ -95,9 +95,10 @@ def main():
                          "committed caches, and releases.json from the release table (no disc "
                          "needed) and exit")
     ap.add_argument("--emit-sound", action="store_true",
-                    help="write the game's sound sidecar sounds_{ao,ae}.json and, under sounds/, a file for each "
-                         "sample body it names, read off the discs for the effects tools/data/sound_effects.json "
-                         "names, each where the committed map places an object that asks for it, and exit")
+                    help="write the game's index of its sound sounds_{ao,ae}.json and, under sounds/, a file for "
+                         "each bank it names and for each sample body those name, read off the discs for the effects "
+                         "tools/data/sound_effects.json names, each where the committed map places an object that "
+                         "asks for it, and exit")
     ap.add_argument("--reencode-images", action="store_true",
                     help="re-emit every PNG under --out/cams from its own pixels through the installed "
                          "oxipng, restamp sw.js and exit (no disc needed): the committed pixels are the "

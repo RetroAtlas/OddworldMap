@@ -541,7 +541,7 @@ for (const [title, game, mask, rest, stood, steps, answers, on, sha] of RUNS)
     assert.equal(digest(told(kept)), sha, JSON.stringify(told(kept)));
   });
 
-test("spu: a pool is the library's voices as its set-up leaves them, for the game its sidecar says", () => {
+test("spu: a pool is the library's voices as its set-up leaves them, for the game its index says", () => {
   assert.equal(SOUNDING, 32767);
   for (const game of ["AO", "AE"]) {
     const kept = pool({ game });

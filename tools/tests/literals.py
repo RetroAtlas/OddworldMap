@@ -66,7 +66,7 @@ def tones(held):
 
 class Literals(unittest.TestCase):
     """the numbers a unit test of the viewer's holds its port of the two models to are the models', over
-    the sidecar and the bodies the viewer ships and over the bodies and tones the test makes up"""
+    the index, the banks' files and the bodies the viewer ships and over the bodies and tones the test makes up"""
     GAME, WORD, BANK = "AO", "HintFly", "E1SNDFX"
 
     @classmethod
@@ -111,8 +111,8 @@ class Literals(unittest.TestCase):
         self.stands(held, 'const digest = (samples) => createHash("sha1") '
                     '.update(new Uint8Array(Int16Array.from(samples).buffer)) .digest("hex");')
 
-    def sidecar(self, held, names, main=None, game=GAME, **row):
-        """the tables of a game's sidecar whose one row keys, in a bank of its own, tones a test makes of the
+    def indexed(self, held, names, main=None, game=GAME, **row):
+        """the tables of a game's index whose one row keys, in a bank of its own, tones a test makes of the
         hum's"""
         made = dict(tones(held), HUM={})
         return voice_trace.Tables(game, self.tables.volume if main is None else main,

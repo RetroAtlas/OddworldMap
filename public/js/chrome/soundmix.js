@@ -1,6 +1,7 @@
 // The listener a view elects, the zoom's gain, a page's silences and a pass over a paint's records.
 
 import { LOGIC_FPS, PREVIEW_GAIN, SPRITE_ZOOM } from "../config.js";
+import { SOUNDS } from "../engine/brains.js";
 import { audible, heardAs } from "../engine/hearing.js";
 import { resolveSounds } from "../engine/motion.js";
 import { sound } from "../engine/patrolkit.js";
@@ -103,14 +104,38 @@ export function hear(stepped, cam, memo) {
   return { heard, cut };
 }
 
-// the files of the bodies a bank plays of a sidecar's effects that can be heard, each once
-export const bodyFiles = (sounds, bank) => [
+// the effects the brains and cycles of a game state for the types given, which are all the records
+// of those types ask for
+export const stated = (game, types) => [
   ...new Set(
-    Object.entries(sounds.effects).flatMap(([effect, row]) =>
-      audible(effect) ? tones(row, bank).map((tone) => tone.file) : [],
+    Object.values(SOUNDS)
+      .flatMap((held) => Object.values(held))
+      .filter((s) => s.game === game && types.has(s.object))
+      .map((s) => s.effect),
+  ),
+];
+
+// the files of the bodies a bank plays, by its file, of the effects given that can be heard, each once
+export const bodyFiles = (sounds, bank, effects) => [
+  ...new Set(
+    effects.flatMap((effect) =>
+      audible(effect) && Object.hasOwn(sounds.sounds, effect)
+        ? tones(sounds.sounds[effect], bank).map((tone) => tone.file)
+        : [],
     ),
   ),
 ];
+
+// what a path asks for of its game's sound by an index, from the bank it sounds through and the types
+// of its records: the bank's file, none where no sound they state that can be heard keys there, and
+// once the file is in, the bodies it plays of those sounds
+export function asking(sounds, game, bank, types, held = null) {
+  const effects = stated(game, types).filter(
+    (effect) => audible(effect) && sounds.sounds[effect]?.in.includes(bank),
+  );
+  const file = (effects.length && sounds.banks[bank]) || null;
+  return { file, files: file && held ? bodyFiles(sounds, held, effects) : [] };
+}
 
 // what a press asks of a card's calls, each as a brain stating it asks, on dice of the press's own:
 // its volume rolled where it is a roll, then its pitch as the player settles it
@@ -120,8 +145,9 @@ export function pressed(calls, rnd) {
   return st.sounds;
 }
 
-// what a press of a card's sound plays in the bank it is voiced in: its bus's level, and the pass's
-// own voices of what it asks, at full scale as the camera's own screen hears them
+// what a press of a card's sound plays in the bank it is voiced in, by the bank's file: its bus's
+// level, and the pass's own voices of what it asks, at full scale as the camera's own screen hears
+// them
 export function pressVoices({ sounds, bank, calls }, rnd) {
   return {
     level: PREVIEW_GAIN,
@@ -137,7 +163,8 @@ export function pressVoices({ sounds, bank, calls }, rnd) {
   };
 }
 
-// the voices to start for what a pass heard, by a sidecar's rows and the tones a bank keys of them
+// the voices to start for what a pass heard, by an index's rows and the tones a bank's file keys of
+// them
 export function voices(heard, sounds, bank) {
   const out = [];
   for (const { record, effect, volume, pitch } of heard)
@@ -161,7 +188,7 @@ const EFFECTS = "effects"; // the bus the objects' sounds play on
 const BLANKS = 2; // the vertical blanks to a tick of the engine's
 const BLANK = HERTZ / (BLANKS * LOGIC_FPS); // the frames the SPU gives from one blank to the next
 
-// the effects' voices as the passes keep them: the library's pool for a sidecar's game, the tick it
+// the effects' voices as the passes keep them: the library's pool for an index's game, the tick it
 // is blanked through and, by its place, each voice keyed there and neither cut nor let go since
 const keep = (sounds, tick) => ({ sounds, tick, pool: pool(sounds), held: new Map() });
 
@@ -188,7 +215,7 @@ export function soundPass(mix, memo, scene, when = 0) {
   const { heard, cut } = hear(stepped, cam, memo);
   const [asked] = stepped.values();
   const tick = asked?.tick ?? memo.kept?.tick ?? 0;
-  // the pool starts over with a sidecar of another game and where the scene's ticks began again
+  // the pool starts over with an index of another game and where the scene's ticks began again
   if (memo.kept?.sounds !== sounds || tick < memo.kept.tick) {
     for (const place of memo.kept?.held.keys() ?? []) bus.cut(place, at);
     memo.kept = keep(sounds, tick);

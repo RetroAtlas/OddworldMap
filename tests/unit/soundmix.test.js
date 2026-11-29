@@ -16,6 +16,7 @@ import {
 import { PREVIEW_GAIN, SPRITE_ZOOM } from "../../public/js/config.js";
 import { ASKS, resetScene } from "../../public/js/engine/motion.js";
 import { BRAINS, play } from "../../public/js/engine/patrolkit.js";
+import { tones } from "../../public/js/engine/spu.js";
 import { armFieldData } from "../../public/js/model/fields.js";
 import { drawX, drawY, worldX, worldY } from "../../public/js/model/geometry.js";
 import { setMessages } from "../../public/js/model/messages.js";
@@ -276,27 +277,31 @@ const rolls = (dice) => {
 // the ends of a call's volume and pitch where it rolls them, each as its span
 const spans = (call) =>
   [call.volume, call.pitch].filter((v) => Array.isArray(v) && v[0] !== v[1]).map(([a, b]) => b - a);
-// what a press plays of every sound of the catalogue in every bank that keys one of its calls, at the
-// low end of its rolls and, where it rolls, at the high, a line each: its game, type, id and bank, the
-// dice, the volume and the pitch each call asks, and the body, rate, sides and send of each voice
-function pressLines(cards, sidecars) {
+// each game's index and its banks' files, by the bank
+const INDEXES = { AO: pub("sounds_ao.json"), AE: pub("sounds_ae.json") };
+const BANKS = Object.fromEntries(
+  Object.entries(INDEXES).map(([game, { banks }]) => [
+    game,
+    Object.fromEntries(Object.entries(banks).map(([bank, file]) => [bank, pub(file)])),
+  ]),
+);
+// what a press plays of every sound of the catalogue in every bank whose file keys one of its calls,
+// at the low end of its rolls and, where it rolls, at the high, a line each: its game, type, id and
+// bank, the dice, the volume and the pitch each call asks, and the body, rate, sides and send of each
+// voice
+function pressLines(cards) {
   const lines = [];
   for (const [game, types] of Object.entries(cards))
     for (const [type, { sounds: entries }] of Object.entries(types))
       for (const { id, calls } of entries) {
-        const sounds = sidecars[game];
-        const banks = new Set(
-          calls.flatMap(({ effect }) =>
-            Object.entries(sounds.effects[effect]?.tones ?? {})
-              .filter(([, tones]) => tones.length)
-              .map(([bank]) => bank),
-          ),
-        );
+        const sounds = INDEXES[game];
+        const banks = new Set(calls.flatMap(({ effect }) => sounds.sounds[effect]?.in ?? []));
         const high = calls.flatMap(spans);
         for (const bank of [...banks].sort())
           for (const dice of high.length ? [[0], high] : [[0]]) {
             const asked = pressed(calls, rolls(dice)).map((call) => [call.volume, call.pitch]);
-            const { level, voices: started } = pressVoices({ sounds, bank, calls }, rolls(dice));
+            const request = { sounds, bank: BANKS[game][bank], calls };
+            const { level, voices: started } = pressVoices(request, rolls(dice));
             assert.equal(level, PREVIEW_GAIN);
             const voiced = started.map((v) => [v.file, v.rate, v.left, v.right, v.wet]);
             lines.push(JSON.stringify([game, type, id, bank, dice, asked, voiced]));
@@ -319,20 +324,17 @@ const PRESSES = [
 ];
 
 test("soundmix: a press plays each sound of the catalogue in every bank that keys it as the voice law has the call it rolls, its bus at the card's level, as a digest of a line a press", () => {
-  const cards = pub("soundcards.json");
-  const sidecars = { AO: pub("sounds_ao.json"), AE: pub("sounds_ae.json") };
-  const lines = pressLines(cards, sidecars);
+  const lines = pressLines(pub("soundcards.json"));
   assert.equal(createHash("sha1").update(lines.join("\n")).digest("hex"), PRESSED);
   for (const press of PRESSES) assert.ok(lines.includes(JSON.stringify(press)), press.join(" "));
   // a tone panned off the middle, which no shipped tone is, keeps its two sides apart in a press
-  const ao = sidecars.AO;
-  const [tone] = ao.effects.RedTick.tones.E1SNDFX;
-  const row = { ...ao.effects.RedTick, tones: { E1SNDFX: [{ ...tone, pan: 30 }] } };
-  const panned = { ...ao, effects: { RedTick: row } };
+  const row = INDEXES.AO.sounds.RedTick;
+  const [tone] = tones(row, BANKS.AO.E1SNDFX);
+  const bank = { tones: [{ ...tone, pan: 30 }], keys: { [`${row.program}/${row.note}`]: [0] } };
   const calls = [{ routine: "plain", effect: "RedTick", volume: 35, pitch: 0 }];
-  const [voice] = voices(pressed(calls, rolls([0])), panned, "E1SNDFX");
+  const [voice] = voices(pressed(calls, rolls([0])), INDEXES.AO, bank);
   assert.ok(voice.left > voice.right);
-  assert.deepEqual(pressVoices({ sounds: panned, bank: "E1SNDFX", calls }, rolls([0])).voices, [
+  assert.deepEqual(pressVoices({ sounds: INDEXES.AO, bank, calls }, rolls([0])).voices, [
     { file: voice.file, rate: voice.rate, left: voice.left, right: voice.right, wet: voice.reverb },
   ]);
 });

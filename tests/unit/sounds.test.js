@@ -2,24 +2,38 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
+import { soundId } from "../../public/js/model/soundid.js";
 
 const site = new URL("../../public/", import.meta.url);
 const read = (name) => readFileSync(new URL(name, site));
 const load = (name) => JSON.parse(read(name).toString("utf8"));
 
 const top = readdirSync(site);
-// each game's sound sidecar, by the game's two letters
-const SIDECARS = Object.fromEntries(
+// each game's index of its sound, by the game's two letters
+const INDEXES = Object.fromEntries(
   top.flatMap((f) => {
     const [, game] = /^sounds_([a-z]{2})\.json$/.exec(f) ?? [];
     return game ? [[game, load(f)]] : [];
   }),
 );
-// every document that may name a body, with the game whose folder it names them in
-const DOCUMENTS = top.flatMap((f) => {
-  const [, game] = /^(?:sounds|release)_([a-z]{2})(?:_.+)?\.json$/.exec(f) ?? [];
-  return game ? [[f, game, load(f)]] : [];
-});
+// each game's banks' files, by the bank
+const BANKS = Object.fromEntries(
+  Object.entries(INDEXES).map(([game, index]) => [
+    game,
+    Object.fromEntries(Object.entries(index.banks).map(([bank, file]) => [bank, load(file)])),
+  ]),
+);
+// every document that may name a file of the sounds, with the game whose folder it names them in
+const DOCUMENTS = [
+  ...top.flatMap((f) => {
+    const [, game] = /^(?:sounds|release)_([a-z]{2})(?:_.+)?\.json$/.exec(f) ?? [];
+    return game ? [[f, game, load(f)]] : [];
+  }),
+  ...Object.entries(INDEXES).flatMap(([game, index]) =>
+    Object.values(index.banks).map((file) => [file, game, load(file)]),
+  ),
+];
+
 const TONE = [
   "priority",
   "mode",
@@ -57,12 +71,18 @@ const named = (held) =>
     : held && typeof held === "object"
       ? Object.values(held).flatMap(named)
       : [];
+const BODY = (game) => new RegExp(`^sounds/${game}/[0-9a-f]{12}\\.vb$`);
+const BANK = (game) => new RegExp(`^sounds/${game}/banks/[A-Z0-9]+\\.[0-9a-f]{12}\\.json$`);
 
-test("sounds: a sidecar or an overlay names a body in its own game's folder, by twelve hexadecimal characters", () => {
-  assert.ok(Object.keys(SIDECARS).length, "a game has a sound sidecar");
+test("sounds: an index names a bank's file and a bank's file or an overlay a body, each in its own game's folder, by twelve hexadecimal characters", () => {
+  assert.ok(Object.keys(INDEXES).length, "a game has an index of its sound");
   for (const [file, game, doc] of DOCUMENTS)
     for (const name of named(doc))
-      assert.match(name, new RegExp(`^sounds/${game}/[0-9a-f]{12}\\.vb$`), `${file} names ${name}`);
+      assert.match(
+        name,
+        file.startsWith("sounds_") ? BANK(game) : BODY(game),
+        `${file} names ${name}`,
+      );
 });
 
 // every file and folder under a folder of the site, each with whether it is a folder
@@ -73,7 +93,7 @@ const under = (dir) =>
       : [[`${dir}/${e.name}`, false]],
   );
 
-test("sounds: the folder holds exactly the bodies the sidecars and the overlays name, each named for its bytes", () => {
+test("sounds: the folder holds exactly the files the indexes, their banks' files and the overlays name, each named for its bytes and a bank's file for its bank", () => {
   const wanted = [...new Set(DOCUMENTS.flatMap(([, , doc]) => named(doc)))].sort();
   const folder = (name) => name.slice(0, name.lastIndexOf("/"));
   const held = under("sounds");
@@ -83,60 +103,110 @@ test("sounds: the folder holds exactly the bodies the sidecars and the overlays 
       .map(([path]) => path)
       .sort();
   assert.deepEqual(paths(false), wanted);
-  assert.deepEqual(paths(true), [...new Set(wanted.map(folder))]);
+  assert.deepEqual(paths(true), [...new Set(wanted.map(folder))].sort());
   for (const name of wanted) {
-    const sha1 = createHash("sha1").update(read(name)).digest("hex");
-    assert.equal(name, `${folder(name)}/${sha1.slice(0, 12)}.vb`);
+    const sha1 = createHash("sha1").update(read(name)).digest("hex").slice(0, 12);
+    const bank = name.endsWith(".json") && load(name).bank;
+    assert.equal(name, `${folder(name)}/${bank ? `${bank}.${sha1}.json` : `${sha1}.vb`}`);
   }
 });
 
-test("sounds: a sidecar is its game, the game's main volume, each level's bank and each effect's row and tones", () => {
-  const whole = (n, most) => Number.isInteger(n) && n >= 0 && n <= most;
-  for (const [game, side] of Object.entries(SIDECARS)) {
-    assert.deepEqual(Object.keys(side), ["game", "volume", "levels", "effects"], game);
-    assert.equal(side.game, game.toUpperCase());
-    assert.ok(whole(side.volume, 127), `${game} volume`);
-    const records = Object.values(side.levels).flatMap((own) => {
-      if (own === null) return [];
-      const { ender, ...record } = own;
-      assert.deepEqual(
-        Object.keys(own),
-        ["bank", "reverb", ...("ender" in own ? ["ender"] : [])],
-        game,
-      );
-      return ender ? [record, ender] : [record];
-    });
-    for (const record of records) {
+const whole = (n, most) => Number.isInteger(n) && n >= 0 && n <= most;
+// the record of each level's bank, and its ender's beside it where it has one
+const records = (index) =>
+  Object.values(index.levels).flatMap((own) => {
+    if (own === null) return [];
+    const { ender, ...record } = own;
+    return ender ? [record, ender] : [record];
+  });
+
+test("sounds: an index is its format, its game, the game's main volume, each level's bank, each bank's file, each sound's row and banks, and the paths the console builds none of a type on", () => {
+  for (const [game, index] of Object.entries(INDEXES)) {
+    assert.deepEqual(
+      Object.keys(index),
+      ["format", "game", "volume", "levels", "banks", "sounds", "unbuilt"],
+      game,
+    );
+    assert.equal(index.format, 2);
+    assert.equal(index.game, game.toUpperCase());
+    assert.ok(whole(index.volume, 127), `${game} volume`);
+    for (const own of Object.values(index.levels))
+      if (own !== null)
+        assert.deepEqual(
+          Object.keys(own),
+          ["bank", "reverb", ...("ender" in own ? ["ender"] : [])],
+          game,
+        );
+    for (const record of records(index)) {
       assert.deepEqual(Object.keys(record), ["bank", "reverb"], game);
       assert.match(record.bank, /^[A-Z0-9]+$/);
       assert.ok(whole(record.reverb, 127), `${game} ${record.bank} reverb`);
     }
-    const banks = new Set(records.map((record) => record.bank));
-    assert.ok(Object.keys(side.effects).length, `${game} effects`);
-    assert.deepEqual(Object.keys(side.effects), Object.keys(side.effects).sort(), game);
-    for (const [word, effect] of Object.entries(side.effects)) {
-      assert.deepEqual(Object.keys(effect), [...ROW, "tones"], word);
-      for (const field of ROW) assert.ok(Number.isInteger(effect[field]), `${word} ${field}`);
-      assert.deepEqual(Object.keys(effect.tones), Object.keys(effect.tones).sort(), word);
-      for (const bank of Object.keys(effect.tones))
-        assert.ok(banks.has(bank), `${word} answers for ${bank}, which a level loads`);
-      assert.ok(Object.values(effect.tones).flat().length, `${word} keys a tone somewhere`);
-      for (const [bank, tones] of Object.entries(effect.tones))
-        for (const tone of tones) {
-          assert.deepEqual(Object.keys(tone), [...TONE, "file"], `${word} ${bank}`);
-          TONE.forEach((field, i) =>
-            assert.ok(whole(tone[field], i < 16 ? 0xff : 0xffff), `${word} ${bank} ${field}`),
-          );
-          assert.equal(tone.program, effect.program, `${word} ${bank}`);
-          assert.ok(tone.key_min <= effect.note && effect.note <= tone.key_max, `${word} ${bank}`);
-          assert.match(
-            tone.file,
-            new RegExp(`^sounds/${game}/[0-9a-f]{12}\\.vb$`),
-            `${word} ${bank}`,
-          );
-        }
+    const banks = new Set(records(index).map((record) => record.bank));
+    assert.deepEqual(Object.keys(index.banks), Object.keys(index.banks).sort(), game);
+    for (const bank of Object.keys(index.banks)) assert.ok(banks.has(bank), `${game} ${bank}`);
+    assert.ok(Object.keys(index.sounds).length, `${game} sounds`);
+    assert.deepEqual(Object.keys(index.sounds), Object.keys(index.sounds).sort(), game);
+    for (const [id, sound] of Object.entries(index.sounds)) {
+      assert.equal(soundId(id)?.kind, "row", `${game} ${id}`);
+      assert.deepEqual(Object.keys(sound), [...ROW, "in", "silent"], id);
+      for (const field of ROW) assert.ok(Number.isInteger(sound[field]), `${id} ${field}`);
+      assert.ok(sound.in.length, `${id} keys a tone somewhere`);
+      for (const list of [sound.in, sound.silent]) assert.deepEqual(list, [...list].sort(), id);
+      for (const bank of [...sound.in, ...sound.silent])
+        assert.ok(banks.has(bank), `${id} ${bank}`);
+      assert.ok(!sound.in.some((bank) => sound.silent.includes(bank)), id);
+      const key = `${sound.program}/${sound.note}`;
+      for (const bank of sound.in) assert.ok(BANKS[game][bank].keys[key]?.length, `${id} ${bank}`);
+      for (const bank of sound.silent)
+        assert.ok(!BANKS[game][bank]?.keys[key], `${id} is silent in ${bank}`);
+    }
+    for (const [type, levels] of Object.entries(index.unbuilt)) {
+      assert.match(type, /^[A-Z][A-Za-z0-9]*$/);
+      for (const [short, ids] of Object.entries(levels)) {
+        assert.ok(short in index.levels, `${game} ${type} ${short}`);
+        assert.ok(ids.length && ids.every(Number.isInteger), `${game} ${type} ${short}`);
+      }
     }
   }
+});
+
+test("sounds: a bank's file is its format, its game and bank, each tone a carried row keys there once as its bank's whole record with its body, and by each row's program and note the tones it keys", () => {
+  for (const [game, banks] of Object.entries(BANKS))
+    for (const [bank, held] of Object.entries(banks)) {
+      const where = `${game} ${bank}`;
+      assert.deepEqual(Object.keys(held), ["format", "game", "bank", "tones", "keys"], where);
+      assert.deepEqual([held.format, held.game, held.bank], [2, game.toUpperCase(), bank], where);
+      for (const tone of held.tones) {
+        assert.deepEqual(Object.keys(tone), [...TONE, "file"], where);
+        TONE.forEach((field, i) =>
+          assert.ok(whole(tone[field], i < 16 ? 0xff : 0xffff), `${where} ${field}`),
+        );
+        assert.match(tone.file, BODY(game), where);
+      }
+      const told = held.tones.map((tone) => JSON.stringify(tone));
+      assert.equal(new Set(told).size, told.length, `${where}: a tone held twice`);
+      const keyed = new Set();
+      for (const [key, at] of Object.entries(held.keys)) {
+        const [program, note] = key.split("/").map(Number);
+        assert.equal(key, `${program}/${note}`, where);
+        assert.ok(at.length, `${where} ${key}`);
+        for (const n of at) {
+          const tone = held.tones[n];
+          assert.ok(tone, `${where} ${key} ${n}`);
+          assert.equal(tone.program, program, `${where} ${key}`);
+          assert.ok(tone.key_min <= note && note <= tone.key_max, `${where} ${key}`);
+          keyed.add(n);
+        }
+      }
+      assert.equal(keyed.size, held.tones.length, `${where}: a tone no row keys`);
+      const order = Object.keys(held.keys).map((key) => key.split("/").map(Number));
+      assert.deepEqual(
+        order,
+        [...order].sort(([p, n], [q, m]) => p - q || n - m),
+        where,
+      );
+    }
 });
 
 // the record a path plays under: its level's ender's where it carries a section, else its level's own
@@ -179,8 +249,8 @@ test("sounds: every path the map lists plays through a bank, its level's or its 
     },
   };
   const SECTIONS = { ae: 13, ao: 0 };
-  assert.deepEqual(Object.keys(SIDECARS), Object.keys(THROUGH));
-  for (const [game, side] of Object.entries(SIDECARS)) {
+  assert.deepEqual(Object.keys(INDEXES), Object.keys(THROUGH));
+  for (const [game, side] of Object.entries(INDEXES)) {
     const data = load(`map_data_${game}.json`);
     assert.deepEqual(
       Object.keys(side.levels),
@@ -208,13 +278,18 @@ const banksOf = (game, names) => {
   const placing = load(`map_data_${game}.json`).levels.flatMap((lv) =>
     lv.paths
       .filter((p) => p.tlvs.some((t) => names.includes(t.name)))
-      .map((p) => playedUnder(SIDECARS[game], lv, p).bank),
+      .map((p) => playedUnder(INDEXES[game], lv, p).bank),
   );
   return [...new Set(placing)].sort();
 };
+// the banks a sound is asked for under, those whose file keys it and those it is silent in
+const askedUnder = (sound) => [...sound.in, ...sound.silent].sort();
+// the tones a sound keys in a bank, by the bank's file
+const keyedIn = (game, sound, bank) =>
+  BANKS[game][bank].keys[`${sound.program}/${sound.note}`].map((n) => BANKS[game][bank].tones[n]);
 
 test("sounds: Oddysee's levels, its main volume, and the hint fly's row, its tone where a hint fly is placed and its two bodies", () => {
-  const { volume, levels, effects } = SIDECARS.ao;
+  const { volume, levels, sounds } = INDEXES.ao;
   assert.equal(volume, 127);
   assert.deepEqual(
     Object.entries(levels).map(([short, own]) => [short, ...Object.values(own)]),
@@ -235,7 +310,7 @@ test("sounds: Oddysee's levels, its main volume, and the hint fly's row, its ton
       ["S1", "OPTSNDFX", 16],
     ],
   );
-  const { tones, ...row } = effects.HintFly;
+  const { in: keying, silent, ...row } = sounds.HintFly;
   assert.deepEqual(row, {
     block: 0,
     program: 27,
@@ -246,12 +321,15 @@ test("sounds: Oddysee's levels, its main volume, and the hint fly's row, its ton
   });
   const LONG = "sounds/ao/e65f2a6fe42f.vb";
   const SHORT = "sounds/ao/70dce2fd71b6.vb";
-  assert.deepEqual(Object.keys(tones), banksOf("ao", ["HintFly"]));
+  assert.deepEqual(askedUnder(sounds.HintFly), banksOf("ao", ["HintFly"]));
+  assert.deepEqual(silent, ["D2ENDER"]);
+  const tones = Object.fromEntries(
+    keying.map((bank) => [bank, keyedIn("ao", sounds.HintFly, bank)]),
+  );
   assert.deepEqual(
     Object.entries(tones).map(([bank, held]) => [bank, ...held.flatMap((t) => [t.body, t.file])]),
     [
       ["D1SNDFX", 44, LONG],
-      ["D2ENDER"],
       ["E1SNDFX", 47, LONG],
       ["E2SNDFX", 56, LONG],
       ["F1SNDFX", 53, LONG],
@@ -289,7 +367,7 @@ test("sounds: Oddysee's levels, its main volume, and the hint fly's row, its ton
     },
   ]);
   // one record in all six banks but for the body's number and one bank's second envelope word
-  for (const [bank, [tone]] of Object.entries(tones).filter(([, held]) => held.length))
+  for (const [bank, [tone]] of Object.entries(tones))
     assert.deepEqual(
       { ...tone, body: 47, file: LONG },
       { ...tones.E1SNDFX[0], adsr2: bank === "D1SNDFX" ? 0xdfe3 : 0xdfe0 },
@@ -298,7 +376,7 @@ test("sounds: Oddysee's levels, its main volume, and the hint fly's row, its ton
   assert.deepEqual([read(LONG).length, read(SHORT).length], [2272, 2240]);
 });
 
-test("sounds: Oddysee's ticks, its screens' effect and its detectors' answer for exactly the banks under which their objects are placed", () => {
+test("sounds: Oddysee's ticks, its screens' effect and its detectors' are asked for under exactly the banks under which their objects are placed, and the console builds no hint fly of Scrabania or Paramonia", () => {
   const ASKING = {
     GreenTick: ["UXB"],
     HintFly: ["HintFly"],
@@ -306,13 +384,17 @@ test("sounds: Oddysee's ticks, its screens' effect and its detectors' answer for
     MenuNavigation: ["MotionDetector"],
     RedTick: ["Mine", "UXB"],
   };
-  assert.deepEqual(Object.keys(SIDECARS.ao.effects), Object.keys(ASKING));
-  for (const [word, names] of Object.entries(ASKING))
-    assert.deepEqual(Object.keys(SIDECARS.ao.effects[word].tones), banksOf("ao", names), word);
+  assert.deepEqual(Object.keys(INDEXES.ao.sounds), Object.keys(ASKING));
+  for (const [id, names] of Object.entries(ASKING))
+    assert.deepEqual(askedUnder(INDEXES.ao.sounds[id]), banksOf("ao", names), id);
+  assert.deepEqual(INDEXES.ao.unbuilt, {
+    HintFly: { L1: [2], F1: [1, 2, 5], D1: [1, 2, 3, 4, 7, 8] },
+    LCDScreen: { R2: [16] },
+  });
 });
 
-test("sounds: Exoddus's levels with their enders, its main volume and its four effects, each answering for exactly the banks under which its objects are placed", () => {
-  const { volume, levels, effects } = SIDECARS.ae;
+test("sounds: Exoddus's levels with their enders, its main volume and its four effects, each asked for under exactly the banks under which its objects are placed", () => {
+  const { volume, levels, sounds } = INDEXES.ae;
   assert.equal(volume, 100);
   const ended = (bank, reverb, other, depth) => ({
     bank,
@@ -338,7 +420,8 @@ test("sounds: Exoddus's levels with their enders, its main volume and its four e
     MenuNavigation: ["MotionDetector"],
     RedTick: ["Mine", "UXB"],
   };
-  assert.deepEqual(Object.keys(effects), Object.keys(ASKING));
-  for (const [word, names] of Object.entries(ASKING))
-    assert.deepEqual(Object.keys(effects[word].tones), banksOf("ae", names), word);
+  assert.deepEqual(Object.keys(sounds), Object.keys(ASKING));
+  for (const [id, names] of Object.entries(ASKING))
+    assert.deepEqual(askedUnder(sounds[id]), banksOf("ae", names), id);
+  assert.deepEqual(INDEXES.ae.unbuilt, {});
 });

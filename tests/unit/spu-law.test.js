@@ -21,11 +21,24 @@ import {
 } from "../../public/js/engine/spu.js";
 
 const site = new URL("../../public/", import.meta.url);
-const sidecar = (game) => JSON.parse(readFileSync(new URL(`sounds_${game}.json`, site), "utf8"));
-const [AO, AE] = ["ao", "ae"].map(sidecar);
-const ROW = AO.effects.HintFly;
-// a sidecar of a game whose one effect is a row made up
-const made = (game, row) => ({ game, effects: { Row: row } });
+const load = (file) => JSON.parse(readFileSync(new URL(file, site), "utf8"));
+const [AO, AE] = ["ao", "ae"].map((game) => load(`sounds_${game}.json`));
+// each game's banks' files, by the bank
+const BANKS = Object.fromEntries(
+  [AO, AE].map(({ game, banks }) => [
+    game,
+    Object.fromEntries(Object.entries(banks).map(([bank, file]) => [bank, load(file)])),
+  ]),
+);
+const [E1, MINES] = [BANKS.AO.E1SNDFX, BANKS.AE.MINES];
+const ROW = AO.sounds.HintFly;
+// an index of a game whose one sound is a row made up, and the file of a bank keying the row the
+// tones given
+const made = (game, row) => ({ game, sounds: { Row: row } });
+const filed = (row, tones) => ({
+  tones,
+  keys: { [`${row.program}/${row.note}`]: tones.map((_, n) => n) },
+});
 // the SHA-1 of samples as sixteen bits each, the low byte first
 const digest = (samples) =>
   createHash("sha1")
@@ -332,13 +345,16 @@ const told = (sounds, voice) => [
   voice.priority,
   ...Object.values(sounded(voice, sounds.volume)),
 ];
-// every effect a sidecar carries in every bank it lists, at its row's own volume, a line a pair: the
-// effect, the bank and the voices of the row's own call there, each told as above
+// the banks an index asks for a sound under, those whose file keys it and those it is silent in
+const under = (row) => [...row.in, ...row.silent].sort();
+// every sound an index carries in every bank it is asked for under, at its row's own volume, a line a
+// pair: the sound, the bank and the voices of the row's own call there, each told as above
 const swept = (sounds) =>
-  Object.entries(sounds.effects).flatMap(([effect, row]) =>
-    Object.keys(row.tones).map((bank) =>
-      JSON.stringify([effect, bank, keyed(sounds, effect, bank, 0).map((v) => told(sounds, v))]),
-    ),
+  Object.entries(sounds.sounds).flatMap(([effect, row]) =>
+    under(row).map((bank) => {
+      const voices = keyed(sounds, effect, BANKS[sounds.game][bank], 0);
+      return JSON.stringify([effect, bank, voices.map((v) => told(sounds, v))]);
+    }),
   );
 const LAW = {
   AO: "4e30a8e9599acb2c59612fd0cab184716735a057",
@@ -358,12 +374,12 @@ const PAIRS = [
   [AE, "LCDScreen", "MINES", "sounds/ae/8ce23076abc3.vb", 4096, 195, 195, 33023, 57322, true, 0, 4, 0.009370967745780945, 0.009370967745780945],
 ];
 
-test("spu: every effect a sidecar carries keys the model's voice in every bank it lists, by its own game's law, as a digest of a line a pair", () => {
+test("spu: every sound an index carries keys the model's voice in every bank it is asked for under, by its own game's law, as a digest of a line a pair", () => {
   for (const sounds of [AO, AE]) {
     const lines = swept(sounds);
     assert.equal(
       lines.length,
-      Object.values(sounds.effects).reduce((n, row) => n + Object.keys(row.tones).length, 0),
+      Object.values(sounds.sounds).reduce((n, row) => n + under(row).length, 0),
     );
     assert.equal(createHash("sha1").update(lines.join("\n")).digest("hex"), LAW[sounds.game]);
   }
@@ -372,33 +388,35 @@ test("spu: every effect a sidecar carries keys the model's voice in every bank i
 test("spu: a pair keys the voices it is chosen for, and the row's own call keys them alike whether a pitch of none is handed or left out", () => {
   for (const [sounds, effect, bank, ...voice] of PAIRS) {
     const said = `${sounds.game} ${effect} ${bank}`;
-    const voices = keyed(sounds, effect, bank, 0);
-    assert.deepEqual(keyed(sounds, effect, bank, 0, null), voices, said);
+    const held = BANKS[sounds.game][bank] ?? null;
+    const voices = keyed(sounds, effect, held, 0);
+    assert.deepEqual(keyed(sounds, effect, held, 0, null), voices, said);
     assert.deepEqual(
       voices.map((v) => told(sounds, v)),
       voice.length ? [voice] : [],
       said,
     );
-    assert.equal(tones(sounds.effects[effect], bank), sounds.effects[effect].tones[bank], said);
+    const row = sounds.sounds[effect];
+    assert.equal(tones(row, held).length, row.in.includes(bank) ? 1 : 0, said);
   }
 });
 
-test("spu: a bank or an effect a sidecar does not list keys nothing", () => {
-  assert.deepEqual(tones(ROW, "NOWHERE"), []);
-  assert.deepEqual(keyed(AO, "HintFly", "NOWHERE", 50, 7), []);
-  assert.deepEqual(keyed(AE, "RedTick", "NOWHERE", 50, 7), []);
+test("spu: a bank of no file or a sound an index does not carry keys nothing", () => {
+  const NOWHERE = null;
+  assert.deepEqual(tones(ROW, NOWHERE), []);
+  assert.deepEqual(keyed(AO, "HintFly", NOWHERE, 50, 7), []);
+  assert.deepEqual(keyed(AE, "RedTick", NOWHERE, 50, 7), []);
   for (const effect of ["Bell", "constructor"])
-    assert.deepEqual(keyed(AO, effect, "E1SNDFX", 50, 7), [], effect);
-  assert.deepEqual(keyed(AE, "HintFly", "MINES", 50, 7), []);
+    assert.deepEqual(keyed(AO, effect, E1, 50, 7), [], effect);
+  assert.deepEqual(keyed(AE, "HintFly", MINES, 50, 7), []);
 });
 
-const HUM = ROW.tones.E1SNDFX[0];
+const [HUM] = tones(ROW, E1);
 
 test("spu: a voice carries its tone's file, envelope words, reverb bit and priority, in the tones' order", () => {
   const one = { ...HUM, file: "a", adsr1: 0x1234, adsr2: 0xfedc, mode: 0xfb, priority: 9 };
   const two = { ...HUM, file: "b", centre: 72, volume: 100, pan: 20 };
-  const row = { ...ROW, tones: { BANK: [one, two] } };
-  assert.deepEqual(keyed(made("AO", row), "Row", "BANK", 50, 16), [
+  assert.deepEqual(keyed(made("AO", ROW), "Row", filed(ROW, [one, two]), 50, 16), [
     {
       file: "a",
       pitch: repitch(60, 16, one),
@@ -452,7 +470,7 @@ test("spu: the player takes no volume for the row's own and holds one it is hand
     [65586, 2539],
     [65533, 101],
   ]) {
-    const [held] = keyed(AO, "HintFly", "E1SNDFX", volume);
+    const [held] = keyed(AO, "HintFly", E1, volume);
     assert.deepEqual([held.left, held.right], [side, side], `${volume}`);
   }
 });
@@ -461,7 +479,7 @@ test("spu: a changed pitch moves the hum in sixteenths of a semitone", () => {
   const runs = [];
   for (let to = -260; to <= 260; to++) {
     if (to === 0) continue;
-    const [{ pitch: word }] = keyed(AO, "HintFly", "E1SNDFX", 24, to);
+    const [{ pitch: word }] = keyed(AO, "HintFly", E1, 24, to);
     if (runs.at(-1) !== word) runs.push(to, word);
   }
   assert.deepEqual(
@@ -481,9 +499,9 @@ test("spu: a changed pitch moves the hum in sixteenths of a semitone", () => {
 
 test("spu: a pitch of zero changes a voice like any other, where none leaves it as keyed", () => {
   const shifted = { ...HUM, centre: 60, shift: 255 };
-  const row = { ...ROW, tones: { BANK: [shifted] } };
-  assert.equal(keyed(made("AO", row), "Row", "BANK", 24, 0)[0].pitch, repitch(60, 0, shifted));
-  assert.equal(keyed(made("AO", row), "Row", "BANK", 24)[0].pitch, pitch("AO", 60, shifted));
+  const bank = filed(ROW, [shifted]);
+  assert.equal(keyed(made("AO", ROW), "Row", bank, 24, 0)[0].pitch, repitch(60, 0, shifted));
+  assert.equal(keyed(made("AO", ROW), "Row", bank, 24)[0].pitch, pitch("AO", 60, shifted));
   assert.notEqual(repitch(60, 0, shifted), pitch("AO", 60, shifted));
 });
 
@@ -502,8 +520,8 @@ test("spu: a pitch far from the row's own reads off the table, cuts to nothing o
     [65541, 1024],
   ])
     if (word === null)
-      assert.throws(() => keyed(AO, "HintFly", "E1SNDFX", 24, to), /off its table/, `${to}`);
-    else assert.equal(keyed(AO, "HintFly", "E1SNDFX", 24, to)[0].pitch, word, `${to}`);
+      assert.throws(() => keyed(AO, "HintFly", E1, 24, to), /off its table/, `${to}`);
+    else assert.equal(keyed(AO, "HintFly", E1, 24, to)[0].pitch, word, `${to}`);
 });
 
 test("spu: the hum's tone reads its table at every pitch from -4607 up, and its words are the model's", () => {
@@ -511,7 +529,7 @@ test("spu: the hum's tone reads its table at every pitch from -4607 up, and its 
   for (const bank of ["E1SNDFX", "MLSNDFX", "D1SNDFX"]) {
     const words = [];
     for (let to = -4607; to <= 0x7fff; to++) {
-      const [{ pitch: word }] = keyed(AO, "HintFly", bank, 24, to);
+      const [{ pitch: word }] = keyed(AO, "HintFly", BANKS.AO[bank], 24, to);
       assert.ok(Number.isInteger(word) && word >= 0 && word <= 0xffff, `${bank} at ${to}: ${word}`);
       words.push(word);
     }
@@ -520,18 +538,19 @@ test("spu: the hum's tone reads its table at every pitch from -4607 up, and its 
 });
 
 test("spu: a voice is keyed at its tone's pitch before it is changed, so a tone that reads off the table is refused", () => {
-  const under = { ...HUM, centre: 127 };
-  const row = { ...ROW, note: 0, tones: { BANK: [under] } };
-  assert.doesNotThrow(() => repitch(67, 0, under));
-  assert.throws(() => keyed(made("AO", row), "Row", "BANK", 24, 67 * 128), /off its table/);
-  assert.throws(() => keyed(made("AO", row), "Row", "BANK", 24), /off its table/);
+  const below = { ...HUM, centre: 127 };
+  const row = { ...ROW, note: 0 };
+  const bank = filed(row, [below]);
+  assert.doesNotThrow(() => repitch(67, 0, below));
+  assert.throws(() => keyed(made("AO", row), "Row", bank, 24, 67 * 128), /off its table/);
+  assert.throws(() => keyed(made("AO", row), "Row", bank, 24), /off its table/);
 });
 
 test("spu: a browser plays a voice's grid at its pitch over the grid's own, each side by its gain and the main volume's", () => {
   const [volume, to, word, side, speed, part] = [
     22, -122, 966, 491, 0.943359375, 0.029966432601213455,
   ];
-  const [held] = keyed(AO, "HintFly", "E1SNDFX", volume, to);
+  const [held] = keyed(AO, "HintFly", E1, volume, to);
   assert.deepEqual([held.pitch, held.left, held.right], [word, side, side]);
   assert.deepEqual(sounded(held, AO.volume), { rate: speed, left: part, right: part });
   assert.deepEqual(sounded(held, AO.volume, 4), sounded(held, AO.volume));
@@ -541,13 +560,13 @@ test("spu: a browser plays a voice's grid at its pitch over the grid's own, each
     left: 0.023595616221427917,
     right: 0,
   });
-  assert.equal(sounded(keyed(AO, "HintFly", "E1SNDFX", volume)[0], AO.volume).rate, 1);
+  assert.equal(sounded(keyed(AO, "HintFly", E1, volume)[0], AO.volume).rate, 1);
   assert.equal(sounded({ ...held, pitch: 0x8000 }, AO.volume).rate, 15.9990234375);
   assert.throws(() => sounded({ ...held, left: 0x4000 }, AO.volume), /no fixed volume/);
   assert.throws(() => sounded({ ...held, right: 0x4000 }, AO.volume), /no fixed volume/);
 });
 
-// calls for the effects a sidecar carries: [effect, bank, volume, an object at half scale, the
+// calls for the sounds an index carries: [sound, bank, volume, an object at half scale, the
 // volume the call asks its player for, side]
 const CALLS_AO = [
   ["RedTick", "RFSNDFX", 35, false, 35, 771],
@@ -577,7 +596,7 @@ test("spu: a call asks its player for a volume by its game's law, and the player
     for (const [effect, bank, volume, half, handed, side] of calls) {
       const said = `${sounds.game} ${effect} ${bank} at ${volume}, half scale ${half}`;
       assert.equal(asked(sounds, effect, volume, half), handed, said);
-      const [voice] = keyed(sounds, effect, bank, handed);
+      const [voice] = keyed(sounds, effect, BANKS[sounds.game][bank], handed);
       assert.deepEqual([voice.left, voice.right], [side, side], said);
     }
   assert.equal(asked(AE, "Bell", 30, true), 30);
@@ -617,7 +636,7 @@ test("spu: a call of no volume asks for the row's own, and for an object at half
     );
 });
 
-test("spu: a sidecar is voiced by the law of the game it says it is, and one that names no game the port knows is refused", () => {
+test("spu: an index is voiced by the law of the game it says it is, and one that names no game the port knows is refused", () => {
   const theirs = { ...AE, game: "AO" };
   for (const [volume, side, other] of [
     [0, 5586, 1904],
@@ -636,15 +655,15 @@ test("spu: a sidecar is voiced by the law of the game it says it is, and one tha
     [65586, 5078, 1573],
     [65533, 101, 62],
   ]) {
-    const [own] = keyed(AE, "RedTick", "MINES", volume);
+    const [own] = keyed(AE, "RedTick", MINES, volume);
     assert.deepEqual([own.left, own.right], [side, side], `${volume}`);
-    const [told] = keyed(theirs, "RedTick", "MINES", volume);
+    const [told] = keyed(theirs, "RedTick", MINES, volume);
     assert.deepEqual([told.left, told.right], [other, other], `${volume} by Oddysee's law`);
   }
   for (const game of [undefined, "ae", "ZZ", "constructor"]) {
     const none = { ...AE, game };
-    assert.throws(() => keyed(none, "RedTick", "MINES", 35), /no build of the library/, `${game}`);
-    assert.throws(() => keyed(none, "Bell", "MINES", 35), /no build of the library/, `${game}`);
+    assert.throws(() => keyed(none, "RedTick", MINES, 35), /no build of the library/, `${game}`);
+    assert.throws(() => keyed(none, "Bell", MINES, 35), /no build of the library/, `${game}`);
     assert.throws(() => asked(none, "RedTick", 35, false), /no build of the library/, `${game}`);
     assert.throws(() => asked(none, "Bell", 35, false), /no build of the library/, `${game}`);
     assert.throws(() => pitch(game, 60, tone()), /no build of the library/, `${game}`);
@@ -657,8 +676,9 @@ const falls = { ...HUM, centre: 133 };
 const sharp = { ...HUM, shift: 249 };
 const loud = { ...HUM, volume: 255 };
 
-test("spu: a row of tones the builds read apart is voiced by its sidecar's game, Exoddus's taking the row's volume signed", () => {
-  const row = (volume) => ({ ...ROW, note: 73, volume, tones: { BANK: [falls, sharp, loud] } });
+test("spu: a row of tones the builds read apart is voiced by its index's game, Exoddus's taking the row's volume signed", () => {
+  const row = (volume) => ({ ...ROW, note: 73, volume });
+  const bank = filed(row(0), [falls, sharp, loud]);
   for (const [game, own, volume, to, ...words] of [
     ["AE", 200, 0, null, 0, 129, 129, 2169, 129, 129, 2169, 4143, 4143],
     ["AE", -56, 0, null, 0, 129, 129, 2169, 129, 129, 2169, 4143, 4143],
@@ -674,7 +694,7 @@ test("spu: a row of tones the builds read apart is voiced by its sidecar's game,
     ["AO", 200, 65533, null, 128, 101, 101, 2290, 101, 101, 2169, 409, 409],
   ])
     assert.deepEqual(
-      keyed(made(game, row(own)), "Row", "BANK", volume, to).flatMap((voice) => [
+      keyed(made(game, row(own)), "Row", bank, volume, to).flatMap((voice) => [
         voice.pitch,
         voice.left,
         voice.right,
@@ -684,17 +704,18 @@ test("spu: a row of tones the builds read apart is voiced by its sidecar's game,
     );
   const theirs = made("AE", row(200));
   assert.deepEqual(
-    keyed(theirs, "Row", "BANK", asked(theirs, "Row", 1, true)).map((voice) => voice.left),
+    keyed(theirs, "Row", bank, asked(theirs, "Row", 1, true)).map((voice) => voice.left),
     [129, 129, 4143],
   );
 });
 
 test("spu: a voice keyed at a pitch of none is answered like any other, at a rate of none, and a changed pitch moves it", () => {
   const [side, part] = [6450, 0.30996277928352356];
-  const sounds = made("AE", { ...ROW, note: 73, tones: { BANK: [falls] } });
-  const [still] = keyed(sounds, "Row", "BANK", 0);
+  const sounds = made("AE", { ...ROW, note: 73 });
+  const bank = filed(sounds.sounds.Row, [falls]);
+  const [still] = keyed(sounds, "Row", bank, 0);
   assert.deepEqual([still.pitch, still.left, still.right], [0, side, side]);
   assert.deepEqual(sounded(still, 100), { rate: 0, left: part, right: part });
-  const [moved] = keyed(sounds, "Row", "BANK", 0, 0);
+  const [moved] = keyed(sounds, "Row", bank, 0, 0);
   assert.deepEqual([moved.pitch, sounded(moved, 100).rate], [128, 0.125]);
 });

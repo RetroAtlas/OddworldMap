@@ -1,24 +1,32 @@
 import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { POLL, seedView, settle, settleArtwork, trackErrors } from "./helpers.js";
 
+// the file of a bank a game's committed index names, by its path on the site
+const bankFile = (game, bank) =>
+  "/" +
+  JSON.parse(readFileSync(new URL(`../../public/sounds_${game}.json`, import.meta.url), "utf8"))
+    .banks[bank];
 // the Free-Fire Zone hint fly, on E1P01C01, whose level's bank holds the hum's tone
 const HINT = { game: "AO", level: "E1", path: 1, x1: 5464, y1: 174 };
-const SIDECAR = "/sounds_ao.json",
+const INDEX = "/sounds_ao.json",
+  BANK = bankFile("ao", "E1SNDFX"),
   BODY = "/sounds/ao/e65f2a6fe42f.vb";
-// the bodies that level's bank plays, in the order a path asks for them: the hum's among the ticks'
-const BODIES = [
-  "/sounds/ao/98d040cbc914.vb",
-  BODY,
-  "/sounds/ao/53dadcc3cf51.vb",
-  "/sounds/ao/c26623e8284f.vb",
-];
+// the bodies that bank plays of what the path's records ask for, in the order the path asks for
+// them: the hum's, then the UXBs' and the Mines' ticks, and the blip of the motion detector of the
+// level's sixth path, which the path asks for besides
+const BODIES = [BODY, "/sounds/ao/98d040cbc914.vb", "/sounds/ao/c26623e8284f.vb"],
+  BLIP = "/sounds/ao/53dadcc3cf51.vb";
 // a Monsaic Lines hint fly, whose level's bank plays the other body
 const OTHER = { game: "AO", level: "L1", path: 5, x1: 2478, y1: 722 };
-const OTHER_BODY = "/sounds/ao/70dce2fd71b6.vb";
+const OTHER_BANK = bankFile("ao", "MLSNDFX"),
+  OTHER_BODY = "/sounds/ao/70dce2fd71b6.vb";
 // Exoddus's Barracks: Block 2 Worker Camps, five UXBs on one screen, and a path of its ender's
 const CAMPS = { game: "AE", level: "BA", path: 5 },
   ENDER = { game: "AE", level: "BA", path: 11 };
-const EXODDUS_SIDECAR = "/sounds_ae.json",
+const EXODDUS_INDEX = "/sounds_ae.json",
+  CAMPS_BANK = bankFile("ae", "BARRACKS"),
+  ENDER_BANK = bankFile("ae", "BAENDER"),
   GREEN_TICK = "/sounds/ae/e8ae0d059b73.vb",
   RED_TICK = "/sounds/ae/2af77889bef7.vb";
 // the Displays and the hazards, a UXB among them
@@ -186,7 +194,7 @@ test("with the setting off, a path whose hint fly hums asks for no sound file", 
   expect(await audioState(page)).toBe("none");
 });
 
-test("with the setting on, a path asks once for its game's sidecar and for the bodies its bank plays, though selected again while one is coming", async ({
+test("with the setting on, a path asks once for its game's index, its bank's file and the bodies the bank plays of what its records ask for, though selected again while one is coming", async ({
   page,
 }) => {
   const errors = trackErrors(page);
@@ -208,21 +216,42 @@ test("with the setting on, a path asks once for its game's sidecar and for the b
   await page.goBack();
   await settle(page, HINT);
   await ticksOn(page, 5);
-  expect(asked).toEqual([SIDECAR, ...BODIES, OTHER_BODY]);
+  expect(asked).toEqual([INDEX, BANK, ...BODIES, BLIP, OTHER_BANK, OTHER_BODY]);
   expect(errors).toEqual([]);
 });
 
-test("a path that carries a section asks for the bodies its level's ender's bank plays, and a path of the level's own then for what its bank plays besides", async ({
+test("an object an edit adds, of a type its path holds none of, asks for the bodies of the sounds it states", async ({
+  page,
+}) => {
+  const asked = soundFiles(page);
+  const place = { game: "AO", level: "E1", path: 3 };
+  await at(page, "/#AO/E1/3", place);
+  await expect.poll(() => asked, POLL).toContain(BODIES[2]);
+  expect(asked).not.toContain(BODIES[1]);
+  await page.evaluate(async () => {
+    const at = (m) => import(new URL(`js/${m}`, location.href).href);
+    const [{ state }, edits, { loadEditorData }] = await Promise.all(
+      ["data/state.js", "data/edits.js", "data/data.js"].map(at),
+    );
+    edits.setLevelShort(state.data.id, (await loadEditorData(state.data.id)).level_short);
+    edits.addObject("UXB", edits.freeSpot(state.path, state.data.geometry, [0, 0, 25, 25]));
+  });
+  await expect.poll(() => asked, POLL).toContain(BODIES[1]);
+});
+
+test("a path that carries a section asks for its level's ender's bank's file and the bodies it plays, and a path of the level's own then for its bank's file and what that plays besides", async ({
   page,
 }) => {
   const asked = soundFiles(page);
   await opened(page, "/#AE/BA/11", ENDER);
-  await expect.poll(() => asked, POLL).toEqual([EXODDUS_SIDECAR, RED_TICK]);
+  await expect.poll(() => asked, POLL).toEqual([EXODDUS_INDEX, ENDER_BANK, RED_TICK]);
   await page.evaluate(() => {
     location.hash = "#AE/BA/5";
   });
   await settle(page, CAMPS);
-  await expect.poll(() => asked, POLL).toEqual([EXODDUS_SIDECAR, RED_TICK, GREEN_TICK]);
+  await expect
+    .poll(() => asked, POLL)
+    .toEqual([EXODDUS_INDEX, ENDER_BANK, RED_TICK, CAMPS_BANK, GREEN_TICK]);
 });
 
 test("on Exoddus a key wakes a kept setting's sound, and the UXBs' ticks start voices", async ({
@@ -265,7 +294,9 @@ test("an embed makes no context, at a click or as the setting is switched off an
 });
 
 for (const [what, glob, file, garbled] of [
-  ["the sidecar that fails", "**/sounds_ao.json", SIDECAR, false],
+  ["the index that fails", "**/sounds_ao.json", INDEX, false],
+  ["a bank's file that fails", `**${BANK}`, BANK, false],
+  ["a bank's file that comes as no bank's", `**${BANK}`, BANK, true],
   ["a body that fails", `**${BODY}`, BODY, false],
   ["a body that comes as no body", `**${BODY}`, BODY, true],
 ])
@@ -304,7 +335,7 @@ test("the connection coming back asks again for a sound file that failed", async
   await expect(why(page)).toHaveText(FAILED);
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
   await expect(why(page)).toBeHidden();
-  await expect.poll(() => asked, POLL).toEqual([SIDECAR, ...BODIES, BODY]);
+  await expect.poll(() => asked, POLL).toEqual([INDEX, BANK, ...BODIES, BODY]);
 });
 
 test("a kept setting makes no context until the page hears a press, and a voice starts after it", async ({
@@ -358,7 +389,7 @@ test("the setting switched on in its row wakes the sound and asks for its files,
   expect(await audioState(page)).toBe("none");
   await page.check("#sSound");
   expect(await audioState(page)).toBe("running");
-  await expect.poll(() => asked, POLL).toEqual([SIDECAR, ...BODIES]);
+  await expect.poll(() => asked, POLL).toEqual([INDEX, BANK, ...BODIES]);
   await closeSettings(page);
   await expect.poll(() => started(page), POLL).toBeGreaterThan(0);
 });
@@ -545,10 +576,11 @@ test("the hum a pass hears of a hint fly reaches the destination as its body alo
       const spriteart = await import(u("painter/spriteart.js"));
       const { stepped } = await import(u("painter/spritepaint.js"));
       const sounds = await (await fetch("sounds_ao.json")).json();
-      const bank = bankOf(sounds, st.state.lvl, st.state.path);
+      const named = bankOf(sounds, st.state.lvl, st.state.path);
+      const bank = await (await fetch(sounds.banks[named])).json();
       const grids = new Map(),
         buffers = new Map();
-      for (const file of mixed.bodyFiles(sounds, bank)) {
+      for (const file of mixed.bodyFiles(sounds, bank, ["HintFly"])) {
         const bytes = new Uint8Array(await (await fetch(file)).arrayBuffer());
         grids.set(file, spu.grid(bytes));
         buffers.set(file, mixed.bodyBuffer(bytes));

@@ -1,8 +1,9 @@
-"""The emit of a game's sound over banks, rows, levels, a map and a site made
-up by hand: what a row keys and what is refused of it, which objects stand
-under which bank, the sidecar, what a document names, what is read of the
-discs, what is written and removed, the tool's switch, the curated file and
-the committed sidecar. Stdlib only, no disc."""
+"""The emit of a game's sound over banks, rows, levels, a map, a census and a
+site made up by hand: what a row keys and what is refused of it, which objects
+stand under which bank, the index and the banks' files, the paths the console
+builds none of a type on, what a document names, what is read of the discs,
+what is written and removed, the tool's switch, the curated file and the
+committed index. Stdlib only, no disc."""
 
 import contextlib
 import hashlib
@@ -58,6 +59,24 @@ def placed(*levels):
 
 def name(held):
     return f"sounds/zz/{hashlib.sha1(held).hexdigest()[:12]}.vb"
+
+
+def census(data, never=()):
+    """the census of a map's game whose every path's factories build every type the map places, but for the
+    (level, path, type) given, which they build none of"""
+    paths, builds = {}, {}
+    for level in data["levels"]:
+        for path in level["paths"]:
+            unit = f"{level['short']}{path['id']}.OVL"
+            paths.setdefault(level["short"], {})[str(path["id"])] = {"classes": unit, "factories": unit}
+            kinds = {placed["name"] for placed in path["tlvs"]}
+            builds[unit] = sorted(kind for kind in kinds if (level["short"], path["id"], kind) not in never)
+    return {"paths": paths, "builds": builds}
+
+
+def banked(texts):
+    """{a bank: what its file holds} for the files an index's emit wrote"""
+    return {json.loads(text)["bank"]: json.loads(text) for text in texts.values()}
 
 
 def toned(bank, program, **fields):
@@ -235,57 +254,82 @@ class Standing(unittest.TestCase):
         self.assertEqual(sounds.asked(stood, []), [])
 
 
-class Sidecar(unittest.TestCase):
+class Index(unittest.TestCase):
     LEVELS = {"BB": {"bank": "LOUD", "reverb": 23}, "AA": None, "CC": {"bank": "MUTE", "reverb": 16}}
     # Fly and Lamp under the one bank, Fly and Bell under the other, and a Fly and a Moth where no bank is played through
     MAP = placed(("BB", [["Fly", "Lamp"], []]), ("AA", [["Fly", "Moth"]]), ("CC", [["Bell", "Fly"]]))
     EFFECTS = {"Hum": (HUM, ["Fly"]), "Once": (ONCE, ["Lamp"])}
 
-    def made(self, effects=None, banks=None, data=None, levels=None):
-        return sounds.sidecar("AO", GAME, effects or self.EFFECTS, banks or {"LOUD": BANK, "MUTE": BARE},
-                              levels or self.LEVELS, 100, data or self.MAP)
+    def made(self, effects=None, banks=None, data=None, levels=None, calls=None):
+        data = data or self.MAP
+        return sounds.index("AO", GAME, effects or self.EFFECTS, banks or {"LOUD": BANK, "MUTE": BARE},
+                            levels or self.LEVELS, 100, data, calls or census(data))
 
     def refused(self, *args):
         with self.assertRaises(SystemExit) as caught:
             self.made(*args)
         return str(caught.exception)
 
-    def test_it_holds_its_game_the_volume_each_level_s_bank_and_each_effect_s_row_and_tones_by_bank(self):
-        doc, files = self.made()
-        self.assertEqual(list(doc), ["game", "volume", "levels", "effects"])
-        self.assertEqual((doc["game"], doc["volume"]), ("AO", 100))
+    def test_it_holds_its_format_game_volume_levels_each_bank_s_file_each_sound_s_row_and_banks_and_what_is_unbuilt(self):
+        doc, texts, files = self.made()
+        self.assertEqual(list(doc), ["format", "game", "volume", "levels", "banks", "sounds", "unbuilt"])
+        self.assertEqual((doc["format"], doc["game"], doc["volume"]), (2, "AO", 100))
         self.assertEqual(list(doc["levels"].items()), [("BB", {"bank": "LOUD", "reverb": 23}), ("AA", None),
                                                       ("CC", {"bank": "MUTE", "reverb": 16})])
-        self.assertEqual(list(doc["effects"]), ["Hum", "Once"])
-        hum = doc["effects"]["Hum"]
-        self.assertEqual({field: value for field, value in hum.items() if field != "tones"},
-                         {"block": 0, "program": 2, "note": 57, "volume": 50, "pitch_min": -127, "pitch_max": 127})
-        self.assertEqual(list(hum), ["block", "program", "note", "volume", "pitch_min", "pitch_max", "tones"])
-        self.assertEqual(list(hum["tones"]), ["LOUD", "MUTE"])
-        self.assertEqual(hum["tones"]["MUTE"], [])
-        self.assertEqual(hum["tones"]["LOUD"], [{**FLY._asdict(), "file": name(THREE)},
-                                                {**LOW._asdict(), "file": name(TWO)}])
-        self.assertEqual(doc["effects"]["Once"]["tones"], {"LOUD": [{**BANK.tones[5][0]._asdict(), "file": name(ONE)}]})
+        self.assertEqual(list(doc["sounds"]), ["Hum", "Once"])
+        self.assertEqual(doc["sounds"]["Hum"], {"block": 0, "program": 2, "note": 57, "volume": 50, "pitch_min": -127,
+                                                "pitch_max": 127, "in": ["LOUD"], "silent": ["MUTE"]})
+        self.assertEqual(doc["sounds"]["Once"], {"block": 0, "program": 5, "note": 60, "volume": 127, "pitch_min": 0,
+                                                 "pitch_max": 0, "in": ["LOUD"], "silent": []})
+        self.assertEqual(list(doc["banks"]), ["LOUD"])
+        self.assertEqual(list(texts), [doc["banks"]["LOUD"]])
+        self.assertEqual(json.loads(texts[doc["banks"]["LOUD"]]), {
+            "format": 2, "game": "AO", "bank": "LOUD",
+            "tones": [{**FLY._asdict(), "file": name(THREE)}, {**LOW._asdict(), "file": name(TWO)},
+                      {**BANK.tones[5][0]._asdict(), "file": name(ONE)}],
+            "keys": {"2/57": [0, 1], "5/60": [2]}})
+        self.assertEqual(doc["unbuilt"], {})
         self.assertEqual(files, {name(ONE): ONE, name(TWO): TWO, name(THREE): THREE})
 
-    def test_an_effect_answers_for_exactly_the_banks_under_which_the_map_places_an_object_that_asks_for_it(self):
+    def test_a_bank_s_file_is_named_for_its_bank_and_its_bytes_and_written_as_the_other_generated_files_are(self):
+        doc, texts, _ = self.made()
+        for bank, file in doc["banks"].items():
+            text = texts[file]
+            self.assertEqual(file, f"sounds/zz/banks/{bank}.{hashlib.sha1(text.encode()).hexdigest()[:12]}.json")
+            self.assertEqual(sounds.bank_file(GAME, bank, text), file)
+            self.assertEqual(text, json.dumps(json.loads(text), indent=1))
+        self.assertNotEqual(sounds.bank_file(GAME, "LOUD", "{}"), sounds.bank_file(GAME, "LOUD", "{ }"))
+        self.assertNotEqual(sounds.bank_file(GAME, "LOUD", "{}"), sounds.bank_file(GAME, "MUTE", "{}"))
+
+    def test_rows_of_one_program_and_note_share_a_key_and_a_tone_two_keys_name_is_held_once(self):
+        echo = HUM._replace(name="Echo", volume=20, pitch_min=0, pitch_max=0)
+        near = HUM._replace(name="Near", note=56)
+        doc, texts, _ = self.made({"Hum": (HUM, ["Fly"]), "Echo": (echo, ["Lamp"]), "Near": (near, ["Fly"])})
+        held = banked(texts)["LOUD"]
+        self.assertEqual(held["keys"], {"2/56": [0, 1], "2/57": [0, 1]})
+        self.assertEqual(list(held["keys"]), ["2/56", "2/57"])
+        self.assertEqual(len(held["tones"]), 2)
+        self.assertEqual([doc["sounds"][word]["in"] for word in ("Echo", "Hum", "Near")], [["LOUD"]] * 3)
+
+    def test_a_sound_is_asked_for_under_exactly_the_banks_under_which_the_map_places_an_object_that_asks_for_it(self):
         def banks(kinds, data=None):
-            doc, files = self.made({"Once": (ONCE, kinds)}, None, data)
-            return list(doc["effects"]["Once"]["tones"]), sorted(files)
-        self.assertEqual(banks(["Lamp"]), (["LOUD"], [name(ONE)]))
-        self.assertEqual(banks(["Fly"]), (["LOUD", "MUTE"], [name(ONE)]))
-        self.assertEqual(banks(["Bell", "Lamp"]), (["LOUD", "MUTE"], [name(ONE)]))
-        self.assertEqual(banks(["Lamp", "Moth"]), (["LOUD"], [name(ONE)]))
+            doc, texts, files = self.made({"Once": (ONCE, kinds)}, None, data)
+            held = doc["sounds"]["Once"]
+            return held["in"], held["silent"], sorted(files)
+        self.assertEqual(banks(["Lamp"]), (["LOUD"], [], [name(ONE)]))
+        self.assertEqual(banks(["Fly"]), (["LOUD"], ["MUTE"], [name(ONE)]))
+        self.assertEqual(banks(["Bell", "Lamp"]), (["LOUD"], ["MUTE"], [name(ONE)]))
+        self.assertEqual(banks(["Lamp", "Moth"]), (["LOUD"], [], [name(ONE)]))
         self.assertEqual(banks(["Bell"], placed(("BB", [[], ["Bell"]]), ("AA", [[]]), ("CC", [["Fly"]]))),
-                         (["LOUD"], [name(ONE)]))
+                         (["LOUD"], [], [name(ONE)]))
 
     def test_the_levels_are_as_they_are_read_and_a_section_s_paths_are_answered_for_under_their_ender_s_bank(self):
         levels = {"BB": {"bank": "MUTE", "reverb": 23, "ender": {"bank": "LOUD", "reverb": 5}}, "AA": None,
                   "CC": {"bank": "MUTE", "reverb": 16, "ender": None}}
         data = placed(("BB", [["Bell"], ("Late", ["Lamp"])]), ("CC", [("Late", ["Lamp"]), ["Fly"]]))
-        doc, files = self.made({"Once": (ONCE, ["Lamp"]), "Hum": (HUM, ["Lamp", "Fly"])}, None, data, levels)
+        doc, _, _ = self.made({"Once": (ONCE, ["Lamp"]), "Hum": (HUM, ["Lamp", "Fly"])}, None, data, levels)
         self.assertEqual(json.dumps(doc["levels"]), json.dumps(levels))
-        self.assertEqual({word: list(held["tones"]) for word, held in doc["effects"].items()},
+        self.assertEqual({word: held["in"] + held["silent"] for word, held in doc["sounds"].items()},
                          {"Hum": ["LOUD", "MUTE"], "Once": ["LOUD"]})
         self.assertIn("Once keys no tone in any bank its objects stand under",
                       self.refused({"Once": (ONCE, ["Lamp"])}, None, placed(("BB", [["Lamp"]])), levels))
@@ -307,13 +351,13 @@ class Sidecar(unittest.TestCase):
 
     def test_a_bank_is_keyed_and_refused_only_where_an_object_asks_for_the_effect_under_it(self):
         odd = {"LOUD": BANK, "MUTE": toned(BANK, 5, volume=200)}
-        self.assertEqual(list(self.made({"Once": (ONCE, ["Lamp"])}, odd)[0]["effects"]["Once"]["tones"]), ["LOUD"])
+        self.assertEqual(self.made({"Once": (ONCE, ["Lamp"])}, odd)[0]["sounds"]["Once"]["in"], ["LOUD"])
         self.assertIn("sound: Once in MUTE: a tone of volume 200", self.refused({"Once": (ONCE, ["Bell", "Lamp"])}, odd))
         self.assertIn("sound: Hum in MUTE: a tone of volume 200",
                       self.refused(None, {"LOUD": BANK, "MUTE": toned(BANK, 2, volume=200)}))
 
     def test_a_tone_is_its_bank_s_whole_record_under_the_reader_s_names_with_its_body_s_file(self):
-        tone = self.made()[0]["effects"]["Hum"]["tones"]["LOUD"][1]
+        tone = banked(self.made()[1])["LOUD"]["tones"][1]
         self.assertEqual(tone, {
             "priority": 7, "mode": 0, "volume": 64, "pan": 32, "centre": 60, "shift": 20, "key_min": 55, "key_max": 127,
             "vibrato_width": 0, "vibrato_time": 0, "portamento_width": 0, "portamento_time": 0, "bend_min": 0,
@@ -329,20 +373,29 @@ class Sidecar(unittest.TestCase):
 
     def test_a_body_two_tones_play_is_one_file_and_two_bodies_of_one_name_are_refused(self):
         twice = BANK._replace(bodies=[b"", ONE, THREE, THREE])
-        doc, files = self.made({"Hum": (HUM, ["Fly"])}, {"LOUD": twice, "MUTE": twice})
+        doc, texts, files = self.made({"Hum": (HUM, ["Fly"])}, {"LOUD": twice, "MUTE": twice})
         self.assertEqual(files, {name(THREE): THREE})
-        self.assertEqual([tone["file"] for bank in ("LOUD", "MUTE") for tone in doc["effects"]["Hum"]["tones"][bank]],
-                         [name(THREE)] * 4)
+        self.assertEqual([tone["file"] for held in banked(texts).values() for tone in held["tones"]], [name(THREE)] * 4)
         with mock.patch.object(sounds, "NAMED", 0):
             self.assertIn("two bodies would share the name sounds/zz/.vb", self.refused({"Hum": (HUM, ["Fly"])}))
 
-    def test_the_banks_the_effects_and_the_map_in_another_order_make_the_same_sidecar(self):
-        doc, files = self.made()
-        again = sounds.sidecar("AO", GAME, {"Once": (ONCE, ["Lamp"]), "Hum": (HUM, ["Fly"])},
-                               {"MUTE": BARE, "LOUD": BANK}, dict(self.LEVELS), 100,
-                               placed(("CC", [["Fly", "Bell"]]), ("AA", [["Moth", "Fly"]]), ("BB", [[], ["Lamp", "Fly"]])))
+    def test_the_banks_the_effects_and_the_map_in_another_order_make_the_same_index(self):
+        doc, texts, files = self.made()
+        data = placed(("CC", [["Fly", "Bell"]]), ("AA", [["Moth", "Fly"]]), ("BB", [[], ["Lamp", "Fly"]]))
+        again = sounds.index("AO", GAME, {"Once": (ONCE, ["Lamp"]), "Hum": (HUM, ["Fly"])},
+                             {"MUTE": BARE, "LOUD": BANK}, dict(self.LEVELS), 100, data, census(data))
         self.assertEqual(json.dumps(again[0]), json.dumps(doc))
-        self.assertEqual(again[1], files)
+        self.assertEqual(again[1:], (texts, files))
+
+    def test_the_paths_whose_factories_build_none_of_a_type_that_asks_are_held_by_level_and_path(self):
+        data = placed(("BB", [["Fly", "Lamp"], ["Fly"], ["Lamp"]]), ("AA", [["Fly", "Moth"]]), ("CC", [["Bell", "Fly"]]))
+        never = {("BB", 2, "Fly"), ("BB", 3, "Lamp"), ("AA", 1, "Moth"), ("CC", 1, "Fly")}
+        doc = self.made(None, None, data, None, census(data, never))[0]
+        self.assertEqual(doc["unbuilt"], {"Fly": {"BB": [2], "CC": [1]}, "Lamp": {"BB": [3]}})
+        self.assertEqual(sounds.unbuilt(data, census(data, never), ["Moth"]), {"Moth": {"AA": [1]}})
+        missing = census(data)
+        del missing["paths"]["BB"]["3"]
+        self.assertIn("BB P3 is in no census of the game's calls", self.refused(None, None, data, None, missing))
 
 
 class Named(unittest.TestCase):
@@ -536,6 +589,7 @@ class Writing(unittest.TestCase):
                 mock.patch.object(sounds, "curated", return_value=tables), \
                 mock.patch.object(sounds, "read_sound", side_effect=lambda *args: asked.append(args) or
                                   (read or self.READ)), \
+                mock.patch.object(sounds, "census", return_value=census(data or self.MAP)), \
                 mock.patch.dict(voice.BUILDS, {"ZZ": voice.BUILDS["AO"]}), contextlib.redirect_stdout(said):
             (Path(site) / "map_data_zz.json").write_text(json.dumps(data or self.MAP))
             dst = sounds.write_sounds("ZZ", GAME, ["one", "two"], out, Path(site))
@@ -546,33 +600,35 @@ class Writing(unittest.TestCase):
     def held(out):
         return {p.relative_to(out).as_posix(): p.read_bytes() for p in sorted(out.rglob("*")) if p.is_file()}
 
-    def test_it_writes_the_sidecar_and_a_file_for_each_body_it_names(self):
+    def test_it_writes_the_index_a_file_for_each_bank_it_names_and_a_file_for_each_body_those_name(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "site"
             dst, said = self.write(out)
             self.assertEqual(dst, out / "sounds_zz.json")
-            doc, files = sounds.sidecar("AO", GAME, {"Once": (ONCE, ["Lamp"]),
-                                                     "Hi": (self.READ.tables["Spoken"][0], ["Fly"])},
-                                        self.READ.banks, self.READ.levels, 100, self.MAP)
-            self.assertEqual(self.held(out), {"sounds_zz.json": json.dumps({**doc, "game": "ZZ"}, indent=1).encode(),
-                                              **files})
+            with mock.patch.dict(voice.BUILDS, {"ZZ": voice.BUILDS["AO"]}):
+                doc, texts, files = sounds.index("ZZ", GAME, {"Once": (ONCE, ["Lamp"]),
+                                                              "Hi": (self.READ.tables["Spoken"][0], ["Fly"])},
+                                                 self.READ.banks, self.READ.levels, 100, self.MAP, census(self.MAP))
+            self.assertEqual(self.held(out), {"sounds_zz.json": json.dumps(doc, indent=1).encode(), **files,
+                                              **{file: text.encode() for file, text in texts.items()}})
             self.assertEqual(files, {name(ONE): ONE, name(TWO): TWO})
-            self.assertEqual(list(doc["effects"]), ["Hi", "Once"])
-            self.assertIn("effects: 2; bodies: 2, 96 bytes", said)
+            self.assertEqual((list(doc["sounds"]), list(doc["banks"])), (["Hi", "Once"], ["LOUD"]))
+            self.assertIn("sounds: 2; banks: 1; bodies: 2, 96 bytes", said)
             self.assertIn("removed from it: 0", said)
-            self.assertIn("effects: 1; bodies: 2, 80 bytes", self.write(out, {"SoundEffect": {"Hum": ["Fly"]}})[1])
+            self.assertIn("sounds: 1; banks: 1; bodies: 2, 80 bytes", self.write(out, {"SoundEffect": {"Hum": ["Fly"]}})[1])
 
     def test_which_objects_stand_where_is_read_off_the_site_s_map_wherever_the_sound_is_written(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             (out / "map_data_zz.json").write_text(json.dumps(placed(("AA", [[]]), ("BB", [[]]))))
             self.write(out)
-            self.assertEqual(sorted(json.loads((out / "sounds_zz.json").read_text())["effects"]), ["Hi", "Once"])
+            self.assertEqual(sorted(json.loads((out / "sounds_zz.json").read_text())["sounds"]), ["Hi", "Once"])
             with self.assertRaises(SystemExit) as caught:
                 self.write(out, data=placed(("AA", [["Fly"]]), ("BB", [[]])))
             self.assertIn("Lamp is to ask for Once, and the map's data places none", str(caught.exception))
             with mock.patch.object(sounds, "curated", return_value={"SoundEffect": {"Once": ["Lamp"]}}), \
                     mock.patch.object(sounds, "read_sound", return_value=self.READ), \
+                    mock.patch.object(sounds, "census", return_value=census(self.MAP)), \
                     self.assertRaises(FileNotFoundError) as missed:
                 sounds.write_sounds("ZZ", GAME, ["one", "two"], out)
             self.assertEqual(Path(missed.exception.filename), SITE / "map_data_zz.json")
@@ -593,9 +649,12 @@ class Writing(unittest.TestCase):
             before = self.held(out)
             _, said = self.write(out)
             after = self.held(out)
-            self.assertEqual({rel for rel in after if rel.startswith("sounds/")}, {kept, other, name(ONE), name(TWO)})
+            index = json.loads(after["sounds_zz.json"])
+            banks = set(index["banks"].values())
+            self.assertEqual({rel for rel in after if rel.startswith("sounds/")},
+                             {kept, other, name(ONE), name(TWO), *banks})
             self.assertEqual(sorted(p.name for p in (out / "sounds/zz").iterdir()),
-                             sorted(Path(rel).name for rel in (kept, name(ONE), name(TWO))))
+                             sorted(Path(rel).name for rel in (kept, name(ONE), name(TWO), "banks")))
             self.assertEqual((after[kept], after[other], after[name(ONE)], after[name(TWO)]), (b"old", b"old", ONE, TWO))
             for rel in ("release_zz_eu.json", "release_yy_eu.json", "music_zz.json"):
                 self.assertEqual(after[rel], before[rel])
@@ -614,7 +673,7 @@ class Writing(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             self.write(out, {"Spoken": {"Hi": ["Fly"]}})
-            self.assertEqual(json.loads((out / "sounds_zz.json").read_text())["effects"]["Hi"]["note"], 60)
+            self.assertEqual(json.loads((out / "sounds_zz.json").read_text())["sounds"]["Hi"]["note"], 60)
             with self.assertRaisesRegex(RuntimeError, "0 candidates for the effect Hi"):
                 self.write(out, {"SoundEffect": {"Hi": ["Fly"]}})
 
@@ -720,9 +779,9 @@ class Curated(unittest.TestCase):
 
 
 class Committed(unittest.TestCase):
-    """the committed sidecars and bodies, as far as the tree holds them without a disc"""
+    """the committed indexes, banks' files and bodies, as far as the tree holds them without a disc"""
 
-    def test_a_game_ships_a_sidecar_of_exactly_the_effects_curated_for_it_and_none_with_nothing_curated(self):
+    def test_a_game_ships_an_index_of_exactly_the_effects_curated_for_it_and_none_with_nothing_curated(self):
         for game_key, game in games.GAMES.items():
             with self.subTest(game=game_key):
                 words = sorted(word for held in sounds.curated(game_key).values() for word in held)
@@ -730,33 +789,48 @@ class Committed(unittest.TestCase):
                 self.assertEqual(side.exists(), bool(words))
                 self.assertEqual((SITE / game["sounds_dir"]).exists(), bool(words))
                 if words:
-                    self.assertEqual(list(json.loads(side.read_text())["effects"]), words,
+                    self.assertEqual(list(json.loads(side.read_text())["sounds"]), words,
                                      f"{side.name} is not of the curated effects: emit the sound again")
 
-    def test_an_effect_s_tones_answer_for_exactly_the_banks_under_which_the_map_places_what_asks_for_it(self):
+    def test_a_sound_is_asked_for_under_exactly_the_banks_under_which_the_map_places_what_asks_for_it(self):
         for game_key, game in games.GAMES.items():
             side = SITE / game["sounds_file"]
             if not side.exists():
                 continue
             doc = json.loads(side.read_text())
-            stood = sounds.standing(json.loads((SITE / game["data_file"]).read_text()), doc["levels"])
+            data = json.loads((SITE / game["data_file"]).read_text())
+            stood = sounds.standing(data, doc["levels"])
             for held in sounds.curated(game_key).values():
                 for word, kinds in held.items():
                     with self.subTest(game=game_key, word=word):
-                        self.assertEqual(list(doc["effects"][word]["tones"]), sounds.asked(stood, kinds),
+                        asked = sorted(doc["sounds"][word]["in"] + doc["sounds"][word]["silent"])
+                        self.assertEqual(asked, sounds.asked(stood, kinds),
                                          f"{side.name} is not of the map's objects: emit the sound again")
+            kinds = {kind for held in sounds.curated(game_key).values() for word in held for kind in held[word]}
+            self.assertEqual(doc["unbuilt"], sounds.unbuilt(data, sounds.census(game_key, game), kinds),
+                             f"{side.name} is not of the census's builds: emit the sound again")
 
-    def test_a_sidecar_is_as_the_emit_writes_one_and_names_each_body_for_bytes_the_spu_s_model_plays(self):
+    def test_an_index_and_its_banks_files_are_as_the_emit_writes_them_and_name_each_body_for_bytes_the_spu_s_model_plays(self):
         for game_key, game in games.GAMES.items():
             side = SITE / game["sounds_file"]
             if not side.exists():
                 continue
             doc = json.loads(side.read_text())
             self.assertEqual(side.read_text(), json.dumps(doc, indent=1))
-            self.assertEqual(doc.get("game"), game_key, f"{side.name} is of another game: emit the sound again")
-            files = sounds.named(doc, game["sounds_dir"])
-            self.assertTrue(files, side.name)
-            for file in files:
+            self.assertEqual((doc.get("format"), doc.get("game")), (sounds.FORMAT, game_key),
+                             f"{side.name} is of another format or game: emit the sound again")
+            self.assertEqual(sorted(sounds.named(doc, game["sounds_dir"])), sorted(doc["banks"].values()))
+            bodies = set()
+            for bank, file in doc["banks"].items():
+                with self.subTest(file=file):
+                    text = (SITE / file).read_text()
+                    held = json.loads(text)
+                    self.assertEqual(text, json.dumps(held, indent=1))
+                    self.assertEqual(sounds.bank_file(game, bank, text), file)
+                    self.assertEqual((held["format"], held["game"], held["bank"]), (sounds.FORMAT, game_key, bank))
+                    bodies |= sounds.named(held, game["sounds_dir"])
+            self.assertTrue(bodies, side.name)
+            for file in bodies:
                 with self.subTest(file=file):
                     held = (SITE / file).read_bytes()
                     self.assertEqual(sounds.body_file(game, held), file)

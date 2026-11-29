@@ -106,7 +106,6 @@ test("a card's Sounds show the list its model says from the place in view", asyn
       "HintFly",
       state.lvl,
       state.path,
-      m.unbuiltOf("AO", "HintFly"),
     );
     const want = m.cardList("AO", "HintFly", offer).map(({ name, note, sounds }) => ({
       name,
@@ -154,6 +153,77 @@ test("a sound with no note is described by nothing, the game's word its title al
   const quiet = (b) => document.getElementById(b.getAttribute("aria-describedby"))?.textContent;
   await expect.poll(() => sound(page, CIRCLING).evaluate(quiet)).toBe("");
   await expect(sound(page, CIRCLING)).toHaveAttribute("title", "HintFly");
+});
+
+test("a card's list kept for a place is listed again from another place by that place's offer", async ({
+  page,
+}) => {
+  await card(page, "HintFly", { folds: { sounds: true } });
+  await expect(sound(page, CIRCLING)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => (location.hash = "#AO/D7/11"));
+  await settle(page, { game: "AO", level: "D7", path: 11 });
+  await opened(page, "HintFly");
+  await expect(page.locator(".sl-group > .sl-note")).toHaveText(
+    "silent in Scrabania Escape, as in the game",
+  );
+});
+
+test("a card's Sounds say they are loading until their files are in", async ({ page }) => {
+  let land;
+  const landed = new Promise((done) => (land = done));
+  await page.route("**/sounds_ao.json", async (route) => {
+    await landed;
+    await route.continue();
+  });
+  await card(page, "HintFly", { folds: { sounds: true } });
+  await expect(line(page)).toHaveText("Loading sounds…");
+  land();
+  await expect(sound(page, CIRCLING)).toBeVisible();
+  await expect(line(page)).toHaveText("");
+});
+
+test("a bank's file that does not come leaves its sounds listed and marked, and a press asks for it again and plays", async ({
+  page,
+}) => {
+  let failing = true;
+  await page.route("**/sounds/ao/banks/E1SNDFX.*.json", (route) =>
+    failing ? route.fulfill({ status: 500, body: "" }) : route.continue(),
+  );
+  await page.route(`**${HUM}`, (route) => route.fulfill({ body: LONG }));
+  await card(page, "HintFly", { folds: { sounds: true } });
+  const circling = sound(page, CIRCLING);
+  await expect(circling).toHaveAccessibleDescription(
+    /This sound did not load\. Press it to try again\./,
+  );
+  failing = false;
+  await circling.click();
+  await expect.poll(async () => (await preview(page)).sounding, POLL).toBe(1);
+  await expect(circling).not.toHaveAccessibleDescription(/did not load/);
+});
+
+test("a press of a sound whose bank's file did not come wakes the page's sound ahead of asking for the file again", async ({
+  page,
+}) => {
+  let failing = true;
+  let land;
+  const landed = new Promise((done) => (land = done));
+  await page.route("**/sounds/ao/banks/E1SNDFX.*.json", async (route) => {
+    if (failing) return route.fulfill({ status: 500, body: "" });
+    await landed;
+    await route.continue();
+  });
+  await page.route(`**${HUM}`, (route) => route.fulfill({ body: LONG }));
+  await card(page, "HintFly", { folds: { sounds: true } });
+  const circling = sound(page, CIRCLING);
+  await expect(circling).toHaveAccessibleDescription(/did not load/);
+  failing = false;
+  await circling.click();
+  await expect.poll(() => page.evaluate(() => window.__audio.audioState()), POLL).toBe("running");
+  expect((await preview(page)).started).toBe(0);
+  land();
+  await expect.poll(async () => (await preview(page)).sounding, POLL).toBe(1);
+  await page.unrouteAll({ behavior: "ignoreErrors" });
 });
 
 test("a card seen while the map holds an edit voices its sounds by the levels as they shipped", async ({
@@ -218,11 +288,12 @@ test("a press plays on the preview bus the voice its bank gives, at the card's l
   await expect.poll(async () => (await preview(page)).started, POLL).toBe(1);
   const { played, want } = await page.evaluate(async () => {
     const at = (file) => import(new URL(`js/${file}`, location.href).href);
-    const [{ pressVoices }, { loadSounds }, { cardsOf }] = await Promise.all(
+    const [{ pressVoices }, { loadBank, loadSounds }, { cardsOf }] = await Promise.all(
       ["chrome/soundmix.js", "data/data.js", "model/soundcards.js"].map(at),
     );
     const [red] = cardsOf("AO", "UXB");
-    const request = { sounds: await loadSounds("AO"), bank: "RFSNDFX", calls: red.calls };
+    const sounds = await loadSounds("AO");
+    const request = { sounds, bank: await loadBank(sounds, "RFSNDFX"), calls: red.calls };
     const { level, voices } = pressVoices(request, () => 0);
     const [{ rate, left, right, wet }] = voices;
     return { played: window.__audio.playedOn("preview"), want: { rate, left, right, wet, level } };

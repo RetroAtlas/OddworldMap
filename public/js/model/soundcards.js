@@ -4,7 +4,7 @@
 import { soundId } from "./soundid.js";
 
 // the bank a path sounds through, its level's ender's where it carries a section and else its
-// level's own, or null where a sidecar names none for it
+// level's own, or null where an index names none for it
 export const bankOf = (sounds, lvl, path) => {
   const level = sounds.levels[lvl.short];
   return (path.section ? level?.ender : level)?.bank ?? null;
@@ -52,24 +52,13 @@ function sanitizeEntry(e) {
 
 const record = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 
-// the paths of a type the console builds none of, by level, each level's a list of path ids: the
-// lists kept whole, or null where none is
-function sanitizeUnbuilt(u) {
-  if (!record(u)) return null;
-  const kept = Object.entries(u).filter(
-    ([, ids]) => Array.isArray(ids) && ids.length && ids.every(Number.isInteger),
-  );
-  return kept.length ? Object.fromEntries(kept) : null;
-}
-
-// a type's record: its sounds in order, an id named twice keeping its first, and the paths the
-// console builds none of it on, or null where it has no sound
+// a type's record: its sounds in order, an id named twice keeping its first, or null where it has
+// no sound
 function sanitizeType(t) {
   if (!record(t)) return null;
   const sounds = Array.isArray(t.sounds) ? t.sounds.map(sanitizeEntry).filter(Boolean) : [];
   const kept = sounds.filter((e, n) => sounds.findIndex((other) => other.id === e.id) === n);
-  const unbuilt = sanitizeUnbuilt(t.unbuilt);
-  return kept.length ? { sounds: kept, ...(unbuilt && { unbuilt }) } : null;
+  return kept.length ? { sounds: kept } : null;
 }
 
 // by game and type, each type's record, so a missing or garbage file never breaks a card
@@ -94,15 +83,14 @@ export function setSoundCards(raw) {
 
 // a type's entries in a game, in the order its card lists them
 export const cardsOf = (game, type) => cards[game]?.[type]?.sounds ?? [];
-// the paths of a game the console builds none of a type on, by level
-export const unbuiltOf = (game, type) => cards[game]?.[type]?.unbuilt ?? {};
 
 const placeKey = (lvl, path) => (path.section ? `${lvl.short} ender` : lvl.short);
 
 // where levels place a type the console builds: each level, or its ender's part where a path
 // carries a section, in their order, with the bank it sounds through, its name and how many of the
-// type stand there, a path the console builds none of it on standing for none
-export function placesOf(levels, sounds, type, unbuilt = {}) {
+// type stand there, a path the index says the console builds none of it on standing for none
+export function placesOf(levels, sounds, type) {
+  const unbuilt = sounds.unbuilt[type] ?? {};
   const out = new Map();
   for (const lvl of levels)
     for (const path of lvl.paths) {
@@ -122,20 +110,23 @@ export function placesOf(levels, sounds, type, unbuilt = {}) {
 }
 
 // whether a sound sounds in a bank: true where a call of it keys a tone there, false where every
-// call keys none, and null where the sidecar carries none of the bank for a call, which says
-// nothing of the game
+// call keys none, and null where the index says neither of the bank for a call, which says nothing
+// of the game
 function keys(entry, sounds, bank) {
-  const tones = entry.calls.map((call) => sounds.effects[call.effect]?.tones[bank]);
-  if (tones.some((held) => held?.length)) return true;
-  return tones.includes(undefined) ? null : false;
+  const held = entry.calls.map(({ effect }) => {
+    const one = sounds.sounds[effect];
+    return one?.in.includes(bank) ? true : one?.silent.includes(bank) ? false : null;
+  });
+  if (held.includes(true)) return true;
+  return held.includes(null) ? null : false;
 }
 
 // each of a type's sounds as its card offers it: voiced in the level in view where the type stands
 // and its bank keys it, else in the level where most of the type stand among those whose bank does,
 // which it names, with the level in view named where its bank keys none of it; none of a sound
 // keyed nowhere its type stands
-export function cardSounds(entries, sounds, levels, type, lvl, path, unbuilt = {}) {
-  const places = placesOf(levels, sounds, type, unbuilt);
+export function cardSounds(entries, sounds, levels, type, lvl, path) {
+  const places = placesOf(levels, sounds, type);
   const here = places.find((p) => p.key === placeKey(lvl, path)) ?? null;
   return entries.flatMap((entry) => {
     const heard = places.filter((p) => keys(entry, sounds, p.bank));
@@ -166,8 +157,12 @@ export const UNPLAYED = {
   offline: "Sounds aren't kept for offline use yet.",
   unloaded: "This sound did not load. Press it again to try again.",
   unlisted: "These sounds did not load. Open the card again to try again.",
+  unfiled: "This sound did not load. Press it to try again.",
   released: "A card's sounds play on the release the map is built on.",
 };
+
+// what a list says while its files are coming
+export const LOADING = "Loading sounds…";
 
 // a card's Sounds summary: how many sounds the type has in the game in hand, or none on a release
 export const soundsSummary = (count, game, release = null) =>

@@ -1,13 +1,13 @@
 // The list of a type's sounds as a card offers them, grouped as the catalogue groups them: a toggle a
 // sound that plays and stops it, and a line where none can play. The player is reached by window events.
 
-import { loadSounds } from "../data/data.js";
+import { loadBank, loadSounds } from "../data/data.js";
 import { pristineLevels } from "../data/edits.js";
-import { UNPLAYED, cardList, cardSounds, cardsOf, unbuiltOf } from "../model/soundcards.js";
-import { pressList } from "../ui/audio.js";
+import { LOADING, UNPLAYED, cardList, cardSounds, cardsOf } from "../model/soundcards.js";
+import { pressList, ready } from "../ui/audio.js";
 
-const landed = new Map(); // a game's sidecar once it is in, so a list built again stands at once
-const stalled = new Map(); // a list whose sidecar failed with no connection, to the asking of it again
+const landed = new Map(); // a list's files once they are in, by its game, type and place, so it stands at once
+const stalled = new Map(); // a list whose files failed with no connection, to the asking of them again
 let presses = null;
 let named = 0; // the headings and notes given an id, which their buttons point at
 
@@ -28,9 +28,24 @@ function say(list, line) {
 function press(button, request) {
   const list = button.closest(".sl-list");
   say(list, "");
+  if (!request.bank) return fetched(button, request);
   const asked = presses.press(button.dataset.sound, request, list);
   mark();
   if (asked === "unheard") say(list, UNPLAYED.mute);
+}
+
+// a sound whose bank's file did not come with its list, asked for again at a press and played once in
+function fetched(button, request) {
+  ready();
+  loadBank(request.sounds, request.named).then((file) => {
+    if (!file) {
+      const why = navigator.onLine === false ? UNPLAYED.offline : UNPLAYED.unfiled;
+      return say(button.closest(".sl-list"), why);
+    }
+    request.bank = file;
+    button.closest(".sl-sound")?.querySelector(".sl-unfiled")?.remove();
+    press(button, request);
+  });
 }
 
 // whatever the lists have sounding or on its way, let go
@@ -70,8 +85,9 @@ function button({ key, label, as, title }, request, described) {
 }
 
 // a group's heading over its sounds, a silence they share under it, each sound's notes beside it,
-// a sound with none described by the list's quiet element
-function build(groups, sounds, quiet) {
+// each press asking of the index and the file of the bank its sound is voiced in, a sound with no
+// note described by the list's quiet element
+function build(groups, sounds, held, quiet) {
   return groups.map(({ name, note, sounds: listed }) => {
     const group = document.createElement("div");
     group.className = "sl-group";
@@ -88,18 +104,34 @@ function build(groups, sounds, quiet) {
       const row = document.createElement("div");
       row.className = "sl-sound";
       const own = sound.notes.length ? noted(sound.notes.join(" · ")) : null;
-      const described = [own, shared].filter(Boolean).map((n) => n.id);
-      row.append(
-        button(sound, { sounds, ...sound.request }, described.length ? described : [quiet]),
-      );
+      const banked = sound.request.bank;
+      const unfiled = held.has(banked) ? null : noted(UNPLAYED.unfiled);
+      unfiled?.classList.add("sl-unfiled");
+      const described = [own, unfiled, shared].filter(Boolean).map((n) => n.id);
+      const request = { sounds, ...sound.request, named: banked, bank: held.get(banked) };
+      row.append(button(sound, request, described.length ? described : [quiet]));
       if (own) row.append(own);
+      if (unfiled) row.append(unfiled);
       group.append(row);
     }
     return group;
   });
 }
 
-// a type's sounds as a card offers them from the place in view, filled once its game's sidecar is in
+// what a list offers from a place, with its game's index and the files that came of the banks it
+// voices its sounds in, whether every one did, or null where the index failed
+async function listed(G, type, lvl, path) {
+  const sounds = await loadSounds(G.id);
+  if (!sounds) return null;
+  const offer = cardSounds(cardsOf(G.id, type), sounds, pristineLevels(G), type, lvl, path);
+  const named = [...new Set(offer.map(({ bank }) => bank))];
+  const files = await Promise.all(named.map((bank) => loadBank(sounds, bank)));
+  const held = new Map(named.flatMap((bank, n) => (files[n] ? [[bank, files[n]]] : [])));
+  return { sounds, offer, held, whole: held.size === named.length };
+}
+
+// a type's sounds as a card offers them from the place in view, filled once its game's index and the
+// files of its banks are in
 export function soundList(G, type, lvl, path) {
   const list = document.createElement("div");
   list.className = "sl-list";
@@ -111,25 +143,16 @@ export function soundList(G, type, lvl, path) {
   quiet.id = `sl-quiet-${++named}`;
   quiet.hidden = true;
   list.append(why, quiet);
-  const fill = (sounds) => {
-    const levels = pristineLevels(G);
-    const offer = cardSounds(
-      cardsOf(G.id, type),
-      sounds,
-      levels,
-      type,
-      lvl,
-      path,
-      unbuiltOf(G.id, type),
-    );
+  const key = `${G.id} ${type} ${lvl.short} ${path.id}`;
+  const fill = ({ sounds, offer, held }) => {
     why.textContent = "";
-    why.before(...build(cardList(G.id, type, offer), sounds, quiet.id));
+    why.before(...build(cardList(G.id, type, offer), sounds, held, quiet.id));
   };
   const ask = () =>
-    loadSounds(G.id).then((sounds) => {
-      if (sounds) {
-        landed.set(G.id, sounds);
-        fill(sounds);
+    listed(G, type, lvl, path).then((got) => {
+      if (got) {
+        if (got.whole) landed.set(key, got);
+        fill(got);
       } else if (navigator.onLine === false) {
         why.textContent = UNPLAYED.offline;
         stalled.set(list, ask);
@@ -137,8 +160,11 @@ export function soundList(G, type, lvl, path) {
     });
   if (G.release) why.textContent = UNPLAYED.released;
   else if (typeof AudioContext !== "function") why.textContent = UNPLAYED.mute;
-  else if (landed.has(G.id)) fill(landed.get(G.id));
-  else ask();
+  else if (landed.has(key)) fill(landed.get(key));
+  else {
+    why.textContent = LOADING;
+    ask();
+  }
   return list;
 }
 

@@ -16,19 +16,20 @@ from oddmap.fixed import s16  # noqa: E402
 
 
 class PortLiterals(Literals):
-    """the numbers the test holds the port to are the model's, over the sidecars the viewer ships and over the
-    tones the test makes up"""
-    # each call the test makes of a sidecar it names, as written, and how often: one more is a run to make here
-    KEYED = {'keyed(AO, "HintFly", "E1SNDFX", volume)': 2, 'keyed(AO, "HintFly", "E1SNDFX", 24, to)': 3,
-             'keyed(AO, "HintFly", bank, 24, to)': 1, 'keyed(AO, "HintFly", "E1SNDFX", volume, to)': 1,
-             "keyed(sounds, effect, bank, 0)": 2, "keyed(sounds, effect, bank, 0, null)": 1,
-             "keyed(sounds, effect, bank, handed)": 1, 'keyed(AE, "RedTick", "MINES", volume)': 1,
-             'keyed(theirs, "RedTick", "MINES", volume)': 1, 'keyed(sounds, "Row", "BANK", 0)': 1,
-             'keyed(sounds, "Row", "BANK", 0, 0)': 1,
+    """the numbers the test holds the port to are the model's, over the indexes and banks' files the viewer ships
+    and over the tones the test makes up"""
+    # each call the test makes of an index it names, as written, and how often: one more is a run to make here
+    KEYED = {'keyed(AO, "HintFly", E1, volume)': 2, 'keyed(AO, "HintFly", E1, 24, to)': 3,
+             'keyed(AO, "HintFly", BANKS.AO[bank], 24, to)': 1, 'keyed(AO, "HintFly", E1, volume, to)': 1,
+             "keyed(sounds, effect, BANKS[sounds.game][bank], 0)": 1, "keyed(sounds, effect, held, 0)": 1,
+             "keyed(sounds, effect, held, 0, null)": 1, "keyed(sounds, effect, BANKS[sounds.game][bank], handed)": 1,
+             'keyed(AE, "RedTick", MINES, volume)': 1, 'keyed(theirs, "RedTick", MINES, volume)': 1,
+             'keyed(sounds, "Row", bank, 0)': 1, 'keyed(sounds, "Row", bank, 0, 0)': 1,
              # the port's silence and its refusals, which no model answers
-             'keyed(AO, "HintFly", "NOWHERE", 50, 7)': 1, 'keyed(AE, "RedTick", "NOWHERE", 50, 7)': 1,
-             'keyed(AO, effect, "E1SNDFX", 50, 7)': 1, 'keyed(AE, "HintFly", "MINES", 50, 7)': 1,
-             'keyed(none, "RedTick", "MINES", 35)': 1, 'keyed(none, "Bell", "MINES", 35)': 1}
+             'keyed(AO, "HintFly", NOWHERE, 50, 7)': 1, 'keyed(AE, "RedTick", NOWHERE, 50, 7)': 1,
+             'keyed(AO, effect, E1, 50, 7)': 1, 'keyed(AE, "HintFly", MINES, 50, 7)': 1,
+             'keyed(none, "RedTick", MINES, 35)': 1, 'keyed(none, "Bell", MINES, 35)': 1}
+    NAMED = "E1"                    # the test's name for the file of the bank it asks most of
     MADE = 6                        # the calls it makes of a row of its own, a game's key in hand
     # how often the test asks each thing a model answers: once more is a run for a test here to make
     ASKED = {"asked": 6, "balance": 1, "bend": 1, "clamp": 2, "gain": 2, "keyed": 28, "main": 1, "pitch": 8,
@@ -44,17 +45,21 @@ class PortLiterals(Literals):
         return made, made.tones[self.row.program][0]
 
     def test_the_calls_the_test_makes_are_the_ones_made_here(self):
-        self.assertEqual(collections.Counter(re.findall(r"\bkeyed\(\w+, [^()]*\)", self.law)), self.KEYED)
+        self.assertEqual(collections.Counter(re.findall(r"\bkeyed\(\w+, (?:[^()]|\(\w+\))*\)", self.law)), self.KEYED)
         self.assertEqual(len(re.findall(r"\bkeyed\(made\(", self.law)), self.MADE)
         self.assertEqual(collections.Counter(re.findall(rf"\b({'|'.join(self.ASKED)})\(", self.law)), self.ASKED)
-        self.stands(self.law, 'const site = new URL("../../public/", import.meta.url); const sidecar = (game) => '
-                    'JSON.parse(readFileSync(new URL(`sounds_${game}.json`, site), "utf8")); '
+        self.stands(self.law, 'const site = new URL("../../public/", import.meta.url); const load = (file) => '
+                    'JSON.parse(readFileSync(new URL(file, site), "utf8")); '
                     f"const [{', '.join(self.games)}] = {json.dumps([key.lower() for key in self.games])}"
-                    ".map(sidecar);")
+                    ".map((game) => load(`sounds_${game}.json`));")
+        self.stands(self.law, "const BANKS = Object.fromEntries([AO, AE].map(({game, banks}) => [game, "
+                    "Object.fromEntries(Object.entries(banks).map(([bank, file]) => [bank, load(file)]))]));")
         for key in self.games:
             self.assertEqual(voice_trace.GAMES[key]["sounds_file"], f"sounds_{key.lower()}.json")
-        self.stands(self.law, f"const ROW = {self.GAME}.effects.{self.WORD};")
-        self.stands(self.law, "const made = (game, row) => ({game, effects: {Row: row}});")
+        self.stands(self.law, f"const [{self.NAMED}, MINES] = [BANKS.{self.GAME}.{self.BANK}, BANKS.AE.MINES];")
+        self.stands(self.law, f"const ROW = {self.GAME}.sounds.{self.WORD};")
+        self.stands(self.law, "const made = (game, row) => ({game, sounds: {Row: row}}); const filed = (row, tones) => "
+                    "({tones, keys: {[`${row.program}/${row.note}`]: tones.map((_, n) => n)}});")
         self.digested(self.law)
 
     TOLD = ("file", "pitch", "left", "right", "adsr1", "adsr2", "reverb", "priority", "rate")
@@ -68,9 +73,10 @@ class PortLiterals(Literals):
         self.stands(self.law, "const told = (sounds, voice) => [voice.file, voice.pitch, voice.left, voice.right, "
                     "voice.adsr1, voice.adsr2, voice.reverb, voice.priority, "
                     "...Object.values(sounded(voice, sounds.volume))];")
-        self.stands(self.law, "const swept = (sounds) => Object.entries(sounds.effects).flatMap(([effect, row]) => "
-                    "Object.keys(row.tones).map((bank) => JSON.stringify([effect, bank, keyed(sounds, effect, bank, 0)"
-                    ".map((v) => told(sounds, v))])));")
+        self.stands(self.law, "const under = (row) => [...row.in, ...row.silent].sort();")
+        self.stands(self.law, "const swept = (sounds) => Object.entries(sounds.sounds).flatMap(([effect, row]) => "
+                    "under(row).map((bank) => {const voices = keyed(sounds, effect, BANKS[sounds.game][bank], 0); "
+                    "return JSON.stringify([effect, bank, voices.map((v) => told(sounds, v))]);}));")
         self.stands(self.law, 'assert.equal(createHash("sha1").update(lines.join("\\n")).digest("hex"), '
                     "LAW[sounds.game]);")
         for key in self.games:
@@ -95,7 +101,7 @@ class PortLiterals(Literals):
                     + "]) for (const [effect, bank, volume, half, handed, side] of calls) {"
                     "const said = `${sounds.game} ${effect} ${bank} at ${volume}, half scale ${half}`; "
                     "assert.equal(asked(sounds, effect, volume, half), handed, said); "
-                    "const [voice] = keyed(sounds, effect, bank, handed); "
+                    "const [voice] = keyed(sounds, effect, BANKS[sounds.game][bank], handed); "
                     "assert.deepEqual([voice.left, voice.right], [side, side], said);}")
         for key, rows in (("AO", 7), ("AE", 8)):
             tables = self.games[key]
@@ -116,11 +122,11 @@ class PortLiterals(Literals):
         for volume, part in self.table(self.law, "for (const [volume, part] of ", after, 16):
             self.assertEqual(voice.thirds(volume), part, volume)
 
-    def test_the_sides_the_test_holds_a_sidecar_to_under_the_game_it_says_are_that_game_s_model_s(self):
+    def test_the_sides_the_test_holds_an_index_to_under_the_game_it_says_are_that_game_s_model_s(self):
         self.stands(self.law, 'const theirs = {...AE, game: "AO"};')
-        after = (') {const [own] = keyed(AE, "RedTick", "MINES", volume); '
+        after = (') {const [own] = keyed(AE, "RedTick", MINES, volume); '
                  "assert.deepEqual([own.left, own.right], [side, side], `${volume}`); "
-                 'const [told] = keyed(theirs, "RedTick", "MINES", volume); '
+                 'const [told] = keyed(theirs, "RedTick", MINES, volume); '
                  "assert.deepEqual([told.left, told.right], [other, other], `${volume} by Oddysee's law`);}")
         theirs = self.games["AE"]._replace(game="AO")
         for volume, side, other in self.table(self.law, "for (const [volume, side, other] of ", after, 15):
@@ -130,18 +136,18 @@ class PortLiterals(Literals):
         named = self.one(self.law, r"for \(const game of \[undefined, ([^\]]*)\]\) \{const none = \{\.\.\.AE, game\};")
         for game in [None, *json.loads(f"[{named}]")]:
             self.refused("no build of the library", voice.build, game)
-        asked = (r'assert\.throws\(\(\) => (keyed\(none, "\w+", "MINES", 35\)|asked\(none, "\w+", 35, false\)|'
+        asked = (r'assert\.throws\(\(\) => (keyed\(none, "\w+", MINES, 35\)|asked\(none, "\w+", 35, false\)|'
                  r"pitch\(game, 60, tone\(\)\)|sides\(game, 50, 64, tone\(\)\)), /no build of the library/, `\$\{game\}`\);")
         self.assertEqual(len(re.findall(asked, self.law)), 6)
 
     def test_the_sides_the_test_holds_a_volume_to_are_the_models(self):
-        after = f') {{const [held] = keyed({self.GAME}, "{self.WORD}", "{self.BANK}", volume);'
+        after = f') {{const [held] = keyed({self.GAME}, "{self.WORD}", {self.NAMED}, volume);'
         for volume, side in self.table(self.law, "for (const [volume, side] of ", after, 25):
             self.assertEqual(self.voice(self.BANK, volume)["left"], side, volume)
 
     def test_the_pitches_the_test_holds_a_changed_voice_to_are_the_models(self):
         low, high, volume = -260, 260, 24
-        hum = f'keyed({self.GAME}, "{self.WORD}", "{self.BANK}", {volume}, to)'
+        hum = f'keyed({self.GAME}, "{self.WORD}", {self.NAMED}, {volume}, to)'
         self.stands(self.law, f"for (let to = {low}; to <= {high}; to++) {{if (to === 0) continue; "
                     f"const [{{pitch: word}}] = {hum}; if (runs.at(-1) !== word) runs.push(to, word);}}")
         runs = []
@@ -163,7 +169,7 @@ class PortLiterals(Literals):
     def test_the_words_the_test_digests_of_the_hum_at_every_pitch_that_reads_its_table_are_the_models(self):
         low, high, volume = -4607, 0x7FFF, 24
         after = (f") {{const words = []; for (let to = {low}; to <= {high:#x}; to++) {{const [{{pitch: word}}] = "
-                 f'keyed({self.GAME}, "{self.WORD}", bank, {volume}, to);')
+                 f'keyed({self.GAME}, "{self.WORD}", BANKS.{self.GAME}[bank], {volume}, to);')
         sha = self.one(self.law, r'const sha = "([0-9a-f]{40})"; for \(const bank of ')
         for bank in self.table(self.law, "for (const bank of ", after, 3):
             made = voice_trace.calls(self.tables, self.WORD, bank, [volume], range(low, high + 1))["calls"]
@@ -183,7 +189,7 @@ class PortLiterals(Literals):
         coarse = int(self.one(self.law, rf"sounded\(held, {re.escape(main)}, (\d+)\)\.rate"))
         self.stands(self.law, f"assert.equal(sounded(held, {main}, {coarse}).rate, "
                     f"{text(self.voice(self.BANK, volume, to, coarse)['rate'])});")
-        self.stands(self.law, f'assert.equal(sounded(keyed({self.GAME}, "{self.WORD}", "{self.BANK}", volume)[0], '
+        self.stands(self.law, f'assert.equal(sounded(keyed({self.GAME}, "{self.WORD}", {self.NAMED}, volume)[0], '
                     f"{main}).rate, {text(self.voice(self.BANK, volume)['rate'])});")
 
     def test_the_pitches_the_test_asks_of_tones_of_its_own_are_the_models(self):
@@ -246,13 +252,11 @@ class PortLiterals(Literals):
         for word in words:
             self.refused("no fixed volume", voice.gain, int(word, 0))
 
-    def rows(self):
-        """the three rows the test makes of tones of its own, each from its making to the next one's"""
-        self.stands(self.law, f"const HUM = ROW.tones.{self.BANK}[0];")
-        self.assertEqual(sorted(tones(self.law)), ["falls", "loud", "one", "sharp", "shifted", "two", "under"])
-        made = self.law.split("const row = {")[1:]
-        self.assertEqual(len(made), 3)
-        return made
+    def own_tones(self):
+        """the test's hum is the tone the hint fly's row keys in the bank it asks most of, and the tones it
+        makes of it are its own"""
+        self.stands(self.law, f"const [HUM] = tones(ROW, {self.NAMED});")
+        self.assertEqual(sorted(tones(self.law)), ["below", "falls", "loud", "one", "sharp", "shifted", "two"])
 
     def tone(self, name):
         """(a bank whole and centred, its one tone) for a tone the test makes of the hum's"""
@@ -260,14 +264,15 @@ class PortLiterals(Literals):
         return made, made.tones[self.row.program][0]
 
     def test_the_voices_the_test_holds_of_a_row_of_two_tones_of_its_own_are_the_models(self):
-        text = self.rows()[0]
-        names = self.one(text, r"^\.\.\.ROW, tones: \{BANK: \[(\w+(?:, \w+)*)\]\}\};").split(", ")
-        volume, to, held = self.one(text, r'assert\.deepEqual\(keyed\(made\("AO", row\), "Row", "BANK", (\d+), (-?\d+)\), '
-                                    r"\[(.*?)\]\); assert\.notDeepEqual")
+        self.own_tones()
+        text = self.law
+        names, volume, to, held = self.one(text, r'assert\.deepEqual\(keyed\(made\("AO", ROW\), "Row", filed\(ROW, '
+                                           r"\[(\w+(?:, \w+)*)\]\), (\d+), (-?\d+)\), \[(.*?)\]\); assert\.notDeepEqual")
+        names = names.split(", ")
         held = re.findall(r'\{file: "(\w+)", pitch: repitch\((\d+), (\d+), (\w+)\), left: sides\("AO", (\d+), (\d+), \4\)'
                           r'\[0\], right: sides\("AO", \5, \6, \4\)\[1\], adsr1: ([\w.]+), adsr2: ([\w.]+), '
                           r"reverb: (\w+), priority: (\d+)\}", held)
-        got = voice_trace.call(self.sidecar(self.law, names), "Row", "BANK", int(volume), int(to))
+        got = voice_trace.call(self.indexed(self.law, names), "Row", "BANK", int(volume), int(to))
         self.assertEqual(([name for _, _, _, name, *_ in held], len(got)), (names, 2))
 
         def word(named):
@@ -286,13 +291,14 @@ class PortLiterals(Literals):
         self.assertNotEqual(got[0]["pitch"], got[1]["pitch"])
 
     def test_a_pitch_of_none_and_one_of_zero_part_on_the_model_as_the_test_has_them_part(self):
-        text = self.rows()[1]
-        made = self.sidecar(self.law, [self.one(text, r"^\.\.\.ROW, tones: \{BANK: \[(\w+)\]\}\};")])
-        volume, to, note, fine, name = self.one(text, r'assert\.equal\(keyed\(made\("AO", row\), "Row", "BANK", (\d+), '
+        self.own_tones()
+        text = self.law
+        made = self.indexed(self.law, [self.one(text, r"const bank = filed\(ROW, \[(\w+)\]\); assert\.equal\(")])
+        volume, to, note, fine, name = self.one(text, r'assert\.equal\(keyed\(made\("AO", ROW\), "Row", bank, (\d+), '
                                                 r"(-?\d+)\)\[0\]\.pitch, repitch\((\d+), (-?\d+), (\w+)\)\);")
         changed = voice_trace.call(made, "Row", "BANK", int(volume), int(to))[0]["pitch"]
         self.assertEqual(changed, voice.repitch(int(note), int(fine), self.tone(name)[1]))
-        self.stands(text, f'assert.equal(keyed(made("AO", row), "Row", "BANK", {volume})[0].pitch, '
+        self.stands(text, f'assert.equal(keyed(made("AO", ROW), "Row", bank, {volume})[0].pitch, '
                     f'pitch("AO", {note}, {name})); '
                     f'assert.notEqual(repitch({note}, {fine}, {name}), pitch("AO", {note}, {name}));')
         keyed = voice_trace.call(made, "Row", "BANK", int(volume))[0]["pitch"]
@@ -300,12 +306,13 @@ class PortLiterals(Literals):
         self.assertNotEqual(changed, keyed)
 
     def test_a_tone_that_reads_off_the_table_as_keyed_is_refused_by_the_model_as_the_test_has_it(self):
-        text = self.rows()[2]
-        note, name = self.one(text, r"^\.\.\.ROW, note: (\d+), tones: \{BANK: \[(\w+)\]\}\};")
-        made = self.sidecar(self.law, [name], note=int(note))
+        self.own_tones()
+        text = self.law
+        note, name = self.one(text, r"const row = \{\.\.\.ROW, note: (\d+)\}; const bank = filed\(row, \[(\w+)\]\);")
+        made = self.indexed(self.law, [name], note=int(note))
         above, fine = self.one(text, rf"assert\.doesNotThrow\(\(\) => repitch\((\d+), (\d+), {name}\)\);")
         voice.repitch(int(above), int(fine), self.tone(name)[1])
-        refusals = re.findall(r'assert\.throws\(\(\) => keyed\(made\("AO", row\), "Row", "BANK", (\d+)'
+        refusals = re.findall(r'assert\.throws\(\(\) => keyed\(made\("AO", row\), "Row", bank, (\d+)'
                               r"(?:, (\d+) \* (\d+))?\), /off its table/\);", text)
         self.assertEqual([bool(by) for _, _, by in refusals], [True, False])
         for volume, semitones, by in refusals:
@@ -313,36 +320,36 @@ class PortLiterals(Literals):
             self.refused("off its table", voice_trace.call, made, "Row", "BANK", int(volume), to)
 
     def test_the_voices_the_test_holds_of_a_row_of_tones_the_builds_read_apart_are_each_game_s_model_s(self):
-        note, names = self.one(self.law, r"const row = \(volume\) => \(\{\.\.\.ROW, note: (\d+), volume, "
-                               r"tones: \{BANK: \[(\w+(?:, \w+)*)\]\}\}\);")
-        after = (') assert.deepEqual(keyed(made(game, row(own)), "Row", "BANK", volume, to)'
+        note, names = self.one(self.law, r"const row = \(volume\) => \(\{\.\.\.ROW, note: (\d+), volume\}\); "
+                               r"const bank = filed\(row\(0\), \[(\w+(?:, \w+)*)\]\);")
+        after = (') assert.deepEqual(keyed(made(game, row(own)), "Row", bank, volume, to)'
                  ".flatMap((voice) => [voice.pitch, voice.left, voice.right]), words,")
         made = self.table(self.law, "for (const [game, own, volume, to, ...words] of ", after, 12)
         for game, own, volume, to, *words in made:
-            tables = self.sidecar(self.law, names.split(", "), game=game, note=int(note), volume=own)
+            tables = self.indexed(self.law, names.split(", "), game=game, note=int(note), volume=own)
             got = voice_trace.call(tables, "Row", "BANK", volume, to)
             self.assertEqual([held[part] for held in got for part in ("pitch", "left", "right")], words,
                              (game, own, volume, to))
         self.assertEqual({game for game, *_ in made}, set(self.games))
         game, own, volume, lefts = self.one(
-            self.law, r'const theirs = made\("(\w+)", row\((\d+)\)\); assert\.deepEqual\(keyed\(theirs, "Row", "BANK", '
+            self.law, r'const theirs = made\("(\w+)", row\((\d+)\)\); assert\.deepEqual\(keyed\(theirs, "Row", bank, '
             r'asked\(theirs, "Row", (\d+), true\)\)\.map\(\(voice\) => voice\.left\), (\[[\d, ]*\])\);')
-        tables = self.sidecar(self.law, names.split(", "), game=game, note=int(note), volume=int(own))
+        tables = self.indexed(self.law, names.split(", "), game=game, note=int(note), volume=int(own))
         self.assertEqual([held["left"] for held in voice_trace.call(tables, "Row", "BANK", int(volume), half=True)],
                          json.loads(lefts))
 
     def test_a_voice_keyed_at_a_pitch_of_none_is_played_at_a_rate_of_none_by_the_model_as_the_test_has_it(self):
         side, part = self.table(self.law, "const [side, part] = ", ";", 2)
         game, note, name, main = self.one(
-            self.law, r'const sounds = made\("(\w+)", \{\.\.\.ROW, note: (\d+), tones: \{BANK: \[(\w+)\]\}\}\); '
-            r'const \[still\] = keyed\(sounds, "Row", "BANK", 0\); '
+            self.law, r'const sounds = made\("(\w+)", \{\.\.\.ROW, note: (\d+)\}\); '
+            r'const bank = filed\(sounds\.sounds\.Row, \[(\w+)\]\); const \[still\] = keyed\(sounds, "Row", bank, 0\); '
             r"assert\.deepEqual\(\[still\.pitch, still\.left, still\.right\], \[0, side, side\]\); "
             r"assert\.deepEqual\(sounded\(still, (\d+)\), \{rate: 0, left: part, right: part\}\);")
-        tables = self.sidecar(self.law, [name], main=int(main), game=game, note=int(note))
+        tables = self.indexed(self.law, [name], main=int(main), game=game, note=int(note))
         (still,) = voice_trace.call(tables, "Row", "BANK")
         self.assertEqual([still[part] for part in ("pitch", "left", "right", "rate", "gains")],
                          [0, side, side, 0, [part, part]])
-        to, word, rate = self.one(self.law, r'const \[moved\] = keyed\(sounds, "Row", "BANK", 0, (-?\d+)\); '
+        to, word, rate = self.one(self.law, r'const \[moved\] = keyed\(sounds, "Row", bank, 0, (-?\d+)\); '
                                   rf"assert\.deepEqual\(\[moved\.pitch, sounded\(moved, {main}\)\.rate\], "
                                   r"\[(\d+), ([\d.]+)\]\);")
         (moved,) = voice_trace.call(tables, "Row", "BANK", 0, int(to))

@@ -4,8 +4,9 @@ import { readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { SOUNDS as STATED } from "../../public/js/engine/brains.js";
 import "../../public/js/engine/motion.js"; // the cycles' statements
-import { decode, keyed } from "../../public/js/engine/spu.js";
+import { decode, keyed, tones } from "../../public/js/engine/spu.js";
 import {
+  LOADING,
   UNPLAYED,
   bankOf,
   cardList,
@@ -16,7 +17,6 @@ import {
   setSoundCards,
   soundless,
   soundsSummary,
-  unbuiltOf,
 } from "../../public/js/model/soundcards.js";
 import { fits } from "./soundrows.js";
 
@@ -25,6 +25,13 @@ const pub = (f) => json(`public/${f}`);
 const data = { AO: pub("map_data_ao.json"), AE: pub("map_data_ae.json") };
 const SOUNDS = pub("sounds_ao.json");
 const EXODDUS = pub("sounds_ae.json");
+// each game's banks' files, by the bank
+const FILES = Object.fromEntries(
+  [SOUNDS, EXODDUS].map(({ game, banks }) => [
+    game,
+    Object.fromEntries(Object.entries(banks).map(([bank, file]) => [bank, pub(file)])),
+  ]),
+);
 const CARDS = pub("soundcards.json");
 const CENSUS = {
   AO: json("tools/data/sound_calls_ao.json"),
@@ -218,7 +225,7 @@ test("soundcards: the catalogue's sanitizer keeps an entry whole or drops it, in
     "what an entry or a call is not made of is left behind",
   );
   assert.deepEqual(
-    sanitizeSoundCards({ AO: { UXB: { sounds: [ENTRY], more: 1 } } }),
+    sanitizeSoundCards({ AO: { UXB: { sounds: [ENTRY], more: 1, unbuilt: { D1: [1] } } } }),
     kept(ENTRY),
     "what a type's record is not made of is left behind",
   );
@@ -338,45 +345,20 @@ test("soundcards.json: labels and groups read as plain words with no game's word
     }
 });
 
-test("soundcards: the catalogue's sanitizer keeps a type's paths the console builds none of on as lists of path ids by level, and drops what is none", () => {
-  const unbuilt = { D1: [1, 4], F1: [2] };
-  const whole = { AO: { UXB: { sounds: [ENTRY], unbuilt } } };
-  assert.deepEqual(sanitizeSoundCards(whole), whole);
-  for (const bad of [null, "x", [1], { D1: [] }, { D1: "1" }, { D1: [1.5] }, { D1: [1, "2"] }])
-    assert.deepEqual(
-      sanitizeSoundCards({ AO: { UXB: { sounds: [ENTRY], unbuilt: bad } } }),
-      kept(ENTRY),
-      JSON.stringify(bad),
-    );
-  assert.deepEqual(
-    sanitizeSoundCards({ AO: { UXB: { sounds: [ENTRY], unbuilt: { ...unbuilt, E1: [] } } } }),
-    whole,
-    "a level of no path is left behind",
-  );
-  assert.deepEqual(sanitizeSoundCards({ AO: { UXB: { unbuilt } } }), {}, "a type of no sound");
-  setSoundCards(whole);
-  assert.deepEqual(
-    [unbuiltOf("AO", "UXB"), unbuiltOf("AO", "Mine"), unbuiltOf("AE", "UXB")],
-    [unbuilt, {}, {}],
-  );
-  setSoundCards(null);
-  assert.deepEqual(unbuiltOf("AO", "UXB"), {});
-});
-
-const SIDECARS = { AO: SOUNDS, AE: EXODDUS };
+const INDEXES = { AO: SOUNDS, AE: EXODDUS };
 // what a type's card offers seen from a path, each sound by its id, its bank, the level it is voiced
 // as in and the level in view it is silent in
 const offered = (game, type, short, id) => {
   const { lvl, path } = place(game, short, id);
-  const { sounds, unbuilt } = CARDS[game][type];
-  return cardSounds(sounds, SIDECARS[game], data[game].levels, type, lvl, path, unbuilt);
+  return cardSounds(CARDS[game][type].sounds, INDEXES[game], data[game].levels, type, lvl, path);
 };
 const told = (offer) => offer.map(({ id, bank, as, silent }) => [id, bank, as, silent]);
 
-test("soundcards.json: the paths a type's record says the console builds none of it on are every path whose factories the census says make none of it", () => {
+test("soundcards: the paths an index says the console builds none of a type on are, for every type of the catalogue, every path whose factories the census says make none of it", () => {
   for (const [game, types] of Object.entries(CARDS)) {
     const { paths, builds } = CENSUS[game];
-    for (const [type, { unbuilt = {} }] of Object.entries(types)) {
+    for (const type of Object.keys(types)) {
+      const unbuilt = INDEXES[game].unbuilt[type] ?? {};
       const never = {};
       for (const lvl of data[game].levels)
         for (const path of lvl.paths) {
@@ -392,12 +374,7 @@ test("soundcards.json: the paths a type's record says the console builds none of
 
 test("soundcards: a type stands where its levels place a record the console builds, by level or its ender's part, in their order, with each bank and count", () => {
   const where = (game, type) =>
-    placesOf(data[game].levels, SIDECARS[game], type, CARDS[game][type].unbuilt).map((p) => [
-      p.key,
-      p.name,
-      p.bank,
-      p.count,
-    ]);
+    placesOf(data[game].levels, INDEXES[game], type).map((p) => [p.key, p.name, p.bank, p.count]);
   assert.deepEqual(where("AO", "HintFly"), [
     ["E1", "Stock Yards", "E1SNDFX", 7],
     ["L1", "Monsaic Lines", "MLSNDFX", 2],
@@ -406,7 +383,7 @@ test("soundcards: a type stands where its levels place a record the console buil
     ["E2", "Stock Yards Return", "E2SNDFX", 1],
   ]);
   assert.deepEqual(
-    placesOf(data.AO.levels, SOUNDS, "HintFly").map((p) => [p.key, p.count]),
+    placesOf(data.AO.levels, { ...SOUNDS, unbuilt: {} }, "HintFly").map((p) => [p.key, p.count]),
     [
       ["E1", 7],
       ["L1", 4],
@@ -477,25 +454,18 @@ test("soundcards: a type the console builds nowhere in the level in view is voic
   assert.deepEqual(told(offered("AE", "UXB", "FD", 1)), [mines("red"), mines("green")]);
 });
 
-// a sidecar of one effect keyed in four banks and of one keyed in none, the levels a type stands
-// on through them, and a card of the one sound and of the two
-const TONE = { file: "a", volume: 127, pan: 64, centre: 60, shift: 0, priority: 127 };
+// an index of one sound keyed in three of four banks and of one keyed in none, the levels a type
+// stands on through them, and a card of the one sound and of the two
 const MADE = {
   game: "AO",
   volume: 127,
   levels: { A: { bank: "BA" }, B: { bank: "BB" }, C: { bank: "BC" }, D: { bank: "BD" } },
-  effects: {
-    Tick: {
-      volume: 35,
-      tones: {
-        BA: [TONE],
-        BB: [{ ...TONE, volume: 100, pan: 30, priority: 84 }],
-        BC: [{ ...TONE, centre: 61 }],
-        BD: [],
-      },
-    },
-    Tock: { volume: 35, tones: { BA: [], BB: [], BC: [], BD: [] } },
+  banks: {},
+  sounds: {
+    Tick: { volume: 35, in: ["BA", "BB", "BC"], silent: ["BD"] },
+    Tock: { volume: 35, in: [], silent: ["BA", "BB", "BC", "BD"] },
   },
+  unbuilt: {},
 };
 const level = (short, ...counts) => ({
   short,
@@ -509,7 +479,7 @@ const TICK = [
   { id: "tick", label: "As it ticks", group: "Ticking", calls: [{ ...CALL, effect: "Tick" }] },
 ];
 const offer = (levels, short, { card = TICK, sounds = MADE, unbuilt } = {}) =>
-  told(cardSounds(card, sounds, levels, "Box", { short }, {}, unbuilt));
+  told(cardSounds(card, { ...sounds, unbuilt: { Box: unbuilt } }, levels, "Box", { short }, {}));
 
 test("soundcards: a sound keyed in no bank where its type stands is not offered, and a tie goes to the first", () => {
   assert.deepEqual(cardSounds(TICK, MADE, [level("D", 4)], "Box", { short: "D" }, {}), []);
@@ -538,11 +508,10 @@ test("soundcards: a sound of several calls is offered where one of them keys a t
   ]);
 });
 
-test("soundcards: a bank the sidecar does not carry for a sound's call says nothing of the game, so the level in view is named silent only where its bank is carried and keys none", () => {
-  const { BB, BD } = MADE.effects.Tick.tones;
+test("soundcards: a bank the index says nothing of for a sound's call says nothing of the game, so the level in view is named silent only where the index says it is", () => {
   const sounds = {
     ...MADE,
-    effects: { ...MADE.effects, Tick: { ...MADE.effects.Tick, tones: { BB, BD } } },
+    sounds: { ...MADE.sounds, Tick: { ...MADE.sounds.Tick, in: ["BB"], silent: ["BD"] } },
   };
   assert.deepEqual(offer([level("A", 3), level("B", 2)], "A", { sounds }), [
     ["tick", "BB", "Level B", null],
@@ -553,16 +522,18 @@ test("soundcards: a bank the sidecar does not carry for a sound's call says noth
   assert.deepEqual(offer([level("A", 3)], "A", { sounds }), [], "keyed in no bank it carries");
 });
 
-test("soundcards: the sidecars carry for every sound of the catalogue each bank its type stands under", () => {
+test("soundcards: the indexes ask for every sound of the catalogue under each bank its type stands under", () => {
   for (const [game, types] of Object.entries(CARDS))
-    for (const [type, { sounds: entries, unbuilt }] of Object.entries(types))
-      for (const { bank, key } of placesOf(data[game].levels, SIDECARS[game], type, unbuilt))
+    for (const [type, { sounds: entries }] of Object.entries(types))
+      for (const { bank, key } of placesOf(data[game].levels, INDEXES[game], type))
         for (const entry of entries)
-          for (const { effect } of entry.calls)
+          for (const { effect } of entry.calls) {
+            const sound = INDEXES[game].sounds[effect];
             assert.ok(
-              Object.hasOwn(SIDECARS[game].effects[effect]?.tones ?? {}, bank),
+              sound?.in.includes(bank) || sound?.silent.includes(bank),
               `${game} ${type} ${key} ${effect} ${bank}`,
             );
+          }
 });
 
 // what a type's card voices each sound as from a path, counted again from the census's built records,
@@ -582,7 +553,7 @@ function recounted(game, type, lvl, path) {
     }
   const here = places.get(`${lvl.short}${path.section ? "+" : ""}`) ?? null;
   const sounds = (entry, bank) =>
-    entry.calls.some(({ effect }) => keyed(SIDECARS[game], effect, bank, 0).length > 0);
+    entry.calls.some(({ effect }) => keyed(INDEXES[game], effect, FILES[game][bank], 0).length > 0);
   return CARDS[game][type].sounds.flatMap((entry) => {
     const heard = [...places.values()].filter((p) => sounds(entry, p.bank));
     if (!heard.length) return [];
@@ -595,11 +566,11 @@ function recounted(game, type, lvl, path) {
 
 test("soundcards: from every path of both games a card voices each sound as a count of the census's built records and the port's law of the voice have it", () => {
   for (const [game, types] of Object.entries(CARDS))
-    for (const [type, { sounds: entries, unbuilt }] of Object.entries(types))
+    for (const [type, { sounds: entries }] of Object.entries(types))
       for (const lvl of data[game].levels)
         for (const path of lvl.paths) {
-          const sounds = SIDECARS[game];
-          const offer = cardSounds(entries, sounds, data[game].levels, type, lvl, path, unbuilt);
+          const sounds = INDEXES[game];
+          const offer = cardSounds(entries, sounds, data[game].levels, type, lvl, path);
           const where = `${game} ${type} ${lvl.short} P${path.id}`;
           assert.deepEqual(told(offer), recounted(game, type, lvl, path), where);
           assert.equal(offer.length, entries.length, `${where}: every sound offered`);
@@ -630,13 +601,14 @@ const ONE = 0.85; // the least two bodies correlate at to be one recording
 test("soundcards: each sound a card offers is one recording wherever its type stands, by its tones' pitch and their bodies' decoded samples", () => {
   const told = [];
   for (const [game, types] of Object.entries(CARDS))
-    for (const [type, { sounds: entries, unbuilt }] of Object.entries(types)) {
-      const places = placesOf(data[game].levels, SIDECARS[game], type, unbuilt);
+    for (const [type, { sounds: entries }] of Object.entries(types)) {
+      const places = placesOf(data[game].levels, INDEXES[game], type);
       for (const entry of entries)
         for (const { effect } of entry.calls) {
+          const row = INDEXES[game].sounds[effect];
           const keyed = places
-            .map((p) => [p.key, SIDECARS[game].effects[effect].tones[p.bank]])
-            .filter(([, tones]) => tones.length);
+            .map((p) => [p.key, tones(row, FILES[game][p.bank])])
+            .filter(([, held]) => held.length);
           const [[first, held], ...rest] = keyed;
           for (const [key, tones] of rest) {
             const where = `${game} ${type} ${entry.id} ${first} ${key}`;
@@ -744,11 +716,11 @@ test("soundcards: a sound's title gives the game's word for each of its effects 
 
 test("soundcards: from every path of both games a card lists each sound it offers once, under a key of its own, the request a press makes its offer's", () => {
   for (const [game, types] of Object.entries(CARDS))
-    for (const [type, { sounds: entries, unbuilt }] of Object.entries(types))
+    for (const [type, { sounds: entries }] of Object.entries(types))
       for (const lvl of data[game].levels)
         for (const path of lvl.paths) {
-          const sounds = SIDECARS[game];
-          const offer = cardSounds(entries, sounds, data[game].levels, type, lvl, path, unbuilt);
+          const sounds = INDEXES[game];
+          const offer = cardSounds(entries, sounds, data[game].levels, type, lvl, path);
           const rows = cardList(game, type, offer).flatMap((group) => group.sounds);
           const where = `${game} ${type} ${lvl.short} P${path.id}`;
           assert.equal(new Set(rows.map((sound) => sound.key)).size, offer.length, where);
@@ -842,7 +814,7 @@ test("soundcards: a silence every sound of a group shares is said once under its
   assert.deepEqual([both.as, both.title], [null, "Tick, Tock"]);
 });
 
-test("soundcards: a card's summary counts the type's sounds in the game in hand, or says none plays on a release, and its lines say why nothing plays", () => {
+test("soundcards: a card's summary counts the type's sounds in the game in hand, or says none plays on a release, and its lines say why nothing plays and that its files are coming", () => {
   assert.equal(soundsSummary(2, "Oddysee"), "Sounds · 2 in Oddysee");
   assert.equal(soundsSummary(1, "Exoddus", null), "Sounds · 1 in Exoddus");
   assert.equal(soundsSummary(2, "Oddysee", "Europe"), "Sounds · none on Europe");
@@ -851,6 +823,8 @@ test("soundcards: a card's summary counts the type's sounds in the game in hand,
     offline: "Sounds aren't kept for offline use yet.",
     unloaded: "This sound did not load. Press it again to try again.",
     unlisted: "These sounds did not load. Open the card again to try again.",
+    unfiled: "This sound did not load. Press it to try again.",
     released: "A card's sounds play on the release the map is built on.",
   });
+  assert.equal(LOADING, "Loading sounds…");
 });

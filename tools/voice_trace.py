@@ -21,12 +21,12 @@ body's file: --at, the pitches a voice of it is drawn at, as the SPU is handed
 one, 0x1000 a sample. --grid is how many frames to a sample a body is drawn at
 for a browser (default 4, the viewer's), one for a call and any for a body. A
 list is numbers between commas, a run of them its two ends about two dots. The
-tables are the ones the viewer ships: the game's sound sidecar and the bodies
-it names.
+tables are the ones the viewer ships: the game's index of its sound, the files
+of its banks and the bodies they name.
 
 Four readings in it are the map's and live here, not in the models. A bank is
-what the sidecar carries of one: the row's program alone, counting the tones
-listed for the row in their order, the bank's own volume and the program's
+what a bank's file carries of one: the row's program alone, counting the tones
+its key lists for the row in their order, the bank's own volume and the program's
 whole and centred, as the emit refuses any that is not, the second bank opened,
 as a level's is, and a voice's body the file listed with its tone. A call is
 the game's call at its row's own pitch or at one, and the mono player beneath
@@ -50,7 +50,7 @@ the `rate` and the two `gains`. For a body, its `bytes`, the block it ends on
 of their `peak`; and `voices` by pitch and `grids` by frames to a sample.
 Samples and frames are told alike: their `count`, their `digest`, the place of
 the first that `sounds`, the twelve from there (`first`) and the `last` four.
-For a game, the main `volume` the sidecar has; `effects`, by word and by bank,
+For a game, the main `volume` the index has; `effects`, by word and by bank,
 the call's voices; and `bodies`, by file.
 """
 import argparse
@@ -66,6 +66,7 @@ from oddmap import spu, voice  # noqa: E402
 from oddmap.games import GAMES  # noqa: E402
 from oddmap.paths import SITE  # noqa: E402
 from oddmap.sound import PROGRAMS, Bank, Effect, Header, Program, Tone  # noqa: E402
+from oddmap.sounds import FORMAT  # noqa: E402
 
 GRID = 4                            # the frames to a sample the viewer draws a body at
 WHOLE = 127                         # a volume that lowers nothing
@@ -75,20 +76,34 @@ Tables = collections.namedtuple("Tables", "game volume effects bodies")
 
 
 def committed(game_key):
-    """the tables the viewer ships for a game: its main volume, each effect's
-    row with the tones the sidecar lists for it by bank, and the bodies those
-    name. The sidecar is to say it is the game's"""
+    """the tables the viewer ships for a game: its main volume, each sound's
+    row with the tones its index and its banks' files have it key by bank,
+    none in a bank it is silent in, and the bodies those name. The index and
+    every bank's file are to say they are the game's, and a file the bank its
+    index names it for"""
     doc = json.loads((SITE / GAMES[game_key]["sounds_file"]).read_text())
+    if doc.get("format") != FORMAT:
+        raise ValueError(f"the index the site ships for {game_key} is of format {doc.get('format')}, not {FORMAT}")
     if doc["game"] != game_key:
-        raise ValueError(f"the sidecar the site ships for {game_key} says it is {doc['game']}'s")
-    effects = {word: (Effect(word, *(held[field] for field in Effect._fields[1:])), held["tones"])
-               for word, held in doc["effects"].items()}
+        raise ValueError(f"the index the site ships for {game_key} says it is {doc['game']}'s")
+    banks = {}
+    for name, file in doc["banks"].items():
+        held = json.loads((SITE / file).read_text())
+        if (held.get("format"), held.get("game"), held.get("bank")) != (FORMAT, game_key, name):
+            raise ValueError(f"{file} is no file of {game_key}'s bank {name}")
+        banks[name] = held
+    effects = {}
+    for word, held in doc["sounds"].items():
+        row = Effect(word, *(held[field] for field in Effect._fields[1:]))
+        key = f"{row.program}/{row.note}"
+        toned = {name: [banks[name]["tones"][at] for at in banks[name]["keys"][key]] for name in held["in"]}
+        effects[word] = row, dict(sorted({**toned, **{name: [] for name in held["silent"]}}.items()))
     files = dict.fromkeys(tone["file"] for _, banks in effects.values() for tones in banks.values() for tone in tones)
     return Tables(game_key, doc["volume"], effects, {file: (SITE / file).read_bytes() for file in sorted(files)})
 
 
 def bank(row, tones):
-    """a bank as the model opens one, of what a sidecar carries of it: the
+    """a bank as the model opens one, of what a bank's file carries of it: the
     row's program alone, counting the tones listed for the row, the bank's
     own volume and the program's whole and centred"""
     held = [Tone(**{field: tone[field] for field in Tone._fields}) for tone in tones]
@@ -222,13 +237,13 @@ def main(argv=None):
             if at or len(grids) > 1:
                 ap.error("a call takes --volume, --pitch, --half and one --grid")
             if name not in tables.effects.get(word, (None, ()))[1]:
-                sys.exit(f"the sidecar lists no effect {word} in a bank {name}")
+                sys.exit(f"the index lists no sound {word} in a bank {name}")
             out = calls(tables, word, name, volumes or [0], pitches or [None], *grids, args.half)
         elif len(args.what) == 1:
             if volumes or pitches or args.half:
                 ap.error("a body takes --at and --grid")
             if args.what[0] not in tables.bodies:
-                sys.exit(f"the sidecar names no body {args.what[0]}")
+                sys.exit(f"the bank files name no body {args.what[0]}")
             out = body(tables, args.what[0], at, grids)
         else:
             ap.error("after the game comes nothing, an effect's word and a bank, or a body's file")
