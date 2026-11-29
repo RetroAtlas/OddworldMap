@@ -11,7 +11,7 @@ from oddmap.games import game_setup
 from synthetic import JR_RA, NOP, Assembly, addiu, addu, jal, lbu, lh, lhu, lui, lw, named, ori, sh, sw
 
 LOAD, OVERLAYS = 0x80010000, 0x800A0000
-ZERO, AT, V0, A0, A1, A2, A3, S0, SP, RA = 0, 1, 2, 4, 5, 6, 7, 16, 29, 31
+ZERO, AT, V0, A0, A1, A2, A3, S0, S1, SP, RA = 0, 1, 2, 4, 5, 6, 7, 16, 17, 29, 31
 GAME = game_setup("AO")
 ROWS = sound.load_effects("AO", GAME)["SoundEffect"]
 KINDS = max(GAME["tlv_names"]) + 1
@@ -148,20 +148,30 @@ def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, r
                                   pit=pit, abyss=abyss, **taken)
 
 
-def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, far=False, orbs=False):
+def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, far=False, orbs=False, balls=None):
     """(an overlay of the classes a level links, its factories by the type
     of record): the hint fly's class, whose update calls the routine that
     sounds, a class with a table of its own routines, one of which sounds,
     and the factories of those two and of the executable's class, which
     follows the overlay's data and stands under a type no record has too;
-    and where `orbs`, the security orb's class with the factories of the
-    orb, of the claw, which calls the orb's, and of the boom machine, which
-    calls a routine that makes an orb of its own"""
+    where `orbs`, the security orb's class with the factories of the orb,
+    of the claw, which calls the orb's, and of the boom machine, which calls
+    a routine that makes an orb of its own; and where `balls`, the Z ball's
+    class, whose update hands what it is handed to a routine that sounds at
+    a pitch it loads from it, with a constructor that stores -800 or -400
+    there, or for "any" what its factory hands it, and one nothing calls
+    that stores that; for "stray" with a routine that hands the sounding
+    one something else, for "hut" with a factory that hands 5 and the
+    class of a hut, which makes a ball whose pitch its own field holds, 7
+    as its constructor makes it, and for "relay" with the pitch loaded by
+    the routine its update calls and handed on to the one that sounds"""
     code = Assembly(OVERLAYS, bytes(16 + 4 * pad))
     emit = code.emit
     plain, pitched, roll, leaf, mono = (found[name] for name in ("plain", "pitched", "roll", "leaf", "mono"))
     fly, bat, own, sung = room(code, 6), room(code, 8), room(code, 6), room(code, 10)
     orb = room(code, 6) if orbs else None
+    ball = room(code, 4) if balls else None
+    hut = room(code, 4) if balls == "hut" else None
     struct.pack_into(GAME["effect_row"], code.data, sung - code.at, 0, 7, 62, 99, -2, 2)
     hum, factories = PLACE["HintFly"], {}
     factories["UXB"] = emit(*routine(jal(leaf), ori(A0, ZERO, 0x1B0), jal(found["built"]), move(A0, V0)))
@@ -222,6 +232,27 @@ def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, fa
         factories["SecurityClaw"] = emit(*routine(jal(factories["SecurityOrb"]), NOP))
         spawn = emit(*routine(jal(leaf), NOP, move(A1, V0), *named(V0, orb), sw(V0, 12, A1)))
         factories["BoomMachine"] = emit(*routine(jal(spawn), NOP))
+    if balls == "relay":
+        relay = emit(*routine(ori(A0, ZERO, PLACE["ZBall"]), ori(A1, ZERO, 50), jal(pitched), move(A3, ZERO)))
+        swing = emit(*routine(lh(A2, 0xE2, A0), jal(relay), NOP))
+    elif balls:
+        swing = emit(*routine(lh(A2, 0xE2, A0), ori(A0, ZERO, PLACE["ZBall"]), ori(A1, ZERO, 50), jal(pitched),
+                              move(A3, ZERO)))
+    if balls:
+        table(code, ball, [leaf, emit(*routine(jal(swing), NOP, ori(V0, ZERO, 1)))])
+        stored = (sh(A1, 0xE2, A0),) if balls in ("any", "hut") else (
+            (A1, "slow"), addiu(V0, ZERO, -800), addiu(V0, ZERO, -400), "slow", sh(V0, 0xE2, A0))
+        built = emit(*routine(*named(V0, ball), sw(V0, 12, A0), *stored))
+        emit(*routine(*named(V0, ball), sw(V0, 12, A0), sh(A1, 0xE2, A0)))
+        speed = ori(A1, ZERO, 5) if balls == "hut" else lh(A1, 8, S0)
+        factories["ZBall"] = emit(*routine(jal(leaf), NOP, speed, jal(built), move(A0, V0)))
+        if balls == "stray":
+            emit(*routine(lw(A0, 8, S0), jal(swing), NOP))
+        if balls == "hut":
+            table(code, hut, [leaf, emit(*routine(move(S1, A0), jal(leaf), NOP, lh(A1, 0x40, S1), jal(built),
+                                                  move(A0, V0)))])
+            raised = emit(*routine(*named(V0, hut), sw(V0, 12, A0), ori(V0, ZERO, 7), sh(V0, 0x40, A0)))
+            factories["SlogHut"] = emit(*routine(jal(leaf), NOP, jal(raised), move(A0, V0)))
     return bytes(code.data), [factories["UXB"] if kind == UNNAMED else factories.get(GAME["tlv_names"].get(kind), bare)
                               for kind in range(KINDS)]
 

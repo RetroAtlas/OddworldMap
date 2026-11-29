@@ -31,6 +31,8 @@ CALLS = {
 PLAYERS = {"mono": ("row", "volume", "low", "high"), "stereo": ("row", "left", "right", "low", "high"),
            "note": ("block", "program", "note", "volume", "low", "high")}
 WHOLE = {"s8": range(-0x80, 0x80), "u8": range(0x100), "s16": range(-0x8000, 0x8000), "u16": range(0x10000)}
+WIDTHS = {"b": 1, "bu": 1, "h": 2, "hu": 2, "w": 4}
+SAID = ("volume", "pitch", "left", "right")  # the numbers of a sound, which a row also gives as its object is made
 
 Code = collections.namedtuple("Code", "table rows width routines roll cursor dice")
 
@@ -135,6 +137,7 @@ class Census:
         self.words = collections.Counter(row.name for row in self.code.rows)
         self._lead()
         self.dicing = self._dicing()
+        self._handed_to, self._made = {}, {}
 
     def _holder(self, name, target):
         """(the unit a unit's call lands in, the target), or None"""
@@ -199,18 +202,117 @@ class Census:
                         self.namers[name, routine] |= {(name, namer) for namer in named[cut]}
 
     def _before(self, name, routine):
-        """the routines that lead to one: its callers, in its unit and, for
-        one of the executable's, in every overlay, and what names a table
-        of an object's own routines it lies in"""
+        """the routines that lead to one: its callers, in its unit and in
+        every unit loaded above it, what builds its address, and what names
+        a table of an object's own routines it lies in"""
         return self._callers(name, routine) | self.namers.get((name, routine), set()) | {
             (name, entry) for entry in self.linked.units[name].builders(routine)}
 
-    def _callers(self, name, routine):
-        units = self.linked.units
-        out = {(name, entry) for entry, _site in units[name].callers.get(routine, ())}
-        if name == "EXE":
-            out |= {(other, entry) for other, unit in units.items() for entry, _site in unit.callers.get(routine, ())}
+    def handed(self, name, routine):
+        """the objects a routine is handed first, by their words: an object's
+        own, which its tables name or which makes it, that object; and the
+        objects of every routine that leads to it, a caller by name that
+        hands it its own first argument, and for one that is no object's own,
+        a routine that builds its address or names the table of an object's
+        own routines it lies in, a caller by name that hands it anything else
+        leaving it unknown. A routine nothing leads to, and a constructor
+        nothing calls by name, are handed nothing. None where that is not
+        known"""
+        key = (name, routine)
+        if key not in self._handed_to:
+            self._handed_to[key] = self._led(key)
+        return self._handed_to[key]
+
+    def _led(self, key):
+        out, seen, front = set(), {key}, [key]
+        while front:
+            at = front.pop()
+            own = {word for word, part in self.own.get(at, ()) if part != "constructor" or self._callers(*at)}
+            out |= own
+            steps = []
+            for other, caller, state in self._calling(*at):
+                if flow.argument(state, 0) == ("arg", 0):
+                    steps.append((other, caller))
+                elif not own:
+                    return None
+            if not own:
+                steps += sorted(self.namers.get(at, set()) |
+                                {(at[0], entry) for entry in self.linked.units[at[0]].builders(at[1])})
+            front += [step for step in steps if step not in seen]
+            seen.update(steps)
         return out
+
+    def _calling(self, name, routine):
+        """(a unit, a routine of it, the state it calls a routine in) for each
+        call by name to the routine"""
+        return [(other, caller, state) for other, caller in sorted(self._callers(name, routine))
+                for _site, (target, state) in sorted(self.linked.units[other].flow(caller).calls.items())
+                if target is not None and self._holder(other, target) == (name, routine)]
+
+    def made(self, word):
+        """{(offset, width): the numbers there, or None} for the fields of an
+        object as its constructors make it, the ones something calls by
+        name: the stores they make through what they are handed first, and
+        those of the routines they hand that to, at any depth, each value
+        followed to what its routine is handed, a field of a caller's object
+        as that object is made; None where a routine of theirs cannot be
+        read"""
+        if word in self._made:
+            return self._made[word]
+        self._made[word], units, seen = None, self.linked.units, set()
+        front = sorted(at for at, held in self.own.items() if at[0] is not None and self._callers(*at) and any(
+            (w, part) == (word, "constructor") for w, part in held))
+        out = {}
+        try:
+            while front:
+                at = front.pop()
+                if at in seen:
+                    continue
+                seen.add(at)
+                for _site, (target, state) in sorted(units[at[0]].flow(at[1]).calls.items()):
+                    held = target is not None and flow.argument(state, 0) == ("arg", 0) and self._holder(at[0], target)
+                    front += [held] if held else []
+            for name, routine in sorted(seen):
+                for base, offset, value, width in units[name].flow(routine).stores.values():
+                    if base == ("arg", 0):
+                        value = self.followed(name, routine, value, made=True)
+                        known = out.get((offset, width), value) is not None
+                        out[offset, width] = flow.join(out.get((offset, width), value), value) if known and all(
+                            part[0] == "lit" for part in flow.alternatives(value)) else None
+        except RuntimeError:
+            return None
+        self._made[word] = out
+        return out
+
+    def as_made(self, name, routine, kind, offset):
+        """what a routine loads from a field of what it is handed first, as
+        the objects it is handed are made, cut to the load; None where the
+        field of any of them is not known so or another store overlaps it"""
+        width, out = WIDTHS[kind], None
+        for word in sorted(self.handed(name, routine) or ()):
+            held = self.made(word)
+            if held is None or held.get((offset, width)) is None or any(
+                    (at, size) != (offset, width) and at < offset + width and offset < at + size for at, size in held):
+                return None
+            got = held[offset, width] if kind == "w" else flow.cut(flow.CUTS[kind], held[offset, width])
+            out = got if out is None else flow.join(out, got)
+        return out
+
+    def constructed(self, name, routine, value):
+        """a value with each field it loads of what its routine is handed
+        first as the objects it is handed are made, where that comes to
+        numbers alone and is not the value itself; or None"""
+        def given(part):
+            return self.as_made(name, routine, part[1], part[3]) if part[0] == "load" and part[2] == ("arg", 0) \
+                else None
+        got = flow.substituted(value, given)
+        return got if got != value and all(part[0] == "lit" for part in flow.alternatives(got)) else None
+
+    def _callers(self, name, routine):
+        """the routines that call one by name, in its unit and in every unit
+        loaded above it"""
+        return {(other, entry) for other, unit in self.linked.units.items() if routine in unit.callers
+                and self._holder(other, routine) == (name, routine) for entry, _site in unit.callers[routine]}
 
     def owners(self, name, routine):
         """the objects a routine belongs to: the ones whose tables of
@@ -231,15 +333,17 @@ class Census:
         return {site: (flow.argument(state, 0), flow.argument(state, 1))
                 for site, (target, state) in unit.flow(entry).calls.items() if target == self.code.roll}
 
-    def _handed(self, name, entry, k, deep=2):
+    def _handed(self, name, entry, k, deep=2, made=False):
         """what the callers of a routine hand it as its k-th argument: the
-        numbers and the rolls between two numbers, and the argument itself
-        for whatever else a caller hands or where nothing calls by name"""
+        numbers and the rolls between two numbers, and, for the fields of an
+        object as it is made, a field of a caller's object as that object is
+        made, and the argument itself for whatever else a caller hands or
+        where nothing calls by name"""
         out = None
         for other, caller in sorted(self._callers(name, entry)):
             unit = self.linked.units[other]
-            made, rolls = unit.flow(caller), self._rolls(unit, caller)
-            for site, (target, state) in sorted(made.calls.items()):
+            walked, rolls = unit.flow(caller), self._rolls(unit, caller)
+            for site, (target, state) in sorted(walked.calls.items()):
                 if target != entry:
                     continue
                 for value in flow.alternatives(flow.argument(state, k)):
@@ -249,9 +353,12 @@ class Census:
                         got = inner
                     elif ends and ends[0][0] == ends[1][0] == "lit":
                         got = ("roll", flow.signed(ends[0][1]), flow.signed(ends[1][1]))
+                    elif made and inner[0] == "load" and inner[2] == ("arg", 0) and \
+                            self.as_made(other, caller, inner[1], inner[3]) is not None:
+                        got = self.as_made(other, caller, inner[1], inner[3])
                     elif inner[0] == "arg" and deep > 1:
                         got = None
-                        for up in flow.alternatives(self._handed(other, caller, inner[1], deep - 1)):
+                        for up in flow.alternatives(self._handed(other, caller, inner[1], deep - 1, made)):
                             up = ("arg", k) if "arg" in (up[0], up[2][0] if up[0] == "cut" else "") else up
                             got = up if got is None else flow.join(got, up)
                     else:
@@ -260,14 +367,15 @@ class Census:
                     out = got if out is None else flow.join(out, got)
         return ("arg", k) if out is None else out
 
-    def followed(self, name, entry, value):
+    def followed(self, name, entry, value, made=False):
         """a value with each argument of its routine's own that stands alone
-        in it replaced by what the routine's callers hand it"""
+        in it replaced by what the routine's callers hand it, a field of a
+        caller's object as that object is made where `made` holds"""
         out = None
         for part in flow.alternatives(value):
             cut, inner = (part[1], part[2]) if part[0] == "cut" else (None, part)
             if inner[0] == "arg":
-                part = self._handed(name, entry, inner[1])
+                part = self._handed(name, entry, inner[1], made=made)
                 part = flow.cut(cut, part) if cut else part
             out = part if out is None else flow.join(out, part)
         return out
@@ -372,8 +480,15 @@ class Census:
         named, rolls = self.reader(name, entry)
         state = made.calls[site][1]
         row = {"owners": self.owners(name, entry), "routine": role}
+        built = {}
         for k, what in enumerate(handed):
-            row[what] = self.said(name, self.followed(name, entry, flow.argument(state, k)), named, what)
+            value = self.followed(name, entry, flow.argument(state, k))
+            row[what] = self.said(name, value, named, what)
+            given = self.constructed(name, entry, value) if what in SAID else None
+            if given is not None:
+                built[what] = self.said(name, given, named, what)
+        if built:
+            row["constructed"] = built
         events = {**rolls, **dict.fromkeys(self._bytes(name, entry, named), "byte")}
         beneath = {at: "beneath" for at, (target, _state) in made.calls.items()
                    if at != site and target is not None and self._holder(name, target) in self.dicing}
@@ -449,18 +564,31 @@ def _one(held):
     together"""
     row = {}
     for what in held[0][1]:
-        parts = [part for _name, other in held for part in (
-            other[what] if isinstance(other[what], list) else [other[what]])]
+        if what == "constructed":
+            made = [other.get(what, {}) for _name, other in held]
+            common = [said for said in SAID if all(said in each for each in made)]
+            if common:
+                row[what] = {said: _together([each[said] for each in made]) for said in common}
+            continue
+        parts = [other[what] for _name, other in held]
         if what == "dice":
+            parts = [order for orders in parts for order in (orders if isinstance(orders, list) else [orders])]
             row[what] = None if None in parts else [list(order) for order in sorted(set(map(tuple, parts)))]
         elif what in ("function", "at", "routine"):
             row[what] = held[0][1][what]
         else:
-            parts = sorted({part for part in parts if isinstance(part, int)}) + sorted(
-                {part for part in parts if isinstance(part, str)})
-            row[what] = parts if what == "owners" or len(parts) != 1 else parts[0]
+            row[what] = _together(parts, what == "owners")
     row["linked"] = sorted({name for name, _other in held})
     return row
+
+
+def _together(values, listed=False):
+    """the values of an argument the units say, as one: the numbers and
+    then the words, or the one it is"""
+    parts = [part for value in values for part in (value if isinstance(value, list) else [value])]
+    parts = sorted({part for part in parts if isinstance(part, int)}) + sorted(
+        {part for part in parts if isinstance(part, str)})
+    return parts if listed or len(parts) != 1 else parts[0]
 
 
 def written(table):

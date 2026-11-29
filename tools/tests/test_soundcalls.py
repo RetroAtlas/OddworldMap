@@ -301,6 +301,75 @@ class Tables(unittest.TestCase):
             self.assertEqual(made.owners("EXE", found["mono"]), [], "past the steps the census follows")
             self.assertEqual(made.owners("EXE", found["pitched"]), [])
 
+    def test_a_sounds_numbers_that_load_a_field_of_its_object_are_given_as_its_constructors_make_it_too(self):
+        made, _found = census(overlays={"R1.OVL": {"balls": True}, "D1.OVL": {"pad": 5, "balls": True},
+                                        "F1.OVL": {"flies": False}})
+        (row,) = [row for row in made.table()["calls"] if row.get("effect") == "ZBall"]
+        self.assertEqual({what: row[what] for what in ("owners", "volume", "pitch", "constructed", "linked")},
+                         {"owners": ["ZBall: under update"], "volume": 50, "pitch": "h[arg0+0xe2]",
+                          "constructed": {"pitch": [-800, -400]}, "linked": ["D1.OVL", "R1.OVL"]})
+        self.assertEqual(list(row), ["owners", "routine", "effect", "volume", "pitch", "object", "constructed",
+                                     "function", "at", "linked"])
+        made, _found = census(overlays={"R1.OVL": {"balls": "hut"}, "D1.OVL": {"pad": 5}, "F1.OVL": {"flies": False}})
+        (row,) = [row for row in made.table()["calls"] if row.get("effect") == "ZBall"]
+        self.assertEqual(row["constructed"], {"pitch": [5, 7]}, "a field of the caller's object, as it is made")
+        made, _found = census(overlays={"R1.OVL": {"balls": "relay"}, "D1.OVL": {"pad": 5}, "F1.OVL": {"flies": False}})
+        (row,) = [row for row in made.table()["calls"] if row.get("effect") == "ZBall"]
+        self.assertEqual((row["pitch"], "constructed" in row), ("arg2", False),
+                         "a field its caller loads of its own object, which the row leaves as the argument")
+        for overlays, why in (({"R1.OVL": {"balls": "any"}}, "a constructor that stores what is no number"),
+                              ({"R1.OVL": {"balls": "stray"}}, "a routine handed what is no object's"),
+                              ({"R1.OVL": {"balls": True}, "D1.OVL": {"pad": 5, "balls": "any"}},
+                               "an overlay where it is not known so")):
+            made, _found = census(overlays={"D1.OVL": {"pad": 5}, "F1.OVL": {"flies": False}, **overlays})
+            (row,) = [row for row in made.table()["calls"] if row.get("effect") == "ZBall"]
+            self.assertNotIn("constructed", row, why)
+
+    def test_an_object_is_made_by_its_constructors_that_something_calls_and_its_numbers_with_it(self):
+        def made(balls):
+            return census(overlays={"R1.OVL": {"balls": balls}, "D1.OVL": {"pad": 5}, "F1.OVL": {"flies": False}})[0]
+        ball = made(True)
+        self.assertEqual(ball.made("ZBall")[0xE2, 2], flow.join(flow.lit(-800), flow.lit(-400)))
+        self.assertIsNone(made("any").made("ZBall")[0xE2, 2])
+        unit = ball.linked.units["R1.OVL"]
+        swing = next(entry for entry in unit.calls if ball.owners("R1.OVL", entry) == ["ZBall: under update"])
+        field = ("load", "h", ("arg", 0), 0xE2)
+        self.assertEqual(ball.constructed("R1.OVL", swing, field), flow.join(flow.lit(-800), flow.lit(-400)))
+        self.assertIsNone(ball.constructed("R1.OVL", swing, flow.op("+", field, ("arg", 1))), "what is not numbers")
+        self.assertIsNone(ball.constructed("R1.OVL", swing, ("arg", 1)), "what loads no field")
+        idle = [at for at, held in ball.own.items() if ("ZBall", "constructor") in held and not ball._callers(*at)]
+        self.assertEqual([ball.handed(*at) for at in idle], [set()], "a constructor nothing calls makes nothing")
+        with mock.patch.object(ball, "made", return_value={(0xE2, 2): flow.lit(5), (0xE0, 4): flow.lit(0)}):
+            self.assertIsNone(ball.as_made("R1.OVL", swing, "h", 0xE2), "a store over the field")
+        with mock.patch.object(ball, "made", return_value={(0xE2, 2): flow.lit(5), (0xE4, 2): flow.lit(0)}):
+            self.assertEqual(ball.as_made("R1.OVL", swing, "h", 0xE2), flow.lit(5))
+
+    def test_a_routine_is_called_by_name_in_its_unit_and_every_unit_loaded_above_it(self):
+        executables, blobs, load, _small, found = linked.exoddus()
+        census = Census.__new__(Census)
+        census.linked = Linked("AE", executables, blobs, load)
+        self.assertEqual(census._callers("MI.OVL", found["built"]), {("L1.OVL", found["mine"])})
+        self.assertEqual({name for name, _entry in census._callers("MI.OVL", found["opened"])}, {"L1.OVL"})
+        self.assertEqual(census._callers("L1.OVL", found["built"]), set(), "and not where the routine is not")
+
+    def test_a_routine_is_handed_the_objects_whose_routines_lead_to_it(self):
+        def balled(balls):
+            return census(overlays={"R1.OVL": {"balls": balls}, "D1.OVL": {"pad": 5}, "F1.OVL": {"flies": False}})
+        made, found = balled(True)
+        unit = made.linked.units["R1.OVL"]
+        swing = next(entry for entry, calls in unit.calls.items() if any(target == found["pitched"] for _site, target
+                                                                         in calls) and made.owners("R1.OVL", entry)
+                     == ["ZBall: under update"])
+        self.assertEqual(made.handed("R1.OVL", swing), {"ZBall"})
+        self.assertEqual(made.handed("EXE", found["update"]), {"UXB"})
+        squeak = objects.members(made.linked.units["R1.OVL"]).popitem()[1][1]
+        self.assertEqual(made.handed("R1.OVL", squeak), {"Bat"}, "through the table of its own it lies in")
+        self.assertEqual(made.handed("EXE", found["dead"]), set(), "nothing leads to it")
+        self.assertIsNone(made.handed("EXE", found["plain"]), "its callers hand it what is no object")
+        self.assertIsNone(balled("stray")[0].handed("R1.OVL", swing))
+        with mock.patch.object(soundcalls, "NEAR", 0):
+            self.assertEqual(balled(True)[0].handed("R1.OVL", swing), {"ZBall"}, "past the steps owners take")
+
     def test_a_value_is_said_as_the_table_holds_it(self):
         made, found = census()
         unit = made.linked.units["R1.OVL"]
@@ -402,6 +471,13 @@ class Tables(unittest.TestCase):
         many = soundcalls._one([("EXE", {"owners": [], **base, "dice": None}), ("EXE", {"owners": [], **base,
                                                                                     "dice": [("a",)]})])
         self.assertEqual((many["dice"], many["linked"]), (None, ["EXE"]))
+        made = soundcalls._one([
+            ("R1.OVL", {"owners": [], **base, "volume": "h[arg0+0x10]", "pitch": "h[arg0+0x12]",
+                        "constructed": {"volume": [40, 80], "pitch": -800}}),
+            ("D1.OVL", {"owners": [], **base, "volume": "h[arg0+0x10]", "pitch": "h[arg0+0x12]",
+                        "constructed": {"volume": 50}}),
+        ])
+        self.assertEqual(made["constructed"], {"volume": [40, 50, 80]}, "what every unit gives as made")
 
     def test_a_word_of_compiled_code(self):
         coded = {*range(16), 18, *range(32, 39), 40, 41, 42, 43, 46, 50, 58}
@@ -523,8 +599,15 @@ class Committed(unittest.TestCase):
             for row in table["calls"]:
                 where = f"{key} {row['function']}+{row['at']}"
                 dice = ["dice"] if "dice" in row else []
-                self.assertEqual(list(row), ["owners", "routine", *handed[row["routine"]], *dice, "function", "at",
-                                             "linked"], where)
+                built = ["constructed"] if "constructed" in row else []
+                self.assertEqual(list(row), ["owners", "routine", *handed[row["routine"]], *built, *dice, "function",
+                                             "at", "linked"], where)
+                for what, held in row.get("constructed", {}).items():
+                    parts = held if isinstance(held, list) else [held]
+                    self.assertIn(what, soundcalls.SAID, where)
+                    self.assertTrue(parts and all(isinstance(part, int) for part in parts) and parts == sorted(set(
+                        parts)) and (len(parts) > 1) == isinstance(held, list), f"{where} {what}")
+                    self.assertNotEqual(held, row[what], f"{where} {what}")
                 self.assertRegex(row["function"], "^[0-9a-f]{12}$", where)
                 self.assertTrue(row["at"] > 0 and not row["at"] % 4, where)
                 self.assertTrue(row["linked"] and row["linked"] == sorted(set(row["linked"])), where)

@@ -2942,6 +2942,9 @@
    "volume": 0,
    "pitch": "((hu[arg0+0x11c] << 21) >> 16)",
    "scale": 65536,
+   "constructed": {
+    "pitch": 0
+   },
    "function": "374d1ed954e6",
    "at": 116,
    "linked": [
@@ -4760,6 +4763,12 @@
     "((0x8980000 *. w[arg0+0xcc]) >> 16)"
    ],
    "scale": 65536,
+   "constructed": {
+    "pitch": [
+     1100,
+     2200
+    ]
+   },
    "dice": null,
    "function": "9ac56bd1bcef",
    "at": 528,
@@ -6627,6 +6636,12 @@
     "((0x8980000 *. w[arg0+0xcc]) >> 16)"
    ],
    "scale": 65536,
+   "constructed": {
+    "pitch": [
+     1100,
+     2200
+    ]
+   },
    "dice": null,
    "function": "d1fdc062109e",
    "at": 516,
@@ -8308,6 +8323,12 @@
     "((0x8980000 *. w[arg0+0xcc]) >> 16)"
    ],
    "scale": 65536,
+   "constructed": {
+    "pitch": [
+     1100,
+     2200
+    ]
+   },
    "dice": null,
    "function": "5dbb6d90d398",
    "at": 332,
@@ -8521,6 +8542,12 @@
     "((0x8980000 *. w[arg0+0xcc]) >> 16)"
    ],
    "scale": 65536,
+   "constructed": {
+    "pitch": [
+     1100,
+     2200
+    ]
+   },
    "dice": null,
    "function": "dc4131d961e4",
    "at": 568,
@@ -8960,6 +8987,12 @@
     "((0x8980000 *. w[arg0+0xcc]) >> 16)"
    ],
    "scale": 65536,
+   "constructed": {
+    "pitch": [
+     1100,
+     2200
+    ]
+   },
    "dice": null,
    "function": "fce98031cdbd",
    "at": 364,
@@ -9980,6 +10013,12 @@
     "((0x8980000 *. w[arg0+0xcc]) >> 16)"
    ],
    "scale": 65536,
+   "constructed": {
+    "pitch": [
+     1100,
+     2200
+    ]
+   },
    "dice": null,
    "function": "dae2e1a06518",
    "at": 388,
@@ -10615,6 +10654,12 @@
     "((0x8980000 *. w[arg0+0xcc]) >> 16)"
    ],
    "scale": 65536,
+   "constructed": {
+    "pitch": [
+     1100,
+     2200
+    ]
+   },
    "dice": null,
    "function": "73471f2f181d",
    "at": 376,
@@ -11417,6 +11462,12 @@
     "s16((80 - (((h[arg0+0x11e] << 2) + h[arg0+0x11e]) << 2)))"
    ],
    "scale": 65536,
+   "constructed": {
+    "volume": [
+     40,
+     80
+    ]
+   },
    "function": "085418427846",
    "at": 660,
    "linked": [
@@ -11447,6 +11498,12 @@
     "s16((80 - (((h[arg0+0x11e] << 2) + h[arg0+0x11e]) << 2)))"
    ],
    "scale": 65536,
+   "constructed": {
+    "volume": [
+     40,
+     80
+    ]
+   },
    "function": "085418427846",
    "at": 852,
    "linked": [
@@ -11477,6 +11534,12 @@
     "s16((80 - (((h[arg0+0x11e] << 2) + h[arg0+0x11e]) << 2)))"
    ],
    "scale": 65536,
+   "constructed": {
+    "volume": [
+     40,
+     80
+    ]
+   },
    "function": "085418427846",
    "at": 1364,
    "linked": [
@@ -11844,6 +11907,12 @@
     "s16((80 - (((h[arg0+0x11e] << 2) + h[arg0+0x11e]) << 2)))"
    ],
    "scale": 65536,
+   "constructed": {
+    "volume": [
+     40,
+     80
+    ]
+   },
    "function": "15ae0254323d",
    "at": 736,
    "linked": [
@@ -11865,6 +11934,12 @@
     "s16((80 - (((h[arg0+0x11e] << 2) + h[arg0+0x11e]) << 2)))"
    ],
    "scale": 65536,
+   "constructed": {
+    "volume": [
+     40,
+     80
+    ]
+   },
    "function": "15ae0254323d",
    "at": 928,
    "linked": [
@@ -11886,6 +11961,12 @@
     "s16((80 - (((h[arg0+0x11e] << 2) + h[arg0+0x11e]) << 2)))"
    ],
    "scale": 65536,
+   "constructed": {
+    "volume": [
+     40,
+     80
+    ]
+   },
    "function": "15ae0254323d",
    "at": 1440,
    "linked": [
