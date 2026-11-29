@@ -1659,7 +1659,16 @@
     "row(0, 61, 57, 127, 0, 0)",
     "rows[0x80089944]"
    ],
-   "volume": "computed",
+   "volume": [
+    0,
+    45,
+    127,
+    "computed",
+    "s16(((((arg1 << 16) >> 15) *hi 0x55555556) - (((arg1 << 16) >> 15) >> 31)))",
+    "s16(((((hu[0x80089a2c] << 16) >> 15) *hi 0x55555556) - (((hu[0x80089a2c] << 16) >> 15) >> 31)))",
+    "s16(hu[0x80089950 + (((u8(arg0) << 2) + u8(arg0)) << 2)])",
+    "s16(hu[0x80089a2c])"
+   ],
    "low": [
     -200,
     0,
@@ -4635,19 +4644,16 @@
     "WellExit"
    ],
    "left": [
-    6,
     10,
+    15,
     70,
-    74,
-    "computed"
+    90
    ],
    "right": [
-    6,
     10,
+    15,
     70,
-    74,
-    90,
-    "computed"
+    90
    ],
    "object": 0,
    "function": "4c2d80568a92",
@@ -6276,16 +6282,30 @@
    "row": "rows[overlay]",
    "left": [
     "computed",
+    "s16(hu[overlay + (((roll(16, 19) << 2) + roll(16, 19)) << 2)])",
     "s16(hu[overlay + (((u8(arg1) << 2) + u8(arg1)) << 2)])",
     "s16(hu[overlay + computed])"
    ],
    "right": [
     "computed",
+    "s16(hu[overlay + (((roll(16, 19) << 2) + roll(16, 19)) << 2)])",
     "s16(hu[overlay + (((u8(arg1) << 2) + u8(arg1)) << 2)])",
     "s16(hu[overlay + computed])"
    ],
-   "low": "h[overlay + computed]",
-   "high": "h[overlay + computed]",
+   "low": [
+    "h[overlay + (((roll(16, 19) << 2) + roll(16, 19)) << 2)]",
+    "h[overlay + (((roll(16, 19) << 2) + u8(arg1)) << 2)]",
+    "h[overlay + (((u8(arg1) << 2) + roll(16, 19)) << 2)]",
+    "h[overlay + (((u8(arg1) << 2) + u8(arg1)) << 2)]",
+    "h[overlay + computed]"
+   ],
+   "high": [
+    "h[overlay + (((roll(16, 19) << 2) + roll(16, 19)) << 2)]",
+    "h[overlay + (((roll(16, 19) << 2) + u8(arg1)) << 2)]",
+    "h[overlay + (((u8(arg1) << 2) + roll(16, 19)) << 2)]",
+    "h[overlay + (((u8(arg1) << 2) + u8(arg1)) << 2)]",
+    "h[overlay + computed]"
+   ],
    "dice": [
     [],
     [
@@ -6425,8 +6445,28 @@
     "WellExit",
     "Zap1"
    ],
-   "left": "computed",
-   "right": "computed",
+   "left": [
+    15,
+    25,
+    60,
+    75,
+    90,
+    105,
+    110,
+    125,
+    135
+   ],
+   "right": [
+    15,
+    25,
+    60,
+    75,
+    90,
+    105,
+    110,
+    125,
+    135
+   ],
    "object": 0,
    "function": "417d12c8d35d",
    "at": 1120,
@@ -6484,8 +6524,28 @@
     "WellExit",
     "Zap1"
    ],
-   "left": "computed",
-   "right": "computed",
+   "left": [
+    15,
+    25,
+    60,
+    75,
+    90,
+    105,
+    110,
+    125,
+    135
+   ],
+   "right": [
+    15,
+    25,
+    60,
+    75,
+    90,
+    105,
+    110,
+    125,
+    135
+   ],
    "object": 0,
    "function": "67366fa3cb81",
    "at": 1120,
@@ -6554,8 +6614,28 @@
     "WellExit",
     "Zap1"
    ],
-   "left": "computed",
-   "right": "computed",
+   "left": [
+    15,
+    25,
+    60,
+    75,
+    90,
+    105,
+    110,
+    125,
+    135
+   ],
+   "right": [
+    15,
+    25,
+    60,
+    75,
+    90,
+    105,
+    110,
+    125,
+    135
+   ],
    "object": 0,
    "function": "fa3a1c02d350",
    "at": 1120,

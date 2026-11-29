@@ -26,8 +26,9 @@ import itertools
 import math
 
 M32 = 0xFFFFFFFF
-FEW = 8                             # the values a path may leave a register one of
+FEW = 16                            # the values a path may leave a register one of
 DEEP = 6                            # the arithmetic an expression may nest
+JOINT = 16                          # the walks a block may take, one for each joint value of what it computes from
 SP = 29
 TOP, MANY = ("top",), ("many",)
 SCRATCH = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 24, 25)  # what a call leaves no word in
@@ -291,6 +292,89 @@ def _step(state, w, pc, taken, stores, loads):
         put(rt, TOP)
 
 
+def _uses(w):
+    """what an instruction that is no jump, branch or call computes from and
+    what it writes: (the registers it reads, the one it writes, the one of
+    hi and lo it reads, the ones it writes)"""
+    code, rs, rt, rd, _shift, fn = _fields(w)
+    if code == 0:
+        if fn in ARITHMETIC or fn in (4, 6, 7):
+            return (rs, rt), rd, (), ()
+        if fn in (0, 2, 3):
+            return (rt,), rd, (), ()
+        if fn in (24, 25, 26, 27):
+            return (rs, rt), None, (), ("hi", "lo")
+        if fn in (16, 18):
+            return (), rd, ("hi" if fn == 16 else "lo",), ()
+        return ((rs,), None, (), ("hi" if fn == 17 else "lo",)) if fn in (17, 19) else ((), None, (), ())
+    if 8 <= code <= 14 or code in LOADS:
+        return (rs,), rt, (), ()
+    if code in STORES:
+        return (rs, rt), None, (), ()
+    return ((), rt, (), ()) if code in (15, 34, 38) or (code in (16, 18) and rs in (0, 2)) else ((), None, (), ())
+
+
+def _reads(words, first, leaders, state):
+    """what a block computes from before it writes it, as it begins in a
+    state: ("reg", r), ("slot", delta) for a slot of the frame loaded through
+    a register that holds the frame's address there, and ("hi",) and ("lo",).
+    What a jump, a branch or a call reads it only hands on."""
+    out, written, framed, a = set(), set(), True, first
+    while a in words:
+        code, _rs, _rt, _rd, _shift, fn = _fields(words[a])
+        control = code in (1, 2, 3, 4, 5, 6, 7) or (code == 0 and fn in (8, 9))
+        w = words.get(a + 4, 0) if control else words[a]
+        reads, writes, held, kept = _uses(w)
+        out |= {("reg", reg) for reg in reads if reg and ("reg", reg) not in written}
+        out |= {(key,) for key in held if (key,) not in written}
+        base, simm = w >> 21 & 31, signed(w & 0xFFFF, 16)
+        place = state.get(base) if framed and base and ("reg", base) not in written else None
+        if place is not None and place[0] == "sp" and w >> 26 in LOADS and ("slot", place[1] + simm) not in written:
+            out.add(("slot", place[1] + simm))
+        if place is not None and place[0] == "sp" and w >> 26 in STORES:
+            written.add(("slot", place[1] + simm))
+        written |= {("reg", writes)} if writes else set()
+        written |= {(key,) for key in kept}
+        if code == 3 or (code == 0 and fn == 9):
+            written |= {("reg", reg) for reg in SCRATCH} | {("hi",), ("lo",)}
+            framed = False
+        elif control:
+            break
+        a += 8 if control else 4
+        if a in leaders:
+            break
+    return out
+
+
+def _held(state, key):
+    if key[0] == "reg":
+        return state.get(key[1])
+    return state.slot(key[1]) if key[0] == "slot" else getattr(state, key[0])
+
+
+def _walks(state, reads):
+    """the states a block is walked from, so that a value it computes from
+    twice is the same value both times: one for each joint value of what it
+    computes from that is one of several, where those are few enough, and
+    else the state itself"""
+    held = [(key, sorted(value[1], key=repr)) for key in sorted(reads) for value in [_held(state, key)]
+            if value[0] == "one"]
+    if not held or math.prod(len(values) for _key, values in held) > JOINT:
+        return [state]
+    out = []
+    for parts in itertools.product(*(values for _key, values in held)):
+        walked = state.copy()
+        for (key, _values), part in zip(held, parts):
+            if key[0] == "reg":
+                walked.set(key[1], part)
+            elif key[0] == "slot":
+                walked.slots[key[1]] = part
+            else:
+                setattr(walked, key[0], part)
+        out.append(walked)
+    return out
+
+
 def _left(state, site, taken):
     """a state as a call leaves it"""
     for reg in SCRATCH:
@@ -311,6 +395,40 @@ def _leads(space, start, end, value):
             out.add(space.word(at))
             at += 4
     return sorted(out)
+
+
+def _walk(space, start, end, words, leaders, taken, first, state):
+    """a block walked from a state: (the state it leaves, where it leads,
+    the address past it, and the calls, stores and loads it makes)"""
+    state, a, leads, calls, stores, loads = state.copy(), first, None, {}, {}, {}
+    while leads is None and a in words:
+        w = words[a]
+        code, rs, rt, _rd, _shift, fn = _fields(w)
+        target = a & 0xF0000000 | (w & 0x3FFFFFF) << 2
+        branch = a + 4 + (signed(w & 0xFFFF, 16) << 2)
+        through = state.get(rs)
+        if code == 3 or (code == 0 and fn == 9):
+            _step(state, words.get(a + 4, 0), a + 4, taken, stores, loads)
+            calls[a] = (target if code == 3 else None, state.copy())
+            _left(state, a, taken)
+            a += 8
+        elif code in (1, 2, 4, 5, 6, 7) or (code == 0 and fn == 8):
+            _step(state, words.get(a + 4, 0), a + 4, taken, stores, loads)
+            if code == 2:
+                leads = [target]
+            elif code == 0:
+                leads = _leads(space, start, end, through)
+                leaders.update(leads)
+            else:
+                leads = [branch] if code == 4 and rs == rt else [branch, a + 8]
+            a += 8
+            break
+        else:
+            _step(state, w, a, taken, stores, loads)
+            a += 4
+        if a in leaders:
+            leads = [a]
+    return state, leads, a, calls, stores, loads
 
 
 def run(space, start, end):
@@ -335,34 +453,22 @@ def run(space, start, end):
         work = [start]
         while work:
             first = work.pop()
-            state, a, leads = ins[first].copy(), first, None
-            while leads is None and a in words:
-                w = words[a]
-                code, rs, rt, _rd, _shift, fn = _fields(w)
-                target = a & 0xF0000000 | (w & 0x3FFFFFF) << 2
-                branch = a + 4 + (signed(w & 0xFFFF, 16) << 2)
-                through = state.get(rs)
-                if code == 3 or (code == 0 and fn == 9):
-                    _step(state, words.get(a + 4, 0), a + 4, taken, stores, loads)
-                    calls[a] = (target if code == 3 else None, state.copy())
-                    _left(state, a, taken)
-                    a += 8
-                elif code in (1, 2, 4, 5, 6, 7) or (code == 0 and fn == 8):
-                    _step(state, words.get(a + 4, 0), a + 4, taken, stores, loads)
-                    if code == 2:
-                        leads = [target]
-                    elif code == 0:
-                        leads = _leads(space, start, end, through)
-                        leaders.update(leads)
-                    else:
-                        leads = [branch] if code == 4 and rs == rt else [branch, a + 8]
-                    a += 8
-                    break
-                else:
-                    _step(state, w, a, taken, stores, loads)
-                    a += 4
-                if a in leaders:
-                    leads = [a]
+            state = leads = None
+            made, kept, read = {}, {}, {}
+            for walked in _walks(ins[first], _reads(words, first, leaders, ins[first])):
+                left, led, a, called, stored, loaded = _walk(space, start, end, words, leaders, taken, first, walked)
+                state = left if state is None else state.joined(left) or state
+                leads = led if leads is None else list(dict.fromkeys(leads + (led or [])))
+                for site, (target, at) in called.items():
+                    made[site] = (target, made[site][1].joined(at) or made[site][1] if site in made else at)
+                for pc, (base, offset, value, width) in stored.items():
+                    kept[pc] = (join(kept[pc][0], base), offset, join(kept[pc][2], value), width) if pc in kept \
+                        else (base, offset, value, width)
+                for pc, value in loaded.items():
+                    read[pc] = join(read[pc], value) if pc in read else value
+            calls.update(made)
+            stores.update(kept)
+            loads.update(read)
             edges[first], spans[first] = [lead for lead in leads or () if lead in words], a - 4
             for lead in edges[first]:
                 joined = ins[lead].joined(state) if lead in ins else state.copy()

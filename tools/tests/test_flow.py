@@ -15,7 +15,7 @@ from synthetic import JR_RA, NOP, addiu, addu, jal, j, lbu, lh, lhu, lui, lw, or
 
 LOAD = 0x80100000
 CALLED, OTHER, TABLE = 0x80020000, 0x80030000, 0x80108000
-ZERO, AT, V0, V1, A0, A1, A2, A3, T0, S0, S1, SP = 0, 1, 2, 3, 4, 5, 6, 7, 8, 16, 17, 29
+ZERO, AT, V0, V1, A0, A1, A2, A3, T0, T1, T2, S0, S1, SP = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 16, 17, 29
 
 
 def special(fn, rd=0, rs=0, rt=0, shift=0): return rs << 21 | rt << 16 | rd << 11 | shift << 6 | fn
@@ -49,7 +49,7 @@ class Values(unittest.TestCase):
         self.assertEqual(flow.join(lit(5), TOP), ("one", frozenset({lit(5), TOP})))
 
     def test_more_values_than_a_few_are_many_and_stay_so(self):
-        self.assertEqual((flow.FEW, flow.DEEP), (8, 6))
+        self.assertEqual((flow.FEW, flow.DEEP, flow.JOINT), (16, 6, 16))
         held = lit(0)
         for n in range(1, flow.FEW):
             held = flow.join(held, lit(n))
@@ -75,16 +75,18 @@ class Values(unittest.TestCase):
         self.assertEqual(flow.op("+", both, lit(1)), flow.join(lit(61), lit(91)))
         self.assertEqual(flow.op("+", both, both), ("one", frozenset({lit(120), lit(150), lit(180)})))
         self.assertEqual(flow.cut("s8", flow.join(lit(0x80), lit(0x7F))), flow.join(lit(0xFFFFFF80), lit(0x7F)))
-        nine = flow.join(lit(0), lit(8))
-        for n in range(1, 8):
-            nine = flow.join(nine, lit(n))
-        self.assertEqual(nine, MANY)
-        three = flow.join(flow.join(lit(1), lit(2)), lit(4))
-        self.assertEqual(flow.op("*", three, three), MANY, "nine products are more than a few")
-        eight = lit(0)
-        for n in range(1, 8):
-            eight = flow.join(eight, lit(n))
-        self.assertEqual(flow.op("+", eight, lit(8)), ("one", frozenset(lit(n) for n in range(8, 16))))
+        past = flow.join(lit(0), lit(flow.FEW))
+        for n in range(1, flow.FEW):
+            past = flow.join(past, lit(n))
+        self.assertEqual(past, MANY)
+        five, four = (flow.join(flow.join(flow.join(lit(1), lit(2)), lit(4)), lit(8)), lit(16)), \
+            flow.join(flow.join(flow.join(lit(1), lit(3)), lit(5)), lit(7))
+        five = flow.join(*five)
+        self.assertEqual(flow.op("*", five, four), MANY, "twenty products are more than a few")
+        few = lit(0)
+        for n in range(1, flow.FEW):
+            few = flow.join(few, lit(n))
+        self.assertEqual(flow.op("+", few, lit(16)), ("one", frozenset(lit(n) for n in range(16, 32))))
         self.assertEqual(flow.op("<", lit(5), lit(5)), lit(0))
         self.assertEqual(flow.op("<u", lit(5), lit(5)), lit(0))
 
@@ -250,6 +252,51 @@ class Handed(unittest.TestCase):
                                        NOP, addiu(SP, SP, 32))
         self.assertEqual(handed(made, second, 2), ["computed", "7"])
         self.assertEqual(flow.argument(made.calls[first][1], 0), ("sp", -8))
+
+    def test_a_value_a_block_computes_from_twice_is_the_same_value_both_times(self):
+        ring = (sll(A1, V1, 4), special(35, A1, A1, V1), sll(A1, A1, 2), addiu(A1, A1, 10))
+        made, (site,) = passed(beq(A0, ZERO, 2), ori(V1, ZERO, 1), move(V1, ZERO), *ring, jal(CALLED), NOP)
+        self.assertEqual(handed(made, site, 2)[1], "one of {10, 70}")
+        made, (site,) = passed(beq(A0, ZERO, 2), ori(V1, ZERO, 1), move(V1, ZERO), move(T0, V1), sll(A1, V1, 4),
+                               special(35, A1, A1, T0), jal(CALLED), NOP)
+        self.assertEqual(handed(made, site, 2)[1], "one of {0, 15}", "what a block copies stays one with it")
+        made, (site,) = passed(beq(A0, ZERO, 3), ori(V1, ZERO, 1), move(V1, ZERO), j(LOAD + 20), sll(T0, V1, 4),
+                               special(35, A1, T0, V1), jal(CALLED), NOP)
+        self.assertEqual(handed(made, site, 2)[1], "one of {-1, 0, 15, 16}",
+                         "but two values the ways into a block leave are each one of their own")
+
+    def test_a_block_is_walked_once_for_each_joint_value_of_what_it_computes_from_while_those_are_few(self):
+        state = flow._entered()
+        state.set(V1, flow.join(lit(0), lit(1)))
+        state.set(T0, flow.join(lit(2), lit(3)))
+        state.slots[-8], state.lo = flow.join(lit(4), lit(5)), flow.join(lit(6), lit(7))
+        walks = flow._walks(state, {("reg", V1), ("reg", T0)})
+        self.assertEqual(sorted((walk.get(V1), walk.get(T0)) for walk in walks),
+                         [(lit(0), lit(2)), (lit(0), lit(3)), (lit(1), lit(2)), (lit(1), lit(3))])
+        self.assertEqual({walk.slot(-8) for walk in walks}, {state.slot(-8)})
+        self.assertEqual(sorted((walk.slot(-8), walk.lo) for walk in flow._walks(state, {("slot", -8), ("lo",)})),
+                         [(lit(4), lit(6)), (lit(4), lit(7)), (lit(5), lit(6)), (lit(5), lit(7))])
+        self.assertEqual(flow._walks(state, {("reg", A0), ("reg", S0)}), [state], "none of several")
+        state.set(V1, flow.join(flow.join(flow.join(flow.join(lit(0), lit(1)), lit(2)), lit(3)), lit(4)))
+        state.set(T0, flow.join(flow.join(flow.join(lit(5), lit(6)), lit(7)), lit(8)))
+        self.assertEqual(flow._walks(state, {("reg", V1), ("reg", T0)}), [state], "twenty walks are more than a few")
+        self.assertEqual(len(flow._walks(state, {("reg", V1)})), 5)
+
+    def test_what_a_block_computes_from_is_what_it_reads_before_it_writes_it(self):
+        def reads(*words, leaders=()):
+            state = flow._entered()
+            state.set(SP, ("sp", -32))
+            code = dict(zip(range(LOAD, LOAD + 4 * len(words), 4), words))
+            return flow._reads(code, LOAD, {LOAD + 4 * k for k in leaders}, state)
+        self.assertEqual(reads(addu(A1, V1, T0), move(V1, A1), addu(A2, V1, V1), lw(A3, 48, SP), sw(A2, 52, SP),
+                               lw(S1, 52, SP), special(18, T0), beq(S0, ZERO, 3), sll(T1, S1, 2), sll(T2, S0, 2)),
+                         {("reg", V1), ("reg", T0), ("reg", SP), ("slot", 16), ("lo",)})
+        self.assertEqual(reads(sll(T0, V1, 2), sll(T1, A2, 2), leaders=[1]), {("reg", V1)}, "a block ends at a leader")
+        self.assertEqual(reads(jal(CALLED), move(A0, V1), lw(A2, 48, SP), addu(T0, A1, V0), addu(T1, S0, V0)),
+                         {("reg", V1), ("reg", SP), ("reg", S0)},
+                         "a call's arguments it hands on, and it leaves what it may use and the frame written")
+        self.assertEqual(reads(special(8, 0, V0), addu(T0, A1, A1), sll(T1, S1, 2)), {("reg", A1)},
+                         "a jump through a register reads it only to go there")
 
     def test_a_call_leaves_the_saved_registers_and_what_it_returned(self):
         made, (first, second) = passed(ori(S0, ZERO, 7), ori(T0, ZERO, 9), jal(OTHER), move(S1, A1), move(A0, S0),
