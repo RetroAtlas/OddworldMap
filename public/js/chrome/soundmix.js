@@ -5,7 +5,18 @@ import { SOUNDS } from "../engine/brains.js";
 import { audible, heardAs } from "../engine/hearing.js";
 import { resolveSounds } from "../engine/motion.js";
 import { sound } from "../engine/patrolkit.js";
-import { HERTZ, SOUNDING, allot, blank, grid, keyed, pool, sounded, tones } from "../engine/spu.js";
+import {
+  HERTZ,
+  SOUNDING,
+  allot,
+  blank,
+  grid,
+  keyed,
+  keyedSides,
+  pool,
+  sounded,
+  tones,
+} from "../engine/spu.js";
 import { drawX, drawY, worldX, worldY } from "../model/geometry.js";
 import { cellAt } from "../model/model.js";
 import { soundless } from "../model/soundcards.js";
@@ -138,10 +149,21 @@ export function asking(sounds, game, bank, types, held = null) {
 }
 
 // what a press asks of a card's calls, each as a brain stating it asks, on dice of the press's own:
-// its volume rolled where it is a roll, then its pitch as the player settles it
+// its volume rolled where it is a roll, then its pitch as the player settles it, or the one of its
+// values a byte names, a call at two sides with its two sides
 export function pressed(calls, rnd) {
   const st = { tick: 0, seed: 0, sounds: [] };
-  for (const call of calls) sound(st, rnd, call);
+  for (const call of calls) {
+    const { routine, left, right, pitch } = call;
+    sound(st, rnd, {
+      ...call,
+      ...(routine === "sided" && { volume: 0 }),
+      ...(pitch?.of && { pitch: 0 }),
+    });
+    const asked = st.sounds.at(-1);
+    if (pitch?.of) asked.pitch = pitch.of[rnd() % pitch.of.length];
+    if (routine === "sided") asked.sides = [left, right];
+  }
   return st.sounds;
 }
 
@@ -167,8 +189,10 @@ export function pressVoices({ sounds, bank, calls }, rnd) {
 // them
 export function voices(heard, sounds, bank) {
   const out = [];
-  for (const { record, effect, volume, pitch } of heard)
-    for (const voice of keyed(sounds, effect, bank, volume, pitch))
+  for (const { record, effect, volume, sides, pitch } of heard)
+    for (const voice of sides
+      ? keyedSides(sounds, effect, bank, ...sides, pitch)
+      : keyed(sounds, effect, bank, volume, pitch))
       out.push({
         record,
         file: voice.file,

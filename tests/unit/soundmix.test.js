@@ -16,7 +16,7 @@ import {
 import { PREVIEW_GAIN, SPRITE_ZOOM } from "../../public/js/config.js";
 import { ASKS, resetScene } from "../../public/js/engine/motion.js";
 import { BRAINS, play } from "../../public/js/engine/patrolkit.js";
-import { tones } from "../../public/js/engine/spu.js";
+import { keyedSides, sounded, tones } from "../../public/js/engine/spu.js";
 import { armFieldData } from "../../public/js/model/fields.js";
 import { drawX, drawY, worldX, worldY } from "../../public/js/model/geometry.js";
 import { setMessages } from "../../public/js/model/messages.js";
@@ -274,9 +274,14 @@ const rolls = (dice) => {
   let n = 0;
   return () => dice[n++ % dice.length];
 };
-// the ends of a call's volume and pitch where it rolls them, each as its span
-const spans = (call) =>
-  [call.volume, call.pitch].filter((v) => Array.isArray(v) && v[0] !== v[1]).map(([a, b]) => b - a);
+// the ends of a call's volume and pitch where it rolls them, each as its span, and the byte that
+// names the last of a pitch's values where it picks one
+const spans = (call) => [
+  ...[call.volume, call.pitch]
+    .filter((v) => Array.isArray(v) && v[0] !== v[1])
+    .map(([a, b]) => b - a),
+  ...(call.pitch?.of ? [call.pitch.of.length - 1] : []),
+];
 // each game's index and its banks' files, by the bank
 const INDEXES = { AO: pub("sounds_ao.json"), AE: pub("sounds_ae.json") };
 const BANKS = Object.fromEntries(
@@ -299,7 +304,10 @@ function pressLines(cards) {
         const high = calls.flatMap(spans);
         for (const bank of [...banks].sort())
           for (const dice of high.length ? [[0], high] : [[0]]) {
-            const asked = pressed(calls, rolls(dice)).map((call) => [call.volume, call.pitch]);
+            const asked = pressed(calls, rolls(dice)).map((call) => [
+              call.sides ?? call.volume,
+              call.pitch,
+            ]);
             const request = { sounds, bank: BANKS[game][bank], calls };
             const { level, voices: started } = pressVoices(request, rolls(dice));
             assert.equal(level, PREVIEW_GAIN);
@@ -337,6 +345,38 @@ test("soundmix: a press plays each sound of the catalogue in every bank that key
   assert.deepEqual(pressVoices({ sounds: INDEXES.AO, bank, calls }, rolls([0])).voices, [
     { file: voice.file, rate: voice.rate, left: voice.left, right: voice.right, wet: voice.reverb },
   ]);
+});
+
+test("soundmix: a press of a call at two sides plays what the player at two sides keys, and a pitch picked by a byte the value the byte names after the volume's roll", () => {
+  const bank = BANKS.AO.E1SNDFX;
+  const sided = [{ routine: "sided", effect: "RedTick", left: 90, right: 15, pitch: 0 }];
+  assert.deepEqual(pressed(sided, rolls([0])), [
+    { effect: "RedTick", tick: 0, volume: 0, pitch: null, sides: [90, 15] },
+  ]);
+  const [voice] = voices(pressed(sided, rolls([0])), INDEXES.AO, bank);
+  const [want] = keyedSides(INDEXES.AO, "RedTick", bank, 90, 15);
+  const { rate, left, right } = sounded(want, INDEXES.AO.volume);
+  assert.deepEqual(
+    [voice.file, voice.rate, voice.left, voice.right],
+    [want.file, rate, left, right],
+  );
+  assert.ok(voice.left > voice.right);
+  const said = [
+    {
+      routine: "pitched",
+      effect: "RedTick",
+      volume: [110, 127],
+      pitch: { of: [200, 328, 456, 584] },
+    },
+  ];
+  assert.deepEqual(
+    [
+      [5, 6],
+      [17, 3],
+      [0, 4],
+    ].map((dice) => pressed(said, rolls(dice)).map((c) => [c.volume, c.pitch])),
+    [[[115, 456]], [[127, 584]], [[110, 200]]],
+  );
 });
 
 test("soundmix: of several reasons for silence the first is said, the lasting ahead of the passing", () => {

@@ -20,37 +20,81 @@ export function soundless(page) {
 const ends = (v) => Array.isArray(v) && v.length === 2 && v.every(Number.isInteger);
 const given = (v) => Number.isInteger(v) || ends(v);
 const word = (v) => typeof v === "string" && v !== "";
+const record = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+const some = (v, each) => Array.isArray(v) && v.length > 0 && v.every(each);
 const ID = /^[a-z]+(-[a-z]+)*$/;
+const MILESTONE = /^M[1-9]$/;
+const PLACE = /^[A-Z0-9]{2}( ender)?$/;
 
-// a call as a brain states one, naming the census's row it is: kept whole, or null
+// a pitch picked from several by a byte of the dice, the byte's remainder by their count naming one
+const pick = (v) =>
+  record(v) &&
+  Object.keys(v).length === 1 &&
+  some(v.of, Number.isInteger) &&
+  new Set(v.of).size === v.of.length &&
+  v.of.length > 1;
+
+// a roll made before a call, by its ends, or a byte of the dice read inline
+const taken = (v) => ends(v) || v === "byte";
+
+// a call as a brain states one, naming the census's row it is, or at two sides, its effect picked
+// by a byte where the code picks it so: kept whole, or null
 function sanitizeCall(c) {
   if (!c || typeof c !== "object") return null;
-  const { call, routine, effect, before, volume, pitch } = c;
-  if (![call, routine].every(word) || !soundId(effect) || !given(volume)) return null;
-  if (before !== undefined && !(Array.isArray(before) && before.every(ends))) return null;
-  if (pitch !== undefined && !given(pitch)) return null;
+  const { call, routine, effect, picked, before, volume, left, right, pitch } = c;
+  if (![call, routine].every(word) || !soundId(effect)) return null;
+  if (picked !== undefined && picked !== true) return null;
+  const sided = routine === "sided";
+  if (sided ? volume !== undefined || ![left, right].every(Number.isInteger) : !given(volume))
+    return null;
+  if (!sided && (left !== undefined || right !== undefined)) return null;
+  if (before !== undefined && !(Array.isArray(before) && before.every(taken))) return null;
+  if (pitch !== undefined && !given(pitch) && !pick(pitch)) return null;
   return {
     call,
     routine,
     effect,
+    ...(picked && { picked }),
     ...(before && { before }),
-    volume,
+    ...(sided ? { left, right } : { volume }),
     ...(pitch !== undefined && { pitch }),
   };
 }
 
-// an entry, one moment of the game with the calls its routine makes there: kept whole, or null
+// a field's value a record is to hold, or one of several; a set of them, every one to be held; and
+// a record's condition, one set or any of several
+const holding = (v) => Number.isInteger(v) || some(v, Number.isInteger);
+const fields = (v) => record(v) && Object.entries(v).length > 0 && Object.values(v).every(holding);
+const condition = (v) => fields(v) || some(v, fields);
+
+// an entry, one moment of the game with the calls its routine makes there, the records and places
+// it is made in where those are some, and the milestone that brings it where the port plays none
+// of it yet: kept whole, or null
 function sanitizeEntry(e) {
   if (!e || typeof e !== "object") return null;
-  const { id, label, group, map, calls } = e;
+  const { id, label, group, map, pending, record: made, levels, except, calls } = e;
   if (!(typeof id === "string" && ID.test(id))) return null;
   if (!word(label) || !word(group) || (map !== undefined && typeof map !== "boolean")) return null;
-  const kept = Array.isArray(calls) ? calls.map(sanitizeCall) : [];
-  if (!kept.length || kept.includes(null)) return null;
-  return { id, label, group, ...(map !== undefined && { map }), calls: kept };
+  if (pending !== undefined && !(typeof pending === "string" && MILESTONE.test(pending)))
+    return null;
+  if ((pending && map) || (levels && except) || (made !== undefined && !condition(made)))
+    return null;
+  if ([levels, except].some((v) => v !== undefined && !some(v, (k) => PLACE.test(k)))) return null;
+  if (!Array.isArray(calls)) return null;
+  const kept = calls.map(sanitizeCall);
+  if (kept.includes(null) || (!kept.length && !pending)) return null;
+  return {
+    id,
+    label,
+    group,
+    ...(map !== undefined && { map }),
+    ...(pending && { pending }),
+    ...(made !== undefined && { record: made }),
+    ...(levels && { levels }),
+    ...(except && { except }),
+    calls: kept,
+  };
 }
-
-const record = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 
 // a type's record: its sounds in order, an id named twice keeping its first, or null where it has
 // no sound
@@ -86,17 +130,31 @@ export const cardsOf = (game, type) => cards[game]?.[type]?.sounds ?? [];
 
 const placeKey = (lvl, path) => (path.section ? `${lvl.short} ender` : lvl.short);
 
-// where levels place a type the console builds: each level, or its ender's part where a path
-// carries a section, in their order, with the bank it sounds through, its name and how many of the
-// type stand there, a path the index says the console builds none of it on standing for none
-export function placesOf(levels, sounds, type) {
+// whether a record meets an entry's condition, where it has one
+const meets = (condition, tlv) =>
+  [condition ?? {}]
+    .flat()
+    .some((set) =>
+      Object.entries(set).every(([field, v]) => [v].flat().includes(tlv.fields?.[field])),
+    );
+
+// whether an entry is made in a place, by its levels or the ones it is not made in
+const within = (entry, key) =>
+  !entry || ((entry.levels?.includes(key) ?? true) && !entry.except?.includes(key));
+
+// where levels place a type the console builds, or for an entry the records of it meeting its
+// condition in the places it is made in: each level, or its ender's part where a path carries a
+// section, in their order, with the bank it sounds through, its name and how many of the type stand
+// there, a path the index says the console builds none of it on standing for none
+export function placesOf(levels, sounds, type, entry = null) {
   const unbuilt = sounds.unbuilt[type] ?? {};
   const out = new Map();
   for (const lvl of levels)
     for (const path of lvl.paths) {
-      const count = path.tlvs.filter((t) => t.name === type).length;
-      if (!count || unbuilt[lvl.short]?.includes(path.id)) continue;
       const key = placeKey(lvl, path);
+      if (unbuilt[lvl.short]?.includes(path.id) || !within(entry, key)) continue;
+      const count = path.tlvs.filter((t) => t.name === type && meets(entry?.record, t)).length;
+      if (!count) continue;
       if (!out.has(key))
         out.set(key, {
           key,
@@ -121,14 +179,16 @@ function keys(entry, sounds, bank) {
   return held.includes(null) ? null : false;
 }
 
-// each of a type's sounds as its card offers it: voiced in the level in view where the type stands
-// and its bank keys it, else in the level where most of the type stand among those whose bank does,
-// which it names, with the level in view named where its bank keys none of it; none of a sound
-// keyed nowhere its type stands
+// each of a type's sounds as its card offers it, where the records it is made by stand: voiced in
+// the level in view where they stand and its bank keys it, else in the level where most of them
+// stand among those whose bank does, which it names, with the level in view named where its bank
+// keys none of it; none of a sound keyed nowhere they stand, nor of one a milestone is to bring
 export function cardSounds(entries, sounds, levels, type, lvl, path) {
-  const places = placesOf(levels, sounds, type);
-  const here = places.find((p) => p.key === placeKey(lvl, path)) ?? null;
+  const key = placeKey(lvl, path);
   return entries.flatMap((entry) => {
+    if (entry.pending) return [];
+    const places = placesOf(levels, sounds, type, entry);
+    const here = places.find((p) => p.key === key) ?? null;
     const heard = places.filter((p) => keys(entry, sounds, p.bank));
     if (!heard.length) return [];
     const at = heard.includes(here)

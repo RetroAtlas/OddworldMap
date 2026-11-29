@@ -73,7 +73,31 @@ test("soundcards: the catalogue's sanitizer keeps an entry whole or drops it, in
   const unpitched = { call: "f@9", routine: "plain", effect: "Tock#7", volume: 0 };
   const unmarked = { id: "tick", label: ENTRY.label, group: ENTRY.group, calls: [CALL] };
   const two = { ...ENTRY, id: "two-calls", label: "Two", calls: [rolled, unpitched] };
-  const whole = { AO: { UXB: { sounds: [ENTRY, two] } }, AE: { Mine: { sounds: [unmarked] } } };
+  const sided = { call: "s@4", routine: "sided", effect: "Door", left: 90, right: 15, pitch: 0 };
+  const picked = {
+    ...CALL,
+    routine: "pitched",
+    effect: "Laugh",
+    picked: true,
+    before: ["byte", [0, 3]],
+    volume: [110, 127],
+    pitch: { of: [200, 328] },
+  };
+  const made = {
+    ...ENTRY,
+    id: "made",
+    label: "Made",
+    map: false,
+    record: [{ sound: 3, side: [1, 2] }, { job: 0 }],
+    levels: ["R1", "BA ender"],
+    calls: [sided, picked],
+  };
+  const pending = { id: "pending", label: "Later", group: "Ticking", pending: "M5", calls: [] };
+  const elsewhere = { ...ENTRY, id: "elsewhere", label: "Elsewhere", except: ["D2"] };
+  const whole = {
+    AO: { UXB: { sounds: [ENTRY, two, made, pending, elsewhere] } },
+    AE: { Mine: { sounds: [unmarked] } },
+  };
   assert.deepEqual(sanitizeSoundCards(whole), whole);
   for (const [bad, why] of [
     [null, "no entry"],
@@ -96,8 +120,37 @@ test("soundcards: the catalogue's sanitizer keeps an entry whole or drops it, in
     [{ ...ENTRY, calls: [{ ...CALL, pitch: "own" }] }, "a pitch of words"],
     [{ ...ENTRY, calls: [{ ...CALL, before: [[0]] }] }, "a roll before of one end"],
     [{ ...ENTRY, calls: [{ ...CALL, before: [0, 3] }] }, "a roll before that is no list of rolls"],
+    [{ ...ENTRY, calls: [{ ...picked, picked: false }] }, "a pick of the effect not true"],
+    [{ ...ENTRY, calls: [{ ...picked, before: ["bytes"] }] }, "a word before that is no byte"],
+    [{ ...ENTRY, calls: [{ ...sided, volume: 35 }] }, "a call at two sides with a volume"],
+    [{ ...ENTRY, calls: [{ ...sided, right: undefined }] }, "a call at two sides with one side"],
+    [{ ...ENTRY, calls: [{ ...sided, left: "90" }] }, "a side no whole number"],
+    [{ ...ENTRY, calls: [{ ...CALL, left: 90 }] }, "a side of a call at one volume"],
+    [{ ...ENTRY, calls: [{ ...picked, pitch: { of: [200] } }] }, "a pick of one"],
+    [{ ...ENTRY, calls: [{ ...picked, pitch: { of: [200, 200] } }] }, "a pick of one twice"],
+    [{ ...ENTRY, calls: [{ ...picked, pitch: { of: [200, 1.5] } }] }, "a pick of no whole number"],
+    [{ ...ENTRY, calls: [{ ...picked, pitch: { of: [200, 328], by: 3 } }] }, "a pick of more"],
+    [{ ...pending, pending: "M10" }, "a milestone past nine"],
+    [{ ...pending, pending: "m5" }, "a milestone in lower case"],
+    [{ ...pending, pending: 5 }, "a milestone no word"],
+    [{ ...pending, map: true }, "a milestone's sound the map plays"],
+    [{ ...pending, calls: undefined }, "no list of calls"],
+    [{ ...made, levels: ["R1"], except: ["D2"] }, "the places it is made in and is not"],
+    [{ ...made, levels: [] }, "no place"],
+    [{ ...made, levels: ["R1+"] }, "a place by no level's key"],
+    [{ ...elsewhere, except: "D2" }, "places no list"],
+    [{ ...made, record: {} }, "a condition of no field"],
+    [{ ...made, record: { sound: "3" } }, "a field's value no whole number"],
+    [{ ...made, record: { sound: [] } }, "a field of no value"],
+    [{ ...made, record: [] }, "no condition among several"],
+    [{ ...made, record: [{ sound: 3 }, 4] }, "a condition among several that is none"],
   ])
     assert.deepEqual(sanitizeSoundCards(kept(bad, ENTRY)), kept(ENTRY), why);
+  assert.deepEqual(
+    sanitizeSoundCards(kept({ ...ENTRY, id: "lone", calls: [{ ...CALL, left: 90, right: 15 }] })),
+    {},
+    "sides of a call at one volume",
+  );
   assert.deepEqual(
     sanitizeSoundCards(kept({ ...ENTRY, more: 1, calls: [{ ...CALL, row: 3 }] })),
     kept(ENTRY),
@@ -155,7 +208,7 @@ test("soundcards.json: every call of an entry is the census's row it names, ever
       const row = CENSUS[game].calls.find((r) => r.function === at && r.at === Number(offset));
       assert.ok(row, `${where}: no row ${call.call}`);
       assert.ok(
-        fits({ ...call, object: type }, row, CENSUS[game].effects),
+        fits({ ...call, object: type }, row, CENSUS[game].effects, true),
         `${where}: ${call.call}`,
       );
       // a sound the map plays is asked for by its object's update, as the brains and cycles ask

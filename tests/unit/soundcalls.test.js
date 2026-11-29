@@ -165,10 +165,132 @@ test("soundcalls: a statement fits a row by each thing it says", () => {
   assert.ok(fits(tick, { ...row, dice: [[], ["roll(0, 3)"]] }, OWN));
   not(tick, { ...row, dice: [["roll(0, 3)"]] }, "a roll the statement leaves out");
   not(tick, { ...row, dice: null }, "dice in more orders than the table keeps");
+  assert.ok(fits(tick, { ...row, dice: null }, OWN, true), "unless asked of a call taking none");
+  assert.ok(
+    !fits({ ...tick, before: [[0, 3]] }, { ...row, dice: null }, OWN, true),
+    "but one that takes some",
+  );
   const sided = { ...row, routine: "camera", direction: "s16(call@8)" };
   assert.ok(fits({ ...tick, routine: "camera" }, sided, OWN), "a call by the camera");
   not(tick, sided, "the plain call where the row's is by the camera");
   not({ ...tick, routine: "camera", pitch: 5 }, sided, "which hands the player no pitch either");
+});
+
+test("soundcalls: a call at two sides fits a row by each side, a pitch picked by a byte by the row's words at every byte, and a number by what the row gives as its object is made", () => {
+  const not = (s, row, why) => assert.ok(!fits(s, row, OWN), why);
+  const lever = {
+    owners: ["Switch: update"],
+    routine: "sided",
+    effect: "Tick",
+    left: [25, 105],
+    right: [25, 105],
+  };
+  const thrown = {
+    object: "Switch",
+    routine: "sided",
+    effect: "Tick",
+    left: 105,
+    right: 25,
+    pitch: 0,
+  };
+  assert.ok(fits(thrown, lever, OWN));
+  not({ ...thrown, left: 90 }, lever, "a side the row has not");
+  not({ ...thrown, right: 90 }, lever, "the other side");
+  not({ ...thrown, pitch: 5 }, lever, "a pitch, where the call hands the player none");
+  not(
+    { ...thrown, routine: "plain", volume: 105 },
+    lever,
+    "the plain call where the row's is at two sides",
+  );
+  const line = {
+    owners: ["Glukkon: update"],
+    routine: "pitched",
+    effect: "Tick",
+    volume: "roll(110, 127)",
+    pitch: ["(((byte & 3) << 7) + 200)", "computed"],
+    dice: [["roll(110, 127)", "byte"]],
+  };
+  const says = { object: "Glukkon", routine: "pitched", effect: "Tick", volume: [110, 127] };
+  assert.ok(fits({ ...says, pitch: { of: [200, 328, 456, 584] } }, line, OWN));
+  const chosen = { ...line, dice: [["roll(110, 127)", "byte", "byte"]] };
+  const line5 = { ...says, picked: true, pitch: { of: [200, 328, 456, 584] } };
+  assert.ok(fits(line5, chosen, OWN), "its effect picked by a byte after the volume's roll");
+  not({ ...line5, picked: undefined }, chosen, "the effect's byte left out");
+  not(line5, line, "a byte the row does not take");
+  const rolled = {
+    ...line,
+    pitch: "roll(-50, 50)",
+    dice: [["roll(110, 127)", "byte", "roll(-50, 50)"]],
+  };
+  const line6 = { ...says, picked: true, pitch: [-50, 50] };
+  assert.ok(fits(line6, rolled, OWN), "its byte before the pitch's roll");
+  not(
+    line6,
+    { ...rolled, dice: [["roll(110, 127)", "roll(-50, 50)", "byte"]] },
+    "its byte after the pitch's roll",
+  );
+  const wobble = {
+    ...line,
+    effect: "Tick",
+    volume: 24,
+    pitch: "roll(-2400, -2200)",
+    dice: [["byte", "roll(-2400, -2200)"]],
+  };
+  const swung = {
+    object: "Glukkon",
+    routine: "pitched",
+    effect: "Tick",
+    volume: 24,
+    pitch: [-2400, -2200],
+  };
+  assert.ok(
+    fits({ ...swung, before: ["byte"] }, wobble, OWN),
+    "a byte read inline before the call",
+  );
+  not(swung, wobble, "the byte before left out");
+  not({ ...says, pitch: { of: [328, 200, 456, 584] } }, line, "the values in another order");
+  not({ ...says, pitch: { of: [200, 328, 456] } }, line, "a value fewer");
+  not(
+    { ...says, pitch: { of: [200, 328, 456, 584] } },
+    { ...line, pitch: "(((byte & 7) << 7) + 200)" },
+    "words that part from the values past their fourth byte",
+  );
+  not(
+    { ...says, pitch: { of: [200, 328] } },
+    { ...line, pitch: "((byte & 1) << 7)" },
+    "other words",
+  );
+  not({ ...says, pitch: { of: [200, 328, 456, 584] } }, { ...line, pitch: "computed" }, "no words");
+  not(
+    { ...says, pitch: { of: [200, 328, 456, 584] } },
+    { ...line, dice: [["roll(110, 127)"]] },
+    "no byte taken",
+  );
+  const cut = { ...line, pitch: "s16(((byte & 1) + -2))", dice: [["roll(110, 127)", "byte"]] };
+  assert.ok(fits({ ...says, pitch: { of: [-2, -1] } }, cut, OWN), "a cut to a half");
+  const smoke = {
+    owners: ["Slig: under update"],
+    routine: "pitched",
+    effect: "Tick",
+    volume: 25,
+    pitch: ["((0x8980000 *. w[arg0+0xb4]) >> 16)"],
+    constructed: { pitch: [1100, 2200] },
+  };
+  const puff = { object: "Slig", routine: "pitched", effect: "Tick", volume: 25, pitch: 2200 };
+  assert.ok(fits(puff, smoke, OWN));
+  not({ ...puff, pitch: 2201 }, smoke, "a number the row gives as made has not");
+  not(
+    puff,
+    { ...smoke, constructed: { volume: [2200] } },
+    "a number given as made of another argument",
+  );
+  assert.ok(
+    fits(
+      { ...puff, volume: 40 },
+      { ...smoke, volume: "h[arg0+0x10]", constructed: { volume: 40, pitch: 2200 } },
+      OWN,
+    ),
+  );
 });
 
 // the records the console never makes, their path's factories building none
