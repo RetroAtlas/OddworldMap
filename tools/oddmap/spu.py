@@ -1,12 +1,14 @@
-"""What the PlayStation's SPU makes of a sample body and a pitch: the samples
-a body's ADPCM decodes to, where a voice of it ends or goes round, and the
-voice a frame at a time, drawn through the SPU's interpolator as its counter
-steps, in the integers the SPU keeps.
+"""What the PlayStation's SPU makes of a sample body, a pitch and a voice's two
+envelope words: the samples a body's ADPCM decodes to, where a voice of it
+ends or goes round, the voice a frame at a time, drawn through the SPU's
+interpolator as its counter steps, and the level its envelope multiplies each
+frame by, in the integers the SPU keeps.
 
 None of it is on a game's disc. The model is right only as far as a
 console's own voice agrees with it: tools/spu_verify.py holds it to the
-captures of one that another project's test suite keeps, and what they do
-not reach is the SPU's published description or the model's alone."""
+captures of one and to the asserts of its envelope that another project's
+test suite keeps, and what they do not reach is the SPU's published
+description or the model's alone."""
 import collections
 import hashlib
 import itertools
@@ -20,6 +22,12 @@ DEEPEST = 12                        # the greatest shift a nibble is moved down 
 FASTEST = 0x3FFF                    # the step a pitch is held to
 SHORT = 12                          # how many samples before a body's last a voice's end is taken up
 STILL = (0, 0)                      # the two samples a filter that has decoded nothing reads
+ATTACK, DECAY, SUSTAIN, RELEASE = range(4)  # an envelope's phases
+LOUDEST = 0x7FFF                    # the level an envelope rises to
+SLOWED = 0x6000                     # the level past which an exponential rise slows
+COUNTED = 0x8000                    # what a step's counter comes to, by its gain a sample
+LATCH = 4                           # the samples from a key-on's service to its envelope's first step
+QUIET = 2                           # the frames a voice is drawn at no level before that step
 # the interpolator's table, by which a frame's four samples are weighed
 GAUSS = (
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
@@ -193,9 +201,126 @@ def voice(body, pitch, frames=None, before=STILL):
     return out + [0] * (frames - len(out))
 
 
+def rate(adsr1, adsr2, phase, level):
+    """(what a step of an envelope's phase adds to its level, the samples
+    from one of its steps to the next), or None for a rate of all ones,
+    which never steps. A step is 7 less its field where the level rises and
+    the field less 8 where it falls, moved up as many bits as the shift
+    falls short of eleven, and one comes every 2 ** (shift - 11) samples
+    past eleven, a gain of COUNTED over the period, held to one. An
+    exponential rise past SLOWED is slowed to a quarter: by its step under a
+    shift of ten, by its step and its gain halved at ten, and by its gain
+    from eleven. An exponential fall takes the level's share of its step,
+    cut down"""
+    if phase == ATTACK:
+        shift, field, exponential, falls = adsr1 >> 10 & 31, adsr1 >> 8 & 3, adsr1 >> 15 & 1, False
+    elif phase == DECAY:
+        shift, field, exponential, falls = adsr1 >> 4 & 15, 0, 1, True
+    elif phase == SUSTAIN:
+        shift, field, exponential, falls = adsr2 >> 8 & 31, adsr2 >> 6 & 3, adsr2 >> 15 & 1, bool(adsr2 >> 14 & 1)
+    else:
+        shift, field, exponential, falls = adsr2 & 31, 0, adsr2 >> 5 & 1, True
+    if shift == 31 and (field == 3 or phase == RELEASE):
+        return None
+    step = (field - 8 if falls else 7 - field) << max(0, 11 - shift)
+    gain = COUNTED >> max(0, shift - 11)
+    if exponential and not falls and level > SLOWED:
+        if shift < 10:
+            step >>= 2
+        elif shift > 10:
+            gain >>= 2
+        else:
+            step, gain = step >> 1, gain >> 1
+    elif exponential and falls:
+        step = step * level >> 15
+    return step, COUNTED // max(gain, 1)
+
+
+class Envelope:
+    """a voice's envelope as the SPU keeps it, from its first step on: its
+    phase and its level, which a key-on leaves at the attack and none, and
+    the clock every voice's steps fall by, which stands at `clock` at the
+    first"""
+    def __init__(self, adsr1, adsr2, clock=0):
+        self.adsr1, self.adsr2, self.clock = adsr1, adsr2, clock
+        self.phase, self.level = ATTACK, 0
+
+    def key_off(self):
+        """the release from the next sample, whatever the phase"""
+        self.phase = RELEASE
+
+    def mute(self):
+        """a body's end without repeat: the level none, and the release"""
+        self.phase, self.level = RELEASE, 0
+
+    def run(self, samples):
+        """so many samples on: [(the samples run, the level after them) at
+        each step that changes the level]. A step falls where the clock
+        comes to a whole number of its phase's periods, and the level is
+        held between none and LOUDEST. The attack hands over to the decay
+        on the sample after it reaches LOUDEST, and the decay to the sustain
+        after a step that leaves the level under the sustain level, (N + 1)
+        * 0x800. The samples between steps are passed over, and once a step
+        leaves the phase and the level as they stood nothing changes until a
+        key-off or a mute, so a run is what as many single samples come to"""
+        out, done = [], 0
+        while done < samples:
+            if self.phase == ATTACK and self.level == LOUDEST:
+                self.phase = DECAY
+            stepped = rate(self.adsr1, self.adsr2, self.phase, self.level)
+            if stepped is None:
+                break
+            step, ahead = stepped[0], -self.clock % stepped[1] + 1
+            if done + ahead > samples:
+                break
+            done, self.clock, was = done + ahead, self.clock + ahead, (self.phase, self.level)
+            self.level = max(0, min(LOUDEST, self.level + step))
+            if self.phase == DECAY and self.level < (self.adsr1 & 15) + 1 << 11:
+                self.phase = SUSTAIN
+            if (self.phase, self.level) == was:
+                break
+            if self.level != was[1]:
+                out.append((done, self.level))
+        self.clock += samples - done
+        return out
+
+    def tick(self):
+        """a sample on: the level after it"""
+        self.run(1)
+        return self.level
+
+
+def envelope(adsr1, adsr2, frames, clock=0, off=None, end=None):
+    """[the level each of a voice's frames is drawn at], from the frame
+    drawn from its body's first four samples: none for the first QUIET, the
+    envelope's first step falling on the next, with its clock at `clock`,
+    and the level after each sample from there. A key-off that reaches the
+    voice at the frame `off`, and a body that ends without repeat at the
+    frame `end`, take effect before that frame's sample"""
+    held, out = Envelope(adsr1, adsr2, clock), []
+    for frame in range(frames):
+        if frame == end:
+            held.mute()
+        elif frame == off:
+            held.key_off()
+        out.append(held.tick() if frame >= QUIET else 0)
+    return out
+
+
 def levelled(sample, level):
     """a frame's sample at the level its voice's envelope stands at, of 0x8000"""
     return sample * level >> 15
+
+
+def heard(body, pitch, adsr1, adsr2, frames=None, clock=0, off=None, before=STILL):
+    """[a voice's frames at a pitch, each at the level its envelope stands
+    at], the envelope muted on the frame from which a voice that ends is
+    silent; with no count of frames as far as there"""
+    form = shape(body)
+    drawn = voice(body, pitch, frames, before)
+    end = None if form.repeat else ends(SAMPLES * (form.end + 1), pitch)
+    return [levelled(sample, level) for sample, level
+            in zip(drawn, envelope(adsr1, adsr2, len(drawn), clock, off, end))]
 
 
 def digest(samples):

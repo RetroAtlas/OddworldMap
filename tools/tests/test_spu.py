@@ -243,9 +243,24 @@ def table(name, held):
            + ", ".join(f"0x{byte:02x}" for byte in held) + ",\n};\n"
 
 
+KEYS = """
+static void spu_voice1_keyon(uint32_t spuAddr, uint16_t pitch) {
+    SPU_VOICES[1].sampleRate = pitch;
+    SPU_VOICES[1].adsrLo = 0x000f;  // instant attack
+    SPU_VOICES[1].adsrHi = 0x1fc0;
+    SPU_KEY_ON_LOW = 1u << 1;
+}
+static void run_voice1_with_sample(const uint8_t *sample64, uint16_t pitch) {
+    spu_voice1_keyon(SPU_UPLOAD_ADDR, pitch);
+}
+static void spu_adpcm_edge_run_capture_keep_on(const uint8_t *sample64,
+                                               uint16_t pitch) {
+    if (pitch) { spu_voice1_keyon(SPU_UPLOAD_ADDR, pitch); }
+}
+"""
 # a suite of this file's own, in the forms the reader knows
 SOURCES = "/* a comment\n   over two lines, with a CESTER_TEST(in, it, ) */\n" + table("kWave", WAVE) \
-    + table("kOnce", ONCE) + table("kRamp", RAMP) + table("kOdd", ODD) + """
+    + table("kOnce", ONCE) + table("kRamp", RAMP) + table("kOdd", ODD) + KEYS + """
 static uint8_t s_upload[64 + 64];
 #define BUILT_TEST(N, PITCH) \\
 CESTER_TEST(built_##N, spu_tests, \\
@@ -388,14 +403,15 @@ def written(samples, period=28):
     return struct.pack(f"<4s3I{len(samples)}h", b"PCMT", 16, 2 * (len(samples) - period), 2 * period, *samples)
 
 
-def ring(held, pitch, first, before=(0, 0), kept=512):
+def ring(held, pitch, first, before=(0, 0), kept=512, levels=None):
     """the head of the ring of 512 a console would leave of a voice whose
     first frame stood so many frames into it, or before it: silence up to
-    that frame, the voice at none for two frames, at 0x3800, 0x7000 and
-    0x7FFF and then at 0x3FFF, and the SPU come round to the ring's first
-    place by the time it is read"""
-    frames = [spu.levelled(sample, (0, 0, 0x3800, 0x7000, 0x7FFF)[frame] if frame < 5 else 0x3FFF)
-              for frame, sample in enumerate(spu.voice(held, pitch, 513 - min(first, 0), before))]
+    that frame, the voice at the levels given or else at none for two
+    frames, at 0x3800, 0x7000 and 0x7FFF and then at 0x3FFF, and the SPU
+    come round to the ring's first place by the time it is read"""
+    count = 513 - min(first, 0)
+    levels = levels or [(0, 0, 0x3800, 0x7000, 0x7FFF)[frame] if frame < 5 else 0x3FFF for frame in range(count)]
+    frames = [spu.levelled(sample, level) for sample, level in zip(spu.voice(held, pitch, count, before), levels)]
     out = [0] * 512
     for at in range(513):
         out[at % 512] = frames[at - first] if at >= first else 0
@@ -476,16 +492,42 @@ class Check(unittest.TestCase):
         the one a lap of the ring on, are all drawn from the third of the four."""
         looped = body((0x03, 0, ODD), (0x04, 4, RAMP), (0x12, 0, ODD), (0x21, 3, RAMP))
         late = spu_verify.Fit([], -(112 + 84 * 200 + 28), (0, 0), ())
-        self.assertEqual(spu_verify.reached([1] * 20, looped, 0x1000, late),
+        self.assertEqual(spu_verify.reached([1] * 20, looped, 0x1000, (0x000F, 0x1FC0), late),
                          spu_verify.Reach({1}, {2}, {0}, {0}, {spu_verify.JUMP, spu_verify.MOVED}))
 
-    def test_a_capture_s_voice_stands_at_none_for_two_frames_steps_up_three_and_stays(self):
-        self.assertEqual([spu_verify.level(frame) for frame in (0, 1, 2, 3, 4, 5, 6, 600)],
-                         [0, 0, 0x3800, 0x7000, 0x7FFF, 0x3FFF, 0x3FFF, 0x3FFF])
-        self.assertEqual(spu_verify.heard(body((0x04, 7, RAMP)), 0x1000, 8), [0, 0, 334, 891, 1273, 764, 587, -720])
+    def test_a_capture_s_voice_is_keyed_at_the_envelope_words_the_suite_s_key_on_writes(self):
+        text = spu_verify.source(self.folder({}))
+        self.assertEqual(spu_verify.words(text), (0x000F, 0x1FC0))
+        self.assertEqual(spu.heard(body((0x04, 7, RAMP)), 0x1000, *spu_verify.words(text), 8),
+                         [0, 0, 334, 891, 1273, 764, 587, -720])
+        for old, new, why in (("adsrHi = 0x1fc0", "adsrHi = 1 + 2", "does not know: 1 \\+ 2"),
+                              ("adsrHi = 0x1fc0;", "", "writes adsrHi 0 times, where the reader takes it once"),
+                              ("adsrLo = 0x000f;", "adsrLo = 1; SPU_VOICES[1].adsrLo = 2;", "writes adsrLo 2 times"),
+                              ("{\n    spu_voice1_keyon", "{\n    other", "run_voice1_with_sample keys its voice "
+                                                                        "other than through spu_voice1_keyon"),
+                              ("static void run_voice1", "static void ran_voice1", "define run_voice1_with_sample 0"),
+                              ("static uint8_t", f"{KEYS}static uint8_t", "define run_voice1_with_sample 2 times")):
+            with self.subTest(old=old), self.assertRaisesRegex(ValueError, why):
+                spu_verify.words(text.replace(old, new, 1))
+
+    def test_a_capture_is_levelled_by_the_envelope_words_its_suite_keys_it_at(self):
+        slower = SOURCES.replace("adsrLo = 0x000f;", "adsrLo = 0x0c0f;")
+        levels = spu.envelope(0x0C0F, 0x1FC0, 513)
+        self.assertEqual(levels[:6], [0, 0, 0x700, 0xE00, 0x1500, 0x1C00])
+        for text, adsr, off in ((slower, (0x0C0F, 0x1FC0), False), (SOURCES, (0x000F, 0x1FC0), True)):
+            (held,) = spu_verify.check(self.folder({"wave": ring(WAVE, 0x1000, 7, kept=200, levels=levels)}, text))
+            self.assertEqual((held.adsr, bool(held.fit.off)), (adsr, off))
+        falling = SOURCES.replace("adsrHi = 0x1fc0;", "adsrHi = 0x4000;")
+        levels = spu.envelope(0x000F, 0x4000, 513)
+        self.assertEqual(levels[:8], [0, 0, 0x3800, 0x7000, 0x7FFF, 0x3FFF, 0, 0])
+        (held,) = spu_verify.check(self.folder({"wave": ring(WAVE, 0x1000, 7, kept=200, levels=levels)}, falling))
+        self.assertEqual((held.fit.off, held.reach),
+                         ([], spu_verify.Reach({0}, {4}, {6}, {0}, {spu_verify.KEY_ON})))
+        self.assertEqual(spu_verify.reached(held.kept, WAVE, 0x1000, (0x000F, 0x1FC0), held.fit),
+                         spu_verify.Reach({0, 1, 2}, {2, 3, 4}, {0, 3, 6}, {0}, {spu_verify.KEY_ON, spu_verify.JUMP}))
 
     def test_a_silent_capture_reaches_nothing(self):
-        quiet = table("kNone", body((0, 6, NONE), (0, 3, NONE))) + \
+        quiet = table("kNone", body((0, 6, NONE), (0, 3, NONE))) + KEYS + \
             "CESTER_TEST(a, s, run_voice1_with_sample(kNone, 0x1000); SPU_ASSERT_GOLDEN(quiet);)"
         (held,) = spu_verify.check(self.folder({"quiet": [0]}, quiet))
         self.assertEqual((held.fit.off, held.reach),
@@ -499,6 +541,8 @@ class Check(unittest.TestCase):
             f"6 of 6 captures are the model's in every sample: 800 samples, {sounding} of them not silent",
             " 5 from a key-on, the first frame so many frames into the ring: 7 in 2, 5 in 1, 6 in 1, 9 in 1; 1 taken "
             "long after its key-on; 0 silent",
+            " keyed at the envelope words 0xf and 0x1fc0, a voice's level none for 2 frames, 0x3800, 0x7000, 0x7fff "
+            "and 0x3fff from frame 5 on",
             " pitches 0x800, 0x1000, 0x1400; 4 of the interpolator's 256 indices, 16 of its 512 words",
             " filters 0 to 3; shifts 2 to 5; flags 0, 1, 3, 4, 6",
             " a loop's jump in 5, a jump past the first block in 1; an end without repeat in 1",
@@ -584,23 +628,27 @@ class Check(unittest.TestCase):
     def test_the_tool_exits_on_a_capture_that_differs_and_on_a_checkout_it_will_not_read(self):
         captures = self.captures()
         made = self.folder(captures)
-        with mock.patch.object(spu_verify, "pinned", return_value=made) as asked, \
+        envelope = mock.patch.multiple(spu_verify, envelopes=mock.DEFAULT, timed=mock.DEFAULT, stepping=mock.DEFAULT,
+                                       timelines=mock.Mock(return_value=(["the envelope's line"], True)),
+                                       scenario=mock.Mock(return_value=("two voices' line", True)))
+        with mock.patch.object(spu_verify, "pinned", return_value=made) as asked, envelope, \
                 contextlib.redirect_stdout(io.StringIO()) as said:
             spu_verify.main(["--checkout", "/somewhere"])
         asked.assert_called_once_with(Path("/somewhere"))
-        self.assertEqual(said.getvalue().splitlines()[:2],
+        self.assertEqual(said.getvalue().splitlines()[:2] + said.getvalue().splitlines()[-2:],
                          [f"nugget at {spu_verify.NUGGET_COMMIT[:9]}, tests/spu/spu:",
                           "6 of 6 captures are the model's in every sample: 800 samples, "
-                          f"{sum(sum(map(bool, kept)) for kept in captures.values())} of them not silent"])
-        self.assertEqual(len(said.getvalue().splitlines()), 7)
-        with mock.patch.object(spu_verify, "pinned", return_value=made) as asked, \
+                          f"{sum(sum(map(bool, kept)) for kept in captures.values())} of them not silent",
+                          "the envelope's line", "two voices' line"])
+        self.assertEqual(len(said.getvalue().splitlines()), 10)
+        with mock.patch.object(spu_verify, "pinned", return_value=made) as asked, envelope, \
                 mock.patch.object(sys, "argv", ["spu_verify.py", "--each"]), \
                 contextlib.redirect_stdout(io.StringIO()) as said:
             spu_verify.main()
         asked.assert_called_once_with(NUGGET)
-        self.assertEqual(len(said.getvalue().splitlines()), 13)
+        self.assertEqual(len(said.getvalue().splitlines()), 16)
         captures["once"][30] ^= 1
-        with mock.patch.object(spu_verify, "pinned", return_value=self.folder(captures)), \
+        with mock.patch.object(spu_verify, "pinned", return_value=self.folder(captures)), envelope, \
                 contextlib.redirect_stdout(io.StringIO()) as said, self.assertRaises(SystemExit) as left:
             spu_verify.main([])
         self.assertEqual(left.exception.code, "1 captures differ from the model or would not be read")
@@ -686,6 +734,8 @@ class Captures(unittest.TestCase):
             "31 of 31 captures are the model's in every sample: 4,128 samples, 3,762 of them not silent",
             " 29 from a key-on, the first frame so many frames into the ring: 7 in 26, 6 in 3; 1 taken long after its "
             "key-on; 1 silent",
+            " keyed at the envelope words 0xf and 0x1fc0, a voice's level none for 2 frames, 0x3800, 0x7000, 0x7fff "
+            "and 0x3fff from frame 5 on",
             " pitches 0x800, 0x1000, 0x1300, 0x1400, 0x1500, 0x2000, 0x3000; 16 of the interpolator's 256 indices, 64 "
             "of its 512 words",
             " filters 0 to 7, 15; shifts 0 to 15; flags 0 to 4, 6",
