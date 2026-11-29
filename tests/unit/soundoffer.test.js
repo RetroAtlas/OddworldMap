@@ -2,7 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { decode, keyed, tones } from "../../public/js/engine/spu.js";
-import { bankOf, cardList, cardSounds, placesOf } from "../../public/js/model/soundcards.js";
+import {
+  bankOf,
+  cardList,
+  cardSounds,
+  offerBanks,
+  placesOf,
+} from "../../public/js/model/soundcards.js";
 import { CARDS, CENSUS, FILES, INDEXES, data, place } from "./soundfiles.js";
 
 const { AO: SOUNDS, AE: EXODDUS } = INDEXES;
@@ -220,8 +226,8 @@ const MADE = {
   levels: { A: { bank: "BA" }, B: { bank: "BB" }, C: { bank: "BC" }, D: { bank: "BD" } },
   banks: {},
   sounds: {
-    Tick: { volume: 35, in: ["BA", "BB", "BC"], silent: ["BD"] },
-    Tock: { volume: 35, in: [], silent: ["BA", "BB", "BC", "BD"] },
+    Tick: { volume: 35, in: ["BA", "BB", "BC"], silent: ["BD"], recordings: [["BA", "BB", "BC"]] },
+    Tock: { volume: 35, in: [], silent: ["BA", "BB", "BC", "BD"], recordings: [] },
   },
   unbuilt: {},
 };
@@ -289,6 +295,70 @@ test("soundcards: a sound is voiced where the records it is made by stand, by th
   );
 });
 
+test("soundcards: a sound is voiced as the recording the bank it is voiced in holds, and each other recording its places hold is offered as where most of its records stand, under a name that says its sound", () => {
+  const split = (...recordings) => ({
+    ...MADE,
+    sounds: { ...MADE.sounds, Tick: { ...MADE.sounds.Tick, recordings } },
+  });
+  const levels = [level("A", 2), level("B", 1), level("C", 3), level("D", 1)];
+  const also = (sounds, short, card = TICK) =>
+    cardSounds(card, sounds, levels, "Box", { short }, {}).map((s) => [s.bank, s.also]);
+  const two = split(["BA", "BC"], ["BB"]);
+  assert.deepEqual(also(two, "A"), [["BA", [{ bank: "BB", name: "Level B" }]]]);
+  assert.deepEqual(also(two, "B"), [["BB", [{ bank: "BC", name: "Level C" }]]], "where most stand");
+  assert.deepEqual(also(two, "D"), [["BC", [{ bank: "BB", name: "Level B" }]]]);
+  assert.deepEqual(also(split(["BA", "BB", "BC"]), "A"), [["BA", []]], "one recording");
+  assert.deepEqual(also(split(["BA"], ["BB"], ["BC"]), "B"), [
+    [
+      "BB",
+      [
+        { bank: "BA", name: "Level A" },
+        { bank: "BC", name: "Level C" },
+      ],
+    ],
+  ]);
+  const both = [{ ...TICK[0], calls: [TICK[0].calls[0], { ...CALL, effect: "Tock" }] }];
+  const tock = {
+    ...two,
+    sounds: {
+      ...two.sounds,
+      Tock: { volume: 35, in: ["BA", "BB"], silent: ["BC", "BD"], recordings: [["BA"], ["BB"]] },
+    },
+  };
+  assert.deepEqual(
+    also(tock, "A", both),
+    [
+      [
+        "BA",
+        [
+          { bank: "BB", name: "Level B" },
+          { bank: "BC", name: "Level C" },
+        ],
+      ],
+    ],
+    "a sound of two calls as the recordings of both",
+  );
+  const [listed] = cardList("AO", "Box", cardSounds(TICK, two, levels, "Box", { short: "A" }, {}));
+  assert.deepEqual(listed.sounds[0].also, [
+    {
+      key: "AO Box tick BB",
+      label: "Also as in Level B",
+      named: "As it ticks, also as in Level B",
+      title: "Tick",
+      request: { bank: "BB", calls: TICK[0].calls },
+    },
+  ]);
+});
+
+test("soundcards: a card's list asks for the file of each bank its sounds and their other recordings are voiced in, once", () => {
+  const offer = [
+    { bank: "S1SNDFX", also: [{ bank: "E1SNDFX" }, { bank: "R1SNDFX" }] },
+    { bank: "E1SNDFX", also: [] },
+    { bank: "S1SNDFX", also: [{ bank: "D1SNDFX" }] },
+  ];
+  assert.deepEqual(offerBanks(offer), ["S1SNDFX", "E1SNDFX", "R1SNDFX", "D1SNDFX"]);
+});
+
 test("soundcards: a path the console builds none of a type on stands for none of it, the level in view among them", () => {
   const levels = [level("A", 3, 1), level("B", 2)];
   assert.deepEqual(offer(levels, "C"), [["tick", "BA", "Level A", null]]);
@@ -309,7 +379,10 @@ test("soundcards: a sound of several calls is offered where one of them keys a t
 test("soundcards: a bank the index says nothing of for a sound's call says nothing of the game, so the level in view is named silent only where the index says it is", () => {
   const sounds = {
     ...MADE,
-    sounds: { ...MADE.sounds, Tick: { ...MADE.sounds.Tick, in: ["BB"], silent: ["BD"] } },
+    sounds: {
+      ...MADE.sounds,
+      Tick: { ...MADE.sounds.Tick, in: ["BB"], silent: ["BD"], recordings: [["BB"]] },
+    },
   };
   assert.deepEqual(offer([level("A", 3), level("B", 2)], "A", { sounds }), [
     ["tick", "BB", "Level B", null],
@@ -393,17 +466,21 @@ test("soundcards: from every path of both games a card voices each sound as a co
         }
 });
 
-// a body's decoded samples, and the most two bodies' correlate, one shifted against the other by up
-// to so many samples, over what the two share at that shift
+// a body's decoded samples, and the most two runs correlate, one shifted against the other by up to
+// so many samples, over what they share where that is half the shorter: the emit's verdict on two
+// bodies reached another way than its sums
 const samples = (file) =>
   decode(new Uint8Array(readFileSync(new URL(`../../public/${file}`, import.meta.url)))).samples;
 function alike(a, b, lag = 300) {
   let best = -1;
   for (let shift = -lag; shift <= lag; shift++) {
+    const low = Math.max(0, -shift);
+    const high = Math.min(a.length, b.length - shift);
+    if (2 * (high - low) < Math.min(a.length, b.length)) continue;
     let ab = 0,
       aa = 0,
       bb = 0;
-    for (let i = Math.max(0, -shift); i < a.length && i + shift < b.length; i++) {
+    for (let i = low; i < high; i++) {
       ab += a[i] * b[i + shift];
       aa += a[i] * a[i];
       bb += b[i + shift] * b[i + shift];
@@ -412,40 +489,37 @@ function alike(a, b, lag = 300) {
   }
   return best;
 }
-const ONE = 0.85; // the least two bodies correlate at to be one recording
+const ONE = 0.85; // the least two bodies' samples correlate at to be one recording
 
-test("soundcards: each sound a card offers is one recording wherever its type stands, by its tones' pitch and their bodies' decoded samples", () => {
-  const told = [];
-  for (const [game, types] of Object.entries(CARDS))
-    for (const [type, { sounds: entries }] of Object.entries(types)) {
-      for (const entry of entries.filter((e) => !e.pending))
-        for (const { effect } of entry.calls) {
-          const places = placesOf(data[game].levels, INDEXES[game], type, entry);
-          const row = INDEXES[game].sounds[effect];
-          const keyed = places
-            .map((p) => [p.key, tones(row, FILES[game][p.bank])])
-            .filter(([, held]) => held.length);
-          const [[first, held], ...rest] = keyed;
-          for (const [key, tones] of rest) {
-            const where = `${game} ${type} ${entry.id} ${first} ${key}`;
-            assert.equal(tones.length, held.length, where);
-            tones.forEach((tone, n) => {
-              const was = held[n];
-              assert.deepEqual([tone.centre, tone.shift], [was.centre, was.shift], where);
-              if (tone.file === was.file) return;
-              const r = alike(samples(was.file), samples(tone.file));
-              told.push([was.file, tone.file]);
-              assert.ok(r >= ONE, `${where}: ${was.file} and ${tone.file} at ${r}`);
-            });
-          }
-        }
+test("soundcards: a sound's recordings are the banks that key it, each with the first before it whose tones it keys at the same pitch with bodies the same or whose decoded samples correlate", () => {
+  for (const [game, index] of Object.entries(INDEXES))
+    for (const [id, sound] of Object.entries(index.sounds)) {
+      const groups = [];
+      for (const bank of sound.in) {
+        const held = tones(sound, FILES[game][bank]);
+        const one = (t, n) =>
+          t.centre === held[n].centre &&
+          t.shift === held[n].shift &&
+          (t.file === held[n].file || alike(samples(t.file), samples(held[n].file)) >= ONE);
+        const group = groups.find(([, first]) => first.length === held.length && first.every(one));
+        if (group) group[0].push(bank);
+        else groups.push([[bank], held]);
+      }
+      assert.deepEqual(
+        sound.recordings,
+        groups.map(([banks]) => banks),
+        `${game} ${id}`,
+      );
     }
-  assert.deepEqual(
-    [...new Set(told.map((pair) => pair.join(" ")))],
-    ["sounds/ao/e65f2a6fe42f.vb sounds/ao/70dce2fd71b6.vb"],
-    "the hint fly's Monsaic Lines hum the one body apart, encoded again",
+  const [hum, trimmed, tick] = [
+    "sounds/ao/e65f2a6fe42f.vb",
+    "sounds/ao/70dce2fd71b6.vb",
+    "sounds/ao/c26623e8284f.vb",
+  ].map(samples);
+  assert.ok(
+    alike(hum, trimmed) >= ONE,
+    "the hint fly's hum trimmed and encoded again is one recording",
   );
-  const [hum, tick] = ["sounds/ao/e65f2a6fe42f.vb", "sounds/ao/c26623e8284f.vb"].map(samples);
   assert.ok(alike(hum, tick) < ONE, "a hum and a tick are two recordings");
 });
 
@@ -522,6 +596,7 @@ test("soundcards: a sound's title gives the game's word for each of its effects 
         map: false,
         bank: "BANK",
         calls: effects.map((effect) => ({ call: "f@8", routine: "plain", effect, volume: 0 })),
+        also: [],
       },
     ])[0].sounds[0].title;
   assert.equal(title("KillEffect", "FallingItemHit", "KillEffect"), "KillEffect, FallingItemHit");
@@ -558,6 +633,7 @@ test("soundcards: a silence every sound of a group shares is said once under its
     bank: "BA",
     as: "Level A",
     silent,
+    also: [],
   });
   const told = (offer) =>
     cardList("AO", "Box", offer).map(({ name, note, sounds }) => [

@@ -6,16 +6,17 @@ stands, and of a bank only the tones their rows key and the bodies those play.
 
 The viewer voices an effect from the index and a bank's file alone. The index
 carries each sound's row, the banks whose file keys it, those it is silent in
-and those it is refused in with why, and the paths whose factories build none
-of a type that asks; a bank's file carries each tone a carried row keys there as
-its bank's whole record, with its body, and the tones each row's program and
-note key. What a port cannot play yet as the console does is refused of a row
-and a bank and recorded with why, and what else the model of the voice reads is
-refused here, failing the emit, wherever it is not what a port of the law takes
-for granted."""
+and those it is refused in with why, the recordings the first hold, and the
+paths whose factories build none of a type that asks; a bank's file carries
+each tone a carried row keys there as its bank's whole record, with its body,
+and the tones each row's program and note key. What a port cannot play yet as
+the console does is refused of a row and a bank and recorded with why, and what
+else the model of the voice reads is refused here, failing the emit, wherever
+it is not what a port of the law takes for granted."""
 import collections
 import hashlib
 import json
+import math
 import re
 
 from oddmap import records, sound, spu, voice, voicecode
@@ -23,13 +24,16 @@ from oddmap.exe import Image, executable, one
 from oddmap.paths import HERE, SITE
 
 CATALOGUE = "soundcards.json"       # the site's file of the sounds each type's card offers
-FORMAT = 2                          # what a loader may take for granted of the index and a bank's file, the refusals among it
+FORMAT = 3                          # what a loader may take for granted of the index and a bank's file, the refusals among it
 PLAYED = "SoundEffect"              # the table the game's calls for an effect index, which its players are found by
 NAMED = 12                          # the hexadecimal characters of a body's name
 NOTES = 128                         # the notes a row may name
 WHOLE = 127                         # a volume or a pan at its most, and the volume that lowers nothing
 WIDE = 256                          # the span of pitch from which a roll takes two bytes of the dice
 FLAT = (0, 0, 11, 15, 31, 3)        # an attack's shift and field, the least decay shift, the sustain level, all ones
+ONE = 0.85                          # the least two bodies' samples correlate at to be one recording
+SPREAD = 4                          # the samples summed into one where two bodies are compared
+LAG = 75                            # the sums one body may be shifted against another by
 
 Read = collections.namedtuple("Read", "tables banks levels volume")
 
@@ -173,6 +177,56 @@ def bank_of(levels, short, path):
     return held and held["bank"]
 
 
+def summed(body, phase=0):
+    """a body's decoded samples, summed so many at a time from the one given"""
+    samples = spu.decode(body).samples
+    return [sum(samples[at:at + SPREAD]) for at in range(phase, len(samples) - SPREAD + 1, SPREAD)]
+
+
+def correlation(a, b, lag=LAG):
+    """the most two runs of numbers correlate, one shifted against the other
+    by up to so many places, over what the two share at that shift where
+    they share half the shorter run at least"""
+    best = -1.0
+    for shift in range(-lag, lag + 1):
+        low, high = max(0, -shift), min(len(a), len(b) - shift)
+        if 2 * (high - low) < min(len(a), len(b)):
+            continue
+        ab = sum(a[i] * b[i + shift] for i in range(low, high))
+        aa = sum(a[i] * a[i] for i in range(low, high))
+        bb = sum(b[i + shift] * b[i + shift] for i in range(low, high))
+        if aa and bb:
+            best = max(best, ab / math.sqrt(aa * bb))
+    return best
+
+
+def recordings(toned):
+    """the banks a sound keys tones in, by the tones and bodies of each in
+    order, as the recordings they hold: a bank with the first one before it
+    whose tones it keys as many of, each at the same centre and shift and
+    its body the same or one whose samples correlate at ONE or more at some
+    lag of the samples, the other's sums taken from each sample a sum may
+    start on, and else on its own"""
+    groups, sums = [], {}
+
+    def sum_of(body, phase):
+        if (body, phase) not in sums:
+            sums[body, phase] = summed(body, phase)
+        return sums[body, phase]
+
+    def alike(x, y):
+        return x == y or max(correlation(sum_of(x, 0), sum_of(y, phase)) for phase in range(SPREAD)) >= ONE
+    for name, held in toned:
+        for names, first in groups:
+            if len(first) == len(held) and all((a.centre, a.shift) == (b.centre, b.shift) and alike(x, y)
+                                               for (a, x), (b, y) in zip(first, held)):
+                names.append(name)
+                break
+        else:
+            groups.append(([name], held))
+    return [names for names, _ in groups]
+
+
 def standing(data, levels):
     """{a bank: the types of the objects placed on the paths played through
     it}, by a game's map data and its levels as the index has them, what
@@ -243,10 +297,11 @@ def index(game_key, game, effects, banks, levels, volume, data, calls):
 
     The index holds the game it is of, by its key, which is whose law voices
     it; the game's main volume; its levels as they are read; each bank's file
-    by the bank; each sound by its id, its row with the banks under which the
-    map places an object that asks for it split into those whose file keys
-    it, those it is silent in and those a port cannot voice it in yet, each
-    with why; and the paths whose factories build none of a type that asks.
+    by the bank; each sound by its id, its row with the banks under which a
+    record that makes it stands split into those whose file keys it, those
+    it is silent in and those a port cannot voice it in yet, each with why,
+    and the banks whose file keys it grouped by the recordings they hold;
+    and the paths whose factories build none of a type that asks.
     A bank's file holds each tone a carried row keys there once, its bank's
     whole record with its body's file, and by each row's program and note
     the tones it keys, in the order the key-on takes them.
@@ -262,7 +317,7 @@ def index(game_key, game, effects, banks, levels, volume, data, calls):
         for kind, _entry in asks:
             if not any(kind in placed for placed in stood.values()):
                 raise SystemExit(f"sound: {kind} is to ask for {word}, and the map's data places none")
-        held = {"in": [], "silent": [], "refused": {}}
+        held, sounding = {"in": [], "silent": [], "refused": {}}, []
         for name in asked(data, levels, calls, asks):
             toned, why = [], wide(row)
             try:
@@ -274,6 +329,7 @@ def index(game_key, game, effects, banks, levels, volume, data, calls):
                 held["refused"][name] = why
                 continue
             held["in" if toned else "silent"].append(name)
+            sounding += [(name, toned)] if toned else []
             for tone, body in toned:
                 file = body_file(game, body)
                 if files.setdefault(file, body) != body:
@@ -284,7 +340,7 @@ def index(game_key, game, effects, banks, levels, volume, data, calls):
         if not (held["in"] or held["refused"]):
             raise SystemExit(f"sound: {word} keys no tone in any bank its objects stand under")
         own = {field: value for field, value in row._asdict().items() if field != "name"}
-        doc["sounds"][word] = {**own, **held}
+        doc["sounds"][word] = {**own, **held, "recordings": recordings(sounding)}
     texts = {}
     for name in sorted(keys):
         tones, kept = [], {}

@@ -181,7 +181,7 @@ export function loadSprites(id, low) {
 
 // what the page takes for granted of a game's index of its sound and of a bank's file, which a file
 // of another format refuses
-export const SOUND_FORMAT = 2;
+export const SOUND_FORMAT = 3;
 const whole = (part) => !!part && typeof part === "object" && !Array.isArray(part);
 
 // a game's index of its sound, one fetch a game and none for a game without, a failed one forgotten

@@ -59,6 +59,11 @@ def census(data, never=()):
     return {"paths": paths, "builds": builds}
 
 
+def toned_bank():
+    """the made-up bank with its hum's tones playing other bodies"""
+    return BANK._replace(bodies=[b"", ONE, THREE, TWO])
+
+
 def mapped(*kinds):
     """the entries asking for a sound as the map plays it, one a type, which every record of it placed asks"""
     return [(kind, {"map": True}) for kind in kinds]

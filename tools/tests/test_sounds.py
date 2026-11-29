@@ -6,17 +6,19 @@ and the committed index. Stdlib only, no disc."""
 
 import hashlib
 import json
+import math
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 
 from madeup import (BANK, BARE, FLY, GAME, HUM, LOW, ONCE, ONE, THREE, TWO, banked, body, census,  # noqa: E402
-                    mapped, name, placed, programmed, toned)
-from oddmap import games, sound, sounds, voice  # noqa: E402
+                    mapped, name, placed, programmed, toned, toned_bank)
+from oddmap import games, sound, sounds, spu, voice  # noqa: E402
 from oddmap.paths import SITE  # noqa: E402
 
 
@@ -146,7 +148,7 @@ class Refusals(unittest.TestCase):
         # an index's `in` is what a loader of its format may play as the console does
         refused = (sounds.wide(HUM._replace(pitch_min=0, pitch_max=256)),
                    sounds.moving(FLY._replace(adsr1=0x84FF, adsr2=0xDFE0)), sounds.looping(body(4, 3)))
-        self.assertEqual((sounds.FORMAT, [why is not None for why in refused]), (2, [True, True, True]))
+        self.assertEqual((sounds.FORMAT, [why is not None for why in refused]), (3, [True, True, True]))
 
     def test_a_tone_held_flat_is_voiced_and_one_whose_level_moves_before_a_key_off_is_not_yet(self):
         flat = [(0x80FF, 0xDFE0), (0x00FF, 0xDFE0), (0x80FF, 0x5FE3), (0x80BF, 0xDFE0), (0x80FF, 0x1FC0),
@@ -279,23 +281,64 @@ class Index(unittest.TestCase):
     def test_it_holds_its_format_game_volume_levels_each_bank_s_file_each_sound_s_row_and_banks_and_what_is_unbuilt(self):
         doc, texts, files = self.made()
         self.assertEqual(list(doc), ["format", "game", "volume", "levels", "banks", "sounds", "unbuilt"])
-        self.assertEqual((doc["format"], doc["game"], doc["volume"]), (2, "AO", 100))
+        self.assertEqual((doc["format"], doc["game"], doc["volume"]), (3, "AO", 100))
         self.assertEqual(list(doc["levels"].items()), [("BB", {"bank": "LOUD", "reverb": 23}), ("AA", None),
                                                       ("CC", {"bank": "MUTE", "reverb": 16})])
         self.assertEqual(list(doc["sounds"]), ["Hum", "Once"])
         self.assertEqual(doc["sounds"]["Hum"], {"block": 0, "program": 2, "note": 57, "volume": 50, "pitch_min": -127,
-                                                "pitch_max": 127, "in": ["LOUD"], "silent": ["MUTE"], "refused": {}})
+                                                "pitch_max": 127, "in": ["LOUD"], "silent": ["MUTE"], "refused": {},
+                                                "recordings": [["LOUD"]]})
         self.assertEqual(doc["sounds"]["Once"], {"block": 0, "program": 5, "note": 60, "volume": 127, "pitch_min": 0,
-                                                 "pitch_max": 0, "in": ["LOUD"], "silent": [], "refused": {}})
+                                                 "pitch_max": 0, "in": ["LOUD"], "silent": [], "refused": {},
+                                                 "recordings": [["LOUD"]]})
         self.assertEqual(list(doc["banks"]), ["LOUD"])
         self.assertEqual(list(texts), [doc["banks"]["LOUD"]])
         self.assertEqual(json.loads(texts[doc["banks"]["LOUD"]]), {
-            "format": 2, "game": "AO", "bank": "LOUD",
+            "format": 3, "game": "AO", "bank": "LOUD",
             "tones": [{**FLY._asdict(), "file": name(THREE)}, {**LOW._asdict(), "file": name(TWO)},
                       {**BANK.tones[5][0]._asdict(), "file": name(ONE)}],
             "keys": {"2/57": [0, 1], "5/60": [2]}})
         self.assertEqual(doc["unbuilt"], {})
         self.assertEqual(files, {name(ONE): ONE, name(TWO): TWO, name(THREE): THREE})
+
+    def test_a_sound_s_banks_are_grouped_by_the_recordings_they_hold(self):
+        sums = {b"a": [1, 2, 3, 4, 5, 6], b"b": [2, 4, 6, 8, 10, 12], b"c": [6, -5, 4, -3, 2, -1]}
+
+        def toned(*bodies, **tone):
+            return [(FLY._replace(**tone), body) for body in bodies]
+        with mock.patch.object(sounds, "summed", side_effect=lambda body, phase=0: sums[body]):
+            self.assertEqual(sounds.recordings([("A", toned(b"a")), ("B", toned(b"b")), ("C", toned(b"c")),
+                                                ("D", toned(b"a"))]), [["A", "B", "D"], ["C"]])
+            self.assertEqual(sounds.recordings([("A", toned(b"c")), ("B", toned(b"a")), ("C", toned(b"b"))]),
+                             [["A"], ["B", "C"]], "a bank with the first of a group")
+            for other, why in ((toned(b"a", centre=61), "a centre"), (toned(b"a", shift=1), "a shift"),
+                               (toned(b"a", b"a"), "a tone more")):
+                self.assertEqual(sounds.recordings([("A", toned(b"a")), ("B", other)]), [["A"], ["B"]], why)
+            self.assertEqual(sounds.recordings([]), [])
+        self.assertEqual(sounds.correlation([1, 2, 3], [2, 4, 6]), 1.0)
+        self.assertEqual(sounds.correlation([0, 0, 1, 2, 3], [1, 2, 3, 0, 0]), 1.0, "at a shift")
+        self.assertLess(sounds.correlation([0, 0, 0, 1, 2, 3], [1, 2, 3, 0, 0, 0], 2), 1.0, "past the lag")
+        self.assertLess(sounds.correlation([5, 1, 2, 3, 4, 5], [5, 4, 3, 2, 1, 1]), 1.0,
+                        "nor at a shift where the two share less than half the shorter run")
+        self.assertEqual(sounds.correlation([1, -1], [-1, 1], 0), -1.0)
+        self.assertEqual(sounds.correlation([0, 0], [1, 2]), -1.0, "nothing to correlate")
+        samples = spu.decode(ONE).samples
+        self.assertEqual(sounds.summed(ONE), [sum(samples[at:at + 4]) for at in range(0, len(samples) - 3, 4)])
+        self.assertEqual(sounds.summed(ONE, 3), [sum(samples[at:at + 4]) for at in range(3, len(samples) - 3, 4)])
+        with mock.patch.object(sounds, "correlation", return_value=0.0):
+            doc = self.made({"Hum": (HUM, mapped("Fly"))}, {"LOUD": BANK, "MUTE": toned_bank()})[0]
+        self.assertEqual(doc["sounds"]["Hum"]["recordings"], [["LOUD"], ["MUTE"]])
+        with mock.patch.object(sounds, "correlation", return_value=0.85):
+            doc = self.made({"Hum": (HUM, mapped("Fly"))}, {"LOUD": BANK, "MUTE": toned_bank()})[0]
+        self.assertEqual(doc["sounds"]["Hum"]["recordings"], [["LOUD", "MUTE"]])
+
+    def test_a_recording_and_itself_some_samples_later_that_are_no_multiple_of_a_sum_are_one(self):
+        # a chirp, whose samples correlate at one lag alone, and it again 29 samples later
+        chirp = [round(4000 * math.sin(0.003 * n * n) * math.exp(-n / 600)) for n in range(1200)]
+        decoded = {b"a": chirp, b"b": [0] * 29 + chirp[:-29]}
+        with mock.patch.object(sounds.spu, "decode", side_effect=lambda held: SimpleNamespace(samples=decoded[held])):
+            self.assertLess(sounds.correlation(sounds.summed(b"a"), sounds.summed(b"b")), sounds.ONE)
+            self.assertEqual(sounds.recordings([("A", [(FLY, b"a")]), ("B", [(FLY, b"b")])]), [["A", "B"]])
 
     def test_a_bank_s_file_is_named_for_its_bank_and_its_bytes_and_written_as_the_other_generated_files_are(self):
         doc, texts, _ = self.made()

@@ -4,7 +4,15 @@
 import { loadBank, loadSounds } from "../data/data.js";
 import { pristineLevels } from "../data/edits.js";
 import { getSettings } from "../data/settings.js";
-import { KEEP, LOADING, UNPLAYED, cardList, cardSounds, cardsOf } from "../model/soundcards.js";
+import {
+  KEEP,
+  LOADING,
+  UNPLAYED,
+  cardList,
+  cardSounds,
+  cardsOf,
+  offerBanks,
+} from "../model/soundcards.js";
 import { pressList, ready } from "../ui/audio.js";
 
 const landed = new Map(); // a list's files once they are in, by its game, type and place, so it stands at once
@@ -66,7 +74,7 @@ function noted(text) {
   return note;
 }
 
-function button({ key, label, as, title }, request, described) {
+function button({ key, label, named, as, title }, request, described) {
   const made = document.createElement("button");
   made.type = "button";
   made.className = "sl-play";
@@ -82,14 +90,16 @@ function button({ key, label, as, title }, request, described) {
     level.textContent = ` ${as}`;
     made.append(level);
   }
+  if (named) made.setAttribute("aria-label", named);
   made.setAttribute("aria-describedby", described.join(" "));
   shown(made);
   made.onclick = () => press(made, request);
   return made;
 }
 
-// a group's heading over its sounds, a silence they share under it, each sound's notes beside it,
-// each press asking of the index and the file of the bank its sound is voiced in, a sound with no
+// a group's heading over its sounds, a silence they share under it, each sound's notes beside it and
+// a button for each other recording of it, each press asking of the index and the file of the bank
+// its sound is voiced in, a sound with no
 // note described by the list's quiet element
 function build(groups, sounds, held, quiet) {
   return groups.map(({ name, note, sounds: listed }) => {
@@ -108,12 +118,17 @@ function build(groups, sounds, held, quiet) {
       const row = document.createElement("div");
       row.className = "sl-sound";
       const own = sound.notes.length ? noted(sound.notes.join(" · ")) : null;
-      const banked = sound.request.bank;
-      const unfiled = held.has(banked) ? null : noted(UNPLAYED.unfiled);
+      const ones = [sound, ...sound.also];
+      const unfiled = ones.every((one) => held.has(one.request.bank))
+        ? null
+        : noted(UNPLAYED.unfiled);
       unfiled?.classList.add("sl-unfiled");
-      const described = [own, unfiled, shared].filter(Boolean).map((n) => n.id);
-      const request = { sounds, ...sound.request, named: banked, bank: held.get(banked) };
-      row.append(button(sound, request, described.length ? described : [quiet]));
+      for (const one of ones) {
+        const banked = one.request.bank;
+        const described = [own, held.has(banked) ? null : unfiled, shared].filter(Boolean);
+        const request = { sounds, ...one.request, named: banked, bank: held.get(banked) };
+        row.append(button(one, request, described.length ? described.map((n) => n.id) : [quiet]));
+      }
       if (own) row.append(own);
       if (unfiled) row.append(unfiled);
       group.append(row);
@@ -128,7 +143,7 @@ async function listed(G, type, lvl, path) {
   const sounds = await loadSounds(G.id);
   if (!sounds) return null;
   const offer = cardSounds(cardsOf(G.id, type), sounds, pristineLevels(G), type, lvl, path);
-  const named = [...new Set(offer.map(({ bank }) => bank))];
+  const named = offerBanks(offer);
   const files = await Promise.all(named.map((bank) => loadBank(sounds, bank)));
   const held = new Map(named.flatMap((bank, n) => (files[n] ? [[bank, files[n]]] : [])));
   return { sounds, offer, held, whole: held.size === named.length };

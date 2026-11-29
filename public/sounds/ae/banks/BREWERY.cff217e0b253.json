@@ -1,8 +1,35 @@
 {
- "format": 2,
+ "format": 3,
  "game": "AE",
- "bank": "BWENDER",
+ "bank": "BREWERY",
  "tones": [
+  {
+   "priority": 0,
+   "mode": 4,
+   "volume": 32,
+   "pan": 64,
+   "centre": 70,
+   "shift": 0,
+   "key_min": 70,
+   "key_max": 70,
+   "vibrato_width": 0,
+   "vibrato_time": 0,
+   "portamento_width": 0,
+   "portamento_time": 0,
+   "bend_min": 127,
+   "bend_max": 127,
+   "reserved1": 177,
+   "reserved2": 178,
+   "adsr1": 33023,
+   "adsr2": 57322,
+   "program": 0,
+   "body": 7,
+   "reserved3": 192,
+   "reserved4": 193,
+   "reserved5": 194,
+   "reserved6": 195,
+   "file": "sounds/ae/8ce23076abc3.vb"
+  },
   {
    "priority": 127,
    "mode": 4,
@@ -50,7 +77,7 @@
    "adsr1": 33023,
    "adsr2": 57323,
    "program": 1,
-   "body": 16,
+   "body": 15,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -59,11 +86,14 @@
   }
  ],
  "keys": {
-  "0/73": [
+  "0/70": [
    0
   ],
-  "1/53": [
+  "0/73": [
    1
+  ],
+  "1/53": [
+   2
   ]
  }
 }

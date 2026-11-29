@@ -1,11 +1,11 @@
 {
- "format": 2,
- "game": "AE",
- "bank": "BARRACKS",
+ "format": 3,
+ "game": "AO",
+ "bank": "D1SNDFX",
  "tones": [
   {
    "priority": 127,
-   "mode": 4,
+   "mode": 0,
    "volume": 100,
    "pan": 64,
    "centre": 60,
@@ -21,18 +21,18 @@
    "reserved1": 177,
    "reserved2": 178,
    "adsr1": 33023,
-   "adsr2": 24574,
+   "adsr2": 24547,
    "program": 0,
-   "body": 4,
+   "body": 31,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ae/e8ae0d059b73.vb"
+   "file": "sounds/ao/98d040cbc914.vb"
   },
   {
    "priority": 127,
-   "mode": 4,
+   "mode": 0,
    "volume": 100,
    "pan": 64,
    "centre": 73,
@@ -48,14 +48,41 @@
    "reserved1": 177,
    "reserved2": 178,
    "adsr1": 33023,
-   "adsr2": 24574,
+   "adsr2": 24547,
    "program": 0,
-   "body": 5,
+   "body": 32,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ae/2af77889bef7.vb"
+   "file": "sounds/ao/c26623e8284f.vb"
+  },
+  {
+   "priority": 0,
+   "mode": 4,
+   "volume": 127,
+   "pan": 64,
+   "centre": 84,
+   "shift": 0,
+   "key_min": 0,
+   "key_max": 127,
+   "vibrato_width": 0,
+   "vibrato_time": 0,
+   "portamento_width": 0,
+   "portamento_time": 0,
+   "bend_min": 127,
+   "bend_max": 127,
+   "reserved1": 177,
+   "reserved2": 178,
+   "adsr1": 33023,
+   "adsr2": 57315,
+   "program": 27,
+   "body": 44,
+   "reserved3": 192,
+   "reserved4": 193,
+   "reserved5": 194,
+   "reserved6": 195,
+   "file": "sounds/ao/e65f2a6fe42f.vb"
   }
  ],
  "keys": {
@@ -64,6 +91,9 @@
   ],
   "0/73": [
    1
+  ],
+  "27/60": [
+   2
   ]
  }
 }

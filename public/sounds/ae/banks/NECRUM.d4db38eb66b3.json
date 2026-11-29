@@ -1,7 +1,7 @@
 {
- "format": 2,
- "game": "AO",
- "bank": "D2SNDFX",
+ "format": 3,
+ "game": "AE",
+ "bank": "NECRUM",
  "tones": [
   {
    "priority": 127,
@@ -21,14 +21,14 @@
    "reserved1": 177,
    "reserved2": 178,
    "adsr1": 33023,
-   "adsr2": 57315,
+   "adsr2": 24574,
    "program": 0,
-   "body": 32,
+   "body": 4,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ao/98d040cbc914.vb"
+   "file": "sounds/ae/e8ae0d059b73.vb"
   },
   {
    "priority": 127,
@@ -48,14 +48,14 @@
    "reserved1": 177,
    "reserved2": 178,
    "adsr1": 33023,
-   "adsr2": 57315,
+   "adsr2": 24574,
    "program": 0,
-   "body": 33,
+   "body": 5,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ao/c26623e8284f.vb"
+   "file": "sounds/ae/2af77889bef7.vb"
   }
  ],
  "keys": {

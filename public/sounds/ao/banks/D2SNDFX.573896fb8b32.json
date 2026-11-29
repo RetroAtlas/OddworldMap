@@ -1,17 +1,17 @@
 {
- "format": 2,
- "game": "AE",
- "bank": "FEECO",
+ "format": 3,
+ "game": "AO",
+ "bank": "D2SNDFX",
  "tones": [
   {
-   "priority": 0,
+   "priority": 127,
    "mode": 4,
-   "volume": 32,
+   "volume": 100,
    "pan": 64,
-   "centre": 70,
+   "centre": 60,
    "shift": 0,
-   "key_min": 70,
-   "key_max": 70,
+   "key_min": 72,
+   "key_max": 72,
    "vibrato_width": 0,
    "vibrato_time": 0,
    "portamento_width": 0,
@@ -21,14 +21,14 @@
    "reserved1": 177,
    "reserved2": 178,
    "adsr1": 33023,
-   "adsr2": 57322,
+   "adsr2": 57315,
    "program": 0,
-   "body": 6,
+   "body": 32,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ae/8ce23076abc3.vb"
+   "file": "sounds/ao/98d040cbc914.vb"
   },
   {
    "priority": 127,
@@ -48,18 +48,18 @@
    "reserved1": 177,
    "reserved2": 178,
    "adsr1": 33023,
-   "adsr2": 24574,
+   "adsr2": 57315,
    "program": 0,
-   "body": 5,
+   "body": 33,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ae/2af77889bef7.vb"
+   "file": "sounds/ao/c26623e8284f.vb"
   }
  ],
  "keys": {
-  "0/70": [
+  "0/72": [
    0
   ],
   "0/73": [

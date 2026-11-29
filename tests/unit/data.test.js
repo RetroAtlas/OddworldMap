@@ -128,7 +128,7 @@ test("the games whose sound is asked for are the games the site holds an index o
 
 test("loadSounds asks for nothing of a game with no index, refuses one of another format, game or shape, and the next ask fetches again", async () => {
   const shaped = {
-    format: 2,
+    format: 3,
     game: "AO",
     volume: 127,
     levels: {},
@@ -139,7 +139,7 @@ test("loadSounds asks for nothing of a game with no index, refuses one of anothe
   const bodies = [
     { ...shaped, format: undefined },
     { ...shaped, format: 1 },
-    { ...shaped, format: 3 },
+    { ...shaped, format: 2 },
     { ...shaped, game: undefined },
     { ...shaped, game: "AE" },
     { ...shaped, volume: undefined },
@@ -160,7 +160,7 @@ test("loadSounds asks for nothing of a game with no index, refuses one of anothe
     return { ok: true, json: async () => bodies[fetched.length - 1] };
   };
   try {
-    assert.equal(SOUND_FORMAT, 2);
+    assert.equal(SOUND_FORMAT, 3);
     for (const id of ["XX", "constructor"]) assert.equal(await loadSounds(id), null);
     assert.deepEqual(fetched, []);
     for (let i = 0; i < 12; i++) assert.equal(await loadSounds("AO"), null, `${i}`);
@@ -178,7 +178,7 @@ test("loadSounds asks for nothing of a game with no index, refuses one of anothe
 
 // an index of a game naming a file for each bank given
 const indexed = (game, banks) => ({
-  format: 2,
+  format: 3,
   game,
   volume: 127,
   levels: {},
@@ -189,7 +189,7 @@ const indexed = (game, banks) => ({
 
 test("loadBank asks for nothing of a bank an index names no file for, refuses a file of another format, game, bank or shape, and the next ask fetches again", async () => {
   const index = indexed("AO", { E1SNDFX: "sounds/ao/banks/E1SNDFX.0123456789ab.json" });
-  const shaped = { format: 2, game: "AO", bank: "E1SNDFX", tones: [], keys: {} };
+  const shaped = { format: 3, game: "AO", bank: "E1SNDFX", tones: [], keys: {} };
   const bodies = [
     { ...shaped, format: 1 },
     { ...shaped, game: "AE" },
@@ -234,7 +234,7 @@ test("loadBank asks for the index again, once, where a file it names has gone mi
     indexed("AE", banks("bbbbbbbbbbbb", "cccccccccccc")),
   ];
   const there = {
-    [now.banks.E1SNDFX]: { format: 2, game: "AE", bank: "E1SNDFX", tones: [], keys: {} },
+    [now.banks.E1SNDFX]: { format: 3, game: "AE", bank: "E1SNDFX", tones: [], keys: {} },
   };
   const fetched = [];
   const was = globalThis.fetch;
@@ -262,7 +262,7 @@ test("loadBank asks for the index again after a re-ask that brought none, and ta
   const banks = (e1) => ({ E1SNDFX: `sounds/ao/banks/E1SNDFX.${e1}.json` });
   const [had, now] = [indexed("AO", banks("dddddddddddd")), indexed("AO", banks("eeeeeeeeeeee"))];
   const there = {
-    [now.banks.E1SNDFX]: { format: 2, game: "AO", bank: "E1SNDFX", tones: [], keys: {} },
+    [now.banks.E1SNDFX]: { format: 3, game: "AO", bank: "E1SNDFX", tones: [], keys: {} },
   };
   let reached = false;
   const fetched = [];

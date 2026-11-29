@@ -302,6 +302,29 @@ test("a press plays on the preview bus the voice its bank gives, at the card's l
   expect(played.frames).toBeGreaterThan(0);
 });
 
+test("a sound another level records apart has a button that plays that level's recording", async ({
+  page,
+}) => {
+  await page.route("**/sounds_ao.json", async (route) => {
+    const response = await route.fetch();
+    const index = await response.json();
+    const [banks] = index.sounds.HintFly.recordings;
+    index.sounds.HintFly.recordings = [banks.filter((bank) => bank !== "MLSNDFX"), ["MLSNDFX"]];
+    await route.fulfill({ response, json: index });
+  });
+  await card(page, "HintFly", { folds: { sounds: true } });
+  const other = sound(page, "AO HintFly circling MLSNDFX");
+  await expect(other).toContainText("Also as in Monsaic Lines");
+  await expect(other).toHaveAccessibleName("While it circles, also as in Monsaic Lines");
+  await expect(page.locator(".sl-unfiled")).toHaveCount(0);
+  const asked = page.waitForRequest((request) =>
+    request.url().endsWith("/sounds/ao/70dce2fd71b6.vb"),
+  );
+  await other.click();
+  await asked;
+  await expect.poll(async () => (await preview(page)).started, POLL).toBe(1);
+});
+
 test("a press sets the browser's audio session to playback", async ({ page }) => {
   await page.addInitScript(() => {
     const kept = { type: "auto" };

@@ -1,5 +1,5 @@
 {
- "format": 2,
+ "format": 3,
  "game": "AO",
  "volume": 127,
  "levels": {
@@ -61,15 +61,15 @@
   }
  },
  "banks": {
-  "D1SNDFX": "sounds/ao/banks/D1SNDFX.6feb5a2b95ae.json",
-  "D2SNDFX": "sounds/ao/banks/D2SNDFX.d8921e45f184.json",
-  "E1SNDFX": "sounds/ao/banks/E1SNDFX.5463b85970da.json",
-  "E2SNDFX": "sounds/ao/banks/E2SNDFX.fc95bf3bcb81.json",
-  "F1SNDFX": "sounds/ao/banks/F1SNDFX.879db7396dfd.json",
-  "F2SNDFX": "sounds/ao/banks/F2SNDFX.84f6f7c099f8.json",
-  "MLSNDFX": "sounds/ao/banks/MLSNDFX.bdc3caaa784a.json",
-  "RFENDER": "sounds/ao/banks/RFENDER.2cb362872de3.json",
-  "RFSNDFX": "sounds/ao/banks/RFSNDFX.bc3c963e9fee.json"
+  "D1SNDFX": "sounds/ao/banks/D1SNDFX.c8762fe96e2a.json",
+  "D2SNDFX": "sounds/ao/banks/D2SNDFX.573896fb8b32.json",
+  "E1SNDFX": "sounds/ao/banks/E1SNDFX.544c53ecfef7.json",
+  "E2SNDFX": "sounds/ao/banks/E2SNDFX.e47c64ee3b62.json",
+  "F1SNDFX": "sounds/ao/banks/F1SNDFX.6abc8df0bd97.json",
+  "F2SNDFX": "sounds/ao/banks/F2SNDFX.7b66018529ce.json",
+  "MLSNDFX": "sounds/ao/banks/MLSNDFX.d025ea419e60.json",
+  "RFENDER": "sounds/ao/banks/RFENDER.f96f6fcc7009.json",
+  "RFSNDFX": "sounds/ao/banks/RFSNDFX.5403025b23d9.json"
  },
  "sounds": {
   "GreenTick": {
@@ -90,7 +90,19 @@
     "RFSNDFX"
    ],
    "silent": [],
-   "refused": {}
+   "refused": {},
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2SNDFX",
+     "RFENDER",
+     "RFSNDFX"
+    ]
+   ]
   },
   "HintFly": {
    "block": 0,
@@ -110,7 +122,17 @@
    "silent": [
     "D2ENDER"
    ],
-   "refused": {}
+   "refused": {},
+   "recordings": [
+    [
+     "D1SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2SNDFX",
+     "MLSNDFX"
+    ]
+   ]
   },
   "LCDScreen": {
    "block": 0,
@@ -125,7 +147,12 @@
    "silent": [
     "E1SNDFX"
    ],
-   "refused": {}
+   "refused": {},
+   "recordings": [
+    [
+     "RFSNDFX"
+    ]
+   ]
   },
   "MenuNavigation": {
    "block": 0,
@@ -139,7 +166,13 @@
     "E2SNDFX"
    ],
    "silent": [],
-   "refused": {}
+   "refused": {},
+   "recordings": [
+    [
+     "E1SNDFX",
+     "E2SNDFX"
+    ]
+   ]
   },
   "RedTick": {
    "block": 0,
@@ -160,7 +193,20 @@
     "RFSNDFX"
    ],
    "silent": [],
-   "refused": {}
+   "refused": {},
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2SNDFX",
+     "MLSNDFX",
+     "RFENDER",
+     "RFSNDFX"
+    ]
+   ]
   }
  },
  "unbuilt": {

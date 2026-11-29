@@ -1,5 +1,5 @@
 {
- "format": 2,
+ "format": 3,
  "game": "AE",
  "volume": 100,
  "levels": {
@@ -69,15 +69,15 @@
   }
  },
  "banks": {
-  "BAENDER": "sounds/ae/banks/BAENDER.40a0d45de068.json",
-  "BARRACKS": "sounds/ae/banks/BARRACKS.3fd17c181fa1.json",
-  "BONEWERK": "sounds/ae/banks/BONEWERK.53d12ce7aeca.json",
-  "BRENDER": "sounds/ae/banks/BRENDER.5a40b486adaa.json",
-  "BREWERY": "sounds/ae/banks/BREWERY.eb1db5342fda.json",
-  "BWENDER": "sounds/ae/banks/BWENDER.23c0d31bc617.json",
-  "FEECO": "sounds/ae/banks/FEECO.7cb15491b59d.json",
-  "MINES": "sounds/ae/banks/MINES.91129f688900.json",
-  "NECRUM": "sounds/ae/banks/NECRUM.127d03fc4593.json"
+  "BAENDER": "sounds/ae/banks/BAENDER.52f08a787531.json",
+  "BARRACKS": "sounds/ae/banks/BARRACKS.896c3d3db3e3.json",
+  "BONEWERK": "sounds/ae/banks/BONEWERK.e32a980182c0.json",
+  "BRENDER": "sounds/ae/banks/BRENDER.ac123299abe6.json",
+  "BREWERY": "sounds/ae/banks/BREWERY.cff217e0b253.json",
+  "BWENDER": "sounds/ae/banks/BWENDER.f25381cfe2f4.json",
+  "FEECO": "sounds/ae/banks/FEECO.10bba0c74d5c.json",
+  "MINES": "sounds/ae/banks/MINES.8b0e748f0121.json",
+  "NECRUM": "sounds/ae/banks/NECRUM.d4db38eb66b3.json"
  },
  "sounds": {
   "GreenTick": {
@@ -94,7 +94,15 @@
     "NECRUM"
    ],
    "silent": [],
-   "refused": {}
+   "refused": {},
+   "recordings": [
+    [
+     "BARRACKS",
+     "BRENDER",
+     "MINES",
+     "NECRUM"
+    ]
+   ]
   },
   "LCDScreen": {
    "block": 0,
@@ -110,7 +118,15 @@
     "MINES"
    ],
    "silent": [],
-   "refused": {}
+   "refused": {},
+   "recordings": [
+    [
+     "BONEWERK",
+     "BREWERY",
+     "FEECO",
+     "MINES"
+    ]
+   ]
   },
   "MenuNavigation": {
    "block": 0,
@@ -126,7 +142,15 @@
     "MINES"
    ],
    "silent": [],
-   "refused": {}
+   "refused": {},
+   "recordings": [
+    [
+     "BONEWERK",
+     "BREWERY",
+     "BWENDER",
+     "MINES"
+    ]
+   ]
   },
   "RedTick": {
    "block": 0,
@@ -147,7 +171,20 @@
     "NECRUM"
    ],
    "silent": [],
-   "refused": {}
+   "refused": {},
+   "recordings": [
+    [
+     "BAENDER",
+     "BARRACKS",
+     "BONEWERK",
+     "BRENDER",
+     "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "MINES",
+     "NECRUM"
+    ]
+   ]
   }
  },
  "unbuilt": {}

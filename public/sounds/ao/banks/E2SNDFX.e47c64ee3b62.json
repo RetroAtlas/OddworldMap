@@ -1,12 +1,12 @@
 {
- "format": 2,
+ "format": 3,
  "game": "AO",
- "bank": "RFSNDFX",
+ "bank": "E2SNDFX",
  "tones": [
   {
-   "priority": 127,
-   "mode": 4,
-   "volume": 100,
+   "priority": 84,
+   "mode": 0,
+   "volume": 127,
    "pan": 64,
    "centre": 60,
    "shift": 0,
@@ -23,7 +23,7 @@
    "adsr1": 33023,
    "adsr2": 24574,
    "program": 0,
-   "body": 26,
+   "body": 29,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -31,9 +31,9 @@
    "file": "sounds/ao/98d040cbc914.vb"
   },
   {
-   "priority": 127,
-   "mode": 4,
-   "volume": 100,
+   "priority": 84,
+   "mode": 0,
+   "volume": 127,
    "pan": 64,
    "centre": 73,
    "shift": 0,
@@ -50,7 +50,7 @@
    "adsr1": 33023,
    "adsr2": 24574,
    "program": 0,
-   "body": 27,
+   "body": 30,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -62,10 +62,10 @@
    "mode": 4,
    "volume": 127,
    "pan": 64,
-   "centre": 60,
+   "centre": 84,
    "shift": 0,
-   "key_min": 60,
-   "key_max": 60,
+   "key_min": 0,
+   "key_max": 127,
    "vibrato_width": 0,
    "vibrato_time": 0,
    "portamento_width": 0,
@@ -75,14 +75,41 @@
    "reserved1": 177,
    "reserved2": 178,
    "adsr1": 33023,
-   "adsr2": 57323,
-   "program": 46,
-   "body": 86,
+   "adsr2": 57312,
+   "program": 27,
+   "body": 56,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ao/ace85db58d6d.vb"
+   "file": "sounds/ao/e65f2a6fe42f.vb"
+  },
+  {
+   "priority": 127,
+   "mode": 4,
+   "volume": 127,
+   "pan": 64,
+   "centre": 89,
+   "shift": 70,
+   "key_min": 0,
+   "key_max": 127,
+   "vibrato_width": 0,
+   "vibrato_time": 0,
+   "portamento_width": 0,
+   "portamento_time": 0,
+   "bend_min": 127,
+   "bend_max": 127,
+   "reserved1": 177,
+   "reserved2": 178,
+   "adsr1": 33023,
+   "adsr2": 24574,
+   "program": 28,
+   "body": 57,
+   "reserved3": 192,
+   "reserved4": 193,
+   "reserved5": 194,
+   "reserved6": 195,
+   "file": "sounds/ao/53dadcc3cf51.vb"
   }
  ],
  "keys": {
@@ -92,8 +119,11 @@
   "0/73": [
    1
   ],
-  "46/60": [
+  "27/60": [
    2
+  ],
+  "28/53": [
+   3
   ]
  }
 }

@@ -12,7 +12,7 @@ from unittest import mock
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 
 import voice_trace  # noqa: E402
-from oddmap import spu, voice  # noqa: E402
+from oddmap import sounds, spu, voice  # noqa: E402
 from oddmap.sound import Effect  # noqa: E402
 
 ROW = Effect("Bell", 0, 5, 60, 50, -8, 8)
@@ -320,14 +320,15 @@ class Trace(unittest.TestCase):
                 self.assertIn(why, self.refused(*argv))
         with tempfile.TemporaryDirectory() as bare, mock.patch.object(voice_trace, "SITE", Path(bare)):
             self.assertEqual(self.refused("AO"), "the site ships no sound of AO's")
-            index = {"format": 2, "game": "AE", "volume": 100, "levels": {}, "banks": {}, "sounds": {}, "unbuilt": {}}
+            index = {"format": sounds.FORMAT, "game": "AE", "volume": 100, "levels": {}, "banks": {}, "sounds": {},
+                     "unbuilt": {}}
             (Path(bare) / "sounds_ao.json").write_text(json.dumps({**index, "format": 1}))
-            self.assertEqual(self.refused("AO"), "the index the site ships for AO is of format 1, not 2")
+            self.assertEqual(self.refused("AO"), f"the index the site ships for AO is of format 1, not {sounds.FORMAT}")
             (Path(bare) / "sounds_ao.json").write_text(json.dumps(index))
             self.assertEqual(self.refused("AO"), "the index the site ships for AO says it is AE's")
             (Path(bare) / "sounds" / "ao" / "banks").mkdir(parents=True)
             for held, file in (({"bank": "E2SNDFX"}, "A"), ({"game": "AE"}, "B"), ({"format": 1}, "C")):
-                bank = {"format": 2, "game": "AO", "bank": "E1SNDFX", "tones": [], "keys": {}, **held}
+                bank = {"format": sounds.FORMAT, "game": "AO", "bank": "E1SNDFX", "tones": [], "keys": {}, **held}
                 (Path(bare) / f"sounds/ao/banks/{file}.json").write_text(json.dumps(bank))
                 (Path(bare) / "sounds_ao.json").write_text(json.dumps(
                     {**index, "game": "AO", "banks": {"E1SNDFX": f"sounds/ao/banks/{file}.json"}}))
