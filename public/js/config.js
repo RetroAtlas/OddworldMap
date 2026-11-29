@@ -12,6 +12,7 @@ export const MINIMAP_MAX = { w: 180, h: 120 };           // the box a path's gri
 export const SPRITE_ZOOM = 0.12;                         // below this zoom a path waits to fetch its sprites
 export const SOUND_GRID = 4;                             // frames a sample body's sample is drawn at for the browser, which plays a body along a line
 export const SOUND_GAIN = 1;                             // the level of everything the page sounds, set by ear beside the game
+export const PREVIEW_GAIN = 1;                           // a press's level, the map's at full strength being 1
 export const GAMES_HOLD_MS = 10000;                      // the games a visit is not looking at are asked for this long after its path stands, at the latest
 export const FLASH_MS = 1600;                            // follow-destination highlight duration
 export const FLASH_HOLD_MAX_MS = 30000;                  // held highlight's cap when no interaction comes

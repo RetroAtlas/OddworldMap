@@ -1,8 +1,9 @@
 // The listener a view elects, the zoom's gain, a page's silences and a pass over a paint's records.
 
-import { LOGIC_FPS, SPRITE_ZOOM } from "../config.js";
+import { LOGIC_FPS, PREVIEW_GAIN, SPRITE_ZOOM } from "../config.js";
 import { audible, heardAs } from "../engine/hearing.js";
 import { resolveSounds } from "../engine/motion.js";
+import { sound } from "../engine/patrolkit.js";
 import { HERTZ, SOUNDING, allot, blank, grid, keyed, pool, sounded, tones } from "../engine/spu.js";
 import { drawX, drawY, worldX, worldY } from "../model/geometry.js";
 import { cellAt } from "../model/model.js";
@@ -110,6 +111,31 @@ export const bodyFiles = (sounds, bank) => [
     ),
   ),
 ];
+
+// what a press asks of a card's calls, each as a brain stating it asks, on dice of the press's own:
+// its volume rolled where it is a roll, then its pitch as the player settles it
+export function pressed(calls, rnd) {
+  const st = { tick: 0, seed: 0, sounds: [] };
+  for (const call of calls) sound(st, rnd, call);
+  return st.sounds;
+}
+
+// what a press of a card's sound plays in the bank it is voiced in: its bus's level, and the pass's
+// own voices of what it asks, at full scale as the camera's own screen hears them
+export function pressVoices({ sounds, bank, calls }, rnd) {
+  return {
+    level: PREVIEW_GAIN,
+    voices: voices(pressed(calls, rnd), sounds, bank).map(
+      ({ file, rate, left, right, reverb }) => ({
+        file,
+        rate,
+        left,
+        right,
+        wet: reverb,
+      }),
+    ),
+  };
+}
 
 // the voices to start for what a pass heard, by a sidecar's rows and the tones a bank keys of them
 export function voices(heard, sounds, bank) {

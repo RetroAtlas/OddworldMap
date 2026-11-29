@@ -30,6 +30,7 @@ class PortLiterals(Literals):
     # how often the test asks each thing a model answers: once more is a run for a test here to make
     ASKED = {"bodyBuffer": 1, "bodyFiles": 10, "grid": 1, "keyed": 4, "sounded": 4, "voices": 13}
     SIDECARS = {"SOUNDS": "AO", "EXODDUS": "AE"}        # the test's name for each game's sidecar
+    PRESSES = 27                    # the rows of what a press of a card's sound plays that the test holds
 
     @classmethod
     def setUpClass(cls):
@@ -141,6 +142,17 @@ class PortLiterals(Literals):
             (held,) = voice_trace.call(games[file], effect, bank, volume)
             self.assertEqual([held["rate"], *held["gains"], held["reverb"]], [rate, gain, gain, wet],
                              (file, effect, bank))
+
+    def test_the_voice_the_test_has_a_press_start_of_each_sound_of_the_catalogue_is_its_games_models(self):
+        cards = json.loads((ROOT / "public" / "soundcards.json").read_text())
+        made = self.table(self.mix, "const PRESSES = ", ";", self.PRESSES)
+        for who, banks, _, volume, pitch, file, rate, gain, wet in made:
+            game, kind, name = who.split(" ")
+            (call,) = next(entry for entry in cards[game][kind]["sounds"] if entry["id"] == name)["calls"]
+            for bank in banks.split(" "):
+                (held,) = voice_trace.call(self.games[game], call["effect"], bank, volume, pitch)
+                self.assertEqual([held["file"], held["rate"], *held["gains"], held["reverb"]],
+                                 [file, rate, gain, gain, wet], (who, bank))
 
     def test_the_ticks_the_test_has_a_pass_hear_of_an_lcd_screen_are_the_lcd_screens_models(self):
         made = self.table(self.mix, "for (const [g, short, id, at, name, ticks, last] of ",
