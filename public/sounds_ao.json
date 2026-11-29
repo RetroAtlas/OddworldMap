@@ -89,7 +89,8 @@
     "RFENDER",
     "RFSNDFX"
    ],
-   "silent": []
+   "silent": [],
+   "refused": {}
   },
   "HintFly": {
    "block": 0,
@@ -108,7 +109,8 @@
    ],
    "silent": [
     "D2ENDER"
-   ]
+   ],
+   "refused": {}
   },
   "LCDScreen": {
    "block": 0,
@@ -122,7 +124,8 @@
    ],
    "silent": [
     "E1SNDFX"
-   ]
+   ],
+   "refused": {}
   },
   "MenuNavigation": {
    "block": 0,
@@ -135,7 +138,8 @@
     "E1SNDFX",
     "E2SNDFX"
    ],
-   "silent": []
+   "silent": [],
+   "refused": {}
   },
   "RedTick": {
    "block": 0,
@@ -155,7 +159,8 @@
     "RFENDER",
     "RFSNDFX"
    ],
-   "silent": []
+   "silent": [],
+   "refused": {}
   }
  },
  "unbuilt": {
