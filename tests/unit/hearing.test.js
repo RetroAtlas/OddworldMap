@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
+import { SOUNDS } from "../../public/js/engine/brains.js";
 import { audible, heardAs } from "../../public/js/engine/hearing.js";
+import "../../public/js/engine/motion.js"; // the cycles' statements
 
 const site = new URL("../../public/", import.meta.url);
 const hum = { effect: "HintFly", tick: 7, volume: 22, pitch: -89 };
@@ -46,19 +48,17 @@ test("hearing: a tick, an LCD screen's sound and a motion detector's are each ha
   }
 });
 
-// the effects the indexes carry ahead of the test their calls are heard by
-const AHEAD = [];
+// every effect a brain or a cycle states
+const STATED = new Set(
+  Object.values(SOUNDS).flatMap((held) => Object.values(held).map((s) => s.effect)),
+);
 
-test("hearing: every effect an index names is heard on its own screen, but for those carried ahead of their test", () => {
+test("hearing: every effect a brain or a cycle states is heard on its own screen, and of the effects an index carries no other is heard", () => {
+  assert.ok(STATED.size);
+  for (const effect of STATED) assert.notEqual(heardAs({ ...hum, effect }, 3, 3), null, effect);
   const indexes = readdirSync(site).filter((f) => /^sounds_[a-z]{2}\.json$/.test(f));
   assert.ok(indexes.length);
-  const named = new Set();
   for (const f of indexes)
-    for (const effect of Object.keys(JSON.parse(readFileSync(new URL(f, site), "utf8")).sounds)) {
-      named.add(effect);
-      if (AHEAD.includes(effect))
-        assert.equal(audible(effect), false, `${effect} has its test: it leaves the list`);
-      else assert.notEqual(heardAs({ ...hum, effect }, 3, 3), null, `${f} ${effect}`);
-    }
-  for (const effect of AHEAD) assert.ok(named.has(effect), `no index names ${effect}`);
+    for (const effect of Object.keys(JSON.parse(readFileSync(new URL(f, site), "utf8")).sounds))
+      assert.equal(audible(effect), STATED.has(effect), `${f} ${effect}`);
 });
