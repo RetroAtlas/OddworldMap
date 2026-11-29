@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 
 import voice_trace  # noqa: E402
-from literals import Literals, text, tones  # noqa: E402
+from literals import Literals, digest, js, text, tones  # noqa: E402
 from oddmap import spu, voice  # noqa: E402
 from oddmap.fixed import s16  # noqa: E402
 
@@ -21,7 +21,7 @@ class PortLiterals(Literals):
     # each call the test makes of a sidecar it names, as written, and how often: one more is a run to make here
     KEYED = {'keyed(AO, "HintFly", "E1SNDFX", volume)': 2, 'keyed(AO, "HintFly", "E1SNDFX", 24, to)': 3,
              'keyed(AO, "HintFly", bank, 24, to)': 1, 'keyed(AO, "HintFly", "E1SNDFX", volume, to)': 1,
-             "keyed(sounds, effect, bank, 0)": 1, "keyed(sounds, effect, bank, 0, null)": 1,
+             "keyed(sounds, effect, bank, 0)": 2, "keyed(sounds, effect, bank, 0, null)": 1,
              "keyed(sounds, effect, bank, handed)": 1, 'keyed(AE, "RedTick", "MINES", volume)': 1,
              'keyed(theirs, "RedTick", "MINES", volume)': 1, 'keyed(sounds, "Row", "BANK", 0)': 1,
              'keyed(sounds, "Row", "BANK", 0, 0)': 1,
@@ -31,7 +31,7 @@ class PortLiterals(Literals):
              'keyed(none, "RedTick", "MINES", 35)': 1, 'keyed(none, "Bell", "MINES", 35)': 1}
     MADE = 6                        # the calls it makes of a row of its own, a game's key in hand
     # how often the test asks each thing a model answers: once more is a run for a test here to make
-    ASKED = {"asked": 6, "balance": 1, "bend": 1, "clamp": 2, "gain": 2, "keyed": 27, "main": 1, "pitch": 8,
+    ASKED = {"asked": 6, "balance": 1, "bend": 1, "clamp": 2, "gain": 2, "keyed": 28, "main": 1, "pitch": 8,
              "rate": 1, "repitch": 9, "sides": 9, "sounded": 12, "thirds": 1}
 
     def toned(self, *given):
@@ -57,32 +57,38 @@ class PortLiterals(Literals):
         self.stands(self.law, "const made = (game, row) => ({game, effects: {Row: row}});")
         self.digested(self.law)
 
-    def test_the_voice_the_test_holds_every_effect_to_in_every_bank_is_its_own_game_s_model_s(self):
-        self.stands(self.law, "for (const [sounds, own] of [" + ", ".join(f"[{key}, OWN_{key}]" for key in self.games)
-                    + "]) {const listed = Object.entries(sounds.effects).flatMap(([effect, row]) => "
-                    "Object.keys(row.tones).map((bank) => [effect, bank])); "
-                    "assert.deepEqual(own.map(([effect, bank]) => [effect, bank]), listed, sounds.game); "
-                    "for (const [effect, bank, word, side, adsr2, reverb, priority, speed, part] of own) {")
-        first = int(self.one(self.law, r"const voices = keyed\(sounds, effect, bank, 0\); "
-                             r"assert\.deepEqual\(keyed\(sounds, effect, bank, 0, null\), voices, said\); "
-                             r"assert\.deepEqual\(voices, held\.map\(\(\{file\}\) => \(\{file, pitch: word, left: side, "
-                             r"right: side, adsr1: (\d+), adsr2, reverb, priority\}\)\), said\); "
-                             r"assert\.deepEqual\(voices\.map\(\(voice\) => sounded\(voice, sounds\.volume\)\), "
-                             r"held\.map\(\(\) => \(\{rate: speed, left: part, right: part\}\)\), said\);"))
-        self.stands(self.law, "assert.equal(held.length, word === undefined ? 0 : 1, said);")
-        for key, rows in (("AO", 28), ("AE", 21)):
+    TOLD = ("file", "pitch", "left", "right", "adsr1", "adsr2", "reverb", "priority", "rate")
+    PAIRS = 6                       # the pairs the test holds by their numbers beside the digest
+
+    def told(self, held):
+        """a voice of a call's run and what a browser plays of it, as a line of the test's digest tells it"""
+        return [held[part] for part in self.TOLD] + held["gains"]
+
+    def test_the_digest_the_test_holds_every_effect_in_every_bank_to_is_of_its_own_game_s_model_s_voices(self):
+        self.stands(self.law, "const told = (sounds, voice) => [voice.file, voice.pitch, voice.left, voice.right, "
+                    "voice.adsr1, voice.adsr2, voice.reverb, voice.priority, "
+                    "...Object.values(sounded(voice, sounds.volume))];")
+        self.stands(self.law, "const swept = (sounds) => Object.entries(sounds.effects).flatMap(([effect, row]) => "
+                    "Object.keys(row.tones).map((bank) => JSON.stringify([effect, bank, keyed(sounds, effect, bank, 0)"
+                    ".map((v) => told(sounds, v))])));")
+        self.stands(self.law, 'assert.equal(createHash("sha1").update(lines.join("\\n")).digest("hex"), '
+                    "LAW[sounds.game]);")
+        for key in self.games:
             swept = voice_trace.sweep(self.games[key])["effects"]
-            want = []
-            for word, banks in swept.items():
-                for bank, voices in banks.items():
-                    want.append([word, bank])
-                    for held in voices:
-                        self.assertEqual((held["left"], held["gains"][0], held["adsr1"]),
-                                         (held["right"], held["gains"][1], first), (key, word, bank))
-                        want[-1] += [held[part] for part in ("pitch", "left", "adsr2", "reverb", "priority", "rate")]
-                        want[-1].append(held["gains"][0])
-                    self.assertLessEqual(len(voices), 1, (key, word, bank))
-            self.assertEqual(self.table(self.law, f"const OWN_{key} = ", ";", rows), want, key)
+            lines = [js([word, bank, [self.told(held) for held in voices]])
+                     for word, banks in swept.items() for bank, voices in banks.items()]
+            self.stands(self.law, f'{key}: "{digest(lines)}"')
+
+    def test_the_voices_the_test_holds_each_of_its_pairs_to_are_its_own_game_s_model_s(self):
+        self.stands(self.law, "for (const [sounds, effect, bank, ...voice] of PAIRS) {")
+        self.stands(self.law, "assert.deepEqual(voices.map((v) => told(sounds, v)), voice.length ? [voice] : [], said);")
+        pairs = re.findall(r"\[(AO|AE), (\"\w+\", \"\w+\"(?:, [^\[\]]*?)?)\]", self.one(
+            self.law, r"const PAIRS = \[(.*?)\];"))
+        self.assertEqual(len(pairs), self.PAIRS)
+        for key, held in pairs:
+            word, bank, *voice = json.loads(f"[{held}]")
+            made = voice_trace.call(self.games[key], word, bank)
+            self.assertEqual([self.told(got) for got in made], [voice] if voice else [], (key, word, bank))
 
     def test_the_volume_the_test_has_a_call_ask_its_player_for_and_the_sides_it_keys_are_the_models(self):
         self.stands(self.law, "for (const [sounds, calls] of [" + ", ".join(f"[{key}, CALLS_{key}]" for key in self.games)

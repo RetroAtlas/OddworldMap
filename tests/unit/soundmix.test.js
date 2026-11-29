@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import {
   elect,
@@ -19,7 +20,6 @@ import { armFieldData } from "../../public/js/model/fields.js";
 import { drawX, drawY, worldX, worldY } from "../../public/js/model/geometry.js";
 import { setMessages } from "../../public/js/model/messages.js";
 import { camCenter, cellAt, centerCam, worldCam } from "../../public/js/model/model.js";
-import { placesOf } from "../../public/js/model/soundcards.js";
 import { showing } from "../../public/js/painter/artorder.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
 import { creature } from "./creatures.js";
@@ -268,84 +268,62 @@ test("soundmix: a press asks of a card's calls as their brains would, each volum
   );
 });
 
-// what a press plays of each sound of the catalogue in the banks it is voiced in, at the low end of
-// its rolls and, where it rolls, at the high: the volume and the pitch it asks, and the body, rate,
-// gain of either side and send of the voice it starts there
+// dice that answer a press's rolls in turn, round and round
+const rolls = (dice) => {
+  let n = 0;
+  return () => dice[n++ % dice.length];
+};
+// the ends of a call's volume and pitch where it rolls them, each as its span
+const spans = (call) =>
+  [call.volume, call.pitch].filter((v) => Array.isArray(v) && v[0] !== v[1]).map(([a, b]) => b - a);
+// what a press plays of every sound of the catalogue in every bank that keys one of its calls, at the
+// low end of its rolls and, where it rolls, at the high, a line each: its game, type, id and bank, the
+// dice, the volume and the pitch each call asks, and the body, rate, sides and send of each voice
+function pressLines(cards, sidecars) {
+  const lines = [];
+  for (const [game, types] of Object.entries(cards))
+    for (const [type, { sounds: entries }] of Object.entries(types))
+      for (const { id, calls } of entries) {
+        const sounds = sidecars[game];
+        const banks = new Set(
+          calls.flatMap(({ effect }) =>
+            Object.entries(sounds.effects[effect]?.tones ?? {})
+              .filter(([, tones]) => tones.length)
+              .map(([bank]) => bank),
+          ),
+        );
+        const high = calls.flatMap(spans);
+        for (const bank of [...banks].sort())
+          for (const dice of high.length ? [[0], high] : [[0]]) {
+            const asked = pressed(calls, rolls(dice)).map((call) => [call.volume, call.pitch]);
+            const { level, voices: started } = pressVoices({ sounds, bank, calls }, rolls(dice));
+            assert.equal(level, PREVIEW_GAIN);
+            const voiced = started.map((v) => [v.file, v.rate, v.left, v.right, v.wet]);
+            lines.push(JSON.stringify([game, type, id, bank, dice, asked, voiced]));
+          }
+      }
+  return lines;
+}
+const PRESSED = "6e43ce6694d2370fd7df0926efb1950a9b37e8df";
+// presses chosen for what they exercise, each told as a line above: the hum at either end of its
+// rolls, in a bank that plays the long body and in the one that plays the short, a tick sent to the
+// reverb and one kept dry, and Exoddus's blip, which asks for its row's own volume
 // prettier-ignore
 const PRESSES = [
-  ["AO HintFly circling", "E1SNDFX F2SNDFX E2SNDFX", [0], 18, -127, "sounds/ao/e65f2a6fe42f.vb", 0.943359375, 0.020079340785741806, true],
-  ["AO HintFly circling", "E1SNDFX F2SNDFX E2SNDFX", [6, 254], 24, 127, "sounds/ao/e65f2a6fe42f.vb", 1.0546875, 0.0357033871114254, true],
-  ["AO HintFly circling", "MLSNDFX", [0], 18, -127, "sounds/ao/70dce2fd71b6.vb", 0.943359375, 0.020079340785741806, true],
-  ["AO HintFly circling", "MLSNDFX", [6, 254], 24, 127, "sounds/ao/70dce2fd71b6.vb", 1.0546875, 0.0357033871114254, true],
-  ["AO HintFly spelling", "E1SNDFX F2SNDFX E2SNDFX", [0], 24, null, "sounds/ao/e65f2a6fe42f.vb", 1, 0.0357033871114254, true],
-  ["AO HintFly spelling", "E1SNDFX F2SNDFX E2SNDFX", [6], 30, null, "sounds/ao/e65f2a6fe42f.vb", 1, 0.055782727897167206, true],
-  ["AO HintFly spelling", "MLSNDFX", [0], 24, null, "sounds/ao/70dce2fd71b6.vb", 1, 0.0357033871114254, true],
-  ["AO HintFly spelling", "MLSNDFX", [6], 30, null, "sounds/ao/70dce2fd71b6.vb", 1, 0.055782727897167206, true],
-  ["AO UXB red", "RFSNDFX D2SNDFX RFENDER", [0], 35, null, "sounds/ao/c26623e8284f.vb", 4, 0.047055233269929886, true],
-  ["AO UXB red", "E1SNDFX F1SNDFX E2SNDFX", [0], 35, null, "sounds/ao/c26623e8284f.vb", 4, 0.07592310011386871, false],
-  ["AO UXB red", "F2SNDFX", [0], 35, null, "sounds/ao/c26623e8284f.vb", 4, 0.07592310011386871, true],
-  ["AO UXB red", "D1SNDFX", [0], 35, null, "sounds/ao/c26623e8284f.vb", 4, 0.047055233269929886, false],
-  ["AO UXB green", "RFSNDFX D2SNDFX RFENDER", [0], 35, null, "sounds/ao/98d040cbc914.vb", 8, 0.047055233269929886, true],
-  ["AO UXB green", "E1SNDFX F1SNDFX E2SNDFX", [0], 35, null, "sounds/ao/98d040cbc914.vb", 8, 0.07592310011386871, false],
-  ["AO UXB green", "F2SNDFX", [0], 35, null, "sounds/ao/98d040cbc914.vb", 8, 0.07592310011386871, true],
-  ["AO UXB green", "D1SNDFX", [0], 35, null, "sounds/ao/98d040cbc914.vb", 8, 0.047055233269929886, false],
-  ["AO Mine flashing", "RFSNDFX D2SNDFX RFENDER", [0], 35, null, "sounds/ao/c26623e8284f.vb", 4, 0.047055233269929886, true],
-  ["AO Mine flashing", "E1SNDFX F1SNDFX E2SNDFX", [0], 35, null, "sounds/ao/c26623e8284f.vb", 4, 0.07592310011386871, false],
-  ["AO Mine flashing", "MLSNDFX F2SNDFX", [0], 35, null, "sounds/ao/c26623e8284f.vb", 4, 0.07592310011386871, true],
-  ["AO Mine flashing", "D1SNDFX", [0], 35, null, "sounds/ao/c26623e8284f.vb", 4, 0.047055233269929886, false],
-  ["AO LCDScreen scrolling", "RFSNDFX", [0], 0, null, "sounds/ao/ace85db58d6d.vb", 4, 0.010436374694108963, true],
-  ["AO MotionDetector laser-stop", "E1SNDFX E2SNDFX", [0], 0, null, "sounds/ao/53dadcc3cf51.vb", 0.5146484375, 0.1549588032066822, true],
-  ["AE UXB red", "MINES NECRUM BARRACKS BRENDER", [0], 35, null, "sounds/ae/2af77889bef7.vb", 4, 0.17083995044231415, true],
-  ["AE UXB green", "MINES NECRUM BARRACKS BRENDER", [0], 35, null, "sounds/ae/e8ae0d059b73.vb", 8, 0.17083995044231415, true],
-  ["AE Mine flashing", "MINES FEECO BAENDER BARRACKS BONEWERK BWENDER BREWERY", [0], 35, null, "sounds/ae/2af77889bef7.vb", 4, 0.17083995044231415, true],
-  ["AE LCD scrolling", "MINES FEECO BONEWERK BREWERY", [0], 0, null, "sounds/ae/8ce23076abc3.vb", 4, 0.009370967745780945, true],
-  ["AE MotionDetector laser-stop", "MINES BONEWERK BWENDER BREWERY", [0], 0, null, "sounds/ae/546ddd396871.vb", 0.5126953125, 0.15498138964176178, true],
+  ["AO", "HintFly", "circling", "E1SNDFX", [0], [[18, -127]], [["sounds/ao/e65f2a6fe42f.vb", 0.943359375, 0.020079340785741806, 0.020079340785741806, true]]],
+  ["AO", "HintFly", "circling", "E1SNDFX", [6, 254], [[24, 127]], [["sounds/ao/e65f2a6fe42f.vb", 1.0546875, 0.0357033871114254, 0.0357033871114254, true]]],
+  ["AO", "HintFly", "spelling", "MLSNDFX", [6], [[30, null]], [["sounds/ao/70dce2fd71b6.vb", 1, 0.055782727897167206, 0.055782727897167206, true]]],
+  ["AO", "UXB", "red", "RFSNDFX", [0], [[35, null]], [["sounds/ao/c26623e8284f.vb", 4, 0.047055233269929886, 0.047055233269929886, true]]],
+  ["AO", "UXB", "green", "E1SNDFX", [0], [[35, null]], [["sounds/ao/98d040cbc914.vb", 8, 0.07592310011386871, 0.07592310011386871, false]]],
+  ["AE", "MotionDetector", "laser-stop", "MINES", [0], [[0, null]], [["sounds/ae/546ddd396871.vb", 0.5126953125, 0.15498138964176178, 0.15498138964176178, true]]],
 ];
 
-test("soundmix: a press plays each sound of the catalogue in every bank it is voiced in as the voice law has the call it rolls, its bus at the card's level", () => {
+test("soundmix: a press plays each sound of the catalogue in every bank that keys it as the voice law has the call it rolls, its bus at the card's level, as a digest of a line a press", () => {
   const cards = pub("soundcards.json");
   const sidecars = { AO: pub("sounds_ao.json"), AE: pub("sounds_ae.json") };
-  const rolls = (dice) => {
-    let n = 0;
-    return () => dice[n++ % dice.length];
-  };
-  const held = [];
-  for (const [who, banks, dice, volume, pitch, file, rate, gain, wet] of PRESSES) {
-    const [game, type, id] = who.split(" ");
-    const { calls } = cards[game][type].sounds.find((entry) => entry.id === id);
-    for (const bank of banks.split(" ")) {
-      const where = `${who} ${bank} ${dice}`;
-      const asked = pressed(calls, rolls(dice)).map((call) => [call.volume, call.pitch]);
-      assert.deepEqual(asked, [[volume, pitch]], where);
-      assert.deepEqual(
-        pressVoices({ sounds: sidecars[game], bank, calls }, rolls(dice)),
-        { level: PREVIEW_GAIN, voices: [{ file, rate, left: gain, right: gain, wet }] },
-        where,
-      );
-      held.push(where);
-    }
-  }
-  // every sound of the catalogue in every bank where its type's places key it, at either end
-  const spans = (call) =>
-    [call.volume, call.pitch]
-      .filter((v) => Array.isArray(v) && v[0] !== v[1])
-      .map(([a, b]) => b - a);
-  const every = [];
-  for (const [game, types] of Object.entries(cards))
-    for (const [type, { sounds: entries, unbuilt }] of Object.entries(types)) {
-      const banks = new Set(
-        placesOf(data[game].levels, sidecars[game], type, unbuilt).map((p) => p.bank),
-      );
-      for (const { id, calls } of entries)
-        for (const bank of banks) {
-          if (!calls.some(({ effect }) => sidecars[game].effects[effect].tones[bank].length))
-            continue;
-          const high = calls.flatMap(spans);
-          for (const dice of high.length ? [[0], high] : [[0]])
-            every.push(`${game} ${type} ${id} ${bank} ${dice}`);
-        }
-    }
-  assert.deepEqual(held.sort(), every.sort());
+  const lines = pressLines(cards, sidecars);
+  assert.equal(createHash("sha1").update(lines.join("\n")).digest("hex"), PRESSED);
+  for (const press of PRESSES) assert.ok(lines.includes(JSON.stringify(press)), press.join(" "));
   // a tone panned off the middle, which no shipped tone is, keeps its two sides apart in a press
   const ao = sidecars.AO;
   const [tone] = ao.effects.RedTick.tones.E1SNDFX;

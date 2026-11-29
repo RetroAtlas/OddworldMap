@@ -1,6 +1,7 @@
 """The numbers tests/unit/soundmix.test.js and tests/unit/soundmix-pass.test.js hold of the two models, the hint
 fly's with them: stdlib only, no disc."""
 import collections
+import itertools
 import json
 import re
 import sys
@@ -12,8 +13,8 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).res
 import hintfly_trace  # noqa: E402
 import lcd_trace  # noqa: E402
 import voice_trace  # noqa: E402
-from literals import Literals, tones  # noqa: E402
-from oddmap import voice  # noqa: E402
+from literals import Literals, digest, js, tones  # noqa: E402
+from oddmap import sounds, voice  # noqa: E402
 from oddmap.paths import ROOT  # noqa: E402
 
 
@@ -30,7 +31,7 @@ class PortLiterals(Literals):
     # how often the test asks each thing a model answers: once more is a run for a test here to make
     ASKED = {"bodyBuffer": 1, "bodyFiles": 10, "grid": 1, "keyed": 4, "sounded": 4, "voices": 13}
     SIDECARS = {"SOUNDS": "AO", "EXODDUS": "AE"}        # the test's name for each game's sidecar
-    PRESSES = 27                    # the rows of what a press of a card's sound plays that the test holds
+    PRESSES = 6                     # the presses the test holds by their numbers beside the digest
 
     @classmethod
     def setUpClass(cls):
@@ -143,16 +144,63 @@ class PortLiterals(Literals):
             self.assertEqual([held["rate"], *held["gains"], held["reverb"]], [rate, gain, gain, wet],
                              (file, effect, bank))
 
-    def test_the_voice_the_test_has_a_press_start_of_each_sound_of_the_catalogue_is_its_games_models(self):
+    @staticmethod
+    def rolled(low, high, dice):
+        """the engine's roll between two ends on the next of a press's dice, or the end where they meet"""
+        low, high = sorted((low, high))
+        if low == high:
+            return high
+        span = high - low
+        if span < sounds.WIDE:
+            return low + next(dice) % (span + 1)
+        return low + (257 * next(dice)) % (span + 1)
+
+    def pressed(self, calls, dice):
+        """[(the effect, the volume, the pitch or None)] a press asks of an entry's calls on dice of its own,
+        each volume rolled where it is a roll and then its pitch as the player settles it"""
+        dice = itertools.cycle(dice)
+        out = []
+        for call in calls:
+            volume, pitch = call["volume"], call.get("pitch", 0)
+            loud = self.rolled(*volume, dice) if isinstance(volume, list) else volume
+            low, high = pitch if isinstance(pitch, list) else (pitch, pitch)
+            out.append((call["effect"], loud, self.rolled(low, high, dice) if low or high else None))
+        return out
+
+    def presses(self):
+        """every press the test digests, a line each, as the test writes its lines"""
         cards = json.loads((ROOT / "public" / "soundcards.json").read_text())
-        made = self.table(self.mix, "const PRESSES = ", ";", self.PRESSES)
-        for who, banks, _, volume, pitch, file, rate, gain, wet in made:
-            game, kind, name = who.split(" ")
-            (call,) = next(entry for entry in cards[game][kind]["sounds"] if entry["id"] == name)["calls"]
-            for bank in banks.split(" "):
-                (held,) = voice_trace.call(self.games[game], call["effect"], bank, volume, pitch)
-                self.assertEqual([held["file"], held["rate"], *held["gains"], held["reverb"]],
-                                 [file, rate, gain, gain, wet], (who, bank))
+        lines = []
+        for game, kinds in cards.items():
+            tables = self.games[game]
+            for kind, held in kinds.items():
+                for entry in held["sounds"]:
+                    calls = entry["calls"]
+                    banks = sorted({bank for call in calls for bank, toned in tables.effects[call["effect"]][1].items()
+                                    if toned})
+                    high = [b - a for call in calls for v in (call["volume"], call.get("pitch"))
+                            if isinstance(v, list) and v[0] != v[1] for a, b in [v]]
+                    for bank in banks:
+                        for dice in ([0], high) if high else ([0],):
+                            asked = self.pressed(calls, dice)
+                            voiced = [[held["file"], held["rate"], *held["gains"], held["reverb"]]
+                                      for effect, volume, pitch in asked
+                                      for held in voice_trace.call(tables, effect, bank, volume, pitch)]
+                            lines.append(js([game, kind, entry["id"], bank, dice,
+                                             [[volume, pitch] for _, volume, pitch in asked], voiced]))
+        return lines
+
+    def test_the_digest_the_test_holds_a_press_of_every_sound_of_the_catalogue_to_is_its_games_models(self):
+        self.stands(self.mix, 'assert.equal(createHash("sha1").update(lines.join("\\n")).digest("hex"), PRESSED);')
+        self.stands(self.mix, "const voiced = started.map((v) => [v.file, v.rate, v.left, v.right, v.wet]); "
+                    "lines.push(JSON.stringify([game, type, id, bank, dice, asked, voiced]));")
+        self.stands(self.mix, f'const PRESSED = "{digest(self.presses())}";')
+
+    def test_the_presses_the_test_holds_by_their_numbers_are_lines_of_its_digest(self):
+        made = self.presses()
+        held = self.table(self.mix, "const PRESSES = ", ";", self.PRESSES)
+        for press in held:
+            self.assertIn(js(press), made, press[:4])
 
     def test_the_ticks_the_test_has_a_pass_hear_of_an_lcd_screen_are_the_lcd_screens_models(self):
         made = self.table(self.mix, "for (const [g, short, id, at, name, ticks, last] of ",

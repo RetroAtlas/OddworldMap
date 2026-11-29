@@ -1,5 +1,7 @@
 """What a test of the builder's reads of a unit test of the viewer's sound to hold its numbers to the two
 models' runs: the test's source, the bodies and tones it makes up, and the tables the viewer ships."""
+import decimal
+import hashlib
 import json
 import re
 import sys
@@ -23,6 +25,23 @@ def source(name):
 def text(value):
     """a number or a list as a test writes it: a whole number bare"""
     return re.sub(r"(\d)\.0(?!\d)", r"\1", json.dumps(value))
+
+
+def js(value):
+    """a value as JSON.stringify writes it: no spaces, and a number in the fewest digits that read back
+    as it, with no exponent and no point where it is whole"""
+    if isinstance(value, bool) or value is None or isinstance(value, str):
+        return json.dumps(value)
+    if isinstance(value, float):
+        return str(int(value)) if value.is_integer() else format(decimal.Decimal(repr(value)), "f")
+    if isinstance(value, int):
+        return str(value)
+    return "[" + ",".join(js(part) for part in value) + "]"
+
+
+def digest(lines):
+    """the SHA-1 of lines joined by a newline, as a unit test takes it"""
+    return hashlib.sha1("\n".join(lines).encode()).hexdigest()
 
 
 def bodies(held):

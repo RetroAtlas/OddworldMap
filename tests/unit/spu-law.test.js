@@ -320,103 +320,66 @@ test("spu: the main volume's word, a pitch's rate and a word's gain are the mode
   for (const word of [0x4000, 0xffff, -1, NaN]) assert.throws(() => gain(word), /no fixed volume/);
 });
 
-// every effect a sidecar carries in every bank it lists, at its row's own volume: [effect, bank,
-// pitch, side, second envelope word, reverb, priority, rate, gain], or the two alone where the row
-// keys nothing there
-const OWN_AO = [
-  ["GreenTick", "D1SNDFX", 8192, 2660, 24547, false, 127, 8, 0.1623436063528061],
-  ["GreenTick", "D2SNDFX", 8192, 2660, 57315, true, 127, 8, 0.1623436063528061],
-  ["GreenTick", "E1SNDFX", 8192, 4291, 24547, false, 84, 8, 0.2618858702480793],
-  ["GreenTick", "E2SNDFX", 8192, 4291, 24574, false, 84, 8, 0.2618858702480793],
-  ["GreenTick", "F1SNDFX", 8192, 4291, 24574, false, 127, 8, 0.2618858702480793],
-  ["GreenTick", "F2SNDFX", 8192, 4291, 57315, true, 127, 8, 0.2618858702480793],
-  ["GreenTick", "RFENDER", 8192, 2660, 57341, true, 90, 8, 0.1623436063528061],
-  ["GreenTick", "RFSNDFX", 8192, 2660, 24574, true, 127, 8, 0.1623436063528061],
-  ["HintFly", "D1SNDFX", 1024, 2539, 57315, true, 0, 1, 0.1549588032066822],
-  ["HintFly", "D2ENDER"],
-  ["HintFly", "E1SNDFX", 1024, 2539, 57312, true, 0, 1, 0.1549588032066822],
-  ["HintFly", "E2SNDFX", 1024, 2539, 57312, true, 0, 1, 0.1549588032066822],
-  ["HintFly", "F1SNDFX", 1024, 2539, 57312, true, 0, 1, 0.1549588032066822],
-  ["HintFly", "F2SNDFX", 1024, 2539, 57312, true, 0, 1, 0.1549588032066822],
-  ["HintFly", "MLSNDFX", 1024, 2539, 57312, true, 0, 1, 0.1549588032066822],
-  ["LCDScreen", "E1SNDFX"],
-  ["LCDScreen", "RFSNDFX", 4096, 171, 57323, true, 0, 4, 0.010436374694108963],
-  ["MenuNavigation", "E1SNDFX", 527, 2539, 57323, true, 127, 0.5146484375, 0.1549588032066822],
-  ["MenuNavigation", "E2SNDFX", 527, 2539, 24574, true, 127, 0.5146484375, 0.1549588032066822],
-  ["RedTick", "D1SNDFX", 4096, 2660, 24547, false, 127, 4, 0.1623436063528061],
-  ["RedTick", "D2SNDFX", 4096, 2660, 57315, true, 127, 4, 0.1623436063528061],
-  ["RedTick", "E1SNDFX", 4096, 4291, 24547, false, 84, 4, 0.2618858702480793],
-  ["RedTick", "E2SNDFX", 4096, 4291, 24574, false, 84, 4, 0.2618858702480793],
-  ["RedTick", "F1SNDFX", 4096, 4291, 24574, false, 127, 4, 0.2618858702480793],
-  ["RedTick", "F2SNDFX", 4096, 4291, 57315, true, 127, 4, 0.2618858702480793],
-  ["RedTick", "MLSNDFX", 4096, 4291, 24574, true, 127, 4, 0.2618858702480793],
-  ["RedTick", "RFENDER", 4096, 2660, 57341, true, 90, 4, 0.1623436063528061],
-  ["RedTick", "RFSNDFX", 4096, 2660, 24574, true, 127, 4, 0.1623436063528061],
+// a voice and what a browser plays of it, in the order a line of a digest takes them
+const told = (sounds, voice) => [
+  voice.file,
+  voice.pitch,
+  voice.left,
+  voice.right,
+  voice.adsr1,
+  voice.adsr2,
+  voice.reverb,
+  voice.priority,
+  ...Object.values(sounded(voice, sounds.volume)),
 ];
-const OWN_AE = [
-  ["GreenTick", "BARRACKS", 8192, 5586, 24574, true, 127, 8, 0.26844218373298645],
-  ["GreenTick", "BRENDER", 8192, 5586, 24574, true, 127, 8, 0.26844218373298645],
-  ["GreenTick", "MINES", 8192, 5586, 24574, true, 127, 8, 0.26844218373298645],
-  ["GreenTick", "NECRUM", 8192, 5586, 24574, true, 127, 8, 0.26844218373298645],
-  ["LCDScreen", "BONEWERK", 4096, 195, 57322, true, 0, 4, 0.009370967745780945],
-  ["LCDScreen", "BREWERY", 4096, 195, 57322, true, 0, 4, 0.009370967745780945],
-  ["LCDScreen", "FEECO", 4096, 195, 57322, true, 0, 4, 0.009370967745780945],
-  ["LCDScreen", "MINES", 4096, 195, 57322, true, 0, 4, 0.009370967745780945],
-  ["MenuNavigation", "BONEWERK", 525, 3225, 57323, true, 127, 0.5126953125, 0.15498138964176178],
-  ["MenuNavigation", "BREWERY", 525, 3225, 57323, true, 127, 0.5126953125, 0.15498138964176178],
-  ["MenuNavigation", "BWENDER", 525, 3225, 57323, true, 127, 0.5126953125, 0.15498138964176178],
-  ["MenuNavigation", "MINES", 525, 3225, 24523, true, 127, 0.5126953125, 0.15498138964176178],
-  ["RedTick", "BAENDER", 4096, 5586, 24574, true, 127, 4, 0.26844218373298645],
-  ["RedTick", "BARRACKS", 4096, 5586, 24574, true, 127, 4, 0.26844218373298645],
-  ["RedTick", "BONEWERK", 4096, 5586, 24574, true, 127, 4, 0.26844218373298645],
-  ["RedTick", "BRENDER", 4096, 5586, 24574, true, 127, 4, 0.26844218373298645],
-  ["RedTick", "BREWERY", 4096, 5586, 24574, true, 127, 4, 0.26844218373298645],
-  ["RedTick", "BWENDER", 4096, 5586, 24574, true, 127, 4, 0.26844218373298645],
-  ["RedTick", "FEECO", 4096, 5586, 24574, true, 127, 4, 0.26844218373298645],
-  ["RedTick", "MINES", 4096, 5586, 24574, true, 127, 4, 0.26844218373298645],
-  ["RedTick", "NECRUM", 4096, 5586, 24574, true, 127, 4, 0.26844218373298645],
+// every effect a sidecar carries in every bank it lists, at its row's own volume, a line a pair: the
+// effect, the bank and the voices of the row's own call there, each told as above
+const swept = (sounds) =>
+  Object.entries(sounds.effects).flatMap(([effect, row]) =>
+    Object.keys(row.tones).map((bank) =>
+      JSON.stringify([effect, bank, keyed(sounds, effect, bank, 0).map((v) => told(sounds, v))]),
+    ),
+  );
+const LAW = {
+  AO: "4e30a8e9599acb2c59612fd0cab184716735a057",
+  AE: "52267aa97d373466cf81f14c6406678984421c2f",
+};
+// pairs chosen for what they exercise, each told as above, or none where the row keys nothing: a hum
+// two octaves under its tone's centre and sent to the reverb, a bank that keys none of it, a tick of
+// a lower priority kept dry, Oddysee's blip keyed off its centre, and Exoddus's blip and screen tick,
+// each side left unsquared and the second of a quiet tone
+// prettier-ignore
+const PAIRS = [
+  [AO, "HintFly", "E1SNDFX", "sounds/ao/e65f2a6fe42f.vb", 1024, 2539, 2539, 33023, 57312, true, 0, 1, 0.1549588032066822, 0.1549588032066822],
+  [AO, "HintFly", "D2ENDER"],
+  [AO, "RedTick", "E1SNDFX", "sounds/ao/c26623e8284f.vb", 4096, 4291, 4291, 33023, 24547, false, 84, 4, 0.2618858702480793, 0.2618858702480793],
+  [AO, "MenuNavigation", "E1SNDFX", "sounds/ao/53dadcc3cf51.vb", 527, 2539, 2539, 33023, 57323, true, 127, 0.5146484375, 0.1549588032066822, 0.1549588032066822],
+  [AE, "MenuNavigation", "MINES", "sounds/ae/546ddd396871.vb", 525, 3225, 3225, 33023, 24523, true, 127, 0.5126953125, 0.15498138964176178, 0.15498138964176178],
+  [AE, "LCDScreen", "MINES", "sounds/ae/8ce23076abc3.vb", 4096, 195, 195, 33023, 57322, true, 0, 4, 0.009370967745780945, 0.009370967745780945],
 ];
 
-test("spu: every effect a sidecar carries keys the model's voice in every bank it lists, by its own game's law", () => {
-  for (const [sounds, own] of [
-    [AO, OWN_AO],
-    [AE, OWN_AE],
-  ]) {
-    const listed = Object.entries(sounds.effects).flatMap(([effect, row]) =>
-      Object.keys(row.tones).map((bank) => [effect, bank]),
+test("spu: every effect a sidecar carries keys the model's voice in every bank it lists, by its own game's law, as a digest of a line a pair", () => {
+  for (const sounds of [AO, AE]) {
+    const lines = swept(sounds);
+    assert.equal(
+      lines.length,
+      Object.values(sounds.effects).reduce((n, row) => n + Object.keys(row.tones).length, 0),
     );
+    assert.equal(createHash("sha1").update(lines.join("\n")).digest("hex"), LAW[sounds.game]);
+  }
+});
+
+test("spu: a pair keys the voices it is chosen for, and the row's own call keys them alike whether a pitch of none is handed or left out", () => {
+  for (const [sounds, effect, bank, ...voice] of PAIRS) {
+    const said = `${sounds.game} ${effect} ${bank}`;
+    const voices = keyed(sounds, effect, bank, 0);
+    assert.deepEqual(keyed(sounds, effect, bank, 0, null), voices, said);
     assert.deepEqual(
-      own.map(([effect, bank]) => [effect, bank]),
-      listed,
-      sounds.game,
+      voices.map((v) => told(sounds, v)),
+      voice.length ? [voice] : [],
+      said,
     );
-    for (const [effect, bank, word, side, adsr2, reverb, priority, speed, part] of own) {
-      const said = `${sounds.game} ${effect} ${bank}`;
-      const held = tones(sounds.effects[effect], bank);
-      assert.equal(held.length, word === undefined ? 0 : 1, said);
-      assert.equal(held, sounds.effects[effect].tones[bank], said);
-      const voices = keyed(sounds, effect, bank, 0);
-      assert.deepEqual(keyed(sounds, effect, bank, 0, null), voices, said);
-      assert.deepEqual(
-        voices,
-        held.map(({ file }) => ({
-          file,
-          pitch: word,
-          left: side,
-          right: side,
-          adsr1: 33023,
-          adsr2,
-          reverb,
-          priority,
-        })),
-        said,
-      );
-      assert.deepEqual(
-        voices.map((voice) => sounded(voice, sounds.volume)),
-        held.map(() => ({ rate: speed, left: part, right: part })),
-        said,
-      );
-    }
+    assert.equal(tones(sounds.effects[effect], bank), sounds.effects[effect].tones[bank], said);
   }
 });
 
