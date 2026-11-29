@@ -63,14 +63,15 @@ function button({ key, label, as, title }, request, described) {
     level.textContent = ` ${as}`;
     made.append(level);
   }
-  if (described.length) made.setAttribute("aria-describedby", described.join(" "));
+  made.setAttribute("aria-describedby", described.join(" "));
   shown(made);
   made.onclick = () => press(made, request);
   return made;
 }
 
-// a group's heading over its sounds, a silence they share under it, each sound's notes beside it
-function build(groups, sounds) {
+// a group's heading over its sounds, a silence they share under it, each sound's notes beside it,
+// a sound with none described by the list's quiet element
+function build(groups, sounds, quiet) {
   return groups.map(({ name, note, sounds: listed }) => {
     const group = document.createElement("div");
     group.className = "sl-group";
@@ -88,7 +89,9 @@ function build(groups, sounds) {
       row.className = "sl-sound";
       const own = sound.notes.length ? noted(sound.notes.join(" · ")) : null;
       const described = [own, shared].filter(Boolean).map((n) => n.id);
-      row.append(button(sound, { sounds, ...sound.request }, described));
+      row.append(
+        button(sound, { sounds, ...sound.request }, described.length ? described : [quiet]),
+      );
       if (own) row.append(own);
       group.append(row);
     }
@@ -103,7 +106,11 @@ export function soundList(G, type, lvl, path) {
   const why = document.createElement("div");
   why.className = "sl-why";
   why.setAttribute("role", "status");
-  list.append(why);
+  // what a button with no note is described by, so its title is its hover's alone
+  const quiet = document.createElement("span");
+  quiet.id = `sl-quiet-${++named}`;
+  quiet.hidden = true;
+  list.append(why, quiet);
   const fill = (sounds) => {
     const levels = pristineLevels(G);
     const offer = cardSounds(
@@ -116,7 +123,7 @@ export function soundList(G, type, lvl, path) {
       unbuiltOf(G.id, type),
     );
     why.textContent = "";
-    why.before(...build(cardList(G.id, type, offer), sounds));
+    why.before(...build(cardList(G.id, type, offer), sounds, quiet.id));
   };
   const ask = () =>
     loadSounds(G.id).then((sounds) => {

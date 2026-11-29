@@ -5,6 +5,7 @@ import { BRAINS, SOUNDS } from "../../public/js/engine/brains.js";
 import { ASKS, resolveSounds } from "../../public/js/engine/motion.js";
 import { armFieldData } from "../../public/js/model/fields.js";
 import { setMessages } from "../../public/js/model/messages.js";
+import { soundId } from "../../public/js/model/soundid.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
 import { ROUTINES, fits, oneOf } from "./soundrows.js";
 
@@ -32,7 +33,7 @@ const stated = (g) =>
       .map(([name, s]) => ({ by, name, ...s })),
   );
 
-test("soundcalls: a statement names a game's record, a routine and an effect's word, and gives numbers and rolls' ends", () => {
+test("soundcalls: a statement names a game's record, a routine and an effect by its id, and gives numbers and rolls' ends", () => {
   const ends = (v) => Array.isArray(v) && v.length === 2 && v.every(Number.isInteger);
   const given = (v) => v === undefined || Number.isInteger(v) || ends(v);
   assert.ok(GAMES.some((g) => stated(g).length));
@@ -49,7 +50,7 @@ test("soundcalls: a statement names a game's record, a routine and an effect's w
         data[game].levels.some((l) => l.paths.some((p) => p.tlvs.some((t) => t.name === object))),
         where,
       );
-      assert.ok(effect in calls[game].effects, where);
+      assert.ok(effect in calls[game].effects && soundId(effect)?.kind === "row", where);
       assert.ok(before.every(ends) && volume !== undefined && given(volume) && given(pitch), where);
       // a record with no brain has no dice, and no brain to give a pitch
       if (by in ASKS) assert.ok(!before.length && [volume, pitch].every(Number.isInteger), where);

@@ -1,5 +1,7 @@
 // What a type's card offers of its sounds, from the curated soundcards.json, the bank a path sounds
-// through and why a page plays none of a dataset's sound. A leaf, importable in bare Node.
+// through and why a page plays none of a dataset's sound. Importable in bare Node.
+
+import { soundId } from "./soundid.js";
 
 // the bank a path sounds through, its level's ender's where it carries a section and else its
 // level's own, or null where a sidecar names none for it
@@ -24,7 +26,7 @@ const ID = /^[a-z]+(-[a-z]+)*$/;
 function sanitizeCall(c) {
   if (!c || typeof c !== "object") return null;
   const { call, routine, effect, before, volume, pitch } = c;
-  if (![call, routine, effect].every(word) || !given(volume)) return null;
+  if (![call, routine].every(word) || !soundId(effect) || !given(volume)) return null;
   if (before !== undefined && !(Array.isArray(before) && before.every(ends))) return null;
   if (pitch !== undefined && !given(pitch)) return null;
   return {
@@ -173,6 +175,18 @@ export const soundsSummary = (count, game, release = null) =>
 
 const silentIn = (place) => `silent in ${place}, as in the game`;
 
+// the game's word for each effect of a sound's calls, once: a main table's row by its word alone,
+// none for a row the game leaves unnamed
+const wordsOf = (calls) =>
+  [
+    ...new Set(
+      calls
+        .map(({ effect }) => soundId(effect))
+        .filter((id) => id?.kind === "row" && id.word !== "Empty")
+        .map((id) => id.word),
+    ),
+  ].join(", ");
+
 // what a card lists of what it offers, group by group: each sound's button by its key, its label, the
 // level it is voiced as in, the game's words for its effects and the notes beside it, and the request
 // a press of it makes; a silence every sound of a group shares is said once, under its heading
@@ -188,7 +202,7 @@ export function cardList(game, type, offer) {
         key: `${game} ${type} ${id} ${bank}`,
         label,
         as: as && `(as in ${as})`,
-        title: [...new Set(calls.map((call) => call.effect))].join(", "),
+        title: wordsOf(calls),
         notes: [map && "heard on the map", !shared && silent && silentIn(silent)].filter(Boolean),
         request: { bank, calls },
       })),

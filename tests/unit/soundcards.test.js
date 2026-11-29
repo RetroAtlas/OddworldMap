@@ -184,7 +184,7 @@ const kept = (...sounds) => ({ AO: { UXB: { sounds } } });
 
 test("soundcards: the catalogue's sanitizer keeps an entry whole or drops it, in its type's order", () => {
   const rolled = { ...CALL, before: [[0, 3]], volume: [18, 24], pitch: [-5, 5] };
-  const unpitched = { call: "f@9", routine: "plain", effect: "Tock", volume: 0 };
+  const unpitched = { call: "f@9", routine: "plain", effect: "Tock#7", volume: 0 };
   const unmarked = { id: "tick", label: ENTRY.label, group: ENTRY.group, calls: [CALL] };
   const two = { ...ENTRY, id: "two-calls", label: "Two", calls: [rolled, unpitched] };
   const whole = { AO: { UXB: { sounds: [ENTRY, two] } }, AE: { Mine: { sounds: [unmarked] } } };
@@ -205,6 +205,7 @@ test("soundcards: the catalogue's sanitizer keeps an entry whole or drops it, in
     [{ ...ENTRY, calls: [{ ...CALL, call: "" }] }, "a call naming no row"],
     [{ ...ENTRY, calls: [{ ...CALL, routine: 1 }] }, "a routine not of words"],
     [{ ...ENTRY, calls: [{ ...CALL, effect: null }] }, "no effect"],
+    [{ ...ENTRY, calls: [{ ...CALL, effect: "Tick#07" }] }, "an effect by no sound's id"],
     [{ ...ENTRY, calls: [{ ...CALL, volume: 1.5 }] }, "a volume no whole number"],
     [{ ...ENTRY, calls: [{ ...CALL, pitch: "own" }] }, "a pitch of words"],
     [{ ...ENTRY, calls: [{ ...CALL, before: [[0]] }] }, "a roll before of one end"],
@@ -719,6 +720,26 @@ test("soundcards: a card lists its sounds by group, each under a key of its game
   assert.deepEqual(listed("AO", "UXB", "R1", 15), [
     ["Ticking", null, [tick("red", "red", "RedTick"), tick("green", "green", "GreenTick")]],
   ]);
+});
+
+test("soundcards: a sound's title gives the game's word for each of its effects once, without the place a shared word is told apart by, and none for a row the game leaves unnamed", () => {
+  const title = (...effects) =>
+    cardList("AO", "Box", [
+      {
+        id: "moment",
+        label: "At a moment",
+        group: "Moments",
+        as: null,
+        silent: null,
+        map: false,
+        bank: "BANK",
+        calls: effects.map((effect) => ({ call: "f@8", routine: "plain", effect, volume: 0 })),
+      },
+    ])[0].sounds[0].title;
+  assert.equal(title("KillEffect", "FallingItemHit", "KillEffect"), "KillEffect, FallingItemHit");
+  assert.equal(title("PossessEffect#17", "PossessEffect#21"), "PossessEffect");
+  assert.equal(title("Empty#105", "KillEffect"), "KillEffect");
+  assert.equal(title("Empty#105"), "");
 });
 
 test("soundcards: from every path of both games a card lists each sound it offers once, under a key of its own, the request a press makes its offer's", () => {

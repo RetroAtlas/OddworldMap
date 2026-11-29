@@ -141,6 +141,21 @@ test("a card's Sounds show the list its model says from the place in view", asyn
   expect(said.told).toHaveLength(2);
 });
 
+test("a sound with no note is described by nothing, the game's word its title alone", async ({
+  page,
+}) => {
+  await page.route("**/soundcards.json", async (route) => {
+    const held = await (await route.fetch()).json();
+    for (const entry of held.AO.HintFly.sounds) delete entry.map;
+    await route.fulfill({ json: held });
+  });
+  await card(page, "HintFly", { folds: { sounds: true } });
+  await expect(sound(page, CIRCLING)).toHaveAccessibleDescription("");
+  const quiet = (b) => document.getElementById(b.getAttribute("aria-describedby"))?.textContent;
+  await expect.poll(() => sound(page, CIRCLING).evaluate(quiet)).toBe("");
+  await expect(sound(page, CIRCLING)).toHaveAttribute("title", "HintFly");
+});
+
 test("a card seen while the map holds an edit voices its sounds by the levels as they shipped", async ({
   page,
 }) => {
