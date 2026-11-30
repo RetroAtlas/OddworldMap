@@ -162,13 +162,23 @@ class PortLiterals(Literals):
     @staticmethod
     def ends(call):
         """[(the bytes that bring a roll to its low end, those that bring it to its high)] for each roll of a
-        call's in the order its rolls take them: two for a span past a byte, the span's signed number below and
-        above, and for a pick of a pitch's values the byte naming the last"""
-        spans = [abs(v[1] - v[0]) for v in (call.get("volume"), call.get("pitch"))
-                 if isinstance(v, list) and v[0] != v[1]]
-        out = [([0], [span]) if span < sounds.WIDE else ([-span >> 8 & 255, -span & 255], [span >> 8, span & 255])
-               for span in spans]
-        return out + ([([0], [len(call["pitch"]["of"]) - 1])] if isinstance(call.get("pitch"), dict) else [])
+        call's in the order its rolls take them: the roll that parts two effects and the one between rows, the
+        volume's, a byte naming an effect and the pitch's, two bytes for a span past a byte, the span's signed
+        number below and above, and for a pick of values the byte naming the last"""
+        def spanned(ends):
+            span = abs(ends[1] - ends[0])
+            return ([0], [span]) if span < sounds.WIDE else ([-span >> 8 & 255, -span & 255], [span >> 8, span & 255])
+
+        def ranged(v):
+            return isinstance(v, list) and v[0] != v[1]
+        effect, pitch = call["effect"], call.get("pitch")
+        among = effect if isinstance(effect, dict) else {}
+        return ([spanned(call["before"][-1])] if "parted" in among else []) + \
+            ([([0], [len(among["roll"]) - 1])] if "roll" in among else []) + \
+            [spanned(v) for v in [call.get("volume")] if ranged(v)] + \
+            ([([0], [len(among["of"]) - 1])] if "of" in among and "parted" not in among else []) + \
+            [spanned(v) for v in [pitch] if ranged(v)] + \
+            ([([0], [len(pitch["of"]) - 1])] if isinstance(pitch, dict) else [])
 
     def pressed(self, calls, dice):
         """[(the effect, the volume, the pitch or None, the sides or None)] a press asks of an entry's calls on
@@ -178,14 +188,20 @@ class PortLiterals(Literals):
         out = []
         for call in calls:
             sided = call["routine"] == "sided"
-            volume, pitch = 0 if sided else call["volume"], call.get("pitch", 0)
+            volume, pitch, effect = 0 if sided else call["volume"], call.get("pitch", 0), call["effect"]
+            among = effect if isinstance(effect, dict) else {}
+            came = self.rolled(*call["before"][-1], dice) if "parted" in among else None
+            if "roll" in among:
+                effect = among["roll"][self.rolled(0, len(among["roll"]) - 1, dice)]
             loud = self.rolled(*volume, dice) if isinstance(volume, list) else volume
+            if "of" in among:
+                effect = among["of"][next(dice) % len(among["of"]) if came is None else int(came >= among["parted"])]
             if isinstance(pitch, dict):
                 to = pitch["of"][next(dice) % len(pitch["of"])]
             else:
                 low, high = pitch if isinstance(pitch, list) else (pitch, pitch)
                 to = self.rolled(low, high, dice) if low or high else None
-            out.append((call["effect"], loud, to, [call["left"], call["right"]] if sided else None))
+            out.append((effect, loud, to, [call["left"], call["right"]] if sided else None))
         return out
 
     def presses(self):
@@ -197,8 +213,9 @@ class PortLiterals(Literals):
             for kind, held in kinds.items():
                 for entry in held["sounds"]:
                     calls = entry["calls"]
-                    banks = sorted({bank for call in calls if call["effect"] in tables.effects
-                                    for bank, toned in tables.effects[call["effect"]][1].items() if toned})
+                    banks = sorted({bank for call in calls for effect in sounds.effects_of(call)
+                                    if effect in tables.effects
+                                    for bank, toned in tables.effects[effect][1].items() if toned})
                     rolled = [both for call in calls for both in self.ends(call)]
                     low, high = ([byte for both in rolled for byte in both[end]] for end in (0, 1))
                     for bank in banks:

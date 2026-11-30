@@ -312,6 +312,90 @@ const SOUNDING = {
   AE: { UXB: 62, Mine: 233, MotionDetector: 18, LCD: 60 },
 };
 
+test("soundcalls: a call fits a row whose effect the dice pick by the rows the table holds between a roll's ends, by a byte or by a roll before it, and one a record's field names by a load", () => {
+  const not = (s, row, why) => assert.ok(!fits(s, row, OWN), why);
+  const flap = {
+    owners: ["Bat: update"],
+    routine: "plain",
+    effect: "roll(41, 42)",
+    volume: "roll(20, 26)",
+    dice: [["roll(41, 42)", "roll(20, 26)"]],
+  };
+  const flies = {
+    game: "AO",
+    object: "Bat",
+    routine: "plain",
+    effect: { roll: ["Bat1", "Bat2"] },
+    volume: [20, 26],
+    pitch: [-127, 127],
+  };
+  assert.ok(fits(flies, flap, OWN), "its rows by their places in its game's table");
+  not({ ...flies, game: "AE" }, flap, "the rows of another game's table");
+  not({ ...flies, effect: { roll: ["Bat2", "Bat1"] } }, flap, "the rows out of their order");
+  not(
+    { ...flies, effect: { roll: ["Bat1", "Bat2"] } },
+    { ...flap, effect: "roll(40, 42)" },
+    "a row short",
+  );
+  not(
+    flies,
+    { ...flap, dice: [["roll(20, 26)", "roll(41, 42)"]] },
+    "the effect's roll after the volume's",
+  );
+  not({ ...flies, pitch: 0 }, flap, "a pitch not the rows' own");
+  const bite = {
+    owners: ["Scrab: under update"],
+    routine: "plain",
+    effect: ["Eating1", "Eating2"],
+    volume: 0,
+    dice: [["byte"]],
+  };
+  const eats = {
+    game: "AE",
+    object: "Scrab",
+    routine: "plain",
+    effect: { of: ["Eating1", "Eating2"] },
+    volume: 0,
+    pitch: [-255, 127],
+  };
+  assert.ok(fits(eats, bite, OWN), "a byte naming one of the row's effects");
+  assert.ok(fits({ ...eats, effect: { of: ["Eating2", "Eating1"] } }, bite, OWN), "in any order");
+  not({ ...eats, effect: { of: ["Eating1", "Bat1"] } }, bite, "an effect the row has not");
+  not(eats, { ...bite, effect: ["Eating1", "Eating2", "Bat1"] }, "fewer effects than the row's");
+  not(eats, { ...bite, dice: [[]] }, "a byte the row does not take");
+  const fed = { ...bite, dice: [["roll(0, 100)"]] };
+  const parted = { ...eats, game: "AO", effect: { of: ["Eating1", "Eating2"], parted: 50 } };
+  assert.ok(
+    fits({ ...parted, before: [[0, 100]] }, fed, OWN),
+    "parted by the roll before the call",
+  );
+  not(parted, fed, "the roll before left out");
+  const roars = {
+    owners: ["BackgroundAnimation: update"],
+    routine: "plain",
+    effect: "u8(h[arg0+0xf8])",
+    volume: 0,
+  };
+  const fire = {
+    game: "AO",
+    object: "BackgroundAnimation",
+    routine: "plain",
+    effect: "LoudFire",
+    volume: 0,
+    pitch: [-1, 1],
+  };
+  assert.ok(
+    fits({ ...fire, named: "sound_effect" }, roars, OWN),
+    "an effect a record's field names",
+  );
+  not(fire, roars, "the field that names it left out");
+  not(
+    { ...fire, named: "sound_effect" },
+    { ...roars, effect: "LoudFire" },
+    "a row that names its effect by its word",
+  );
+});
+
 test("soundcalls: every sound a shipped record states is a call of its object's, in code its path loads", () => {
   const unbuilt = {};
   for (const g of GAMES) {

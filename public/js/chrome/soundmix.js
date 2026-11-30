@@ -4,7 +4,7 @@ import { LOGIC_FPS, PREVIEW_GAIN, SOUND_GRID, SPRITE_ZOOM } from "../config.js";
 import { SOUNDS } from "../engine/brains.js";
 import { audible, heardAs } from "../engine/hearing.js";
 import { resolveSounds } from "../engine/motion.js";
-import { sound } from "../engine/patrolkit.js";
+import { randomRange, sound } from "../engine/patrolkit.js";
 import { HERTZ, QUIET, grid, newEnvelope, run } from "../engine/spu.js";
 import { allot, blank, keyed, keyedSides, pool, sounded, tones } from "../engine/voice.js";
 import { drawX, drawY, worldX, worldY } from "../model/geometry.js";
@@ -139,17 +139,23 @@ export function asking(sounds, game, bank, types, held = null) {
 }
 
 // what a press asks of a card's calls, each as a brain stating it asks, on dice of the press's own:
-// its volume rolled where it is a roll, then its pitch as the player settles it, or the one of its
-// values a byte names, a call at two sides with its two sides
+// its effect where the dice pick it, the roll that parts two and the engine's roll between rows ahead
+// of the volume's and a byte after it, its volume rolled where it is a roll, then its pitch as the
+// player settles it, or the one of its values a byte names, a call at two sides with its two sides
 export function pressed(calls, rnd) {
   const st = { tick: 0, seed: 0, sounds: [] };
   for (const call of calls) {
-    const { routine, left, right, pitch } = call;
-    sound(st, rnd, {
-      ...call,
-      ...(routine === "sided" && { volume: 0 }),
-      ...(pitch?.of && { pitch: 0 }),
-    });
+    const { routine, left, right, pitch, effect } = call;
+    const came = effect.parted === undefined ? null : randomRange(st, rnd, ...call.before.at(-1));
+    const rolled = effect.roll?.[randomRange(st, rnd, 0, effect.roll.length - 1)];
+    const volume = routine === "sided" ? 0 : call.volume;
+    const loud = Array.isArray(volume) ? randomRange(st, rnd, ...volume) : volume;
+    const named = !effect.of
+      ? (rolled ?? effect)
+      : came === null
+        ? effect.of[rnd() % effect.of.length]
+        : effect.of[came < effect.parted ? 0 : 1];
+    sound(st, rnd, { effect: named, volume: loud, pitch: pitch?.of ? 0 : pitch });
     const asked = st.sounds.at(-1);
     if (pitch?.of) asked.pitch = pitch.of[rnd() % pitch.of.length];
     if (routine === "sided") asked.sides = [left, right];

@@ -61,14 +61,14 @@
   }
  },
  "banks": {
-  "D1SNDFX": "sounds/ao/banks/D1SNDFX.f7f0ac81fe82.json",
+  "D1SNDFX": "sounds/ao/banks/D1SNDFX.f69c5f71c97e.json",
   "D2ENDER": "sounds/ao/banks/D2ENDER.5ee3226cf81b.json",
-  "D2SNDFX": "sounds/ao/banks/D2SNDFX.48f612d5abe9.json",
-  "E1SNDFX": "sounds/ao/banks/E1SNDFX.dedc05519944.json",
-  "E2SNDFX": "sounds/ao/banks/E2SNDFX.3ed1db6a7132.json",
+  "D2SNDFX": "sounds/ao/banks/D2SNDFX.68b1eb194353.json",
+  "E1SNDFX": "sounds/ao/banks/E1SNDFX.29a578dba963.json",
+  "E2SNDFX": "sounds/ao/banks/E2SNDFX.5fbd01c63de1.json",
   "F1SNDFX": "sounds/ao/banks/F1SNDFX.22cca7c391a9.json",
   "F2ENDER": "sounds/ao/banks/F2ENDER.562bec08936f.json",
-  "F2SNDFX": "sounds/ao/banks/F2SNDFX.9d69d6d1fe33.json",
+  "F2SNDFX": "sounds/ao/banks/F2SNDFX.0efe47db89b8.json",
   "MLSNDFX": "sounds/ao/banks/MLSNDFX.26690bba0bf4.json",
   "RFENDER": "sounds/ao/banks/RFENDER.47904d53cba4.json",
   "RFSNDFX": "sounds/ao/banks/RFSNDFX.d4cee676138a.json"
@@ -123,6 +123,55 @@
    "recordings": [
     [
      "RFSNDFX"
+    ]
+   ]
+  },
+  "Bat1": {
+   "block": 0,
+   "program": 14,
+   "note": 61,
+   "volume": 20,
+   "pitch_min": -127,
+   "pitch_max": 127,
+   "in": [
+    "D1SNDFX",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F2SNDFX"
+   ],
+   "silent": [],
+   "refused": {},
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F2SNDFX"
+    ]
+   ]
+  },
+  "Bat2": {
+   "block": 0,
+   "program": 14,
+   "note": 62,
+   "volume": 20,
+   "pitch_min": -127,
+   "pitch_max": 127,
+   "in": [
+    "D1SNDFX"
+   ],
+   "silent": [],
+   "refused": {
+    "D2SNDFX": "an envelope of words 0xaaff and 0xdfe6, which moves before a key-off",
+    "E1SNDFX": "an envelope of words 0xafff and 0xdfe6, which moves before a key-off",
+    "E2SNDFX": "an envelope of words 0xafff and 0xdfe6, which moves before a key-off",
+    "F2SNDFX": "an envelope of words 0xaaff and 0xdfe6, which moves before a key-off"
+   },
+   "recordings": [
+    [
+     "D1SNDFX"
     ]
    ]
   },
@@ -285,6 +334,48 @@
      "F2SNDFX"
     ]
    ]
+  },
+  "Eating1": {
+   "block": 0,
+   "program": 40,
+   "note": 60,
+   "volume": 55,
+   "pitch_min": -255,
+   "pitch_max": 127,
+   "in": [],
+   "silent": [],
+   "refused": {
+    "D1SNDFX": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "D2ENDER": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "D2SNDFX": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "E1SNDFX": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "E2SNDFX": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "F2ENDER": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "F2SNDFX": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "RFSNDFX": "a pitch rolled between -255 and 127, which takes two bytes of the dice"
+   },
+   "recordings": []
+  },
+  "Eating2": {
+   "block": 0,
+   "program": 40,
+   "note": 61,
+   "volume": 55,
+   "pitch_min": -255,
+   "pitch_max": 127,
+   "in": [],
+   "silent": [],
+   "refused": {
+    "D1SNDFX": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "D2ENDER": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "D2SNDFX": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "E1SNDFX": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "E2SNDFX": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "F2ENDER": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "F2SNDFX": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "RFSNDFX": "a pitch rolled between -255 and 127, which takes two bytes of the dice"
+   },
+   "recordings": []
   },
   "ElectricGateLoud": {
    "block": 0,
@@ -946,6 +1037,20 @@
     ]
    ]
   },
+  "LoudFire": {
+   "block": 0,
+   "program": 13,
+   "note": 60,
+   "volume": 65,
+   "pitch_min": -1,
+   "pitch_max": 1,
+   "in": [],
+   "silent": [],
+   "refused": {
+    "E1SNDFX": "a body that goes round"
+   },
+   "recordings": []
+  },
   "MeatsawDown": {
    "block": 0,
    "program": 48,
@@ -1241,6 +1346,42 @@
      "RFENDER",
      "RFSNDFX"
     ],
+    [
+     "F2SNDFX"
+    ]
+   ]
+  },
+  "RollingBallNoise1": {
+   "block": 0,
+   "program": 35,
+   "note": 36,
+   "volume": 90,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "F2SNDFX"
+   ],
+   "silent": [],
+   "refused": {},
+   "recordings": [
+    [
+     "F2SNDFX"
+    ]
+   ]
+  },
+  "RollingBallNoise2": {
+   "block": 0,
+   "program": 35,
+   "note": 37,
+   "volume": 90,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "F2SNDFX"
+   ],
+   "silent": [],
+   "refused": {},
+   "recordings": [
     [
      "F2SNDFX"
     ]
@@ -1626,6 +1767,11 @@
   }
  },
  "unbuilt": {
+  "Bat": {
+   "E1": [
+    4
+   ]
+  },
   "Door": {
    "E1": [
     4,

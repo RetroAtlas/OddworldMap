@@ -6,8 +6,22 @@
      "id": "its-fires-roar",
      "label": "Its fire's roar",
      "group": "Burning",
-     "pending": "M3",
-     "calls": []
+     "record": {
+      "sound_effect": 1
+     },
+     "calls": [
+      {
+       "call": "6eff26bce483@100",
+       "routine": "plain",
+       "effect": "LoudFire",
+       "named": "sound_effect",
+       "volume": 0,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
     }
    ]
   },
@@ -17,8 +31,26 @@
      "id": "its-call",
      "label": "Its call",
      "group": "Calling",
-     "pending": "M3",
-     "calls": []
+     "calls": [
+      {
+       "call": "035d018c6b64@556",
+       "routine": "plain",
+       "effect": {
+        "roll": [
+         "Bat1",
+         "Bat2"
+        ]
+       },
+       "volume": [
+        20,
+        26
+       ],
+       "pitch": [
+        -127,
+        127
+       ]
+      }
+     ]
     },
     {
      "id": "as-it-squeaks",
@@ -1321,8 +1353,23 @@
      "id": "as-it-eats",
      "label": "As it eats",
      "group": "Eating",
-     "pending": "M3",
-     "calls": []
+     "calls": [
+      {
+       "call": "de60f4148eed@48",
+       "routine": "plain",
+       "effect": {
+        "roll": [
+         "Eating1",
+         "Eating2"
+        ]
+       },
+       "volume": 0,
+       "pitch": [
+        -255,
+        127
+       ]
+      }
+     ]
     }
    ]
   },
@@ -1493,6 +1540,25 @@
   "RollingBall": {
    "sounds": [
     {
+     "id": "as-it-rolls",
+     "label": "As it rolls",
+     "group": "Rolling",
+     "calls": [
+      {
+       "call": "5fa121ee477a@336",
+       "routine": "plain",
+       "effect": {
+        "roll": [
+         "RollingBallNoise1",
+         "RollingBallNoise2"
+        ]
+       },
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
      "id": "as-it-smashes",
      "label": "As it smashes",
      "group": "Rolling",
@@ -1622,8 +1688,30 @@
      "id": "as-it-eats",
      "label": "As it eats",
      "group": "Eating",
-     "pending": "M3",
-     "calls": []
+     "calls": [
+      {
+       "call": "622cbb91820d@68",
+       "routine": "plain",
+       "effect": {
+        "of": [
+         "Eating1",
+         "Eating2"
+        ],
+        "parted": 50
+       },
+       "before": [
+        [
+         0,
+         100
+        ]
+       ],
+       "volume": 0,
+       "pitch": [
+        -255,
+        127
+       ]
+      }
+     ]
     }
    ]
   },
@@ -2078,8 +2166,23 @@
      "id": "as-it-eats",
      "label": "As it eats",
      "group": "Eating",
-     "pending": "M3",
-     "calls": []
+     "calls": [
+      {
+       "call": "c6e51ce1d1e6@148",
+       "routine": "plain",
+       "effect": {
+        "roll": [
+         "Eating1",
+         "Eating2"
+        ]
+       },
+       "volume": 100,
+       "pitch": [
+        -255,
+        127
+       ]
+      }
+     ]
     }
    ]
   },
@@ -4558,8 +4661,23 @@
      "id": "as-it-eats",
      "label": "As it eats",
      "group": "Eating",
-     "pending": "M3",
-     "calls": []
+     "calls": [
+      {
+       "call": "c3822a2d1dc6@400",
+       "routine": "plain",
+       "effect": {
+        "roll": [
+         "Eating1",
+         "Eating2"
+        ]
+       },
+       "volume": 0,
+       "pitch": [
+        -255,
+        127
+       ]
+      }
+     ]
     }
    ]
   },
@@ -4845,8 +4963,23 @@
      "id": "as-it-eats",
      "label": "As it eats",
      "group": "Eating",
-     "pending": "M3",
-     "calls": []
+     "calls": [
+      {
+       "call": "1d8360bdf78f@88",
+       "routine": "plain",
+       "effect": {
+        "of": [
+         "Eating1",
+         "Eating2"
+        ]
+       },
+       "volume": 0,
+       "pitch": [
+        -255,
+        127
+       ]
+      }
+     ]
     }
    ]
   },
@@ -5281,8 +5414,23 @@
      "id": "as-it-eats",
      "label": "As it eats",
      "group": "Eating",
-     "pending": "M3",
-     "calls": []
+     "calls": [
+      {
+       "call": "f05bb8df18cf@156",
+       "routine": "plain",
+       "effect": {
+        "roll": [
+         "Eating1",
+         "Eating2"
+        ]
+       },
+       "volume": 100,
+       "pitch": [
+        -255,
+        127
+       ]
+      }
+     ]
     }
    ]
   },

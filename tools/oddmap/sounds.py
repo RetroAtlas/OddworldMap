@@ -45,15 +45,23 @@ def catalogue(game_key, site=SITE):
     return {kind: held["sounds"] for kind, held in sorted(cards.items())}
 
 
+def effects_of(call):
+    """the sounds a call of an entry may key: its effect, or those the dice
+    pick it among"""
+    effect = call["effect"]
+    return [effect] if isinstance(effect, str) else effect.get("roll") or effect["of"]
+
+
 def asking(cards):
-    """{a sound's id: [(a type, an entry)]}, by the sound each call of an
+    """{a sound's id: [(a type, an entry)]}, by the sounds each call of an
     entry names, for every entry a milestone is not to bring"""
     out = collections.defaultdict(list)
     for kind, entries in sorted(cards.items()):
         for entry in entries:
             for call in [] if entry.get("pending") else entry["calls"]:
-                if (kind, entry) not in out[call["effect"]]:
-                    out[call["effect"]].append((kind, entry))
+                for sid in effects_of(call):
+                    if (kind, entry) not in out[sid]:
+                        out[sid].append((kind, entry))
     return dict(sorted(out.items()))
 
 

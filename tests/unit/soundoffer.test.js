@@ -9,6 +9,7 @@ import {
   bankOf,
   cardList,
   cardSounds,
+  effectsOf,
   offerBanks,
   placesOf,
 } from "../../public/js/model/soundcards.js";
@@ -449,6 +450,12 @@ test("soundcards: a sound is voiced as the recording the bank it is voiced in ho
     ],
     "a sound of two calls as the recordings of both",
   );
+  const rolled = [{ ...TICK[0], calls: [{ ...CALL, effect: { roll: ["Tick", "Tock"] } }] }];
+  assert.deepEqual(
+    also(tock, "A", rolled),
+    also(tock, "A", both),
+    "a call the dice pick among two effects as the recordings of both",
+  );
   const [listed] = cardList("AO", "Box", cardSounds(TICK, two, levels, "Box", { short: "A" }, {}));
   assert.deepEqual(listed.sounds[0].also, [
     {
@@ -512,7 +519,7 @@ test("soundcards: a path the console builds none of a type on stands for none of
   assert.deepEqual(offer(silent, "D", { unbuilt: { D: [1] } }), [["tick", "BB", "Level B", null]]);
 });
 
-test("soundcards: a sound of several calls is offered where one of them keys a tone and the bank refuses none of them", () => {
+test("soundcards: a sound of several calls or effects is offered where one of them keys a tone and the bank refuses none of them", () => {
   const card = [{ ...TICK[0], calls: [{ ...CALL, effect: "Tock" }, ...TICK[0].calls] }];
   assert.deepEqual(offer([level("A", 3)], "A", { card }), [["tick", "BA", null, null]]);
   assert.deepEqual(offer([level("D", 3), level("B", 1)], "D", { card }), [
@@ -525,6 +532,10 @@ test("soundcards: a sound of several calls is offered where one of them keys a t
   };
   const sounds = { ...MADE, sounds: { ...MADE.sounds, Tock: tock } };
   assert.deepEqual(offer([level("A", 3), level("B", 1)], "A", { card, sounds }), [
+    ["tick", "BB", "Level B", null],
+  ]);
+  const rolled = [{ ...TICK[0], calls: [{ ...CALL, effect: { roll: ["Tick", "Tock"] } }] }];
+  assert.deepEqual(offer([level("A", 3), level("B", 1)], "A", { card: rolled, sounds }), [
     ["tick", "BB", "Level B", null],
   ]);
 });
@@ -555,7 +566,7 @@ test("soundcards: the indexes ask for every sound of the catalogue under each ba
     for (const [type, { sounds: entries }] of Object.entries(types))
       for (const entry of entries.filter((e) => !e.pending))
         for (const { bank, key } of placesOf(data[game].levels, INDEXES[game], type, entry))
-          for (const { effect } of entry.calls) {
+          for (const effect of entry.calls.flatMap(effectsOf)) {
             const sound = INDEXES[game].sounds[effect];
             const asked = [
               ...(sound?.in ?? []),
@@ -625,13 +636,14 @@ function recounted(game, type, lvl, path) {
       }
     return places;
   };
-  // a sound's calls in a bank: none where the index refuses one there, and else whether one keys
-  const sounds = (entry, bank) =>
-    entry.calls.some(({ effect }) => Object.hasOwn(INDEXES[game].sounds[effect].refused, bank))
-      ? null
-      : entry.calls.some(
-          ({ effect }) => keyed(INDEXES[game], effect, FILES[game][bank], 0).length > 0,
-        );
+  // a sound's calls in a bank: none where the index refuses one of their effects there, and else
+  // whether one keys
+  const sounds = (entry, bank) => {
+    const effects = entry.calls.flatMap(effectsOf);
+    if (effects.some((effect) => Object.hasOwn(INDEXES[game].sounds[effect].refused, bank)))
+      return null;
+    return effects.some((effect) => keyed(INDEXES[game], effect, FILES[game][bank], 0).length > 0);
+  };
   return CARDS[game][type].sounds.map((entry) => {
     const places = entry.pending ? new Map() : placed(entry);
     const here = places.get(path.section ? `${lvl.short} ender` : lvl.short) ?? null;
@@ -817,6 +829,11 @@ test("soundcards: a sound's title gives the game's word for each of its effects 
   assert.equal(title("PossessEffect#17", "PossessEffect#21"), "PossessEffect");
   assert.equal(title("Empty#105", "KillEffect"), "KillEffect");
   assert.equal(title("Empty#105"), "");
+  assert.equal(
+    title({ roll: ["Bat1", "Bat2"] }, "Bat2"),
+    "Bat1, Bat2",
+    "each effect the dice pick",
+  );
 });
 
 test("soundcards: from every path of both games a card lists each sound it offers once, under a key of its own, the request a press makes its offer's", () => {

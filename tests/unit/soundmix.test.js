@@ -21,6 +21,7 @@ import { armFieldData } from "../../public/js/model/fields.js";
 import { drawX, drawY, worldX, worldY } from "../../public/js/model/geometry.js";
 import { setMessages } from "../../public/js/model/messages.js";
 import { camCenter, cellAt, centerCam, worldCam } from "../../public/js/model/model.js";
+import { effectsOf } from "../../public/js/model/soundcards.js";
 import { showing } from "../../public/js/painter/artorder.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
 import { creature } from "./creatures.js";
@@ -269,27 +270,60 @@ test("soundmix: a press asks of a card's calls as their brains would, each volum
   );
 });
 
+test("soundmix: a press picks an effect the dice pick among several, by the engine's roll ahead of the volume's, a byte after it or the roll before the call, ahead of the pitch's roll", () => {
+  const dice =
+    (...bytes) =>
+    () => {
+      assert.ok(bytes.length, "no roll past the press's own");
+      return bytes.shift();
+    };
+  const flap = { routine: "plain", effect: { roll: ["Bat1", "Bat2"] }, volume: [20, 26], pitch: 0 };
+  assert.deepEqual(pressed([flap], dice(1, 6)), [
+    { effect: "Bat2", tick: 0, volume: 26, pitch: null },
+  ]);
+  assert.deepEqual(pressed([flap], dice(2, 3)), [
+    { effect: "Bat1", tick: 0, volume: 23, pitch: null },
+  ]);
+  const bite = { ...flap, effect: { of: ["Eating1", "Eating2"] } };
+  assert.deepEqual(pressed([bite], dice(3, 5)), [
+    { effect: "Eating2", tick: 0, volume: 23, pitch: null },
+  ]);
+  assert.deepEqual(pressed([{ ...bite, volume: 0, pitch: [-255, 127] }], dice(1, 0, 5)), [
+    { effect: "Eating2", tick: 0, volume: 0, pitch: -250 },
+  ]);
+  const fed = { ...bite, effect: { of: ["Eating1", "Eating2"], parted: 50 }, before: [[0, 100]] };
+  assert.deepEqual(
+    [49, 50, 100, 150].map((byte) => pressed([fed], dice(byte, 0))[0].effect),
+    ["Eating1", "Eating2", "Eating2", "Eating1"],
+  );
+});
+
 // dice that answer a press's rolls in turn, round and round
 const rolls = (dice) => {
   let n = 0;
   return () => dice[n++ % dice.length];
 };
 // the bytes that bring each roll of a call's to its low end and to its high, in the order its rolls
-// take them: a span past a byte takes two, the signed number of the span below and above, and a pick
-// of a pitch's values the byte naming the last
-const ends = (call) => [
-  ...[call.volume, call.pitch]
-    .filter((v) => Array.isArray(v) && v[0] !== v[1])
-    .map(([a, b]) => Math.abs(b - a))
-    .map((span) =>
-      span < 256
-        ? [[0], [span]]
-        : [
-            [(-span >> 8) & 255, -span & 255],
-            [span >> 8, span & 255],
-          ],
-    ),
-  ...(call.pitch?.of ? [[[0], [call.pitch.of.length - 1]]] : []),
+// take them: the roll that parts two effects and the one between rows, the volume's, a byte naming
+// an effect, and the pitch's, a span past a byte taking two, the signed number of the span below and
+// above, and a pick of values the byte naming the last
+const spanned = ([a, b]) => {
+  const span = Math.abs(b - a);
+  if (span < 256) return [[0], [span]];
+  return [
+    [(-span >> 8) & 255, -span & 255],
+    [span >> 8, span & 255],
+  ];
+};
+const ranged = (v) => Array.isArray(v) && v[0] !== v[1];
+const picks = (values) => [[0], [values.length - 1]];
+const ends = ({ effect, before, volume, pitch }) => [
+  ...(effect.parted === undefined ? [] : [spanned(before.at(-1))]),
+  ...(effect.roll ? [picks(effect.roll)] : []),
+  ...[volume].filter(ranged).map(spanned),
+  ...(effect.of && effect.parted === undefined ? [picks(effect.of)] : []),
+  ...[pitch].filter(ranged).map(spanned),
+  ...(pitch?.of ? [picks(pitch.of)] : []),
 ];
 // each game's index and its banks' files, by the bank
 const INDEXES = { AO: pub("sounds_ao.json"), AE: pub("sounds_ae.json") };
@@ -309,7 +343,9 @@ function pressLines(cards) {
     for (const [type, { sounds: entries }] of Object.entries(types))
       for (const { id, calls } of entries) {
         const sounds = INDEXES[game];
-        const banks = new Set(calls.flatMap(({ effect }) => sounds.sounds[effect]?.in ?? []));
+        const banks = new Set(
+          calls.flatMap(effectsOf).flatMap((effect) => sounds.sounds[effect]?.in ?? []),
+        );
         const rolled = calls.flatMap(ends);
         const [low, high] = [0, 1].map((end) => rolled.flatMap((both) => both[end]));
         for (const bank of [...banks].sort())
@@ -327,7 +363,7 @@ function pressLines(cards) {
       }
   return lines;
 }
-const PRESSED = "5a49a637a68b31b9228a68962df207ee1959bdcf";
+const PRESSED = "ed007a6acde6f4e9076e02395d702dbdcf9c234d";
 // presses chosen for what they exercise, each told as a line above: the hum at either end of its
 // rolls, in a bank that plays the long body and in the one that plays the short, a tick sent to the
 // reverb and one kept dry, and Exoddus's blip, which asks for its row's own volume

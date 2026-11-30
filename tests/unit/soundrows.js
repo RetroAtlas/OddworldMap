@@ -1,5 +1,6 @@
 // Whether a sound stated in the terms of a game's call is a row of the census of its calls for one.
 
+import { readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 
 // what a row has for an argument: a number, words, or the several it is one of
@@ -67,6 +68,40 @@ const picks = (held, s) =>
 // whether a statement's number, roll or pick is one value a row lists
 export const plays = (held, s) => s !== undefined && (says(held, s) || picks(held, s));
 
+// each game's main table as the decomp's cache has it, by place: each row's id, its word and its
+// place after it where rows share the word, and the two ends of its own pitch
+const TABLES = Object.fromEntries(
+  ["AO", "AE"].map((game) => {
+    const file = new URL(`../../tools/data/effects_${game.toLowerCase()}.json`, import.meta.url);
+    const rows = JSON.parse(readFileSync(file, "utf8")).SoundEffect;
+    const shared = (word) => rows.filter((other) => other.name === word).length > 1;
+    const ids = rows.map(({ name }, place) => (shared(name) ? `${name}#${place}` : name));
+    return [game, { ids, pitch: rows.map((row) => [row.pitch_min, row.pitch_max]) }];
+  }),
+);
+// a census row's effect where the dice pick it among several, as a call states them: the rows a
+// roll lands between, or the several it is one of
+const picking = (s, row) => {
+  const { effect } = s;
+  if (effect.roll) {
+    const [, low, high] = /^roll\((\d+), (\d+)\)$/.exec(row.effect) ?? [];
+    const rows = low === undefined ? [] : TABLES[s.game].ids.slice(Number(low), Number(high) + 1);
+    return isDeepStrictEqual(rows, effect.roll);
+  }
+  const listed = oneOf(row.effect);
+  return listed.length === effect.of.length && effect.of.every((id) => listed.includes(id));
+};
+// a census row's effect where a record's field names it: a load, which the census writes by the
+// address it is made at
+const loaded = (row) => typeof row.effect === "string" && row.effect.includes("[");
+// whether a statement's effect is its row's
+const named = (s, row) =>
+  typeof s.effect !== "string"
+    ? picking(s, row)
+    : s.named
+      ? loaded(row)
+      : oneOf(row.effect).includes(s.effect);
+
 // the calls that hand the player no pitch, which is then the effect's own row's
 const UNPITCHED = ["plain", "camera", "sided"];
 // the routines a brain's statement can be made through
@@ -75,7 +110,7 @@ export const ROUTINES = ["plain", "camera", "pitched"];
 // row whose dice the census cannot tell holds none, or where `untold` one that takes no dice
 export function fits(s, row, effects, untold = false) {
   if (!row.owners.some((owner) => owner.split(": ")[0] === s.object)) return false;
-  if (row.routine !== s.routine || !oneOf(row.effect).includes(s.effect)) return false;
+  if (row.routine !== s.routine || !named(s, row)) return false;
   const has = (what) =>
     says(row[what], s[what]) ||
     (row.constructed?.[what] !== undefined && says(row.constructed[what], s[what]));
@@ -84,16 +119,22 @@ export function fits(s, row, effects, untold = false) {
   const pitched = row.routine === "pitched";
   if (pitched ? !has("pitch") && !picks(row.pitch, s.pitch) : !UNPITCHED.includes(row.routine))
     return false;
-  const own = effects[s.effect].pitch;
-  if (!pitched && !isDeepStrictEqual(s.pitch, own[0] === own[1] ? own[0] : own)) return false;
+  const ids = typeof s.effect === "string" ? [s.effect] : (s.effect.roll ?? s.effect.of);
+  for (const id of ids) {
+    const own = effects[id]?.pitch ?? TABLES[s.game]?.pitch[TABLES[s.game].ids.indexOf(id)];
+    if (!own) return false;
+    if (!pitched && !isDeepStrictEqual(s.pitch, own[0] === own[1] ? own[0] : own)) return false;
+  }
+  const byte = s.picked || (s.effect.of && s.effect.parted === undefined);
   const dice = [
     ...(s.before ?? []),
+    ...(s.effect.roll ? [row.effect] : []),
     ...(sided ? [] : [s.volume]),
-    ...(s.picked ? ["byte"] : []),
+    ...(byte ? ["byte"] : []),
     ...(pitched ? [s.pitch] : []),
   ];
   const order = dice.flatMap((d) =>
-    Array.isArray(d) ? [roll(d)] : d === "byte" || d?.of ? ["byte"] : [],
+    Array.isArray(d) ? [roll(d)] : d === "byte" || d?.of ? ["byte"] : ROLL.test(d) ? [d] : [],
   );
   const orders = "dice" in row ? row.dice : [[]];
   if (orders === null) return untold && !order.length;

@@ -38,27 +38,62 @@ const pick = (v) =>
 // a roll made before a call, by its ends, or a byte of the dice read inline
 const taken = (v) => ends(v) || v === "byte";
 
-// a call as a brain states one, naming the census's row it is, or at two sides, its effect picked
-// by a byte where the code picks it so: kept whole, or null
+// effects the dice pick among: rolled between their rows, a byte's remainder, or parted by a roll
+function among(v, before) {
+  if (!record(v)) return false;
+  const { roll, of, parted, ...rest } = v;
+  const ids = roll ?? of;
+  if (Object.keys(rest).length || (roll && of) || !some(ids, soundId)) return false;
+  if (new Set(ids).size !== ids.length || ids.length < 2) return false;
+  if (parted === undefined) return true;
+  return !!of && ids.length === 2 && Number.isInteger(parted) && ends(before?.at(-1));
+}
+
+// the effects a call may key: its own, or those the dice pick it among
+export const effectsOf = ({ effect }) =>
+  typeof effect === "string" ? [effect] : (effect.roll ?? effect.of);
+
+const span = (v) => Number.isInteger(v) && v > 0;
+
+// a held sound's frames of the game until its key-off: the card's own, the median stroke of its
+// type's records, or the game's own run in each place it is made in
+const holds = (v) =>
+  span(v) ||
+  (record(v) && Object.keys(v).length === 1 && span(v.stroke)) ||
+  (record(v) &&
+    Object.keys(v).length > 0 &&
+    Object.entries(v).every(([key, n]) => PLACE.test(key) && span(n)));
+
+// a call as a brain states one, naming the census's row it is, with a held voice's time: or null
 function sanitizeCall(c) {
   if (!c || typeof c !== "object") return null;
-  const { call, routine, effect, picked, before, volume, left, right, pitch } = c;
-  if (![call, routine].every(word) || !soundId(effect)) return null;
-  if (picked !== undefined && picked !== true) return null;
+  const { call, routine, effect, picked, named, before, volume, left, right, pitch } = c;
+  const { hold, rekey, every } = c;
+  if (before !== undefined && !(Array.isArray(before) && before.every(taken))) return null;
+  const one = typeof effect === "string";
+  if (![call, routine].every(word) || !(one ? soundId(effect) : among(effect, before))) return null;
+  if (picked !== undefined && !(picked === true && one)) return null;
+  if (named !== undefined && !(word(named) && one)) return null;
   const sided = routine === "sided";
   if (sided ? volume !== undefined || ![left, right].every(Number.isInteger) : !given(volume))
     return null;
   if (!sided && (left !== undefined || right !== undefined)) return null;
-  if (before !== undefined && !(Array.isArray(before) && before.every(taken))) return null;
   if (pitch !== undefined && !given(pitch) && !pick(pitch)) return null;
+  if ((hold !== undefined && !holds(hold)) || (rekey !== undefined && !span(rekey))) return null;
+  if (every !== undefined && !(span(every) && rekey !== undefined && every >= rekey)) return null;
+  if (hold !== undefined && rekey !== undefined) return null;
   return {
     call,
     routine,
     effect,
     ...(picked && { picked }),
+    ...(named && { named }),
     ...(before && { before }),
     ...(sided ? { left, right } : { volume }),
     ...(pitch !== undefined && { pitch }),
+    ...(hold !== undefined && { hold }),
+    ...(rekey !== undefined && { rekey }),
+    ...(every !== undefined && { every }),
   };
 }
 
@@ -84,6 +119,9 @@ function sanitizeEntry(e) {
   if (!Array.isArray(calls)) return null;
   const kept = calls.map(sanitizeCall);
   if (kept.includes(null) || (!kept.length && !pending)) return null;
+  // a field that names an effect is one the entry's records are held to
+  for (const { named } of kept.filter((one) => one.named))
+    if (![made ?? null].flat().every((set) => set && Object.hasOwn(set, named))) return null;
   return {
     id,
     label,
@@ -176,7 +214,7 @@ export function placesOf(levels, sounds, type, entry = null) {
 // a bank the port cannot play the call in yet is, and which says nothing of the game, and else true
 // where a call of it keys a tone there and false where every call keys none
 function keys(entry, sounds, bank) {
-  const held = entry.calls.map(({ effect }) => {
+  const held = entry.calls.flatMap(effectsOf).map((effect) => {
     const one = sounds.sounds[effect];
     return one?.in.includes(bank) ? true : one?.silent.includes(bank) ? false : null;
   });
@@ -189,7 +227,8 @@ const most = (places) => places.reduce((best, p) => (p.count > best.count ? p : 
 // the recording a sound is keyed as in a bank: each of its calls' among the index's recordings
 const recording = (entry, sounds, bank) =>
   entry.calls
-    .map(({ effect }) => sounds.sounds[effect]?.recordings.findIndex((g) => g.includes(bank)))
+    .flatMap(effectsOf)
+    .map((effect) => sounds.sounds[effect]?.recordings.findIndex((g) => g.includes(bank)))
     .join(" ");
 
 // each of a type's sounds as its card offers it, where the records it is made by stand: voiced in
@@ -277,7 +316,8 @@ const wordsOf = (calls) =>
   [
     ...new Set(
       calls
-        .map(({ effect }) => soundId(effect))
+        .flatMap(effectsOf)
+        .map((effect) => soundId(effect))
         .filter((id) => id?.kind === "row" && id.word !== "Empty")
         .map((id) => id.word),
     ),

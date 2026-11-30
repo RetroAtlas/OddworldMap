@@ -8,6 +8,7 @@ import {
   LOADING,
   UNPLAYED,
   cardsOf,
+  effectsOf,
   sanitizeSoundCards,
   setSoundCards,
   soundless,
@@ -28,9 +29,9 @@ const OUT = json("tools/data/soundcards_out.json");
 // the routines a main table's row is called through, the players' own calls keying none
 const MAIN = ["plain", "pitched", "camera", "sided"];
 // why no entry names a row: a class table's row or a sequence in its moment, the movement routine
-// every walker shares, numbers for an object at half scale, an effect rolled between rows or named by
-// a record's field, a number the census leaves computed, and a sound no placed record sets
-const WHY = ["class", "sequence", "movement", "halfscale", "rolled", "field", "computed", "unset"];
+// every walker shares, numbers for an object at half scale, a number the census leaves computed, and
+// a sound no placed record sets
+const WHY = ["class", "sequence", "movement", "halfscale", "computed", "unset"];
 // why no entry plays a value a row it names lists: numbers made for an object at half scale, for a
 // record's field no placed record holds or for an object whose own routine never makes the call, and
 // a number the census leaves computed
@@ -201,6 +202,71 @@ test("soundcards: the catalogue's sanitizer keeps an entry whole or drops it, in
   assert.deepEqual(cardsOf("AO", "UXB"), []);
 });
 
+test("soundcards: the sanitizer keeps an effect the dice pick among several, one a record's field names, a hold, a re-keying and its cadence whole, or drops the entry", () => {
+  const rolled = { ...CALL, effect: { roll: ["Bat1", "Bat2"] }, volume: [20, 26], pitch: 0 };
+  const bytes = { ...CALL, effect: { of: ["Eating1", "Eating2"] }, volume: 0, pitch: [-5, 5] };
+  const parted = {
+    ...bytes,
+    effect: { of: ["Eating1", "Eating2"], parted: 50 },
+    before: [[0, 100]],
+  };
+  const named = { ...CALL, effect: "LoudFire", named: "sound_effect", volume: 0 };
+  const held = { ...CALL, effect: "Fire", hold: 300 };
+  const placed = { ...CALL, effect: "WaterFall", hold: { MI: 144, "BR ender": 236 } };
+  const stroke = { ...CALL, effect: "DrillMovement", hold: { stroke: 56 } };
+  const rekeyed = { ...CALL, routine: "pitched", effect: "SecurityOrb", rekey: 13, pitch: 700 };
+  const paced = { ...rekeyed, every: 16 };
+  const entry = (id, calls, more = {}) => ({ ...ENTRY, id, label: id, ...more, calls });
+  const whole = {
+    AO: {
+      UXB: {
+        sounds: [
+          entry("rolled", [rolled, bytes, parted]),
+          entry("named", [named], { record: { sound_effect: 1 } }),
+          entry("held", [held, placed, stroke, rekeyed, paced]),
+        ],
+      },
+    },
+  };
+  assert.deepEqual(sanitizeSoundCards(whole), whole);
+  const one = (calls, more) => kept(entry("one", calls, more), ENTRY);
+  for (const [calls, why, more] of [
+    [[{ ...rolled, effect: { roll: ["Bat1"] } }], "a roll between one row"],
+    [[{ ...rolled, effect: { roll: ["Bat1", "Bat1"] } }], "a roll between a row twice"],
+    [[{ ...rolled, effect: { roll: ["Bat1", "Bat#07"] } }], "a roll to no sound's id"],
+    [
+      [{ ...rolled, effect: { roll: ["Bat1", "Bat2"], of: ["Bat1", "Bat2"] } }],
+      "a roll and a byte",
+    ],
+    [[{ ...bytes, effect: { of: ["Eating1", "Eating2"], by: 2 } }], "a pick of more"],
+    [[{ ...bytes, effect: ["Eating1", "Eating2"] }], "effects no pick"],
+    [[{ ...parted, before: undefined }], "a parting with no roll before it"],
+    [[{ ...parted, before: ["byte"] }], "a parting by a byte"],
+    [[{ ...parted, effect: { of: ["Eating1", "Eating2", "Bat1"], parted: 50 } }], "three parted"],
+    [[{ ...parted, effect: { roll: ["Eating1", "Eating2"], parted: 50 } }], "a roll parted"],
+    [[{ ...parted, effect: { of: ["Eating1", "Eating2"], parted: "50" } }], "a parting no number"],
+    [[{ ...bytes, picked: true }], "a byte picking among several picked again"],
+    [[named], "a field that names an effect no condition holds", {}],
+    [[named], "one some condition does not hold", { record: [{ sound_effect: 1 }, { x: 2 }] }],
+    [[{ ...named, effect: { roll: ["Bat1", "Bat2"] } }], "a field naming effects the dice pick"],
+    [[{ ...named, named: 3 }], "a field no word"],
+    [[{ ...held, hold: 0 }], "a hold of none"],
+    [[{ ...held, hold: -30 }], "a hold under none"],
+    [[{ ...held, hold: 1.5 }], "a hold no whole number"],
+    [[{ ...held, hold: "water_duration" }], "a hold by a field's name"],
+    [[{ ...placed, hold: {} }], "a hold of no place"],
+    [[{ ...placed, hold: { mi: 144 } }], "a hold of no place's name"],
+    [[{ ...placed, hold: { MI: 0 } }], "a place's hold of none"],
+    [[{ ...stroke, hold: { stroke: 56, MI: 144 } }], "a stroke beside a place"],
+    [[{ ...rekeyed, rekey: "interval" }], "a re-keying by a field"],
+    [[{ ...rekeyed, rekey: 0 }], "a re-keying of none"],
+    [[{ ...paced, every: 12 }], "a cadence under its re-keying"],
+    [[{ ...held, every: 16 }], "a cadence with no re-keying"],
+    [[{ ...rekeyed, hold: 300 }], "a hold and a re-keying"],
+  ])
+    assert.deepEqual(sanitizeSoundCards(one(calls, more ?? {})), kept(ENTRY), why);
+});
+
 test("soundcards.json: the sanitizer keeps it whole, it names the types its game places, and every type a brain or a cycle sounds has its sounds there", () => {
   assert.deepEqual(sanitizeSoundCards(CARDS), CARDS);
   for (const [game, types] of Object.entries(CARDS))
@@ -210,7 +276,7 @@ test("soundcards.json: the sanitizer keeps it whole, it names the types its game
         `${game} ${type} is placed`,
       );
   for (const s of statements) assert.ok(CARDS[s.game]?.[s.object], `${s.game} ${s.object}`);
-  assert.equal(ENTRIES.length, 309);
+  assert.equal(ENTRIES.length, 310);
 });
 
 test("soundcards.json: every call of an entry is the census's row it names, every number that row's", () => {
@@ -221,7 +287,7 @@ test("soundcards.json: every call of an entry is the census's row it names, ever
       const row = CENSUS[game].calls.find((r) => r.function === at && r.at === Number(offset));
       assert.ok(row, `${where}: no row ${call.call}`);
       assert.ok(
-        fits({ ...call, object: type }, row, CENSUS[game].effects, true),
+        fits({ ...call, object: type, game }, row, CENSUS[game].effects, true),
         `${where}: ${call.call}`,
       );
       // a sound the map plays is asked for by its object's update, as the brains and cycles ask
@@ -286,7 +352,8 @@ test("soundcards.json: every value a census row an entry names lists, as its obj
         const listed = row.constructed?.[f] ?? row[f];
         if (!Array.isArray(listed)) continue;
         for (const v of listed) {
-          if (calls.some((c) => plays(v, c[f]))) continue;
+          if (calls.some((c) => (f === "effect" ? effectsOf(c).includes(v) : plays(v, c[f]))))
+            continue;
           const why = OUT[game][`${key} ${f} ${v}`];
           assert.ok(
             UNPLAYED_VALUES.includes(why),

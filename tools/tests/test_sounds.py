@@ -470,7 +470,7 @@ class Catalogue(unittest.TestCase):
         shipped = json.loads((SITE / sounds.CATALOGUE).read_text())
         self.assertEqual(sounds.catalogue("AO"), {kind: held["sounds"] for kind, held in shipped["AO"].items()})
 
-    def test_each_sound_is_asked_for_by_the_entries_whose_calls_name_it_but_one_a_milestone_is_to_bring(self):
+    def test_each_sound_is_asked_for_by_the_entries_whose_calls_name_it_or_may_key_it_but_one_a_milestone_is_to_bring(self):
         lamp = {"id": "once", "calls": [{"effect": "Once"}, {"effect": "Once"}]}
         fly = {"id": "both", "calls": [{"effect": "Once"}, {"effect": "Hum"}]}
         later = {"id": "later", "pending": "M5", "calls": [{"effect": "Ho"}]}
@@ -478,6 +478,10 @@ class Catalogue(unittest.TestCase):
                          {"Hum": [("Fly", fly)], "Once": [("Fly", fly), ("Lamp", lamp)]})
         self.assertEqual(list(sounds.asking({"Lamp": [lamp], "Fly": [fly]})), ["Hum", "Once"])
         self.assertEqual(sounds.asking({"Fly": [later]}), {})
+        bat = {"id": "flap", "calls": [{"effect": {"roll": ["Hum", "Ho"]}}, {"effect": {"of": ["Once", "Hum"]}}]}
+        self.assertEqual(sounds.asking({"Bat": [bat]}), {"Ho": [("Bat", bat)], "Hum": [("Bat", bat)],
+                                                         "Once": [("Bat", bat)]})
+        self.assertEqual([sounds.effects_of(call) for call in bat["calls"]], [["Hum", "Ho"], ["Once", "Hum"]])
 
     def test_an_id_names_a_row_of_the_main_table_by_its_word_and_by_its_place_as_its_own_number_where_rows_share_it(self):
         rows = [HUM, ONCE, HUM._replace(note=60)]

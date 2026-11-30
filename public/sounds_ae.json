@@ -469,6 +469,50 @@
    },
    "recordings": []
   },
+  "Eating1": {
+   "block": 0,
+   "program": 5,
+   "note": 58,
+   "volume": 55,
+   "pitch_min": -255,
+   "pitch_max": 127,
+   "in": [],
+   "silent": [],
+   "refused": {
+    "BONEWERK": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "BREWERY": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "BWENDER": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "FEECO": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "MINES": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "PARVAULT": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "PVENDER": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "SCRVAULT": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "SVENDER": "a pitch rolled between -255 and 127, which takes two bytes of the dice"
+   },
+   "recordings": []
+  },
+  "Eating2": {
+   "block": 0,
+   "program": 5,
+   "note": 59,
+   "volume": 55,
+   "pitch_min": -255,
+   "pitch_max": 127,
+   "in": [],
+   "silent": [],
+   "refused": {
+    "BONEWERK": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "BREWERY": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "BWENDER": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "FEECO": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "MINES": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "PARVAULT": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "PVENDER": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "SCRVAULT": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
+    "SVENDER": "a pitch rolled between -255 and 127, which takes two bytes of the dice"
+   },
+   "recordings": []
+  },
   "ElectricGateLoud": {
    "block": 0,
    "program": 2,
