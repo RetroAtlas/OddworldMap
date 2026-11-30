@@ -1,6 +1,7 @@
 // What a type's card offers of its sounds, from the curated soundcards.json, the bank a path sounds
 // through and why a page plays none of a dataset's sound. Importable in bare Node.
 
+import { isDemoPath } from "./demo.js";
 import { soundId } from "./soundid.js";
 
 // the bank a path sounds through, its level's ender's where it carries a section and else its
@@ -148,14 +149,15 @@ const within = (entry, key) =>
 // where levels place a type the console builds, or for an entry the records of it meeting its
 // condition in the places it is made in: each level, or its ender's part where a path carries a
 // section, in their order, with the bank it sounds through, its name and how many of the type stand
-// there, a path the index says the console builds none of it on standing for none
+// there, a path the index says the console builds none of it on and a demo's copy standing for none
 export function placesOf(levels, sounds, type, entry = null) {
   const unbuilt = sounds.unbuilt[type] ?? {};
   const out = new Map();
   for (const lvl of levels)
     for (const path of lvl.paths) {
       const key = placeKey(lvl, path);
-      if (unbuilt[lvl.short]?.includes(path.id) || !within(entry, key)) continue;
+      if (isDemoPath(path) || unbuilt[lvl.short]?.includes(path.id) || !within(entry, key))
+        continue;
       const count = path.tlvs.filter((t) => t.name === type && meets(entry?.record, t)).length;
       if (!count) continue;
       if (!out.has(key))
@@ -217,6 +219,8 @@ export function cardSounds(entries, sounds, levels, type, lvl, path) {
       recorded.set(as, [...(recorded.get(as) ?? []), p]);
     }
     recorded.delete(recording(entry, sounds, at.bank));
+    // a place other than the one in view is the visitor's own level only from its ender's part
+    const named = (p) => (p.key === lvl.short ? `the rest of ${lvl.name}` : p.name);
     const silent = here && at !== here && keys(entry, sounds, here.bank) === false;
     return {
       id,
@@ -225,9 +229,9 @@ export function cardSounds(entries, sounds, levels, type, lvl, path) {
       map,
       calls,
       bank: at.bank,
-      as: at === here ? null : at.name,
+      as: at === here ? null : named(at),
       silent: silent ? here.name : null,
-      also: [...recorded.values()].map(most).map(({ bank, name }) => ({ bank, name })),
+      also: [...recorded.values()].map(most).map((p) => ({ bank: p.bank, name: named(p) })),
       unplayed: null,
     };
   });

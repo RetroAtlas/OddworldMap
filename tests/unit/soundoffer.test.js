@@ -139,7 +139,7 @@ test("soundcards: the paths an index says the console builds none of a type on a
   }
 });
 
-test("soundcards: a type stands where its levels place a record the console builds, by level or its ender's part, in their order, with each bank and count", () => {
+test("soundcards: a type stands where its levels place a record the console builds, by level or its ender's part, in their order, with each bank and count, no demo's copy of a path among them", () => {
   const where = (game, type) =>
     placesOf(data[game].levels, INDEXES[game], type).map((p) => [p.key, p.name, p.bank, p.count]);
   assert.deepEqual(where("AO", "HintFly"), [
@@ -163,14 +163,26 @@ test("soundcards: a type stands where its levels place a record the console buil
     "with no path said unbuilt, every record a level places",
   );
   assert.deepEqual(where("AE", "Mine"), [
-    ["MI", "Necrum Mines", "MINES", 50],
-    ["FD", "FeeCo Depot", "FEECO", 60],
+    ["MI", "Necrum Mines", "MINES", 45],
+    ["FD", "FeeCo Depot", "FEECO", 39],
     ["BA ender", "Barracks Ender", "BAENDER", 7],
     ["BA", "Slig Barracks", "BARRACKS", 1],
     ["BW", "Bonewerkz", "BONEWERK", 62],
     ["BW ender", "Bonewerkz Ender", "BWENDER", 2],
-    ["BR", "SoulStorm Brewery", "BREWERY", 51],
+    ["BR", "SoulStorm Brewery", "BREWERY", 34],
   ]);
+  const copied = [
+    level("A", 1),
+    {
+      ...level("B", 3),
+      paths: [{ id: 1, tlvs: [...level("B", 3).paths[0].tlvs, { name: "DemoSpawnPoint" }] }],
+    },
+  ];
+  assert.deepEqual(
+    placesOf(copied, MADE, "Box").map((p) => [p.key, p.count]),
+    [["A", 1]],
+    "a demo's copy of a path counting for none",
+  );
 });
 
 test("soundcards: a card voices a sound in the level in view where its type stands and the bank keys it", () => {
@@ -458,6 +470,38 @@ test("soundcards: a card's list asks for the file of each bank its sounds and th
   assert.deepEqual(offerBanks(offer), ["S1SNDFX", "E1SNDFX", "R1SNDFX", "D1SNDFX"]);
 });
 
+test("soundcards: from an ender's path a sound voiced in its level's own part is named as the rest of the level, and from the level's own the ender by its name", () => {
+  const ender = {
+    short: "E",
+    name: "Level E",
+    paths: [
+      { id: 1, tlvs: [{ name: "Box" }] },
+      { id: 2, section: "Level E Ender", tlvs: [{ name: "Box" }] },
+    ],
+  };
+  const keyed = (...banks) => ({
+    ...MADE,
+    levels: { E: { bank: "BA", ender: { bank: "BB" } } },
+    sounds: {
+      ...MADE.sounds,
+      Tick: {
+        volume: 35,
+        in: banks,
+        silent: ["BA", "BB"].filter((b) => !banks.includes(b)),
+        recordings: banks.map((b) => [b]),
+      },
+    },
+  });
+  const offered = (sounds, id) =>
+    cardSounds(TICK, sounds, [ender], "Box", ender, ender.paths[id - 1])[0];
+  assert.equal(offered(keyed("BA"), 2).as, "the rest of Level E");
+  assert.equal(offered(keyed("BB"), 1).as, "Level E Ender");
+  assert.equal(offered(keyed("BA"), 1).as, null);
+  assert.deepEqual(offered(keyed("BA", "BB"), 2).also, [
+    { bank: "BA", name: "the rest of Level E" },
+  ]);
+});
+
 test("soundcards: a path the console builds none of a type on stands for none of it, the level in view among them", () => {
   const levels = [level("A", 3, 1), level("B", 2)];
   assert.deepEqual(offer(levels, "C"), [["tick", "BA", "Level A", null]]);
@@ -558,13 +602,14 @@ function recounted(game, type, lvl, path) {
       for (const p of l.paths) {
         const made = builds[paths[l.short]?.[p.id]?.factories] ?? [];
         const key = p.section ? `${l.short} ender` : l.short;
+        const demo = p.tlvs.some((t) => t.name === "DemoSpawnPoint");
         const n =
-          made.includes(type) && madeIn(entry, key)
+          made.includes(type) && madeIn(entry, key) && !demo
             ? p.tlvs.filter((t) => t.name === type && holds(entry, t)).length
             : 0;
         if (!n) continue;
         const bank = BANKS[game][l.short].split(" ")[p.section ? 1 : 0];
-        const was = places.get(key) ?? { name: p.section || l.name, bank, n: 0 };
+        const was = places.get(key) ?? { key, name: p.section || l.name, bank, n: 0 };
         places.set(key, { ...was, n: was.n + n });
       }
     return places;
@@ -584,7 +629,13 @@ function recounted(game, type, lvl, path) {
     const most = Math.max(...heard.map((p) => p.n));
     const at = heard.includes(here) ? here : heard.find((p) => p.n === most);
     const silent = here && at !== here && sounds(entry, here.bank) === false ? here.name : null;
-    return [entry.id, at.bank, at === here ? null : at.name, silent];
+    const rest = path.section && at.key === lvl.short;
+    return [
+      entry.id,
+      at.bank,
+      at === here ? null : rest ? `the rest of ${lvl.name}` : at.name,
+      silent,
+    ];
   });
 }
 
