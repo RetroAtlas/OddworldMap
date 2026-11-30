@@ -405,7 +405,7 @@ test("sounds: Oddysee's hum is asked for under every bank where the map places a
   assert.deepEqual(INDEXES.ao.unbuilt.LCDScreen, { R2: [16] });
 });
 
-test("sounds: Exoddus's levels with their enders, its main volume and its four effects, each asked for under exactly the banks under which its objects are placed", () => {
+test("sounds: Exoddus's levels with their enders, its main volume, its screens' tick asked for under every bank where the map places an LCD screen, and the paths whose factories build no door", () => {
   const { volume, levels, sounds } = INDEXES.ae;
   assert.equal(volume, 100);
   const ended = (bank, reverb, other, depth) => ({
@@ -426,14 +426,6 @@ test("sounds: Exoddus's levels with their enders, its main volume and its four e
     ["CR", { bank: "OPTION", reverb: 16 }],
     ["ST", { bank: "OPTION", reverb: 16 }],
   ]);
-  const ASKING = {
-    GreenTick: ["UXB"],
-    LCDScreen: ["LCD"],
-    MenuNavigation: ["MotionDetector"],
-    RedTick: ["Mine", "UXB"],
-  };
-  assert.deepEqual(Object.keys(sounds), Object.keys(ASKING));
-  for (const [id, names] of Object.entries(ASKING))
-    assert.deepEqual(askedUnder(sounds[id]), banksOf("ae", names), id);
-  assert.deepEqual(INDEXES.ae.unbuilt, {});
+  assert.deepEqual(askedUnder(sounds.LCDScreen), banksOf("ae", ["LCD"]));
+  assert.deepEqual(INDEXES.ae.unbuilt, { Door: { MI: [2, 9] } });
 });

@@ -29,8 +29,8 @@ const OUT = json("tools/data/soundcards_out.json");
 const MAIN = ["plain", "pitched", "camera", "sided"];
 // why no entry names a row: a class table's row or a sequence in its moment, the movement routine
 // every walker shares, numbers for an object at half scale, an effect rolled between rows or named by
-// a record's field, and a number the census leaves computed
-const WHY = ["class", "sequence", "movement", "halfscale", "rolled", "field", "computed"];
+// a record's field, a number the census leaves computed, and a sound no placed record sets
+const WHY = ["class", "sequence", "movement", "halfscale", "rolled", "field", "computed", "unset"];
 // why no entry plays a value a row it names lists: numbers made for an object at half scale, for a
 // record's field no placed record holds or for an object whose own routine never makes the call, and
 // a number the census leaves computed
@@ -210,7 +210,7 @@ test("soundcards.json: the sanitizer keeps it whole, it names the types its game
         `${game} ${type} is placed`,
       );
   for (const s of statements) assert.ok(CARDS[s.game]?.[s.object], `${s.game} ${s.object}`);
-  assert.equal(ENTRIES.length, 150);
+  assert.equal(ENTRIES.length, 309);
 });
 
 test("soundcards.json: every call of an entry is the census's row it names, every number that row's", () => {
@@ -233,8 +233,8 @@ test("soundcards.json: every call of an entry is the census's row it names, ever
     }
 });
 
-test("soundcards.json: every Oddysee census row a card's type owns through a main table's routine is an entry's call, the same call elsewhere in its code or out with why", () => {
-  for (const game of ["AO"]) {
+test("soundcards.json: every census row a card's type owns through a main table's routine is an entry's call, the same call elsewhere in its code or out with why", () => {
+  for (const game of Object.keys(CARDS)) {
     const types = new Set(Object.keys(CARDS[game]));
     const named = new Map();
     for (const { type, entry } of ENTRIES.filter((e) => e.game === game))
@@ -273,8 +273,8 @@ test("soundcards.json: every Oddysee census row a card's type owns through a mai
   }
 });
 
-test("soundcards.json: every value an Oddysee census row an entry names lists, as its object is made, is an entry's or out with why", () => {
-  for (const game of ["AO"]) {
+test("soundcards.json: every value a census row an entry names lists, as its object is made, is an entry's or out with why", () => {
+  for (const game of ["AO", "AE"]) {
     const rows = new Map(CENSUS[game].calls.map((r) => [`${r.function}@${r.at}`, r]));
     const made = new Map();
     for (const { entry } of ENTRIES.filter((e) => e.game === game))
@@ -337,8 +337,12 @@ test("soundcards.json: an entry is marked as the map's where a brain or a cycle 
 // the moments a type's routine makes for its records of one kind alone, by a field the census does not
 // read, each by the record and the decomp's test of it
 const KIND = {
+  "AE Glukkon as-it-appears-with-a-laugh": { spawn_switch_id: 153, spawn_type: [0, 1, 2] }, // Glukkon.cpp:2042, 1979
+  "AE Paramite as-it-appears": { entrance_type: [2, 3, 4] }, // Paramite.cpp:152
   "AO WellLocal leaves": { emit_leaves: 1 }, // Well.cpp:70
   "AO WellExpress leaves": { emit_leaves: 1 }, // Well.cpp:70
+  "AE LocalWell leaves": { emit_leaves: 1 }, // Well.cpp:184
+  "AE WellExpress leaves": { emit_leaves: 1 }, // Well.cpp:184
 };
 
 test("soundcards.json: a moment its routine makes for one kind of its type's records alone is offered for those records alone", () => {

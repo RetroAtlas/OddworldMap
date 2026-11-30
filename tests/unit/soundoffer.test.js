@@ -574,6 +574,16 @@ const holds = (entry, t) =>
 const madeIn = (entry, key) =>
   (entry.levels ?? [key]).includes(key) && !(entry.except ?? []).includes(key);
 
+test("soundcards: every entry but a pending one is made by a record the console builds in a place it is made in", () => {
+  for (const [game, types] of Object.entries(CARDS))
+    for (const [type, { sounds: entries }] of Object.entries(types))
+      for (const entry of entries.filter((e) => !e.pending))
+        assert.ok(
+          placesOf(data[game].levels, INDEXES[game], type, entry).length,
+          `${game} ${type} "${entry.label}"`,
+        );
+});
+
 test("soundcards: a type's entries of the same calls are made in places apart, so no level offers one moment twice", () => {
   for (const [game, types] of Object.entries(CARDS))
     for (const [type, { sounds: entries }] of Object.entries(types))

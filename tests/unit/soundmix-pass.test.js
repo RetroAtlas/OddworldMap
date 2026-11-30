@@ -278,8 +278,8 @@ test("soundmix: a bank's files are the bodies the tones of the effects given tha
     AE_BLIP,
     AE_RED,
   ]);
-  assert.deepEqual(bodyFiles(EXODDUS, BANKS.AE.BARRACKS, HEARD), [AE_GREEN, AE_RED]);
-  assert.deepEqual(bodyFiles(EXODDUS, BANKS.AE.BAENDER, HEARD), [AE_RED]);
+  assert.deepEqual(bodyFiles(EXODDUS, BANKS.AE.BARRACKS, HEARD), [AE_GREEN, AE_BLIP, AE_RED]);
+  assert.deepEqual(bodyFiles(EXODDUS, BANKS.AE.BAENDER, HEARD), [AE_BLIP, AE_RED]);
   assert.deepEqual(bodyFiles(SOUNDS, BANKS.AO.D2ENDER, HEARD), [BLIP]);
   assert.deepEqual(bodyFiles(SOUNDS, null, HEARD), []);
   assert.deepEqual(bodyFiles(SOUNDS, BANKS.AO.E1SNDFX, ["SligShoot", "RedTick"]), [RED]);
