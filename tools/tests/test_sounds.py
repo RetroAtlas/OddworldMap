@@ -501,6 +501,14 @@ class Catalogue(unittest.TestCase):
 class Committed(unittest.TestCase):
     """the committed indexes, banks' files and bodies, as far as the tree holds them without a disc"""
 
+    def test_the_bell_hammer_s_two_takes_a_lag_apart_that_is_no_multiple_of_a_sum_are_one_recording(self):
+        bell, later = ((SITE / "sounds" / "ao" / f"{name}.vb").read_bytes() for name in ("a2b60f993065", "c9055511fc5f"))
+        self.assertLess(sounds.correlation(sounds.summed(bell), sounds.summed(later)), sounds.ONE)
+        self.assertGreaterEqual(max(sounds.correlation(sounds.summed(bell), sounds.summed(later, phase))
+                                    for phase in range(sounds.SPREAD)), sounds.ONE)
+        index = json.loads((SITE / "sounds_ao.json").read_text())
+        self.assertEqual(index["sounds"]["RingBellHammer"]["recordings"], [["D1SNDFX", "F1SNDFX"]])
+
     def test_a_game_ships_an_index_of_exactly_the_sounds_its_catalogue_asks_for_and_none_where_it_asks_for_none(self):
         for game_key, game in games.GAMES.items():
             with self.subTest(game=game_key):

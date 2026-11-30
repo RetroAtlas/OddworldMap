@@ -317,7 +317,7 @@ function pressLines(cards) {
       }
   return lines;
 }
-const PRESSED = "6e43ce6694d2370fd7df0926efb1950a9b37e8df";
+const PRESSED = "6eaff14dada0cf8b56d8edb2c03f4e802a97f6c5";
 // presses chosen for what they exercise, each told as a line above: the hum at either end of its
 // rolls, in a bank that plays the long body and in the one that plays the short, a tick sent to the
 // reverb and one kept dry, and Exoddus's blip, which asks for its row's own volume

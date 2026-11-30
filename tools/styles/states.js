@@ -70,6 +70,13 @@ const soundsCard = async (p) => {
   await p.click(".tc-sounds > summary");
   await p.click(".sl-play");
 };
+// the sling Mudokon's card with its sounds opened: one no level's sounds hold and one on its way
+const unplayedCard = async (p) => {
+  await p.evaluate(() =>
+    window.dispatchEvent(new CustomEvent("typecard-open", { detail: { type: "SlingMudokon" } })),
+  );
+  await p.click(".tc-sounds > summary");
+};
 // the feed's first entries are no flagship, so the flagship tag's foil and the entry's sheen show
 // only with the other kinds switched off
 const flagships = async (p) => {
@@ -216,6 +223,13 @@ export const states = [
     hash: "#AO/D7/11",
     steps: [stall("sounds/ao/*.vb"), soundsCard],
     stands: ['.sl-play[aria-pressed="true"]', ".sl-named", ".sl-group > .sl-note"],
+  },
+  {
+    name: "a type card's sounds that play nothing",
+    screen: WIDE,
+    hash: "#AO/E1/1",
+    steps: unplayedCard,
+    stands: [".sl-unplayed", ".sl-sound > .sl-note"],
   },
   {
     name: "a phone's type card sounds, a press failed",

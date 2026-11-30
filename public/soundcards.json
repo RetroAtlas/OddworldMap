@@ -1,5 +1,802 @@
 {
  "AO": {
+  "BackgroundAnimation": {
+   "sounds": [
+    {
+     "id": "its-fires-roar",
+     "label": "Its fire's roar",
+     "group": "Burning",
+     "pending": "M3",
+     "calls": []
+    }
+   ]
+  },
+  "Bat": {
+   "sounds": [
+    {
+     "id": "its-call",
+     "label": "Its call",
+     "group": "Calling",
+     "pending": "M3",
+     "calls": []
+    },
+    {
+     "id": "as-it-squeaks",
+     "label": "As it squeaks",
+     "group": "Calling",
+     "pending": "M6",
+     "calls": []
+    }
+   ]
+  },
+  "BellHammer": {
+   "sounds": [
+    {
+     "id": "as-it-strikes-the-bell",
+     "label": "As it strikes the bell",
+     "group": "Striking",
+     "calls": [
+      {
+       "call": "a50fff70a0aa@240",
+       "routine": "plain",
+       "effect": "RingBellHammer",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "its-song-after-the-strike",
+     "label": "Its song after the strike",
+     "group": "Striking",
+     "pending": "M6",
+     "calls": []
+    }
+   ]
+  },
+  "BirdPortal": {
+   "sounds": [
+    {
+     "id": "as-its-doves-coo-while-it-waits",
+     "label": "As its doves coo while it waits",
+     "group": "Doves",
+     "calls": [
+      {
+       "call": "00615645bdcd@664",
+       "routine": "plain",
+       "effect": "Dove",
+       "volume": 35,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "as-its-doves-take-flight",
+     "label": "As its doves take flight",
+     "group": "Doves",
+     "calls": [
+      {
+       "call": "00615645bdcd@1016",
+       "routine": "plain",
+       "effect": "Dove",
+       "volume": 70,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "as-it-sparks",
+     "label": "As it sparks",
+     "group": "Portal",
+     "calls": [
+      {
+       "call": "00615645bdcd@2768",
+       "routine": "pitched",
+       "effect": "BirdPortalSpark",
+       "before": [
+        "byte"
+       ],
+       "volume": 50,
+       "pitch": 2400
+      }
+     ]
+    },
+    {
+     "id": "as-it-closes-behind",
+     "label": "As it closes behind Abe",
+     "group": "Portal",
+     "calls": [
+      {
+       "call": "00615645bdcd@4028",
+       "routine": "pitched",
+       "effect": "MenuNavigation",
+       "volume": 100,
+       "pitch": -1800
+      }
+     ]
+    },
+    {
+     "id": "as-abe-or-the-last-leaps-in",
+     "label": "As Abe or the last rescued leaps into it",
+     "group": "Portal",
+     "calls": [
+      {
+       "call": "06eb5adab21c@432",
+       "routine": "pitched",
+       "effect": "MenuNavigation",
+       "volume": 70,
+       "pitch": -1600
+      }
+     ]
+    },
+    {
+     "id": "as-it-opens",
+     "label": "As it opens",
+     "group": "Portal",
+     "calls": [
+      {
+       "call": "00615645bdcd@2144",
+       "routine": "plain",
+       "effect": "PortalOpening",
+       "volume": 0,
+       "pitch": -1860
+      },
+      {
+       "call": "00615645bdcd@2168",
+       "routine": "pitched",
+       "effect": "IngameTransition",
+       "volume": 115,
+       "pitch": 300
+      }
+     ]
+    },
+    {
+     "id": "while-it-stands-open",
+     "label": "While it stands open",
+     "group": "Portal",
+     "calls": [
+      {
+       "call": "00615645bdcd@120",
+       "routine": "camera",
+       "effect": "PortalOpening",
+       "volume": 45,
+       "pitch": -1860
+      }
+     ]
+    },
+    {
+     "id": "as-it-opens-to-let-abe-out",
+     "label": "As it opens to let Abe out",
+     "group": "Portal",
+     "calls": [
+      {
+       "call": "00615645bdcd@4916",
+       "routine": "plain",
+       "effect": "PortalOpening",
+       "volume": 0,
+       "pitch": -1860
+      }
+     ]
+    }
+   ]
+  },
+  "BoomMachine": {
+   "sounds": [
+    {
+     "id": "as-its-button-lights",
+     "label": "As its button lights",
+     "group": "Ticking",
+     "calls": [
+      {
+       "call": "1a3ef23f80e4@232",
+       "routine": "pitched",
+       "effect": "RedTick",
+       "volume": 25,
+       "pitch": -1200
+      }
+     ]
+    }
+   ]
+  },
+  "ChimeLock": {
+   "sounds": [
+    {
+     "id": "as-abe-lets-go-of-it",
+     "label": "As Abe lets go of it",
+     "group": "Possession",
+     "calls": [
+      {
+       "call": "b8df0cb13030@60",
+       "routine": "pitched",
+       "effect": "PossessEffect#21",
+       "volume": 70,
+       "pitch": 400
+      }
+     ]
+    },
+    {
+     "id": "when-the-tune-is-wrong",
+     "label": "When the tune is wrong",
+     "group": "Bells",
+     "calls": [
+      {
+       "call": "32a62406555a@1284",
+       "routine": "pitched",
+       "effect": "PossessEffect#21",
+       "volume": 0,
+       "pitch": -600
+      }
+     ]
+    }
+   ]
+  },
+  "DeathClock": {
+   "sounds": [
+    {
+     "id": "each-second-as-it-counts-down",
+     "label": "Each second as it counts down",
+     "group": "Ticking",
+     "calls": [
+      {
+       "call": "02e24ca620b9@444",
+       "routine": "pitched",
+       "effect": "RedTick",
+       "volume": 55,
+       "pitch": -1000
+      }
+     ]
+    }
+   ]
+  },
+  "Door": {
+   "sounds": [
+    {
+     "id": "as-it-opens-or-shuts",
+     "label": "As it opens or shuts",
+     "group": "Opening",
+     "record": {
+      "start_state": 0
+     },
+     "except": [
+      "R1",
+      "R2"
+     ],
+     "calls": [
+      {
+       "call": "7b943e27ffd6@168",
+       "routine": "pitched",
+       "effect": "DoorEffect",
+       "volume": 90,
+       "pitch": 900
+      },
+      {
+       "call": "7b943e27ffd6@188",
+       "routine": "pitched",
+       "effect": "DoorEffect",
+       "volume": 90,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "as-one-that-starts-shut-opens-or-shuts",
+     "label": "As one that starts shut opens or shuts",
+     "group": "Opening",
+     "record": {
+      "start_state": [
+       1,
+       2
+      ]
+     },
+     "except": [
+      "R1",
+      "R2"
+     ],
+     "calls": [
+      {
+       "call": "7b943e27ffd6@168",
+       "routine": "pitched",
+       "effect": "DoorEffect",
+       "volume": 60,
+       "pitch": 900
+      },
+      {
+       "call": "7b943e27ffd6@188",
+       "routine": "pitched",
+       "effect": "DoorEffect",
+       "volume": 60,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "as-it-opens-or-shuts-with-a-shot",
+     "label": "As it opens or shuts with a shot",
+     "group": "Opening",
+     "pending": "M6",
+     "levels": [
+      "R1",
+      "R2"
+     ],
+     "calls": [
+      {
+       "call": "7b943e27ffd6@168",
+       "routine": "pitched",
+       "effect": "DoorEffect",
+       "volume": 90,
+       "pitch": 900
+      },
+      {
+       "call": "7b943e27ffd6@188",
+       "routine": "pitched",
+       "effect": "DoorEffect",
+       "volume": 90,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
+  "DoorFlame": {
+   "sounds": [
+    {
+     "id": "its-flame",
+     "label": "Its flame",
+     "group": "Burning",
+     "calls": [
+      {
+       "call": "688cd350b2f1@92",
+       "routine": "plain",
+       "effect": "Fire",
+       "volume": 40,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
+  "Dove": {
+   "sounds": [
+    {
+     "id": "as-the-flock-flies-off",
+     "label": "As the flock flies off",
+     "group": "Doves",
+     "calls": [
+      {
+       "call": "2558b36b7a0a@628",
+       "routine": "plain",
+       "effect": "Dove",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "as-its-flock-coos",
+     "label": "As its flock coos",
+     "group": "Doves",
+     "pending": "M6",
+     "calls": []
+    }
+   ]
+  },
+  "ElectricWall": {
+   "sounds": [
+    {
+     "id": "as-it-sparks",
+     "label": "As it sparks",
+     "group": "Electricity",
+     "calls": [
+      {
+       "call": "077e0f97858c@288",
+       "routine": "camera",
+       "effect": "BirdPortalSpark",
+       "volume": 45,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "as-something-comes-near",
+     "label": "As something comes near",
+     "group": "Electricity",
+     "calls": [
+      {
+       "call": "077e0f97858c@1092",
+       "routine": "camera",
+       "effect": "ElectricGateLoud",
+       "volume": 45,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "as-it-zaps-what-touches-it",
+     "label": "As it zaps what touches it",
+     "group": "Electricity",
+     "calls": [
+      {
+       "call": "077e0f97858c@812",
+       "routine": "camera",
+       "effect": "ElectricZap",
+       "volume": 127,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "FallingItem": {
+   "sounds": [
+    {
+     "id": "its-grinders-distant-hum",
+     "label": "Its grinder's distant hum",
+     "group": "Grinder",
+     "levels": [
+      "R1",
+      "R2"
+     ],
+     "calls": [
+      {
+       "call": "64e3a02a9919@156",
+       "routine": "plain",
+       "effect": "MeatsawOffscreen",
+       "volume": 45,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "its-grinders-hum",
+     "label": "Its grinder's hum",
+     "group": "Grinder",
+     "levels": [
+      "R1",
+      "R2"
+     ],
+     "calls": [
+      {
+       "call": "64e3a02a9919@236",
+       "routine": "plain",
+       "effect": "MeatsawIdle",
+       "volume": 45,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "as-it-starts-to-fall",
+     "label": "As it starts to fall",
+     "group": "Falling",
+     "calls": [
+      {
+       "call": "64e3a02a9919@492",
+       "routine": "pitched",
+       "effect": "AirStream",
+       "volume": 50,
+       "pitch": -2600
+      }
+     ]
+    },
+    {
+     "id": "as-it-falls-near-abe",
+     "label": "As it falls near Abe",
+     "group": "Falling",
+     "calls": [
+      {
+       "call": "64e3a02a9919@592",
+       "routine": "pitched",
+       "effect": "AirStream",
+       "volume": 127,
+       "pitch": -1300
+      }
+     ]
+    },
+    {
+     "id": "as-it-smashes",
+     "label": "As it smashes",
+     "group": "Falling",
+     "levels": [
+      "R1",
+      "R2"
+     ],
+     "calls": [
+      {
+       "call": "64e3a02a9919@1176",
+       "routine": "pitched",
+       "effect": "KillEffect",
+       "volume": 127,
+       "pitch": -700
+      },
+      {
+       "call": "64e3a02a9919@1192",
+       "routine": "plain",
+       "effect": "FallingItemHit",
+       "volume": 110,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "as-it-lands",
+     "label": "As it lands",
+     "group": "Falling",
+     "except": [
+      "R1",
+      "R2"
+     ],
+     "calls": [
+      {
+       "call": "64e3a02a9919@1284",
+       "routine": "plain",
+       "effect": "FallingItemLand",
+       "volume": 0,
+       "pitch": 0
+      },
+      {
+       "call": "64e3a02a9919@1304",
+       "routine": "pitched",
+       "effect": "FallingItemHit",
+       "volume": 110,
+       "pitch": -1536
+      }
+     ]
+    },
+    {
+     "id": "as-it-smashes-out-of-view",
+     "label": "As it smashes out of view",
+     "group": "Falling",
+     "pending": "M6",
+     "levels": [
+      "R1",
+      "R2"
+     ],
+     "calls": [
+      {
+       "call": "64e3a02a9919@1240",
+       "routine": "pitched",
+       "effect": "KillEffect",
+       "volume": 90,
+       "pitch": -700
+      },
+      {
+       "call": "64e3a02a9919@1256",
+       "routine": "plain",
+       "effect": "FallingItemHit",
+       "volume": 33,
+       "pitch": 0
+      },
+      {
+       "call": "64e3a02a9919@1304",
+       "routine": "pitched",
+       "effect": "MeatsawUp",
+       "volume": 80,
+       "pitch": -400
+      }
+     ]
+    }
+   ]
+  },
+  "FlintLockFire": {
+   "sounds": [
+    {
+     "id": "as-it-is-lit",
+     "label": "As it is lit",
+     "group": "Burning",
+     "calls": [
+      {
+       "call": "4fa3296abc82@228",
+       "routine": "plain",
+       "effect": "FlintLock",
+       "volume": 0,
+       "pitch": -1535
+      },
+      {
+       "call": "4fa3296abc82@244",
+       "routine": "plain",
+       "effect": "PostFlint",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "its-flame",
+     "label": "Its flame",
+     "group": "Burning",
+     "calls": [
+      {
+       "call": "4fa3296abc82@320",
+       "routine": "plain",
+       "effect": "Fire",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
+  "FootSwitch": {
+   "sounds": [
+    {
+     "id": "as-it-is-stepped-on",
+     "label": "As it is stepped on",
+     "group": "Switching",
+     "calls": [
+      {
+       "call": "d2b76a5aa9d9@132",
+       "routine": "plain",
+       "effect": "FootSwitchPress",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
+  "GasEmitter": {
+   "sounds": [
+    {
+     "id": "as-it-lets-out-gas",
+     "label": "As it lets out gas",
+     "group": "Gas",
+     "calls": [
+      {
+       "call": "a71e1bad9ad1@108",
+       "routine": "plain",
+       "effect": "Gas1",
+       "volume": 127,
+       "pitch": 0
+      },
+      {
+       "call": "a71e1bad9ad1@132",
+       "routine": "plain",
+       "effect": "Gas2",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
+  "Glukkon": {
+   "sounds": [
+    {
+     "id": "says-a-line",
+     "label": "As it says a line",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "67c7452b7b2a@668",
+       "routine": "pitched",
+       "effect": "GlukkonKillHim1",
+       "picked": true,
+       "volume": [
+        110,
+        127
+       ],
+       "pitch": {
+        "of": [
+         200,
+         328,
+         456,
+         584
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-another-line",
+     "label": "As it says another line",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "67c7452b7b2a@668",
+       "routine": "pitched",
+       "effect": "GlukkonKillHim2",
+       "picked": true,
+       "volume": [
+        110,
+        127
+       ],
+       "pitch": {
+        "of": [
+         200,
+         328,
+         456,
+         584
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-a-third-line",
+     "label": "As it says a third line",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "67c7452b7b2a@668",
+       "routine": "pitched",
+       "effect": "Empty#105",
+       "picked": true,
+       "volume": [
+        110,
+        127
+       ],
+       "pitch": {
+        "of": [
+         200,
+         328,
+         456,
+         584
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-a-fourth-line",
+     "label": "As it says a fourth line",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "67c7452b7b2a@668",
+       "routine": "pitched",
+       "effect": "Empty#106",
+       "picked": true,
+       "volume": [
+        110,
+        127
+       ],
+       "pitch": {
+        "of": [
+         200,
+         328,
+         456,
+         584
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "laughs",
+     "label": "As it laughs",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "67c7452b7b2a@668",
+       "routine": "pitched",
+       "effect": "GlukkonLaugh1",
+       "picked": true,
+       "volume": [
+        110,
+        127
+       ],
+       "pitch": {
+        "of": [
+         200,
+         328,
+         456,
+         584
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
   "HintFly": {
    "sounds": [
     {
@@ -55,6 +852,1633 @@
     }
    ]
   },
+  "HoneySack": {
+   "sounds": [
+    {
+     "id": "as-it-falls",
+     "label": "As it falls",
+     "group": "Falling",
+     "pending": "M5",
+     "calls": [
+      {
+       "call": "89ef22c31905@520",
+       "routine": "plain",
+       "effect": "MountingElum",
+       "volume": 90,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "as-it-lands",
+     "label": "As it lands",
+     "group": "Falling",
+     "pending": "M5",
+     "calls": []
+    }
+   ]
+  },
+  "LCDScreen": {
+   "sounds": [
+    {
+     "id": "scrolling",
+     "label": "As its message scrolls in",
+     "group": "Ticking",
+     "map": true,
+     "calls": [
+      {
+       "call": "a05d082a6ae8@532",
+       "routine": "plain",
+       "effect": "LCDScreen",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
+  "LiftPoint": {
+   "sounds": [
+    {
+     "id": "as-it-stops",
+     "label": "As it stops",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "38893ebfaee4@704",
+       "routine": "plain",
+       "effect": "LiftStop",
+       "volume": 0,
+       "pitch": [
+        -1,
+        1
+       ]
+      },
+      {
+       "call": "38893ebfaee4@724",
+       "routine": "pitched",
+       "effect": "LiftStop",
+       "volume": 80,
+       "pitch": -2000
+      }
+     ]
+    },
+    {
+     "id": "as-its-wheel-turns",
+     "label": "As its wheel turns",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "38893ebfaee4@3008",
+       "routine": "plain",
+       "effect": "WheelSqueak",
+       "volume": 0,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "MeatSack": {
+   "sounds": [
+    {
+     "id": "as-it-swings-after-a-hit",
+     "label": "As it swings after a hit",
+     "group": "Swinging",
+     "calls": [
+      {
+       "call": "741bd332c8ff@192",
+       "routine": "pitched",
+       "effect": "SackWobble",
+       "before": [
+        "byte"
+       ],
+       "volume": 24,
+       "pitch": [
+        -2400,
+        -2200
+       ]
+      }
+     ]
+    },
+    {
+     "id": "as-it-is-hit",
+     "label": "As it is hit",
+     "group": "Swinging",
+     "pending": "M5",
+     "calls": [
+      {
+       "call": "741bd332c8ff@636",
+       "routine": "plain",
+       "effect": "SackHit",
+       "volume": 0,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "as-it-lands",
+     "label": "As it lands",
+     "group": "Swinging",
+     "pending": "M5",
+     "calls": []
+    }
+   ]
+  },
+  "MeatSaw": {
+   "sounds": [
+    {
+     "id": "as-it-grinds-something",
+     "label": "As it grinds something",
+     "group": "Grinding",
+     "calls": [
+      {
+       "call": "71f424885067@736",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 127,
+       "pitch": 0
+      },
+      {
+       "call": "71f424885067@756",
+       "routine": "pitched",
+       "effect": "KillEffect",
+       "volume": 127,
+       "pitch": -700
+      }
+     ]
+    },
+    {
+     "id": "its-motors-distant-hum",
+     "label": "Its motor's distant hum",
+     "group": "Motor",
+     "calls": [
+      {
+       "call": "d7f508c2f3ec@184",
+       "routine": "camera",
+       "effect": "MeatsawOffscreen",
+       "volume": 45,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "its-motors-hum",
+     "label": "Its motor's hum",
+     "group": "Motor",
+     "calls": [
+      {
+       "call": "d7f508c2f3ec@256",
+       "routine": "camera",
+       "effect": "MeatsawIdle",
+       "volume": 45,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "as-it-swings-down",
+     "label": "As it swings down",
+     "group": "Motor",
+     "calls": [
+      {
+       "call": "d7f508c2f3ec@700",
+       "routine": "camera",
+       "effect": "MeatsawDown",
+       "volume": 50,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "as-it-swings-up",
+     "label": "As it swings up",
+     "group": "Motor",
+     "calls": [
+      {
+       "call": "d7f508c2f3ec@828",
+       "routine": "camera",
+       "effect": "MeatsawUp",
+       "volume": 50,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
+  "Mine": {
+   "sounds": [
+    {
+     "id": "flashing",
+     "label": "As its light flashes",
+     "group": "Ticking",
+     "map": true,
+     "calls": [
+      {
+       "call": "613bfa6888c7@156",
+       "routine": "plain",
+       "effect": "RedTick",
+       "volume": 35,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
+  "MotionDetector": {
+   "sounds": [
+    {
+     "id": "laser-stop",
+     "label": "As its laser stops at an end",
+     "group": "Blipping",
+     "map": true,
+     "calls": [
+      {
+       "call": "d42c3f0441de@1088",
+       "routine": "plain",
+       "effect": "MenuNavigation",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "while-abe-is-in-its-beam",
+     "label": "While Abe is in its beam",
+     "group": "Beam",
+     "calls": [
+      {
+       "call": "d42c3f0441de@548",
+       "routine": "plain",
+       "effect": "Zap2",
+       "volume": 45,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
+  "MovingBomb": {
+   "sounds": [
+    {
+     "id": "as-it-is-set-off",
+     "label": "As it is set off",
+     "group": "Ticking",
+     "calls": [
+      {
+       "call": "2f1bcd3cecce@152",
+       "routine": "plain",
+       "effect": "GreenTick",
+       "volume": 100,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "as-it-hums",
+     "label": "As it hums",
+     "group": "Humming",
+     "calls": [
+      {
+       "call": "2f1bcd3cecce@264",
+       "routine": "plain",
+       "effect": "SecurityOrb",
+       "volume": 80,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "as-it-hums-while-it-waits",
+     "label": "As it hums while it waits",
+     "group": "Humming",
+     "calls": [
+      {
+       "call": "2f1bcd3cecce@264",
+       "routine": "plain",
+       "effect": "SecurityOrb",
+       "volume": 55,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
+  "Mudokon": {
+   "sounds": [
+    {
+     "id": "as-it-leaps-into-a-bird-portal",
+     "label": "As it leaps into a bird portal",
+     "group": "Possession",
+     "calls": [
+      {
+       "call": "198c34772fab@64",
+       "routine": "pitched",
+       "effect": "PossessEffect#21",
+       "volume": 40,
+       "pitch": 2400
+      }
+     ]
+    },
+    {
+     "id": "one-stroke-of-its-scrubbing",
+     "label": "One stroke of its scrubbing",
+     "group": "Working",
+     "record": {
+      "job": [
+       0,
+       1
+      ]
+     },
+     "calls": [
+      {
+       "call": "27783d46e7df@108",
+       "routine": "plain",
+       "effect": "Clean1",
+       "volume": 0,
+       "pitch": [
+        -127,
+        127
+       ]
+      }
+     ]
+    },
+    {
+     "id": "the-other-stroke-of-its-scrubbing",
+     "label": "The other stroke of its scrubbing",
+     "group": "Working",
+     "record": {
+      "job": [
+       0,
+       1
+      ]
+     },
+     "calls": [
+      {
+       "call": "27783d46e7df@108",
+       "routine": "plain",
+       "effect": "Clean2",
+       "volume": 0,
+       "pitch": [
+        -127,
+        127
+       ]
+      }
+     ]
+    },
+    {
+     "id": "its-death-smoke",
+     "label": "Its death smoke",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "43218f0a2891@308",
+       "routine": "pitched",
+       "effect": "Vaporize",
+       "volume": 25,
+       "pitch": 2200
+      }
+     ]
+    },
+    {
+     "id": "its-footsteps",
+     "label": "Its footsteps",
+     "group": "Moving",
+     "pending": "M5",
+     "calls": []
+    }
+   ]
+  },
+  "Paramite": {
+   "sounds": [
+    {
+     "id": "as-it-runs",
+     "label": "As it runs",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "c2608a3f8a6d@276",
+       "routine": "pitched",
+       "effect": "PickupItem",
+       "volume": 45,
+       "pitch": -600
+      }
+     ]
+    },
+    {
+     "id": "as-it-struggles",
+     "label": "As it struggles",
+     "group": "Fighting",
+     "calls": [
+      {
+       "call": "69755a7b03d7@28",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "as-it-attacks",
+     "label": "As it attacks",
+     "group": "Fighting",
+     "pending": "M5",
+     "calls": [
+      {
+       "call": "044309035c39@300",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "its-death-smoke",
+     "label": "Its death smoke",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "585b189f3f41@344",
+       "routine": "pitched",
+       "effect": "Vaporize",
+       "volume": 25,
+       "pitch": 2200
+      }
+     ]
+    },
+    {
+     "id": "as-it-eats",
+     "label": "As it eats",
+     "group": "Eating",
+     "pending": "M3",
+     "calls": []
+    }
+   ]
+  },
+  "PullRingRope": {
+   "sounds": [
+    {
+     "id": "as-it-is-pulled",
+     "label": "As it is pulled",
+     "group": "Pulling",
+     "calls": [
+      {
+       "call": "4c2d80568a92@192",
+       "routine": "plain",
+       "effect": "RingRopePull",
+       "volume": 0,
+       "pitch": -800
+      }
+     ]
+    },
+    {
+     "id": "a-clunk-as-it-is-pulled",
+     "label": "A clunk as it is pulled",
+     "group": "Pulling",
+     "levels": [
+      "R1",
+      "R2",
+      "R6"
+     ],
+     "calls": [
+      {
+       "call": "4c2d80568a92@328",
+       "routine": "plain",
+       "effect": "IndustrialTrigger",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "a-wells-sound-as-it-is-pulled",
+     "label": "A well's sound as it is pulled",
+     "group": "Switching",
+     "record": [
+      {
+       "on_sound": 1,
+       "sound_direction": 0
+      },
+      {
+       "off_sound": 1,
+       "sound_direction": 0
+      }
+     ],
+     "calls": [
+      {
+       "call": "4c2d80568a92@884",
+       "routine": "sided",
+       "effect": "WellExit",
+       "left": 70,
+       "right": 70,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "a-doors-sound-as-it-is-pulled",
+     "label": "A door's sound as it is pulled",
+     "group": "Switching",
+     "record": [
+      {
+       "on_sound": 3,
+       "sound_direction": 0
+      },
+      {
+       "off_sound": 3,
+       "sound_direction": 0
+      }
+     ],
+     "calls": [
+      {
+       "call": "4c2d80568a92@884",
+       "routine": "sided",
+       "effect": "DoorEffect",
+       "left": 90,
+       "right": 90,
+       "pitch": -1000
+      }
+     ]
+    },
+    {
+     "id": "a-doors-sound-heard-on-the-left",
+     "label": "A door's sound heard on the left",
+     "group": "Switching",
+     "record": [
+      {
+       "on_sound": 3,
+       "sound_direction": 1
+      },
+      {
+       "off_sound": 3,
+       "sound_direction": 1
+      }
+     ],
+     "calls": [
+      {
+       "call": "4c2d80568a92@884",
+       "routine": "sided",
+       "effect": "DoorEffect",
+       "left": 90,
+       "right": 15,
+       "pitch": -1000
+      }
+     ]
+    }
+   ]
+  },
+  "RockSack": {
+   "sounds": [
+    {
+     "id": "as-it-swings-after-a-hit",
+     "label": "As it swings after a hit",
+     "group": "Swinging",
+     "calls": [
+      {
+       "call": "b120c6c7d229@192",
+       "routine": "pitched",
+       "effect": "SackWobble",
+       "before": [
+        "byte"
+       ],
+       "volume": 24,
+       "pitch": [
+        -2400,
+        -2200
+       ]
+      }
+     ]
+    },
+    {
+     "id": "as-it-is-hit",
+     "label": "As it is hit",
+     "group": "Swinging",
+     "pending": "M5",
+     "calls": [
+      {
+       "call": "b120c6c7d229@668",
+       "routine": "plain",
+       "effect": "SackHit",
+       "volume": 0,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "as-it-lands",
+     "label": "As it lands",
+     "group": "Swinging",
+     "pending": "M5",
+     "calls": []
+    }
+   ]
+  },
+  "RollingBall": {
+   "sounds": [
+    {
+     "id": "as-it-smashes",
+     "label": "As it smashes",
+     "group": "Rolling",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "5fa121ee477a@1084",
+       "routine": "camera",
+       "effect": "IngameTransition",
+       "volume": 50,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
+  "RollingBallStopper": {
+   "sounds": [
+    {
+     "id": "as-it-moves-aside",
+     "label": "As it moves aside",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "047658687a5f@164",
+       "routine": "pitched",
+       "effect": "PickupItem",
+       "volume": 100,
+       "pitch": -2400
+      },
+      {
+       "call": "047658687a5f@184",
+       "routine": "pitched",
+       "effect": "LiftStop",
+       "volume": 80,
+       "pitch": -800
+      }
+     ]
+    }
+   ]
+  },
+  "Scrab": {
+   "sounds": [
+    {
+     "id": "as-it-leaps",
+     "label": "As it leaps",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "6281f1580b57@252",
+       "routine": "pitched",
+       "effect": "PickupItem",
+       "volume": 50,
+       "pitch": -800
+      }
+     ]
+    },
+    {
+     "id": "when-it-is-killed",
+     "label": "When it is killed",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "31d54872a6e2@280",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 127,
+       "pitch": 0
+      },
+      {
+       "call": "31d54872a6e2@296",
+       "routine": "plain",
+       "effect": "FallingItemHit",
+       "volume": 90,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "its-death-smoke",
+     "label": "Its death smoke",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "dc98164d3946@352",
+       "routine": "pitched",
+       "effect": "Vaporize",
+       "volume": 25,
+       "pitch": 2200
+      }
+     ]
+    },
+    {
+     "id": "as-it-stamps",
+     "label": "As it stamps",
+     "group": "Fighting",
+     "pending": "M3",
+     "calls": [
+      {
+       "call": "532df19c2a85@80",
+       "routine": "pitched",
+       "effect": "KillEffect",
+       "volume": 60,
+       "pitch": [
+        -255,
+        255
+       ]
+      }
+     ]
+    },
+    {
+     "id": "as-it-attacks",
+     "label": "As it attacks",
+     "group": "Fighting",
+     "pending": "M5",
+     "calls": [
+      {
+       "call": "1700b557023b@660",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "as-it-eats",
+     "label": "As it eats",
+     "group": "Eating",
+     "pending": "M3",
+     "calls": []
+    }
+   ]
+  },
+  "SecurityClaw": {
+   "sounds": [
+    {
+     "id": "as-its-claw-lowers",
+     "label": "As its claw lowers",
+     "group": "Claw",
+     "calls": [
+      {
+       "call": "f30ce09c3afc@796",
+       "routine": "plain",
+       "effect": "IndustrialNoise3",
+       "volume": 60,
+       "pitch": 0
+      },
+      {
+       "call": "f30ce09c3afc@816",
+       "routine": "pitched",
+       "effect": "IndustrialNoise3",
+       "volume": 90,
+       "pitch": -1000
+      }
+     ]
+    },
+    {
+     "id": "as-its-claw-closes",
+     "label": "As its claw closes",
+     "group": "Claw",
+     "calls": [
+      {
+       "call": "f30ce09c3afc@1828",
+       "routine": "plain",
+       "effect": "IndustrialTrigger",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "as-it-zaps",
+     "label": "As it zaps",
+     "group": "Zapping",
+     "calls": [
+      {
+       "call": "f30ce09c3afc@1760",
+       "routine": "plain",
+       "effect": "Zap1",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "as-its-zap-ends",
+     "label": "As its zap ends",
+     "group": "Zapping",
+     "calls": [
+      {
+       "call": "f30ce09c3afc@1760",
+       "routine": "plain",
+       "effect": "Zap2",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "as-it-hums",
+     "label": "As it hums",
+     "group": "Humming",
+     "calls": [
+      {
+       "call": "f30ce09c3afc@180",
+       "routine": "pitched",
+       "effect": "SecurityOrb",
+       "volume": 55,
+       "pitch": -300
+      }
+     ]
+    }
+   ]
+  },
+  "SecurityDoor": {
+   "sounds": [
+    {
+     "id": "sounds-its-siren",
+     "label": "As it sounds its siren",
+     "group": "Password",
+     "calls": [
+      {
+       "call": "fa7a38bccc69@792",
+       "routine": "pitched",
+       "effect": "Alarm",
+       "volume": 60,
+       "pitch": -720
+      }
+     ]
+    },
+    {
+     "id": "laughs-at-a-wrong-password",
+     "label": "As it laughs at a wrong password",
+     "group": "Password",
+     "calls": [
+      {
+       "call": "fa7a38bccc69@1232",
+       "routine": "pitched",
+       "effect": "SligLaugh",
+       "volume": 127,
+       "pitch": -1000
+      }
+     ]
+    },
+    {
+     "id": "grunts-as-it-lets-abe-by",
+     "label": "As it grunts and lets Abe by",
+     "group": "Password",
+     "calls": [
+      {
+       "call": "fa7a38bccc69@1120",
+       "routine": "pitched",
+       "effect": "SligBleh",
+       "volume": 127,
+       "pitch": -700
+      }
+     ]
+    },
+    {
+     "id": "when-the-password-is-right",
+     "label": "When the password is right",
+     "group": "Password",
+     "pending": "M6",
+     "calls": []
+    }
+   ]
+  },
+  "SecurityOrb": {
+   "sounds": [
+    {
+     "id": "as-it-zaps",
+     "label": "As it zaps",
+     "group": "Zapping",
+     "calls": [
+      {
+       "call": "25541747eaf0@1156",
+       "routine": "plain",
+       "effect": "Zap1",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "as-its-zap-ends",
+     "label": "As its zap ends",
+     "group": "Zapping",
+     "calls": [
+      {
+       "call": "25541747eaf0@1156",
+       "routine": "plain",
+       "effect": "Zap2",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "as-it-hums",
+     "label": "As it hums",
+     "group": "Humming",
+     "calls": [
+      {
+       "call": "25541747eaf0@276",
+       "routine": "pitched",
+       "effect": "SecurityOrb",
+       "volume": 55,
+       "pitch": 700
+      }
+     ]
+    }
+   ]
+  },
+  "Slig": {
+   "sounds": [
+    {
+     "id": "as-abe-leaves-it",
+     "label": "As Abe leaves it",
+     "group": "Possession",
+     "calls": [
+      {
+       "call": "095ade69bfcb@144",
+       "routine": "plain",
+       "effect": "PossessEffect#21",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "as-it-swings-to-strike",
+     "label": "As it swings to strike",
+     "group": "Fighting",
+     "calls": [
+      {
+       "call": "2db898f7e846@56",
+       "routine": "pitched",
+       "effect": "AirStream",
+       "volume": 90,
+       "pitch": -300
+      }
+     ]
+    },
+    {
+     "id": "as-its-blow-lands",
+     "label": "As its blow lands",
+     "group": "Fighting",
+     "calls": [
+      {
+       "call": "2db898f7e846@2312",
+       "routine": "plain",
+       "effect": "FallingItemHit",
+       "volume": 60,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "as-it-shoots",
+     "label": "As it shoots",
+     "group": "Fighting",
+     "calls": [
+      {
+       "call": "6469911b8c9e@72",
+       "routine": "plain",
+       "effect": "SligShoot",
+       "volume": 0,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "when-it-is-killed",
+     "label": "When it is killed",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "93a2997c45a7@1508",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 127,
+       "pitch": 0
+      },
+      {
+       "call": "93a2997c45a7@1524",
+       "routine": "plain",
+       "effect": "FallingItemHit",
+       "volume": 90,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "as-it-is-torn-apart",
+     "label": "As it is torn apart",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "93a2997c45a7@1052",
+       "routine": "plain",
+       "effect": "FallingItemHit",
+       "volume": 90,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "its-death-smoke",
+     "label": "Its death smoke",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "908bd37edd41@364",
+       "routine": "pitched",
+       "effect": "Vaporize",
+       "volume": 25,
+       "pitch": 2200
+      }
+     ]
+    },
+    {
+     "id": "as-it-lands-from-a-fall",
+     "label": "As it lands from a fall",
+     "group": "Dying",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "3ffd669c2d34@56",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 80,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "its-footsteps",
+     "label": "Its footsteps",
+     "group": "Moving",
+     "pending": "M5",
+     "calls": []
+    }
+   ]
+  },
+  "SlingMudokon": {
+   "sounds": [
+    {
+     "id": "as-it-appears",
+     "label": "As it appears",
+     "group": "Appearing",
+     "calls": [
+      {
+       "call": "456109b91537@212",
+       "routine": "pitched",
+       "effect": "MenuNavigation",
+       "volume": 45,
+       "pitch": 400
+      }
+     ]
+    },
+    {
+     "id": "as-it-asks-for-the-password",
+     "label": "As it asks for the password",
+     "group": "Appearing",
+     "calls": [
+      {
+       "call": "41fa09c0bb19@180",
+       "routine": "pitched",
+       "effect": "PossessEffect#21",
+       "volume": 0,
+       "pitch": -600
+      }
+     ]
+    },
+    {
+     "id": "as-it-says-it-is-fine",
+     "label": "As it says it is fine",
+     "group": "Appearing",
+     "pending": "M5",
+     "calls": [
+      {
+       "call": "41fa09c0bb19@1352",
+       "routine": "pitched",
+       "effect": "PossessEffect#21",
+       "volume": 0,
+       "pitch": -600
+      }
+     ]
+    },
+    {
+     "id": "as-it-fires-its-sling",
+     "label": "As it fires its sling",
+     "group": "Fighting",
+     "calls": [
+      {
+       "call": "3eb35d13b990@40",
+       "routine": "plain",
+       "effect": "SlingshotShoot",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "as-it-draws-its-sling",
+     "label": "As it draws its sling",
+     "group": "Fighting",
+     "calls": [
+      {
+       "call": "81974d53ae79@36",
+       "routine": "plain",
+       "effect": "SlingshotExtend",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "as-it-turns-into-doves",
+     "label": "As it turns into doves",
+     "group": "Vanishing",
+     "calls": [
+      {
+       "call": "456109b91537@600",
+       "routine": "pitched",
+       "effect": "PossessEffect#21",
+       "volume": 0,
+       "pitch": -600
+      }
+     ]
+    },
+    {
+     "id": "its-doves-fly-up",
+     "label": "Its doves fly up",
+     "group": "Vanishing",
+     "calls": [
+      {
+       "call": "456109b91537@1452",
+       "routine": "plain",
+       "effect": "FlyingDoves",
+       "volume": 0,
+       "pitch": 1
+      }
+     ]
+    },
+    {
+     "id": "its-doves-fly-off",
+     "label": "Its doves fly off",
+     "group": "Vanishing",
+     "calls": [
+      {
+       "call": "41fa09c0bb19@2056",
+       "routine": "plain",
+       "effect": "Dove",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
+  "Slog": {
+   "sounds": [
+    {
+     "id": "its-death-smoke",
+     "label": "Its death smoke",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "febd4bda31b0@412",
+       "routine": "pitched",
+       "effect": "Vaporize",
+       "volume": 25,
+       "pitch": 2200
+      }
+     ]
+    },
+    {
+     "id": "as-it-eats",
+     "label": "As it eats",
+     "group": "Eating",
+     "pending": "M3",
+     "calls": []
+    }
+   ]
+  },
+  "Switch": {
+   "sounds": [
+    {
+     "id": "as-it-is-pulled",
+     "label": "As it is pulled",
+     "group": "Pulling",
+     "calls": [
+      {
+       "call": "fa3a1c02d350@96",
+       "routine": "plain",
+       "effect": "LeverPull",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "a-clunk-as-it-is-pulled",
+     "label": "A clunk as it is pulled",
+     "group": "Pulling",
+     "levels": [
+      "R1",
+      "R2",
+      "R6"
+     ],
+     "calls": [
+      {
+       "call": "fa3a1c02d350@200",
+       "routine": "plain",
+       "effect": "IndustrialTrigger",
+       "volume": 60,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "a-wells-sound-as-it-is-thrown",
+     "label": "A well's sound as it is thrown",
+     "group": "Switching",
+     "record": [
+      {
+       "on_sound": 1,
+       "sound_direction": 0
+      },
+      {
+       "off_sound": 1,
+       "sound_direction": 0
+      }
+     ],
+     "calls": [
+      {
+       "call": "417d12c8d35d@1120",
+       "routine": "sided",
+       "effect": "WellExit",
+       "left": 105,
+       "right": 105,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "a-wells-sound-heard-on-the-left",
+     "label": "A well's sound heard on the left",
+     "group": "Switching",
+     "record": [
+      {
+       "on_sound": 1,
+       "sound_direction": 1
+      },
+      {
+       "off_sound": 1,
+       "sound_direction": 1
+      }
+     ],
+     "calls": [
+      {
+       "call": "417d12c8d35d@1120",
+       "routine": "sided",
+       "effect": "WellExit",
+       "left": 105,
+       "right": 25,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "a-wells-sound-heard-on-the-right",
+     "label": "A well's sound heard on the right",
+     "group": "Switching",
+     "record": [
+      {
+       "on_sound": 1,
+       "sound_direction": 2
+      },
+      {
+       "off_sound": 1,
+       "sound_direction": 2
+      }
+     ],
+     "calls": [
+      {
+       "call": "417d12c8d35d@1120",
+       "routine": "sided",
+       "effect": "WellExit",
+       "left": 25,
+       "right": 105,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "a-bell-as-it-is-thrown",
+     "label": "A bell as it is thrown",
+     "group": "Switching",
+     "record": {
+      "on_sound": 2,
+      "sound_direction": 0
+     },
+     "calls": [
+      {
+       "call": "417d12c8d35d@1120",
+       "routine": "sided",
+       "effect": "SwitchBellHammer",
+       "left": 125,
+       "right": 125,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "a-doors-sound-as-it-is-thrown",
+     "label": "A door's sound as it is thrown",
+     "group": "Switching",
+     "record": [
+      {
+       "on_sound": 3,
+       "sound_direction": 0
+      },
+      {
+       "off_sound": 3,
+       "sound_direction": 0
+      }
+     ],
+     "calls": [
+      {
+       "call": "417d12c8d35d@1120",
+       "routine": "sided",
+       "effect": "DoorEffect",
+       "left": 90,
+       "right": 90,
+       "pitch": -1000
+      }
+     ]
+    },
+    {
+     "id": "a-zap-as-it-is-thrown-on",
+     "label": "A zap as it is thrown on",
+     "group": "Switching",
+     "record": {
+      "on_sound": 4,
+      "sound_direction": 0
+     },
+     "calls": [
+      {
+       "call": "417d12c8d35d@1120",
+       "routine": "sided",
+       "effect": "Zap1",
+       "left": 60,
+       "right": 60,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "a-zap-thrown-on-heard-on-the-left",
+     "label": "A zap thrown on heard on the left",
+     "group": "Switching",
+     "record": {
+      "on_sound": 4,
+      "sound_direction": 1
+     },
+     "calls": [
+      {
+       "call": "417d12c8d35d@1120",
+       "routine": "sided",
+       "effect": "Zap1",
+       "left": 60,
+       "right": 25,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "a-zap-thrown-on-heard-on-the-right",
+     "label": "A zap thrown on heard on the right",
+     "group": "Switching",
+     "record": {
+      "on_sound": 4,
+      "sound_direction": 2
+     },
+     "calls": [
+      {
+       "call": "417d12c8d35d@1120",
+       "routine": "sided",
+       "effect": "Zap1",
+       "left": 25,
+       "right": 60,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "a-zap-as-it-is-thrown-off",
+     "label": "A zap as it is thrown off",
+     "group": "Switching",
+     "record": {
+      "off_sound": 4,
+      "sound_direction": 0
+     },
+     "calls": [
+      {
+       "call": "417d12c8d35d@1120",
+       "routine": "sided",
+       "effect": "Zap1",
+       "left": 105,
+       "right": 105,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "a-zap-thrown-off-heard-on-the-left",
+     "label": "A zap thrown off heard on the left",
+     "group": "Switching",
+     "record": {
+      "off_sound": 4,
+      "sound_direction": 1
+     },
+     "calls": [
+      {
+       "call": "417d12c8d35d@1120",
+       "routine": "sided",
+       "effect": "Zap1",
+       "left": 105,
+       "right": 25,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "a-zap-thrown-off-heard-on-the-right",
+     "label": "A zap thrown off heard on the right",
+     "group": "Switching",
+     "record": {
+      "off_sound": 4,
+      "sound_direction": 2
+     },
+     "calls": [
+      {
+       "call": "417d12c8d35d@1120",
+       "routine": "sided",
+       "effect": "Zap1",
+       "left": 25,
+       "right": 105,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "a-hum-as-it-is-thrown",
+     "label": "A hum as it is thrown",
+     "group": "Switching",
+     "record": {
+      "on_sound": 5,
+      "sound_direction": 0
+     },
+     "calls": [
+      {
+       "call": "417d12c8d35d@1120",
+       "routine": "sided",
+       "effect": "SecurityOrb",
+       "left": 60,
+       "right": 60,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
+  "TimedMine": {
+   "sounds": [
+    {
+     "id": "as-it-is-armed",
+     "label": "As it is armed",
+     "group": "Ticking",
+     "calls": [
+      {
+       "call": "3863b3c61115@136",
+       "routine": "plain",
+       "effect": "GreenTick",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "as-it-ticks-down",
+     "label": "As it ticks down",
+     "group": "Ticking",
+     "calls": [
+      {
+       "call": "67381d1557f9@468",
+       "routine": "camera",
+       "effect": "GreenTick",
+       "volume": 50,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
+  "TrapDoor": {
+   "sounds": [
+    {
+     "id": "as-it-opens",
+     "label": "As it opens",
+     "group": "Opening",
+     "calls": [
+      {
+       "call": "5c6be30951f9@480",
+       "routine": "camera",
+       "effect": "Trapdoor",
+       "volume": 70,
+       "pitch": [
+        -1,
+        1
+       ]
+      },
+      {
+       "call": "5c6be30951f9@552",
+       "routine": "camera",
+       "effect": "IndustrialTrigger",
+       "volume": 45,
+       "pitch": 0
+      },
+      {
+       "call": "5c6be30951f9@808",
+       "routine": "camera",
+       "effect": "IndustrialNoise1",
+       "volume": 90,
+       "pitch": -800
+      }
+     ]
+    },
+    {
+     "id": "as-it-shuts",
+     "label": "As it shuts",
+     "group": "Opening",
+     "calls": [
+      {
+       "call": "5c6be30951f9@720",
+       "routine": "camera",
+       "effect": "Trapdoor",
+       "volume": 70,
+       "pitch": [
+        -1,
+        1
+       ]
+      },
+      {
+       "call": "5c6be30951f9@792",
+       "routine": "camera",
+       "effect": "IndustrialNoise3",
+       "volume": 60,
+       "pitch": 0
+      },
+      {
+       "call": "5c6be30951f9@808",
+       "routine": "camera",
+       "effect": "IndustrialNoise2",
+       "volume": 90,
+       "pitch": -400
+      }
+     ]
+    }
+   ]
+  },
   "UXB": {
    "sounds": [
     {
@@ -89,58 +2513,110 @@
     }
    ]
   },
-  "Mine": {
+  "WellExpress": {
    "sounds": [
     {
-     "id": "flashing",
-     "label": "As its light flashes",
-     "group": "Ticking",
-     "map": true,
+     "id": "leaves",
+     "label": "As its leaves blow out",
+     "group": "Leaves",
+     "record": {
+      "emit_leaves": 1
+     },
      "calls": [
       {
-       "call": "613bfa6888c7@156",
-       "routine": "plain",
-       "effect": "RedTick",
-       "volume": 35,
-       "pitch": 0
+       "call": "83b15ef786b3@360",
+       "routine": "pitched",
+       "effect": "Leaf",
+       "volume": [
+        19,
+        24
+       ],
+       "pitch": [
+        -900,
+        -700
+       ]
       }
      ]
     }
    ]
   },
-  "LCDScreen": {
+  "WellLocal": {
    "sounds": [
     {
-     "id": "scrolling",
-     "label": "As its message scrolls in",
-     "group": "Ticking",
-     "map": true,
+     "id": "leaves",
+     "label": "As its leaves blow out",
+     "group": "Leaves",
+     "record": {
+      "emit_leaves": 1
+     },
      "calls": [
       {
-       "call": "a05d082a6ae8@532",
-       "routine": "plain",
-       "effect": "LCDScreen",
-       "volume": 0,
-       "pitch": 0
+       "call": "83b15ef786b3@360",
+       "routine": "pitched",
+       "effect": "Leaf",
+       "volume": [
+        19,
+        24
+       ],
+       "pitch": [
+        -900,
+        -700
+       ]
       }
      ]
     }
    ]
   },
-  "MotionDetector": {
+  "ZBall": {
    "sounds": [
     {
-     "id": "laser-stop",
-     "label": "As its laser stops at an end",
-     "group": "Blipping",
-     "map": true,
+     "id": "as-the-centre-ball-swings",
+     "label": "As the centre ball swings",
+     "group": "Swinging",
+     "record": {
+      "start_position": 0
+     },
      "calls": [
       {
-       "call": "d42c3f0441de@1088",
-       "routine": "plain",
-       "effect": "MenuNavigation",
-       "volume": 0,
-       "pitch": 0
+       "call": "f4876d536934@136",
+       "routine": "pitched",
+       "effect": "ZBall",
+       "volume": 50,
+       "pitch": -800
+      }
+     ]
+    },
+    {
+     "id": "as-the-centre-ball-swings-back",
+     "label": "As the centre ball swings back",
+     "group": "Swinging",
+     "record": {
+      "start_position": 0
+     },
+     "calls": [
+      {
+       "call": "f4876d536934@212",
+       "routine": "pitched",
+       "effect": "SackWobble",
+       "volume": 40,
+       "pitch": -3200
+      }
+     ]
+    },
+    {
+     "id": "as-an-outer-ball-swings",
+     "label": "As an outer ball swings",
+     "group": "Swinging",
+     "record": {
+      "start_position": 1
+     },
+     "calls": [
+      {
+       "call": "f4876d536934@136",
+       "routine": "pitched",
+       "effect": "ZBall",
+       "volume": 50,
+       "pitch": -400
       }
      ]
     }

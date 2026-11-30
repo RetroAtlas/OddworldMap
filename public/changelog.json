@@ -1,6 +1,12 @@
 {
  "entries": [
   {
+   "date": "2026-11-30",
+   "tag": "new",
+   "title": "Oddysee's encyclopedia cards play the sounds its objects make",
+   "detail": "The Sounds section is now on the encyclopedia cards of Oddysee's objects, with the sounds each makes in the game: doors opening and shutting, levers and pull rings, lifts stopping and their wheels turning, trapdoors, wells blowing out their leaves, bells and chimes, the meat saws, the rock and meat sacks swinging, the electric walls and the security orbs zapping, the security doors' sirens, the bird portals' doves, the Mudokons scrubbing, the Sligs, and the Glukkons, whose four lines and laugh each have a button. A lever or a pull ring sounds what it is wired to, a well, a door or an electric wall, from the side the game plays it, so a lever with its well on the left has a button for that. Each sound plays as the level you are looking at records it, and where another level records or tunes it apart, as Rupture Farms, Scrabania and Paramonia each do for a lift stopping, a second button plays that one. A sound the game calls for that no level's sounds hold says so, and a sound the map cannot play yet, as the creatures' footsteps and the tunes, is listed under On the way."
+  },
+  {
    "date": "2026-11-29",
    "tag": "improved",
    "title": "The map kept on your device keeps the sounds you have heard",

@@ -270,8 +270,8 @@ const HEARD = ["GreenTick", "HintFly", "LCDScreen", "MenuNavigation", "RedTick"]
 
 test("soundmix: a bank's files are the bodies the tones of the effects given that can be heard play there, each once", () => {
   assert.deepEqual(bodyFiles(SOUNDS, BANKS.AO.E1SNDFX, HEARD), [GREEN, LONG, BLIP, RED]);
-  assert.deepEqual(bodyFiles(SOUNDS, BANKS.AO.MLSNDFX, HEARD), [SHORT, RED]);
-  assert.deepEqual(bodyFiles(SOUNDS, BANKS.AO.RFSNDFX, HEARD), [GREEN, SCREEN, RED]);
+  assert.deepEqual(bodyFiles(SOUNDS, BANKS.AO.MLSNDFX, HEARD), [SHORT, BLIP, RED]);
+  assert.deepEqual(bodyFiles(SOUNDS, BANKS.AO.RFSNDFX, HEARD), [GREEN, SCREEN, BLIP, RED]);
   assert.deepEqual(bodyFiles(EXODDUS, BANKS.AE.MINES, HEARD), [
     AE_GREEN,
     AE_SCREEN,
@@ -280,7 +280,8 @@ test("soundmix: a bank's files are the bodies the tones of the effects given tha
   ]);
   assert.deepEqual(bodyFiles(EXODDUS, BANKS.AE.BARRACKS, HEARD), [AE_GREEN, AE_RED]);
   assert.deepEqual(bodyFiles(EXODDUS, BANKS.AE.BAENDER, HEARD), [AE_RED]);
-  assert.deepEqual(bodyFiles(SOUNDS, BANKS.AO.D2ENDER ?? null, HEARD), []);
+  assert.deepEqual(bodyFiles(SOUNDS, BANKS.AO.D2ENDER, HEARD), [BLIP]);
+  assert.deepEqual(bodyFiles(SOUNDS, null, HEARD), []);
   assert.deepEqual(bodyFiles(SOUNDS, BANKS.AO.E1SNDFX, ["SligShoot", "RedTick"]), [RED]);
   const index = {
     sounds: {

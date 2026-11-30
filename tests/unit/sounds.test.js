@@ -395,21 +395,14 @@ test("sounds: Oddysee's levels, its main volume, and the hint fly's row, its ton
   assert.deepEqual([read(LONG).length, read(SHORT).length], [2272, 2240]);
 });
 
-test("sounds: Oddysee's ticks, its screens' effect and its detectors' are asked for under exactly the banks under which their objects are placed, and the console builds no hint fly of Scrabania or Paramonia", () => {
-  const ASKING = {
-    GreenTick: ["UXB"],
-    HintFly: ["HintFly"],
-    LCDScreen: ["LCDScreen"],
-    MenuNavigation: ["MotionDetector"],
-    RedTick: ["Mine", "UXB"],
-  };
-  assert.deepEqual(Object.keys(INDEXES.ao.sounds), Object.keys(ASKING));
-  for (const [id, names] of Object.entries(ASKING))
-    assert.deepEqual(askedUnder(INDEXES.ao.sounds[id]), banksOf("ao", names), id);
-  assert.deepEqual(INDEXES.ao.unbuilt, {
-    HintFly: { L1: [2], F1: [1, 2, 5], D1: [1, 2, 3, 4, 7, 8] },
-    LCDScreen: { R2: [16] },
+test("sounds: Oddysee's hum is asked for under every bank where the map places a hint fly, as the live map hums each, and the paths whose factories build no hint fly or LCD screen are held", () => {
+  assert.deepEqual(askedUnder(INDEXES.ao.sounds.HintFly), banksOf("ao", ["HintFly"]));
+  assert.deepEqual(INDEXES.ao.unbuilt.HintFly, {
+    L1: [2],
+    F1: [1, 2, 5],
+    D1: [1, 2, 3, 4, 7, 8],
   });
+  assert.deepEqual(INDEXES.ao.unbuilt.LCDScreen, { R2: [16] });
 });
 
 test("sounds: Exoddus's levels with their enders, its main volume and its four effects, each asked for under exactly the banks under which its objects are placed", () => {

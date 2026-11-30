@@ -13,8 +13,8 @@ import {
   soundless,
   soundsSummary,
 } from "../../public/js/model/soundcards.js";
-import { CARDS, CENSUS, data } from "./soundfiles.js";
-import { fits } from "./soundrows.js";
+import { CARDS, CENSUS, data, json } from "./soundfiles.js";
+import { fits, plays } from "./soundrows.js";
 
 // every entry of the shipped catalogue, with its game and type
 const ENTRIES = Object.entries(CARDS).flatMap(([game, types]) =>
@@ -22,6 +22,19 @@ const ENTRIES = Object.entries(CARDS).flatMap(([game, types]) =>
     sounds.map((entry) => ({ game, type, entry })),
   ),
 );
+// the census's rows of a card's type that no entry names, each by why or by the same call elsewhere in
+// its code that one names
+const OUT = json("tools/data/soundcards_out.json");
+// the routines a main table's row is called through, the players' own calls keying none
+const MAIN = ["plain", "pitched", "camera", "sided"];
+// why no entry names a row: a class table's row or a sequence in its moment, the movement routine
+// every walker shares, numbers for an object at half scale, an effect rolled between rows or named by
+// a record's field, and a number the census leaves computed
+const WHY = ["class", "sequence", "movement", "halfscale", "rolled", "field", "computed"];
+// why no entry plays a value a row it names lists: numbers made for an object at half scale, for a
+// record's field no placed record holds or for an object whose own routine never makes the call, and
+// a number the census leaves computed
+const UNPLAYED_VALUES = ["halfscale", "unset", "unheard", "computed"];
 // every sound a brain or a cycle states
 const statements = Object.values(STATED).flatMap((held) => Object.values(held));
 // a card's call as a brain would state it
@@ -197,7 +210,7 @@ test("soundcards.json: the sanitizer keeps it whole, it names the types its game
         `${game} ${type} is placed`,
       );
   for (const s of statements) assert.ok(CARDS[s.game]?.[s.object], `${s.game} ${s.object}`);
-  assert.equal(ENTRIES.length, 12);
+  assert.equal(ENTRIES.length, 150);
 });
 
 test("soundcards.json: every call of an entry is the census's row it names, every number that row's", () => {
@@ -220,12 +233,92 @@ test("soundcards.json: every call of an entry is the census's row it names, ever
     }
 });
 
+test("soundcards.json: every Oddysee census row a card's type owns through a main table's routine is an entry's call, the same call elsewhere in its code or out with why", () => {
+  for (const game of ["AO"]) {
+    const types = new Set(Object.keys(CARDS[game]));
+    const named = new Map();
+    for (const { type, entry } of ENTRIES.filter((e) => e.game === game))
+      for (const { call } of entry.calls) named.set(call, [...(named.get(call) ?? []), type]);
+    const rows = new Map(CENSUS[game].calls.map((r) => [`${r.function}@${r.at}`, r]));
+    const owned = (row) => row.owners.map((o) => o.split(": ")[0]).filter((t) => types.has(t));
+    for (const [key, row] of rows) {
+      if (!MAIN.includes(row.routine) || !owned(row).length) continue;
+      const why = OUT[game][key];
+      const where = `${game} ${key} of ${owned(row)}`;
+      if (named.has(key)) {
+        assert.equal(why, undefined, `${where}: an entry's call, and out`);
+        continue;
+      }
+      assert.ok(why, `${where}: in no entry, and not out`);
+      if (WHY.includes(why)) continue;
+      const twin = rows.get(why);
+      assert.ok(
+        twin && owned(row).some((t) => named.get(why)?.includes(t)),
+        `${where}: ${why} is no call of its type's entries`,
+      );
+      for (const f of ["routine", "effect", "volume", "pitch", "left", "right"])
+        assert.ok(
+          isDeepStrictEqual(row[f], twin[f]) ||
+            (f === "effect" && [twin[f]].flat().includes(row[f])),
+          `${where}: its ${f} is not ${why}'s`,
+        );
+    }
+    for (const key of Object.keys(OUT[game]).filter((k) => !k.includes(" "))) {
+      const row = rows.get(key);
+      assert.ok(
+        row && MAIN.includes(row.routine) && owned(row).length,
+        `${game} ${key}: out, of no card's type`,
+      );
+    }
+  }
+});
+
+test("soundcards.json: every value an Oddysee census row an entry names lists, as its object is made, is an entry's or out with why", () => {
+  for (const game of ["AO"]) {
+    const rows = new Map(CENSUS[game].calls.map((r) => [`${r.function}@${r.at}`, r]));
+    const made = new Map();
+    for (const { entry } of ENTRIES.filter((e) => e.game === game))
+      for (const call of entry.calls) made.set(call.call, [...(made.get(call.call) ?? []), call]);
+    const excused = new Set();
+    for (const [key, calls] of made) {
+      const row = rows.get(key);
+      for (const f of ["effect", "volume", "pitch", "left", "right"]) {
+        const listed = row.constructed?.[f] ?? row[f];
+        if (!Array.isArray(listed)) continue;
+        for (const v of listed) {
+          if (calls.some((c) => plays(v, c[f]))) continue;
+          const why = OUT[game][`${key} ${f} ${v}`];
+          assert.ok(
+            UNPLAYED_VALUES.includes(why),
+            `${game} ${key}: its ${f} ${v} played by no entry`,
+          );
+          excused.add(`${key} ${f} ${v}`);
+        }
+      }
+    }
+    assert.deepEqual(
+      Object.keys(OUT[game]).filter((k) => k.includes(" ")),
+      [...excused].sort(),
+      `${game}: out, a value some entry plays or no row lists`,
+    );
+  }
+});
+
+test("soundcards.json: an entry whose call hands a pitch rolled over 256 or more is a milestone's", () => {
+  // a roll that wide takes two bytes of the console's dice, which a press does not roll; a plain
+  // call rolls its row's own range, which the emit refuses where it is that wide
+  for (const { game, type, entry } of ENTRIES)
+    for (const { routine, pitch } of entry.calls)
+      if (routine === "pitched" && Array.isArray(pitch) && Math.abs(pitch[1] - pitch[0]) >= 256)
+        assert.ok(entry.pending, `${game} ${type} "${entry.label}"`);
+});
+
 test("soundcards.json: an entry is marked as the map's where a brain or a cycle states each of its calls, and every sound one states is a call of its card's", () => {
   const said = (s) => statements.some((t) => isDeepStrictEqual(t, s));
   for (const { game, type, entry } of ENTRIES)
     assert.equal(
       entry.map ?? false,
-      entry.calls.every((call) => said(stating(game, type, call))),
+      entry.calls.length > 0 && entry.calls.every((call) => said(stating(game, type, call))),
       `${game} ${type} "${entry.label}"`,
     );
   // a pitch a brain leaves out is its own to give, of a call the card gives one
@@ -239,6 +332,20 @@ test("soundcards.json: an entry is marked as the map's where a brain or a cycle 
       ),
       `${s.game} ${s.object} ${s.effect}`,
     );
+});
+
+// the moments a type's routine makes for its records of one kind alone, by a field the census does not
+// read, each by the record and the decomp's test of it
+const KIND = {
+  "AO WellLocal leaves": { emit_leaves: 1 }, // Well.cpp:70
+  "AO WellExpress leaves": { emit_leaves: 1 }, // Well.cpp:70
+};
+
+test("soundcards.json: a moment its routine makes for one kind of its type's records alone is offered for those records alone", () => {
+  for (const [key, record] of Object.entries(KIND)) {
+    const [game, type, id] = key.split(" ");
+    assert.deepEqual(CARDS[game][type].sounds.find((e) => e.id === id).record, record, key);
+  }
 });
 
 // a label and a group are plain words, capitalized and closing on no stop, with no game's word in

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 import { decode, keyed, tones } from "../../public/js/engine/spu.js";
 import {
   ON_THE_WAY,
@@ -119,10 +120,11 @@ const offered = (game, type, short, id) => {
 };
 const told = (offer) => offer.map(({ id, bank, as, silent }) => [id, bank, as, silent]);
 
-test("soundcards: the paths an index says the console builds none of a type on are, for every type of the catalogue, every path whose factories the census says make none of it", () => {
+test("soundcards: the paths an index says the console builds none of a type on are, for every type of the catalogue that asks for a sound, every path whose factories the census says make none of it", () => {
   for (const [game, types] of Object.entries(CARDS)) {
     const { paths, builds } = CENSUS[game];
-    for (const type of Object.keys(types)) {
+    for (const [type, { sounds: entries }] of Object.entries(types)) {
+      if (entries.every((e) => e.pending)) continue;
       const unbuilt = INDEXES[game].unbuilt[type] ?? {};
       const never = {};
       for (const lvl of data[game].levels)
@@ -510,10 +512,12 @@ test("soundcards: the indexes ask for every sound of the catalogue under each ba
         for (const { bank, key } of placesOf(data[game].levels, INDEXES[game], type, entry))
           for (const { effect } of entry.calls) {
             const sound = INDEXES[game].sounds[effect];
-            assert.ok(
-              sound?.in.includes(bank) || sound?.silent.includes(bank),
-              `${game} ${type} ${key} ${effect} ${bank}`,
-            );
+            const asked = [
+              ...(sound?.in ?? []),
+              ...(sound?.silent ?? []),
+              ...Object.keys(sound?.refused ?? {}),
+            ];
+            assert.ok(asked.includes(bank), `${game} ${type} ${key} ${effect} ${bank}`);
           }
 });
 
@@ -525,6 +529,23 @@ const holds = (entry, t) =>
     .some((set) => Object.entries(set).every(([f, v]) => [v].flat().includes(t.fields[f])));
 const madeIn = (entry, key) =>
   (entry.levels ?? [key]).includes(key) && !(entry.except ?? []).includes(key);
+
+test("soundcards: a type's entries of the same calls are made in places apart, so no level offers one moment twice", () => {
+  for (const [game, types] of Object.entries(CARDS))
+    for (const [type, { sounds: entries }] of Object.entries(types))
+      entries.forEach((a, n) => {
+        for (const b of entries.slice(n + 1)) {
+          if (!a.calls.length || !isDeepStrictEqual(a.calls, b.calls)) continue;
+          // a pending entry stands nowhere yet, so each is placed as if made
+          const keys = (entry) =>
+            placesOf(data[game].levels, INDEXES[game], type, { ...entry, pending: null }).map(
+              (p) => p.key,
+            );
+          const both = keys(a).filter((key) => keys(b).includes(key));
+          assert.deepEqual(both, [], `${game} ${type} "${a.label}" and "${b.label}"`);
+        }
+      });
+});
 
 // what a type's card voices each sound as from a path, counted again from the census's built records
 // meeting the sound's condition in the places it is made in, each level's bank as the table above
@@ -548,8 +569,13 @@ function recounted(game, type, lvl, path) {
       }
     return places;
   };
+  // a sound's calls in a bank: none where the index refuses one there, and else whether one keys
   const sounds = (entry, bank) =>
-    entry.calls.some(({ effect }) => keyed(INDEXES[game], effect, FILES[game][bank], 0).length > 0);
+    entry.calls.some(({ effect }) => Object.hasOwn(INDEXES[game].sounds[effect].refused, bank))
+      ? null
+      : entry.calls.some(
+          ({ effect }) => keyed(INDEXES[game], effect, FILES[game][bank], 0).length > 0,
+        );
   return CARDS[game][type].sounds.map((entry) => {
     const places = entry.pending ? new Map() : placed(entry);
     const here = places.get(path.section ? `${lvl.short} ender` : lvl.short) ?? null;
@@ -557,7 +583,7 @@ function recounted(game, type, lvl, path) {
     if (!heard.length) return [entry.id, null, null, null];
     const most = Math.max(...heard.map((p) => p.n));
     const at = heard.includes(here) ? here : heard.find((p) => p.n === most);
-    const silent = here && at !== here && !sounds(entry, here.bank) ? here.name : null;
+    const silent = here && at !== here && sounds(entry, here.bank) === false ? here.name : null;
     return [entry.id, at.bank, at === here ? null : at.name, silent];
   });
 }
@@ -630,16 +656,23 @@ test("soundcards: a sound's recordings are the banks that key it, each with the 
         `${game} ${id}`,
       );
     }
-  const [hum, trimmed, tick] = [
+  const [hum, trimmed, tick, bell, later] = [
     "sounds/ao/e65f2a6fe42f.vb",
     "sounds/ao/70dce2fd71b6.vb",
     "sounds/ao/c26623e8284f.vb",
+    "sounds/ao/a2b60f993065.vb",
+    "sounds/ao/c9055511fc5f.vb",
   ].map(samples);
   assert.ok(
     alike(hum, trimmed) >= ONE,
     "the hint fly's hum trimmed and encoded again is one recording",
   );
   assert.ok(alike(hum, tick) < ONE, "a hum and a tick are two recordings");
+  assert.ok(
+    alike(bell, later) >= ONE,
+    "the bell hammer's two takes, one a lag after the other that is no multiple of four, are one recording",
+  );
+  assert.deepEqual(SOUNDS.sounds.RingBellHammer.recordings, [["D1SNDFX", "F1SNDFX"]]);
 });
 
 // what a card lists seen from a path, group by group, each sound by its key, label, level voiced as

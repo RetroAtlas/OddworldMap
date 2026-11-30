@@ -26,10 +26,10 @@ class PortLiterals(Literals):
               "voices(heard, SOUNDS, BANKS.AO.D1SNDFX)": 1, "voices(heard, SOUNDS, BANKS.AO.D2ENDER ?? null)": 1,
               "voices(heard, SOUNDS, {tones: [], keys: {}})": 1, "voices(heard, SOUNDS, null)": 1,
               "voices(heard, SOUNDS, bank)": 1, "voices([{...heard[0], effect}], SOUNDS, BANKS.AO.E1SNDFX)": 1}
-    HEARD, PLAYED = 2, 8            # the swarms the test has a pass hear, and the banks whose files it asks for
+    HEARD, PLAYED = 2, 9            # the swarms the test has a pass hear, and the banks whose files it asks for
     TICKED, SCREENS = 10, 2         # the voices of what ticks the test holds, and the LCD screens it has heard
     # how often the test asks each thing a model answers: once more is a run for a test here to make
-    ASKED = {"bodyBuffer": 1, "bodyFiles": 10, "grid": 1, "keyed": 4, "sounded": 4, "voices": 13}
+    ASKED = {"bodyBuffer": 1, "bodyFiles": 11, "grid": 1, "keyed": 4, "sounded": 4, "voices": 13}
     INDEXES = {"SOUNDS": "AO", "EXODDUS": "AE"}        # the test's name for each game's index
     PRESSES = 6                     # the presses the test holds by their numbers beside the digest
 
@@ -141,10 +141,12 @@ class PortLiterals(Literals):
         made = self.table(self.passed, "for (const [file, effect, bank, volume, rate, gain, wet] of ",
                           ") {const sounds = pub(file);", self.TICKED)
         games = {voice_trace.GAMES[key]["sounds_file"]: tables for key, tables in self.games.items()}
+        hearing = " ".join((ROOT / "public" / "js" / "engine" / "hearing.js").read_text().split())
+        heard = set(re.findall(r"(\w+): \w+", self.one(hearing, r"const TESTS = \{([^{}]*)\};")))
         self.assertEqual({file for file, *_ in made}, set(games))
         for tables in games.values():
             self.assertEqual({effect for file, effect, *_ in made if games[file] is tables},
-                             set(tables.effects) - {self.WORD})
+                             set(tables.effects) & heard - {self.WORD})
         for file, effect, bank, volume, rate, gain, wet in made:
             (held,) = voice_trace.call(games[file], effect, bank, volume)
             self.assertEqual([held["rate"], *held["gains"], held["reverb"]], [rate, gain, gain, wet],
@@ -162,15 +164,21 @@ class PortLiterals(Literals):
         return low + (257 * next(dice)) % (span + 1)
 
     def pressed(self, calls, dice):
-        """[(the effect, the volume, the pitch or None)] a press asks of an entry's calls on dice of its own,
-        each volume rolled where it is a roll and then its pitch as the player settles it"""
+        """[(the effect, the volume, the pitch or None, the sides or None)] a press asks of an entry's calls on
+        dice of its own, each volume rolled where it is a roll and then its pitch as the player settles it, or the
+        one of its values the next byte names, a call at two sides with its sides"""
         dice = itertools.cycle(dice)
         out = []
         for call in calls:
-            volume, pitch = call["volume"], call.get("pitch", 0)
+            sided = call["routine"] == "sided"
+            volume, pitch = 0 if sided else call["volume"], call.get("pitch", 0)
             loud = self.rolled(*volume, dice) if isinstance(volume, list) else volume
-            low, high = pitch if isinstance(pitch, list) else (pitch, pitch)
-            out.append((call["effect"], loud, self.rolled(low, high, dice) if low or high else None))
+            if isinstance(pitch, dict):
+                to = pitch["of"][next(dice) % len(pitch["of"])]
+            else:
+                low, high = pitch if isinstance(pitch, list) else (pitch, pitch)
+                to = self.rolled(low, high, dice) if low or high else None
+            out.append((call["effect"], loud, to, [call["left"], call["right"]] if sided else None))
         return out
 
     def presses(self):
@@ -182,18 +190,21 @@ class PortLiterals(Literals):
             for kind, held in kinds.items():
                 for entry in held["sounds"]:
                     calls = entry["calls"]
-                    banks = sorted({bank for call in calls for bank, toned in tables.effects[call["effect"]][1].items()
-                                    if toned})
-                    high = [b - a for call in calls for v in (call["volume"], call.get("pitch"))
-                            if isinstance(v, list) and v[0] != v[1] for a, b in [v]]
+                    banks = sorted({bank for call in calls if call["effect"] in tables.effects
+                                    for bank, toned in tables.effects[call["effect"]][1].items() if toned})
+                    high = [span for call in calls for span in
+                            [b - a for v in (call.get("volume"), call.get("pitch"))
+                             if isinstance(v, list) and v[0] != v[1] for a, b in [v]] +
+                            ([len(call["pitch"]["of"]) - 1] if isinstance(call.get("pitch"), dict) else [])]
                     for bank in banks:
                         for dice in ([0], high) if high else ([0],):
                             asked = self.pressed(calls, dice)
                             voiced = [[held["file"], held["rate"], *held["gains"], held["reverb"]]
-                                      for effect, volume, pitch in asked
-                                      for held in voice_trace.call(tables, effect, bank, volume, pitch)]
+                                      for effect, volume, pitch, sides in asked
+                                      if bank in tables.effects.get(effect, (None, {}))[1]
+                                      for held in voice_trace.call(tables, effect, bank, volume, pitch, sides=sides)]
                             lines.append(js([game, kind, entry["id"], bank, dice,
-                                             [[volume, pitch] for _, volume, pitch in asked], voiced]))
+                                             [[sides or volume, pitch] for _, volume, pitch, sides in asked], voiced]))
         return lines
 
     def test_the_digest_the_test_holds_a_press_of_every_sound_of_the_catalogue_to_is_its_games_models(self):

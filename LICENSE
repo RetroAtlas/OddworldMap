@@ -5,9 +5,10 @@ This notice covers the code written for this project. The vendored MDEC decoder
 under tools/ carries its own authors' copyright under this same licence, stated in
 its file header; two decoders under tools/oddmap, decode_psx67 in sprites.py and
 decompress_4or5 in image.py, are ports from paulsapps/alive under the MIT licence,
-whose notice closes this file; and the extracted game imagery and sound are under
-neither, never having been this project's to license. The Credits & licensing
-section of README.md states the apportionment per tree.
+whose notice closes this file; and the extracted game imagery and sound, the
+samples of every sound the map and its encyclopedia cards play as each level's
+bank holds them, are under neither, never having been this project's to license.
+The Credits & licensing section of README.md states the apportionment per tree.
 
                     GNU GENERAL PUBLIC LICENSE
                        Version 2, June 1991

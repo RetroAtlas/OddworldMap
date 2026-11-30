@@ -64,6 +64,9 @@ const picks = (held, s) =>
       Array.from({ length: 256 }, (_, b) => worked(v, b) === s.of[b % s.of.length]).every(Boolean),
   );
 
+// whether a statement's number, roll or pick is one value a row lists
+export const plays = (held, s) => s !== undefined && (says(held, s) || picks(held, s));
+
 // the calls that hand the player no pitch, which is then the effect's own row's
 const UNPITCHED = ["plain", "camera", "sided"];
 // the routines a brain's statement can be made through
