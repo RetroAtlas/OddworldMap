@@ -148,7 +148,7 @@ test("spu: a body's grid is the model's voice of it at the pitch its fineness gi
   assert.equal(SOUND_GRID, 4);
   for (const [file, count, sha, sounds, first, last, fewer, coarser] of GRIDS) {
     const held = shipped(file);
-    const drawn = grid(held);
+    const drawn = grid(held, SOUND_GRID);
     assert.ok(drawn instanceof Float32Array, file);
     const frames = drawn.subarray(0, count).map((part) => part * 0x8000);
     assert.ok(frames.every(Number.isInteger), file);
@@ -160,7 +160,6 @@ test("spu: a body's grid is the model's voice of it at the pitch its fineness gi
     );
     assert.deepEqual([...frames.subarray(sounds, sounds + 12)], first, file);
     assert.deepEqual([...frames.subarray(-4)], last, file);
-    assert.deepEqual([...grid(held, 4)], [...drawn], file);
     const half = grid(held, 2);
     assert.equal(digest(half.subarray(0, fewer).map((part) => part * 0x8000)), coarser, file);
     assert.equal(half.length, fewer + 2, file);
@@ -169,16 +168,16 @@ test("spu: a body's grid is the model's voice of it at the pitch its fineness gi
 
 test("spu: a grid ends on two frames of silence", () => {
   for (const [file, count] of GRIDS) {
-    const drawn = grid(shipped(file));
+    const drawn = grid(shipped(file), SOUND_GRID);
     assert.equal(drawn.length, count + 2, file);
     assert.deepEqual([...drawn.subarray(count)], [0, 0], file);
   }
 });
 
-test("spu: a grid is refused where its fineness gives no pitch, and of a body that goes round", () => {
-  for (const finer of [3, 0, -4, 0.5, 8192, NaN])
+test("spu: a grid is refused where its fineness gives no pitch or none is handed, and of a body that goes round", () => {
+  for (const finer of [3, 0, -4, 0.5, 8192, NaN, undefined])
     assert.throws(() => grid(ONCE, finer), /no pitch a voice is drawn at/, `${finer}`);
-  assert.throws(() => grid(WAVE), /never ends/);
+  assert.throws(() => grid(WAVE, SOUND_GRID), /never ends/);
 });
 
 test("spu: a voice asked for by its frames is given so many, silent past its end", () => {
@@ -211,7 +210,7 @@ test("spu: every body the site ships decodes to the model's samples and is drawn
     const held = shipped(file);
     const { end, repeat, start } = shape(held);
     const { samples, loop } = decode(held);
-    const frames = grid(held).subarray(0, -2);
+    const frames = grid(held, SOUND_GRID).subarray(0, -2);
     assert.deepEqual([repeat, loop], [false, null], file);
     return JSON.stringify([
       file,

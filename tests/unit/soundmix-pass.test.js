@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { SOUND_GRID } from "../../public/js/config.js";
 import {
   asking,
   bodyBuffer,
@@ -491,7 +492,7 @@ test("soundmix: a body's bytes become a buffer of its grid, one channel at the S
     const bytes = new Uint8Array(readFileSync(new URL(`../../public/${LONG}`, import.meta.url)));
     const made = bodyBuffer(bytes);
     assert.deepEqual(made.shape, { length: 15747, sampleRate: 44100 });
-    assert.deepEqual(made.copied, [grid(bytes), 0]);
+    assert.deepEqual(made.copied, [grid(bytes, SOUND_GRID), 0]);
   } finally {
     if (was === undefined) delete globalThis.AudioBuffer;
     else globalThis.AudioBuffer = was;

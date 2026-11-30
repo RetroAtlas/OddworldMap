@@ -20,7 +20,7 @@ class PortLiterals(Literals):
     bodies the test makes up"""
     READ = 8                        # the bodies the test reads off the site: one more is a run to make here
     # how often the test asks each thing a model answers: once more is a run for a test here to make
-    ASKED = {"decode": 9, "ends": 4, "gauss": 1, "grid": 7, "place": 1, "shape": 6, "step": 1, "stream": 2,
+    ASKED = {"decode": 9, "ends": 4, "gauss": 1, "grid": 6, "place": 1, "shape": 6, "step": 1, "stream": 2,
              "taken": 3, "voice": 17}
 
     @classmethod
@@ -66,7 +66,7 @@ class PortLiterals(Literals):
                     "return [...new Set(banks.flatMap((bank) => bank.tones.map((tone) => tone.file)))].sort();});")
         self.stands(self.spu, "const lines = named.map((file) => {const held = shipped(file); "
                     "const {end, repeat, start} = shape(held); const {samples, loop} = decode(held); "
-                    f"const frames = grid(held).subarray(0, -{pad}); "
+                    f"const frames = grid(held, SOUND_GRID).subarray(0, -{pad}); "
                     "assert.deepEqual([repeat, loop], [false, null], file); "
                     "return JSON.stringify([file, end, start, samples.length, digest(samples), frames.length, "
                     "digest(frames.map((part) => part * 0x8000))]);}); "
@@ -85,13 +85,12 @@ class PortLiterals(Literals):
     def test_the_grids_the_test_draws_of_a_shipped_body_are_the_models_voice_at_each_grids_pitch(self):
         coarse = int(self.one(self.spu, r"const half = grid\(held, (\d+)\);"))
         pad = int(self.one(self.spu, r"assert\.equal\(drawn\.length, count \+ (\d+), file\);"))
-        self.stands(self.spu, "const drawn = grid(held); assert.ok(drawn instanceof Float32Array, file); "
+        self.stands(self.spu, "const drawn = grid(held, SOUND_GRID); assert.ok(drawn instanceof Float32Array, file); "
                     "const frames = drawn.subarray(0, count).map((part) => part * 0x8000); "
                     "assert.ok(frames.every(Number.isInteger), file); assert.equal(digest(frames), sha, file); "
                     "assert.equal(frames.findIndex((frame) => frame !== 0), sounds, file); "
                     "assert.deepEqual([...frames.subarray(sounds, sounds + 12)], first, file); "
                     "assert.deepEqual([...frames.subarray(-4)], last, file); "
-                    f"assert.deepEqual([...grid(held, {voice_trace.GRID})], [...drawn], file); "
                     f"const half = grid(held, {coarse}); "
                     "assert.equal(digest(half.subarray(0, fewer).map((part) => part * 0x8000)), coarser, file); "
                     f"assert.equal(half.length, fewer + {pad}, file);")
@@ -193,7 +192,7 @@ class PortLiterals(Literals):
         self.assertEqual(endless, [("ONCE", "0"), ("WAVE", "0x400")])
         for name, at in endless:
             self.refused("never ends", spu.voice, self.bodies[name], int(at, 0))
-        self.stands(self.spu, "assert.throws(() => grid(WAVE), /never ends/);")
+        self.stands(self.spu, "assert.throws(() => grid(WAVE, SOUND_GRID), /never ends/);")
         self.refused("never ends", spu.voice, self.bodies["WAVE"], 0x1000 // voice_trace.GRID)
 
     def test_the_shapes_and_the_refusals_the_test_holds_of_flags_alone_are_the_models(self):

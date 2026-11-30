@@ -600,6 +600,7 @@ test("the hum a pass hears of a hint fly reaches the destination as its body alo
       const mixed = await import(u("chrome/soundmix.js"));
       const { bankOf } = await import(u("model/soundcards.js"));
       const spu = await import(u("engine/spu.js"));
+      const { SOUND_GRID } = await import(u("config.js"));
       const render = await import(u("painter/render.js"));
       const spriteart = await import(u("painter/spriteart.js"));
       const { stepped } = await import(u("painter/spritepaint.js"));
@@ -610,7 +611,7 @@ test("the hum a pass hears of a hint fly reaches the destination as its body alo
         buffers = new Map();
       for (const file of mixed.bodyFiles(sounds, bank, ["HintFly"])) {
         const bytes = new Uint8Array(await (await fetch(file)).arrayBuffer());
-        grids.set(file, spu.grid(bytes));
+        grids.set(file, spu.grid(bytes, SOUND_GRID));
         buffers.set(file, mixed.bodyBuffer(bytes));
       }
       const deadline = Date.now() + 4000;

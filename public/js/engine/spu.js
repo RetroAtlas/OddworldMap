@@ -163,7 +163,7 @@ export function voice(body, pitch, frames = null) {
 }
 
 // a body's voice at so many frames to a sample, as parts of one: what a browser plays along a line
-export function grid(body, finer = SOUND_GRID) {
+export function grid(body, finer) {
   if (!(Number.isInteger(finer) && finer > 0 && Number.isInteger(0x1000 / finer)))
     throw new Error(`${finer} frames to a sample is no pitch a voice is drawn at`);
   const frames = voice(body, 0x1000 / finer);

@@ -1,6 +1,6 @@
 // The listener a view elects, the zoom's gain, a page's silences and a pass over a paint's records.
 
-import { LOGIC_FPS, PREVIEW_GAIN, SPRITE_ZOOM } from "../config.js";
+import { LOGIC_FPS, PREVIEW_GAIN, SOUND_GRID, SPRITE_ZOOM } from "../config.js";
 import { SOUNDS } from "../engine/brains.js";
 import { audible, heardAs } from "../engine/hearing.js";
 import { resolveSounds } from "../engine/motion.js";
@@ -206,7 +206,7 @@ export function voices(heard, sounds, bank) {
 }
 
 // a body's bytes as what a voice of it plays: its grid, at the rate the SPU gives its frames
-export const bodyBuffer = (bytes) => buffer(grid(bytes), HERTZ);
+export const bodyBuffer = (bytes) => buffer(grid(bytes, SOUND_GRID), HERTZ);
 
 const EFFECTS = "effects"; // the bus the objects' sounds play on
 const BLANKS = 2; // the vertical blanks to a tick of the engine's
