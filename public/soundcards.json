@@ -1589,7 +1589,7 @@
      "id": "as-it-stamps",
      "label": "As it stamps",
      "group": "Fighting",
-     "pending": "M3",
+     "pending": "M5",
      "calls": [
       {
        "call": "532df19c2a85@80",
@@ -4812,7 +4812,7 @@
      "id": "as-it-stamps",
      "label": "As it stamps",
      "group": "Fighting",
-     "pending": "M3",
+     "pending": "M5",
      "calls": [
       {
        "call": "4c6216b56f7c@140",

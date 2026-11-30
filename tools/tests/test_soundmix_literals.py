@@ -154,14 +154,21 @@ class PortLiterals(Literals):
 
     @staticmethod
     def rolled(low, high, dice):
-        """the engine's roll between two ends on the next of a press's dice, or the end where they meet"""
-        low, high = sorted((low, high))
-        if low == high:
-            return high
-        span = high - low
-        if span < sounds.WIDE:
-            return low + next(dice) % (span + 1)
-        return low + (257 * next(dice)) % (span + 1)
+        """the engine's roll between two ends on a press's dice, or the end where they meet, as the model rolls"""
+        world = voice.World("AO", ())
+        world.byte = lambda: next(dice)
+        return world.roll(low, high)
+
+    @staticmethod
+    def ends(call):
+        """[(the bytes that bring a roll to its low end, those that bring it to its high)] for each roll of a
+        call's in the order its rolls take them: two for a span past a byte, the span's signed number below and
+        above, and for a pick of a pitch's values the byte naming the last"""
+        spans = [abs(v[1] - v[0]) for v in (call.get("volume"), call.get("pitch"))
+                 if isinstance(v, list) and v[0] != v[1]]
+        out = [([0], [span]) if span < sounds.WIDE else ([-span >> 8 & 255, -span & 255], [span >> 8, span & 255])
+               for span in spans]
+        return out + ([([0], [len(call["pitch"]["of"]) - 1])] if isinstance(call.get("pitch"), dict) else [])
 
     def pressed(self, calls, dice):
         """[(the effect, the volume, the pitch or None, the sides or None)] a press asks of an entry's calls on
@@ -192,12 +199,10 @@ class PortLiterals(Literals):
                     calls = entry["calls"]
                     banks = sorted({bank for call in calls if call["effect"] in tables.effects
                                     for bank, toned in tables.effects[call["effect"]][1].items() if toned})
-                    high = [span for call in calls for span in
-                            [b - a for v in (call.get("volume"), call.get("pitch"))
-                             if isinstance(v, list) and v[0] != v[1] for a, b in [v]] +
-                            ([len(call["pitch"]["of"]) - 1] if isinstance(call.get("pitch"), dict) else [])]
+                    rolled = [both for call in calls for both in self.ends(call)]
+                    low, high = ([byte for both in rolled for byte in both[end]] for end in (0, 1))
                     for bank in banks:
-                        for dice in ([0], high) if high else ([0],):
+                        for dice in (low, high) if rolled else ([0],):
                             asked = self.pressed(calls, dice)
                             voiced = [[held["file"], held["rate"], *held["gains"], held["reverb"]]
                                       for effect, volume, pitch, sides in asked

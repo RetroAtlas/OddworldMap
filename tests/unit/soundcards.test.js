@@ -304,15 +304,6 @@ test("soundcards.json: every value a census row an entry names lists, as its obj
   }
 });
 
-test("soundcards.json: an entry whose call hands a pitch rolled over 256 or more is a milestone's", () => {
-  // a roll that wide takes two bytes of the console's dice, which a press does not roll; a plain
-  // call rolls its row's own range, which the emit refuses where it is that wide
-  for (const { game, type, entry } of ENTRIES)
-    for (const { routine, pitch } of entry.calls)
-      if (routine === "pitched" && Array.isArray(pitch) && Math.abs(pitch[1] - pitch[0]) >= 256)
-        assert.ok(entry.pending, `${game} ${type} "${entry.label}"`);
-});
-
 test("soundcards.json: an entry is marked as the map's where a brain or a cycle states each of its calls, and every sound one states is a call of its card's", () => {
   const said = (s) => statements.some((t) => isDeepStrictEqual(t, s));
   for (const { game, type, entry } of ENTRIES)

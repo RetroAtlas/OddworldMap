@@ -14,15 +14,14 @@ export const BRAINS = {};
 export const MOTIONS = {};
 export const SOUNDS = {};
 
-// Math_RandomRange: equal ends roll nothing, a range past a byte rolls twice
+// the engine's roll: a span past a byte takes two, read as one signed number keeping its sign
 export function randomRange(st, rnd, min, max) {
   if (min > max) [min, max] = [max, min];
   const range = max - min;
   if (range === 0) return max;
   if (range < 256) return min + (rnd() % (range + 1));
-  const b = rnd();
-  st.seed++;
-  return min + ((257 * b) % (range + 1));
+  const pair = (((rnd() << 8) | rnd()) << 16) >> 16;
+  return min + Math.sign(pair) * (Math.abs(pair) % (range + 1));
 }
 
 // the engine's player asked for an effect once, by its word: the asking is

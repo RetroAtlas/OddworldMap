@@ -91,8 +91,9 @@ def bank_file(game, name, text):
 
 def wide(row):
     """why a row is one a port cannot voice yet, or None: a range of pitch
-    that spans 256 or more, whose roll takes two bytes of the dice, which a
-    port rolls as the PC build does"""
+    that spans 256 or more, whose roll takes two bytes of the dice and lands
+    as far under its low end as above it, past the range a tone's pitch is
+    held to the table over"""
     low, high = sorted((row.pitch_min, row.pitch_max))
     return f"a pitch rolled between {low} and {high}, which takes two bytes of the dice" if high - low >= WIDE else None
 

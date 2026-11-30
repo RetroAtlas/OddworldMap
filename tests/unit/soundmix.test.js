@@ -274,13 +274,22 @@ const rolls = (dice) => {
   let n = 0;
   return () => dice[n++ % dice.length];
 };
-// the ends of a call's volume and pitch where it rolls them, each as its span, and the byte that
-// names the last of a pitch's values where it picks one
-const spans = (call) => [
+// the bytes that bring each roll of a call's to its low end and to its high, in the order its rolls
+// take them: a span past a byte takes two, the signed number of the span below and above, and a pick
+// of a pitch's values the byte naming the last
+const ends = (call) => [
   ...[call.volume, call.pitch]
     .filter((v) => Array.isArray(v) && v[0] !== v[1])
-    .map(([a, b]) => b - a),
-  ...(call.pitch?.of ? [call.pitch.of.length - 1] : []),
+    .map(([a, b]) => Math.abs(b - a))
+    .map((span) =>
+      span < 256
+        ? [[0], [span]]
+        : [
+            [(-span >> 8) & 255, -span & 255],
+            [span >> 8, span & 255],
+          ],
+    ),
+  ...(call.pitch?.of ? [[[0], [call.pitch.of.length - 1]]] : []),
 ];
 // each game's index and its banks' files, by the bank
 const INDEXES = { AO: pub("sounds_ao.json"), AE: pub("sounds_ae.json") };
@@ -301,9 +310,10 @@ function pressLines(cards) {
       for (const { id, calls } of entries) {
         const sounds = INDEXES[game];
         const banks = new Set(calls.flatMap(({ effect }) => sounds.sounds[effect]?.in ?? []));
-        const high = calls.flatMap(spans);
+        const rolled = calls.flatMap(ends);
+        const [low, high] = [0, 1].map((end) => rolled.flatMap((both) => both[end]));
         for (const bank of [...banks].sort())
-          for (const dice of high.length ? [[0], high] : [[0]]) {
+          for (const dice of rolled.length ? [low, high] : [[0]]) {
             const asked = pressed(calls, rolls(dice)).map((call) => [
               call.sides ?? call.volume,
               call.pitch,
@@ -317,13 +327,13 @@ function pressLines(cards) {
       }
   return lines;
 }
-const PRESSED = "91d148ddefeec068cef7606eb687af3e5e6e744f";
+const PRESSED = "5a49a637a68b31b9228a68962df207ee1959bdcf";
 // presses chosen for what they exercise, each told as a line above: the hum at either end of its
 // rolls, in a bank that plays the long body and in the one that plays the short, a tick sent to the
 // reverb and one kept dry, and Exoddus's blip, which asks for its row's own volume
 // prettier-ignore
 const PRESSES = [
-  ["AO", "HintFly", "circling", "E1SNDFX", [0], [[18, -127]], [["sounds/ao/e65f2a6fe42f.vb", 0.943359375, 0.020079340785741806, 0.020079340785741806, true]]],
+  ["AO", "HintFly", "circling", "E1SNDFX", [0, 0], [[18, -127]], [["sounds/ao/e65f2a6fe42f.vb", 0.943359375, 0.020079340785741806, 0.020079340785741806, true]]],
   ["AO", "HintFly", "circling", "E1SNDFX", [6, 254], [[24, 127]], [["sounds/ao/e65f2a6fe42f.vb", 1.0546875, 0.0357033871114254, 0.0357033871114254, true]]],
   ["AO", "HintFly", "spelling", "MLSNDFX", [6], [[30, null]], [["sounds/ao/70dce2fd71b6.vb", 1, 0.055782727897167206, 0.055782727897167206, true]]],
   ["AO", "UXB", "red", "RFSNDFX", [0], [[35, null]], [["sounds/ao/c26623e8284f.vb", 4, 0.047055233269929886, 0.047055233269929886, true]]],
