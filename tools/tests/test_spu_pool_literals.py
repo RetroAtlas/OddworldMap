@@ -20,18 +20,19 @@ class PortLiterals(Literals):
     """the voice the test has a pool give each tone, and the voices its runs leave, are the model's, over
     pools the test makes up"""
     # how often the test asks each thing the model answers: once more is a run for a test here to make
-    ASKED = {"allot": 4, "blank": 2, "pool": 5}
+    ASKED = {"allot": 4, "blank": 2, "off": 1, "pool": 5, "stop": 1}
 
     def told(self, world):
         """every voice of a model's library as the test tells a pool's, end to end"""
         return [word for held in world.voices for word in (int(held.on), held.level, held.priority, held.age)]
 
     def replay(self, game, mask, rest, stood, steps):
-        """(the model's library, the place each tone is given, or None) for a run of the test's: voices stood
-        by hand, the mask of the voices kept, then each step, a tone keyed through a program of its priority's
-        own or a blank at the levels the step says"""
+        """(the model's library, what each step answers) for a run of the test's: voices stood by hand, the
+        mask of the voices kept, then each step, a tone keyed through a program of its priority's own and
+        answered by the place it is given, or None, a voice keyed off by its place and answered by the key-off,
+        the game's stop of the voices of a mask, or a blank at the levels the step says"""
         tokens = steps.split(" ")
-        tones = sorted({int(token) for token in tokens if not token.startswith("~")})
+        tones = sorted({int(token) for token in tokens if token[0] not in "~xs"})
         bank = voice.made_up({number: (127, voice.CENTRE, 1, [dict(priority=priority)])
                               for number, priority in enumerate(tones)}, (16,))
         world = voice.World(game, ())
@@ -46,6 +47,12 @@ class PortLiterals(Literals):
         given = []
         for token in tokens:
             blank = re.fullmatch(BLANK, token)
+            if token[0] == "x":
+                given.append(world.key_off(int(token[1:])))
+                continue
+            if token[0] == "s":
+                world.stop(int(token[1:], 16))
+                continue
             if not blank:
                 keyed = world.key_on(number, tones.index(int(token)), 60, 100, 100)
                 given.append(None if keyed == -1 else keyed.bit_length() - 1)
@@ -66,7 +73,9 @@ class PortLiterals(Literals):
                     "{const [on, level, priority, age] = named.get(place) ?? rest ?? []; if (on !== undefined) "
                     "Object.assign(voice, {on: on === 1, level, priority, age});}); const given = []; "
                     'for (const step of steps.split(" ")) {const [, sounding, level, times] = /^' + BLANK
-                    + "$/.exec(step) ?? []; if (sounding === undefined) given.push(allot(kept, Number(step))); "
+                    + '$/.exec(step) ?? []; if (step[0] === "x") given.push(off(kept, Number(step.slice(1)))); '
+                    'else if (step[0] === "s") stop(kept, parseInt(step.slice(1), 16)); '
+                    "else if (sounding === undefined) given.push(allot(kept, Number(step))); "
                     "else for (let n = 0; n < Number(times ?? 1); n++) blank(kept, kept.voices.map((_, place) => "
                     "(parseInt(sounding, 16) >> place) & 1 ? Number(level ?? SOUNDING) : 0));} "
                     "return [kept, given];}")
@@ -77,7 +86,7 @@ class PortLiterals(Literals):
                     "assert.equal(digest(told(kept)), sha, JSON.stringify(told(kept)));});")
 
     def test_the_voice_the_test_has_a_pool_give_each_tone_and_the_voices_it_leaves_are_the_models(self):
-        runs = self.table(self.pool, "const RUNS = ", ";", 44)
+        runs = self.table(self.pool, "const RUNS = ", ";", 51)
         for title, game, mask, rest, stood, steps, answers, on, sha in runs:
             with self.subTest(run=title):
                 world, given = self.replay(game, mask, rest, stood, steps)

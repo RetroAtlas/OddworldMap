@@ -237,6 +237,18 @@ export function allot(kept, priority) {
   return place;
 }
 
+// the library's key-off of a voice by its place, which the blanks let go once silent, or -1 past them
+export function off(kept, place) {
+  if ((place & 0xffff) >= VOICES) return -1;
+  kept.voices[place & 0xffff].on = false;
+  return 0;
+}
+
+// the game's stop of the voices of a mask, each keyed off by its place
+export function stop(kept, mask) {
+  for (let place = 0; place < VOICES; place++) if ((mask >> place) & 1) off(kept, place);
+}
+
 // a vertical blank of a pool's, handed the level each voice stands at: a voice found silent at each
 // of a round's places but its last is let go
 export function blank(kept, levels) {

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { SOUNDING, allot, blank, pool } from "../../public/js/engine/voice.js";
+import { SOUNDING, allot, blank, off, pool, stop } from "../../public/js/engine/voice.js";
 
 // the SHA-1 of numbers written out with commas between
 const digest = (words) => createHash("sha1").update(words.join(",")).digest("hex");
@@ -10,10 +10,12 @@ const digest = (words) => createHash("sha1").update(words.join(",")).digest("hex
 const told = (kept) =>
   kept.voices.flatMap((voice) => [voice.on ? 1 : 0, voice.level, voice.priority, voice.age]);
 
-// a pool of a game's with voices stood by hand, put through steps: [the pool, the place each tone
-// was given]. A step is a tone's priority, or a blank: `~` and in hexadecimal the voices it finds
-// sounding, a bit each, the rest silent, then `@` and their level where it is not the one a voice is
-// keyed at, then `*` and how many such blanks run
+// a pool of a game's with voices stood by hand, put through steps: [the pool, what each step answers].
+// A step is a tone's priority, answered by the place it was given; `x` and a place, the library's
+// key-off of the voice there, answered too; `s` and in hexadecimal a mask, the game's stop of its
+// voices; or a blank: `~` and in hexadecimal the voices it finds sounding, a bit each, the rest
+// silent, then `@` and their level where it is not the one a voice is keyed at, then `*` and how many
+// such blanks run
 function run(game, mask, rest, stood, steps) {
   const kept = pool({ game });
   if (mask) kept.reserved = mask;
@@ -26,7 +28,9 @@ function run(game, mask, rest, stood, steps) {
   const given = [];
   for (const step of steps.split(" ")) {
     const [, sounding, level, times] = /^~([0-9a-f]+)(?:@(\d+))?(?:\*(\d+))?$/.exec(step) ?? [];
-    if (sounding === undefined) given.push(allot(kept, Number(step)));
+    if (step[0] === "x") given.push(off(kept, Number(step.slice(1))));
+    else if (step[0] === "s") stop(kept, parseInt(step.slice(1), 16));
+    else if (sounding === undefined) given.push(allot(kept, Number(step)));
     else
       for (let n = 0; n < Number(times ?? 1); n++)
         blank(
@@ -41,8 +45,8 @@ function run(game, mask, rest, stood, steps) {
 
 // [what a run shows, its game, the voices kept from the library, a bit each, every voice not named
 // as it is on, its level, its priority and its age, or none for the set-up's own, the voices named,
-// each its place and those four, end to end, the steps, the place each tone is given, the voices
-// left on, a bit each, and the digest of every voice]
+// each its place and those four, end to end, the steps, what each step answers, the voices left on, a
+// bit each, and the digest of every voice]
 const RUNS = [
   [
     "a pool as the set-up leaves it gives its voices in their order",
@@ -527,6 +531,83 @@ const RUNS = [
     [1],
     2,
     "0edee0704836232912c800de9b335596d7e59259",
+  ],
+  [
+    "a voice keyed off is no longer on, and is given again only once the blanks have let it go",
+    "AO",
+    0,
+    null,
+    [],
+    "5 5 5 x1 5 ~d*16 5",
+    [0, 1, 2, 0, 3, 1],
+    15,
+    "8d3401e6fd7195c12353ec4f84a1654fe38c30a0",
+  ],
+  [
+    "a key-off past the last voice keys none off, and one past sixteen bits keys off the voice its low sixteen name",
+    "AO",
+    0,
+    null,
+    [],
+    "5 5 x24 x65537 x65560 5",
+    [0, 1, -1, 0, -1, 2],
+    5,
+    "65a828151f89e7866416d83ac3fb0905e7b65a06",
+  ],
+  [
+    "a voice keyed off and still sounding ranks by its priority, its level and its age as one on does",
+    "AE",
+    0,
+    [1, 32767, 5, 3],
+    [3, 1, 32767, 5, 9],
+    "x7 5",
+    [0, 3],
+    16777087,
+    "196ebc2bd491eced94652a4975207734f2992a2d",
+  ],
+  [
+    "the game's stop keys off every voice its mask sets, and a bit past the last voice none",
+    "AO",
+    0,
+    null,
+    [],
+    "5 5 5 5 s1000005 ~a*16 5 5 5",
+    [0, 1, 2, 3, 0, 2, 4],
+    31,
+    "7a216fc0af485eca6a1ed5c1796b2f16e2546cb7",
+  ],
+  [
+    "Exoddus's key-off by place and its stop key off the voices its mask keeps",
+    "AE",
+    6,
+    [1, 32767, 5, 3],
+    [],
+    "x1 s4",
+    [0],
+    16777209,
+    "eb725c00b5327862cab6ac9240e5e2806f9f0719",
+  ],
+  [
+    "a voice keyed off again answers none and stays off",
+    "AO",
+    0,
+    null,
+    [],
+    "5 x0 x0 ~0*16 5",
+    [0, 0, 0, 0],
+    1,
+    "f5af3ad2d9fc18f971d4d17174dff12018ce3cf2",
+  ],
+  [
+    "the game's stop of every voice keys each off, the last among them",
+    "AO",
+    0,
+    [1, 32767, 5, 3],
+    [],
+    "sffffff",
+    [],
+    0,
+    "f741ac9a181f55aad51ac6e138cc9ef77d58ab9e",
   ],
 ];
 
