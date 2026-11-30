@@ -4,14 +4,24 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { SOUND_GRID } from "../../public/js/config.js";
 import {
+  RELEASE,
   decode,
   ends,
+  envelope,
   gauss,
   grid,
+  heard,
+  keyOff,
+  levelled,
+  mute,
+  newEnvelope,
   place,
+  rate,
+  run,
   shape,
   step,
   stream,
+  tick,
   voice,
 } from "../../public/js/engine/spu.js";
 
@@ -524,4 +534,245 @@ test("spu: a voice's counter steps by its pitch, held at the fastest, past thirt
     [9, 66560, 5, 64],
   ])
     assert.deepEqual(place(frame, at), [newest, index], `frame ${frame} at ${at}`);
+});
+
+// the frames whose level is not the one before it, each with that level
+const stepsOf = (levels) =>
+  [...levels].flatMap((level, at) => (level === (at ? levels[at - 1] : 0) ? [] : [[at, level]]));
+
+// [how many frames a pair the site ships is run for, the frame it is keyed off at], and a digest a
+// game of a line a pair: [the words, the frames, the frame keyed off at, the digest of its levels]
+const [RUN, OFF] = [0x4000, 0x2000];
+const CARRIED = {
+  AO: "f1897677f6d499c0c6e535ff6824461e758bd7a2",
+  AE: "da254ed40953b7b283d7145a34c56791a37d0fdb",
+};
+
+test("spu: every pair of envelope words the site ships stands at the model's level each frame, keyed off halfway, as a digest of a line a pair", () => {
+  for (const game of ["AO", "AE"]) {
+    const banks = Object.values(opened(`sounds_${game.toLowerCase()}.json`).banks).map(opened);
+    const words = banks.flatMap((bank) => bank.tones.map(({ adsr1, adsr2 }) => [adsr1, adsr2]));
+    const pairs = [...new Map(words.map((pair) => [pair.join("/"), pair])).values()].sort(
+      ([a, b], [c, d]) => a - c || b - d,
+    );
+    const lines = pairs.map(([adsr1, adsr2]) =>
+      JSON.stringify([adsr1, adsr2, RUN, OFF, digest(envelope(adsr1, adsr2, RUN, 0, OFF))]),
+    );
+    assert.equal(createHash("sha1").update(lines.join("\n")).digest("hex"), CARRIED[game], game);
+  }
+});
+
+// the courses of the pairs the cards' sounds that swell, ring out or are held take, from the clock's
+// none: [the words, the frames, the frame keyed off at, how many steps, the digest of its levels, the
+// first frame at the top, the first frame of none]
+const COURSES = [
+  [0x80ff, 0xdaeb, 145530, null, 9, "cf9d30bdbdc5cde74a9b4b717502ac6e35de7ef1", 5, null],
+  [0x80ff, 0xceab, 110000, null, 13383, "4cbb7ddadb6a1afefd70d9d112de776ee34e37be", 5, 107042],
+  [0x80ff, 0xceab, 30000, 19110, 11708, "2820ba0d246ca1b682facfe9212fd209d323d05e", 5, 28426],
+  [0x80c0, 0xc020, 20000, null, 9100, "561088284cda0a60dc54110725acba2d83512298", 5, 18185],
+  [0x80c0, 0xc026, 20000, null, 9100, "561088284cda0a60dc54110725acba2d83512298", 5, 18185],
+  [0x80c0, 0xc0a3, 20000, null, 9104, "2633bee31617fb5f5f62c6ed99667d4b77b69ce7", 5, 18189],
+  [0x80cf, 0xc020, 100, null, 20, "9dbd45ad8f557bb87ba7ac5bd69b45cce14e0028", 5, 21],
+  [0x80e3, 0xc9a0, 45000, null, 8336, "69f675442db3f2cf29b6c8e2e7b9f0bd923c9158", 5, 43257],
+  [0x80e3, 0xc9a3, 45000, null, 8336, "69f675442db3f2cf29b6c8e2e7b9f0bd923c9158", 5, 43257],
+  [0x80e3, 0xc9a6, 45000, null, 8336, "69f675442db3f2cf29b6c8e2e7b9f0bd923c9158", 5, 43257],
+  [0xaaff, 0xdfe6, 10000, null, 4097, "d8d9982820849de4ca43f543d53ed9c677e0f5de", 5734, null],
+  [0xafff, 0xdfe6, 20000, null, 8193, "61f6880698c8b726da10e29f90bc507e9ebd2a87", 14334, null],
+  [0xb0ff, 0xdfe6, 20000, null, 4682, "7c664afe82f60e5d190b8ddcce91f9c347260f76", 16378, null],
+  [0xb477, 0xd16d, 640000, null, 14009, "d9b0359958a963113bb9208f9d12ee52d5a31845", 32754, 618562],
+  [0xbebf, 0x5170, 500000, null, 11235, "a8c9d41a3a39e1afc668a6367e81ed92fbb567be", 183426, 482946],
+  [0xbebf, 0x51f0, 620000, null, 13107, "b180d58c545188c15bb9af2fa56bdf77bb816cbc", 183426, 602754],
+  [0xbebf, 0xd170, 980000, null, 18690, "e345b9d8ba7f36774da0b524973d892051559e76", 183426, 960066],
+  [0x80ff, 0x5feb, 44768, 32768, 11136, "b2edc9d6a1b1620f2572d5753370bf6d20ae77cc", 5, 43898],
+  [0x80ff, 0xdfeb, 44768, 32768, 11136, "b2edc9d6a1b1620f2572d5753370bf6d20ae77cc", 5, 43898],
+  [0x80ff, 0xdff0, 394768, 32768, 11136, "ce727854046e144abeb0f8bc2854bd5e53590a74", 5, 388930],
+  [0x80ff, 0x5fcb, 37768, 32768, 4100, "e9e690f107b9ca8e3cccdffad3f88eba423ac50b", 5, 36862],
+  [0x80ff, 0xdfed, 78768, 32768, 11136, "8e1ddd646b625cbca20b26cc5b616642d7100732", 5, 77290],
+  [0x80ff, 0x5fcd, 49768, 32768, 4100, "80b25e5795ac8abac3793b08422e0f4043ad839e", 5, 49146],
+];
+
+test("spu: a voice's envelope swells, rings out and releases as the model's at every pair of words such a sound takes", () => {
+  for (const [adsr1, adsr2, frames, off, count, sha, top, none] of COURSES) {
+    const levels = envelope(adsr1, adsr2, frames, 0, off);
+    const steps = stepsOf(levels);
+    const at = (level) => steps.find(([, held]) => held === level)?.[0] ?? null;
+    assert.deepEqual(
+      [levels.length, steps.length, digest(levels), at(0x7fff), at(0)],
+      [frames, count, sha, top, none],
+      `${adsr1.toString(16)}/${adsr2.toString(16)}`,
+    );
+  }
+});
+
+// pairs of the test's own, a rule each: [the words, the frames, the clock, the frame keyed off at,
+// the frame muted at, how many steps, the digest of its levels]
+const RULES = [
+  // an exponential rise under shift 10
+  [0xa0ff, 0x1fc0, 2000, 0, null, null, 1025, "a48e9532e0b87cbadae74619753092fc97c0bba0"],
+  // an exponential rise that comes to 0x6000 goes on at its whole step
+  [0x81ff, 0x1fc0, 40, 0, null, null, 4, "30581365881bbccff3d196fd8df7c138c99fd68a"],
+  // an exponential rise at shift 10
+  [0xa8ff, 0x1fc0, 4000, 0, null, null, 2877, "dc32f7afafff5e495bc6794825dae1fb66ea81c9"],
+  // an exponential rise from shift 11
+  [0xacff, 0x1fc0, 9000, 0, null, null, 4682, "fe3c2294679d112464a102a413c5cdbf6e168140"],
+  // a linear rise at shift 0
+  [0xff, 0x1fc0, 40, 0, null, null, 4, "5071a0764cd67a865e352908a7d1447e600b4d7e"],
+  // a linear rise past shift 11
+  [0x38ff, 0x1fc0, 40000, 0, null, null, 4682, "46166d26c7c11df437696be4066a15bb2f2da8fe"],
+  // a rise of field 3
+  [0x3ff, 0x1fc0, 20, 0, null, null, 5, "740348ff110d01a9a157232d63057cf698c82b7b"],
+  // an attack of all ones
+  [0x7fff, 0x1fc0, 100, 0, null, null, 0, "c45d01b195decd87a0bf097784fba6734005b8ea"],
+  // shift 31 of a lesser field
+  [0x7cff, 0x1fc0, 70000, 0, null, null, 3, "7f2a38198b80ff0c244eeaa3e86d6e24760c2153"],
+  // an exponential fall cut down
+  [0x8000, 0x1fc0, 60, 0, null, null, 8, "637dbbda6cce08a6f2aa9827f2928ec13b31b945"],
+  // a decay under its sustain level
+  [0x8037, 0x1fc0, 2000, 0, null, null, 15, "63a75856bc19019d57f5a4881fe57f655dcc56a9"],
+  // a sustain rising linear
+  [0x8000, 0xc00, 3000, 0, null, null, 1503, "72f49db2c8ce54caae9ddbc4e301343aea6713d4"],
+  // a sustain rising exponential
+  [0x8000, 0x8c00, 6000, 0, null, null, 3003, "cf5483098e77414891d5ba98a20a9298045995a8"],
+  // a sustain falling linear
+  [0x80ff, 0x4c00, 70000, 0, null, null, 4100, "80fe834a7312d322892a75a33bf81399d9302c1c"],
+  // a sustain falling exponential
+  [0x80ff, 0xcc00, 20000, 0, null, null, 9995, "2ee66bec3c12eaf840891c6a442c7157d733a106"],
+  // a rate past shift 26
+  [0x80ff, 0xdc00, 100000, 0, null, null, 8, "dc659fb1c10b59e8a9de8e0b778e24a8713c6d4c"],
+  // a linear release
+  [0x80ff, 0x1fc5, 700, 0, 100, null, 69, "f4a2d18cc00b067d3012de07b8bdf48bbeb912d2"],
+  // an exponential release
+  [0x80ff, 0x1fe5, 2000, 0, 100, null, 438, "d41f4ab1310bb1ff9845d3371fc45d5cb80d8f42"],
+  // a release of shift 31
+  [0x80ff, 0x1fdf, 400, 0, 100, null, 5, "53711e08b5949e7ffdbc640ebe9c27488dbf2ec4"],
+  // a key-off in the attack
+  [0xb0ff, 0x1fc5, 1000, 0, 300, null, 152, "f60824f711aa7799891e19b5730fce20356cb52e"],
+  // a key-off in the decay
+  [0x8070, 0x1fc5, 1000, 0, 30, null, 87, "cc7b36d23bd9d69165c0ff4a849eda3530ebae46"],
+  // a key-off in the sustain
+  [0x80ff, 0x4c05, 9000, 0, 5000, null, 2521, "420b5154ed61ffafec03ae0a314eca55e676fed9"],
+  // a key-off before the first step
+  [0x80ff, 0x1fc5, 20, 0, 0, null, 0, "b80de5d138758541c5f05265ad144ab9fa86d1db"],
+  // the mute
+  [0x80ff, 0x1fc0, 100, 0, null, 50, 6, "06083a41b9edc415b476cc5b5babc89e5ffa380b"],
+  // a mute and a key-off on one frame, the mute
+  [0x80ff, 0x1fc5, 100, 0, 50, 50, 6, "06083a41b9edc415b476cc5b5babc89e5ffa380b"],
+  // a slow attack on the clock at none
+  [0xb0ff, 0x1fc0, 500, 0, null, null, 249, "4d276a235a561bf424b99706e93517e886128da3"],
+  // a slow attack on the clock a sample on
+  [0xb0ff, 0x1fc0, 500, 1, null, null, 249, "de4110359aa48f41e1def604de2685a0344312fd"],
+];
+
+test("spu: an envelope steps as the model's by each of its rules", () => {
+  for (const [adsr1, adsr2, frames, clock, off, end, count, sha] of RULES) {
+    const levels = envelope(adsr1, adsr2, frames, clock, off, end);
+    const said = `${adsr1.toString(16)}/${adsr2.toString(16)} from ${clock}, off ${off}, muted ${end}`;
+    assert.deepEqual(
+      [levels.length, stepsOf(levels).length, digest(levels)],
+      [frames, count, sha],
+      said,
+    );
+  }
+});
+
+test("spu: a run of samples is what as many single samples come to, and a key-off and a mute stand until a run", () => {
+  for (const [adsr1, adsr2, frames, clock] of RULES) {
+    const [whole, single] = [newEnvelope(adsr1, adsr2, clock), newEnvelope(adsr1, adsr2, clock)];
+    run(whole, frames);
+    for (let n = 0; n < frames; n++) tick(single);
+    assert.deepEqual(whole, single, `${adsr1}/${adsr2} from ${clock}`);
+  }
+  const held = newEnvelope(0x80ff, 0x1fc0);
+  run(held, 100);
+  keyOff(held);
+  assert.deepEqual([held.phase, held.level], [RELEASE, 0x7ff7]);
+  mute(held);
+  assert.deepEqual([held.phase, held.level, tick(held)], [RELEASE, 0, 0]);
+});
+
+test("spu: a phase steps by its words, its shift and the level, and never at all ones", () => {
+  for (const [adsr1, adsr2, phase, level, stepped] of [
+    [0x80ff, 0x1fc0, 0, 0x0, [14336, 1]],
+    [0x80ff, 0x1fc0, 0, 0x7000, [3584, 1]],
+    [0xa8ff, 0x1fc0, 0, 0x7000, [7, 2]],
+    [0xacff, 0x1fc0, 0, 0x7000, [7, 4]],
+    [0xb0ff, 0x1fc0, 0, 0x5000, [7, 2]],
+    [0x80ff, 0x1fc0, 1, 0x7fff, [-8, 16]],
+    [0x80ff, 0x1fc0, 1, 0x1, [-1, 16]],
+    [0x80ff, 0x1fc0, 2, 0x7ff7, null],
+    [0x80ff, 0x1fdf, 3, 0x7ff7, null],
+    [0x80ff, 0x1fe5, 3, 0x4000, [-256, 1]],
+    [0x80ff, 0x5f80, 2, 0x64, [-6, 32768]],
+    [0x80ff, 0xdc00, 2, 0x7fff, [-8, 32768]],
+    [0x7fff, 0x1fc0, 0, 0x0, null],
+    [0x7cff, 0x1fc0, 0, 0x0, [7, 32768]],
+  ])
+    assert.deepEqual(rate(adsr1, adsr2, phase, level), stepped, `${[adsr1, adsr2, phase, level]}`);
+});
+
+test("spu: a level multiplies a frame's sample as a part of 0x8000, cut down", () => {
+  for (const [sample, level, out] of [
+    [32767, 0x7fff, 32766],
+    [-32768, 0x7fff, -32767],
+    [-1, 0x1, -1],
+    [1000, 0x4000, 500],
+    [12345, 0x7ff7, 12341],
+    [-3, 0x5555, -2],
+    [0, 0x7fff, 0],
+  ])
+    assert.equal(levelled(sample, level), out, `${sample} at ${level}`);
+});
+
+// [a shipped body, its tone's words, the frame keyed off at, the frames heard at the hum's pitch,
+// their digest]
+const HUMMED = 0x400;
+const HEARD = [
+  [
+    "sounds/ao/e65f2a6fe42f.vb",
+    0x80ff,
+    0xdfe0,
+    null,
+    15745,
+    "b608d55401d763e155f706530c6b47dff3b68b62",
+  ],
+  [
+    "sounds/ao/e65f2a6fe42f.vb",
+    0x80ff,
+    0xdfe3,
+    9000,
+    15745,
+    "7932cbd283e993ff0e2001b5b31b9f41a55566b3",
+  ],
+  [
+    "sounds/ao/70dce2fd71b6.vb",
+    0x80ff,
+    0xdfe0,
+    null,
+    15521,
+    "890c0580b5abbe2c6abd46a2f7d34ac1bce80ae9",
+  ],
+];
+
+test("spu: a shipped body is heard at its tone's words as the model's voice of it at each frame's level", () => {
+  for (const [file, adsr1, adsr2, off, count, sha] of HEARD) {
+    const got = heard(shipped(file), HUMMED, adsr1, adsr2, null, 0, off);
+    assert.ok(got instanceof Int16Array, file);
+    assert.deepEqual([got.length, digest(got)], [count, sha], `${file} at ${adsr2}`);
+  }
+});
+
+test("spu: a body of the test's own is heard as the model's, round its loop and muted at its end", () => {
+  for (const [held, at, adsr1, adsr2, frames, clock, off, count, sha] of [
+    [WAVE, 0x1000, 0xb0ff, 0x1fe5, 3000, 0, 2000, 3000, "60a5f0b1bf18e9af74a7b51af1030608278b9ff3"],
+    [ONCE, 0x2000, 0x80ff, 0x1fc0, null, 0, null, 23, "44c8b9230c3a54351cc683cb94a0939c6647054c"],
+    [ONCE, 0x2000, 0x80ff, 0x1fc0, 30, 0, null, 30, "c5476a2d2a7a6f10ca20734ecea753b6266605f4"],
+    [LATER, 0x3fff, 0xb0ff, 0x1fc0, 400, 3, 300, 400, "666d3e5658ec0b0732029d0569d41f273a11e9d6"],
+  ]) {
+    const got = heard(held, at, adsr1, adsr2, frames, clock, off);
+    assert.deepEqual([got.length, digest(got)], [count, sha], `${adsr1}/${adsr2} at ${at}`);
+  }
+  const ended = heard(ONCE, 0x2000, 0x80ff, 0x1fc0, 30);
+  assert.deepEqual([...ended.subarray(23)], [0, 0, 0, 0, 0, 0, 0]);
+  assert.notDeepEqual([...ended.subarray(2, 23)], new Array(21).fill(0));
+  assert.throws(() => heard(WAVE, 0x1000, 0x80ff, 0x1fc0), /never ends/);
 });

@@ -20,6 +20,15 @@ export const FASTEST = 0x3fff; // the step a pitch is held to
 const SHORT = 12; // how many samples before a body's last a voice's end is taken up
 const PAD = 2; // the frames of silence a grid ends on, past which a browser's line reads none
 export const HERTZ = 44100; // the frames a second the SPU gives, and a grid is to be played at
+// an envelope's phases
+export const ATTACK = 0,
+  DECAY = 1,
+  SUSTAIN = 2,
+  RELEASE = 3;
+const LOUDEST = 0x7fff; // the level an envelope rises to
+const SLOWED = 0x6000; // the level past which an exponential rise slows
+const COUNTED = 0x8000; // what a step's counter comes to, by its gain a sample
+const QUIET = 2; // the frames a voice is drawn at no level before its envelope's first step
 
 // the interpolator's table, by which a frame's four samples are weighed
 const GAUSS = [
@@ -168,4 +177,110 @@ export function grid(body, finer) {
   const out = new Float32Array(frames.length + PAD);
   for (let at = 0; at < frames.length; at++) out[at] = frames[at] / 0x8000;
   return out;
+}
+
+// [what a step of a phase adds to the level, the samples between steps], or null for all ones
+export function rate(adsr1, adsr2, phase, level) {
+  let shift, field, exponential, falls;
+  if (phase === ATTACK)
+    [shift, field, exponential, falls] = [adsr1 >> 10, adsr1 >> 8, adsr1 >> 15, 0];
+  else if (phase === DECAY) [shift, field, exponential, falls] = [(adsr1 >> 4) & 15, 0, 1, 1];
+  else if (phase === SUSTAIN)
+    [shift, field, exponential, falls] = [adsr2 >> 8, adsr2 >> 6, adsr2 >> 15, adsr2 >> 14];
+  else [shift, field, exponential, falls] = [adsr2, 0, adsr2 >> 5, 1];
+  [shift, field, exponential, falls] = [shift & 31, field & 3, exponential & 1, falls & 1];
+  if (shift === 31 && (field === 3 || phase === RELEASE)) return null;
+  let by = (falls ? field - 8 : 7 - field) << Math.max(0, 11 - shift);
+  let gain = COUNTED >> Math.max(0, shift - 11);
+  if (exponential && !falls && level > SLOWED) {
+    if (shift < 10) by >>= 2;
+    else if (shift > 10) gain >>= 2;
+    else [by, gain] = [by >> 1, gain >> 1];
+  } else if (exponential && falls) by = (by * level) >> 15;
+  return [by, Math.floor(COUNTED / Math.max(gain, 1))];
+}
+
+// a voice's envelope as a key-on leaves it, the clock every voice's steps fall by at `clock`
+export const newEnvelope = (adsr1, adsr2, clock = 0) => ({
+  adsr1,
+  adsr2,
+  clock,
+  phase: ATTACK,
+  level: 0,
+});
+
+// the release from the next sample, whatever the phase
+export function keyOff(held) {
+  held.phase = RELEASE;
+}
+
+// a body's end without repeat: the level none, and the release
+export function mute(held) {
+  held.phase = RELEASE;
+  held.level = 0;
+}
+
+// so many samples on, as many single ones come to: [samples run, level] at each step that moves it
+export function run(held, samples) {
+  const out = [];
+  let done = 0;
+  while (done < samples) {
+    if (held.phase === ATTACK && held.level === LOUDEST) held.phase = DECAY;
+    const stepped = rate(held.adsr1, held.adsr2, held.phase, held.level);
+    if (stepped === null) break;
+    const [by, period] = stepped;
+    const ahead = (((-held.clock % period) + period) % period) + 1;
+    if (done + ahead > samples) break;
+    done += ahead;
+    held.clock += ahead;
+    const [phase, level] = [held.phase, held.level];
+    held.level = Math.max(0, Math.min(LOUDEST, held.level + by));
+    if (held.phase === DECAY && held.level < ((held.adsr1 & 15) + 1) << 11) held.phase = SUSTAIN;
+    if (held.phase === phase && held.level === level) break;
+    if (held.level !== level) out.push([done, held.level]);
+  }
+  held.clock += samples - done;
+  return out;
+}
+
+// a sample on: the level after it
+export function tick(held) {
+  run(held, 1);
+  return held.level;
+}
+
+// the level each of a voice's frames is drawn at; a key-off at `off` and a mute at `end` precede it
+export function envelope(adsr1, adsr2, frames, clock = 0, off = null, end = null) {
+  const held = newEnvelope(adsr1, adsr2, clock);
+  const out = new Uint16Array(frames);
+  const marks = [...new Set([off, end])].filter((at) => at !== null && at >= 0 && at < frames);
+  let frame = 0;
+  for (const until of [...marks.sort((a, b) => a - b), frames]) {
+    const from = Math.max(frame, QUIET);
+    if (until > from) {
+      let level = held.level,
+        filled = from;
+      for (const [done, next] of run(held, until - from)) {
+        out.fill(level, filled, from + done - 1);
+        [filled, level] = [from + done - 1, next];
+      }
+      out.fill(level, filled, until);
+    }
+    frame = until;
+    if (frame === end) mute(held);
+    else if (frame === off) keyOff(held);
+  }
+  return out;
+}
+
+// a frame's sample at the level its voice's envelope stands at, of 0x8000
+export const levelled = (sample, level) => (sample * level) >> 15;
+
+// a voice's frames at a pitch at its envelope's levels, muted on the frame a voice that ends goes silent
+export function heard(body, pitch, adsr1, adsr2, frames = null, clock = 0, off = null) {
+  const form = shape(body);
+  const drawn = voice(body, pitch, frames);
+  const end = form.repeat ? null : ends(SAMPLES * (form.end + 1), pitch);
+  const levels = envelope(adsr1, adsr2, drawn.length, clock, off, end);
+  return drawn.map((sample, at) => levelled(sample, levels[at]));
 }
