@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { HERTZ } from "../../public/js/engine/spu.js";
 import {
-  HERTZ,
   asked,
   askedSides,
   balance,
@@ -20,7 +20,7 @@ import {
   sounded,
   thirds,
   tones,
-} from "../../public/js/engine/spu.js";
+} from "../../public/js/engine/voice.js";
 
 const site = new URL("../../public/", import.meta.url);
 const load = (file) => JSON.parse(readFileSync(new URL(file, site), "utf8"));

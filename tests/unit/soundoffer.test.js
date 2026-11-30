@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
-import { decode, keyed, tones } from "../../public/js/engine/spu.js";
+import { decode } from "../../public/js/engine/spu.js";
+import { keyed, tones } from "../../public/js/engine/voice.js";
 import {
   ON_THE_WAY,
   bankOf,

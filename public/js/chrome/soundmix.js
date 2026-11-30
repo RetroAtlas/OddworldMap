@@ -5,18 +5,17 @@ import { SOUNDS } from "../engine/brains.js";
 import { audible, heardAs } from "../engine/hearing.js";
 import { resolveSounds } from "../engine/motion.js";
 import { sound } from "../engine/patrolkit.js";
+import { HERTZ, grid } from "../engine/spu.js";
 import {
-  HERTZ,
   SOUNDING,
   allot,
   blank,
-  grid,
   keyed,
   keyedSides,
   pool,
   sounded,
   tones,
-} from "../engine/spu.js";
+} from "../engine/voice.js";
 import { drawX, drawY, worldX, worldY } from "../model/geometry.js";
 import { cellAt } from "../model/model.js";
 import { soundless } from "../model/soundcards.js";

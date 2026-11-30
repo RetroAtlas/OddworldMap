@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { SOUNDING, allot, blank, pool } from "../../public/js/engine/spu.js";
+import { SOUNDING, allot, blank, pool } from "../../public/js/engine/voice.js";
 
 // the SHA-1 of numbers written out with commas between
 const digest = (words) => createHash("sha1").update(words.join(",")).digest("hex");

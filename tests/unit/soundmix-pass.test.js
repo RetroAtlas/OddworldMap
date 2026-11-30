@@ -16,7 +16,8 @@ import {
 } from "../../public/js/chrome/soundmix.js";
 import { resetScene } from "../../public/js/engine/motion.js";
 import { BRAINS, play } from "../../public/js/engine/patrolkit.js";
-import { grid, keyed, sounded, tones } from "../../public/js/engine/spu.js";
+import { grid } from "../../public/js/engine/spu.js";
+import { keyed, sounded, tones } from "../../public/js/engine/voice.js";
 import { armFieldData } from "../../public/js/model/fields.js";
 import { drawX, drawY } from "../../public/js/model/geometry.js";
 import { centerCam, worldCam } from "../../public/js/model/model.js";
