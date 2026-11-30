@@ -201,6 +201,38 @@ class Trace(unittest.TestCase):
             voice_trace.body(TABLES, "sounds/zz/b.vb")
         self.assertEqual(voice_trace.sampled(ROUND, grids=())["loop"], 0)
 
+    def test_an_envelope_is_its_level_each_frame_and_each_frame_its_level_moves_at(self):
+        got = voice_trace.enveloped(0xB0FF, 0xDFE6, 400, 5, 300)
+        levels = spu.envelope(0xB0FF, 0xDFE6, 400, 5, 300)
+        self.assertEqual({key: held for key, held in got.items() if key != "steps"},
+                         {"envelope": [0xB0FF, 0xDFE6], "frames": 400, "clock": 5, "off": 300,
+                          "levels": voice_trace.told(levels)})
+        self.assertEqual([frame for frame, _ in got["steps"]],
+                         [frame for frame in range(400) if levels[frame] != (levels[frame - 1] if frame else 0)])
+        self.assertEqual([levels[frame] for frame, _ in got["steps"]], [level for _, level in got["steps"]])
+        self.assertEqual(got["steps"][:3], [[3, 7], [5, 14], [7, 21]])
+        plain = voice_trace.enveloped(0x80FF, 0xDFE0, 20)
+        self.assertEqual(plain["steps"], [[2, 0x3800], [3, 0x7000], [4, 0x7E00], [5, 0x7FFF], [18, 0x7FF7]])
+        self.assertEqual((plain["clock"], plain["off"]), (0, None))
+        self.assertEqual(voice_trace.enveloped(0x80FF, 0xDFE0, 20, 12)["steps"][-1], [6, 0x7FF7])
+        self.assertEqual(voice_trace.enveloped(0x80FF, 0xDFE0, 2)["steps"], [])
+
+    def test_a_body_heard_is_each_voice_at_the_levels_of_its_envelope(self):
+        heard = (0xB0FF, 0xDFE6, None, 0, None)
+        got = voice_trace.body(TABLES, "sounds/zz/a.vb", [0x2000, 0x400], [4], heard)
+        self.assertEqual(got["heard"], {pitch: voice_trace.told(spu.heard(ONCE, pitch, 0xB0FF, 0xDFE6))
+                                        for pitch in (0x2000, 0x400)})
+        self.assertEqual([held["count"] for held in got["heard"].values()],
+                         [held["count"] for held in got["voices"].values()])
+        self.assertNotEqual(got["heard"][0x400], got["voices"][0x400])
+        held = voice_trace.body(TABLES, "sounds/zz/b.vb", [0x1000], (), (0xB0FF, 0xDFE6, 300, 7, 200))
+        self.assertEqual(held["heard"][0x1000], voice_trace.told(spu.heard(ROUND, 0x1000, 0xB0FF, 0xDFE6, 300, 7, 200)))
+        self.assertEqual(held["voices"][0x1000], voice_trace.told(spu.voice(ROUND, 0x1000, 300)))
+        self.assertEqual(held["heard"][0x1000]["count"], 300)
+        self.assertNotIn("heard", voice_trace.body(TABLES, "sounds/zz/a.vb", [0x400]))
+        with self.assertRaisesRegex(ValueError, "never ends"):
+            voice_trace.body(TABLES, "sounds/zz/b.vb", [0x1000], (), (0x80FF, 0xDFE0, None, 0, None))
+
     def test_a_sweep_is_every_effect_in_every_bank_at_its_rows_volume_and_every_body(self):
         once = voice_trace.Tables("AO", 100, TABLES.effects, {"sounds/zz/a.vb": ONCE})
         got = voice_trace.sweep(once)
@@ -280,6 +312,16 @@ class Trace(unittest.TestCase):
         self.assertEqual((list(got["voices"]), list(got["grids"])), (["4096", "16382", "16383"], ["4", "1"]))
         self.assertEqual(got["grids"]["1"], got["voices"]["4096"])
         self.assertEqual(self.printed("AO", long), read(voice_trace.body(shipped, long)))
+        got = self.printed("AO", "--envelope", "0xb0ff,0xdfe6", "--frames", "400", "--off", "300", "--clock", "5")
+        self.assertEqual(got, read(voice_trace.enveloped(0xB0FF, 0xDFE6, 400, 5, 300)))
+        self.assertEqual(self.printed("AE", "--envelope", "0x80ff,0xdfe0", "--frames", "20", "--off", "9"),
+                         read(voice_trace.enveloped(0x80FF, 0xDFE0, 20, off=9)))
+        self.assertEqual(self.printed("AO", "--envelope", "0xb0ff,0xdfe6", "--frames", "40"),
+                         read(voice_trace.enveloped(0xB0FF, 0xDFE6, 40)))
+        got = self.printed("AO", long, "--at", "0x400", "--envelope", "0xb0ff,0xdfe6", "--off", "9000")
+        self.assertEqual(got, read(voice_trace.body(shipped, long, [0x400], [4], (0xB0FF, 0xDFE6, None, 0, 9000))))
+        got = self.printed("AO", long, "--at", "0x400", "--envelope", "0x80ff,0xdfe0", "--frames", "99", "--clock", "2")
+        self.assertEqual(got, read(voice_trace.body(shipped, long, [0x400], [4], (0x80FF, 0xDFE0, 99, 2, None))))
 
     def test_the_trace_refuses_what_is_no_run_of_the_models(self):
         call, held = ("AO", "HintFly", "E1SNDFX"), ("AO", "sounds/ao/e65f2a6fe42f.vb")
@@ -309,6 +351,16 @@ class Trace(unittest.TestCase):
             ((*held, "--sides", "90,15"), "a body takes --at and --grid"),
             ((*held, "--at", "1.5"), "--at takes whole numbers between commas"),
             ((*held, "--at", "0"), "a voice that never ends, asked for all its frames"),
+            (("AO", "--envelope", "1"), "--envelope takes two whole numbers, a voice's two envelope words"),
+            (("AO", "--envelope", "1,2,3"), "--envelope takes two whole numbers, a voice's two envelope words"),
+            (("AO", "--frames", "3"), "--frames, --off and --clock are an envelope's, and come with --envelope"),
+            ((*held, "--off", "3"), "--frames, --off and --clock are an envelope's, and come with --envelope"),
+            (("AO", "--envelope", "1,2"), "an envelope alone takes --frames, and --off and --clock"),
+            (("AO", "--envelope", "1,2", "--frames", "3", "--at", "5"), "an envelope alone takes --frames"),
+            (("AO", "--envelope", "1,2", "--frames", "3", "--grid", "4"), "an envelope alone takes --frames"),
+            (("AO", "--envelope", "1,2", "--frames", "3,4"), "--frames, --off and --clock take one whole number each"),
+            (("AO", "--envelope", "1,2", "--frames", "3", "--clock", "0..1"), "take one whole number each"),
+            ((*call, "--envelope", "1,2"), "a call takes --volume or --sides, --pitch, --half and one --grid"),
             (("AO", "HintFly", "NOWHERE"), "the index lists no sound HintFly in a bank NOWHERE"),
             (("AO", "Bell", "E1SNDFX"), "the index lists no sound Bell in a bank E1SNDFX"),
             (("AO", "sounds/ao/none.vb"), "the bank files name no body sounds/ao/none.vb"),

@@ -10,6 +10,8 @@ viewer's port of the two to.
     python3 tools/voice_trace.py AE MenuNavigation MINES --half
     python3 tools/voice_trace.py AO RedTick E1SNDFX --sides 90,15
     python3 tools/voice_trace.py AO sounds/ao/e65f2a6fe42f.vb --at 0x3c6,0x438 --grid 4,2
+    python3 tools/voice_trace.py AO --envelope 0x80ff,0xdfe0 --frames 2000 --off 1500 --clock 3
+    python3 tools/voice_trace.py AO sounds/ao/e65f2a6fe42f.vb --at 0x400 --envelope 0x80ff,0xdfe0
 
 A game, then one of three. Nothing, for every effect in every bank, at its
 row's own volume with its voices left as keyed, and every body. An effect's
@@ -25,6 +27,13 @@ drawn at for a browser (default 4, the viewer's), one for a call and any for a
 body. A list is numbers between commas, a run of them its two ends about two
 dots. The tables are the ones the viewer ships: the game's index of its sound,
 the files of its banks and the bodies they name.
+
+--envelope is a voice's two envelope words, which is the SPU's whichever game:
+with the game alone, the level its envelope stands at in each of --frames
+frames, and with a body's file, its voice at each --at pitch heard at those
+levels, as far as its end or for --frames frames. --off is the frame a key-off
+reaches the voice at (default none) and --clock where the clock every voice's
+steps fall by stands at its first step (default 0).
 
 Four readings in it are the map's and live here, not in the models. A bank is
 what a bank's file carries of one: the row's program alone, counting the tones
@@ -53,7 +62,10 @@ the place and the size of their `peak`; and `voices` by pitch and `grids` by
 frames to a sample. Samples and frames are told alike: their `count`, their
 `digest`, the place of the first that `sounds`, the twelve from there (`first`)
 and the `last` four. For a game, the main `volume` the index has; `effects`, by
-word and by bank, the call's voices; and `bodies`, by file.
+word and by bank, the call's voices; and `bodies`, by file. For an envelope,
+its `envelope` words, `frames`, `clock` and `off`, its `levels`, told as frames
+are, and its `steps`, each frame whose level is not the one before it with
+that level; and for a body heard at it, `heard` by pitch, beside its voices.
 """
 import argparse
 import collections
@@ -178,21 +190,38 @@ def told(samples):
             "first": [] if sounds is None else samples[sounds:sounds + 12], "last": samples[-4:]}
 
 
-def sampled(data, pitches=(), grids=(GRID,)):
+def sampled(data, pitches=(), grids=(GRID,), heard=None):
     """a body's bytes under the SPU's model: how a voice goes through it, its
     samples, a voice of it at each pitch and its grid at each count of frames
-    to a sample"""
+    to a sample; and where it is heard, by an envelope's two words, a count
+    of frames or none, a clock and a key-off, each voice at its levels, as
+    many frames as its voice is drawn for"""
     form, got = spu.shape(data), spu.decode(data)
     peak = max(range(len(got.samples)), key=lambda at: abs(got.samples[at]))
-    return {"bytes": len(data), "end": form.end, "repeat": form.repeat, "start": form.start, "loop": got.loop,
-            "samples": {**told(got.samples), "peak": [peak, got.samples[peak]]},
-            "voices": {pitch: told(spu.voice(data, pitch)) for pitch in pitches},
-            "grids": {finer: told(spu.voice(data, 0x1000 // finer)) for finer in grids}}
+    frames = heard[2] if heard else None
+    out = {"bytes": len(data), "end": form.end, "repeat": form.repeat, "start": form.start, "loop": got.loop,
+           "samples": {**told(got.samples), "peak": [peak, got.samples[peak]]},
+           "voices": {pitch: told(spu.voice(data, pitch, frames)) for pitch in pitches},
+           "grids": {finer: told(spu.voice(data, 0x1000 // finer)) for finer in grids}}
+    if heard:
+        adsr1, adsr2, frames, clock, off = heard
+        out["heard"] = {pitch: told(spu.heard(data, pitch, adsr1, adsr2, frames, clock, off)) for pitch in pitches}
+    return out
 
 
-def body(tables, file, pitches=(), grids=(GRID,)):
+def body(tables, file, pitches=(), grids=(GRID,), heard=None):
     """a shipped body, as the JSON's object"""
-    return {"game": tables.game, "body": file, **sampled(tables.bodies[file], pitches, grids)}
+    return {"game": tables.game, "body": file, **sampled(tables.bodies[file], pitches, grids, heard)}
+
+
+def enveloped(adsr1, adsr2, frames, clock=0, off=None):
+    """a voice's envelope over so many frames, from a clock and with a
+    key-off as given, as the JSON's object: the level of each frame, and
+    each frame whose level is not the one before it"""
+    levels = spu.envelope(adsr1, adsr2, frames, clock, off)
+    steps = [[frame, level] for frame, level in enumerate(levels) if level != (levels[frame - 1] if frame else 0)]
+    return {"envelope": [adsr1, adsr2], "frames": frames, "clock": clock, "off": off, "levels": told(levels),
+            "steps": steps}
 
 
 def sweep(tables, finer=GRID):
@@ -214,6 +243,10 @@ def main(argv=None):
     ap.add_argument("--grid", default="")
     ap.add_argument("--half", action="store_true")
     ap.add_argument("--sides", default="")
+    ap.add_argument("--envelope", default="")
+    ap.add_argument("--frames", default="")
+    ap.add_argument("--off", default="")
+    ap.add_argument("--clock", default="")
     args = ap.parse_args(argv)
 
     def numbers(option):
@@ -230,8 +263,15 @@ def main(argv=None):
         return out
 
     volumes, pitches, at, grids, sides = (numbers(option) for option in ("volume", "pitch", "at", "grid", "sides"))
+    words, frames, off, clock = (numbers(option) for option in ("envelope", "frames", "off", "clock"))
     if sides and (len(sides) != 2 or volumes):
         ap.error("--sides takes two whole numbers, the left and the right, in place of --volume")
+    if words and len(words) != 2:
+        ap.error("--envelope takes two whole numbers, a voice's two envelope words")
+    if max(len(frames), len(off), len(clock)) > 1:
+        ap.error("--frames, --off and --clock take one whole number each")
+    if (frames or off or clock) and not words:
+        ap.error("--frames, --off and --clock are an envelope's, and come with --envelope")
     grids = grids or [GRID]
     if any(finer < 1 or 0x1000 % finer for finer in grids):
         ap.error("--grid takes counts of frames to a sample that divide the 0x1000 a sample is")
@@ -239,23 +279,28 @@ def main(argv=None):
         sys.exit(f"the site ships no sound of {args.game}'s")
     try:
         tables = committed(args.game)
-        if not args.what:
+        if not args.what and words:
+            if volumes or pitches or at or args.half or sides or args.grid or not frames:
+                ap.error("an envelope alone takes --frames, and --off and --clock")
+            out = enveloped(*words, *frames, clock=(clock or [0])[0], off=(off or [None])[0])
+        elif not args.what:
             if volumes or pitches or at or args.half or sides or len(grids) > 1:
                 ap.error("a game's effects and bodies take --grid alone, and one")
             out = sweep(tables, *grids)
         elif len(args.what) == 2:
             word, name = args.what
-            if at or len(grids) > 1:
+            if at or len(grids) > 1 or words:
                 ap.error("a call takes --volume or --sides, --pitch, --half and one --grid")
             if name not in tables.effects.get(word, (None, ()))[1]:
                 sys.exit(f"the index lists no sound {word} in a bank {name}")
             out = calls(tables, word, name, volumes or [0], pitches or [None], *grids, args.half, sides or None)
         elif len(args.what) == 1:
             if volumes or pitches or args.half or sides:
-                ap.error("a body takes --at and --grid")
+                ap.error("a body takes --at and --grid, and --envelope with --frames, --off and --clock")
             if args.what[0] not in tables.bodies:
                 sys.exit(f"the bank files name no body {args.what[0]}")
-            out = body(tables, args.what[0], at, grids)
+            heard = words and (*words, (frames or [None])[0], (clock or [0])[0], (off or [None])[0])
+            out = body(tables, args.what[0], at, grids, heard or None)
         else:
             ap.error("after the game comes nothing, an effect's word and a bank, or a body's file")
     except ValueError as refused:
