@@ -28,7 +28,7 @@ export const ATTACK = 0,
 const LOUDEST = 0x7fff; // the level an envelope rises to
 const SLOWED = 0x6000; // the level past which an exponential rise slows
 const COUNTED = 0x8000; // what a step's counter comes to, by its gain a sample
-const QUIET = 2; // the frames a voice is drawn at no level before its envelope's first step
+export const QUIET = 2; // the frames a voice is drawn at no level before its envelope's first step
 
 // the interpolator's table, by which a frame's four samples are weighed
 const GAUSS = [

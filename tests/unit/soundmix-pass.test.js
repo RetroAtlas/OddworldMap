@@ -16,7 +16,7 @@ import {
 } from "../../public/js/chrome/soundmix.js";
 import { resetScene } from "../../public/js/engine/motion.js";
 import { BRAINS, play } from "../../public/js/engine/patrolkit.js";
-import { grid } from "../../public/js/engine/spu.js";
+import { envelope, grid } from "../../public/js/engine/spu.js";
 import { keyed, sounded, tones } from "../../public/js/engine/voice.js";
 import { armFieldData } from "../../public/js/model/fields.js";
 import { drawX, drawY } from "../../public/js/model/geometry.js";
@@ -532,6 +532,9 @@ const POOL = Object.fromEntries(
     SPENT: [...row(5, toned(0)), toned(0, "one"), ...row(18, toned(0))],
     OVER: [...row(7, toned(127)), toned(0), ...row(16, toned(127))],
     PAST: row(24, toned(200)),
+    QUIETER: [...row(23, toned(127)), { ...toned(127), adsr1: 0x8037 }],
+    RINGING: [...row(23, toned(127)), { ...toned(127), adsr2: 0xc000 }],
+    RISING: [{ ...toned(0), adsr1: 0x34ff }],
   }).map(([name, held]) => [name, filed(SOUNDS.sounds.HintFly, held)]),
 );
 // a body's buffer by the vertical blanks it lasts at its grid's own rate, 735 frames a blank, and
@@ -665,6 +668,35 @@ test("soundmix: a voice whose body has ended is taken ahead of the sounding ones
   mix.asked.length = 0;
   passAt(mix, memo, 3, "LOW", [record]);
   assert.equal(laid(mix), "-5 +5");
+});
+
+test("soundmix: a voice stands at a blank where its envelope does, the quietest of a priority taken first and one rung out let go", () => {
+  const mix = mixer(),
+    memo = newMemo(),
+    record = asker({ 1: 1, 2: 1 });
+  passAt(mix, memo, 1, "QUIETER", [record]);
+  mix.asked.length = 0;
+  passAt(mix, memo, 2, "HIGH", [record]);
+  assert.equal(laid(mix), "-23 +23");
+  // a tone of no priority takes a voice its envelope has let go, all the rest ranking higher
+  const later = mixer(),
+    kept = newMemo(),
+    rung = asker({ 1: 1, 10: 1 });
+  passAt(later, kept, 1, "RINGING", [rung]);
+  later.asked.length = 0;
+  const said = passAt(later, kept, 10, "LOW", [rung]);
+  assert.deepEqual([said.started, said.refused, laid(later)], [1, 0, "+23"]);
+});
+
+test("soundmix: a voice's level at a blank is its envelope's after the frames since its key-on, on the clock its pool keeps", () => {
+  const mix = mixer(),
+    memo = newMemo(),
+    record = asker({ 3: 1 });
+  for (let tick = 1; tick <= 5; tick++) passAt(mix, memo, tick, "RISING", [record]);
+  // a slow attack keyed at the sixth blank of a pool begun at the second, read at the tenth
+  const frames = (10 - 6) * 735;
+  const levels = envelope(0x34ff, 0xdfe0, frames, (6 - 2) * 735 + 2);
+  assert.equal(memo.kept.pool.voices[0].level, levels[frames - 1]);
 });
 
 test("soundmix: a later tone of an asking takes the voice an earlier one was just given, where it alone ranks no higher", () => {

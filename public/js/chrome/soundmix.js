@@ -5,17 +5,8 @@ import { SOUNDS } from "../engine/brains.js";
 import { audible, heardAs } from "../engine/hearing.js";
 import { resolveSounds } from "../engine/motion.js";
 import { sound } from "../engine/patrolkit.js";
-import { HERTZ, grid } from "../engine/spu.js";
-import {
-  SOUNDING,
-  allot,
-  blank,
-  keyed,
-  keyedSides,
-  pool,
-  sounded,
-  tones,
-} from "../engine/voice.js";
+import { HERTZ, QUIET, grid, newEnvelope, run } from "../engine/spu.js";
+import { allot, blank, keyed, keyedSides, pool, sounded, tones } from "../engine/voice.js";
 import { drawX, drawY, worldX, worldY } from "../model/geometry.js";
 import { cellAt } from "../model/model.js";
 import { soundless } from "../model/soundcards.js";
@@ -211,15 +202,31 @@ const EFFECTS = "effects"; // the bus the objects' sounds play on
 const BLANKS = 2; // the vertical blanks to a tick of the engine's
 const BLANK = HERTZ / (BLANKS * LOGIC_FPS); // the frames the SPU gives from one blank to the next
 
-// the effects' voices as the passes keep them: the library's pool for an index's game, the tick it
-// is blanked through and, by its place, each voice keyed there and neither cut nor let go since
-const keep = (sounds, tick) => ({ sounds, tick, pool: pool(sounds), held: new Map() });
+// the effects' voices as the passes keep them: the library's pool for an index's game, the blank it
+// began at and the tick it is blanked through, and by its place each voice keyed there and neither
+// cut nor let go since
+const keep = (sounds, tick) => ({
+  sounds,
+  tick,
+  from: BLANKS * tick,
+  pool: pool(sounds),
+  held: new Map(),
+});
 
-// a pool's blanks up to a tick: a voice sounds until its body's end and is silent from there
+// a voice's level at a blank: its envelope's after the frames since its key-on, until its body's end
+function levelAt(voice, at) {
+  if (voice.ends <= at) return 0;
+  const due = (at - voice.keyed) * BLANK - QUIET;
+  run(voice.envelope, due - voice.ran);
+  voice.ran = due;
+  return voice.envelope.level;
+}
+
+// a pool's blanks up to a tick, each voice at its level there
 function blanked(kept, tick) {
   for (let at = BLANKS * kept.tick + 1; at <= BLANKS * tick; at++) {
     const levels = kept.pool.voices.map((_, place) =>
-      kept.held.get(place)?.ends > at ? SOUNDING : 0,
+      kept.held.has(place) ? levelAt(kept.held.get(place), at) : 0,
     );
     blank(kept.pool, levels);
     for (const place of kept.held.keys()) if (!kept.pool.voices[place].on) kept.held.delete(place);
@@ -263,8 +270,16 @@ export function soundPass(mix, memo, scene, when = 0) {
     }
     // a tone given the place of a voice still held takes it
     if (held.has(place)) bus.cut(place, at);
-    const { rate, left, right, reverb: wet, record } = voice;
-    held.set(place, { record, ends: BLANKS * tick + buffer.length / (rate * BLANK) });
+    const { rate, left, right, reverb: wet, record, adsr1, adsr2 } = voice;
+    // the envelope steps on a clock the pool keeps, the samples since it began
+    const keyed = BLANKS * tick;
+    held.set(place, {
+      record,
+      keyed,
+      ends: keyed + buffer.length / (rate * BLANK),
+      envelope: newEnvelope(adsr1, adsr2, (keyed - memo.kept.from) * BLANK + QUIET),
+      ran: 0,
+    });
     bus.play({ buffer, rate, left, right, wet, key: place, when });
     started++;
   }
