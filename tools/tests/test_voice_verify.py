@@ -41,10 +41,10 @@ TABLED = [Effect("First", 0, 3, 60, 100, -5, 5), Effect("Second", 0, 4, 61, 90, 
 ROW = "<3i3h2x"
 
 
-def executable(game="AO", tables=1, lone=2, sided=1, unpitched=1, made=3, alike=True, rolls=1, enters=1, third=True,
-               changes=2, turned=False, balanced=1, under=8, shared=True, tabled=True, tuned=True, guards=1, blanks=1,
-               ticks=1, flushed=True, set_ups=1, starts=1, handed=True, counted=True, heard=True, sets=1, banks=1,
-               loaders=1, twice=True, forms=1, opens=True, after=2, cursors=1, events=1, levelled=1, kept=True,
+def executable(game="AO", tables=1, lone=2, sided=1, cameras=1, unpitched=1, made=3, alike=True, rolls=1, enters=1,
+               third=True, changes=2, turned=False, balanced=1, under=8, shared=True, tabled=True, tuned=True, guards=1,
+               blanks=1, ticks=1, flushed=True, set_ups=1, starts=1, handed=True, counted=True, heard=True, sets=1,
+               banks=1, loaders=1, twice=True, forms=1, opens=True, after=2, cursors=1, events=1, levelled=1, kept=True,
                stepping=True, changed=1, monos=1, dampers=1, varies=1, holds=1, bytes_=True, hushes=None,
                reserves=None, walks=2, silences=1, currents=1, placed=A0, copied=addu, places=1, decoys=False,
                stops=1, compared=slti, counts=VOICES):
@@ -158,7 +158,8 @@ def executable(game="AO", tables=1, lone=2, sided=1, unpitched=1, made=3, alike=
     pitched = [emit(*named(V0, table), ori(A2, 0, UNPITCHED if unpitched == 2 else 0x1234), addiu(A1, A1, UNPITCHED),
                     jal(mono), NOP, JR_RA, NOP) for _ in range(lone - 1)]
     two = [emit(*named(V0, table), jal(stereo), NOP, JR_RA, NOP) for _ in range(sided)]
-    emit(*named(V0, table), jal(mono), NOP, jal(stereo), NOP, jal(mono), NOP, JR_RA, NOP)
+    camera = [emit(*named(V0, table), jal(mono), NOP, jal(stereo), NOP, jal(mono), NOP, JR_RA, NOP)
+              for _ in range(cameras)]
     builds = (*(named(V0, HELD) if kept else ()), *named(A1, CHANGED), *named(V1, CHANGED + VOICES),
               *(w for k in range(max(levelled, 1))
                 for w in (named(S0, LEVELS + 0x40 * k) if stepping else indexed(sh, LEVELS + 0x40 * k))))
@@ -186,7 +187,8 @@ def executable(game="AO", tables=1, lone=2, sided=1, unpitched=1, made=3, alike=
              *((jal(each), NOP) if twice else ()), jal(other), NOP, JR_RA, NOP)
     emit(lui(AT, (BANKED + 0x8000) >> 16), sw(0, BANKED, AT), jal(each), NOP, JR_RA, NOP)
     return Image(bytes(head + code.data)), voicecode.Code(
-        table=table, plain=plain, pitched=pitched[0] if pitched else None, sided=two[0] if two else None, mono=mono,
+        table=table, plain=plain, pitched=pitched[0] if pitched else None, sided=two[0] if two else None,
+        camera=camera[0] if camera else None, mono=mono,
         stereo=stereo, roll=roll, cursor=CURSOR, enter=enter, change=change, balance=balance, key_on=key_on,
         banked=banked, key_off=key_off, silence=silence, voice_off=voice_off,
         place_off=place_off[0] if place_off else None,
@@ -235,6 +237,9 @@ class Routines(unittest.TestCase):
             (dict(sided=0), "0 candidates for the player at two sides"),
             (dict(sided=2), "2 candidates for the mono player"),
             (dict(sided=3), "0 candidates for the player at two sides"),
+            (dict(cameras=0), "0 candidates for the call by the camera, the one of the game's calls that calls both "
+                              "players"),
+            (dict(cameras=2), "2 candidates for the call by the camera"),
             (dict(unpitched=0), "0 candidates for the call at a row's own pitch"),
             (dict(unpitched=2), "2 candidates for the call at a row's own pitch"),
             (dict(made=2), "the mono player makes 2 calls, not the three"),
@@ -479,7 +484,8 @@ class Verifier(unittest.TestCase):
 
     def test_the_steps_by_hand_run_every_line_of_the_law_but_its_refusals(self):
         law = {"build", "_signed", "clamp", "thirds", "balance", "tones", "body", "half", "_whole", "_raised", "pitch",
-               "repitch", "bend", "sides", "_row", "asked", "own", "effect", "effect_at", "effect_sides", "play",
+               "repitch", "bend", "sides", "_row", "asked", "own", "effect", "effect_at", "effect_sides", "effect_camera",
+               "play",
                "play_sides", "keyed", "key_on", "allot", "change", "_off", "key_off", "key_off_note", "stop", "blank",
                "byte", "roll"}
         lines = set()
@@ -509,6 +515,7 @@ class Verifier(unittest.TestCase):
         both = {("stand", None): 18240, ("effect", "keyed"): 51, ("effect", -1): 2, ("effect", 0): 3,
                 ("effect_at", "keyed"): 22, ("effect_at", -1): 6, ("effect_at", 0): 3,
                 ("effect_sides", "keyed"): 37, ("effect_sides", -1): 6, ("effect_sides", 0): 4,
+                ("effect_camera", "keyed"): 47, ("effect_camera", -1): 6, ("effect_camera", 0): 3,
                 ("key_off", -1): 30, ("key_off", 0): 322}
         for game, apart in (
                 ("AO", {("word", None): 16, ("blank", None): 3931, ("change", None): 268, ("key_on", "keyed"): 349,
@@ -536,27 +543,28 @@ class Verifier(unittest.TestCase):
         return got
 
     def test_a_check_takes_its_games_steps_on_its_games_model(self):
-        for game, by_hand, swept in (("AO", (3437, 3931), (684, 229)), ("AE", (3903, 4160), (707, 235))):
+        for game, by_hand, swept in (("AO", (3493, 3931), (701, 230)), ("AE", (3959, 4160), (720, 232))):
             got = self.checked(game, "")
             self.assertEqual((got.calls, got.blanks), by_hand, game)
             got = self.checked(game, "ONE")
             self.assertEqual((got.calls, got.blanks), swept, game)
         self.assertRegex(self.checked("AE", "", "pitch"),
                          "^by hand, step 12, key_on .*: voice 1's pitch: the disc's 4097, the model's 4096$")
-        self.assertRegex(self.checked("AO", "ONE", "answer"), "^ONE, step 793, effect .*: what the call answers: ")
+        self.assertRegex(self.checked("AO", "ONE", "answer"), "^ONE, step 797, effect .*: what the call answers: ")
 
     def test_a_run_counts_what_its_steps_came_to(self):
         steps = [("main", 127, 127), ("cursor", 9), ("word", "damper", 2),
                  ("play", HUM._replace(program=0), 24, UNPITCHED, UNPITCHED),
                  ("blank", [0] * VOICES), ("change", 0, 1, 0, 57, 58, 0), ("change", 1, 1, 0, 57, 58, 0)]
         steps += [("stand", index, dict(on=False, level=1)) for index in range(VOICES)]
-        steps += [("play", HUM._replace(program=0), 24, 0, 300), ("key_on", 1, 120, 60, 24, 24), ("effect", 3, 0, 0)]
+        steps += [("play", HUM._replace(program=0), 24, 0, 300), ("key_on", 1, 120, 60, 24, 24), ("effect", 3, 0, 0),
+                  ("effect_camera", 4, 0, 0)]
         steps += [("blank", [0] * VOICES)] * 17
         steps += [("key_on", 1, 0, 57, 24, 24), ("stop", None), ("blank", [0] * VOICES), ("key_on", 1, 0, 57, 0, 0),
                   ("key_off", 30)]
         got = taken(steps=steps)
-        self.assertEqual(got._asdict(), dict(calls=10, blanks=19, keyed=3, taken=1, off=3, none=2, rolled=3, bytes=4,
-                                             changed=1, let_go=1, steps=0, ran=frozenset()))
+        self.assertEqual(got._asdict(), dict(calls=11, blanks=19, keyed=4, taken=2, off=3, none=2, rolled=4, bytes=5,
+                                             changed=1, let_go=2, steps=0, ran=frozenset()))
 
     def test_a_run_names_the_first_word_the_disc_and_the_model_differ_on(self):
         for lie, said in (("answer", "by hand, step 1, key_on .*: what the call answers: the disc's 6, the model's 7"),
@@ -595,9 +603,10 @@ class Verifier(unittest.TestCase):
                              [*range(128), 128, 300, -5, 0])
             self.assertIn(("effect", number, 0, FP // 2), steps)
             self.assertIn(("effect_at", number, 0, 0, FP // 2), steps)
-            for kind in ("effect_at", "effect_sides"):
+            self.assertIn(("effect_camera", number, 0, FP // 2), steps)
+            for kind in ("effect_at", "effect_sides", "effect_camera"):
                 self.assertEqual(sum(step[0] == kind and step[1] == number for step in steps),
-                                 4 + (kind == "effect_at"))
+                                 4 + (kind != "effect_sides"))
         self.assertEqual([step[1] for step in steps if step[0] == "cursor"], list(range(256)))
         at = [place for place, step in enumerate(steps) if step[0] == "cursor"]
         self.assertEqual({steps[place + 1][:2] for place in at}, {("effect", 0)})
@@ -605,7 +614,7 @@ class Verifier(unittest.TestCase):
                          dict(main=4, play=12, play_sides=12))
         stops = [place for place, step in enumerate(steps) if step[0] == "stop"]
         self.assertEqual(({steps[place - 1][0] for place in stops}, {steps[place] for place in stops}, len(stops)),
-                         ({"play"}, {("stop", None)}, 2))
+                         ({"play"}, {("stop", None)}, 4))
         blanks = [step[1] for step in steps if step[0] == "blank"]
         self.assertEqual(({len(levels) for levels in blanks}, max(map(max, blanks)) <= SOUNDING, min(map(min, blanks))),
                          ({VOICES}, True, 0))
@@ -731,7 +740,7 @@ class Verifier(unittest.TestCase):
                     for name in voice_verify.MODELLED) // 4
         lines = voice_verify.reached("SLUS_000.00", image, code, ran, True)
         self.assertEqual(lines, [
-            f"SLUS_000.00: the runs reach {total - 5} of the {total} instructions of the 23 routines the model stands "
+            f"SLUS_000.00: the runs reach {total - 5} of the {total} instructions of the 24 routines the model stands "
             "for; the game's start sets the main volume to 127 and 100",
             f"   mono {code.mono:#x}: {code.mono + 8:#x} to {code.mono + 12:#x}, {code.mono + 24:#x}",
             f"   flush {code.flush:#x}: {code.flush:#x}", f"   main {code.main:#x}: {code.main + 4:#x}"])

@@ -257,6 +257,13 @@ class Players(unittest.TestCase):
                              (1, 1))
             self.assertEqual((words(made, 0), words(pitched, 0)), ((side, side, 322),) * 2, (scale, volume))
 
+    def test_a_call_by_the_camera_on_its_own_screen_hands_its_player_the_volume_it_is_given_and_no_object(self):
+        for scale, volume, side in ((FP // 2, 0, 8227), (FP, 0, 8227), (0, 0, 8227), (FP // 2, 12, 146),
+                                    (FP // 2, 0x10000, 8227)):
+            made, plain = world(), world()
+            self.assertEqual((made.effect_camera(ROWS, 1, volume, scale), plain.effect(ROWS, 1, volume)), (1, 1))
+            self.assertEqual((words(made, 0), words(plain, 0)), ((side, side, 322),) * 2, (scale, volume))
+
     def test_a_call_names_its_row_by_its_numbers_low_byte_and_the_one_at_a_pitch_hands_it_as_both_ends(self):
         made = world()
         self.assertEqual((made.effect(ROWS, 256 + 2, 127), words(made, 0)), (1, (2458, 10157, 0xB50)))
@@ -636,6 +643,12 @@ class Exoddus(unittest.TestCase):
             self.assertEqual((made.effect(ROWS, 1, volume, scale), pitched.effect_at(ROWS, 1, volume, 0, scale)),
                              (1, 1))
             self.assertEqual((words(made, 0), words(pitched, 0)), ((side, side, 322),) * 2, (scale, volume))
+
+    def test_a_call_by_the_camera_on_its_own_screen_asks_as_the_other_calls_do(self):
+        for scale, volume in ((FP // 2, 0), (FP // 2, 12), (FP // 2, 0x10032), (FP, 0), (0, -3), (FP + FP // 2, 0)):
+            made, plain = exoddus(), exoddus()
+            self.assertEqual((made.effect_camera(ROWS, 1, volume, scale), plain.effect(ROWS, 1, volume, scale)), (1, 1))
+            self.assertEqual(words(made, 0), words(plain, 0), (scale, volume))
 
     def test_two_thirds_that_come_to_none_are_the_rows_volume_again(self):
         for volume, side in ((1, 11610), (2, 129)):

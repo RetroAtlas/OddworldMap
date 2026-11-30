@@ -16,10 +16,10 @@ SLTI, SLTIU = 10, 11                # the comparisons with a number
 ADDU, OR = 33, 37                   # the operations a register is copied by
 LH, LBU, LHU, SH, SW = 33, 36, 37, 41, 43     # the loads and stores a table or a word is told by
 
-Code = collections.namedtuple("Code", "table plain pitched sided mono stereo roll cursor enter change balance key_on "
-                              "banked key_off silence voice_off place_off stop tones allot assign noise pitch sides "
-                              "repitch pitches hush flush tick blank set_up count open send end event bank main "
-                              "volumes levels kept changed pointers words")
+Code = collections.namedtuple("Code", "table plain pitched sided camera mono stereo roll cursor enter change balance "
+                              "key_on banked key_off silence voice_off place_off stop tones allot assign noise pitch "
+                              "sides repitch pitches hush flush tick blank set_up count open send end event bank "
+                              "main volumes levels kept changed pointers words")
 
 
 def _targets(img, start):
@@ -110,7 +110,8 @@ def code(game, exe, rows, fmt):
     effect, and what they call are its two players: the mono player, which
     two of them call and nothing else, the one of the two that builds the
     pitch asking for a row's own being the call at that pitch, and the
-    player at two sides, which a third calls and nothing else. Both players
+    player at two sides, which a third calls and nothing else; the call by
+    the camera is the one of the game's calls that calls both. Both players
     make the same three calls: the roll of the dice calls nothing, the
     library's key-on makes one call and the change of pitch two, the one
     word they load is where the level's banks are listed, and the one half
@@ -178,6 +179,8 @@ def code(game, exe, rows, fmt):
         "the call at a row's own pitch, the mono player's caller that builds the pitch asking for it")
     (pitched,) = (routine for routine, player in alone.items() if player == mono and routine != plain)
     (sided,) = (routine for routine, player in alone.items() if player == stereo)
+    camera = one({routine for routine, made in asked.items() if set(made) == {mono, stereo}},
+                 "the call by the camera, the one of the game's calls that calls both players")
     made = _targets(exe, mono)
     if len(made) != 3 or set(made) != set(_targets(exe, stereo)):
         raise RuntimeError(f"the mono player makes {len(made)} calls, not the three the player at two sides makes")
@@ -256,7 +259,8 @@ def code(game, exe, rows, fmt):
     after = opened[opened.index(open_) + 1:opened.index(open_) + 3]
     if len(after) != 2:
         raise RuntimeError("the loading of a bank makes no two calls after its opening, to send and to wait")
-    return Code(table=table, plain=plain, pitched=pitched, sided=sided, mono=mono, stereo=stereo, roll=roll,
+    return Code(table=table, plain=plain, pitched=pitched, sided=sided, camera=camera, mono=mono, stereo=stereo,
+                roll=roll,
                 cursor=one(bytes_loaded(exe, roll), "the dice's cursor, the byte the roll loads by name"),
                 enter=enter, change=change, balance=balance_, key_on=key_on, banked=banked, key_off=key_off,
                 silence=silence, voice_off=voice_off, place_off=place_off, stop=stop,

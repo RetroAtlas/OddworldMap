@@ -28,7 +28,7 @@ Item-specific reasoning and cross-references stay inside this folder. An item ma
 
 **Next up**:
 
-- [111. Every sound on demand](item-111-every-sound-on-demand.md): M0 done, the hum and the ticks heard beside the game with `SOUND_GAIN` at 1; M1 done, a Sounds section on the cards of the nine types the map sounds; M2 under way, the data's final shape and the main tables' sounds the port plays, the data's final shape standing: then the rest of its foundations and both games' main-table sounds on their cards, with M3's envelope and the library's key-off in the models ahead of it.
+- [111. Every sound on demand](item-111-every-sound-on-demand.md): M0 done, the hum and the ticks heard beside the game with `SOUND_GAIN` at 1; M1 done, a Sounds section on the cards of the nine types the map sounds; M2 under way, the data's final shape and the main tables' sounds the port plays, the data's final shape and the camera's own screen in the voice's model standing: then the rest of its foundations and both games' main-table sounds on their cards, with M3's envelope and the library's key-off in the models ahead of it.
 - [105. Purge the edge's copies of the code after each deploy](item-105-purge-edge-at-deploy.md): the zone id and a purge token as secrets, then the step and one deploy watched.
 - [109. Sound effects on the live map](item-109-sound-effects.md): its two slices heard beside the game, `SOUND_GAIN` standing at 1; what follows them on the live map planned once every sound is on demand, with a first class's cost measured.
 

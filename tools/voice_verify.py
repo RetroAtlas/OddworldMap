@@ -65,6 +65,7 @@ from oddmap.voicecode import SPU  # noqa: E402
 ROW, LIST, THING, PAGE, HEADERS, BODIES = 0x80100000, 0x80100100, 0x80100200, 0x80110000, 0x80120000, 0x801D0000
 APART = 0x10000                     # the room a bank's header is given
 SCALE = 0xB4                        # where an object of Oddysee's keeps its scale
+OWN = 0                             # the direction the call by the camera is handed for the camera's own screen
 OTHERS = "MONK"                     # the bank the game's loader opens once, before any level's own
 # a voice's record in a game's build of the library: its size, and where it keeps what the model names with how
 # each is read
@@ -88,10 +89,11 @@ UNSET = 0xA5A5                      # what a register holds that no blank handed
 WIDTHS = {"mono": "w16", "damper": "w16", "varied": "w16", "holding": "w8", "reserved": "w32"}
 HEARD = (0, 1, 64, 100, 126, 127, 128, 255, 256, -1, 0x7FFF)       # the main volumes set by hand
 # the routines the model stands for
-MODELLED = ("plain", "pitched", "sided", "mono", "stereo", "roll", "enter", "balance", "key_on", "banked", "key_off",
-            "voice_off", "place_off", "stop", "tones", "allot", "assign", "pitch", "sides", "change", "repitch",
-            "flush", "main")
-MASKS = ("effect", "effect_at", "effect_sides", "play", "play_sides")   # the calls whose answer is a mask of voices
+MODELLED = ("plain", "pitched", "sided", "camera", "mono", "stereo", "roll", "enter", "balance", "key_on", "banked",
+            "key_off", "voice_off", "place_off", "stop", "tones", "allot", "assign", "pitch", "sides", "change",
+            "repitch", "flush", "main")
+# the calls whose answer is a mask of voices
+MASKS = ("effect", "effect_at", "effect_sides", "effect_camera", "play", "play_sides")
 Tally = collections.namedtuple("Tally", "calls blanks keyed taken off none rolled bytes changed let_go steps ran")
 
 
@@ -218,6 +220,9 @@ class Console:
     def effect_sides(self, rows, number, left, right, scale=0):
         return self.call(self.code.sided, number, left, right, self.thing(scale))
 
+    def effect_camera(self, rows, number, volume=0, scale=0):
+        return self.call(self.code.camera, number, volume, OWN, *((scale,) if self.game == "AE" else ()))
+
     def play(self, row, volume=0, low=UNPITCHED, high=UNPITCHED):
         return self.call(self.code.mono, self.row(row), volume, low, high)
 
@@ -314,6 +319,7 @@ def sweep(game, rows, seed, heard):
                 yield blank(crowded)
         yield ("effect", number, 0, FP // 2)
         yield ("effect_at", number, 0, 0, FP // 2)
+        yield ("effect_camera", number, 0, FP // 2)
         if row.pitch_min != row.pitch_max:
             for cursor in range(256):
                 yield ("cursor", cursor)
@@ -332,6 +338,7 @@ def sweep(game, rows, seed, heard):
             left, right = next(numbers) % 150 - 10, next(numbers) % 150 - 10
             yield ("play_sides", row, left, right, pick(low, UNPITCHED), pick(high, UNPITCHED))
             yield ("effect_sides", number, right, left, pick(0, FP // 2, FP))
+            yield ("effect_camera", number, volume, pick(0, FP // 2, FP))
             if next(numbers) % 2:
                 yield blank(crowded)
         yield blank(crowded)

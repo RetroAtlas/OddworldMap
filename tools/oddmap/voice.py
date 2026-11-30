@@ -46,9 +46,10 @@ Build = collections.namedtuple("Build", (
     "given "                        # its calls ask two thirds of a volume they are given
     "squared "                      # it squares an effect's sides
     "fifteen "                      # a blank hands a side in fifteen bits
+    "scaled "                       # its call by the camera is handed the scale of the object that sounds
     "words"))                       # the words of the machine its law reads beside what a call hands it
-BUILDS = {"AO": Build(False, QUIET, False, True, False, ("mono", "damper", "varied", "holding")),
-          "AE": Build(True, 1, True, False, True, ("mono", "damper", "varied", "holding", "reserved"))}
+BUILDS = {"AO": Build(False, QUIET, False, True, False, False, ("mono", "damper", "varied", "holding")),
+          "AE": Build(True, 1, True, False, True, True, ("mono", "damper", "varied", "holding", "reserved"))}
 RECORD = ("on", "level", "priority", "age", "bank", "program", "note", "slot", "pan", "kind")
 KEPT = ("left", "right", "pitch", "body", "adsr1", "adsr2")
 SIDES = KEPT[:2]
@@ -321,6 +322,14 @@ class World:
     def effect_sides(self, rows, number, left, right, scale=0):
         """the game's call for an effect at two sides"""
         return self.play_sides(_row(rows, number), *self.asked_sides(left, right, scale))
+
+    def effect_camera(self, rows, number, volume=0, scale=0):
+        """the game's call for an effect by the camera, as the camera's own
+        screen hears it: its mono player at the row's own pitch, asked as
+        the other calls ask where the call is handed the object's scale, and
+        else handed the volume given"""
+        row = _row(rows, number)
+        return self.play(row, self.asked(row, volume, scale) if self.build.scaled else volume)
 
     def play(self, row, volume=0, low=UNPITCHED, high=UNPITCHED):
         """the game's mono player over a row: at the volume given, or for
@@ -654,7 +663,9 @@ def by_hand(game, seed=1):
         steps += [("effect", number, 0, scale), ("effect", number, 33, scale), ("effect", number, 0x10000, scale),
                   ("effect_at", number, 0, 5, scale), ("effect_at", number, 99, -700, scale),
                   ("effect_at", number, 0x10000, 0, scale), ("effect_sides", number, 0, 90, scale),
-                  ("effect_sides", number, 91, -300, scale), ("effect_sides", number, 0x1005A, 0x1001E, scale)]
+                  ("effect_sides", number, 91, -300, scale), ("effect_sides", number, 0x1005A, 0x1001E, scale),
+                  ("effect_camera", number, 0, scale), ("effect_camera", number, 33, scale),
+                  ("effect_camera", number, 0x10000, scale)]
         steps += [("blank", silence)] * (ROUND + 1)
     for low, high in ((5, 5), (-5, -5), (300, -300), (0, 255), (0, 256), (-128, 127), (1, UNPITCHED), (UNPITCHED, -1),
                       (-0x8000, -0x8000), (0x7FFE, 0x7FFE), (-0x8000, 0x7FFE), (0, 1), (-1, 0), (127, 128),
@@ -728,7 +739,8 @@ def by_hand(game, seed=1):
         steps += stood((True,), (0x100, SOUNDING), (-128, -56, -1, 0, 5, 127, 128, 200), (0, 1, VOICES))
         steps += [("play", apart[next(numbers) % 2], 100, 0, 0), ("blank", levels())]
     for number, scale in ((0, HALF), (1, FP + HALF), (258, HALF - 1), (5, -HALF), (6, HALF)):
-        steps += [("effect", number, volume, scale) for volume in (0, 1, 2, 3, 127, 128, 0x10032)]
+        steps += [(kind, number, volume, scale) for kind in ("effect", "effect_camera")
+                  for volume in (0, 1, 2, 3, 127, 128, 0x10032)]
         steps += [("effect_at", number, 1, 40, scale), ("effect_at", number, 0x1FFFD, -40, scale),
                   ("effect_sides", number, 1, 2, scale), ("effect_sides", number, 90, 30, scale), ("blank", levels())]
     for number, program in ((16, 0), (100, 0), (0xFF, 0), (1, 128), (1, 255)):
