@@ -39,6 +39,23 @@ async function card(page, type, { folds = null, at = ZONE, hash = "/#AO/E1/1" } 
   await opened(page, type);
 }
 
+test("a card opened before the sounds' catalogue is in shows its Sounds as it lands", async ({
+  page,
+}) => {
+  let land;
+  const landed = new Promise((done) => (land = done));
+  await page.route("**/soundcards.json", async (route) => {
+    await landed;
+    await route.continue();
+  });
+  await page.goto("/#AO/E1/1");
+  await settle(page, ZONE);
+  await opened(page, "HintFly");
+  await expect(page.locator("#typeCardOverlay .tc-sounds")).toHaveCount(0);
+  land();
+  await expect(page.locator(".tc-sounds summary")).toHaveText("Sounds · 2 in Oddysee");
+});
+
 const sound = (page, key) => page.locator(`[data-sound="${key}"]`);
 const preview = (page) =>
   page.evaluate(

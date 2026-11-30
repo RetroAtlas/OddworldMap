@@ -14,10 +14,12 @@ import {
   loadGame,
   loadRelease,
   loadReleaseIndex,
+  loadSoundCards,
   loadSounds,
   loadSprites,
   releaseGames,
 } from "../../public/js/data/data.js";
+import { cardsOf } from "../../public/js/model/soundcards.js";
 
 test("knownGame: the games the map ships, and nothing borrowed from Object", () => {
   for (const id of GAME_IDS) assert.equal(knownGame(id), true);
@@ -285,6 +287,32 @@ test("loadBank asks for the index again after a re-ask that brought none, and ta
       "sounds_ao.json",
       now.banks.E1SNDFX,
     ]);
+  } finally {
+    globalThis.fetch = was;
+  }
+});
+
+test("loadSoundCards asks for the catalogue once it is in, again after an ask that brought none, and sets it for the cards", async () => {
+  const card = { id: "humming", label: "As it hums", group: "Humming", pending: "M5", calls: [] };
+  const answers = [null, { AO: { HintFly: { sounds: [card] } } }];
+  const fetched = [];
+  const was = globalThis.fetch;
+  globalThis.fetch = async (file) => {
+    fetched.push(file);
+    const answer = answers.shift();
+    if (!answer) throw new TypeError("offline");
+    return { ok: true, json: async () => answer };
+  };
+  try {
+    assert.equal(await loadSoundCards(), false);
+    assert.deepEqual(cardsOf("AO", "HintFly"), []);
+    assert.equal(await loadSoundCards(), true);
+    assert.equal(await loadSoundCards(), true);
+    assert.deepEqual(
+      cardsOf("AO", "HintFly").map((entry) => entry.id),
+      ["humming"],
+    );
+    assert.deepEqual(fetched, ["soundcards.json", "soundcards.json"]);
   } finally {
     globalThis.fetch = was;
   }

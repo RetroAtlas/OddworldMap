@@ -7,12 +7,13 @@
 
 import { $, narrowMQ, searchInput } from "../ui/dom.js";
 import { esc } from "../model/util.js";
+import { loadSoundCards } from "../data/data.js";
 import { state } from "../data/state.js";
 import { catOf } from "../config.js";
 import { census } from "../data/census.js";
 import { foldOpen, keepFold } from "../data/settings.js";
 import { fieldHelp, unitNote } from "../model/fields.js";
-import { cardsOf, soundsSummary } from "../model/soundcards.js";
+import { cardsOf, soundCardsIn, soundsSummary } from "../model/soundcards.js";
 import { typeProse } from "../model/typeinfo.js";
 import { closeDialog, openDialog, trapDialogKeys } from "../ui/dialog.js";
 import { hushSounds, soundList } from "./soundlist.js";
@@ -87,18 +88,18 @@ function render(name) {
   body.append(counts);
 
   // the type's sounds in the game in hand, folded as the visitor last left the fold, their list
-  // asked for only once it is open
-  const sounds = cardsOf(state.data.id, name);
-  if (sounds.length) {
+  // asked for only once it is open: at once where the catalogue is in, and else as it lands
+  const G = state.data;
+  const soundsFold = () => {
+    const sounds = cardsOf(G.id, name);
+    if (!sounds.length) return null;
     const fold = document.createElement("details");
     fold.className = "fold tc-sounds";
     const summary = document.createElement("summary");
-    const game = GAME_SHORT[state.data.id] ?? state.data.id;
-    summary.textContent = soundsSummary(sounds.length, game, state.data.release?.name);
+    summary.textContent = soundsSummary(sounds.length, GAME_SHORT[G.id] ?? G.id, G.release?.name);
     fold.append(summary);
     const fill = () => {
-      if (!fold.querySelector(".sl-list"))
-        fold.append(soundList(state.data, name, state.lvl, state.path));
+      if (!fold.querySelector(".sl-list")) fold.append(soundList(G, name, state.lvl, state.path));
     };
     fold.open = foldOpen("sounds");
     if (fold.open) fill();
@@ -107,8 +108,21 @@ function render(name) {
       if (fold.open) fill();
       else hushSounds();
     };
-    body.append(fold);
-  }
+    return fold;
+  };
+  const place = document.createElement("div");
+  place.hidden = true;
+  body.append(place);
+  const fold = () => {
+    const made = soundsFold();
+    if (made) place.replaceWith(made);
+    else place.remove();
+  };
+  if (soundCardsIn()) fold();
+  else
+    loadSoundCards().then(() => {
+      if (place.isConnected && G === state.data) fold();
+    });
 
   // the fields the glossary has meanings for, in the current game's terms. The
   // card shows every field at once, so the frame rate is stated under the

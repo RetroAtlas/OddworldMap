@@ -10,6 +10,7 @@ import {
   loadFieldSidecars,
   loadGame,
   loadJson,
+  loadSoundCards,
   releaseGames,
 } from "./data/data.js";
 import { hasStoredEdits, setEnabled } from "./data/edits.js";
@@ -17,7 +18,6 @@ import { setAnnotations } from "./model/annotations.js";
 import { setFieldTypes, setEnumLabels } from "./model/fields.js";
 import { setGlossary } from "./model/glossary.js";
 import { setMessages } from "./model/messages.js";
-import { setSoundCards } from "./model/soundcards.js";
 import { setTypeInfo } from "./model/typeinfo.js";
 import { storedLocationHash, clearStoredLocation } from "./data/settings.js";
 import { state } from "./data/state.js";
@@ -104,17 +104,15 @@ Promise.all([
   loadFieldSidecars("AE"),
   loadJson("glossary_fields.json"),
   loadJson("glossary_types.json"),
-  loadJson("soundcards.json"),
   loadJson("messages_ao.json"),
   loadJson("messages_ae.json"),
-]).then(async ([annotations, fdAo, fdAe, glossary, types, cards, msgAo, msgAe]) => {
+]).then(async ([annotations, fdAo, fdAe, glossary, types, msgAo, msgAe]) => {
   setAnnotations(annotations); // before the path buttons build their labels
   // before any tooltip/search prettifies
   setFieldTypes({ AO: fdAo.fieldTypes || {}, AE: fdAe.fieldTypes || {} });
   setEnumLabels({ AO: fdAo.enumLabels || {}, AE: fdAe.enumLabels || {} });
   setGlossary(glossary);
   setTypeInfo(types);
-  setSoundCards(cards);
   setMessages({ AO: msgAo, AE: msgAe });
   // a dataset that fails still leaves the other game a map to draw
   let G = await booting;
@@ -144,4 +142,5 @@ Promise.all([
   setTimeout(releaseGames, GAMES_HOLD_MS);
   await gamesReleased;
   for (const id of GAME_IDS) if (id !== G.id) loadGame(id).then(addGame);
+  loadSoundCards();
 });

@@ -119,14 +119,17 @@ export function sanitizeSoundCards(raw) {
   return out;
 }
 
-let cards = {};
+let cards = null;
 
 export function setSoundCards(raw) {
   cards = sanitizeSoundCards(raw);
 }
 
+// whether the catalogue is in
+export const soundCardsIn = () => cards !== null;
+
 // a type's entries in a game, in the order its card lists them
-export const cardsOf = (game, type) => cards[game]?.[type]?.sounds ?? [];
+export const cardsOf = (game, type) => cards?.[game]?.[type]?.sounds ?? [];
 
 const placeKey = (lvl, path) => (path.section ? `${lvl.short} ender` : lvl.short);
 

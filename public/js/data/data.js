@@ -6,6 +6,7 @@ import { RELEASE_CODE } from "../config.js";
 import { parseHash } from "../model/model.js";
 import { applyStoredEdits, hasStoredEdits, reportUnapplied, setLevelShort } from "./edits.js";
 import { armFieldData } from "../model/fields.js";
+import { setSoundCards } from "../model/soundcards.js";
 import { materializeRelease } from "./release.js";
 
 // the games in canonical order; the first is what a visit boots on when
@@ -26,6 +27,19 @@ export async function loadJson(file, init) {
     /* tolerate a missing file */
   }
   return null;
+}
+
+// the catalogue of the sounds each type's card offers, asked for as a card first needs it rather
+// than on the first view's way: once a visit, a fetch that brought none forgotten so the next asks
+// again
+let soundCards = null;
+export function loadSoundCards() {
+  soundCards ??= loadJson("soundcards.json").then((raw) => {
+    if (raw) setSoundCards(raw);
+    else soundCards = null;
+    return !!raw;
+  });
+  return soundCards;
 }
 
 // read from the hash text alone: a parse costs nothing, and the answer is needed

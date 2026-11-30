@@ -316,6 +316,20 @@ async function heldBoot(page) {
   return { other, screens };
 }
 
+test("the sounds' catalogue waits for the view's screens, as the other game's dataset does", async ({
+  page,
+}) => {
+  const asked = [];
+  page.on("request", (q) => /\/soundcards\.json$/.test(q.url()) && asked.push(q.url()));
+  const screen = hold(page, /\/R1P15C\d+\.png$/);
+  await page.goto(`/${FARMS}`);
+  await expect.poll(() => screen.reached, POLL).toBe(true);
+  await page.waitForTimeout(400);
+  expect(asked).toEqual([]);
+  screen.release();
+  await expect.poll(() => asked.length, SOON).toBe(1);
+});
+
 test("a view that never stands complete gives the other game's dataset up after a wait", async ({
   page,
 }) => {
