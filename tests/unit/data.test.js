@@ -17,7 +17,9 @@ import {
   loadSoundCards,
   loadSounds,
   loadSprites,
+  refreshSounds,
   releaseGames,
+  soundsHeld,
 } from "../../public/js/data/data.js";
 import { cardsOf } from "../../public/js/model/soundcards.js";
 
@@ -287,6 +289,27 @@ test("loadBank asks for the index again after a re-ask that brought none, and ta
       "sounds_ao.json",
       now.banks.E1SNDFX,
     ]);
+  } finally {
+    globalThis.fetch = was;
+  }
+});
+
+test("a game's index held is the one the last ask of it that brought one answered, an ask again bringing another taking its place and one that brings none leaving it", async () => {
+  const [had, now] = ["ffffffffffff", "999999999999"].map((e1) =>
+    indexed("AE", { E1SNDFX: `sounds/ae/banks/E1SNDFX.${e1}.json` }),
+  );
+  let answer = had;
+  const was = globalThis.fetch;
+  globalThis.fetch = async () => (answer ? { ok: true, json: async () => answer } : { ok: false });
+  try {
+    assert.equal(await refreshSounds(await loadSounds("AE")), had);
+    assert.equal(soundsHeld("AE"), had);
+    answer = null;
+    assert.equal(await refreshSounds(had), null);
+    assert.equal(soundsHeld("AE"), had, "an ask again that brought none");
+    answer = now;
+    assert.equal(await loadSounds("AE"), now);
+    assert.equal(soundsHeld("AE"), now);
   } finally {
     globalThis.fetch = was;
   }

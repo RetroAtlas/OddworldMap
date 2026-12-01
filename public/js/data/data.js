@@ -200,6 +200,7 @@ const whole = (part) => !!part && typeof part === "object" && !Array.isArray(par
 
 // a game's index of its sound, one fetch a game and none for a game without, a failed one forgotten
 const soundData = new Map();
+const soundHeld = new Map(); // a game's index as the last ask of it that brought one answered
 export function loadSounds(id) {
   if (!Object.hasOwn(SOUND_FILES, id)) return Promise.resolve(null);
   let p = soundData.get(id);
@@ -210,12 +211,16 @@ export function loadSounds(id) {
         soundData.delete(id);
         return null;
       }
+      soundHeld.set(id, d);
       return d;
     });
     soundData.set(id, p);
   }
   return p;
 }
+
+// a game's index as the last ask of it that brought one answered, or null before one has
+export const soundsHeld = (id) => soundHeld.get(id) ?? null;
 
 // an index asked for again where a file it names has gone missing, as after a deploy that renamed
 // it under a page holding the index it had: once for each index, a re-ask that brought none

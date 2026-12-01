@@ -16,7 +16,7 @@ import { fieldHelp, unitNote } from "../model/fields.js";
 import { cardsOf, soundCardsIn, soundsSummary } from "../model/soundcards.js";
 import { typeProse } from "../model/typeinfo.js";
 import { closeDialog, openDialog, trapDialogKeys } from "../ui/dialog.js";
-import { hushSounds, soundList } from "./soundlist.js";
+import { hushSounds, putBack, shownLists, soundList } from "./soundlist.js";
 
 const overlay = $("typeCardOverlay"),
   panel = $("typeCard"),
@@ -194,14 +194,17 @@ export function initTypeCard() {
   window.addEventListener("typecard-open", (e) => open(e.detail.type));
   // the counts are per game, so a dataset landing behind the boot one changes
   // what an open card is claiming. The rebuild empties the scroller, so where the
-  // reader had got to, and the keyboard if it was inside, are put back: on the
-  // sound or the fold it was on, else on the search button
+  // reader had got to, the lists of sounds as they stood, and the keyboard if it
+  // was inside, are put back: on the sound or the fold it was on, else on the
+  // search button
   window.addEventListener("games-changed", () => {
     if (!shown) return;
     const top = body.scrollTop,
       held = body.contains(document.activeElement) ? document.activeElement : null;
     const sound = held?.dataset.sound;
+    const lists = shownLists(body);
     render(shown);
+    putBack(body, lists);
     body.scrollTop = top;
     if (!held) return;
     const again =

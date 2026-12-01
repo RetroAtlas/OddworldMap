@@ -1,7 +1,7 @@
 // The list of a type's sounds as a card offers them, grouped as the catalogue groups them: a toggle a
 // sound that plays and stops it, and a line where none can play. The player is reached by window events.
 
-import { loadBank, loadSounds } from "../data/data.js";
+import { loadBank, loadSounds, soundsHeld } from "../data/data.js";
 import { pristineLevels } from "../data/edits.js";
 import { getSettings } from "../data/settings.js";
 import {
@@ -16,7 +16,7 @@ import {
 import { pressList, ready } from "../ui/audio.js";
 
 const landed = new Map(); // a list's files once they are in, by its game, type and place, so it stands at once
-const stalled = new Map(); // a list whose files failed with no connection, to the asking of them again
+let stalled = null; // the last list whose files failed with no connection, with the asking of them again
 let presses = null;
 let named = 0; // the headings and notes given an id, which their buttons point at
 
@@ -170,23 +170,28 @@ export function soundList(G, type, lvl, path) {
   quiet.hidden = true;
   list.append(why, quiet);
   const key = `${G.id} ${type} ${lvl.short} ${path.id}`;
+  list.dataset.key = `${key} ${G.release?.name ?? ""}`;
   const fill = ({ sounds, offer, held }) => {
     why.textContent = "";
     why.before(...build(cardList(G.id, type, offer), sounds, held, quiet.id));
   };
-  const ask = () =>
+  // an asking begun offline that fails with the connection back is asked again
+  const ask = (began = navigator.onLine === false) =>
     listed(G, type, lvl, path).then((got) => {
       if (got) {
-        if (got.whole) landed.set(key, got);
+        if (got.whole) keep(key, got);
         fill(got);
       } else if (navigator.onLine === false) {
         why.textContent = unkept(UNPLAYED.away);
-        stalled.set(list, ask);
-      } else why.textContent = UNPLAYED.unlisted;
+        // a list put back in another's place stands for that place while it waits
+        if (!(stalled?.list.isConnected && stalled.list.dataset.key === list.dataset.key))
+          stalled = { list, ask: () => ask(true) };
+      } else if (began) ask();
+      else why.textContent = UNPLAYED.unlisted;
     });
   if (G.release) why.textContent = UNPLAYED.released;
   else if (typeof AudioContext !== "function") why.textContent = UNPLAYED.mute;
-  else if (landed.has(key)) fill(landed.get(key));
+  else if (landed.get(key)?.sounds === soundsHeld(G.id)) fill(landed.get(key));
   else {
     why.textContent = LOADING;
     ask();
@@ -194,12 +199,29 @@ export function soundList(G, type, lvl, path) {
   return list;
 }
 
+// the lists a part shows, by what each lists, so its rebuild puts each back as it stood
+export const shownLists = (part) =>
+  new Map([...part.querySelectorAll(".sl-list")].map((list) => [list.dataset.key, list]));
+
+export function putBack(part, lists) {
+  for (const fresh of part.querySelectorAll(".sl-list")) {
+    const kept = lists.get(fresh.dataset.key);
+    if (kept && kept !== fresh) fresh.replaceWith(kept);
+  }
+}
+
+// a list's files kept for its place, and those kept by an index no longer its game's let go
+function keep(key, got) {
+  for (const [other, kept] of landed)
+    if (kept.sounds !== soundsHeld(kept.sounds.game)) landed.delete(other);
+  landed.set(key, got);
+}
+
 // the connection back: a list that could not list is asked for again, and a press's line cleared
 function online() {
-  for (const [list, ask] of stalled) {
-    stalled.delete(list);
-    if (list.isConnected) ask();
-  }
+  const was = stalled;
+  stalled = null;
+  if (was?.list.isConnected) was.ask();
   for (const why of document.querySelectorAll(".sl-why"))
     if (why.textContent.startsWith(UNPLAYED.offline)) why.textContent = "";
 }

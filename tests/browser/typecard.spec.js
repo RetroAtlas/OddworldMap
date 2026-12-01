@@ -188,6 +188,56 @@ test("a card's list kept for a place is listed again from another place by that 
   );
 });
 
+test("a card's list kept for a place stands at once there after another place's has been listed", async ({
+  page,
+}) => {
+  await card(page, "HintFly", { folds: { sounds: true } });
+  await expect(sound(page, CIRCLING)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => (location.hash = "#AO/D7/11"));
+  await settle(page, { game: "AO", level: "D7", path: 11 });
+  await opened(page, "HintFly");
+  await expect(page.locator(".sl-group > .sl-note")).not.toBeEmpty();
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => (location.hash = "#AO/E1/1"));
+  await settle(page, ZONE);
+  const buttons = await page.evaluate(() => {
+    window.dispatchEvent(new CustomEvent("typecard-open", { detail: { type: "HintFly" } }));
+    return document.querySelectorAll("#typeCardOverlay .sl-sound button").length;
+  });
+  expect(buttons).toBeGreaterThan(0);
+});
+
+test("a card's list kept for a place lists by its game's index once that is asked for again", async ({
+  page,
+}) => {
+  let asked = 0;
+  await page.route("**/sounds_ao.json", async (route) => {
+    const response = await route.fetch();
+    const index = await response.json();
+    const { in: keyed, silent } = index.sounds.HintFly;
+    if (asked++)
+      index.sounds.HintFly = {
+        ...index.sounds.HintFly,
+        in: [],
+        silent: [...keyed, ...silent].sort(),
+      };
+    await route.fulfill({ response, json: index });
+  });
+  await card(page, "HintFly", { folds: { sounds: true } });
+  await expect(sound(page, CIRCLING)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.evaluate(async () => {
+    const data = await import(new URL("js/data/data.js", location.href).href);
+    await data.refreshSounds(await data.loadSounds("AO"));
+  });
+  await opened(page, "HintFly");
+  await expect(
+    page.locator(".sl-sound", { hasText: "While it circles" }).locator(".sl-note"),
+  ).toHaveText("Called for, but no level's sounds hold it");
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
+
 test("a card's Sounds say they are loading until their files are in", async ({ page }) => {
   let land;
   const landed = new Promise((done) => (land = done));
