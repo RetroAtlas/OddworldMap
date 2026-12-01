@@ -29,6 +29,7 @@ M32 = 0xFFFFFFFF
 FEW = 16                            # the values a path may leave a register one of
 DEEP = 6                            # the arithmetic an expression may nest
 JOINT = 16                          # the walks a block may take, one for each joint value of what it computes from
+WAYS = 4096                         # the walks of blocks the ways to a call may take
 SP = 29
 TOP, MANY = ("top",), ("many",)
 SCRATCH = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 24, 25)  # what a call leaves no word in
@@ -38,7 +39,7 @@ ARITHMETIC = {32: "+", 33: "+", 34: "-", 35: "-", 36: "&", 37: "|", 38: "^", 39:
 CUTS = {"b": "s8", "bu": "u8", "h": "s16", "hu": "u16"}
 WITHIN = {("u8", "s16"), ("u8", "u16"), ("s8", "s16")}
 
-Flow = collections.namedtuple("Flow", "start end calls stores loads edges spans branches")
+Flow = collections.namedtuple("Flow", "start end calls stores loads edges spans branches taken")
 
 
 def lit(n):
@@ -467,9 +468,10 @@ def run(space, start, end):
     frame, by the store's address, as the value stored through, the offset,
     the value stored and its width; what it loads, by the load's address;
     its blocks, each by its first address, as where it leads and the
-    address it ends on; and what each branch on two registers compares, by
-    the branch's address, as whether it is taken on their being equal, the
-    two values and where it leads taken and not"""
+    address it ends on; what each branch on two registers compares, by the
+    branch's address, as whether it is taken on their being equal, the two
+    values and where it leads taken and not; and the slots of its frame
+    whose address it puts in a register"""
     words = {a: space.word(a) for a in range(start, end + 8, 4)}
     leaders, taken = {start}, set()
     for a, w in words.items():
@@ -512,7 +514,59 @@ def run(space, start, end):
                     ins[lead] = joined
                     work.append(lead)
         if known == (leaders, taken):
-            return Flow(start, end, calls, stores, loads, edges, spans, branches)
+            return Flow(start, end, calls, stores, loads, edges, spans, branches, frozenset(taken))
+
+
+def _held_state(state):
+    return tuple(sorted(state.regs.items())), tuple(sorted(state.slots.items())), state.hi, state.lo
+
+
+def _reached(edges, start):
+    """the blocks a walk along `edges` from `start` comes to, `start` among
+    them only where a loop leads back to it"""
+    out, front = set(), [start]
+    while front:
+        for lead in edges.get(front.pop(), ()):
+            if lead not in out:
+                out.add(lead)
+                front.append(lead)
+    return out
+
+
+def ways(space, made, site, most=WAYS):
+    """the states the call at `site` of a function the pass `made` is made
+    in, one for each way to it from the function's entry that passes each
+    block once at the most, each way walked alone, so that the values one
+    way leaves stay together where the pass joins them with another's: a
+    block is walked once for each state it is entered in and each set of the
+    blocks ahead of it on the way to the call that the way has passed, which
+    is all a way past it depends on, through the blocks that lead to the
+    call alone, and past `most` walks the ways are None"""
+    words = {a: space.word(a) for a in range(made.start, made.end + 8, 4)}
+    leaders, taken = set(made.spans), set(made.taken)
+    block = next(first for first, last in made.spans.items() if first <= site <= last)
+    back = collections.defaultdict(list)
+    for first, leads in made.edges.items():
+        for lead in leads:
+            back[lead].append(first)
+    leading = _reached(back, block) | {block}
+    ahead = {first: _reached(made.edges, first) & leading for first in leading}
+    out, walked, stack = {}, set(), [(made.start, _entered(), frozenset([made.start]))]
+    while stack:
+        first, state, seen = stack.pop()
+        key = (first, _held_state(state), seen & ahead[first])
+        if key in walked:
+            continue
+        walked.add(key)
+        if len(walked) > most:
+            return None
+        left, _leads, _past, calls, _stores, _loads = _walk(space, made.start, made.end, words, leaders, taken, first,
+                                                            state)
+        if first == block:
+            out.setdefault(_held_state(calls[site][1]), calls[site][1])
+            continue
+        stack += [(lead, left, seen | {lead}) for lead in made.edges.get(first, ()) if lead in leading and lead not in seen]
+    return list(out.values())
 
 
 def text(value, named=lambda value: None):

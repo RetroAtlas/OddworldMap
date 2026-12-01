@@ -253,6 +253,72 @@ class Branches(unittest.TestCase):
                          {4: (True, "arg0", "-1", 16, 12), 12: (False, "arg1", "0", 20, 20)}, "a jump compares nothing")
 
 
+class Ways(unittest.TestCase):
+    def ways(self, *words, most=flow.WAYS):
+        """(the states a function's last call to CALLED is made in, a way each, by the second and third
+        arguments it is handed; what the pass joins them to)"""
+        made, sites = passed(*words)
+        site = max(at for at in sites if made.calls[at][0] == CALLED)
+        held = flow.ways(Image(struct.pack(f"<{len(words) + 2}I", *words, JR_RA, NOP), LOAD), made, site, most)
+        out = None if held is None else sorted(tuple(flow.text(flow.argument(state, k)) for k in range(1, 3))
+                                               for state in held)
+        return out, handed(made, site)[1:3]
+
+    def test_the_values_one_way_to_a_call_leaves_stay_together(self):
+        got = self.ways(bne(A0, ZERO, 4), NOP, ori(A1, ZERO, 35), j(LOAD + 28), ori(A2, ZERO, 720),
+                        ori(A1, ZERO, 55), ori(A2, ZERO, 700), jal(CALLED), NOP)
+        self.assertEqual(got, ([("35", "720"), ("55", "700")], ["one of {35, 55}", "one of {700, 720}"]))
+
+    def test_a_block_entered_in_one_state_by_two_ways_is_one_way_past_it(self):
+        got = self.ways(bne(A0, ZERO, 2), NOP, NOP, ori(A1, ZERO, 9), ori(A2, ZERO, 8), jal(CALLED), NOP)
+        self.assertEqual(got[0], [("9", "8")])
+        two = self.ways(bne(A0, ZERO, 2), NOP, ori(A1, ZERO, 1), ori(A2, ZERO, 8), jal(CALLED), NOP)
+        self.assertEqual(two[0], [("1", "8"), ("arg1", "8")])
+
+    def test_ways_that_part_in_a_slot_of_the_frame_alone_are_two(self):
+        got = self.ways(bne(A0, ZERO, 5), NOP, ori(T0, ZERO, 7), sw(T0, 16, SP), j(LOAD + 36), ori(T0, ZERO, 0),
+                        ori(T0, ZERO, 9), sw(T0, 16, SP), ori(T0, ZERO, 0), lw(A1, 16, SP), ori(A2, ZERO, 1),
+                        jal(CALLED), NOP)
+        self.assertEqual(got[0], [("7", "1"), ("9", "1")])
+
+    def test_ways_alike_past_each_of_many_branches_are_walked_as_one(self):
+        words = [w for _ in range(12) for w in (bne(A0, ZERO, 2), NOP, NOP)]
+        self.assertEqual(self.ways(*words, ori(A1, ZERO, 3), jal(CALLED), NOP, most=100)[0], [("3", "arg2")])
+
+    def test_a_block_entered_alike_by_ways_that_may_still_go_back_through_others_is_walked_for_each(self):
+        got = self.ways(ori(A1, ZERO, 0), bne(A0, ZERO, 4), NOP, sll(A1, A1, 1), bne(A3, ZERO, 4), NOP,
+                        ori(A1, ZERO, 5), bne(T0, ZERO, -5), NOP, ori(A2, ZERO, 3), jal(CALLED), NOP)
+        self.assertEqual(got[0], [("0", "3"), ("10", "3"), ("5", "3")], "10 by the way back through the doubling")
+        got = self.ways(bne(T1, ZERO, 4), NOP, ori(A1, ZERO, 35), j(LOAD + 4 * 15), ori(A2, ZERO, 740),
+                        ori(A1, ZERO, 35), ori(A2, ZERO, 720), bne(A0, ZERO, 4), NOP, addiu(A2, A1, 685),
+                        bne(A3, ZERO, 4), NOP, ori(A1, ZERO, 55), bne(T0, ZERO, -5), NOP, ori(T1, ZERO, 0),
+                        jal(CALLED), NOP)
+        self.assertEqual(got[0], [("35", "720"), ("35", "740"), ("55", "720"), ("55", "740")],
+                         "55 with 740 by the way back through the sum, each value standing on another way too")
+
+    def test_blocks_that_lead_nowhere_near_the_call_are_not_walked(self):
+        dead = [w for _ in range(6) for w in (bne(A1, ZERO, 2), NOP, NOP)]
+        got = self.ways(bne(A0, ZERO, 4), NOP, ori(A1, ZERO, 3), jal(CALLED), NOP, *dead, most=3)
+        self.assertEqual(got[0], [("3", "arg2")])
+
+    def test_a_loop_is_passed_once(self):
+        got = self.ways(ori(A1, ZERO, 1), addiu(A1, A1, 1), bne(A1, A3, -2), ori(A2, ZERO, 3), jal(CALLED), NOP)
+        self.assertEqual(got, ([("2", "3")], ["computed", "3"]))
+
+    def test_more_walks_than_kept_are_none(self):
+        words = []
+        for k in range(3):
+            words += [bne(A0, ZERO, 2), NOP, ori(A1, A1, 1 << k)]
+        self.assertEqual(len(self.ways(*words, jal(CALLED), NOP)[0]), 8)
+        self.assertIsNone(self.ways(*words, jal(CALLED), NOP, most=10)[0])
+        self.assertEqual(flow.WAYS, 4096)
+
+    def test_a_slot_whose_address_a_call_was_handed_is_unknown_past_it_on_every_way(self):
+        got = self.ways(ori(T0, ZERO, 5), sw(T0, 16, SP), jal(OTHER), NOP, lw(A1, 16, SP), ori(A2, ZERO, 1),
+                        jal(CALLED), NOP, addiu(A0, SP, 16), jal(OTHER), NOP)
+        self.assertEqual(got, ([("computed", "1")], ["computed", "1"]), "as the pass has it, the address taken later")
+
+
 class Handed(unittest.TestCase):
     def test_a_literal_is_read_in_the_delay_slot_and_ahead_of_the_call(self):
         made, (site,) = passed(ori(A0, ZERO, 60), addiu(A2, ZERO, -127), jal(CALLED), ori(A1, ZERO, 35))
