@@ -28,6 +28,8 @@ def sll(rd, rt, shift): return rt << 16 | rd << 11 | shift << 6
 def sra(rd, rt, shift): return rt << 16 | rd << 11 | shift << 6 | 3
 def move(rd, rs): return rs << 21 | rd << 11 | 33
 def andi(rt, rs, value): return 12 << 26 | rs << 21 | rt << 16 | value & 0xFFFF
+def beq(rs, rt, words): return 4 << 26 | rs << 21 | rt << 16 | words & 0xFFFF
+def bne(rs, rt, words): return 5 << 26 | rs << 21 | rt << 16 | words & 0xFFFF
 
 
 def rows(table):
@@ -86,7 +88,12 @@ def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, r
     that call for an effect after or before calling one that takes the
     dice, by the roll a call or two down or by reading a byte, or another
     call for an effect; where `classes`, Oddysee's voice table, its
-    routine, which takes its word first, a routine that hands it word 3,
+    routine, which takes its word first and after its player asks a
+    direction query with the map's address and a field of its object where
+    it has one, a rect with the map's address and a sequence by number with
+    a repeat of 1, quieter at half scale, and loads the hero and the map's
+    first half by name, all but the
+    parts `classes` names where it is a set, a routine that hands it word 3,
     and one that names the word past the table; and where `paused`, the
     maker of an object of another type with a table of its own"""
     code = Assembly(LOAD)
@@ -94,6 +101,7 @@ def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, r
     packed = b"".join(struct.pack(GAME["effect_row"], *row[1:]) for row in ROWS)
     voiced = code.at + 16 if classes else None
     code.data += (bytes(16) + rows("voice") + bytes(16)) * bool(classes)
+    hero, mapped = (code.at + len(code.data) - 16, code.at + len(code.data) - 12) if classes else (None, None)
     code.data += bytes(16) + packed * tables + bytes(16) + (DICE + bytes(16)) * dice
     effects = LOAD + 16 + (len(rows("voice")) + 32 if classes else 0)
     rolled = effects + 16 + len(packed) * tables
@@ -156,11 +164,22 @@ def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, r
         taken["after"] = emit(*routine(*bat1, jal(taken["dicer"]), NOP))
         taken["twice"] = emit(*routine(*bat1, *bat2))
     if classes:
-        taken["speak"] = emit(*class_routine(voiced, A0, mono))
+        taken["query"], taken["rect"], taken["sequenced"] = (emit(JR_RA, NOP) for _ in range(3))
+        speak = class_routine(voiced, A0, mono)
+        parts = {"query": (beq(S0, ZERO, 5), NOP, *named(A0, mapped), jal(taken["query"]), lh(A1, 0xAA, S0)),
+                 "rect": (*named(A0, mapped), jal(taken["rect"]), NOP),
+                 "sequence": (ori(A2, ZERO, 127), beq(S0, ZERO, 6), NOP, lw(T0, 0xB4, S0), ori(AT, ZERO, 0x8000),
+                              bne(T0, AT, 2), NOP, ori(A2, ZERO, 90), ori(A0, ZERO, 20), ori(A1, ZERO, 1),
+                              jal(taken["sequenced"]), move(A3, A2)),
+                 "hero": (lui(V0, (hero + 0x8000) >> 16), lw(V0, hero, V0))}
+        kept = [w for part, words in parts.items() if part not in (classes if isinstance(classes, set) else ())
+                for w in words]
+        taken["speak"] = emit(move(S0, A3), *speak[:-3], *kept, lui(V0, (mapped + 0x8000) >> 16), lhu(V0, mapped, V0),
+                              *speak[-3:])
         taken["hail"] = emit(*routine(ori(A0, ZERO, 3), ori(A1, ZERO, 0), ori(A2, ZERO, 0), jal(taken["speak"]),
                                       move(A3, ZERO)))
         taken["past"] = emit(*routine(*named(V0, voiced + len(rows("voice"))), lw(V0, 0, V0)))
-        taken["voiced"] = voiced
+        taken["voiced"], taken["hero"], taken["map"] = voiced, hero, mapped
         if held == "class":
             code.data += struct.pack("<I", taken["speak"])
     undo = maker(code, uxb)
