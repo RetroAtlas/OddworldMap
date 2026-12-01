@@ -1,17 +1,21 @@
 """A game's sound as its discs hold it: a bank, the programs and tones of its
 VH and the bodies of its VB; the record of each level in the executable,
 which names the bank and the sequence file the level loads and its reverb
-depth; and a table of effects, each row a program and a note of whichever
-bank is loaded, found in a disc's code by the rows the decomp has for it.
+depth; a table of effects, each row a program and a note of whichever bank
+is loaded, found in a disc's code by the rows the decomp has for it; and the
+tables of a class of objects, each found where the routine that plays its
+rows indexes it.
 
 The decomp's rows are cached under tools/data/ with the pathdata/objects
 discipline: re-parsed only when deleted, and only from the checkout at the
 pin."""
 import collections
 import itertools
+import json
 import re
 import struct
 
+from oddmap import flow
 from oddmap.decomp import cached
 from oddmap.exe import Image, one
 from oddmap.paths import HERE, REPO
@@ -38,6 +42,33 @@ Effect = collections.namedtuple("Effect", "name block program note volume pitch_
 # a table of effects, by the enum that numbers its rows: the header declaring
 # the enum, and the source and name of the array
 TABLES = {"SoundEffect": ("Sfx.hpp", "Sfx.cpp", "sSfxEntries")}
+# a class's table by its short name: the decomp's source and array, the slice of it, and the enum naming its rows
+CLASSES = {
+    "AO": {
+        "move": ("Abe.cpp", "sSFXList_4C6638", 0, 30, None, None),
+        "voice": ("Abe.cpp", "sSFXList_4C6638", 30, None, "Abe.hpp", "MudSounds"),
+        "sligmove": ("Slig.cpp", "sSligSounds_4CFB30", 0, None, "Slig.hpp", "SligSfx"),
+        "sligspeak": ("Slig.cpp", "sSligSounds2", 0, None, "Slig.hpp", "SligSpeak"),
+        "slog": ("Slog.cpp", "sSlogSfx_4CFE40", 0, None, None, None),
+        "scrab": ("Scrab.cpp", "sScrabSfx_4CF798", 0, None, "Scrab.hpp", "ScrabSounds"),
+        "paramite": ("Paramite.cpp", "stru_4CDD98", 0, None, "Paramite.hpp", "ParamiteSpeak"),
+        "elum": ("Elum.cpp", "sElumSfx_4C5398", 0, None, None, None),
+    },
+    "AE": {
+        "move": ("Abe.cpp", "sSFXList_555160", 0, None, None, None),
+        "voice": ("Abe.cpp", "sAbeSFXList_555250", 0, None, "Abe.hpp", "MudSounds"),
+        "sligmove": ("Slig.cpp", "kSfxInfoTable_5607E0", 0, None, "Slig.hpp", "SligSfx"),
+        "sligspeak": ("Sfx.cpp", "sSligGameSpeakEntries_560868", 0, None, "Sfx.hpp", "SligSpeak"),
+        "slog": ("Slog.cpp", "sSlogSFXList_560B00", 0, None, "Slog.hpp", "SlogSound"),
+        "scrab": ("Scrab.cpp", "scrab_sScrabSfx_560330", 0, None, "Scrab.hpp", "ScrabSounds"),
+        "paramite": ("Paramite.cpp", "paramite_stru_55D7C0", 0, None, "Paramite.hpp", "ParamiteSpeak"),
+        "fleech": ("Fleech.cpp", "stru_5518E0", 0, None, "Fleech.hpp", "FleechSound"),
+        "glukstep": ("Glukkon.cpp", "stepSfx_554840", 0, None, None, None),
+        "glukspeak": ("Glukkon.cpp", "gameSpeak_554858", 0, None, "Glukkon.hpp", "GlukkonSpeak"),
+    },
+}
+NAMES = HERE / "data" / "class_names.json"  # the words of the rows of a class's table the decomp names none of
+Class = collections.namedtuple("Class", "rows copies routines")
 
 
 def bank(vh, vb):
@@ -125,17 +156,56 @@ def effect_rows(hpp, cpp, enum, array):
     return out
 
 
+def class_rows(cpp, array, first, last, hpp=None, enum=None):
+    """a class's table as the decomp has it: its array's rows from `first` up
+    to `last`, each under the word of the enumerator that numbers its place
+    in the table, the enumerator less the number it ends on, that number its
+    value; under none where no enumerator names the place"""
+    rows = re.search(rf"\b{array}\s*\[\d*\]\s*=\s*\{{(.*?)\}}\s*;", _strip_comments(cpp), re.S)
+    if rows is None:
+        raise RuntimeError(f"no array {array}")
+    words = {}
+    if enum is not None:
+        body = re.search(rf"\benum\s+(?:class\s+)?{enum}\b[^{{;]*\{{(.*?)\}}", _strip_comments(hpp), re.S)
+        if body is None:
+            raise RuntimeError(f"no enum {enum}")
+        for word, ended, number in re.findall(r"(\w+?)_(\d+)\s*=\s*(-?\d+)", body.group(1)):
+            if int(ended) != int(number):
+                raise RuntimeError(f"{enum}'s {word}_{ended} is not numbered by its place, {number}")
+            words[int(number)] = word
+    out = []
+    for place, row in enumerate(re.findall(r"\{([^{}]*)\}", rows.group(1))[first:last]):
+        row = [int(number.strip().rstrip("uU"), 0) for number in row.split(",") if number.strip()]
+        if len(row) < 6 or any(row[6:]):
+            raise RuntimeError(f"{array}'s row {first + place} is no effect's: {row}")
+        out.append(Effect(words.get(place), *row[:6])._asdict())
+    return out
+
+
 def parse_effects(game_key):
-    """every table's rows, read off the checkout"""
+    """every table's rows, read off the checkout: the main table's under the
+    enum that numbers them, and each class's under its short name"""
     lib = REPO / f"Source/AliveLib{game_key}"
-    return {enum: effect_rows((lib / hpp).read_text(), (lib / cpp).read_text(), enum, array)
-            for enum, (hpp, cpp, array) in TABLES.items()}
+    out = {enum: effect_rows((lib / hpp).read_text(), (lib / cpp).read_text(), enum, array)
+           for enum, (hpp, cpp, array) in TABLES.items()}
+    for short, (cpp, array, first, last, hpp, enum) in CLASSES[game_key].items():
+        out[short] = class_rows((lib / cpp).read_text(), array, first, last, hpp and (lib / hpp).read_text(), enum)
+    return out
 
 
 def load_effects(game_key, game):
-    """{a table's name: its rows as the decomp has them}"""
+    """{a table's name: its rows as the decomp has them}, the rows of a
+    class's table the decomp names none of under the words the curated file
+    gives them"""
     raw = cached(HERE / "data" / game["effects_cache"], lambda: parse_effects(game_key))
-    return {name: [Effect(**row) for row in rows] for name, rows in raw.items()}
+    named = json.loads(NAMES.read_text())[game_key]
+    out = {}
+    for name, rows in raw.items():
+        words = named.get(name, [row["name"] for row in rows])
+        if len(words) != len(rows):
+            raise RuntimeError(f"{len(words)} words for the {len(rows)} rows of {game_key}'s {name}")
+        out[name] = [Effect(**{**row, "name": word}) for row, word in zip(rows, words)]
+    return out
 
 
 def table(blob, known, fmt):
@@ -158,3 +228,111 @@ def table(blob, known, fmt):
 def effect(rows, word):
     """the row of a table that goes by a word"""
     return one([row for row in rows if row.name == word], f"the effect {word}")
+
+
+def _arguments(index):
+    """the routine's own arguments an index is made of, through its
+    arithmetic and cuts and not through what it loads"""
+    out, front = set(), [index]
+    while front:
+        value = front.pop()
+        if value[0] == "arg":
+            out.add(value[1])
+        elif value[0] in ("op", "cut", "one"):
+            front += [part for part in (value[1] if value[0] == "one" else value[2:]) if isinstance(part, tuple)]
+    return out
+
+
+def _indexing(unit, entry, players):
+    """(the tables a routine indexes, each with the argument its index is
+    made of; the rows it hands a player whole): a row it hands a player at a
+    table's address plus an index made of one of its own arguments, or plus
+    one made of none of them and of nothing it loads where it takes an
+    argument through a switch, a jump through a table of its own addresses
+    that the argument indexes"""
+    made = unit.flow(entry)
+    switched = {k for value in made.loads.values() for part in flow.alternatives(value)
+                if part[0] == "tab" and part[1] == "w" and unit.holds(part[2])
+                and made.start <= unit.word(part[2]) <= made.end for k in _arguments(part[3])}
+    tables, whole = collections.defaultdict(set), set()
+    for target, state in made.calls.values():
+        if target not in players:
+            continue
+        for row in flow.alternatives(flow.argument(state, 0)):
+            if row[0] == "lit":
+                whole.add(row[1])
+            elif row[0] == "op" and row[1] == "+":
+                for base, index in ((row[2], row[3]), (row[3], row[2])):
+                    if base[0] == "lit" and unit.holds(base[1]):
+                        loaded = any(part[0] in ("load", "at", "tab") for part in flow.leaves(index))
+                        tables[base[1]] |= _arguments(index) or (set() if loaded else switched)
+    return {base: held for base, held in tables.items() if held}, whole
+
+
+def _length(unit, base, own, whole, width):
+    """how many rows a table runs, from its address to the first past its
+    first row that the unit's code names, built whole or loaded or stored
+    there by name, but for what its own routines alone name and what lies in
+    a row a routine hands a player whole; an overlay's last runs to its end"""
+    for at in sorted(at for at in set(unit.built) | set(unit.named) if at >= base + width):
+        if unit.namers(at) <= own or any(row <= at < row + width for row in whole):
+            continue
+        return (at - base) // width
+    return (unit.img.end - base) // width
+
+
+def classes(units, players, effects, fmt, known):
+    """{a class's short name: its table as the disc holds it}, given the
+    units of a game's linked code by name, the addresses of the two players
+    of a row and of the table of effects, the layout of a row and {a class's
+    short name: its rows as the decomp has them}: the disc's rows under the
+    decomp's names, every copy's unit and address, and the routines that
+    index it, each with the argument its word is. A table is found where a
+    routine indexes it, as `_indexing` says, in the unit whose own image
+    holds it, but for the table of effects, which the game's calls for an
+    effect index; it runs as `_length` says, and is the class's whose decomp
+    rows more than half of its rows are; each copy of a class's table is to
+    hold the same rows."""
+    width = struct.calcsize(fmt)
+    found, whole = collections.defaultdict(dict), collections.defaultdict(set)
+    for name, unit in units.items():
+        for entry in sorted({entry for player in players for entry, _site in unit.callers.get(player, ())}):
+            tables, rows = _indexing(unit, entry, players)
+            tables.pop(effects, None)
+            if len(tables) > 1 or any(len(held) > 1 for held in tables.values()):
+                raise RuntimeError(f"{name}: the routine at {entry:#x} indexes {len(tables)} tables by "
+                                   f"{sorted(set().union(*tables.values()))}, where a class's indexes one by its word")
+            for base, (k,) in tables.items():
+                home = unit
+                while not home.img.holds(base):
+                    home = home.under
+                found[home.name, base][name, entry] = k
+                whole[home.name] |= rows
+    out = {}
+    for (name, base), routines in sorted(found.items()):
+        unit = units[name]
+        own = {entry for (other, entry) in routines if other == name}
+        count = _length(unit, base, own, whole[name], width)
+        rows = [struct.unpack_from(fmt, unit.img.data, unit.img.offset(base + place * width)) for place in range(count)]
+        short = one({short for short, held in known.items() if 2 * sum(
+            tuple(row[1:]) == disc for row, disc in zip(held, rows)) > count},
+            f"the class whose decomp rows the table at {name} {base:#x} holds")
+        rows = [Effect(held[place].name if place < len(held) else None, *row) for held in [known[short]]
+                for place, row in enumerate(rows)]
+        if short in out and out[short].rows != rows:
+            other, at = min(out[short].copies)
+            raise RuntimeError(f"the table of {short} at {name} {base:#x} is not the one at {other} {at:#x}")
+        held = out.setdefault(short, Class(rows, set(), {}))
+        held.copies.add((name, base))
+        held.routines.update(routines)
+    if set(known) - set(out):
+        raise RuntimeError(f"no routine indexes the table of {', '.join(sorted(set(known) - set(out)))}")
+    return out
+
+
+def class_row(tables, short, place):
+    """a row of a class's table, refused past the table's length"""
+    rows = tables[short].rows
+    if not 0 <= place < len(rows):
+        raise RuntimeError(f"no row {place} of {short}, whose table holds {len(rows)}")
+    return rows[place]

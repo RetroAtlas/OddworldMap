@@ -1017,5 +1017,1083 @@
    "pitch_min": -1000,
    "pitch_max": -1000
   }
+ ],
+ "move": [
+  {
+   "name": null,
+   "block": 0,
+   "program": 3,
+   "note": 69,
+   "volume": 60,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 3,
+   "note": 70,
+   "volume": 60,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 3,
+   "note": 59,
+   "volume": 67,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 3,
+   "note": 61,
+   "volume": 67,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 3,
+   "note": 58,
+   "volume": 52,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 3,
+   "note": 67,
+   "volume": 45,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 3,
+   "note": 57,
+   "volume": 60,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 3,
+   "note": 65,
+   "volume": 50,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 3,
+   "note": 68,
+   "volume": 60,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 3,
+   "note": 72,
+   "volume": 70,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 4,
+   "note": 36,
+   "volume": 50,
+   "pitch_min": -127,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 4,
+   "note": 37,
+   "volume": 50,
+   "pitch_min": -127,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 4,
+   "note": 38,
+   "volume": 50,
+   "pitch_min": -127,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 4,
+   "note": 36,
+   "volume": 55,
+   "pitch_min": 0,
+   "pitch_max": 127
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 4,
+   "note": 37,
+   "volume": 55,
+   "pitch_min": 0,
+   "pitch_max": 127
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 4,
+   "note": 38,
+   "volume": 55,
+   "pitch_min": 0,
+   "pitch_max": 127
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 4,
+   "note": 59,
+   "volume": 50,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 4,
+   "note": 72,
+   "volume": 127,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 4,
+   "note": 80,
+   "volume": 127,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 11,
+   "note": 61,
+   "volume": 60,
+   "pitch_min": -1,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 11,
+   "note": 62,
+   "volume": 60,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 11,
+   "note": 64,
+   "volume": 60,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 11,
+   "note": 65,
+   "volume": 50,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 11,
+   "note": 64,
+   "volume": 50,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 11,
+   "note": 66,
+   "volume": 50,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 23,
+   "note": 60,
+   "volume": 90,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 23,
+   "note": 61,
+   "volume": 90,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 23,
+   "note": 62,
+   "volume": 90,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 23,
+   "note": 63,
+   "volume": 90,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 23,
+   "note": 64,
+   "volume": 90,
+   "pitch_min": 0,
+   "pitch_max": 0
+  }
+ ],
+ "voice": [
+  {
+   "name": "eUnknown",
+   "block": 0,
+   "program": 0,
+   "note": 0,
+   "volume": 0,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eWhistleHigh",
+   "block": 0,
+   "program": 58,
+   "note": 61,
+   "volume": 97,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eWhistleLow",
+   "block": 0,
+   "program": 58,
+   "note": 60,
+   "volume": 97,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eHello",
+   "block": 0,
+   "program": 59,
+   "note": 60,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eFollowMe",
+   "block": 0,
+   "program": 59,
+   "note": 61,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eAngry",
+   "block": 0,
+   "program": 59,
+   "note": 62,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eWait",
+   "block": 0,
+   "program": 59,
+   "note": 63,
+   "volume": 110,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eFart",
+   "block": 0,
+   "program": 60,
+   "note": 61,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eLaugh1",
+   "block": 0,
+   "program": 60,
+   "note": 63,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "ePassword",
+   "block": 0,
+   "program": 61,
+   "note": 55,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eKnockbackOuch",
+   "block": 0,
+   "program": 61,
+   "note": 56,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eLaugh2",
+   "block": 0,
+   "program": 61,
+   "note": 57,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eGoodbye",
+   "block": 0,
+   "program": 61,
+   "note": 58,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eOkay",
+   "block": 0,
+   "program": 61,
+   "note": 59,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eRefuse",
+   "block": 0,
+   "program": 61,
+   "note": 60,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eDunno",
+   "block": 0,
+   "program": 61,
+   "note": 61,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eOops",
+   "block": 0,
+   "program": 0,
+   "note": 0,
+   "volume": 0,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eDeathDropScream",
+   "block": 0,
+   "program": 65,
+   "note": 60,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eBeesStruggle",
+   "block": 0,
+   "program": 65,
+   "note": 64,
+   "volume": 80,
+   "pitch_min": 0,
+   "pitch_max": 0
+  }
+ ],
+ "sligmove": [
+  {
+   "name": "eToStand",
+   "block": 0,
+   "program": 1,
+   "note": 58,
+   "volume": 40,
+   "pitch_min": -256,
+   "pitch_max": -256
+  },
+  {
+   "name": "eStandingTurn",
+   "block": 0,
+   "program": 1,
+   "note": 58,
+   "volume": 50,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eWalkingStep",
+   "block": 0,
+   "program": 1,
+   "note": 59,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eRunningStep",
+   "block": 0,
+   "program": 1,
+   "note": 59,
+   "volume": 60,
+   "pitch_min": 127,
+   "pitch_max": 127
+  },
+  {
+   "name": "eSnooze1",
+   "block": 0,
+   "program": 1,
+   "note": 60,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eSnooze2",
+   "block": 0,
+   "program": 1,
+   "note": 61,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0
+  }
+ ],
+ "sligspeak": [
+  {
+   "name": "eHi",
+   "block": 0,
+   "program": 62,
+   "note": 60,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eHereBoy",
+   "block": 0,
+   "program": 62,
+   "note": 62,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eGetHim",
+   "block": 0,
+   "program": 62,
+   "note": 61,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eStay",
+   "block": 0,
+   "program": 62,
+   "note": 63,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eBullshit",
+   "block": 0,
+   "program": 63,
+   "note": 60,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eLookOut",
+   "block": 0,
+   "program": 63,
+   "note": 37,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eBullshit2",
+   "block": 0,
+   "program": 63,
+   "note": 61,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eLaugh",
+   "block": 0,
+   "program": 63,
+   "note": 38,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eFreeze",
+   "block": 0,
+   "program": 64,
+   "note": 61,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eWhat",
+   "block": 0,
+   "program": 64,
+   "note": 62,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eHelp",
+   "block": 0,
+   "program": 64,
+   "note": 63,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eBlurgh",
+   "block": 0,
+   "program": 64,
+   "note": 39,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 64,
+   "note": 36,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0
+  }
+ ],
+ "slog": [
+  {
+   "name": null,
+   "block": 0,
+   "program": 12,
+   "note": 38,
+   "volume": 30,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 12,
+   "note": 39,
+   "volume": 30,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 12,
+   "note": 40,
+   "volume": 100,
+   "pitch_min": -256,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 12,
+   "note": 41,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 12,
+   "note": 42,
+   "volume": 50,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 12,
+   "note": 40,
+   "volume": 100,
+   "pitch_min": -256,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 12,
+   "note": 44,
+   "volume": 90,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 12,
+   "note": 60,
+   "volume": 100,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 18,
+   "note": 45,
+   "volume": 100,
+   "pitch_min": -256,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 18,
+   "note": 46,
+   "volume": 127,
+   "pitch_min": -127,
+   "pitch_max": 127
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 18,
+   "note": 47,
+   "volume": 70,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 18,
+   "note": 48,
+   "volume": 70,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 18,
+   "note": 49,
+   "volume": 30,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 22,
+   "note": 61,
+   "volume": 45,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 22,
+   "note": 62,
+   "volume": 45,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 3,
+   "note": 59,
+   "volume": 67,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 22,
+   "note": 33,
+   "volume": 45,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 22,
+   "note": 34,
+   "volume": 45,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 22,
+   "note": 35,
+   "volume": 45,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 22,
+   "note": 36,
+   "volume": 45,
+   "pitch_min": 0,
+   "pitch_max": 0
+  }
+ ],
+ "scrab": [
+  {
+   "name": "eHowl",
+   "block": 0,
+   "program": 39,
+   "note": 60,
+   "volume": 55,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eDeathHowl",
+   "block": 0,
+   "program": 39,
+   "note": 61,
+   "volume": 70,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eEmpty",
+   "block": 0,
+   "program": 39,
+   "note": 62,
+   "volume": 80,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eEmpty",
+   "block": 0,
+   "program": 39,
+   "note": 63,
+   "volume": 80,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eHitCollision",
+   "block": 0,
+   "program": 39,
+   "note": 64,
+   "volume": 60,
+   "pitch_min": -127,
+   "pitch_max": 127
+  },
+  {
+   "name": "eShredding",
+   "block": 0,
+   "program": 39,
+   "note": 66,
+   "volume": 90,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "eWalk1",
+   "block": 0,
+   "program": 39,
+   "note": 67,
+   "volume": 50,
+   "pitch_min": -511,
+   "pitch_max": 0
+  },
+  {
+   "name": "eWalk2",
+   "block": 0,
+   "program": 39,
+   "note": 67,
+   "volume": 50,
+   "pitch_min": 0,
+   "pitch_max": 511
+  },
+  {
+   "name": "eYell",
+   "block": 0,
+   "program": 39,
+   "note": 68,
+   "volume": 110,
+   "pitch_min": -1791,
+   "pitch_max": -1791
+  }
+ ],
+ "paramite": [
+  {
+   "name": "CMon_or_Attack",
+   "block": 0,
+   "program": 37,
+   "note": 60,
+   "volume": 90,
+   "pitch_min": -520,
+   "pitch_max": -520
+  },
+  {
+   "name": "Stay",
+   "block": 0,
+   "program": 37,
+   "note": 61,
+   "volume": 75,
+   "pitch_min": -520,
+   "pitch_max": -520
+  },
+  {
+   "name": "DoIt",
+   "block": 0,
+   "program": 37,
+   "note": 62,
+   "volume": 50,
+   "pitch_min": -520,
+   "pitch_max": -520
+  },
+  {
+   "name": "LoudStep",
+   "block": 0,
+   "program": 37,
+   "note": 64,
+   "volume": 40,
+   "pitch_min": -520,
+   "pitch_max": -520
+  },
+  {
+   "name": "SlightStep",
+   "block": 0,
+   "program": 37,
+   "note": 65,
+   "volume": 40,
+   "pitch_min": -520,
+   "pitch_max": -520
+  },
+  {
+   "name": "Howdy",
+   "block": 0,
+   "program": 37,
+   "note": 66,
+   "volume": 30,
+   "pitch_min": -520,
+   "pitch_max": -520
+  },
+  {
+   "name": "ClimbingWeb",
+   "block": 0,
+   "program": 37,
+   "note": 66,
+   "volume": 50,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": "DetectedMeat",
+   "block": 0,
+   "program": 37,
+   "note": 67,
+   "volume": 40,
+   "pitch_min": -520,
+   "pitch_max": -520
+  },
+  {
+   "name": "None",
+   "block": 0,
+   "program": 37,
+   "note": 68,
+   "volume": 30,
+   "pitch_min": -520,
+   "pitch_max": -520
+  }
+ ],
+ "elum": [
+  {
+   "name": null,
+   "block": 0,
+   "program": 4,
+   "note": 36,
+   "volume": 50,
+   "pitch_min": -127,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 4,
+   "note": 37,
+   "volume": 50,
+   "pitch_min": -127,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 4,
+   "note": 38,
+   "volume": 50,
+   "pitch_min": -127,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 5,
+   "note": 61,
+   "volume": 118,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 5,
+   "note": 67,
+   "volume": 80,
+   "pitch_min": -630,
+   "pitch_max": -630
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 5,
+   "note": 63,
+   "volume": 110,
+   "pitch_min": 0,
+   "pitch_max": 0
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 18,
+   "note": 46,
+   "volume": 127,
+   "pitch_min": -1700,
+   "pitch_max": -1700
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 3,
+   "note": 59,
+   "volume": 90,
+   "pitch_min": -600,
+   "pitch_max": -600
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 5,
+   "note": 64,
+   "volume": 60,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 5,
+   "note": 65,
+   "volume": 60,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 5,
+   "note": 66,
+   "volume": 60,
+   "pitch_min": -1,
+   "pitch_max": 1
+  },
+  {
+   "name": null,
+   "block": 0,
+   "program": 21,
+   "note": 64,
+   "volume": 60,
+   "pitch_min": -1,
+   "pitch_max": 1
+  }
  ]
 }

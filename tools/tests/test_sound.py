@@ -1,17 +1,23 @@
 """The readers of a game's sound over synthetic bytes: a bank, the level
 records of an executable, a table of effects as the decomp writes one and as
-a disc holds it. Stdlib only, no disc."""
+a disc holds it, and a class's table as the decomp writes one and as a game's
+linked code holds it. Stdlib only, no disc."""
 
+import json
 import struct
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 
 from oddmap import games, sound  # noqa: E402
-from oddmap.sound import Effect, Header, Level, Program, Tone  # noqa: E402
-from synthetic import Assembly  # noqa: E402
+from oddmap.exe import Image  # noqa: E402
+from oddmap.objects import Unit  # noqa: E402
+from oddmap.sound import Class, Effect, Header, Level, Program, Tone  # noqa: E402
+from synthetic import JR_RA, NOP, Assembly, addu, jal, lhu, lui, lw, named, ori  # noqa: E402
+from linked import A0, A1, A2, AT, S1, V0, ZERO, move, routine, sll  # noqa: E402
 
 IDLE = bytes.fromhex("0000039d 00000000 ffffffff ffffffff")         # a program with no tones
 USED = bytes.fromhex("017ffffe 40fd0900 0d0c0b0a 11100f0e")
@@ -299,15 +305,300 @@ class DiscRows(unittest.TestCase):
             sound.effect(self.KNOWN, "Gong")
 
 
+CLASS_HPP = """
+enum class MudSounds : s16 { eNone = -1, eEmpty_0 = 0, eHello_1 = 1, /* eGone_2 = 2, */ eWait_3 = 3, eBye_9 = 9 };
+"""
+CLASS_CPP = """
+SfxDefinition sOtherList_4C6000[2] = {{0, 9, 9, 9, 0, 0, 0}, {0, 9, 9, 9, 0, 0, 0}};
+SfxDefinition sSFXList_4C6638[6] = {
+    {0, 3, 69, 60, -1, 1, 0},
+    {0, 3, 70, 60, -1, 1, 0}, // {7, 7, 7, 7, 7, 7, 7},
+    {0, 4, 36, 50, -127, 0, 0},
+    {0u, 62, 60, 127u, 0, 0},
+    {0, 5, 61, 0x76, -1, 1, 0},
+    {0, 62, 62, 127, 0, 0, 0},
+};
+"""
+
+
+class DecompClassRows(unittest.TestCase):
+    def test_a_class_takes_its_slice_of_an_array_each_row_under_the_word_numbering_its_place(self):
+        whole = sound.class_rows(CLASS_CPP, "sSFXList_4C6638", 0, None)
+        self.assertEqual([Effect(**row) for row in whole], [
+            Effect(None, 0, 3, 69, 60, -1, 1), Effect(None, 0, 3, 70, 60, -1, 1), Effect(None, 0, 4, 36, 50, -127, 0),
+            Effect(None, 0, 62, 60, 127, 0, 0), Effect(None, 0, 5, 61, 118, -1, 1), Effect(None, 0, 62, 62, 127, 0, 0)])
+        voice = sound.class_rows(CLASS_CPP, "sSFXList_4C6638", 2, None, CLASS_HPP, "MudSounds")
+        self.assertEqual([row["name"] for row in voice], ["eEmpty", "eHello", None, "eWait"])
+        self.assertEqual(voice[0], {**whole[2], "name": "eEmpty"}, "numbered from the slice's first row")
+        self.assertEqual(sound.class_rows(CLASS_CPP, "sSFXList_4C6638", 0, 2), whole[:2])
+
+    def test_an_array_or_an_enum_the_source_lacks_and_a_row_no_effects_are_refused(self):
+        with self.assertRaisesRegex(RuntimeError, "no array sSFXList_4C9999"):
+            sound.class_rows(CLASS_CPP, "sSFXList_4C9999", 0, None)
+        with self.assertRaisesRegex(RuntimeError, "no enum SligSpeak"):
+            sound.class_rows(CLASS_CPP, "sSFXList_4C6638", 0, None, CLASS_HPP, "SligSpeak")
+        with self.assertRaisesRegex(RuntimeError, "MudSounds's eWait_3 is not numbered by its place, 4"):
+            sound.class_rows(CLASS_CPP, "sSFXList_4C6638", 0, None, CLASS_HPP.replace("eWait_3 = 3", "eWait_3 = 4"),
+                             "MudSounds")
+        for row in ("{0, 4, 36, 50, -127, 0, 1}", "{0, 4, 36, 50, -127}"):
+            with self.assertRaisesRegex(RuntimeError, "sSFXList_4C6638's row 2 is no effect's"):
+                sound.class_rows(CLASS_CPP.replace("{0, 4, 36, 50, -127, 0, 0}", row), "sSFXList_4C6638", 0, None)
+
+
+OVERLAYS, T0 = 0x800A0000, 8
+FMT = games.GAMES["AO"]["effect_row"]
+MOVE = [Effect("eStep", 0, 3, 69, 60, -1, 1), Effect(None, 0, 3, 70, 60, -1, 1), Effect("eSlide", 0, 4, 36, 50, -127, 0),
+        Effect(None, 0, 4, 37, 50, -127, 0)]
+VOICE = [Effect("eHello", 0, 62, 60, 127, 0, 0), Effect("eWait", 0, 62, 61, 127, 0, 0),
+         Effect("eBye", 0, 62, 62, 127, 0, 0), Effect("ePad", 0, 0, 0, 0, 0, 0)]
+SLIG = [Effect("eHi", 0, 1, 58, 40, -256, -256), Effect("eStay", 0, 1, 59, 60, 0, 0), Effect(None, 0, 1, 60, 60, 0, 0)]
+KNOWN = {"move": MOVE, "voice": VOICE, "slig": SLIG}
+EFFECTS = [Effect("Bullet", 0, 0, 66, 75, 0, 0), Effect("Bell", 0, 2, 64, 55, -64, 64)]
+
+
+def andi(rt, rs, value): return 12 << 26 | rs << 21 | rt << 16 | value & 0xFFFF
+def jr(rs): return rs << 21 | 8
+
+
+def packed(rows):
+    return b"".join(struct.pack(FMT, *row[1:]) for row in rows)
+
+
+def indexed(reg, base, arg, after=False):
+    """the words that leave in a register a table's address plus twenty times
+    the low byte of an argument, the address the sum's first term or its second"""
+    return (andi(T0, arg, 0xFF), sll(reg, T0, 2), addu(reg, reg, T0), sll(reg, reg, 2), *named(AT, base),
+            addu(reg, reg, AT) if after else addu(reg, AT, reg))
+
+
+def switch(table, *cases):
+    """a jump through a table of the routine's own addresses that the low
+    byte of its first argument indexes, to each case, and on from each"""
+    held = [andi(T0, A0, 0xFF), sll(T0, T0, 2), lui(AT, (table + 0x8000) >> 16), addu(AT, AT, T0), lw(T0, table, AT),
+            NOP, jr(T0), NOP]
+    for k, case in enumerate(cases):
+        held += [f"case{k}", *case, (ZERO, "join"), NOP]
+    return [*held, "join"]
+
+
+def half(reg, at):
+    return lui(AT, (at + 0x8000) >> 16), lhu(reg, at, AT)
+
+
+def classed(voice=VOICE[:3], steps=MOVE, apart=False, twice=False):
+    """(an executable's bytes, what the reader is to find): the table of
+    effects with the game's call that indexes it; a movement table and a voice
+    table after it, then a half an unrelated routine loads two bytes past the
+    voice's; the players; the voice's routine, indexing its table by its first
+    argument and loading a field of its own third row; the movement's, taking
+    its first argument through a switch, indexing its table by a roll and
+    handing the voice's second row whole, a field of which it loads; a routine
+    that reads the movement's first row by an index; one that loads a table
+    of words by its argument that is no switch, and one that switches on it,
+    each indexing the movement's table, the first by a roll and the second by
+    what it loads. Where `apart` the movement's indexes the voice's table too,
+    and where `twice` the voice's indexes its own by its third argument too."""
+    code = Assembly(LOAD, bytes(16))
+    effects = code.at + len(code.data)
+    code.data += packed(EFFECTS)
+    moving = code.at + len(code.data)
+    code.data += packed(steps)
+    voice_at = code.at + len(code.data)
+    code.data += packed(voice) + bytes(4)
+    after, jumps = voice_at + 20 * len(voice) + 2, code.at + len(code.data)
+    code.data += bytes(16)
+    mono, stereo, roll = code.emit(JR_RA, NOP), code.emit(JR_RA, NOP), code.emit(JR_RA, NOP)
+    called = code.emit(*routine(*indexed(A0, effects, A0), jal(mono), NOP))
+    speak = code.emit(*routine(move(S1, A2), *indexed(A0, voice_at, A0), jal(mono), NOP, *half(A1, voice_at + 52),
+                               *((*indexed(A0, voice_at, S1), jal(mono), NOP) if twice else ())))
+    step = routine(*switch(jumps, (jal(roll), NOP), (jal(roll), NOP)), sll(V0, V0, 2), *named(AT, moving),
+                   addu(A0, AT, V0), jal(mono), NOP,
+                   *((*named(AT, voice_at), addu(A0, AT, V0), jal(mono), NOP) if apart else ()),
+                   *named(A0, voice_at + 20), jal(mono), NOP, *half(V0, voice_at + 32))
+    walk = code.emit(*step)
+    struct.pack_into("<2I", code.data, jumps - code.at, *(walk + 4 * at for at, w in enumerate(step) if w == jal(roll)))
+    code.emit(*routine(lui(AT, (moving + 12 + 0x8000) >> 16), addu(AT, AT, A0), lhu(V0, moving + 12, AT),
+                       *half(V0, after)))
+    code.emit(*routine(andi(T0, A0, 0xFF), sll(T0, T0, 2), lui(AT, (effects + 0x8000) >> 16), addu(AT, AT, T0),
+                       lw(T0, effects, AT), jal(roll), NOP, sll(V0, V0, 2), *named(AT, moving), addu(A0, AT, V0),
+                       jal(mono), NOP))
+    shut = routine(*switch(jumps + 8, (ori(V0, ZERO, 1),), (ori(V0, ZERO, 2),)), *half(V0, effects), sll(V0, V0, 2),
+                   *named(AT, moving), addu(A0, AT, V0), jal(mono), NOP)
+    held = code.emit(*shut)
+    struct.pack_into("<2I", code.data, jumps + 8 - code.at,
+                     *(held + 4 * at for at, w in enumerate(shut) if w in (ori(V0, ZERO, 1), ori(V0, ZERO, 2))))
+    head = bytearray(0x800)
+    struct.pack_into("<I", head, 0x18, LOAD)
+    return bytes(head + code.data), dict(effects=effects, move=moving, voice=voice_at, mono=mono, stereo=stereo,
+                                         called=called, speak=speak, walk=walk)
+
+
+def slig(found, rows=SLIG, reader=False, speaks=False):
+    """an overlay of a class whose routine indexes its table, the overlay's
+    last data, by its second argument, the table's address the sum's second
+    term; where `reader` a routine that indexes the table by a field of its
+    first argument and builds its address, and where `speaks` one that
+    indexes the executable's voice table by its first argument"""
+    def words(at):
+        held = routine(*indexed(A0, at, A1, after=True), jal(found["stereo"]), NOP)
+        if reader:
+            held += routine(lhu(T0, 0x20, A0), sll(T0, T0, 3), *named(V0, at), addu(A0, V0, T0), jal(found["stereo"]),
+                            NOP)
+        return held + (routine(*indexed(A0, found["voice"], A0), jal(found["mono"]), NOP) if speaks else [])
+    at = OVERLAYS + 16 + 4 * len(words(0))
+    return bytes(16) + struct.pack(f"<{len(words(at))}I", *words(at)) + packed(rows)
+
+
+def units(exe, *blobs):
+    out = {"EXE": Unit("EXE", Image(exe))}
+    for name, blob in blobs:
+        out[name] = Unit(name, Image(blob, OVERLAYS), out["EXE"])
+    return out
+
+
+class ClassTables(unittest.TestCase):
+    def read(self, exe, found, *blobs, known=KNOWN):
+        return sound.classes(units(exe, *blobs), {found["mono"], found["stereo"]}, found["effects"], FMT, known)
+
+    def test_a_table_is_found_where_its_routine_indexes_it_and_runs_to_the_next_address_named(self):
+        exe, found = classed()
+        blob = slig(found)
+        got = self.read(exe, found, ("D1.OVL", blob), ("F1.OVL", blob))
+        self.assertEqual(sorted(got), ["move", "slig", "voice"])
+        self.assertEqual(got["move"], Class(MOVE, {("EXE", found["move"])}, {("EXE", found["walk"]): 0}))
+        self.assertEqual(got["voice"], Class(VOICE[:3], {("EXE", found["voice"])}, {("EXE", found["speak"]): 0}))
+        slig_at = OVERLAYS + len(blob) - 60
+        self.assertEqual(got["slig"].rows, SLIG, "an overlay's last table runs to its end")
+        self.assertEqual(got["slig"].copies, {("D1.OVL", slig_at), ("F1.OVL", slig_at)})
+        self.assertEqual(set(got["slig"].routines.values()), {1})
+
+    def test_each_exception_holds_a_table_to_its_length(self):
+        exe, found = classed()
+        unit, voice = units(exe)["EXE"], found["voice"]
+        own, whole = {found["speak"]}, {voice + 20}
+        self.assertEqual(sound._length(unit, voice, own, whole, 20), 3)
+        self.assertEqual(sound._length(unit, voice, set(), whole, 20), 2, "a field its own routine loads")
+        self.assertEqual(sound._length(unit, voice, own, set(), 20), 1, "a row another class's routine hands whole")
+        self.assertEqual(sound._length(unit, found["move"], {found["walk"]}, whole, 20), 4,
+                         "a field of its first row, which a routine reads by an index")
+        self.assertEqual(sound._length(unit, found["move"], set(), whole, 20), 4, "up to the next table")
+
+    def test_a_row_the_disc_holds_otherwise_is_the_discs_under_the_decomps_name(self):
+        exe, found = classed(voice=[VOICE[0], VOICE[1]._replace(note=1), VOICE[2]])
+        got = self.read(exe, found, ("D1.OVL", slig(found)))
+        self.assertEqual(got["voice"].rows, [VOICE[0], VOICE[1]._replace(note=1), VOICE[2]])
+        exe, found = classed(voice=[VOICE[0], VOICE[1]._replace(note=1), VOICE[2]._replace(note=2)])
+        with self.assertRaisesRegex(RuntimeError, "0 candidates for the class whose decomp rows the table at EXE "
+                                                  f"{found['voice']:#x} holds"):
+            self.read(exe, found, ("D1.OVL", slig(found)))
+
+    def test_a_routine_that_indexes_by_what_it_loads_is_no_classs(self):
+        exe, found = classed()
+        got = self.read(exe, found, ("D1.OVL", slig(found, reader=True)))
+        self.assertEqual(len(got["slig"].routines), 1)
+        self.assertEqual(got["slig"].rows, SLIG)
+
+    def test_a_table_of_the_executables_is_its_wherever_the_routine_indexing_it_lies(self):
+        exe, found = classed()
+        got = self.read(exe, found, ("D1.OVL", slig(found, speaks=True)))
+        self.assertEqual(got["voice"].copies, {("EXE", found["voice"])})
+        self.assertEqual(sorted(name for name, _entry in got["voice"].routines), ["D1.OVL", "EXE"])
+
+    def test_a_table_half_of_whose_rows_are_a_classs_is_none(self):
+        exe, found = classed(steps=[MOVE[0], MOVE[1]._replace(note=1), MOVE[2]._replace(note=2), MOVE[3]])
+        with self.assertRaisesRegex(RuntimeError, "0 candidates for the class whose decomp rows the table at EXE "
+                                                  f"{found['move']:#x} holds"):
+            self.read(exe, found, ("D1.OVL", slig(found)))
+
+    def test_copies_that_differ_are_refused(self):
+        exe, found = classed()
+        other = slig(found, rows=[SLIG[0], SLIG[1]._replace(volume=61), SLIG[2]])
+        at = OVERLAYS + len(other) - 60
+        with self.assertRaisesRegex(RuntimeError, f"the table of slig at F1.OVL {at:#x} is not the one at D1.OVL"):
+            self.read(exe, found, ("D1.OVL", slig(found)), ("F1.OVL", other))
+
+    def test_a_class_no_routine_indexes_and_a_table_no_class_holds_are_refused(self):
+        exe, found = classed()
+        with self.assertRaisesRegex(RuntimeError, "no routine indexes the table of slig"):
+            self.read(exe, found)
+        with self.assertRaisesRegex(RuntimeError, "0 candidates for the class whose decomp rows the table at D1.OVL"):
+            self.read(exe, found, ("D1.OVL", slig(found)), known={"move": MOVE, "voice": VOICE})
+
+    def test_a_routine_indexing_two_tables_or_by_two_arguments_is_refused(self):
+        exe, found = classed(apart=True)
+        with self.assertRaisesRegex(RuntimeError, f"EXE: the routine at {found['walk']:#x} indexes 2 tables by \\[0\\]"):
+            self.read(exe, found, ("D1.OVL", slig(found)))
+        exe, found = classed(twice=True)
+        with self.assertRaisesRegex(RuntimeError, f"EXE: the routine at {found['speak']:#x} indexes 1 tables by "
+                                                  "\\[0, 2\\]"):
+            self.read(exe, found, ("D1.OVL", slig(found)))
+
+    def test_a_row_past_a_tables_length_is_refused(self):
+        exe, found = classed()
+        got = self.read(exe, found, ("D1.OVL", slig(found)))
+        self.assertEqual(sound.class_row(got, "voice", 2), VOICE[2])
+        for place in (3, -1):
+            with self.assertRaisesRegex(RuntimeError, f"no row {place} of voice, whose table holds 3"):
+                sound.class_row(got, "voice", place)
+
+
 class CachedRows(unittest.TestCase):
+    TABLES = {"AO": ["SoundEffect", "move", "voice", "sligmove", "sligspeak", "slog", "scrab", "paramite", "elum"],
+              "AE": ["SoundEffect", "move", "voice", "sligmove", "sligspeak", "slog", "scrab", "paramite", "fleech",
+                     "glukstep", "glukspeak"]}
+
     def test_the_caches_load_as_effects_under_their_tables_name(self):
         rows = {game_key: sound.load_effects(game_key, games.GAMES[game_key]) for game_key in ("AO", "AE")}
-        self.assertEqual([list(tables) for tables in rows.values()], [["SoundEffect"], ["SoundEffect"]])
+        self.assertEqual({game_key: list(tables) for game_key, tables in rows.items()}, self.TABLES)
         self.assertEqual([len(tables["SoundEffect"]) for tables in rows.values()], [113, 122])
         fly = Effect("HintFly", 0, 27, 60, 50, -127, 127)
         self.assertEqual(sound.effect(rows["AO"]["SoundEffect"], "HintFly"), fly)
         self.assertEqual(rows["AO"]["SoundEffect"].index(fly), 60)
         self.assertEqual(rows["AE"]["SoundEffect"][5], Effect("SligShoot", 0, 39, 60, 127, -1, 1))
+        self.assertEqual({game_key: {name: len(held) for name, held in tables.items() if name != "SoundEffect"}
+                          for game_key, tables in rows.items()},
+                         {"AO": {"move": 30, "voice": 19, "sligmove": 6, "sligspeak": 13, "slog": 20, "scrab": 9,
+                                 "paramite": 9, "elum": 12},
+                          "AE": {"move": 30, "voice": 41, "sligmove": 17, "sligspeak": 21, "slog": 19, "scrab": 9,
+                                 "paramite": 12, "fleech": 20, "glukstep": 3, "glukspeak": 15}})
+        self.assertEqual(rows["AO"]["voice"][3], Effect("eHello", 0, 59, 60, 127, 0, 0))
+        self.assertEqual(rows["AE"]["sligmove"][8], Effect("eThrowGrenade", 0, 39, 60, 110, -1000, -950))
+
+    def test_the_curated_file_names_each_row_of_a_class_the_decomp_names_none_of_or_leaves_it_unnamed(self):
+        named = json.loads(sound.NAMES.read_text())
+        self.assertEqual(list(named), ["AO", "AE"])
+        for game_key, tables in named.items():
+            raw = json.loads((sound.HERE / "data" / games.GAMES[game_key]["effects_cache"]).read_text())
+            self.assertEqual(sorted(tables), sorted(short for short, held in sound.CLASSES[game_key].items()
+                                                    if held[5] is None), game_key)
+            for short, words in tables.items():
+                self.assertEqual(len(words), len(raw[short]), f"{game_key} {short}")
+                self.assertTrue(all(row["name"] is None for row in raw[short]), f"{game_key} {short}")
+                for word in words:
+                    self.assertTrue(word is None or (isinstance(word, str) and word.isidentifier()),
+                                    f"{game_key} {short} {word!r}")
+        loaded = sound.load_effects("AE", games.GAMES["AE"])
+        self.assertEqual([row.name for row in loaded["glukstep"]], named["AE"]["glukstep"])
+        with mock.patch.object(sound, "NAMES", mock.Mock(read_text=lambda: json.dumps(
+                {"AE": {**named["AE"], "glukstep": ["M_Walk"]}}))):
+            with self.assertRaisesRegex(RuntimeError, "1 words for the 3 rows of AE's glukstep"):
+                sound.load_effects("AE", games.GAMES["AE"])
+
+    def test_oddysees_slog_rows_go_by_exoddus_s_words_for_the_same_sounds(self):
+        named = json.loads(sound.NAMES.read_text())["AO"]["slog"]
+        ao, ae = (json.loads((sound.HERE / "data" / games.GAMES[key]["effects_cache"]).read_text())["slog"]
+                  for key in ("AO", "AE"))
+        heard = lambda row: (row["note"], row["volume"])  # noqa: E731
+        for place, (word, row) in enumerate(zip(named, ao)):
+            there = ae[place] if place < len(ae) else None
+            if there and (row["program"], *heard(row)) == (there["program"], *heard(there)):
+                self.assertEqual(word, there["name"], f"row {place}, which Exoddus's row at its place repeats")
+            elif word is not None:
+                self.assertTrue(word in {other["name"] for other in ae if heard(other) == heard(row)} or
+                                place in range(17, 20) and word == named[16],
+                                f"row {place}, by a sound of Exoddus's or as the first its running step rolls among")
+        self.assertEqual([place for place, word in enumerate(named) if word is None], [12, 14],
+                         "the two rows no moment of the decomp's plays and none repeats in every number")
 
 
 if __name__ == "__main__":
