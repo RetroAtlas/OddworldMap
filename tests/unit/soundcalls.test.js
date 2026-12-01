@@ -293,6 +293,60 @@ test("soundcalls: a call at two sides fits a row by each side, a pitch picked by
   );
 });
 
+test("soundcalls: a statement fits a row whose arguments the census reads together only by one way's values together", () => {
+  const own = { ...OWN, Tock: { volume: 50, pitch: [0, 0] } };
+  const not = (s, row, why) => assert.ok(!fits(s, row, own), why);
+  const orb = {
+    owners: ["SecurityOrb: update"],
+    routine: "pitched",
+    effect: "Tick",
+    volume: [35, 55],
+    pitch: [700, 720],
+    joint: {
+      of: ["volume", "pitch"],
+      values: [
+        [35, 720],
+        [55, 700],
+      ],
+    },
+  };
+  const hum = { object: "SecurityOrb", routine: "pitched", effect: "Tick", volume: 55, pitch: 700 };
+  assert.ok(fits(hum, orb, own));
+  assert.ok(fits({ ...hum, volume: 35, pitch: 720 }, orb, own), "the other way's");
+  not({ ...hum, volume: 35 }, orb, "a volume of one way with another's pitch");
+  not({ ...hum, volume: [35, 55] }, orb, "a roll where the ways hand numbers");
+  assert.ok(
+    fits({ ...hum, volume: 35 }, { ...orb, joint: undefined }, own),
+    "which a row read apart takes",
+  );
+  const ring = {
+    owners: ["PullRingRope: update"],
+    routine: "sided",
+    effect: ["Tick", "Tock"],
+    left: [15, 90],
+    right: [15, 90],
+    joint: {
+      of: ["effect", "left", "right"],
+      values: [
+        ["Tick", 90, 15],
+        ["Tock", 90, 90],
+      ],
+    },
+  };
+  const pulled = {
+    object: "PullRingRope",
+    routine: "sided",
+    effect: "Tick",
+    left: 90,
+    right: 15,
+    pitch: 0,
+  };
+  assert.ok(fits(pulled, ring, own));
+  assert.ok(fits({ ...pulled, effect: "Tock", right: 90 }, ring, own));
+  not({ ...pulled, effect: "Tock" }, ring, "an effect of one way with another's sides");
+  not({ ...pulled, left: 15, right: 90 }, ring, "the sides turned");
+});
+
 // the records the console never makes, their path's factories building none
 const UNBUILT = {
   "AO HintFly D1 P1": 1,

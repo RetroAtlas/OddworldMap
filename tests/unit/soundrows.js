@@ -101,6 +101,10 @@ const named = (s, row) =>
     : s.named
       ? loaded(row)
       : oneOf(row.effect).includes(s.effect);
+// whether a statement gives, of the arguments a row reads together, the values one way to the call hands
+const together = (s, row) =>
+  !row.joint ||
+  row.joint.values.some((values) => row.joint.of.every((what, k) => s[what] === values[k]));
 
 // the calls that hand the player no pitch, which is then the effect's own row's
 const UNPITCHED = ["plain", "camera", "sided"];
@@ -125,6 +129,7 @@ export function fits(s, row, effects, untold = false) {
     if (!own) return false;
     if (!pitched && !isDeepStrictEqual(s.pitch, own[0] === own[1] ? own[0] : own)) return false;
   }
+  if (!together(s, row)) return false;
   const byte = s.picked || (s.effect.of && s.effect.parted === undefined);
   const dice = [
     ...(s.before ?? []),
