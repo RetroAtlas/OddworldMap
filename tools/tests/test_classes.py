@@ -1,12 +1,17 @@
 """The model of what each class's routine makes of a word, over rows and dice
-made up and worked by hand. Stdlib only, no disc."""
+made up and worked by hand, and the trace that prints its calls over the
+site's tables. Stdlib only, no disc."""
 
+import contextlib
+import io
+import json
 import sys
 import unittest
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 
+import class_trace  # noqa: E402
 from oddmap import classes  # noqa: E402
 from oddmap.classes import FULL, HALF, Call  # noqa: E402
 from oddmap.voice import World  # noqa: E402
@@ -192,6 +197,63 @@ class Exoddus(unittest.TestCase):
             run("AO", "fleech", word=0)
         with self.assertRaises(KeyError):
             classes.calls("ZZ", "voice", Call(word=0), ROWS, World("AO", DICE, 0))
+
+
+class Trace(unittest.TestCase):
+    WORDS = [f"Effect{place}" for place in range(40)]
+
+    def test_a_trace_prints_the_models_calls_with_each_row_by_its_id(self):
+        held = ({short: ROWS[short] for short in ("move", "voice", "slog")}, DICE, self.WORDS)
+        got = class_trace.trace("AO", "move", Call(5, scale=HALF), 0, held)
+        self.assertEqual((got["game"], got["table"], got["word"], got["cursor"]), ("AO", "move", 5, 0))
+        self.assertEqual(got["call"], Call(5, scale=HALF)._asdict())
+        self.assertEqual(got["calls"], [{"mono": "move/2", "volume": 16, "low": 0, "high": 0x7FFF},
+                                        {"mono": "voice/18", "volume": 24, "low": 0, "high": 0x7FFF}])
+        self.assertEqual(class_trace.trace("AO", "slog", Call(3), 0, held)["calls"],
+                         [{"stereo": "slog/3", "left": 33, "right": 33, "low": -3, "high": 3}])
+        self.assertEqual(class_trace.trace("AO", "move", Call(9), 0, held)["calls"],
+                         [{"plain": "Effect37", "volume": 35, "object": 0}])
+        self.assertEqual(class_trace.trace("AO", "voice", Call(1), 0, held)["calls"],
+                         [{"sequence": 20, "repeat": 1, "left": 127, "right": 127}])
+        self.assertIsNone(class_trace.trace("AO", "slog", Call(17), 0, held)["calls"])
+        self.assertEqual(class_trace.trace("AO", "move", Call(1), 4, held)["cursor"], 6)
+        with self.assertRaisesRegex(SystemExit, "AO has no class 'fleech'"):
+            class_trace.trace("AO", "fleech", Call(0), 0, held)
+
+    def test_a_trace_takes_what_the_routine_is_handed_and_reads_of_the_game_by_option(self):
+        def run(*argv):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                class_trace.main(list(argv))
+            return json.loads(out.getvalue())
+        got = run("AE", "sligmove", "9", "--volume", "5", "--pitch", "-3", "--scale", "0xC000", "--hero",
+                  "--level", "4", "--speed", "3,-4", "--steps", "13", "--invisible", "--cursor", "77")
+        self.assertEqual(got["call"], json.loads(json.dumps(Call(9, 5, -3, 0xC000, True, False, 4, (3 << 16, -4 << 16),
+                                                                 13, True)._asdict())))
+        self.assertEqual((got["word"], got["cursor"]), (9, 78))
+        self.assertEqual(run("AO", "voice", "0x10", "--controlled")["call"],
+                         json.loads(json.dumps(Call(16, controlled=True)._asdict())))
+
+    def test_a_trace_reads_the_classes_the_census_has_and_the_dice_the_site_ships(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            class_trace.main(["AO", "move", "5", "--scale", "half"])
+        self.assertEqual(json.loads(out.getvalue())["calls"], [{"mono": "move/2", "volume": 33, "low": 0, "high": 0x7FFF},
+                                                               {"mono": "voice/18", "volume": 63, "low": 0, "high": 0x7FFF}])
+        slog = json.loads((class_trace.HERE / "data" / "sound_calls_ao.json").read_text())["classes"]["slog"][2]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            class_trace.main(["AO", "slog", "2"])
+        self.assertEqual([json.loads(out.getvalue())["calls"][0][end] for end in ("low", "high")], slog["pitch"])
+        rows, dice, words = class_trace.tables("AE")
+        self.assertEqual({short: len(held) for short, held in rows.items()}["glukstep"], 3)
+        self.assertEqual((len(dice), len(set(dice)), words[32]), (256, 256, "AbeGenericMovement"))
+        shipped = json.loads((class_trace.SITE / "sprites_ao.json").read_text())["dice"]
+        walk = class_trace.trace("AO", "move", Call(1), 0)
+        self.assertEqual((walk["calls"][0]["mono"], walk["calls"][0]["volume"], walk["cursor"]),
+                         (f"move/{10 + shipped[0] % 3}", 54 + shipped[1] % 5, 2), "a roll on the dice the site ships")
+        self.assertEqual((class_trace.scale("none"), class_trace.scale("half"), class_trace.scale("0xC000")),
+                         (None, HALF, 0xC000))
 
 
 if __name__ == "__main__":
