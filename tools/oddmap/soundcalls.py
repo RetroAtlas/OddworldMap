@@ -46,6 +46,7 @@ HANDED = {
 WHOLE = {"s8": range(-0x80, 0x80), "u8": range(0x100), "s16": range(-0x8000, 0x8000), "u16": range(0x10000)}
 WIDTHS = {"b": 1, "bu": 1, "h": 2, "hu": 2, "w": 4}
 SAID = ("volume", "pitch", "left", "right")  # the numbers of a sound, which a row also gives as its object is made
+JOINT = ("effect", "row", "word", *SAID, "low", "high")  # what of a call a row may give together, a way each
 
 Code = collections.namedtuple("Code", "table rows width routines roll cursor dice")
 
@@ -557,6 +558,24 @@ class Census:
                 out = held if out is None else flow.join(out, held)
         return out
 
+    def joint(self, name, entry, site, handed, row, named):
+        """what a call's arguments that are each one of several hand
+        together: of those every way to the call hands a number or an
+        effect of its routine's own, the values each way hands, said as the
+        row says them, where two or more are such and the ways hand each the
+        values the row lists; None otherwise"""
+        lists = [what for what in JOINT if what in handed and isinstance(row[what], list)]
+        unit = self.linked.units[name]
+        ways = flow.ways(unit, unit.flow(entry), site) if len(lists) > 1 else None
+        if not ways:
+            return None
+        of = [what for what in lists if all(flow.argument(state, handed.index(what))[0] == "lit" for state in ways)]
+        values = sorted({tuple(self.said(name, flow.argument(state, handed.index(what)), named, what) for what in of)
+                         for state in ways}, key=_order)
+        if len(of) < 2 or any(_together([way[k] for way in values], True) != row[what] for k, what in enumerate(of)):
+            return None
+        return {"of": of, "values": [list(way) for way in values]}
+
     def row(self, name, entry, site, routine):
         """a call as a row of the table, less the units it lies in"""
         unit = self.linked.units[name]
@@ -582,6 +601,9 @@ class Census:
                 built[what] = self.said(name, given, named, what)
         if built:
             row["constructed"] = built
+        joint = self.joint(name, entry, site, handed, row, named)
+        if joint:
+            row["joint"] = joint
         events = {**rolls, **dict.fromkeys(self._bytes(name, entry, named), "byte")}
         beneath = {at: "beneath" for at, (target, _state) in made.calls.items()
                    if at != site and target is not None and self._holder(name, target) in self.dicing}
@@ -693,9 +715,16 @@ def _one(held):
     """the rows a call comes to in the units that link its routine, as one:
     whatever they differ in, owners by the routines that lead to it there
     and an argument by what its callers there hand it, is all of them
-    together"""
+    together, and what its arguments hand together the ways of each where
+    each reads the same arguments together"""
     row = {}
     for what in held[0][1]:
+        if what == "joint":
+            joints = [other.get(what) for _name, other in held]
+            if all(joint and joint["of"] == joints[0]["of"] for joint in joints):
+                ways = {tuple(way) for joint in joints for way in joint["values"]}
+                row[what] = {"of": joints[0]["of"], "values": [list(way) for way in sorted(ways, key=_order)]}
+            continue
         if what == "constructed":
             made = [other.get(what, {}) for _name, other in held]
             common = [said for said in SAID if all(said in each for each in made)]
@@ -712,6 +741,11 @@ def _one(held):
             row[what] = _together(parts, what == "owners")
     row["linked"] = sorted({name for name, _other in held})
     return row
+
+
+def _order(way):
+    """the place of a way's values among others, its numbers before its words"""
+    return [(isinstance(part, str), part) for part in way]
 
 
 def _together(values, listed=False):

@@ -2532,6 +2532,22 @@
     127
    ],
    "object": 0,
+   "joint": {
+    "of": [
+     "effect",
+     "volume"
+    ],
+    "values": [
+     [
+      "FallingItemHit",
+      90
+     ],
+     [
+      "KillEffect",
+      127
+     ]
+    ]
+   },
    "dice": null,
    "function": "0d06fc5d9f93",
    "at": 2424,
@@ -3027,6 +3043,22 @@
     17
    ],
    "object": "arg0",
+   "joint": {
+    "of": [
+     "effect",
+     "volume"
+    ],
+    "values": [
+     [
+      "AbeGenericMovement",
+      17
+     ],
+     [
+      "MountingElum",
+      0
+     ]
+    ]
+   },
    "function": "1e991a3fa0f0",
    "at": 236,
    "linked": [
@@ -3898,6 +3930,26 @@
     0
    ],
    "object": "arg0",
+   "joint": {
+    "of": [
+     "volume",
+     "pitch"
+    ],
+    "values": [
+     [
+      50,
+      -200
+     ],
+     [
+      80,
+      0
+     ],
+     [
+      100,
+      -200
+     ]
+    ]
+   },
    "function": "d8f898fa5efe",
    "at": 160,
    "linked": [
@@ -4849,6 +4901,25 @@
     -400
    ],
    "object": 0,
+   "joint": {
+    "of": [
+     "effect",
+     "volume",
+     "pitch"
+    ],
+    "values": [
+     [
+      "FallingItemHit",
+      110,
+      -1536
+     ],
+     [
+      "MeatsawUp",
+      80,
+      -400
+     ]
+    ]
+   },
    "function": "64e3a02a9919",
    "at": 1304,
    "linked": [
@@ -5028,6 +5099,25 @@
     -400
    ],
    "object": 0,
+   "joint": {
+    "of": [
+     "effect",
+     "volume",
+     "pitch"
+    ],
+    "values": [
+     [
+      "FallingItemHit",
+      110,
+      -1536
+     ],
+     [
+      "MeatsawUp",
+      80,
+      -400
+     ]
+    ]
+   },
    "function": "eba8e38a4a38",
    "at": 1304,
    "linked": [
@@ -7931,6 +8021,60 @@
     90
    ],
    "object": 0,
+   "joint": {
+    "of": [
+     "effect",
+     "left",
+     "right"
+    ],
+    "values": [
+     [
+      "DoorEffect",
+      15,
+      90
+     ],
+     [
+      "DoorEffect",
+      90,
+      15
+     ],
+     [
+      "DoorEffect",
+      90,
+      90
+     ],
+     [
+      "RingBellHammer",
+      10,
+      70
+     ],
+     [
+      "RingBellHammer",
+      70,
+      10
+     ],
+     [
+      "RingBellHammer",
+      70,
+      70
+     ],
+     [
+      "WellExit",
+      10,
+      70
+     ],
+     [
+      "WellExit",
+      70,
+      10
+     ],
+     [
+      "WellExit",
+      70,
+      70
+     ]
+    ]
+   },
    "function": "4c2d80568a92",
    "at": 884,
    "linked": [
@@ -9127,6 +9271,22 @@
     720
    ],
    "object": 0,
+   "joint": {
+    "of": [
+     "volume",
+     "pitch"
+    ],
+    "values": [
+     [
+      35,
+      720
+     ],
+     [
+      55,
+      700
+     ]
+    ]
+   },
    "function": "25541747eaf0",
    "at": 276,
    "linked": [
@@ -12246,6 +12406,135 @@
     135
    ],
    "object": 0,
+   "joint": {
+    "of": [
+     "effect",
+     "left",
+     "right"
+    ],
+    "values": [
+     [
+      "DoorEffect",
+      15,
+      90
+     ],
+     [
+      "DoorEffect",
+      90,
+      15
+     ],
+     [
+      "DoorEffect",
+      90,
+      90
+     ],
+     [
+      "SecurityOrb",
+      25,
+      60
+     ],
+     [
+      "SecurityOrb",
+      60,
+      25
+     ],
+     [
+      "SecurityOrb",
+      60,
+      60
+     ],
+     [
+      "SecurityOrb",
+      75,
+      110
+     ],
+     [
+      "SecurityOrb",
+      110,
+      75
+     ],
+     [
+      "SecurityOrb",
+      110,
+      110
+     ],
+     [
+      "SwitchBellHammer",
+      25,
+      125
+     ],
+     [
+      "SwitchBellHammer",
+      25,
+      135
+     ],
+     [
+      "SwitchBellHammer",
+      125,
+      25
+     ],
+     [
+      "SwitchBellHammer",
+      125,
+      125
+     ],
+     [
+      "SwitchBellHammer",
+      135,
+      25
+     ],
+     [
+      "SwitchBellHammer",
+      135,
+      135
+     ],
+     [
+      "WellExit",
+      25,
+      105
+     ],
+     [
+      "WellExit",
+      105,
+      25
+     ],
+     [
+      "WellExit",
+      105,
+      105
+     ],
+     [
+      "Zap1",
+      25,
+      60
+     ],
+     [
+      "Zap1",
+      25,
+      105
+     ],
+     [
+      "Zap1",
+      60,
+      25
+     ],
+     [
+      "Zap1",
+      60,
+      60
+     ],
+     [
+      "Zap1",
+      105,
+      25
+     ],
+     [
+      "Zap1",
+      105,
+      105
+     ]
+    ]
+   },
    "function": "417d12c8d35d",
    "at": 1120,
    "linked": [
@@ -12325,6 +12614,135 @@
     135
    ],
    "object": 0,
+   "joint": {
+    "of": [
+     "effect",
+     "left",
+     "right"
+    ],
+    "values": [
+     [
+      "DoorEffect",
+      15,
+      90
+     ],
+     [
+      "DoorEffect",
+      90,
+      15
+     ],
+     [
+      "DoorEffect",
+      90,
+      90
+     ],
+     [
+      "SecurityOrb",
+      25,
+      60
+     ],
+     [
+      "SecurityOrb",
+      60,
+      25
+     ],
+     [
+      "SecurityOrb",
+      60,
+      60
+     ],
+     [
+      "SecurityOrb",
+      75,
+      110
+     ],
+     [
+      "SecurityOrb",
+      110,
+      75
+     ],
+     [
+      "SecurityOrb",
+      110,
+      110
+     ],
+     [
+      "SwitchBellHammer",
+      25,
+      125
+     ],
+     [
+      "SwitchBellHammer",
+      25,
+      135
+     ],
+     [
+      "SwitchBellHammer",
+      125,
+      25
+     ],
+     [
+      "SwitchBellHammer",
+      125,
+      125
+     ],
+     [
+      "SwitchBellHammer",
+      135,
+      25
+     ],
+     [
+      "SwitchBellHammer",
+      135,
+      135
+     ],
+     [
+      "WellExit",
+      25,
+      105
+     ],
+     [
+      "WellExit",
+      105,
+      25
+     ],
+     [
+      "WellExit",
+      105,
+      105
+     ],
+     [
+      "Zap1",
+      25,
+      60
+     ],
+     [
+      "Zap1",
+      25,
+      105
+     ],
+     [
+      "Zap1",
+      60,
+      25
+     ],
+     [
+      "Zap1",
+      60,
+      60
+     ],
+     [
+      "Zap1",
+      105,
+      25
+     ],
+     [
+      "Zap1",
+      105,
+      105
+     ]
+    ]
+   },
    "function": "67366fa3cb81",
    "at": 1120,
    "linked": [
@@ -12415,6 +12833,135 @@
     135
    ],
    "object": 0,
+   "joint": {
+    "of": [
+     "effect",
+     "left",
+     "right"
+    ],
+    "values": [
+     [
+      "DoorEffect",
+      15,
+      90
+     ],
+     [
+      "DoorEffect",
+      90,
+      15
+     ],
+     [
+      "DoorEffect",
+      90,
+      90
+     ],
+     [
+      "SecurityOrb",
+      25,
+      60
+     ],
+     [
+      "SecurityOrb",
+      60,
+      25
+     ],
+     [
+      "SecurityOrb",
+      60,
+      60
+     ],
+     [
+      "SecurityOrb",
+      75,
+      110
+     ],
+     [
+      "SecurityOrb",
+      110,
+      75
+     ],
+     [
+      "SecurityOrb",
+      110,
+      110
+     ],
+     [
+      "SwitchBellHammer",
+      25,
+      125
+     ],
+     [
+      "SwitchBellHammer",
+      25,
+      135
+     ],
+     [
+      "SwitchBellHammer",
+      125,
+      25
+     ],
+     [
+      "SwitchBellHammer",
+      125,
+      125
+     ],
+     [
+      "SwitchBellHammer",
+      135,
+      25
+     ],
+     [
+      "SwitchBellHammer",
+      135,
+      135
+     ],
+     [
+      "WellExit",
+      25,
+      105
+     ],
+     [
+      "WellExit",
+      105,
+      25
+     ],
+     [
+      "WellExit",
+      105,
+      105
+     ],
+     [
+      "Zap1",
+      25,
+      60
+     ],
+     [
+      "Zap1",
+      25,
+      105
+     ],
+     [
+      "Zap1",
+      60,
+      25
+     ],
+     [
+      "Zap1",
+      60,
+      60
+     ],
+     [
+      "Zap1",
+      105,
+      25
+     ],
+     [
+      "Zap1",
+      105,
+      105
+     ]
+    ]
+   },
    "function": "fa3a1c02d350",
    "at": 1120,
    "linked": [
@@ -13377,6 +13924,30 @@
    ],
    "low": 0,
    "high": 0,
+   "joint": {
+    "of": [
+     "left",
+     "right"
+    ],
+    "values": [
+     [
+      26,
+      80
+     ],
+     [
+      80,
+      26
+     ],
+     [
+      80,
+      80
+     ],
+     [
+      118,
+      118
+     ]
+    ]
+   },
    "function": "121505bae60c",
    "at": 368,
    "linked": [
@@ -13429,6 +14000,26 @@
     -446,
     32767
    ],
+   "joint": {
+    "of": [
+     "low",
+     "high"
+    ],
+    "values": [
+     [
+      -700,
+      -573
+     ],
+     [
+      -573,
+      -446
+     ],
+     [
+      32767,
+      32767
+     ]
+    ]
+   },
    "dice": [
     [],
     [

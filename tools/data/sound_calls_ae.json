@@ -3464,6 +3464,22 @@
     127
    ],
    "scale": 65536,
+   "joint": {
+    "of": [
+     "effect",
+     "volume"
+    ],
+    "values": [
+     [
+      "FallingItemHit",
+      90
+     ],
+     [
+      "KillEffect",
+      127
+     ]
+    ]
+   },
    "dice": null,
    "function": "30de72a23014",
    "at": 2984,
@@ -5146,6 +5162,26 @@
     0
    ],
    "object": "arg0",
+   "joint": {
+    "of": [
+     "volume",
+     "pitch"
+    ],
+    "values": [
+     [
+      50,
+      -200
+     ],
+     [
+      80,
+      0
+     ],
+     [
+      100,
+      -200
+     ]
+    ]
+   },
    "function": "c7281781829c",
    "at": 184,
    "linked": [
@@ -10104,6 +10140,38 @@
     110
    ],
    "scale": 65536,
+   "joint": {
+    "of": [
+     "left",
+     "right"
+    ],
+    "values": [
+     [
+      25,
+      60
+     ],
+     [
+      60,
+      25
+     ],
+     [
+      60,
+      60
+     ],
+     [
+      75,
+      110
+     ],
+     [
+      110,
+      75
+     ],
+     [
+      110,
+      110
+     ]
+    ]
+   },
    "function": "6058ac2ae43c",
    "at": 1088,
    "linked": [
@@ -10182,6 +10250,120 @@
     135
    ],
    "scale": 65536,
+   "joint": {
+    "of": [
+     "effect",
+     "left",
+     "right"
+    ],
+    "values": [
+     [
+      "DoorEffect",
+      15,
+      90
+     ],
+     [
+      "DoorEffect",
+      90,
+      15
+     ],
+     [
+      "DoorEffect",
+      90,
+      90
+     ],
+     [
+      "LiftStop",
+      25,
+      60
+     ],
+     [
+      "LiftStop",
+      60,
+      25
+     ],
+     [
+      "LiftStop",
+      60,
+      60
+     ],
+     [
+      "SwitchUnknownTrigger",
+      25,
+      125
+     ],
+     [
+      "SwitchUnknownTrigger",
+      25,
+      135
+     ],
+     [
+      "SwitchUnknownTrigger",
+      125,
+      25
+     ],
+     [
+      "SwitchUnknownTrigger",
+      125,
+      125
+     ],
+     [
+      "SwitchUnknownTrigger",
+      135,
+      25
+     ],
+     [
+      "SwitchUnknownTrigger",
+      135,
+      135
+     ],
+     [
+      "WellExit",
+      25,
+      105
+     ],
+     [
+      "WellExit",
+      105,
+      25
+     ],
+     [
+      "WellExit",
+      105,
+      105
+     ],
+     [
+      "Zap1",
+      25,
+      60
+     ],
+     [
+      "Zap1",
+      25,
+      105
+     ],
+     [
+      "Zap1",
+      60,
+      25
+     ],
+     [
+      "Zap1",
+      60,
+      60
+     ],
+     [
+      "Zap1",
+      105,
+      25
+     ],
+     [
+      "Zap1",
+      105,
+      105
+     ]
+    ]
+   },
    "function": "6058ac2ae43c",
    "at": 1164,
    "linked": [
@@ -10513,6 +10695,22 @@
     64,
     32767
    ],
+   "joint": {
+    "of": [
+     "low",
+     "high"
+    ],
+    "values": [
+     [
+      64,
+      64
+     ],
+     [
+      32767,
+      32767
+     ]
+    ]
+   },
    "dice": [
     [],
     [
@@ -11502,6 +11700,30 @@
    ],
    "pitch": "s16(roll(computed, computed))",
    "object": "arg0",
+   "joint": {
+    "of": [
+     "word",
+     "volume"
+    ],
+    "values": [
+     [
+      9,
+      0
+     ],
+     [
+      9,
+      80
+     ],
+     [
+      16,
+      0
+     ],
+     [
+      16,
+      80
+     ]
+    ]
+   },
    "dice": [
     [
      "roll(0, 127)",
@@ -13836,6 +14058,60 @@
     90
    ],
    "scale": 65536,
+   "joint": {
+    "of": [
+     "effect",
+     "left",
+     "right"
+    ],
+    "values": [
+     [
+      "DoorEffect",
+      15,
+      90
+     ],
+     [
+      "DoorEffect",
+      90,
+      15
+     ],
+     [
+      "DoorEffect",
+      90,
+      90
+     ],
+     [
+      "RingUnknownTrigger",
+      10,
+      70
+     ],
+     [
+      "RingUnknownTrigger",
+      70,
+      10
+     ],
+     [
+      "RingUnknownTrigger",
+      70,
+      70
+     ],
+     [
+      "WellExit",
+      10,
+      70
+     ],
+     [
+      "WellExit",
+      70,
+      10
+     ],
+     [
+      "WellExit",
+      70,
+      70
+     ]
+    ]
+   },
    "function": "169d6300a59b",
    "at": 1008,
    "linked": [
@@ -14776,6 +15052,22 @@
     720
    ],
    "scale": "w[arg0+0xcc]",
+   "joint": {
+    "of": [
+     "volume",
+     "pitch"
+    ],
+    "values": [
+     [
+      35,
+      720
+     ],
+     [
+      55,
+      700
+     ]
+    ]
+   },
    "function": "57d2fabb048a",
    "at": 276,
    "linked": [
@@ -20556,6 +20848,26 @@
     0
    ],
    "scale": 65536,
+   "joint": {
+    "of": [
+     "effect",
+     "pitch"
+    ],
+    "values": [
+     [
+      "Shrykull1",
+      -512
+     ],
+     [
+      "Shrykull2",
+      -512
+     ],
+     [
+      "Shrykull2",
+      0
+     ]
+    ]
+   },
    "dice": [
     [],
     [

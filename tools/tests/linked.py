@@ -82,7 +82,8 @@ def maker(code, held, kind=None):
 
 
 def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, rolling=True, noted=True, bare=False,
-               dice=1, cursors=1, held=None, volume=35, kind=UXB, beneath=False, classes=False, paused=False):
+               dice=1, cursors=1, held=None, volume=35, kind=UXB, beneath=False, classes=False, paused=False,
+               paired=False):
     """(a synthetic executable's text, what the readers are to find in it),
     each part of its shape set by an argument; where `beneath`, routines
     that call for an effect after or before calling one that takes the
@@ -94,8 +95,14 @@ def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, r
     a repeat of 1, quieter at half scale, and loads the hero and the map's
     first half by name, all but the
     parts `classes` names where it is a set, a routine that hands it word 3,
-    and one that names the word past the table; and where `paused`, the
-    maker of an object of another type with a table of its own"""
+    and one that names the word past the table; where `paused`, the maker of
+    an object of another type with a table of its own; and where `paired`,
+    calls at a pitch handed two effects and two pitches by two ways, each
+    effect with its pitch past a roll of the dice, by a way and one back
+    through a block it passed, and with one pitch loaded, a call of the mono
+    player handed a row and its pitch's two ends together by two ways, and
+    with `classes` a call of the voice routine handed its word and volume
+    so"""
     code = Assembly(LOAD)
     emit = code.emit
     packed = b"".join(struct.pack(GAME["effect_row"], *row[1:]) for row in ROWS)
@@ -152,6 +159,22 @@ def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, r
     echo = emit(*routine(jal(leaf), NOP, sll(A1, V0, 16), sra(A1, A1, 16), ori(A0, ZERO, PLACE["Dove"]), jal(plain),
                          move(A2, ZERO)))
     taken = {}
+    if paired:
+        called = ("call", ori(A1, ZERO, 50), jal(pitched[0]), ori(A3, ZERO, 0))
+        taken["paired"] = emit(*routine(ori(A0, ZERO, 0), jal(roll), ori(A1, ZERO, 9), (A0, "other"), NOP,
+                                        ori(A0, ZERO, PLACE["GreenTick"]), (ZERO, "call"),
+                                        ori(A2, ZERO, 720), "other", ori(A0, ZERO, PLACE["RedTick"]),
+                                        ori(A2, ZERO, 700), *called))
+        taken["looped"] = emit(*routine(ori(A0, ZERO, PLACE["GreenTick"]), ori(A2, ZERO, 700), "head", (A1, "call"),
+                                        NOP, ori(A0, ZERO, PLACE["RedTick"]), (ZERO, "head"), ori(A2, ZERO, 720),
+                                        *called))
+        taken["loaded"] = emit(*routine((A0, "other"), NOP, ori(A0, ZERO, PLACE["GreenTick"]), (ZERO, "call"),
+                                        ori(A2, ZERO, 720), "other", ori(A0, ZERO, PLACE["RedTick"]),
+                                        lh(A2, 0x12, A3), *called))
+        taken["ended"] = emit(*routine((A1, "other"), NOP, *named(A0, effects + 20 * PLACE["LeverPull"]),
+                                       ori(A2, ZERO, 64), (ZERO, "call"), ori(A3, ZERO, 64), "other",
+                                       *named(A0, effects + 20 * PLACE["RedTick"]), ori(A2, ZERO, 0x7FFF),
+                                       ori(A3, ZERO, 0x7FFF), "call", jal(mono), ori(A1, ZERO, 50)))
     if beneath:
         bat1 = (ori(A0, ZERO, PLACE["Bat1"]), ori(A1, ZERO, 40), jal(plain), move(A2, ZERO))
         bat2 = (ori(A0, ZERO, PLACE["Bat2"]), ori(A1, ZERO, 40), jal(plain), move(A2, ZERO))
@@ -178,6 +201,10 @@ def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, r
                               *speak[-3:])
         taken["hail"] = emit(*routine(ori(A0, ZERO, 3), ori(A1, ZERO, 0), ori(A2, ZERO, 0), jal(taken["speak"]),
                                       move(A3, ZERO)))
+        if paired:
+            taken["told"] = emit(*routine((A0, "other"), NOP, ori(A0, ZERO, 3), (ZERO, "call"), ori(A1, ZERO, 9),
+                                            "other", ori(A0, ZERO, 5), ori(A1, ZERO, 0), "call", ori(A2, ZERO, 0),
+                                            jal(taken["speak"]), move(A3, ZERO)))
         taken["past"] = emit(*routine(*named(V0, voiced + len(rows("voice"))), lw(V0, 0, V0)))
         taken["voiced"], taken["hero"], taken["map"] = voiced, hero, mapped
         if held == "class":

@@ -480,6 +480,40 @@ class Tables(unittest.TestCase):
                         "constructed": {"volume": 50}}),
         ])
         self.assertEqual(made["constructed"], {"volume": [40, 50, 80]}, "what every unit gives as made")
+        paired = {"owners": [], **base, "effect": ["Bat1", "Bat2"], "volume": [40, 90, "rows[0x80012345]"]}
+        joint = soundcalls._one([
+            ("R1.OVL", {**paired, "joint": {"of": ["effect", "volume"], "values": [["Bat2", 90], ["Bat1", 40]]}}),
+            ("D1.OVL", {**paired, "joint": {"of": ["effect", "volume"], "values": [
+                ["Bat1", "rows[0x80012345]"], ["Bat1", 90]]}}),
+        ])
+        self.assertEqual(joint["joint"], {"of": ["effect", "volume"], "values": [
+            ["Bat1", 40], ["Bat1", 90], ["Bat1", "rows[0x80012345]"], ["Bat2", 90]]}, "each place's numbers first")
+        for other in ({**paired}, {**paired, "joint": {"of": ["effect", "pitch"], "values": [["Bat1", 40]]}}):
+            alone = soundcalls._one([("R1.OVL", {**paired, "joint": {"of": ["effect", "volume"], "values": [
+                ["Bat1", 40]]}}), ("D1.OVL", other)])
+            self.assertNotIn("joint", alone, "a unit that reads the arguments otherwise")
+
+    def test_what_each_way_to_a_call_hands_together_is_given_beside_what_the_pass_joins(self):
+        made, found = census(paired=True)
+        exe = made.linked.units["EXE"]
+        rows = {key: next(row for row in made.table()["calls"] if row["function"] == exe.shape(found[key]))
+                for key in ("paired", "looped", "loaded", "ended")}
+        self.assertEqual(rows["paired"], {
+            "owners": [], "routine": "pitched", "effect": ["GreenTick", "RedTick"], "volume": 50, "pitch": [700, 720],
+            "object": 0, "joint": {"of": ["effect", "pitch"], "values": [["GreenTick", 720], ["RedTick", 700]]},
+            "dice": [["roll(0, 9)"]], "function": exe.shape(found["paired"]), "at": 52, "linked": ["EXE"]})
+        self.assertEqual(rows["looped"]["pitch"], [700, 720])
+        self.assertNotIn("joint", rows["looped"], "a way back through a block the walk passed, which no way walks")
+        self.assertEqual(rows["loaded"]["pitch"], [720, "h[arg3+0x12]"])
+        self.assertNotIn("joint", rows["loaded"], "one argument of the two a number on one way alone")
+        self.assertEqual(list(rows["paired"])[5:8], ["object", "joint", "dice"])
+        self.assertEqual((rows["ended"]["row"], rows["ended"]["low"], rows["ended"]["high"], rows["ended"]["joint"]),
+                         (["LeverPull", "RedTick"], [64, 32767], [64, 32767],
+                          {"of": ["row", "low", "high"], "values": [["LeverPull", 64, 64], ["RedTick", 32767, 32767]]}),
+                         "a player's row and its pitch ends")
+        with mock.patch.object(soundcalls.flow, "ways", lambda *args: None):
+            again = census(paired=True)[0]
+            self.assertFalse(any("joint" in row for row in again.table()["calls"]), "ways past WAYS walks")
 
     def test_a_word_of_compiled_code(self):
         coded = {*range(16), 18, *range(32, 39), 40, 41, 42, 43, 46, 50, 58}
@@ -573,6 +607,13 @@ class Classes(unittest.TestCase):
         made, _found = census(CLASSED, classes=True, overlays={**ALIKE, "F1.OVL": {"flies": False, "menu": "halves"}})
         (said,) = [row for row in made.table()["calls"] if row["routine"] == "voice" and row["linked"] == ["F1.OVL"]]
         self.assertRegex(said["word"], r"^bu\[overlay \+ ", "two halves of the entry read by its index, either the switch's")
+
+    def test_a_word_a_classs_routine_is_handed_with_its_volume_by_each_way_is_read_with_it(self):
+        made, found = self.made(paired=True)
+        exe = made.linked.units["EXE"]
+        (row,) = [row for row in made.table()["calls"] if row["function"] == exe.shape(found["told"])]
+        self.assertEqual((row["word"], row["volume"], row["joint"]),
+                         ([3, 5], [0, 9], {"of": ["word", "volume"], "values": [[3, 9], [5, 0]]}))
 
     def test_where_finds_the_calls_of_a_classs_routine(self):
         made, found = self.made()
@@ -684,6 +725,7 @@ class Committed(unittest.TestCase):
     PAST = {"AO": {}, "AE": {"ec4d432544ad@144": [232]}}
     # the rows of a class's table its disc leaves empty where the decomp has one
     EMPTIED = {"AO": {"voice": [1, 2]}, "AE": {}}
+    JOINED = {"AO": 12, "AE": 9}        # the rows that give what their arguments hand together
 
     def tables(self):
         for key in sorted(GAMES):
@@ -697,13 +739,24 @@ class Committed(unittest.TestCase):
 
     def test_a_row_is_its_routines_arguments_between_its_owners_and_where_it_lies(self):
         for key, _game, _text, table in self.tables():
+            self.assertEqual(sum("joint" in row for row in table["calls"]), self.JOINED[key], key)
             handed = {**CALLS[key], **PLAYERS, **HANDED[key]}
             for row in table["calls"]:
                 where = f"{key} {row['function']}+{row['at']}"
                 dice = ["dice"] if "dice" in row else []
                 built = ["constructed"] if "constructed" in row else []
-                self.assertEqual(list(row), ["owners", "routine", *handed[row["routine"]], *built, *dice, "function",
-                                             "at", "linked"], where)
+                joint = ["joint"] if "joint" in row else []
+                self.assertEqual(list(row), ["owners", "routine", *handed[row["routine"]], *built, *joint, *dice,
+                                             "function", "at", "linked"], where)
+                if joint:
+                    of, ways = row["joint"]["of"], row["joint"]["values"]
+                    self.assertEqual(list(row["joint"]), ["of", "values"], where)
+                    self.assertTrue(len(of) > 1 and of == [what for what in soundcalls.JOINT if what in of], where)
+                    self.assertEqual(ways, sorted(map(list, {tuple(way) for way in ways}), key=soundcalls._order),
+                                     where)
+                    for k, what in enumerate(of):
+                        self.assertEqual(soundcalls._together([way[k] for way in ways], True), row[what],
+                                         f"{where} {what}")
                 for what, held in row.get("constructed", {}).items():
                     parts = held if isinstance(held, list) else [held]
                     self.assertIn(what, soundcalls.SAID, where)
