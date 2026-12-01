@@ -15,10 +15,11 @@ import hintfly_trace  # noqa: E402
 import lcd_trace  # noqa: E402
 import voice_trace  # noqa: E402
 from literals import Literals, digest, heard_to_end, js, lasting, tones  # noqa: E402
-from oddmap import sound, sounds, spu, voice  # noqa: E402
+from oddmap import sounds, spu, voice  # noqa: E402
 from oddmap.paths import ROOT  # noqa: E402
 
 TICKS = 30                          # the engine's ticks a second, which a held call's frames count
+SETTLED = 32                        # the frames by which a tone the map plays has its envelope come to rest
 PAST = 4410                         # the frames past a press's end its voice is drawn for, to be silent
 
 
@@ -35,7 +36,7 @@ class PortLiterals(Literals):
     # how often the test asks each thing a model answers: once more is a run for a test here to make
     ASKED = {"bodyBuffer": 1, "bodyFiles": 12, "grid": 1, "keyed": 4, "sounded": 4, "voices": 13}
     INDEXES = {"SOUNDS": "AO", "EXODDUS": "AE"}        # the test's name for each game's index
-    PRESSES = 6                     # the presses the test holds by their numbers beside the digest
+    PRESSES = 8                     # the presses the test holds by their numbers beside the digest
 
     @classmethod
     def setUpClass(cls):
@@ -136,13 +137,16 @@ class PortLiterals(Literals):
                                   for voice in swept[name].get(word, {}).get(bank, ()))
             self.assertEqual(list(keyed), [files[body] for body in held.split(", ") if body], (name, bank, asked))
 
-    def test_the_envelopes_the_test_has_the_map_refuse_are_the_ones_the_emit_refuses(self):
+    def test_the_envelopes_the_test_has_the_map_play_are_ones_the_model_holds_at_its_top_from_its_first_frames(self):
         self.stands(self.passed, "for (const [adsr1, adsr2, moves] of MOVING) "
                     "assert.equal(moving({adsr1, adsr2}), moves, `${adsr1}/${adsr2}`);")
-        hum = sound.Tone(**{field: self.hum[field] for field in sound.Tone._fields})
-        for adsr1, adsr2, moves in self.rows(self.passed, "const MOVING = ", ";", 13):
-            self.assertEqual(sounds.moving(hum._replace(adsr1=adsr1, adsr2=adsr2)) is not None, moves,
-                             (hex(adsr1), hex(adsr2)))
+        played = [(adsr1, adsr2) for adsr1, adsr2, moves in self.rows(self.passed, "const MOVING = ", ";", 13)
+                  if not moves]
+        self.assertEqual(len(played), 5)
+        for adsr1, adsr2 in played:
+            *_, (last, level) = spu.Envelope(adsr1, adsr2).run(10 * voice.HERTZ)
+            self.assertLessEqual(last, SETTLED, (hex(adsr1), hex(adsr2)))
+            self.assertGreaterEqual(level, spu.LOUDEST - 8, (hex(adsr1), hex(adsr2)))
 
     def test_the_voice_the_test_has_a_pass_start_of_each_thing_that_ticks_is_its_games_models(self):
         self.stands(self.passed, "const sounds = pub(file); const held = filesOf(sounds)[bank]; "
@@ -223,6 +227,37 @@ class PortLiterals(Literals):
         keyed = call.get("hold", call.get("rekey"))
         return None if keyed is None else keyed * voice.HERTZ // TICKS
 
+    @staticmethod
+    @functools.lru_cache(maxsize=None)
+    def places(game):
+        """the places of the paths the game plays, by the bank each sounds through"""
+        site = ROOT / "public"
+        levels = json.loads((site / voice_trace.GAMES[game]["sounds_file"]).read_text())["levels"]
+        out = collections.defaultdict(set)
+        for lvl in json.loads((site / f"map_data_{game.lower()}.json").read_text())["levels"]:
+            level = levels.get(lvl["short"]) or {}
+            for path in lvl["paths"]:
+                if not any(tlv["name"] == "DemoSpawnPoint" for tlv in path["tlvs"]):
+                    bank = ((level.get("ender") if path.get("section") else level) or {}).get("bank")
+                    out[bank].add(f"{lvl['short']} ender" if path.get("section") else lvl["short"])
+        return out
+
+    @classmethod
+    def held_through(cls, game, bank):
+        """a call's hold as a press in a bank holds it: a hold of each place the one number it names for the places
+        played through the bank, and a median stroke its number"""
+        keys = cls.places(game)[bank]
+
+        def held(call):
+            hold = call.get("hold")
+            if not isinstance(hold, dict):
+                return call
+            if "stroke" in hold:
+                return {**call, "hold": hold["stroke"]}
+            values = {hold[key] for key in keys if key in hold}
+            return {**call, "hold": values.pop()} if len(values) == 1 else call
+        return held
+
     @classmethod
     @functools.lru_cache(maxsize=None)
     def drawn(cls, game, file, pitch, adsr1, adsr2, off):
@@ -240,13 +275,13 @@ class PortLiterals(Literals):
             tables = cls.games[game]
             for kind, held in kinds.items():
                 for entry in held["sounds"]:
-                    calls = entry["calls"]
-                    banks = sorted({bank for call in calls for effect in sounds.effects_of(call)
+                    banks = sorted({bank for call in entry["calls"] for effect in sounds.effects_of(call)
                                     if effect in tables.effects
                                     for bank, toned in tables.effects[effect][1].items() if toned})
-                    rolled = [both for call in calls for both in cls.ends(call)]
+                    rolled = [both for call in entry["calls"] for both in cls.ends(call)]
                     low, high = ([byte for both in rolled for byte in both[end]] for end in (0, 1))
                     for bank in banks:
+                        calls = [*map(cls.held_through(game, bank), entry["calls"])]
                         for dice in (low, high) if rolled else ([0],):
                             asked = cls.pressed(calls, dice)
                             voiced = [[held["file"], held["pitch"], held["adsr1"], held["adsr2"], off,
@@ -262,9 +297,15 @@ class PortLiterals(Literals):
 
     def test_the_digest_the_test_holds_a_press_of_every_sound_of_the_catalogue_to_is_its_games_models(self):
         self.stands(self.mix, 'assert.equal(createHash("sha1").update(lines.join("\\n")).digest("hex"), PRESSED);')
+        self.stands(self.mix, "const calls = entry.calls.map(heldThrough(game, entry, bank)); ")
         self.stands(self.mix, "const voiced = started.map((v) => [v.file, v.pitch, v.adsr1, v.adsr2, v.off, "
                     "...drawnOf(v), v.left, v.right, v.wet]); "
-                    "lines.push(JSON.stringify([game, type, id, bank, dice, asked, voiced]));")
+                    "assert.ok(voiced.every((v) => v[5] !== null), `${game} ${type} ${id} ${bank}: a voice that "
+                    "never ends`); lines.push(JSON.stringify([game, type, id, bank, dice, asked, voiced]));")
+        self.stands(self.mix, ".filter((path) => !isDemoPath(path) && bankOf(INDEXES[game], lvl, path) === bank) "
+                    ".map((path) => (path.section ? `${lvl.short} ender` : lvl.short)));")
+        self.stands(self.mix, "const values = new Set(keys.filter((key) => Object.hasOwn(hold, key)).map((key) => "
+                    "hold[key])); assert.equal(values.size, 1, `${game} ${entry.id} ${bank}`);")
         self.stands(self.mix, f'const PRESSED = "{digest(self.presses())}";')
 
     def test_the_frames_the_test_has_a_held_press_drawn_for_are_the_models_and_its_key_offs_the_games_frames(self):

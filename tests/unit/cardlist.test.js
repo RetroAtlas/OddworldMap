@@ -72,6 +72,31 @@ test("soundcards: a card lists its sounds by group, each under a key of its game
   ]);
 });
 
+test("soundcards: a sound the game makes as it makes another says so, by the other's label", () => {
+  const sound = (id, label, alike = null) => ({
+    ...{ id, label, group: "Portal", map: false, alike, calls: [CALL], bank: "BA" },
+    ...{ as: null, silent: null, also: [], unplayed: null },
+  });
+  const [{ sounds }] = cardList("AO", "Box", [
+    sound("open", "While it stands open"),
+    sound("out", "As it opens", "open"),
+  ]);
+  assert.deepEqual(
+    sounds.map(({ notes }) => notes),
+    [[], ["sounds as “While it stands open” does"]],
+  );
+  for (const game of ["AO", "AE"]) {
+    const lvl = data[game].levels.find((l) =>
+      l.paths.some((p) => p.tlvs.some((t) => t.name === "BirdPortal")),
+    );
+    const path = lvl.paths.find((p) => p.tlvs.some((t) => t.name === "BirdPortal"));
+    const out = cardList(game, "BirdPortal", offered(game, "BirdPortal", lvl.short, path.id))
+      .flatMap((group) => group.sounds)
+      .find(({ label }) => label === "As it opens to let Abe out");
+    assert.ok(out.notes.includes("sounds as “While it stands open” does"), game);
+  }
+});
+
 test("soundcards: a sound's title gives the game's word for each of its effects once, without the place a shared word is told apart by, and none for a row the game leaves unnamed", () => {
   const title = (...effects) =>
     cardList("AO", "Box", [

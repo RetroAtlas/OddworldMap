@@ -121,14 +121,14 @@ const records = (index) =>
     return ender ? [record, ender] : [record];
   });
 
-test("sounds: an index is its format, its game, the game's main volume, each level's bank, each bank's file, each sound's row and banks with why it is refused in any and the recordings it is keyed as, and the paths the console builds none of a type on", () => {
+test("sounds: an index is its format, its game, the game's main volume, each level's bank, each bank's file, each sound's row and banks and the recordings it is keyed as, and the paths the console builds none of a type on", () => {
   for (const [game, index] of Object.entries(INDEXES)) {
     assert.deepEqual(
       Object.keys(index),
       ["format", "game", "volume", "levels", "banks", "sounds", "unbuilt"],
       game,
     );
-    assert.equal(index.format, 3);
+    assert.equal(index.format, 4);
     assert.equal(index.game, game.toUpperCase());
     assert.ok(whole(index.volume, 127), `${game} volume`);
     for (const own of Object.values(index.levels))
@@ -150,7 +150,7 @@ test("sounds: an index is its format, its game, the game's main volume, each lev
     assert.deepEqual(Object.keys(index.sounds), Object.keys(index.sounds).sort(), game);
     for (const [id, sound] of Object.entries(index.sounds)) {
       assert.equal(soundId(id)?.kind, "row", `${game} ${id}`);
-      assert.deepEqual(Object.keys(sound), [...ROW, "in", "silent", "refused", "recordings"], id);
+      assert.deepEqual(Object.keys(sound), [...ROW, "in", "silent", "recordings"], id);
       assert.deepEqual(
         sound.recordings.flat().sort(),
         sound.in,
@@ -162,17 +162,11 @@ test("sounds: an index is its format, its game, the game's main volume, each lev
           `${id} ${group}`,
         );
       for (const field of ROW) assert.ok(Number.isInteger(sound[field]), `${id} ${field}`);
-      const refused = Object.keys(sound.refused);
-      assert.ok(
-        sound.in.length + sound.silent.length + refused.length,
-        `${id} is asked for under a bank`,
-      );
-      for (const list of [sound.in, sound.silent, refused])
-        assert.deepEqual(list, [...list].sort(), id);
-      const asked = [...sound.in, ...sound.silent, ...refused];
+      assert.ok(sound.in.length + sound.silent.length, `${id} is asked for under a bank`);
+      for (const list of [sound.in, sound.silent]) assert.deepEqual(list, [...list].sort(), id);
+      const asked = [...sound.in, ...sound.silent];
       for (const bank of asked) assert.ok(banks.has(bank), `${id} ${bank}`);
       assert.equal(new Set(asked).size, asked.length, `${id} in a bank twice`);
-      for (const why of Object.values(sound.refused)) assert.match(why, /^[a-z].*[a-z]$/, id);
       const key = `${sound.program}/${sound.note}`;
       for (const bank of sound.in) assert.ok(BANKS[game][bank].keys[key]?.length, `${id} ${bank}`);
       for (const bank of sound.silent)
@@ -193,7 +187,7 @@ test("sounds: a bank's file is its format, its game and bank, each tone a carrie
     for (const [bank, held] of Object.entries(banks)) {
       const where = `${game} ${bank}`;
       assert.deepEqual(Object.keys(held), ["format", "game", "bank", "tones", "keys"], where);
-      assert.deepEqual([held.format, held.game, held.bank], [3, game.toUpperCase(), bank], where);
+      assert.deepEqual([held.format, held.game, held.bank], [4, game.toUpperCase(), bank], where);
       for (const tone of held.tones) {
         assert.deepEqual(Object.keys(tone), [...TONE, "file", "repeat"], where);
         TONE.forEach((field, i) =>
@@ -300,9 +294,8 @@ const banksOf = (game, names) => {
   );
   return [...new Set(placing)].sort();
 };
-// the banks a sound is asked for under, those whose file keys it, those it is silent in and those it
-// is refused in
-const askedUnder = (sound) => [...sound.in, ...sound.silent, ...Object.keys(sound.refused)].sort();
+// the banks a sound is asked for under, those whose file keys it and those it is silent in
+const askedUnder = (sound) => [...sound.in, ...sound.silent].sort();
 // the tones a sound keys in a bank, by the bank's file
 const keyedIn = (game, sound, bank) =>
   BANKS[game][bank].keys[`${sound.program}/${sound.note}`].map((n) => BANKS[game][bank].tones[n]);
@@ -329,8 +322,7 @@ test("sounds: Oddysee's levels, its main volume, and the hint fly's row, its ton
       ["S1", "OPTSNDFX", 16],
     ],
   );
-  const { in: keying, silent, refused, recordings, ...row } = sounds.HintFly;
-  assert.deepEqual(refused, {});
+  const { in: keying, silent, recordings, ...row } = sounds.HintFly;
   assert.deepEqual(recordings, [keying], "the hum one recording wherever it is keyed");
   assert.deepEqual(row, {
     block: 0,

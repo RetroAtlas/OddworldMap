@@ -214,23 +214,25 @@ const named = ["ao", "ae"].flatMap((game) => {
   const banks = Object.values(opened(`sounds_${game}.json`).banks).map(opened);
   return [...new Set(banks.flatMap((bank) => bank.tones.map((tone) => tone.file)))].sort();
 });
-const SHIPPED = "d6a1246595c7f6f15f69a40c961316b519270683";
+const SHIPPED = "c0715b9b2a4921315062d0aaa06700c67529934d";
 
 test("spu: every body the site ships decodes to the model's samples and is drawn onto the model's grid, as a digest of a line a body", () => {
   const lines = named.map((file) => {
     const held = shipped(file);
     const { end, repeat, start } = shape(held);
     const { samples, loop } = decode(held);
-    const frames = grid(held, SOUND_GRID).subarray(0, -2);
-    assert.deepEqual([repeat, loop], [false, null], file);
+    if (repeat) assert.throws(() => grid(held, SOUND_GRID), /never ends/, file);
+    const frames = repeat ? null : grid(held, SOUND_GRID).subarray(0, -2);
     return JSON.stringify([
       file,
       end,
+      repeat,
       start,
+      loop,
       samples.length,
       digest(samples),
-      frames.length,
-      digest(frames.map((part) => part * 0x8000)),
+      frames && frames.length,
+      frames && digest(frames.map((part) => part * 0x8000)),
     ]);
   });
   assert.equal(createHash("sha1").update(lines.join("\n")).digest("hex"), SHIPPED);
@@ -545,8 +547,8 @@ const stepsOf = (levels) =>
 // game of a line a pair: [the words, the frames, the frame keyed off at, the digest of its levels]
 const [RUN, OFF] = [0x4000, 0x2000];
 const CARRIED = {
-  AO: "f1897677f6d499c0c6e535ff6824461e758bd7a2",
-  AE: "da254ed40953b7b283d7145a34c56791a37d0fdb",
+  AO: "a747ed900ae94335ccce61f56c05610ce5f499fe",
+  AE: "87a941b503e5fc0cfdc7717a007eb836d19023b7",
 };
 
 test("spu: every pair of envelope words the site ships stands at the model's level each frame, keyed off halfway, as a digest of a line a pair", () => {

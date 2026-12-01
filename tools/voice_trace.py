@@ -192,17 +192,17 @@ def told(samples):
 
 def sampled(data, pitches=(), grids=(GRID,), heard=None):
     """a body's bytes under the SPU's model: how a voice goes through it, its
-    samples, a voice of it at each pitch and its grid at each count of frames
-    to a sample; and where it is heard, by an envelope's two words, a count
-    of frames or none, a clock and a key-off, each voice at its levels, as
-    many frames as its voice is drawn for"""
+    samples, a voice of it at each pitch and, for a body that ends, its grid at
+    each count of frames to a sample; and where it is heard, by an envelope's
+    two words, a count of frames or none, a clock and a key-off, each voice at
+    its levels, as many frames as its voice is drawn for"""
     form, got = spu.shape(data), spu.decode(data)
     peak = max(range(len(got.samples)), key=lambda at: abs(got.samples[at]))
     frames = heard[2] if heard else None
     out = {"bytes": len(data), "end": form.end, "repeat": form.repeat, "start": form.start, "loop": got.loop,
            "samples": {**told(got.samples), "peak": [peak, got.samples[peak]]},
            "voices": {pitch: told(spu.voice(data, pitch, frames)) for pitch in pitches},
-           "grids": {finer: told(spu.voice(data, 0x1000 // finer)) for finer in grids}}
+           "grids": {} if form.repeat else {finer: told(spu.voice(data, 0x1000 // finer)) for finer in grids}}
     if heard:
         adsr1, adsr2, frames, clock, off = heard
         out["heard"] = {pitch: told(spu.heard(data, pitch, adsr1, adsr2, frames, clock, off)) for pitch in pitches}

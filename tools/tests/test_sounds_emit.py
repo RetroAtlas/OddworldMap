@@ -279,15 +279,15 @@ class Writing(unittest.TestCase):
             self.assertIn("removed from it: 6", said)
 
     def test_a_run_that_writes_no_bank_leaves_no_folder_of_banks(self):
-        rolled = HUM._replace(name="Rolled", pitch_min=-200, pitch_max=200)
-        read = sounds.Read({"SoundEffect": [rolled]}, self.READ.banks, self.READ.levels, 100)
+        quiet = HUM._replace(name="Quiet", program=3)
+        read = sounds.Read({"SoundEffect": [quiet]}, self.READ.banks, self.READ.levels, 100)
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             self.write(out)
             self.assertTrue((out / "sounds/zz/banks").is_dir())
-            _, said = self.write(out, {"Fly": [self.entry("Rolled")]}, read)
+            _, said = self.write(out, {"Fly": [self.entry("Quiet")]}, read)
             index = json.loads((out / "sounds_zz.json").read_text())
-            self.assertEqual((index["banks"], list(index["sounds"]["Rolled"]["refused"])), ({}, ["LOUD"]))
+            self.assertEqual((index["banks"], index["sounds"]["Quiet"]["silent"]), ({}, ["LOUD"]))
             self.assertEqual(list((out / "sounds/zz").iterdir()), [])
             self.assertIn("sounds: 1; banks: 0; bodies: 0, 0 bytes", said)
 

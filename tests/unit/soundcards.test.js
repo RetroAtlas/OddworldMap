@@ -109,8 +109,9 @@ test("soundcards: the catalogue's sanitizer keeps an entry whole or drops it, in
   };
   const pending = { id: "pending", label: "Later", group: "Ticking", pending: "M5", calls: [] };
   const elsewhere = { ...ENTRY, id: "elsewhere", label: "Elsewhere", except: ["D2"] };
+  const like = { ...ENTRY, id: "like", label: "Like", alike: "tick" };
   const whole = {
-    AO: { UXB: { sounds: [ENTRY, two, made, pending, elsewhere] } },
+    AO: { UXB: { sounds: [ENTRY, two, made, pending, elsewhere, like] } },
     AE: { Mine: { sounds: [unmarked] } },
   };
   assert.deepEqual(sanitizeSoundCards(whole), whole);
@@ -159,6 +160,9 @@ test("soundcards: the catalogue's sanitizer keeps an entry whole or drops it, in
     [{ ...made, record: { sound: [] } }, "a field of no value"],
     [{ ...made, record: [] }, "no condition among several"],
     [{ ...made, record: [{ sound: 3 }, 4] }, "a condition among several that is none"],
+    [{ ...ENTRY, alike: "tick" }, "a sound alike with itself"],
+    [{ ...like, alike: "Tick" }, "a sound alike with no id"],
+    [{ ...like, alike: "tock" }, "a sound alike with none of its type's"],
   ])
     assert.deepEqual(sanitizeSoundCards(kept(bad, ENTRY)), kept(ENTRY), why);
   assert.deepEqual(
@@ -203,7 +207,7 @@ test("soundcards: the catalogue's sanitizer keeps an entry whole or drops it, in
   assert.deepEqual(cardsOf("AO", "UXB"), []);
 });
 
-test("soundcards: the sanitizer keeps an effect the dice pick among several, one a record's field names, a hold, a re-keying and its cadence whole, or drops the entry", () => {
+test("soundcards: the sanitizer keeps an effect the dice pick among several, one a record's field names, a hold, a re-keying and its cadence whole, each within its bounds, or drops the entry", () => {
   const rolled = { ...CALL, effect: { roll: ["Bat1", "Bat2"] }, volume: [20, 26], pitch: 0 };
   const bytes = { ...CALL, effect: { of: ["Eating1", "Eating2"] }, volume: 0, pitch: [-5, 5] };
   const parted = {
@@ -217,6 +221,7 @@ test("soundcards: the sanitizer keeps an effect the dice pick among several, one
   const stroke = { ...CALL, effect: "DrillMovement", hold: { stroke: 56 } };
   const rekeyed = { ...CALL, routine: "pitched", effect: "SecurityOrb", rekey: 13, pitch: 700 };
   const paced = { ...rekeyed, every: 16 };
+  const longest = { ...held, hold: 1500 };
   const entry = (id, calls, more = {}) => ({ ...ENTRY, id, label: id, ...more, calls });
   const whole = {
     AO: {
@@ -224,7 +229,7 @@ test("soundcards: the sanitizer keeps an effect the dice pick among several, one
         sounds: [
           entry("rolled", [rolled, bytes, parted]),
           entry("named", [named], { record: { sound_effect: 1 } }),
-          entry("held", [held, placed, stroke, rekeyed, paced]),
+          entry("held", [held, placed, stroke, rekeyed, paced, longest]),
         ],
       },
     },
@@ -254,13 +259,16 @@ test("soundcards: the sanitizer keeps an effect the dice pick among several, one
     [[{ ...held, hold: 0 }], "a hold of none"],
     [[{ ...held, hold: -30 }], "a hold under none"],
     [[{ ...held, hold: 1.5 }], "a hold no whole number"],
+    [[{ ...held, hold: 1501 }], "a hold past the most a voice is followed for"],
     [[{ ...held, hold: "water_duration" }], "a hold by a field's name"],
     [[{ ...placed, hold: {} }], "a hold of no place"],
     [[{ ...placed, hold: { mi: 144 } }], "a hold of no place's name"],
     [[{ ...placed, hold: { MI: 0 } }], "a place's hold of none"],
+    [[{ ...stroke, hold: { stroke: 1501 } }], "a stroke past the most"],
     [[{ ...stroke, hold: { stroke: 56, MI: 144 } }], "a stroke beside a place"],
     [[{ ...rekeyed, rekey: "interval" }], "a re-keying by a field"],
     [[{ ...rekeyed, rekey: 0 }], "a re-keying of none"],
+    [[{ ...rekeyed, rekey: 1501 }], "a re-keying past the most"],
     [[{ ...paced, every: 12 }], "a cadence under its re-keying"],
     [[{ ...held, every: 16 }], "a cadence with no re-keying"],
     [[{ ...rekeyed, hold: 300 }], "a hold and a re-keying"],

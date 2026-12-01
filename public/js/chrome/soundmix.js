@@ -9,7 +9,7 @@ import { HERTZ, QUIET, grid, heard, lasting, newEnvelope, run } from "../engine/
 import { allot, blank, keyed, keyedSides, pool, sounded, tones } from "../engine/voice.js";
 import { drawX, drawY, worldX, worldY } from "../model/geometry.js";
 import { cellAt } from "../model/model.js";
-import { soundless } from "../model/soundcards.js";
+import { UNPLAYED, soundless } from "../model/soundcards.js";
 import { showing } from "../painter/artorder.js";
 import { buffer } from "../ui/audio.js";
 
@@ -49,6 +49,7 @@ export const zoomGain = (z) => (z < SPRITE_ZOOM ? 0 : Math.min(z, 1));
 export function silence(page) {
   const lasting = soundless(page);
   if (lasting) return lasting;
+  if (page.failed && page.outdated) return UNPLAYED.updated;
   if (page.failed) return "A sound file did not load. Switch this off and on to try again.";
   if (page.graph) return "Silent while the world graph is up.";
   if (page.edit) return "Silent in edit mode.";

@@ -23,7 +23,8 @@ import { armFieldData } from "../../public/js/model/fields.js";
 import { drawX, drawY, worldX, worldY } from "../../public/js/model/geometry.js";
 import { setMessages } from "../../public/js/model/messages.js";
 import { camCenter, cellAt, centerCam, worldCam } from "../../public/js/model/model.js";
-import { effectsOf } from "../../public/js/model/soundcards.js";
+import { isDemoPath } from "../../public/js/model/demo.js";
+import { bankOf, effectsOf } from "../../public/js/model/soundcards.js";
 import { showing } from "../../public/js/painter/artorder.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
 import { creature } from "./creatures.js";
@@ -211,6 +212,7 @@ const PLAYING = {
   embedded: false,
   release: false,
   failed: false,
+  outdated: false,
   graph: false,
   edit: false,
   objects: true,
@@ -223,6 +225,10 @@ const LASTING = [
   [{ release: true }, "Only the release the map is built on plays sound."],
 ];
 const PASSING = [
+  [
+    { failed: true, outdated: true },
+    "The map has been updated. Reload the page to hear its sounds.",
+  ],
   [{ failed: true }, "A sound file did not load. Switch this off and on to try again."],
   [{ graph: true }, "Silent while the world graph is up."],
   [{ edit: true }, "Silent in edit mode."],
@@ -232,8 +238,9 @@ const PASSING = [
   [{ zoom: 0.1199 }, "Silent this far zoomed out."],
 ];
 
-test("soundmix: a page that plays its sounds is given no reason for silence, down to the sprites' zoom", () => {
+test("soundmix: a page that plays its sounds is given no reason for silence, down to the sprites' zoom and with a file of another format come", () => {
   assert.equal(silence(PLAYING), null);
+  assert.equal(silence({ ...PLAYING, outdated: true }), null);
   for (const zoom of [SPRITE_ZOOM, 0.43, 4]) assert.equal(silence({ ...PLAYING, zoom }), null);
 });
 
@@ -367,19 +374,39 @@ const BANKS = Object.fromEntries(
 // at the low end of its rolls and, where it rolls, at the high, a line each: its game, type, id and
 // bank, the dice, the volume and the pitch each call asks, and the body, rate, sides and send of each
 // voice
+// a call's hold as a press in a bank holds it: a hold of each place the one number it names for the
+// places played through the bank, and a median stroke its number
+function heldThrough(game, entry, bank) {
+  const keys = data[game].levels.flatMap((lvl) =>
+    lvl.paths
+      .filter((path) => !isDemoPath(path) && bankOf(INDEXES[game], lvl, path) === bank)
+      .map((path) => (path.section ? `${lvl.short} ender` : lvl.short)),
+  );
+  return (call) => {
+    const { hold } = call;
+    if (hold === undefined || Number.isInteger(hold)) return call;
+    if (Object.hasOwn(hold, "stroke")) return { ...call, hold: hold.stroke };
+    const values = new Set(keys.filter((key) => Object.hasOwn(hold, key)).map((key) => hold[key]));
+    assert.equal(values.size, 1, `${game} ${entry.id} ${bank}`);
+    return { ...call, hold: [...values][0] };
+  };
+}
+
 function pressLines(cards) {
   const lines = [];
   for (const [game, types] of Object.entries(cards))
     for (const [type, { sounds: entries }] of Object.entries(types))
-      for (const { id, calls } of entries) {
+      for (const entry of entries) {
+        const { id } = entry;
         const sounds = INDEXES[game];
         const banks = new Set(
-          calls.flatMap(effectsOf).flatMap((effect) => sounds.sounds[effect]?.in ?? []),
+          entry.calls.flatMap(effectsOf).flatMap((effect) => sounds.sounds[effect]?.in ?? []),
         );
-        const rolled = calls.flatMap(ends);
+        const rolled = entry.calls.flatMap(ends);
         const [low, high] = [0, 1].map((end) => rolled.flatMap((both) => both[end]));
         for (const bank of [...banks].sort())
           for (const dice of rolled.length ? [low, high] : [[0]]) {
+            const calls = entry.calls.map(heldThrough(game, entry, bank));
             const asked = pressed(calls, rolls(dice)).map((call) => [
               call.sides ?? call.volume,
               call.pitch,
@@ -398,15 +425,20 @@ function pressLines(cards) {
               v.right,
               v.wet,
             ]);
+            assert.ok(
+              voiced.every((v) => v[5] !== null),
+              `${game} ${type} ${id} ${bank}: a voice that never ends`,
+            );
             lines.push(JSON.stringify([game, type, id, bank, dice, asked, voiced]));
           }
       }
   return lines;
 }
-const PRESSED = "a8f21c2a445578ffc138145a33a04b2e000477bc";
+const PRESSED = "49d0fbe3d6ee1d6c101b3e55461c124317982663";
 // presses chosen for what they exercise, each told as a line above: the hum at either end of its
 // rolls, in a bank that plays the long body and in the one that plays the short, a tick sent to the
-// reverb and one kept dry, and Exoddus's blip, which asks for its row's own volume
+// reverb and one kept dry, Exoddus's blip, which asks for its row's own volume, a fire held for its
+// hold and its release, and Exoddus's claw's hum keyed off at the orb's interval
 // prettier-ignore
 const PRESSES = [
   ["AO", "HintFly", "circling", "E1SNDFX", [0, 0], [[18, -127]], [["sounds/ao/e65f2a6fe42f.vb", 966, 33023, 57312, null, 16691, "31b1a57031413f9f6d997fb3ab9ad864af14028b", 0.020079340785741806, 0.020079340785741806, true]]],
@@ -415,6 +447,8 @@ const PRESSES = [
   ["AO", "UXB", "red", "RFSNDFX", [0], [[35, null]], [["sounds/ao/c26623e8284f.vb", 4096, 33023, 24574, null, 5477, "f123361c2296514dd9911abe2ddb9c52e4333966", 0.047055233269929886, 0.047055233269929886, true]]],
   ["AO", "UXB", "green", "E1SNDFX", [0], [[35, null]], [["sounds/ao/98d040cbc914.vb", 8192, 33023, 24547, null, 3117, "601bc0018401d9da1e07041add0869041c447b27", 0.07592310011386871, 0.07592310011386871, false]]],
   ["AE", "MotionDetector", "laser-stop", "MINES", [0], [[0, null]], [["sounds/ae/546ddd396871.vb", 525, 33023, 24523, null, 28744, "dbd565fa7b4c36179cab738b15334fcb15c10b9d", 0.15498138964176178, 0.15498138964176178, true]]],
+  ["AO", "BackgroundAnimation", "its-fires-roar", "E1SNDFX", [0], [[0, -1]], [["sounds/ao/6838df052829.vb", 1020, 33023, 57328, 441000, 797186, "057484ef9d125e404bcbe561f32d65b5a66eb1ef", 0.2618858702480793, 0.2618858702480793, false]]],
+  ["AE", "SecurityClaw", "as-it-hums", "BONEWERK", [0], [[55, 700]], [["sounds/ae/bd716604cb49.vb", 262, 33023, 52907, 19110, 28426, "dcd43fd062054c99983e2613b2de3843c056198f", 0.3409590572118759, 0.3409590572118759, true]]],
 ];
 
 test("soundmix: a press plays each sound of the catalogue in every bank that keys it as the voice law has the call it rolls, its bus at the card's level, as a digest of a line a press", () => {
@@ -431,6 +465,36 @@ test("soundmix: a press plays each sound of the catalogue in every bank that key
   const { file, pitch, adsr1, adsr2, left, right, reverb } = voice;
   assert.deepEqual(pressVoices({ sounds: INDEXES.AO, bank, calls }, rolls([0])).voices, [
     { file, pitch, adsr1, adsr2, off: null, rate: 1, left, right, wet: reverb },
+  ]);
+});
+
+test("soundmix: a sound the catalogue says the game makes as it makes another presses as that one does, in every bank both are voiced in", () => {
+  const banksOf = (game, entry) =>
+    new Set(
+      entry.calls.flatMap(effectsOf).flatMap((effect) => INDEXES[game].sounds[effect]?.in ?? []),
+    );
+  const pressOf = (game, entry, bank) =>
+    pressVoices(
+      {
+        sounds: INDEXES[game],
+        bank: BANKS[game][bank],
+        calls: entry.calls.map(heldThrough(game, entry, bank)),
+      },
+      rolls([0]),
+    ).voices.map((v) => [...drawnOf(v), v.left, v.right, v.wet]);
+  const alike = [];
+  for (const [game, types] of Object.entries(pub("soundcards.json")))
+    for (const [type, { sounds: entries }] of Object.entries(types))
+      for (const entry of entries.filter((e) => e.alike)) {
+        const other = entries.find((e) => e.id === entry.alike);
+        const both = [...banksOf(game, entry)].filter((bank) => banksOf(game, other).has(bank));
+        for (const bank of both)
+          assert.deepEqual(pressOf(game, entry, bank), pressOf(game, other, bank), bank);
+        alike.push(`${game} ${type} ${entry.id} ${both.length}`);
+      }
+  assert.deepEqual(alike, [
+    "AO BirdPortal as-it-opens-to-let-abe-out 11",
+    "AE BirdPortal as-it-opens-to-let-abe-out 13",
   ]);
 });
 
@@ -460,6 +524,14 @@ test("soundmix: a press keys a held call's voices off at its hold and a re-keyed
   const looped = { ...voice, pitch: 0x1000, off: null };
   assert.throws(() => pressFrames(looped, round), /never ends/);
   assert.equal(pressFrames({ ...looped, off: 1470 }, round).length, 1484);
+  // the longest hold a card may carry, keyed off on every shipped tone that goes round, dies away
+  // within the minute a voice is followed for
+  const looping = Object.values(BANKS).flatMap((files) =>
+    Object.values(files).flatMap(({ tones }) => tones.filter((tone) => tone.repeat)),
+  );
+  assert.ok(looping.length > 0);
+  for (const { adsr1, adsr2 } of looping)
+    assert.notEqual(lasting(round, 0x1000, adsr1, adsr2, 1500 * 1470), null, `${adsr1} ${adsr2}`);
 });
 
 test("soundmix: a press of a call at two sides plays what the player at two sides keys, and a pitch picked by a byte the value the byte names after the volume's roll", () => {

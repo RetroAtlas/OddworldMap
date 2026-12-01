@@ -195,8 +195,15 @@ export function loadSprites(id, low) {
 
 // what the page takes for granted of a game's index of its sound and of a bank's file, which a file
 // of another format refuses
-export const SOUND_FORMAT = 3;
+export const SOUND_FORMAT = 4;
 const whole = (part) => !!part && typeof part === "object" && !Array.isArray(part);
+
+const outdated = new Set(); // the games a file of another format than the page's came for
+function moved(d, game) {
+  if (Number.isInteger(d?.format) && d.format !== SOUND_FORMAT && d.game === game)
+    outdated.add(game);
+}
+export const soundsOutdated = (id) => outdated.has(id);
 
 // a game's index of its sound, one fetch a game and none for a game without, a failed one forgotten
 const soundData = new Map();
@@ -208,6 +215,7 @@ export function loadSounds(id) {
     p = loadJson(SOUND_FILES[id]).then((d) => {
       const shaped = [d?.levels, d?.banks, d?.sounds, d?.unbuilt].every(whole);
       if (d?.format !== SOUND_FORMAT || d.game !== id || typeof d.volume !== "number" || !shaped) {
+        moved(d, id);
         soundData.delete(id);
         return null;
       }
@@ -248,6 +256,7 @@ function bankFile(game, bank, file) {
     p = loadJson(file, { cache: "default" }).then((d) => {
       const shaped = Array.isArray(d?.tones) && whole(d?.keys);
       if (d?.format !== SOUND_FORMAT || d.game !== game || d.bank !== bank || !shaped) {
+        moved(d, game);
         bankData.delete(file);
         return null;
       }

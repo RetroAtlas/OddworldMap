@@ -1,5 +1,5 @@
 {
- "format": 3,
+ "format": 4,
  "game": "AE",
  "volume": 100,
  "levels": {
@@ -69,20 +69,20 @@
   }
  },
  "banks": {
-  "BAENDER": "sounds/ae/banks/BAENDER.7a44f934730b.json",
-  "BARRACKS": "sounds/ae/banks/BARRACKS.cfc5b5dc0638.json",
-  "BONEWERK": "sounds/ae/banks/BONEWERK.0f00b5917329.json",
-  "BRENDER": "sounds/ae/banks/BRENDER.d29175dde925.json",
-  "BREWERY": "sounds/ae/banks/BREWERY.9fdb76b2a1ce.json",
-  "BWENDER": "sounds/ae/banks/BWENDER.9f81441e5f25.json",
-  "FEECO": "sounds/ae/banks/FEECO.71c6cb7e7331.json",
-  "FEENDER": "sounds/ae/banks/FEENDER.bc6508f989f1.json",
-  "MINES": "sounds/ae/banks/MINES.88bed67de12e.json",
-  "NECRUM": "sounds/ae/banks/NECRUM.c37249305e8b.json",
-  "PARVAULT": "sounds/ae/banks/PARVAULT.e79955bf85f8.json",
-  "PVENDER": "sounds/ae/banks/PVENDER.4e5f91700390.json",
-  "SCRVAULT": "sounds/ae/banks/SCRVAULT.943139b10e40.json",
-  "SVENDER": "sounds/ae/banks/SVENDER.9e03b6553157.json"
+  "BAENDER": "sounds/ae/banks/BAENDER.979de871a00e.json",
+  "BARRACKS": "sounds/ae/banks/BARRACKS.3538ac6f281d.json",
+  "BONEWERK": "sounds/ae/banks/BONEWERK.fe1d1e831ddc.json",
+  "BRENDER": "sounds/ae/banks/BRENDER.7a24bb27a24d.json",
+  "BREWERY": "sounds/ae/banks/BREWERY.b322e3423ac6.json",
+  "BWENDER": "sounds/ae/banks/BWENDER.f6cf620dd3a3.json",
+  "FEECO": "sounds/ae/banks/FEECO.f14b589fe53f.json",
+  "FEENDER": "sounds/ae/banks/FEENDER.e90dc87ef7d6.json",
+  "MINES": "sounds/ae/banks/MINES.3a7d3375e740.json",
+  "NECRUM": "sounds/ae/banks/NECRUM.8df89d2a6395.json",
+  "PARVAULT": "sounds/ae/banks/PARVAULT.e68313f0b850.json",
+  "PVENDER": "sounds/ae/banks/PVENDER.0f08de7a8020.json",
+  "SCRVAULT": "sounds/ae/banks/SCRVAULT.f2d84c125557.json",
+  "SVENDER": "sounds/ae/banks/SVENDER.591854fbcfaf.json"
  },
  "sounds": {
   "AirStream": {
@@ -106,7 +106,6 @@
     "SVENDER"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -146,7 +145,6 @@
     "SVENDER"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -179,7 +177,6 @@
    "silent": [
     "BREWERY"
    ],
-   "refused": {},
    "recordings": [
     [
      "MINES",
@@ -211,7 +208,6 @@
     "NECRUM",
     "PARVAULT"
    ],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -247,7 +243,6 @@
     "SVENDER"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -287,7 +282,6 @@
     "SVENDER"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -318,7 +312,6 @@
     "BREWERY"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -351,7 +344,6 @@
     "SVENDER"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -394,7 +386,6 @@
     "SVENDER"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -432,7 +423,6 @@
     "SCRVAULT"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BONEWERK",
@@ -454,20 +444,31 @@
    "volume": 80,
    "pitch_min": 800,
    "pitch_max": 800,
-   "in": [],
+   "in": [
+    "BONEWERK",
+    "BRENDER",
+    "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "MINES",
+    "NECRUM",
+    "PARVAULT",
+    "SCRVAULT"
+   ],
    "silent": [],
-   "refused": {
-    "BONEWERK": "a body that goes round",
-    "BRENDER": "a body that goes round",
-    "BREWERY": "a body that goes round",
-    "BWENDER": "a body that goes round",
-    "FEECO": "a body that goes round",
-    "MINES": "a body that goes round",
-    "NECRUM": "a body that goes round",
-    "PARVAULT": "a body that goes round",
-    "SCRVAULT": "a body that goes round"
-   },
-   "recordings": []
+   "recordings": [
+    [
+     "BONEWERK",
+     "BRENDER",
+     "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "MINES",
+     "NECRUM",
+     "PARVAULT",
+     "SCRVAULT"
+    ]
+   ]
   },
   "Eating1": {
    "block": 0,
@@ -476,20 +477,31 @@
    "volume": 55,
    "pitch_min": -255,
    "pitch_max": 127,
-   "in": [],
+   "in": [
+    "BONEWERK",
+    "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "MINES",
+    "PARVAULT",
+    "PVENDER",
+    "SCRVAULT",
+    "SVENDER"
+   ],
    "silent": [],
-   "refused": {
-    "BONEWERK": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
-    "BREWERY": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
-    "BWENDER": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
-    "FEECO": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
-    "MINES": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
-    "PARVAULT": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
-    "PVENDER": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
-    "SCRVAULT": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
-    "SVENDER": "a pitch rolled between -255 and 127, which takes two bytes of the dice"
-   },
-   "recordings": []
+   "recordings": [
+    [
+     "BONEWERK",
+     "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "MINES",
+     "PARVAULT",
+     "PVENDER",
+     "SCRVAULT",
+     "SVENDER"
+    ]
+   ]
   },
   "Eating2": {
    "block": 0,
@@ -498,20 +510,31 @@
    "volume": 55,
    "pitch_min": -255,
    "pitch_max": 127,
-   "in": [],
+   "in": [
+    "BONEWERK",
+    "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "MINES",
+    "PARVAULT",
+    "PVENDER",
+    "SCRVAULT",
+    "SVENDER"
+   ],
    "silent": [],
-   "refused": {
-    "BONEWERK": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
-    "BREWERY": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
-    "BWENDER": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
-    "FEECO": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
-    "MINES": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
-    "PARVAULT": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
-    "PVENDER": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
-    "SCRVAULT": "a pitch rolled between -255 and 127, which takes two bytes of the dice",
-    "SVENDER": "a pitch rolled between -255 and 127, which takes two bytes of the dice"
-   },
-   "recordings": []
+   "recordings": [
+    [
+     "BONEWERK",
+     "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "MINES",
+     "PARVAULT",
+     "PVENDER",
+     "SCRVAULT",
+     "SVENDER"
+    ]
+   ]
   },
   "ElectricGateLoud": {
    "block": 0,
@@ -532,7 +555,6 @@
    "silent": [
     "SCRVAULT"
    ],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -564,7 +586,6 @@
    "silent": [
     "SCRVAULT"
    ],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -602,7 +623,6 @@
     "SVENDER"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -628,15 +648,23 @@
    "volume": 127,
    "pitch_min": 0,
    "pitch_max": 0,
-   "in": [],
+   "in": [
+    "BONEWERK",
+    "FEECO",
+    "FEENDER",
+    "PARVAULT"
+   ],
    "silent": [],
-   "refused": {
-    "BONEWERK": "an envelope of words 0x80c0 and 0xc026, which moves before a key-off",
-    "FEECO": "an envelope of words 0x80c0 and 0xc026, which moves before a key-off",
-    "FEENDER": "an envelope of words 0x80c0 and 0xc026, which moves before a key-off",
-    "PARVAULT": "an envelope of words 0x80c0 and 0xc026, which moves before a key-off"
-   },
-   "recordings": []
+   "recordings": [
+    [
+     "BONEWERK",
+     "FEECO",
+     "FEENDER"
+    ],
+    [
+     "PARVAULT"
+    ]
+   ]
   },
   "FallingItemPresence1": {
    "block": 0,
@@ -652,7 +680,6 @@
     "FEENDER",
     "PARVAULT"
    ],
-   "refused": {},
    "recordings": []
   },
   "FallingItemPresence2": {
@@ -669,7 +696,6 @@
     "FEENDER",
     "PARVAULT"
    ],
-   "refused": {},
    "recordings": []
   },
   "FlyingSligSpawn": {
@@ -687,7 +713,6 @@
     "MINES"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -711,7 +736,6 @@
     "SVENDER"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "PARVAULT",
@@ -733,7 +757,6 @@
     "FEECO"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BARRACKS",
@@ -756,7 +779,6 @@
     "NECRUM"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BARRACKS",
@@ -781,7 +803,6 @@
     "BAENDER",
     "NECRUM"
    ],
-   "refused": {},
    "recordings": [
     [
      "BREWERY",
@@ -804,7 +825,6 @@
     "BAENDER",
     "NECRUM"
    ],
-   "refused": {},
    "recordings": [
     [
      "BREWERY",
@@ -829,7 +849,6 @@
     "MINES"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -859,7 +878,6 @@
     "MINES"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -889,7 +907,6 @@
     "MINES"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -921,7 +938,6 @@
     "MINES"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -959,7 +975,6 @@
     "SVENDER"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -1001,7 +1016,6 @@
     "SVENDER"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -1034,7 +1048,6 @@
     "MINES"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BONEWERK",
@@ -1067,7 +1080,6 @@
     "SVENDER"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -1109,7 +1121,6 @@
     "SCRVAULT"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -1149,7 +1160,6 @@
     "SCRVAULT"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -1189,7 +1199,6 @@
     "SVENDER"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -1215,13 +1224,17 @@
    "volume": 75,
    "pitch_min": 0,
    "pitch_max": 0,
-   "in": [],
+   "in": [
+    "BONEWERK",
+    "MINES"
+   ],
    "silent": [],
-   "refused": {
-    "BONEWERK": "a body that goes round",
-    "MINES": "a body that goes round"
-   },
-   "recordings": []
+   "recordings": [
+    [
+     "BONEWERK",
+     "MINES"
+    ]
+   ]
   },
   "MinecarStop": {
    "block": 0,
@@ -1235,7 +1248,6 @@
     "MINES"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BONEWERK",
@@ -1250,13 +1262,17 @@
    "volume": 127,
    "pitch_min": -2500,
    "pitch_max": -2800,
-   "in": [],
+   "in": [
+    "BONEWERK",
+    "MINES"
+   ],
    "silent": [],
-   "refused": {
-    "BONEWERK": "a pitch rolled between -2800 and -2500, which takes two bytes of the dice",
-    "MINES": "a pitch rolled between -2800 and -2500, which takes two bytes of the dice"
-   },
-   "recordings": []
+   "recordings": [
+    [
+     "BONEWERK",
+     "MINES"
+    ]
+   ]
   },
   "NakedSligTransformEnd": {
    "block": 0,
@@ -1271,7 +1287,6 @@
     "BREWERY"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -1291,7 +1306,6 @@
     "PARVAULT"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "PARVAULT"
@@ -1317,7 +1331,6 @@
     "SVENDER"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -1339,24 +1352,39 @@
    "volume": 45,
    "pitch_min": -1860,
    "pitch_max": -1860,
-   "in": [],
+   "in": [
+    "BAENDER",
+    "BARRACKS",
+    "BONEWERK",
+    "BRENDER",
+    "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "FEENDER",
+    "MINES",
+    "NECRUM",
+    "PARVAULT",
+    "SCRVAULT",
+    "SVENDER"
+   ],
    "silent": [],
-   "refused": {
-    "BAENDER": "a body that goes round",
-    "BARRACKS": "a body that goes round",
-    "BONEWERK": "a body that goes round",
-    "BRENDER": "a body that goes round",
-    "BREWERY": "a body that goes round",
-    "BWENDER": "a body that goes round",
-    "FEECO": "a body that goes round",
-    "FEENDER": "a body that goes round",
-    "MINES": "a body that goes round",
-    "NECRUM": "a body that goes round",
-    "PARVAULT": "a body that goes round",
-    "SCRVAULT": "a body that goes round",
-    "SVENDER": "a body that goes round"
-   },
-   "recordings": []
+   "recordings": [
+    [
+     "BAENDER",
+     "BARRACKS",
+     "BONEWERK",
+     "BRENDER",
+     "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "FEENDER",
+     "MINES",
+     "NECRUM",
+     "PARVAULT",
+     "SCRVAULT",
+     "SVENDER"
+    ]
+   ]
   },
   "PossessEffect#17": {
    "block": 0,
@@ -1382,7 +1410,6 @@
     "SVENDER"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -1422,7 +1449,6 @@
     "NECRUM"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -1456,7 +1482,6 @@
     "SCRVAULT"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BONEWERK",
@@ -1485,7 +1510,6 @@
     "PARVAULT"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BONEWERK",
@@ -1507,7 +1531,6 @@
     "SVENDER"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "SVENDER"
@@ -1531,7 +1554,6 @@
     "MINES"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BARRACKS",
@@ -1559,7 +1581,6 @@
     "FEECO"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BARRACKS",
@@ -1575,25 +1596,41 @@
    "volume": 55,
    "pitch_min": 0,
    "pitch_max": 0,
-   "in": [],
+   "in": [
+    "BAENDER",
+    "BARRACKS",
+    "BONEWERK",
+    "BRENDER",
+    "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "FEENDER",
+    "MINES",
+    "NECRUM",
+    "PARVAULT",
+    "PVENDER",
+    "SCRVAULT",
+    "SVENDER"
+   ],
    "silent": [],
-   "refused": {
-    "BAENDER": "an envelope of words 0x80ff and 0xceab, which moves before a key-off",
-    "BARRACKS": "an envelope of words 0x80ff and 0xceab, which moves before a key-off",
-    "BONEWERK": "an envelope of words 0x80ff and 0xceab, which moves before a key-off",
-    "BRENDER": "an envelope of words 0x80ff and 0xceab, which moves before a key-off",
-    "BREWERY": "an envelope of words 0x80ff and 0xceab, which moves before a key-off",
-    "BWENDER": "an envelope of words 0x80ff and 0xceab, which moves before a key-off",
-    "FEECO": "an envelope of words 0x80ff and 0xceab, which moves before a key-off",
-    "FEENDER": "an envelope of words 0x80ff and 0xceab, which moves before a key-off",
-    "MINES": "an envelope of words 0x80ff and 0xceab, which moves before a key-off",
-    "NECRUM": "an envelope of words 0x80ff and 0xceab, which moves before a key-off",
-    "PARVAULT": "an envelope of words 0x80ff and 0xceab, which moves before a key-off",
-    "PVENDER": "an envelope of words 0x80ff and 0xceab, which moves before a key-off",
-    "SCRVAULT": "an envelope of words 0x80ff and 0xceab, which moves before a key-off",
-    "SVENDER": "an envelope of words 0x80ff and 0xceab, which moves before a key-off"
-   },
-   "recordings": []
+   "recordings": [
+    [
+     "BAENDER",
+     "BARRACKS",
+     "BONEWERK",
+     "BRENDER",
+     "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "FEENDER",
+     "MINES",
+     "NECRUM",
+     "PARVAULT",
+     "PVENDER",
+     "SCRVAULT",
+     "SVENDER"
+    ]
+   ]
   },
   "SligShoot": {
    "block": 0,
@@ -1602,21 +1639,33 @@
    "volume": 127,
    "pitch_min": -1,
    "pitch_max": 1,
-   "in": [],
+   "in": [
+    "BAENDER",
+    "BARRACKS",
+    "BONEWERK",
+    "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "FEENDER",
+    "MINES",
+    "NECRUM",
+    "SVENDER"
+   ],
    "silent": [],
-   "refused": {
-    "BAENDER": "an envelope of words 0x80ff and 0xdaeb, which moves before a key-off",
-    "BARRACKS": "an envelope of words 0x80ff and 0xdaeb, which moves before a key-off",
-    "BONEWERK": "an envelope of words 0x80ff and 0xdaeb, which moves before a key-off",
-    "BREWERY": "an envelope of words 0x80ff and 0xdaeb, which moves before a key-off",
-    "BWENDER": "an envelope of words 0x80ff and 0xdaeb, which moves before a key-off",
-    "FEECO": "an envelope of words 0x80ff and 0xdaeb, which moves before a key-off",
-    "FEENDER": "an envelope of words 0x80ff and 0xdaeb, which moves before a key-off",
-    "MINES": "an envelope of words 0x80ff and 0xdaeb, which moves before a key-off",
-    "NECRUM": "an envelope of words 0x80ff and 0xdaeb, which moves before a key-off",
-    "SVENDER": "an envelope of words 0x80ff and 0xdaeb, which moves before a key-off"
-   },
-   "recordings": []
+   "recordings": [
+    [
+     "BAENDER",
+     "BARRACKS",
+     "BONEWERK",
+     "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "FEENDER",
+     "MINES",
+     "NECRUM",
+     "SVENDER"
+    ]
+   ]
   },
   "SligSpawn": {
    "block": 0,
@@ -1637,7 +1686,6 @@
     "SVENDER"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -1666,7 +1714,6 @@
     "SVENDER"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BONEWERK",
@@ -1690,7 +1737,6 @@
     "SCRVAULT"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BONEWERK",
@@ -1707,15 +1753,21 @@
    "volume": 20,
    "pitch_min": 2667,
    "pitch_max": 3175,
-   "in": [],
-   "silent": [],
-   "refused": {
-    "BONEWERK": "a pitch rolled between 2667 and 3175, which takes two bytes of the dice",
-    "NECRUM": "a pitch rolled between 2667 and 3175, which takes two bytes of the dice",
-    "PARVAULT": "a pitch rolled between 2667 and 3175, which takes two bytes of the dice",
-    "SCRVAULT": "a pitch rolled between 2667 and 3175, which takes two bytes of the dice"
-   },
-   "recordings": []
+   "in": [
+    "NECRUM",
+    "PARVAULT",
+    "SCRVAULT"
+   ],
+   "silent": [
+    "BONEWERK"
+   ],
+   "recordings": [
+    [
+     "NECRUM",
+     "PARVAULT",
+     "SCRVAULT"
+    ]
+   ]
   },
   "SpiritLockBreak": {
    "block": 0,
@@ -1735,7 +1787,6 @@
     "SVENDER"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BARRACKS",
@@ -1756,19 +1807,29 @@
    "volume": 60,
    "pitch_min": -200,
    "pitch_max": 200,
-   "in": [],
+   "in": [
+    "BARRACKS",
+    "FEECO",
+    "FEENDER",
+    "NECRUM",
+    "PARVAULT",
+    "PVENDER",
+    "SCRVAULT",
+    "SVENDER"
+   ],
    "silent": [],
-   "refused": {
-    "BARRACKS": "a pitch rolled between -200 and 200, which takes two bytes of the dice",
-    "FEECO": "a pitch rolled between -200 and 200, which takes two bytes of the dice",
-    "FEENDER": "a pitch rolled between -200 and 200, which takes two bytes of the dice",
-    "NECRUM": "a pitch rolled between -200 and 200, which takes two bytes of the dice",
-    "PARVAULT": "a pitch rolled between -200 and 200, which takes two bytes of the dice",
-    "PVENDER": "a pitch rolled between -200 and 200, which takes two bytes of the dice",
-    "SCRVAULT": "a pitch rolled between -200 and 200, which takes two bytes of the dice",
-    "SVENDER": "a pitch rolled between -200 and 200, which takes two bytes of the dice"
-   },
-   "recordings": []
+   "recordings": [
+    [
+     "BARRACKS",
+     "FEECO",
+     "FEENDER",
+     "NECRUM",
+     "PARVAULT",
+     "PVENDER",
+     "SCRVAULT",
+     "SVENDER"
+    ]
+   ]
   },
   "TrapdoorClose": {
    "block": 0,
@@ -1791,7 +1852,6 @@
     "SCRVAULT"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -1829,7 +1889,6 @@
     "SCRVAULT"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -1870,7 +1929,6 @@
     "SVENDER"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -1902,7 +1960,6 @@
     "MINES"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BREWERY",
@@ -1917,13 +1974,17 @@
    "volume": 40,
    "pitch_min": 0,
    "pitch_max": 0,
-   "in": [],
+   "in": [
+    "BREWERY",
+    "MINES"
+   ],
    "silent": [],
-   "refused": {
-    "BREWERY": "a body that goes round",
-    "MINES": "a body that goes round"
-   },
-   "recordings": []
+   "recordings": [
+    [
+     "BREWERY",
+     "MINES"
+    ]
+   ]
   },
   "WaterStart": {
    "block": 0,
@@ -1937,7 +1998,6 @@
     "MINES"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BREWERY",
@@ -1952,17 +2012,25 @@
    "volume": 90,
    "pitch_min": -1,
    "pitch_max": 1,
-   "in": [],
+   "in": [
+    "BAENDER",
+    "BARRACKS",
+    "BONEWERK",
+    "BREWERY",
+    "PARVAULT",
+    "SCRVAULT"
+   ],
    "silent": [],
-   "refused": {
-    "BAENDER": "an envelope of words 0xb0ff and 0xdfe6, which moves before a key-off",
-    "BARRACKS": "an envelope of words 0xb0ff and 0xdfe6, which moves before a key-off",
-    "BONEWERK": "an envelope of words 0xb0ff and 0xdfe6, which moves before a key-off",
-    "BREWERY": "an envelope of words 0xb0ff and 0xdfe6, which moves before a key-off",
-    "PARVAULT": "an envelope of words 0xb0ff and 0xdfe6, which moves before a key-off",
-    "SCRVAULT": "an envelope of words 0xb0ff and 0xdfe6, which moves before a key-off"
-   },
-   "recordings": []
+   "recordings": [
+    [
+     "BAENDER",
+     "BARRACKS",
+     "BONEWERK",
+     "BREWERY",
+     "PARVAULT",
+     "SCRVAULT"
+    ]
+   ]
   },
   "WheelSqueak": {
    "block": 0,
@@ -1985,7 +2053,6 @@
     "SCRVAULT"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -2026,7 +2093,6 @@
     "SVENDER"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",
@@ -2070,7 +2136,6 @@
     "SVENDER"
    ],
    "silent": [],
-   "refused": {},
    "recordings": [
     [
      "BAENDER",

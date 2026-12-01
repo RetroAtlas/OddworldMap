@@ -5,14 +5,13 @@ card offering ship, each for the banks under which a record that makes it
 stands, and of a bank only the tones their rows key and the bodies those play.
 
 The viewer voices an effect from the index and a bank's file alone. The index
-carries each sound's row, the banks whose file keys it, those it is silent in
-and those it is refused in with why, the recordings the first hold, and the
-paths whose factories build none of a type that asks; a bank's file carries
-each tone a carried row keys there as its bank's whole record, with its body,
-and the tones each row's program and note key. What a port cannot play yet as
-the console does is refused of a row and a bank and recorded with why, and what
-else the model of the voice reads is refused here, failing the emit, wherever
-it is not what a port of the law takes for granted."""
+carries each sound's row, the banks whose file keys it and those it is silent
+in, the recordings the first hold, and the paths whose factories build none of
+a type that asks; a bank's file carries each tone a carried row keys there as
+its bank's whole record, with its body and whether that body goes round, and
+the tones each row's program and note key. Whatever the model of the voice
+reads is refused here, failing the emit, wherever it is not what a port of the
+law takes for granted."""
 import collections
 import hashlib
 import json
@@ -24,13 +23,12 @@ from oddmap.exe import Image, executable, one
 from oddmap.paths import HERE, SITE
 
 CATALOGUE = "soundcards.json"       # the site's file of the sounds each type's card offers
-FORMAT = 3                          # what a loader may take for granted of the index and a bank's file, the refusals among it
+FORMAT = 4                          # what a loader may take for granted of the index and a bank's file
 PLAYED = "SoundEffect"              # the table the game's calls for an effect index, which its players are found by
 NAMED = 12                          # the hexadecimal characters of a body's name
 NOTES = 128                         # the notes a row may name
 WHOLE = 127                         # a volume or a pan at its most, and the volume that lowers nothing
 WIDE = 256                          # the span of pitch from which a roll takes two bytes of the dice
-FLAT = (0, 0, 11, 15, 31, 3)        # an attack's shift and field, the least decay shift, the sustain level, all ones
 ONE = 0.85                          # the least two bodies' samples correlate at to be one recording
 SPREAD = 4                          # the samples summed into one where two bodies are compared
 LAG = 75                            # the sums one body may be shifted against another by
@@ -97,36 +95,6 @@ def bank_file(game, name, text):
     return f"{game['sounds_dir']}/banks/{name}.{hashlib.sha1(text.encode()).hexdigest()[:NAMED]}.json"
 
 
-def wide(row):
-    """why a row is one a port cannot voice yet, or None: a range of pitch
-    that spans 256 or more, whose roll takes two bytes of the dice and lands
-    as far under its low end as above it, past the range a tone's pitch is
-    held to the table over"""
-    low, high = sorted((row.pitch_min, row.pitch_max))
-    return f"a pitch rolled between {low} and {high}, which takes two bytes of the dice" if high - low >= WIDE else None
-
-
-def moving(tone):
-    """why a tone's envelope is one a port cannot voice yet, or None: one
-    whose level moves before a key-off past the fastest attack, which a port
-    plays at one level from its first frame to its last. It stands where the
-    attack rises at shift 0 and step 7, the decay comes at shift 11 or more
-    into the top sustain level, one step down from the top, and the sustain
-    rises or never steps, its rate all ones"""
-    attack, field, decay, level = tone.adsr1 >> 10 & 31, tone.adsr1 >> 8 & 3, tone.adsr1 >> 4 & 15, tone.adsr1 & 15
-    falls, shift, step = tone.adsr2 >> 14 & 1, tone.adsr2 >> 8 & 31, tone.adsr2 >> 6 & 3
-    held = (attack, field) == FLAT[:2] and decay >= FLAT[2] and level == FLAT[3]
-    if held and (not falls or (shift, step) == FLAT[4:]):
-        return None
-    return f"an envelope of words {tone.adsr1:#06x} and {tone.adsr2:#06x}, which moves before a key-off"
-
-
-def looping(body):
-    """why a body is one a port cannot voice yet, or None: one that goes round,
-    a voice of it holding until it is keyed off"""
-    return "a body that goes round" if spu.shape(body).repeat else None
-
-
 def keyed(game_key, row, bank):
     """[(a tone, the body its voice plays)] for the tones a row keys in a
     bank of a game's, in their order, as the model of the voice has them.
@@ -137,12 +105,14 @@ def keyed(game_key, row, bank):
     program or a note past the last; a bank or a program of less than the whole volume
     and a program panned off the centre; a tone of a volume or a pan past
     the most; a pitch that reads off the pitch table, at the row's note or
-    anywhere in its range; and a body that is no whole blocks or that the
+    anywhere its roll lands, which for a span of 256 or more reaches as far
+    under its low end as above it; and a body that is no whole blocks or that the
     SPU's model refuses. Where a game's build reads a tone's priority, its
     centre and its shift signed, one of them past the most is refused too,
     so that no reading of a byte signed matters. What the model of the
     voice refuses is refused with it."""
     low, high = sorted((row.pitch_min, row.pitch_max))
+    lowest = low - (high - low) if high - low >= WIDE else low
     signed = voice.build(game_key).signed
     if row.block:
         raise ValueError(f"a row of block {row.block}, where only block 0 is known to be the level's own bank")
@@ -162,7 +132,7 @@ def keyed(game_key, row, bank):
             raise ValueError(f"a tone of priority {tone.priority}, centre {tone.centre} and shift {tone.shift}, of "
                              "which its game's build reads one past 127 as a number under none")
         voice.pitch(game_key, row.note, tone)
-        for pitch in range(low, high + 1):
+        for pitch in range(lowest, high + 1):
             semitones, fine = voice.bend(pitch)
             voice.repitch(row.note + semitones, fine, tone)
         body = bank.bodies[voice.body(bank, tone)]
@@ -307,10 +277,10 @@ def index(game_key, game, effects, banks, levels, volume, data, calls):
     The index holds the game it is of, by its key, which is whose law voices
     it; the game's main volume; its levels as they are read; each bank's file
     by the bank; each sound by its id, its row with the banks under which a
-    record that makes it stands split into those whose file keys it, those
-    it is silent in and those a port cannot voice it in yet, each with why,
-    and the banks whose file keys it grouped by the recordings they hold;
-    and the paths whose factories build none of a type that asks.
+    record that makes it stands split into those whose file keys it and those
+    it is silent in, and the banks whose file keys it grouped by the
+    recordings they hold; and the paths whose factories build none of a type
+    that asks.
     A bank's file holds each tone a carried row keys there once, its bank's
     whole record with its body's file and whether that body goes round, and
     by each row's program and note the tones it keys, in the order the
@@ -318,8 +288,8 @@ def index(game_key, game, effects, banks, levels, volume, data, calls):
     A sound is its row with the entries asking for it, each with its type. A
     type the data places nowhere asks for nothing and is refused, as is a
     sound asked for under no bank, which would ship nothing; one that keys
-    nothing under any is silent in each. A bank a sound is refused in carries
-    nothing of it, and what a port takes for granted is not read of it."""
+    nothing under any is silent in each. What a port takes for granted is not
+    read of a sound."""
     doc = {"format": FORMAT, "game": game_key, "volume": volume, "levels": levels, "banks": {}, "sounds": {}}
     stood = standing(data, levels)
     keys, files = collections.defaultdict(dict), {}
@@ -327,17 +297,12 @@ def index(game_key, game, effects, banks, levels, volume, data, calls):
         for kind, _entry in asks:
             if not any(kind in placed for placed in stood.values()):
                 raise SystemExit(f"sound: {kind} is to ask for {word}, and the map's data places none")
-        held, sounding = {"in": [], "silent": [], "refused": {}}, []
+        held, sounding = {"in": [], "silent": []}, []
         for name in asked(data, levels, calls, asks):
-            toned, why = [], wide(row)
             try:
-                toned = [] if why else keyed(game_key, row, banks[name])
+                toned = keyed(game_key, row, banks[name])
             except ValueError as refused:
                 raise SystemExit(f"sound: {word} in {name}: {refused}") from None
-            why = why or next(filter(None, (moving(tone) or looping(body) for tone, body in toned)), None)
-            if why:
-                held["refused"][name] = why
-                continue
             held["in" if toned else "silent"].append(name)
             sounding += [(name, toned)] if toned else []
             for tone, body in toned:
@@ -347,7 +312,7 @@ def index(game_key, game, effects, banks, levels, volume, data, calls):
             if toned:
                 keys[name][row.program, row.note] = [{**tone._asdict(), "file": body_file(game, body),
                                                       "repeat": spu.shape(body).repeat} for tone, body in toned]
-        if not (held["in"] or held["silent"] or held["refused"]):
+        if not (held["in"] or held["silent"]):
             raise SystemExit(f"sound: {word} is asked for under no bank, none of its records standing under one")
         own = {field: value for field, value in row._asdict().items() if field != "name"}
         doc["sounds"][word] = {**own, **held, "recordings": recordings(sounding)}

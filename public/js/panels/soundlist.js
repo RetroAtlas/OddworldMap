@@ -1,7 +1,7 @@
 // The list of a type's sounds as a card offers them, grouped as the catalogue groups them: a toggle a
 // sound that plays and stops it, and a line where none can play. The player is reached by window events.
 
-import { loadBank, loadSounds, soundsHeld } from "../data/data.js";
+import { loadBank, loadSounds, soundsHeld, soundsOutdated } from "../data/data.js";
 import { pristineLevels } from "../data/edits.js";
 import { getSettings } from "../data/settings.js";
 import {
@@ -32,6 +32,9 @@ const mark = () => document.querySelectorAll(".sl-play").forEach(shown);
 // an offline line, with how to keep sounds where the device keeps none
 const unkept = (line) => (getSettings().cacheMap ? line : `${line} ${KEEP}`);
 
+// a failure's line, or the map's having been updated where a file came of another format
+const failing = (game, line) => (soundsOutdated(game) ? UNPLAYED.updated : line);
+
 function say(list, line) {
   const why = list?.querySelector(".sl-why");
   if (why) why.textContent = line;
@@ -52,7 +55,7 @@ function fetched(button, request) {
   loadBank(request.sounds, request.named).then((file) => {
     if (!file) {
       const why = navigator.onLine === false ? unkept(UNPLAYED.offline) : UNPLAYED.unfiled;
-      return say(button.closest(".sl-list"), why);
+      return say(button.closest(".sl-list"), failing(request.sounds.game, why));
     }
     request.bank = file;
     button.closest(".sl-sound")?.querySelector(".sl-unfiled")?.remove();
@@ -121,7 +124,7 @@ function build(groups, sounds, held, quiet) {
       const ones = sound.request ? [sound, ...sound.also] : [];
       const unfiled = ones.every((one) => held.has(one.request.bank))
         ? null
-        : noted(UNPLAYED.unfiled);
+        : noted(failing(sounds.game, UNPLAYED.unfiled));
       unfiled?.classList.add("sl-unfiled");
       for (const one of ones) {
         const banked = one.request.bank;
@@ -161,6 +164,7 @@ async function listed(G, type, lvl, path) {
 export function soundList(G, type, lvl, path) {
   const list = document.createElement("div");
   list.className = "sl-list";
+  list.dataset.game = G.id;
   const why = document.createElement("div");
   why.className = "sl-why";
   why.setAttribute("role", "status");
@@ -181,7 +185,8 @@ export function soundList(G, type, lvl, path) {
       if (got) {
         if (got.whole) keep(key, got);
         fill(got);
-      } else if (navigator.onLine === false) {
+      } else if (soundsOutdated(G.id)) why.textContent = UNPLAYED.updated;
+      else if (navigator.onLine === false) {
         why.textContent = unkept(UNPLAYED.away);
         // a list put back in another's place stands for that place while it waits
         if (!(stalled?.list.isConnected && stalled.list.dataset.key === list.dataset.key))
@@ -240,7 +245,7 @@ export function initSoundList() {
     // a why with no line is a table of an older page's beside this list
     const line =
       why === "offline" ? unkept(UNPLAYED.offline) : (UNPLAYED[why] ?? UNPLAYED.unloaded);
-    say(kept, line);
+    say(kept, why === "offline" || why === "unloaded" ? failing(kept?.dataset.game, line) : line);
   });
   window.addEventListener("online", online);
 }

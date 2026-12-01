@@ -179,7 +179,7 @@ class Trace(unittest.TestCase):
         long = voice_trace.told(list(range(-2, 30)))
         self.assertEqual((long["sounds"], long["first"], long["last"]), (0, list(range(-2, 10)), [26, 27, 28, 29]))
 
-    def test_a_body_is_its_samples_a_voice_at_each_pitch_and_a_grid_at_each_count_of_frames_to_a_sample(self):
+    def test_a_body_is_its_samples_a_voice_at_each_pitch_and_where_it_ends_a_grid_at_each_count_of_frames_to_a_sample(self):
         got = voice_trace.body(TABLES, "sounds/zz/a.vb", [0x2000, 0x3FFF], [4, 2, 1])
         self.assertEqual({key: held for key, held in got.items() if key not in ("samples", "voices", "grids")},
                          {"game": "AO", "body": "sounds/zz/a.vb", "bytes": 48, "end": 1, "repeat": False, "start": 0,
@@ -197,8 +197,7 @@ class Trace(unittest.TestCase):
         self.assertEqual(voice_trace.sampled(body((0x00, 1, "77" * 14)), grids=())["samples"]["peak"], [0, 0x7000])
         plain = voice_trace.body(TABLES, "sounds/zz/a.vb")
         self.assertEqual((plain["voices"], plain["grids"]), ({}, {4: got["grids"][4]}))
-        with self.assertRaisesRegex(ValueError, "never ends"):
-            voice_trace.body(TABLES, "sounds/zz/b.vb")
+        self.assertEqual(voice_trace.body(TABLES, "sounds/zz/b.vb")["grids"], {})
         self.assertEqual(voice_trace.sampled(ROUND, grids=())["loop"], 0)
 
     def test_an_envelope_is_its_level_each_frame_and_each_frame_its_level_moves_at(self):

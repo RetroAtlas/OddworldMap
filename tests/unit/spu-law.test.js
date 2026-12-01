@@ -359,8 +359,8 @@ const swept = (sounds) =>
     }),
   );
 const LAW = {
-  AO: "09993a8a560072a75903f3d18f16c1166c0d81cf",
-  AE: "edd0b6862cf3b4ec4f280483759cf7ad7a3708c4",
+  AO: "cc199b927a7c0188189251a00256b695770382a7",
+  AE: "3b4bc785a6c26e6090b4b18e70ae48146980f513",
 };
 // pairs chosen for what they exercise, each told as above, or none where the row keys nothing: a hum
 // two octaves under its tone's centre and sent to the reverb, a bank that keys none of it, a tick of

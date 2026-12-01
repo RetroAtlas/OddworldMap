@@ -36,6 +36,7 @@ const ASIDE = [420, 560];
 // the Displays alone, so a click on the map follows nothing
 const CATS = { screen: true };
 const FAILED = "A sound file did not load. Switch this off and on to try again.";
+const UPDATED = "The map has been updated. Reload the page to hear its sounds.";
 
 const hintLink = (zoom = "1.00") => `/#AO/E1/1/${HINT.x1}/${HINT.y1}/${zoom}`;
 const EMBED = `/?embed=1${hintLink().slice(1)}`,
@@ -344,6 +345,19 @@ test("a sound whose tone the map cannot play has none of its bodies asked for, a
   await expect.poll(() => asked.filter((f) => f.endsWith(".vb")), POLL).toEqual(BODIES.slice(1));
   await page.click("#settingsBtn");
   await expect(why(page)).toBeHidden();
+});
+
+test("an index of a format other than the page's has the row say the map has been updated", async ({
+  page,
+}) => {
+  await page.route(`**${INDEX}`, async (route) => {
+    const response = await route.fetch();
+    const index = await response.json();
+    await route.fulfill({ response, json: { ...index, format: index.format + 1 } });
+  });
+  await opened(page, hintLink(), HINT);
+  await openSettings(page);
+  await expect(why(page)).toHaveText(UPDATED);
 });
 
 test("the connection coming back asks again for a sound file that failed", async ({ page }) => {

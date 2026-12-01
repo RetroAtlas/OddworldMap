@@ -252,6 +252,21 @@ test("a card's Sounds say they are loading until their files are in", async ({ p
   await expect(line(page)).toHaveText("");
 });
 
+test("a card whose game's index is of a format other than the page's says the map has been updated", async ({
+  page,
+}) => {
+  await page.route("**/sounds_ao.json", async (route) => {
+    const response = await route.fetch();
+    const index = await response.json();
+    await route.fulfill({ response, json: { ...index, format: index.format + 1 } });
+  });
+  await card(page, "HintFly", { folds: { sounds: true } });
+  await expect(line(page)).toHaveText(
+    "The map has been updated. Reload the page to hear its sounds.",
+  );
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
+
 test("a bank's file that does not come leaves its sounds listed and marked, and a press asks for it again and plays", async ({
   page,
 }) => {

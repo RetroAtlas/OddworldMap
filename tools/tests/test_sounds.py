@@ -42,15 +42,17 @@ class Keyed(unittest.TestCase):
                     sounds.keyed(game, row, BANK)
             self.assertEqual(len(sounds.keyed(game, HUM._replace(program=127, note=127), BANK)), 0)
 
-    def test_a_pitch_whose_roll_takes_two_bytes_of_the_dice_is_no_row_a_port_voices_yet_either_way_round(self):
-        for low, high in ((-128, 127), (127, -128), (0, 255), (0, 0)):
-            self.assertIsNone(sounds.wide(HUM._replace(pitch_min=low, pitch_max=high)), (low, high))
-            for game in voice.BUILDS:
+    def test_a_pitch_whose_roll_takes_two_bytes_of_the_dice_reads_the_table_as_far_under_its_low_end_as_its_span(self):
+        edge = toned(BANK, 5, centre=120)
+        for game in voice.BUILDS:
+            for low, high in ((-128, 127), (127, -128), (0, 255), (0, 0)):
                 self.assertEqual(len(sounds.keyed(game, HUM._replace(pitch_min=low, pitch_max=high), BANK)), 2)
-        for low, high in ((-128, 128), (128, -128), (0, 256), (-32768, 32767)):
-            self.assertEqual(sounds.wide(HUM._replace(pitch_min=low, pitch_max=high)),
-                             f"a pitch rolled between {min(low, high)} and {max(low, high)}, which takes two bytes of "
-                             "the dice")
+            for low, high in ((0, 255), (255, 0)):
+                self.assertEqual(len(sounds.keyed(game, ONCE._replace(pitch_min=low, pitch_max=high), edge)), 1)
+            for low, high, under in ((0, 256, -33), (256, 0, -33), (100, 356, -20)):
+                with self.subTest(game=game, low=low, high=high), \
+                        self.assertRaisesRegex(ValueError, f"a pitch read {under} halves off its table"):
+                    sounds.keyed(game, ONCE._replace(pitch_min=low, pitch_max=high), edge)
 
     def test_a_bank_or_a_program_that_lowers_or_pans_a_voice_is_refused_where_the_row_keys_a_tone(self):
         quiet = BANK._replace(header=BANK.header._replace(volume=126))
@@ -141,64 +143,31 @@ class Keyed(unittest.TestCase):
             self.assertEqual(sounds.keyed(game, ONCE, played)[0][1], body(4, 3))
 
 
-class Refusals(unittest.TestCase):
-    """what a port cannot voice yet as the console does, each a function of one record answering why or none"""
+class Carried(unittest.TestCase):
+    """what a press plays and the live map's grid cannot, which an index of its format carries"""
 
-    def test_the_format_stands_with_the_refusals_so_that_lifting_one_moves_it(self):
-        # an index's `in` is what a loader of its format may play as the console does
-        refused = (sounds.wide(HUM._replace(pitch_min=0, pitch_max=256)),
-                   sounds.moving(FLY._replace(adsr1=0x84FF, adsr2=0xDFE0)), sounds.looping(body(4, 3)))
-        self.assertEqual((sounds.FORMAT, [why is not None for why in refused]), (3, [True, True, True]))
-
-    def test_a_tone_held_flat_is_voiced_and_one_whose_level_moves_before_a_key_off_is_not_yet(self):
-        flat = [(0x80FF, 0xDFE0), (0x00FF, 0xDFE0), (0x80FF, 0x5FE3), (0x80BF, 0xDFE0), (0x80FF, 0x1FC0),
-                (0x80FF, 0x9FC0), (0x80FF, 0x0000), (0x7C00 ^ 0x7CFF, 0xDFFF)]
-        for adsr1, adsr2 in flat:
-            self.assertIsNone(sounds.moving(FLY._replace(adsr1=adsr1, adsr2=adsr2)), (hex(adsr1), hex(adsr2)))
-        # an attack of shift 1, of step 6 and slower, a decay of shift 10, the sustain level 14, a sustain falling
-        # at shift 26, at shift 31 with step 2 and at shift 30 with step 3, and a decay of shift none
-        moved = [(0x84FF, 0xDFE0), (0x81FF, 0xDFE0), (0xB0FF, 0xDFE6), (0x80AF, 0xDFE0), (0x80FE, 0xDFE0),
-                 (0x80FF, 0xDAEB), (0x80FF, 0xDFA0), (0x80FF, 0x5EE0), (0x000F, 0x1FC0)]
-        for adsr1, adsr2 in moved:
-            self.assertEqual(sounds.moving(FLY._replace(adsr1=adsr1, adsr2=adsr2)),
-                             f"an envelope of words {adsr1:#06x} and {adsr2:#06x}, which moves before a key-off")
-
-    def test_a_body_that_goes_round_is_no_body_a_port_voices_yet(self):
-        for held in (ONE, TWO, THREE, body(4, 1), body(0, 2, 1)):
-            self.assertIsNone(sounds.looping(held))
-        for held in (body(4, 3), body(0, 4, 0, 3), body(4, 0, 4, 3)):
-            self.assertEqual(sounds.looping(held), "a body that goes round")
-
-    def test_the_index_records_why_of_each_bank_a_sound_is_refused_in_and_carries_nothing_of_it_there(self):
+    def test_the_format_stands_with_what_the_index_carries_so_that_carrying_more_moves_it(self):
+        # a sound whose envelope moves before a key-off, whose body goes round or whose pitch is rolled over two bytes
+        # of the dice is in each bank whose file keys it, its bank's file saying whether a tone's body goes round
         made = Index.MAP
 
         def written(effects, banks):
             return sounds.index("AO", GAME, effects, banks, Index.LEVELS, 100, made, census(made))
 
-        moved = toned(BANK, 2, adsr2=0xDAEB)
-        doc, texts, files = written(Index.EFFECTS, {"LOUD": moved, "MUTE": BARE})
-        envelope = "an envelope of words 0x80ff and 0xdaeb, which moves before a key-off"
-        self.assertEqual({word: (held["in"], held["silent"], held["refused"]) for word, held in doc["sounds"].items()},
-                         {"Hum": ([], ["MUTE"], {"LOUD": envelope}), "Once": (["LOUD"], [], {})})
-        self.assertEqual(banked(texts)["LOUD"]["keys"], {"5/60": [0]})
-        self.assertEqual(files, {name(ONE): ONE})
-        tones = dict(BANK.tones)
-        tones[2] = [tones[2][0], tones[2][1]._replace(adsr1=0x84FF), *tones[2][2:]]
-        later = written(Index.EFFECTS, {"LOUD": BANK._replace(tones=tones), "MUTE": BARE})[0]
-        self.assertEqual(later["sounds"]["Hum"]["refused"],
-                         {"LOUD": "an envelope of words 0x84ff and 0x1fc1, which moves before a key-off"})
+        self.assertEqual(sounds.FORMAT, 4)
+        doc, texts, _ = written(Index.EFFECTS, {"LOUD": toned(BANK, 2, adsr2=0xDAEB), "MUTE": BARE})
+        self.assertEqual({word: (held["in"], held["silent"]) for word, held in doc["sounds"].items()},
+                         {"Hum": (["LOUD"], ["MUTE"]), "Once": (["LOUD"], [])})
+        self.assertIn(0xDAEB, [tone["adsr2"] for tone in banked(texts)["LOUD"]["tones"]])
         rounded = BANK._replace(bodies=[b"", body(4, 3), TWO, THREE])
-        doc = written({"Once": (ONCE, mapped("Lamp"))}, {"LOUD": rounded, "MUTE": BARE})[0]
-        self.assertEqual(doc["sounds"]["Once"]["refused"], {"LOUD": "a body that goes round"})
-        self.assertEqual(doc["banks"], {})
-        rolled = HUM._replace(pitch_min=-200, pitch_max=200)
-        loud = toned(BANK, 2, volume=200)
-        doc, texts, files = written({"Hum": (rolled, mapped("Fly"))}, {"LOUD": loud, "MUTE": BARE})
-        why = "a pitch rolled between -200 and 200, which takes two bytes of the dice"
-        self.assertEqual(doc["sounds"]["Hum"]["refused"], {"LOUD": why, "MUTE": why})
-        self.assertEqual((doc["sounds"]["Hum"]["in"], doc["sounds"]["Hum"]["silent"], texts, files), ([], [], {}, {}))
+        doc, texts, _ = written({"Once": (ONCE, mapped("Lamp"))}, {"LOUD": rounded, "MUTE": BARE})
+        self.assertEqual((doc["sounds"]["Once"]["in"], [tone["repeat"] for tone in banked(texts)["LOUD"]["tones"]]),
+                         (["LOUD"], [True]))
+        doc = written({"Hum": (HUM._replace(pitch_min=-200, pitch_max=200), mapped("Fly"))},
+                      {"LOUD": BANK, "MUTE": BARE})[0]
+        self.assertEqual((doc["sounds"]["Hum"]["in"], doc["sounds"]["Hum"]["silent"]), (["LOUD"], ["MUTE"]))
         with self.assertRaises(SystemExit) as caught:
-            written({"Hum": (HUM, mapped("Fly"))}, {"LOUD": loud, "MUTE": BARE})
+            written({"Hum": (HUM, mapped("Fly"))}, {"LOUD": toned(BANK, 2, volume=200), "MUTE": BARE})
         self.assertIn("sound: Hum in LOUD: a tone of volume 200", str(caught.exception))
 
 
@@ -281,20 +250,20 @@ class Index(unittest.TestCase):
     def test_it_holds_its_format_game_volume_levels_each_bank_s_file_each_sound_s_row_and_banks_and_what_is_unbuilt(self):
         doc, texts, files = self.made()
         self.assertEqual(list(doc), ["format", "game", "volume", "levels", "banks", "sounds", "unbuilt"])
-        self.assertEqual((doc["format"], doc["game"], doc["volume"]), (3, "AO", 100))
+        self.assertEqual((doc["format"], doc["game"], doc["volume"]), (4, "AO", 100))
         self.assertEqual(list(doc["levels"].items()), [("BB", {"bank": "LOUD", "reverb": 23}), ("AA", None),
                                                       ("CC", {"bank": "MUTE", "reverb": 16})])
         self.assertEqual(list(doc["sounds"]), ["Hum", "Once"])
         self.assertEqual(doc["sounds"]["Hum"], {"block": 0, "program": 2, "note": 57, "volume": 50, "pitch_min": -127,
-                                                "pitch_max": 127, "in": ["LOUD"], "silent": ["MUTE"], "refused": {},
+                                                "pitch_max": 127, "in": ["LOUD"], "silent": ["MUTE"],
                                                 "recordings": [["LOUD"]]})
         self.assertEqual(doc["sounds"]["Once"], {"block": 0, "program": 5, "note": 60, "volume": 127, "pitch_min": 0,
-                                                 "pitch_max": 0, "in": ["LOUD"], "silent": [], "refused": {},
+                                                 "pitch_max": 0, "in": ["LOUD"], "silent": [],
                                                  "recordings": [["LOUD"]]})
         self.assertEqual(list(doc["banks"]), ["LOUD"])
         self.assertEqual(list(texts), [doc["banks"]["LOUD"]])
         self.assertEqual(json.loads(texts[doc["banks"]["LOUD"]]), {
-            "format": 3, "game": "AO", "bank": "LOUD",
+            "format": 4, "game": "AO", "bank": "LOUD",
             "tones": [{**FLY._asdict(), "file": name(THREE), "repeat": False},
                       {**LOW._asdict(), "file": name(TWO), "repeat": False},
                       {**BANK.tones[5][0]._asdict(), "file": name(ONE), "repeat": False}],
@@ -418,12 +387,6 @@ class Index(unittest.TestCase):
             "file": "sounds/zz/" + hashlib.sha1(TWO).hexdigest()[:12] + ".vb", "repeat": False})
         self.assertEqual(list(tone), [*sound.Tone._fields, "file", "repeat"])
 
-    def test_a_tone_whose_body_goes_round_is_said_so_in_its_bank_s_file(self):
-        rounded = BANK._replace(bodies=[b"", body(4, 3), TWO, THREE])
-        with mock.patch.object(sounds, "looping", return_value=None):
-            texts = self.made({"Once": (ONCE, mapped("Lamp"))}, {"LOUD": rounded, "MUTE": BARE})[1]
-        self.assertEqual([tone["repeat"] for tone in banked(texts)["LOUD"]["tones"]], [True])
-
     def test_a_body_is_named_for_its_bytes_in_its_game_s_folder(self):
         self.assertEqual(sounds.body_file(GAME, b"abc"), "sounds/zz/a9993e364706.vb")
         self.assertEqual(sounds.body_file({"sounds_dir": "sounds/ao"}, ONE), name(ONE).replace("/zz/", "/ao/"))
@@ -543,7 +506,7 @@ class Committed(unittest.TestCase):
             for word, asks in asking.items():
                 with self.subTest(game=game_key, word=word):
                     held = doc["sounds"][word]
-                    asked = sorted(held["in"] + held["silent"] + list(held["refused"]))
+                    asked = sorted(held["in"] + held["silent"])
                     self.assertEqual(asked, sounds.asked(data, doc["levels"], calls, asks),
                                      f"{side.name} is not of the map's records: emit the sound again")
             kinds = {kind for asks in asking.values() for kind, _entry in asks}

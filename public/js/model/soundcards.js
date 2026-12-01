@@ -54,7 +54,10 @@ function among(v, before) {
 export const effectsOf = ({ effect }) =>
   typeof effect === "string" ? [effect] : (effect.roll ?? effect.of);
 
-const span = (v) => Number.isInteger(v) && v > 0;
+// the most frames a hold or an interval runs: a voice that goes round, keyed off at the last of them,
+// dies away within the minute a press follows it at the longest release a bank ships
+const TOP = 1500;
+const span = (v) => Number.isInteger(v) && v > 0 && v <= TOP;
 
 // a held sound's frames of the game until its key-off: the card's own, the median stroke of its
 // type's records, or the game's own run in each place it is made in
@@ -109,8 +112,10 @@ const condition = (v) => fields(v) || some(v, fields);
 // of it yet: kept whole, or null
 function sanitizeEntry(e) {
   if (!e || typeof e !== "object") return null;
-  const { id, label, group, map, pending, record: made, levels, except, calls } = e;
+  const { id, label, group, map, pending, record: made, levels, except, alike, calls } = e;
   if (!(typeof id === "string" && ID.test(id))) return null;
+  if (alike !== undefined && !(typeof alike === "string" && ID.test(alike) && alike !== id))
+    return null;
   if (!word(label) || !word(group) || (map !== undefined && typeof map !== "boolean")) return null;
   if (pending !== undefined && !(typeof pending === "string" && MILESTONE.test(pending)))
     return null;
@@ -132,16 +137,18 @@ function sanitizeEntry(e) {
     ...(made !== undefined && { record: made }),
     ...(levels && { levels }),
     ...(except && { except }),
+    ...(alike && { alike }),
     calls: kept,
   };
 }
 
-// a type's record: its sounds in order, an id named twice keeping its first, or null where it has
-// no sound
+// a type's record: its sounds in order, an id named twice keeping its first and a sound alike with
+// none of the others dropped, or null where it has no sound
 function sanitizeType(t) {
   if (!record(t)) return null;
   const sounds = Array.isArray(t.sounds) ? t.sounds.map(sanitizeEntry).filter(Boolean) : [];
-  const kept = sounds.filter((e, n) => sounds.findIndex((other) => other.id === e.id) === n);
+  const once = sounds.filter((e, n) => sounds.findIndex((other) => other.id === e.id) === n);
+  const kept = once.filter(({ alike }) => !alike || once.some((other) => other.id === alike));
   return kept.length ? { sounds: kept } : null;
 }
 
@@ -228,8 +235,8 @@ export const heldIn = (entry, key) =>
   );
 
 // whether a sound sounds in a bank: null where the index says neither of the bank for a call, which
-// a bank the port cannot play the call in yet is, and which says nothing of the game, and else true
-// where a call of it keys a tone there and false where every call keys none
+// says nothing of the game, and else true where a call of it keys a tone there and false where every
+// call keys none
 function keys(entry, sounds, bank) {
   const held = entry.calls.flatMap(effectsOf).map((effect) => {
     const one = sounds.sounds[effect];
@@ -252,14 +259,25 @@ const recording = (entry, sounds, bank) =>
 // the level in view where they stand and its bank keys it, else in the level where most of them
 // stand among those whose bank does, which it names, with the level in view named where its bank
 // keys none of it, and each other recording its places' banks hold as where most of those stand;
-// never in a bank that cannot play one of its calls yet, so that a sound no bank they stand under
-// keys is unplayed: on no level's sounds where every one is silent in it, and else on its way, as
-// one a milestone is to bring is
+// never in a bank the index says nothing of for one of its calls, so that a sound no bank they stand
+// under keys is unplayed: on no level's sounds where every one is silent in it, and else on its way,
+// as one a milestone is to bring is
 export function cardSounds(entries, sounds, levels, type, lvl, path) {
   const key = placeKey(lvl, path);
   return entries.map((entry) => {
-    const { id, label, group, map = false, calls } = entry;
-    const none = { id, label, group, map, calls, bank: null, as: null, silent: null, also: [] };
+    const { id, label, group, map = false, alike = null, calls } = entry;
+    const none = {
+      id,
+      label,
+      group,
+      map,
+      alike,
+      calls,
+      bank: null,
+      as: null,
+      silent: null,
+      also: [],
+    };
     if (entry.pending) return { ...none, unplayed: "later" };
     const places = placesOf(levels, sounds, type, entry);
     const here = places.find((p) => p.key === key) ?? null;
@@ -286,6 +304,7 @@ export function cardSounds(entries, sounds, levels, type, lvl, path) {
       label,
       group,
       map,
+      alike,
       calls: held(at),
       bank: at.bank,
       as: at === here ? null : named(at),
@@ -388,12 +407,14 @@ export function cardList(game, type, offer) {
     return {
       name,
       note: shared ? silentIn(sounds[0].silent) : null,
-      sounds: sounds.map(({ id, label, as, silent, map, calls, bank, also, unplayed }) => {
+      sounds: sounds.map(({ id, label, as, silent, map, alike, calls, bank, also, unplayed }) => {
         const title = wordsOf(calls);
+        const like = alike && offer.find((other) => other.id === alike)?.label;
         const heard = [
           map && "heard on the map",
           !shared && silent && silentIn(silent),
           ...holdsOf(calls),
+          like && `sounds as “${like}” does`,
         ];
         return {
           key: unplayed ? `${game} ${type} ${id}` : `${game} ${type} ${id} ${bank}`,

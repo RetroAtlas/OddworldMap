@@ -17,6 +17,7 @@ import {
   stated,
   voices,
 } from "../../public/js/chrome/soundmix.js";
+import { audible } from "../../public/js/engine/hearing.js";
 import { resetScene } from "../../public/js/engine/motion.js";
 import { BRAINS, play } from "../../public/js/engine/patrolkit.js";
 import { envelope, grid } from "../../public/js/engine/spu.js";
@@ -334,7 +335,7 @@ const MOVING = [
   [0x80ff, 0xc000, true],
 ];
 
-test("soundmix: the map plays no tone whose envelope moves before a key-off or whose body goes round, a bank's file as it plays it keying no row that keys one", () => {
+test("soundmix: the map plays no tone whose envelope moves before a key-off or whose body goes round, a bank's file as it plays it keying no row that keys one, which leaves every sound a brain or a cycle states and none of the security orb's hum", () => {
   for (const [adsr1, adsr2, moves] of MOVING)
     assert.equal(moving({ adsr1, adsr2 }), moves, `${adsr1}/${adsr2}`);
   assert.deepEqual(
@@ -347,8 +348,18 @@ test("soundmix: the map plays no tone whose envelope moves before a key-off or w
     keys: { "1/1": [0], "1/2": [0, 1], "1/3": [2], "1/4": [0, 0] },
   };
   assert.deepEqual(onGrid(bank), { tones: bank.tones, keys: { "1/1": [0], "1/4": [0, 0] } });
-  for (const banks of Object.values(BANKS))
-    for (const [name, held] of Object.entries(banks)) assert.deepEqual(onGrid(held), held, name);
+  for (const [index, banks] of [
+    [SOUNDS, BANKS.AO],
+    [EXODDUS, BANKS.AE],
+  ])
+    for (const [effect, { program, note, in: keyed }] of Object.entries(index.sounds))
+      for (const bank of keyed.filter(() => audible(effect)))
+        assert.ok(onGrid(banks[bank]).keys[`${program}/${note}`], `${effect} ${bank}`);
+  const orb = `${SOUNDS.sounds.SecurityOrb.program}/${SOUNDS.sounds.SecurityOrb.note}`;
+  assert.deepEqual(
+    SOUNDS.sounds.SecurityOrb.in.filter((bank) => onGrid(BANKS.AO[bank]).keys[orb]),
+    [],
+  );
   const swelling = onGrid(filed(SOUNDS.sounds.HintFly, [swell]));
   assert.deepEqual(
     bodyFiles({ sounds: { HintFly: SOUNDS.sounds.HintFly } }, swelling, ["HintFly"]),

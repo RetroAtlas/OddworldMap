@@ -20,7 +20,7 @@ class PortLiterals(Literals):
     bodies the test makes up"""
     READ = 10                       # the bodies the test reads off the site: one more is a run to make here
     # how often the test asks each thing a model answers: once more is a run for a test here to make
-    ASKED = {"decode": 9, "ends": 4, "envelope": 3, "gauss": 1, "grid": 6, "heard": 5, "keyOff": 1, "lasting": 1,
+    ASKED = {"decode": 9, "ends": 4, "envelope": 3, "gauss": 1, "grid": 7, "heard": 5, "keyOff": 1, "lasting": 1,
              "levelled": 1, "mute": 1, "newEnvelope": 3, "place": 1, "rate": 1, "run": 2, "shape": 6, "step": 1,
              "stream": 2, "taken": 3, "tick": 2, "voice": 17}
 
@@ -62,7 +62,8 @@ class PortLiterals(Literals):
                     "file); assert.deepEqual([...samples.subarray(-4)], last, file); "
                     "assert.deepEqual(taken(held, count), [...samples], file);")
         for data in self.tables.bodies.values():
-            self.assertEqual(list(spu.stream(data)), spu.decode(data).samples)
+            samples = spu.decode(data).samples
+            self.assertEqual(list(itertools.islice(spu.stream(data), len(samples))), samples)
 
     def test_the_samples_and_the_grid_the_test_holds_every_body_the_site_ships_to_are_the_models(self):
         pad = int(self.one(self.spu, r"assert\.equal\(drawn\.length, count \+ (\d+), file\);"))
@@ -72,20 +73,20 @@ class PortLiterals(Literals):
                     "return [...new Set(banks.flatMap((bank) => bank.tones.map((tone) => tone.file)))].sort();});")
         self.stands(self.spu, "const lines = named.map((file) => {const held = shipped(file); "
                     "const {end, repeat, start} = shape(held); const {samples, loop} = decode(held); "
-                    f"const frames = grid(held, SOUND_GRID).subarray(0, -{pad}); "
-                    "assert.deepEqual([repeat, loop], [false, null], file); "
-                    "return JSON.stringify([file, end, start, samples.length, digest(samples), frames.length, "
-                    "digest(frames.map((part) => part * 0x8000))]);}); "
+                    "if (repeat) assert.throws(() => grid(held, SOUND_GRID), /never ends/, file); "
+                    f"const frames = repeat ? null : grid(held, SOUND_GRID).subarray(0, -{pad}); "
+                    "return JSON.stringify([file, end, repeat, start, loop, samples.length, digest(samples), "
+                    "frames && frames.length, frames && digest(frames.map((part) => part * 0x8000))]);}); "
                     'assert.equal(createHash("sha1").update(lines.join("\\n")).digest("hex"), SHIPPED);')
         self.assertEqual([key for key in self.games], ["AO", "AE"])
         lines = []
         for tables in self.games.values():
             for file in tables.bodies:
                 got = voice_trace.body(tables, file)
-                samples, frames = got["samples"], got["grids"][voice_trace.GRID]
-                self.assertEqual((got["repeat"], got["loop"]), (False, None), file)
-                lines.append(js([file, got["end"], got["start"], samples["count"], samples["digest"],
-                                 frames["count"], frames["digest"]]))
+                samples, frames = got["samples"], got["grids"].get(voice_trace.GRID)
+                self.assertEqual(frames is None, got["repeat"], file)
+                lines.append(js([file, got["end"], got["repeat"], got["start"], got["loop"], samples["count"],
+                                 samples["digest"], frames and frames["count"], frames and frames["digest"]]))
         self.stands(self.spu, f'const SHIPPED = "{digest(lines)}";')
 
     def test_the_grids_the_test_draws_of_a_shipped_body_are_the_models_voice_at_each_grids_pitch(self):

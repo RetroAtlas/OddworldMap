@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-01",
+   "tag": "new",
+   "title": "Fires, bird portals, security orbs and more play on their encyclopedia cards",
+   "detail": "Forty sounds that were waiting under On the way now play: the fires roaring and the flint locks lighting, the bird portals as they open and stand open, the security orbs, claws and moving bombs humming, the Scrabs, Slogs and Paramites eating and falling items landing, Oddysee's gas emitters and its bell-hammer and orb levers, and Exoddus's drills, mine cars, waterfalls, slap locks, Slurgs, Slig shots and the levers and pull rings at its wells. Every sound now swells, fades and rings out as the PlayStation's sound chip shapes it; a sound the game holds plays for the time its card says, then dies away as the game lets it go, and a hum the game starts again and again plays one start of it."
+  },
+  {
+   "date": "2026-12-01",
    "tag": "improved",
    "title": "A card's sounds play at the exact pitch the game asks for",
    "detail": "Each sound an encyclopedia card plays is now drawn voice by voice at the exact pitch the game hands the PlayStation's sound chip, where it was read off the live map's shared table of pitches at the nearest it held."

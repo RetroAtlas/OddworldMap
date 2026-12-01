@@ -2,7 +2,7 @@
 // its buffer, and the setting's line.
 
 import { SOUND_GAIN } from "../config.js";
-import { loadBank, loadBytes, loadSounds, refreshSounds } from "../data/data.js";
+import { loadBank, loadBytes, loadSounds, refreshSounds, soundsOutdated } from "../data/data.js";
 import { getSettings } from "../data/settings.js";
 import { LAYOUT, state } from "../data/state.js";
 import { HERTZ, decode } from "../engine/spu.js";
@@ -60,6 +60,7 @@ function page() {
       (!!sounds &&
         (standing(sounds).held === false ||
           standing(sounds).files.some((file) => bodies.get(file) === false))),
+    outdated: soundsOutdated(G.id),
     graph: state.graph,
     edit: state.edit,
     objects: !!state.show.objects,
