@@ -19,7 +19,7 @@ ROWS = KNOWN["SoundEffect"]
 KINDS = max(GAME["tlv_names"]) + 1
 PLACE = {row.name: place for place, row in enumerate(ROWS)}
 DICE = bytes([7, *range(1, 7), 0, *range(8, 256)])
-UXB, BAT = 99, 6                    # the types the decomp has for the two classes that store one
+UXB, BAT, PAUSE = 99, 6, 61          # the types the decomp has for the classes that store one
 UNNAMED = 9                         # a type of record the game has none of
 
 
@@ -78,14 +78,15 @@ def maker(code, held, kind=None):
 
 
 def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, rolling=True, noted=True, bare=False,
-               dice=1, cursors=1, held=None, volume=35, kind=UXB, beneath=False, classes=False):
+               dice=1, cursors=1, held=None, volume=35, kind=UXB, beneath=False, classes=False, paused=False):
     """(a synthetic executable's text, what the readers are to find in it),
     each part of its shape set by an argument; where `beneath`, routines
     that call for an effect after or before calling one that takes the
     dice, by the roll a call or two down or by reading a byte, or another
-    call for an effect; and where `classes`, Oddysee's voice table, its
+    call for an effect; where `classes`, Oddysee's voice table, its
     routine, which takes its word first, a routine that hands it word 3,
-    and one that names the word past the table"""
+    and one that names the word past the table; and where `paused`, the
+    maker of an object of another type with a table of its own"""
     code = Assembly(LOAD)
     emit = code.emit
     packed = b"".join(struct.pack(GAME["effect_row"], *row[1:]) for row in ROWS)
@@ -98,6 +99,7 @@ def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, r
     code.data += bytes(16) + b"".join(struct.pack(GAME["effect_row"], *row) for row in (
         (0, 3, 59, 67, -1, 1), (0, 5, 61, 118, 0, 0)))
     spoken, uxb = cursor + 16, room(code, 14)
+    pause = room(code, 4) if paused else None
     leaf = emit(JR_RA, NOP)
     roll = emit(*(w for k in range(cursors) for w in (lui(V0, (cursor + 8 * k + 0x8000) >> 16),
                                                       lbu(V0, cursor + 8 * k, V0))),
@@ -163,6 +165,9 @@ def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, r
     undone = emit(*routine(*named(V0, uxb), sw(V0, 12, A0), jal(undo), NOP))
     table(code, uxb, [undone, update, leaf, leaf, leaf, slapped])
     built = maker(code, uxb, kind)
+    if paused:
+        table(code, pause, [leaf, leaf])
+        taken["pause"], taken["pauser"] = pause, maker(code, pause, PAUSE)
     if held == "word":
         code.data += struct.pack("<I", plain)
     elif held == "built":
@@ -177,7 +182,7 @@ def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, r
 
 
 def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, far=False, orbs=False, balls=None,
-            classes=False):
+            classes=False, abe=None):
     """(an overlay of the classes a level links, its factories by the type
     of record): the hint fly's class, whose update calls the routine that
     sounds, a class with a table of its own routines, one of which sounds,
@@ -196,7 +201,9 @@ def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, fa
     the routine its update calls and handed on to the one that sounds; and
     where `classes`, Oddysee's table of the Slog's, its routine, which takes
     its word second, a routine that hands it word 2, and one that names the
-    word past the table"""
+    word past the table; and where `abe`, the factory of Abe's record, which
+    makes the executable's object of another type and its UXB, that one
+    first, or for "late" last"""
     code = Assembly(OVERLAYS, bytes(16 + 4 * pad))
     emit = code.emit
     plain, pitched, roll, leaf, mono = (found[name] for name in ("plain", "pitched", "roll", "leaf", "mono"))
@@ -259,6 +266,9 @@ def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, fa
         sll(V0, S0, 2), *named(A0, sung), addu(A0, A0, V0), ori(A1, ZERO, 0), ori(A2, ZERO, 0), jal(mono),
         ori(A3, ZERO, 0)))
     factories["Bat"] = emit(*routine(jal(leaf), NOP, jal(hung), move(A0, V0)))
+    if abe:
+        both = [(jal(leaf), NOP, jal(found["pauser"]), move(A0, V0)), (jal(leaf), NOP, jal(found["built"]), move(A0, V0))]
+        factories["AbeStart"] = emit(*routine(*(w for part in (both[::-1] if abe == "late" else both) for w in part)))
     if classes:
         slide = emit(*class_routine(slid, A1, found["stereo"]))
         emit(*routine(move(A0, S0), ori(A1, ZERO, 2), jal(slide), NOP))

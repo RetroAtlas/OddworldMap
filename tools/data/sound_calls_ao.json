@@ -4107,490 +4107,6 @@
    ],
    "routine": "pitched",
    "effect": "PossessEffect#21",
-   "volume": 40,
-   "pitch": 2400,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 108,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "pitched",
-   "effect": "MenuNavigation",
-   "volume": 45,
-   "pitch": 400,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 856,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "pitched",
-   "effect": "MenuNavigation",
-   "volume": 45,
-   "pitch": 400,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 952,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "pitched",
-   "effect": "MenuNavigation",
-   "volume": 45,
-   "pitch": 400,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 1056,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "plain",
-   "effect": "IngameTransition",
-   "volume": 90,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 1228,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "plain",
-   "effect": "IngameTransition",
-   "volume": 90,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 1336,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "plain",
-   "effect": "IngameTransition",
-   "volume": 90,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 1360,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "pitched",
-   "effect": "PossessEffect#21",
-   "volume": 40,
-   "pitch": 2400,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 1720,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "pitched",
-   "effect": "MenuNavigation",
-   "volume": 45,
-   "pitch": 400,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 1840,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "pitched",
-   "effect": "MenuNavigation",
-   "volume": 45,
-   "pitch": 400,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 1900,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "pitched",
-   "effect": "MenuNavigation",
-   "volume": 45,
-   "pitch": 400,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 1960,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "pitched",
-   "effect": "MenuNavigation",
-   "volume": 45,
-   "pitch": 400,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 2020,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "plain",
-   "effect": "IngameTransition",
-   "volume": 90,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 2192,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "plain",
-   "effect": "IngameTransition",
-   "volume": 90,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 2232,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "plain",
-   "effect": "IngameTransition",
-   "volume": 90,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 2304,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "pitched",
-   "effect": "PossessEffect#21",
-   "volume": 40,
-   "pitch": 2400,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 2336,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "pitched",
-   "effect": "PossessEffect#21",
-   "volume": 40,
-   "pitch": 2400,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 2408,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "plain",
-   "effect": "IngameTransition",
-   "volume": 90,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 2468,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "pitched",
-   "effect": "MenuNavigation",
-   "volume": 45,
-   "pitch": 400,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 2524,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "pitched",
-   "effect": "MenuNavigation",
-   "volume": 45,
-   "pitch": 400,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 2644,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "pitched",
-   "effect": "MenuNavigation",
-   "volume": 45,
-   "pitch": 400,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 2772,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "pitched",
-   "effect": "MenuNavigation",
-   "volume": 45,
-   "pitch": 400,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 2892,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "pitched",
-   "effect": "PossessEffect#21",
-   "volume": 40,
-   "pitch": 2400,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 3000,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "plain",
-   "effect": "IngameTransition",
-   "volume": 90,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 3032,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "plain",
-   "effect": "IngameTransition",
-   "volume": 90,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 3144,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "pitched",
-   "effect": "PossessEffect#21",
-   "volume": 40,
-   "pitch": 2400,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 3288,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "plain",
-   "effect": "IngameTransition",
-   "volume": 90,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 3328,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "pitched",
-   "effect": "PossessEffect#21",
-   "volume": 40,
-   "pitch": 2400,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 3476,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "pitched",
-   "effect": "PossessEffect#21",
-   "volume": 40,
-   "pitch": 2400,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 3680,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "pitched",
-   "effect": "PossessEffect#21",
-   "volume": 40,
-   "pitch": 2400,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 3792,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "plain",
-   "effect": "IngameTransition",
-   "volume": 90,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 3812,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "pitched",
-   "effect": "PossessEffect#21",
-   "volume": 40,
-   "pitch": 2400,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 3896,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "pitched",
-   "effect": "PossessEffect#21",
-   "volume": 40,
-   "pitch": 2400,
-   "object": 0,
-   "function": "96d0b1568970",
-   "at": 3964,
-   "linked": [
-    "EXE"
-   ]
-  },
-  {
-   "owners": [
-    "AbeStart: update"
-   ],
-   "routine": "pitched",
-   "effect": "PossessEffect#21",
    "volume": 25,
    "pitch": 2650,
    "object": 0,
@@ -14654,6 +14170,490 @@
    ],
    "function": "617e3504a580",
    "at": 804,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "pitched",
+   "effect": "PossessEffect#21",
+   "volume": 40,
+   "pitch": 2400,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 108,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "pitched",
+   "effect": "MenuNavigation",
+   "volume": 45,
+   "pitch": 400,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 856,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "pitched",
+   "effect": "MenuNavigation",
+   "volume": 45,
+   "pitch": 400,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 952,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "pitched",
+   "effect": "MenuNavigation",
+   "volume": 45,
+   "pitch": 400,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 1056,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "plain",
+   "effect": "IngameTransition",
+   "volume": 90,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 1228,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "plain",
+   "effect": "IngameTransition",
+   "volume": 90,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 1336,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "plain",
+   "effect": "IngameTransition",
+   "volume": 90,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 1360,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "pitched",
+   "effect": "PossessEffect#21",
+   "volume": 40,
+   "pitch": 2400,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 1720,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "pitched",
+   "effect": "MenuNavigation",
+   "volume": 45,
+   "pitch": 400,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 1840,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "pitched",
+   "effect": "MenuNavigation",
+   "volume": 45,
+   "pitch": 400,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 1900,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "pitched",
+   "effect": "MenuNavigation",
+   "volume": 45,
+   "pitch": 400,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 1960,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "pitched",
+   "effect": "MenuNavigation",
+   "volume": 45,
+   "pitch": 400,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 2020,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "plain",
+   "effect": "IngameTransition",
+   "volume": 90,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 2192,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "plain",
+   "effect": "IngameTransition",
+   "volume": 90,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 2232,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "plain",
+   "effect": "IngameTransition",
+   "volume": 90,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 2304,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "pitched",
+   "effect": "PossessEffect#21",
+   "volume": 40,
+   "pitch": 2400,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 2336,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "pitched",
+   "effect": "PossessEffect#21",
+   "volume": 40,
+   "pitch": 2400,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 2408,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "plain",
+   "effect": "IngameTransition",
+   "volume": 90,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 2468,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "pitched",
+   "effect": "MenuNavigation",
+   "volume": 45,
+   "pitch": 400,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 2524,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "pitched",
+   "effect": "MenuNavigation",
+   "volume": 45,
+   "pitch": 400,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 2644,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "pitched",
+   "effect": "MenuNavigation",
+   "volume": 45,
+   "pitch": 400,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 2772,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "pitched",
+   "effect": "MenuNavigation",
+   "volume": 45,
+   "pitch": 400,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 2892,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "pitched",
+   "effect": "PossessEffect#21",
+   "volume": 40,
+   "pitch": 2400,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 3000,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "plain",
+   "effect": "IngameTransition",
+   "volume": 90,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 3032,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "plain",
+   "effect": "IngameTransition",
+   "volume": 90,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 3144,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "pitched",
+   "effect": "PossessEffect#21",
+   "volume": 40,
+   "pitch": 2400,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 3288,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "plain",
+   "effect": "IngameTransition",
+   "volume": 90,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 3328,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "pitched",
+   "effect": "PossessEffect#21",
+   "volume": 40,
+   "pitch": 2400,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 3476,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "pitched",
+   "effect": "PossessEffect#21",
+   "volume": 40,
+   "pitch": 2400,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 3680,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "pitched",
+   "effect": "PossessEffect#21",
+   "volume": 40,
+   "pitch": 2400,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 3792,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "plain",
+   "effect": "IngameTransition",
+   "volume": 90,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 3812,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "pitched",
+   "effect": "PossessEffect#21",
+   "volume": 40,
+   "pitch": 2400,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 3896,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "pause menu: update"
+   ],
+   "routine": "pitched",
+   "effect": "PossessEffect#21",
+   "volume": 40,
+   "pitch": 2400,
+   "object": 0,
+   "function": "96d0b1568970",
+   "at": 3964,
    "linked": [
     "EXE"
    ]

@@ -340,6 +340,15 @@ class Games(unittest.TestCase):
         self.assertEqual({tuple(made.names("R1.OVL", maker.table)) for maker in made.makers["R1.OVL"]},
                          {("Bat",), ("HintFly",), ("SecurityClaw", "SecurityOrb")})
 
+    def test_a_factory_making_objects_of_several_types_names_its_record_after_the_one_it_makes_last(self):
+        for abe, last, first in ((True, "uxb", "pause"), ("late", "pause", "uxb")):
+            made, found = self.linked(paused=True, overlays={"R1.OVL": {"abe": abe}, "D1.OVL": {"pad": 5},
+                                                             "F1.OVL": {"flies": False}})
+            self.assertEqual({word: made.names("EXE", found[word]) for word in (last, first)},
+                             {last: ["AbeStart", "UXB"] if last == "uxb" else ["AbeStart"],
+                              first: ["UXB"] if first == "uxb" else ["pause menu"]}, abe)
+            self.assertIn("AbeStart", made.builds["R1.OVL"])
+
     def test_a_factory_makes_nothing_that_a_routine_it_calls_makes_of_an_object_the_routine_is_not_handed(self):
         made, _found = self.linked(overlays={"R1.OVL": {"orbs": True}, "D1.OVL": {"pad": 5},
                                              "F1.OVL": {"flies": False}})

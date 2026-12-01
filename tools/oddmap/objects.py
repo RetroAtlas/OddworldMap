@@ -322,10 +322,11 @@ class Linked:
         stores; and for each unit of factories, the records it builds an
         object for. A factory makes the object it is the maker of, the
         object of a constructor it calls and what another factory of its
-        table that it calls makes. A table is the same object's in every
-        unit that links it: the one whose routines are the same, a routine
-        of an overlay by its words and one of the executable's by its
-        address."""
+        table that it calls makes; where those are of several types, its
+        record goes by the type of the one whose constructor it calls last.
+        A table is the same object's in every unit that links it: the one
+        whose routines are the same, a routine of an overlay by its words
+        and one of the executable's by its address."""
         labels = load_enum_labels(self.key, self.game)[0][TYPES[self.key]]
         self.kept = kept_at(self.units.values())
         self.makers = {name: makers(unit, self.kept) for name, unit in self.units.items()}
@@ -347,9 +348,20 @@ class Linked:
             for kind, factory in enumerate(table):
                 if kind not in self.kinds:
                     continue
-                for above, maker in self._made(unit, factory, set(table)):
+                for above, maker in self._last(unit, factory, self._made(unit, factory, set(table))):
                     self.records[self.same[above.name, maker.table]].add(self.kinds[kind])
                     self.builds[unit.name].add(self.kinds[kind])
+
+    def _last(self, unit, factory, made):
+        """of the makers of what a factory makes, those of the type of the
+        one whose constructor it calls last, where they are of several"""
+        typed = [self.types.get(self.same[above.name, maker.table]) for above, maker in made]
+        if len(set(typed)) < 2:
+            return made
+        called = [target for _site, target in unit.calls.get(factory, ())]
+        last = max(range(len(made)), key=lambda k: max(
+            (at for at, target in enumerate(called) if target == made[k][1].entry), default=-1))
+        return [pair for pair, word in zip(made, typed) if word == typed[last]]
 
     def _made(self, unit, factory, table):
         """the makers of what a factory of a unit makes, each with its unit"""
