@@ -200,3 +200,43 @@ test("soundcards: a silence every sound of a group shares is said once under its
   ]);
   assert.deepEqual([both.as, both.title], [null, "Tick, Tock"]);
 });
+
+test("soundcards: a card says how long the game holds a sound and how long the card does, the longest of its calls', how often the game keys one again and that the card plays one start, and another recording's press asks for its own place's hold", () => {
+  const listed = (calls, also = []) =>
+    cardList("AO", "Box", [
+      {
+        id: "tick",
+        label: "As it ticks",
+        group: "Ticking",
+        map: false,
+        calls: calls.map((call) => ({ ...CALL, ...call })),
+        bank: "BA",
+        as: null,
+        silent: null,
+        also,
+        unplayed: null,
+      },
+    ])[0].sounds[0];
+  const held = { ...CALL, hold: 236, of: "place" };
+  const { notes, also } = listed(
+    [{ hold: 144, of: "place" }],
+    [{ bank: "BB", name: "Level B", calls: [held] }],
+  );
+  assert.deepEqual([notes, also[0].request.calls], [["the game holds it 4.8 seconds"], [held]]);
+  assert.deepEqual(listed([{ hold: 56, of: "stroke" }]).notes, [
+    "the game holds it for its stroke; the card holds the median stroke, 1.9 seconds",
+  ]);
+  assert.deepEqual(listed([{ hold: 300 }, { rekey: 13, every: 16 }]).notes, [
+    "the game holds it until it stops; the card holds it 10 seconds",
+    "the game starts it again every 0.5 seconds; the card plays one start, as the game ends it",
+  ]);
+  assert.deepEqual(listed([{ rekey: 20 }]).notes, [
+    "the game starts it again every 0.7 seconds; the card plays one start, as the game ends it",
+  ]);
+  assert.deepEqual(
+    listed([{ hold: 6 }, { hold: 30 }]).notes,
+    ["the game holds it until it stops; the card holds it 1 second"],
+    "the longest",
+  );
+  assert.deepEqual(listed([{}]).notes, []);
+});

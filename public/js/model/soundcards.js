@@ -1,6 +1,7 @@
 // What a type's card offers of its sounds, from the curated soundcards.json, the bank a path sounds
 // through and why a page plays none of a dataset's sound. Importable in bare Node.
 
+import { LOGIC_FPS } from "../config.js";
 import { isDemoPath } from "./demo.js";
 import { soundId } from "./soundid.js";
 
@@ -189,26 +190,42 @@ const within = (entry, key) =>
 // section, in their order, with the bank it sounds through, its name and how many of the type stand
 // there, a path the index says the console builds none of it on and a demo's copy standing for none
 export function placesOf(levels, sounds, type, entry = null) {
-  const unbuilt = sounds.unbuilt[type] ?? {};
   const out = new Map();
+  for (const { key, lvl, path, records } of standing(levels, sounds, type, entry)) {
+    if (!out.has(key))
+      out.set(key, {
+        key,
+        name: path.section || lvl.name,
+        bank: bankOf(sounds, lvl, path),
+        count: 0,
+      });
+    out.get(key).count += records.length;
+  }
+  return [...out.values()];
+}
+
+function* standing(levels, sounds, type, entry) {
+  const unbuilt = sounds.unbuilt[type] ?? {};
   for (const lvl of levels)
     for (const path of lvl.paths) {
       const key = placeKey(lvl, path);
       if (isDemoPath(path) || unbuilt[lvl.short]?.includes(path.id) || !within(entry, key))
         continue;
-      const count = path.tlvs.filter((t) => t.name === type && meets(entry?.record, t)).length;
-      if (!count) continue;
-      if (!out.has(key))
-        out.set(key, {
-          key,
-          name: path.section || lvl.name,
-          bank: bankOf(sounds, lvl, path),
-          count: 0,
-        });
-      out.get(key).count += count;
+      const records = path.tlvs.filter((t) => t.name === type && meets(entry?.record, t));
+      if (records.length) yield { key, lvl, path, records };
     }
-  return [...out.values()];
 }
+
+// an entry's calls as a place holds them: a hold of each place its number there, none where it
+// names no number for the place, and a median stroke its number, each saying what it is of
+export const heldIn = (entry, key) =>
+  entry.calls.map(({ hold, ...call }) =>
+    hold === undefined || Number.isInteger(hold)
+      ? { ...call, ...(hold !== undefined && { hold }) }
+      : Object.hasOwn(hold, "stroke")
+        ? { ...call, hold: hold.stroke, of: "stroke" }
+        : { ...call, hold: hold[key] ?? null, of: "place" },
+  );
 
 // whether a sound sounds in a bank: null where the index says neither of the bank for a call, which
 // a bank the port cannot play the call in yet is, and which says nothing of the game, and else true
@@ -246,7 +263,10 @@ export function cardSounds(entries, sounds, levels, type, lvl, path) {
     if (entry.pending) return { ...none, unplayed: "later" };
     const places = placesOf(levels, sounds, type, entry);
     const here = places.find((p) => p.key === key) ?? null;
-    const heard = places.filter((p) => keys(entry, sounds, p.bank));
+    const held = (p) => heldIn(entry, p.key);
+    const heard = places.filter(
+      (p) => keys(entry, sounds, p.bank) && held(p).every((call) => call.hold !== null),
+    );
     if (!heard.length) {
       const nowhere = places.every((p) => keys(entry, sounds, p.bank) === false);
       return { ...none, unplayed: nowhere ? "nowhere" : "later" };
@@ -266,11 +286,13 @@ export function cardSounds(entries, sounds, levels, type, lvl, path) {
       label,
       group,
       map,
-      calls,
+      calls: held(at),
       bank: at.bank,
       as: at === here ? null : named(at),
       silent: silent ? here.name : null,
-      also: [...recorded.values()].map(most).map((p) => ({ bank: p.bank, name: named(p) })),
+      also: [...recorded.values()]
+        .map(most)
+        .map((p) => ({ bank: p.bank, name: named(p), calls: held(p) })),
       unplayed: null,
     };
   });
@@ -284,6 +306,32 @@ export const offerBanks = (offer) => [
 
 // the group a card lists its sounds on their way under, after the rest
 export const ON_THE_WAY = "On the way";
+
+const seconds = (frames) => {
+  const s = +(frames / LOGIC_FPS).toFixed(1);
+  return `${s} ${s === 1 ? "second" : "seconds"}`;
+};
+
+// what a card says of how long the game holds a sound and how long a press does, and of one the
+// game keys again how often it does and what a press plays of it, by the longest of its calls'
+function holdsOf(calls) {
+  const longest = (of) =>
+    calls.filter((call) => Number.isInteger(call[of])).sort((a, b) => b[of] - a[of])[0];
+  const held = longest("hold");
+  const keyed = longest("rekey");
+  const said = {
+    place: (s) => `the game holds it ${s}`,
+    stroke: (s) => `the game holds it for its stroke; the card holds the median stroke, ${s}`,
+  };
+  return [
+    held &&
+      (said[held.of] ?? ((s) => `the game holds it until it stops; the card holds it ${s}`))(
+        seconds(held.hold),
+      ),
+    keyed &&
+      `the game starts it again every ${seconds(keyed.every ?? keyed.rekey)}; the card plays one start, as the game ends it`,
+  ];
+}
 // the note of a sound on no level's sounds
 const NOWHERE = "Called for, but no level's sounds hold it";
 
@@ -295,6 +343,8 @@ export const UNPLAYED = {
   unloaded: "This sound did not load. Press it again to try again.",
   unlisted: "These sounds did not load. Open the card again to try again.",
   unfiled: "This sound did not load. Press it to try again.",
+  undrawable: "This sound cannot be played.",
+  updated: "The map has been updated. Reload the page to hear its sounds.",
   released: "A card's sounds play on the release the map is built on.",
 };
 
@@ -340,7 +390,11 @@ export function cardList(game, type, offer) {
       note: shared ? silentIn(sounds[0].silent) : null,
       sounds: sounds.map(({ id, label, as, silent, map, calls, bank, also, unplayed }) => {
         const title = wordsOf(calls);
-        const heard = [map && "heard on the map", !shared && silent && silentIn(silent)];
+        const heard = [
+          map && "heard on the map",
+          !shared && silent && silentIn(silent),
+          ...holdsOf(calls),
+        ];
         return {
           key: unplayed ? `${game} ${type} ${id}` : `${game} ${type} ${id} ${bank}`,
           label,
@@ -353,7 +407,7 @@ export function cardList(game, type, offer) {
             label: `Also as in ${other.name}`,
             named: `${label}, also as in ${other.name}`,
             title,
-            request: { bank: other.bank, calls },
+            request: { bank: other.bank, calls: other.calls },
           })),
         };
       }),

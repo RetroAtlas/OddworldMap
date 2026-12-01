@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 
 import voice_trace  # noqa: E402
-from literals import Literals, bodies, digest, js  # noqa: E402
+from literals import Literals, bodies, digest, js, lasting  # noqa: E402
 from oddmap import spu  # noqa: E402
 from oddmap.paths import ROOT  # noqa: E402
 
@@ -18,11 +18,11 @@ from oddmap.paths import ROOT  # noqa: E402
 class PortLiterals(Literals):
     """the numbers the test holds the port to are the model's, over the bodies the viewer ships and over the
     bodies the test makes up"""
-    READ = 9                        # the bodies the test reads off the site: one more is a run to make here
+    READ = 10                       # the bodies the test reads off the site: one more is a run to make here
     # how often the test asks each thing a model answers: once more is a run for a test here to make
-    ASKED = {"decode": 9, "ends": 4, "envelope": 3, "gauss": 1, "grid": 6, "heard": 4, "keyOff": 1, "levelled": 1,
-             "mute": 1, "newEnvelope": 3, "place": 1, "rate": 1, "run": 2, "shape": 6, "step": 1, "stream": 2,
-             "taken": 3, "tick": 2, "voice": 17}
+    ASKED = {"decode": 9, "ends": 4, "envelope": 3, "gauss": 1, "grid": 6, "heard": 5, "keyOff": 1, "lasting": 1,
+             "levelled": 1, "mute": 1, "newEnvelope": 3, "place": 1, "rate": 1, "run": 2, "shape": 6, "step": 1,
+             "stream": 2, "taken": 3, "tick": 2, "voice": 17}
 
     @classmethod
     def setUpClass(cls):
@@ -335,6 +335,16 @@ class PortLiterals(Literals):
         self.assertNotEqual(ended[2:int(past)], [0] * (int(past) - 2))
         self.refused("never ends", spu.heard, self.bodies["WAVE"], 0x1000, 0x80FF, 0x1FC0)
         self.stands(self.spu, "assert.throws(() => heard(WAVE, 0x1000, 0x80ff, 0x1fc0), /never ends/);")
+
+    def test_the_frames_the_test_has_a_voice_sound_for_are_the_models_envelope_to_none_or_its_body_to_its_end(self):
+        self.stands(self.spu, 'const body = typeof held === "string" ? shipped(held) : held; '
+                    "assert.equal(lasting(body, at, adsr1, adsr2, off), frames, `${adsr1}/${adsr2} off ${off}`);")
+        self.stands(self.spu, "[...heard(body, at, adsr1, adsr2, frames + 3, 0, off).subarray(frames)], [0, 0, 0],")
+        for held, at, adsr1, adsr2, off, frames in self.rows("const LASTING = ", ";", 10):
+            data = self.bodies[held] if held in self.bodies else self.tables.bodies[held]
+            self.assertEqual(lasting(data, at, adsr1, adsr2, off), frames, (held, at, adsr1, adsr2, off))
+            if frames is not None and frames < 20000:
+                self.assertEqual(spu.heard(data, at, adsr1, adsr2, frames + 3, 0, off)[frames:], [0, 0, 0])
 
 
 if __name__ == "__main__":

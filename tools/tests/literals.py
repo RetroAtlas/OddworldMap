@@ -11,7 +11,10 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parents[1])]
 
 import voice_trace  # noqa: E402
+from oddmap import spu  # noqa: E402
 from oddmap.paths import ROOT  # noqa: E402
+
+LONGEST = 60 * 44100                # the frames a voice that goes round is followed for to its none
 
 
 def source(name):
@@ -62,6 +65,38 @@ def tones(held):
     return {name: {key: json.loads(value) if value[0] == '"' else int(value, 0)
                    for key, value in re.findall(r'(\w+): ("[^"]*"|0x[0-9a-f]+|-?\d+)', fields)}
             for name, fields in re.findall(r"const (\w+) = \{\.\.\.HUM, ([^{}]*)\};", held)}
+
+
+def sounding(data, pitch, adsr1, adsr2, off=None):
+    """[the level each frame of a voice of a body is drawn at, keyed off at a frame or never], by the model's
+    envelope a frame at a time as far as the voice sounds: to its body's end or the first frame its level is none
+    at after it has sounded, from which a release or a mute keeps it none; None for a voice that does neither
+    within the minute a voice is followed for"""
+    form = spu.shape(data)
+    end = None if form.repeat else spu.ends(spu.SAMPLES * (form.end + 1), pitch)
+    held, levels, sounded = spu.Envelope(adsr1, adsr2), [], False
+    for frame in range(LONGEST if end is None else end):
+        if frame == off:
+            held.key_off()
+        level = held.tick() if frame >= spu.QUIET else 0
+        if sounded and not level:
+            return levels
+        sounded = sounded or level > 0
+        levels.append(level)
+    return None if end is None else levels
+
+
+def lasting(data, pitch, adsr1, adsr2, off=None):
+    """the frames a voice of a body sounds at a pitch, keyed off at a frame or never, by the model's levels; None
+    for a voice that never ends"""
+    levels = sounding(data, pitch, adsr1, adsr2, off)
+    return None if levels is None else len(levels)
+
+
+def heard_to_end(data, pitch, adsr1, adsr2, off=None):
+    """[a voice's frames as the model's heard draws them] as far as it sounds, at the levels `sounding` gives"""
+    levels = sounding(data, pitch, adsr1, adsr2, off)
+    return [spu.levelled(sample, level) for sample, level in zip(spu.voice(data, pitch, len(levels)), levels)]
 
 
 class Literals(unittest.TestCase):

@@ -10,6 +10,7 @@ import {
   cardList,
   cardSounds,
   effectsOf,
+  heldIn,
   offerBanks,
   placesOf,
 } from "../../public/js/model/soundcards.js";
@@ -414,7 +415,10 @@ test("soundcards: a sound is voiced as the recording the bank it is voiced in ho
   });
   const levels = [level("A", 2), level("B", 1), level("C", 3), level("D", 1)];
   const also = (sounds, short, card = TICK) =>
-    cardSounds(card, sounds, levels, "Box", { short }, {}).map((s) => [s.bank, s.also]);
+    cardSounds(card, sounds, levels, "Box", { short }, {}).map((s) => [
+      s.bank,
+      s.also.map(({ bank, name }) => ({ bank, name })),
+    ]);
   const two = split(["BA", "BC"], ["BB"]);
   assert.deepEqual(also(two, "A"), [["BA", [{ bank: "BB", name: "Level B" }]]]);
   assert.deepEqual(also(two, "B"), [["BB", [{ bank: "BC", name: "Level C" }]]], "where most stand");
@@ -505,9 +509,30 @@ test("soundcards: from an ender's path a sound voiced in its level's own part is
   assert.equal(offered(keyed("BA"), 2).as, "the rest of Level E");
   assert.equal(offered(keyed("BB"), 1).as, "Level E Ender");
   assert.equal(offered(keyed("BA"), 1).as, null);
-  assert.deepEqual(offered(keyed("BA", "BB"), 2).also, [
-    { bank: "BA", name: "the rest of Level E" },
-  ]);
+  const [{ bank, name }] = offered(keyed("BA", "BB"), 2).also;
+  assert.deepEqual([bank, name], ["BA", "the rest of Level E"]);
+});
+
+test("soundcards: a hold of each place is its number where the card voices the sound and in each other recording's, a place it names none for is not voiced, and a median stroke is its number, each saying what it is of", () => {
+  const card = (hold) => [{ ...TICK[0], calls: [{ ...CALL, hold }] }];
+  const each = card({ A: 90, B: 120, C: 60 });
+  assert.deepEqual(heldIn(each[0], "B"), [{ ...CALL, hold: 120, of: "place" }]);
+  assert.deepEqual(heldIn(each[0], "D"), [{ ...CALL, hold: null, of: "place" }]);
+  assert.deepEqual(heldIn(card({ stroke: 56 })[0], "D"), [{ ...CALL, hold: 56, of: "stroke" }]);
+  assert.deepEqual(heldIn(card(300)[0], "D"), [{ ...CALL, hold: 300 }]);
+  assert.deepEqual(heldIn(TICK[0], "D"), [CALL]);
+  const levels = [level("A", 2), level("B", 1), level("C", 3)];
+  const recordings = [["BA"], ["BB", "BC"]];
+  const sounds = { ...MADE, sounds: { Tick: { ...MADE.sounds.Tick, recordings } } };
+  const offer = (hold) => cardSounds(card(hold), sounds, levels, "Box", { short: "A" }, {})[0];
+  const also = ({ calls, also }) => [calls[0].hold, also.map((o) => [o.bank, o.calls[0].hold])];
+  assert.deepEqual(also(offer({ A: 90, B: 120, C: 60 })), [90, [["BC", 60]]]);
+  assert.deepEqual(
+    also(offer({ A: 90, B: 120 })),
+    [90, [["BB", 120]]],
+    "the place of most unnamed",
+  );
+  assert.equal(offer({ D: 30 }).unplayed, "later");
 });
 
 test("soundcards: a path the console builds none of a type on stands for none of it, the level in view among them", () => {

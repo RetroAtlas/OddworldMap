@@ -213,8 +213,12 @@ export function initSoundList() {
     const over = presses.answer(e.detail);
     if (!over) return;
     mark();
-    if (over.state === "failed")
-      say(over.kept, over.why === "offline" ? unkept(UNPLAYED.offline) : UNPLAYED[over.why]);
+    if (over.state !== "failed") return;
+    const { kept, why } = over;
+    // a why with no line is a table of an older page's beside this list
+    const line =
+      why === "offline" ? unkept(UNPLAYED.offline) : (UNPLAYED[why] ?? UNPLAYED.unloaded);
+    say(kept, line);
   });
   window.addEventListener("online", online);
 }

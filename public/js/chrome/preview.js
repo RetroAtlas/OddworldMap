@@ -1,21 +1,45 @@
-// A card's sound played on a press: the press's player over the page's own audio, its bodies and
-// what a press plays, hearing the list's window events and answering them.
+// A card's sound played on a press: the press's player over the page's own audio, each voice drawn at
+// its own pitch with its envelope from its body's bytes, hearing the list's window events and
+// answering them.
 
-import { pressPlayer, ready } from "../ui/audio.js";
-import { bodyFor } from "./sound.js";
-import { pressVoices } from "./soundmix.js";
+import { HERTZ } from "../engine/spu.js";
+import { buffer, pressPlayer, ready } from "../ui/audio.js";
+import { bytesFor } from "./sound.js";
+import { pressFrames, pressVoices } from "./soundmix.js";
 
 const rnd = () => Math.floor(Math.random() * 256);
+
+let older = false; // a player handing a file where a voice is due, an older page's module beside this
+
+// a voice's body's bytes, none where they did not come or are no body
+function bodies(voice) {
+  if (typeof voice?.file !== "string") {
+    older = true;
+    return Promise.resolve(null);
+  }
+  return bytesFor(voice.file);
+}
+
+// a voice's buffer drawn of its body's bytes
+function drawn(voice, bytes) {
+  const frames = pressFrames(voice, bytes);
+  const samples = new Float32Array(frames.length);
+  for (let at = 0; at < frames.length; at++) samples[at] = frames[at] / 0x8000;
+  return buffer(samples, HERTZ);
+}
 
 export function initPreview() {
   const player = pressPlayer({
     ready,
-    bodies: bodyFor,
+    bodies,
+    drawn,
     voicesOf: (request) => pressVoices(request, rnd),
     session: navigator.audioSession ?? null,
     online: () => navigator.onLine !== false,
-    said: (id, state, why = null) =>
-      window.dispatchEvent(new CustomEvent("preview-state", { detail: { id, state, why } })),
+    said: (id, state, why = null) => {
+      const detail = { id, state, why: why && older ? "updated" : why };
+      window.dispatchEvent(new CustomEvent("preview-state", { detail }));
+    },
   });
   window.addEventListener("sound-preview", (e) => {
     e.preventDefault();

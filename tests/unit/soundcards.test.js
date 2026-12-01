@@ -457,6 +457,8 @@ test("soundcards: a card's summary counts the type's sounds in the game in hand,
     unloaded: "This sound did not load. Press it again to try again.",
     unlisted: "These sounds did not load. Open the card again to try again.",
     unfiled: "This sound did not load. Press it to try again.",
+    undrawable: "This sound cannot be played.",
+    updated: "The map has been updated. Reload the page to hear its sounds.",
     released: "A card's sounds play on the release the map is built on.",
   });
   assert.equal(LOADING, "Loading sounds…");

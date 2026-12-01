@@ -15,6 +15,8 @@ const CIRCLING = "AO HintFly circling E1SNDFX",
 const BLOCKS = 1969;
 const LONG = Buffer.alloc(16 * BLOCKS);
 LONG[16 * (BLOCKS - 1) + 1] = 1;
+// a body of silence that goes round, which only a key-off ends
+const ROUND = Buffer.from([0, 6, ...Array(14).fill(0), 0, 3, ...Array(14).fill(0)]);
 
 // the card of a type opened where the page stands, the page's audio module in reach
 async function opened(page, type) {
@@ -293,9 +295,16 @@ test("a press ducks the map's effects beneath it", async ({ page }) => {
   expect(await ducked(page)).toBe(true);
 });
 
-test("a press plays on the preview bus the voice its bank gives, at the card's level", async ({
+test("a press plays on the preview bus the voice its bank gives, its frames at the card's level through the graph", async ({
   page,
 }) => {
+  await page.addInitScript(() => {
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      (window.__started ??= []).push(this.buffer);
+      return start.apply(this, args);
+    };
+  });
   await card(page, "UXB", {
     folds: { sounds: true },
     at: { game: "AO", level: "R1", path: 15 },
@@ -303,20 +312,85 @@ test("a press plays on the preview bus the voice its bank gives, at the card's l
   });
   await sound(page, "AO UXB red RFSNDFX").click();
   await expect.poll(async () => (await preview(page)).started, POLL).toBe(1);
-  const { played, want } = await page.evaluate(async () => {
+  const { played, want, drawn, heard } = await page.evaluate(async () => {
     const at = (file) => import(new URL(`js/${file}`, location.href).href);
-    const [{ pressVoices }, { loadBank, loadSounds }, { cardsOf }] = await Promise.all(
-      ["chrome/soundmix.js", "data/data.js", "model/soundcards.js"].map(at),
-    );
+    const [soundmix, data, { cardsOf }, { HERTZ }, { PREVIEW, mixer }, { SOUND_GAIN }] =
+      await Promise.all(
+        [
+          "chrome/soundmix.js",
+          "data/data.js",
+          "model/soundcards.js",
+          "engine/spu.js",
+          "ui/audio.js",
+          "config.js",
+        ].map(at),
+      );
     const [red] = cardsOf("AO", "UXB");
-    const sounds = await loadSounds("AO");
-    const request = { sounds, bank: await loadBank(sounds, "RFSNDFX"), calls: red.calls };
-    const { level, voices } = pressVoices(request, () => 0);
-    const [{ rate, left, right, wet }] = voices;
-    return { played: window.__audio.playedOn("preview"), want: { rate, left, right, wet, level } };
+    const sounds = await data.loadSounds("AO");
+    const request = { sounds, bank: await data.loadBank(sounds, "RFSNDFX"), calls: red.calls };
+    const { level, voices } = soundmix.pressVoices(request, () => 0);
+    const [voice] = voices;
+    const { rate, left, right, wet } = voice;
+    const frames = soundmix.pressFrames(voice, await data.loadBytes(voice.file));
+    const buffer = window.__started.at(-1);
+    const samples = buffer.getChannelData(0);
+    const played = window.__audio.playedOn("preview");
+    const context = new OfflineAudioContext(2, buffer.length, buffer.sampleRate);
+    const bus = mixer(context, { level: SOUND_GAIN }).bus(PREVIEW);
+    bus.level(played.level);
+    bus.play({
+      buffer,
+      rate: played.rate,
+      left: played.left,
+      right: played.right,
+      wet: played.wet,
+    });
+    const out = await context.startRendering();
+    const gains = [played.left, played.right].map((side) => side * played.level * SOUND_GAIN);
+    return {
+      played,
+      want: { rate, left, right, wet, frames: frames.length, hertz: HERTZ, level },
+      drawn: frames.every((frame, n) => samples[n] === Math.fround(frame / 0x8000)),
+      heard: gains.every((gain, channel) =>
+        out
+          .getChannelData(channel)
+          .every((sample, n) => Math.abs(sample - (frames[n] / 0x8000) * gain) < 1e-6),
+      ),
+    };
   });
   expect(played).toMatchObject(want);
-  expect(played.frames).toBeGreaterThan(0);
+  expect({ drawn, heard }).toEqual({ drawn: true, heard: true });
+});
+
+test("a held press sounds its stated hold and its release, and ends", async ({ page }) => {
+  await page.route("**/soundcards.json", async (route) => {
+    const response = await route.fetch();
+    const cards = await response.json();
+    cards.AO.HintFly.sounds[0].calls[0].hold = 15;
+    await route.fulfill({ response, json: cards });
+  });
+  await page.route(`**${HUM}`, (route) => route.fulfill({ body: ROUND }));
+  await card(page, "HintFly", { folds: { sounds: true } });
+  await sound(page, CIRCLING).click();
+  await expect.poll(async () => (await preview(page)).ended, POLL).toBe(1);
+  await expect(sound(page, CIRCLING)).toHaveAttribute("aria-pressed", "false");
+  const { played, frames } = await page.evaluate(
+    async (round) => {
+      const at = (file) => import(new URL(`js/${file}`, location.href).href);
+      const [{ pressVoices }, { loadBank, loadSounds }, { cardsOf }, { lasting }] =
+        await Promise.all(
+          ["chrome/soundmix.js", "data/data.js", "model/soundcards.js", "engine/spu.js"].map(at),
+        );
+      const [circling] = cardsOf("AO", "HintFly");
+      const sounds = await loadSounds("AO");
+      const request = { sounds, bank: await loadBank(sounds, "E1SNDFX"), calls: circling.calls };
+      const [{ pitch, adsr1, adsr2, off }] = pressVoices(request, () => 0).voices;
+      const frames = lasting(new Uint8Array(round), pitch, adsr1, adsr2, off);
+      return { played: window.__audio.playedOn("preview"), frames };
+    },
+    [...ROUND],
+  );
+  expect(played.frames).toBe(frames);
 });
 
 test("a sound another level records apart has a button that plays that level's recording", async ({

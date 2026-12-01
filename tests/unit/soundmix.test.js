@@ -7,6 +7,7 @@ import {
   hear,
   listener,
   newMemo,
+  pressFrames,
   pressVoices,
   pressed,
   silence,
@@ -16,6 +17,7 @@ import {
 import { PREVIEW_GAIN, SPRITE_ZOOM } from "../../public/js/config.js";
 import { ASKS, resetScene } from "../../public/js/engine/motion.js";
 import { BRAINS, play } from "../../public/js/engine/patrolkit.js";
+import { heard, lasting } from "../../public/js/engine/spu.js";
 import { keyedSides, sounded, tones } from "../../public/js/engine/voice.js";
 import { armFieldData } from "../../public/js/model/fields.js";
 import { drawX, drawY, worldX, worldY } from "../../public/js/model/geometry.js";
@@ -325,6 +327,34 @@ const ends = ({ effect, before, volume, pitch }) => [
   ...[pitch].filter(ranged).map(spanned),
   ...(pitch?.of ? [picks(pitch.of)] : []),
 ];
+// a shipped body's bytes, each read once
+const bodies = new Map();
+const bytesOf = (file) => {
+  if (!bodies.has(file))
+    bodies.set(
+      file,
+      new Uint8Array(readFileSync(new URL(`../../public/${file}`, import.meta.url))),
+    );
+  return bodies.get(file);
+};
+// the SHA-1 of frames as sixteen bits each, the low byte first
+const digest = (frames) =>
+  createHash("sha1")
+    .update(new Uint8Array(frames.buffer, frames.byteOffset, frames.byteLength))
+    .digest("hex");
+// a voice a press draws: as many frames as it sounds and their digest, each voice drawn once, or none
+// for a voice that never ends
+const drawnOnce = new Map();
+function drawnOf(v) {
+  const key = JSON.stringify([v.file, v.pitch, v.adsr1, v.adsr2, v.off]);
+  if (!drawnOnce.has(key)) {
+    const bytes = bytesOf(v.file);
+    const ends = lasting(bytes, v.pitch, v.adsr1, v.adsr2, v.off) !== null;
+    const frames = ends ? pressFrames(v, bytes) : null;
+    drawnOnce.set(key, frames ? [frames.length, digest(frames)] : [null, null]);
+  }
+  return drawnOnce.get(key);
+}
 // each game's index and its banks' files, by the bank
 const INDEXES = { AO: pub("sounds_ao.json"), AE: pub("sounds_ae.json") };
 const BANKS = Object.fromEntries(
@@ -357,24 +387,34 @@ function pressLines(cards) {
             const request = { sounds, bank: BANKS[game][bank], calls };
             const { level, voices: started } = pressVoices(request, rolls(dice));
             assert.equal(level, PREVIEW_GAIN);
-            const voiced = started.map((v) => [v.file, v.rate, v.left, v.right, v.wet]);
+            const voiced = started.map((v) => [
+              v.file,
+              v.pitch,
+              v.adsr1,
+              v.adsr2,
+              v.off,
+              ...drawnOf(v),
+              v.left,
+              v.right,
+              v.wet,
+            ]);
             lines.push(JSON.stringify([game, type, id, bank, dice, asked, voiced]));
           }
       }
   return lines;
 }
-const PRESSED = "ed007a6acde6f4e9076e02395d702dbdcf9c234d";
+const PRESSED = "a8f21c2a445578ffc138145a33a04b2e000477bc";
 // presses chosen for what they exercise, each told as a line above: the hum at either end of its
 // rolls, in a bank that plays the long body and in the one that plays the short, a tick sent to the
 // reverb and one kept dry, and Exoddus's blip, which asks for its row's own volume
 // prettier-ignore
 const PRESSES = [
-  ["AO", "HintFly", "circling", "E1SNDFX", [0, 0], [[18, -127]], [["sounds/ao/e65f2a6fe42f.vb", 0.943359375, 0.020079340785741806, 0.020079340785741806, true]]],
-  ["AO", "HintFly", "circling", "E1SNDFX", [6, 254], [[24, 127]], [["sounds/ao/e65f2a6fe42f.vb", 1.0546875, 0.0357033871114254, 0.0357033871114254, true]]],
-  ["AO", "HintFly", "spelling", "MLSNDFX", [6], [[30, null]], [["sounds/ao/70dce2fd71b6.vb", 1, 0.055782727897167206, 0.055782727897167206, true]]],
-  ["AO", "UXB", "red", "RFSNDFX", [0], [[35, null]], [["sounds/ao/c26623e8284f.vb", 4, 0.047055233269929886, 0.047055233269929886, true]]],
-  ["AO", "UXB", "green", "E1SNDFX", [0], [[35, null]], [["sounds/ao/98d040cbc914.vb", 8, 0.07592310011386871, 0.07592310011386871, false]]],
-  ["AE", "MotionDetector", "laser-stop", "MINES", [0], [[0, null]], [["sounds/ae/546ddd396871.vb", 0.5126953125, 0.15498138964176178, 0.15498138964176178, true]]],
+  ["AO", "HintFly", "circling", "E1SNDFX", [0, 0], [[18, -127]], [["sounds/ao/e65f2a6fe42f.vb", 966, 33023, 57312, null, 16691, "31b1a57031413f9f6d997fb3ab9ad864af14028b", 0.020079340785741806, 0.020079340785741806, true]]],
+  ["AO", "HintFly", "circling", "E1SNDFX", [6, 254], [[24, 127]], [["sounds/ao/e65f2a6fe42f.vb", 1080, 33023, 57312, null, 14929, "4e4abe28de65c9df0f7baeaf7152deb0b1f58dd1", 0.0357033871114254, 0.0357033871114254, true]]],
+  ["AO", "HintFly", "spelling", "MLSNDFX", [6], [[30, null]], [["sounds/ao/70dce2fd71b6.vb", 1024, 33023, 57312, null, 15521, "890c0580b5abbe2c6abd46a2f7d34ac1bce80ae9", 0.055782727897167206, 0.055782727897167206, true]]],
+  ["AO", "UXB", "red", "RFSNDFX", [0], [[35, null]], [["sounds/ao/c26623e8284f.vb", 4096, 33023, 24574, null, 5477, "f123361c2296514dd9911abe2ddb9c52e4333966", 0.047055233269929886, 0.047055233269929886, true]]],
+  ["AO", "UXB", "green", "E1SNDFX", [0], [[35, null]], [["sounds/ao/98d040cbc914.vb", 8192, 33023, 24547, null, 3117, "601bc0018401d9da1e07041add0869041c447b27", 0.07592310011386871, 0.07592310011386871, false]]],
+  ["AE", "MotionDetector", "laser-stop", "MINES", [0], [[0, null]], [["sounds/ae/546ddd396871.vb", 525, 33023, 24523, null, 28744, "dbd565fa7b4c36179cab738b15334fcb15c10b9d", 0.15498138964176178, 0.15498138964176178, true]]],
 ];
 
 test("soundmix: a press plays each sound of the catalogue in every bank that keys it as the voice law has the call it rolls, its bus at the card's level, as a digest of a line a press", () => {
@@ -388,9 +428,38 @@ test("soundmix: a press plays each sound of the catalogue in every bank that key
   const calls = [{ routine: "plain", effect: "RedTick", volume: 35, pitch: 0 }];
   const [voice] = voices(pressed(calls, rolls([0])), INDEXES.AO, bank);
   assert.ok(voice.left > voice.right);
+  const { file, pitch, adsr1, adsr2, left, right, reverb } = voice;
   assert.deepEqual(pressVoices({ sounds: INDEXES.AO, bank, calls }, rolls([0])).voices, [
-    { file: voice.file, rate: voice.rate, left: voice.left, right: voice.right, wet: voice.reverb },
+    { file, pitch, adsr1, adsr2, off: null, rate: 1, left, right, wet: reverb },
   ]);
+});
+
+test("soundmix: a press keys a held call's voices off at its hold and a re-keyed one's at its interval, each voice drawn at its own pitch with its envelope as far as it sounds", () => {
+  const sounds = INDEXES.AO,
+    bank = BANKS.AO.E1SNDFX;
+  const held = { routine: "plain", effect: "HintFly", volume: 30, pitch: 0, hold: 300 };
+  const [voice] = pressVoices({ sounds, bank, calls: [held] }, rolls([0])).voices;
+  const [rekeyed] = pressVoices(
+    { sounds, bank, calls: [{ ...held, hold: undefined, rekey: 5 }] },
+    rolls([0]),
+  ).voices;
+  const [plain] = pressVoices(
+    { sounds, bank, calls: [{ ...held, hold: undefined }] },
+    rolls([0]),
+  ).voices;
+  assert.deepEqual([voice.off, rekeyed.off, plain.off, voice.rate], [441000, 7350, null, 1]);
+  const bytes = bytesOf(voice.file);
+  const { pitch, adsr1, adsr2, off } = rekeyed;
+  assert.deepEqual(
+    [...pressFrames(rekeyed, bytes)],
+    [...heard(bytes, pitch, adsr1, adsr2, lasting(bytes, pitch, adsr1, adsr2, off), 0, off)],
+  );
+  assert.equal(pressFrames(voice, bytes).length, lasting(bytes, pitch, adsr1, adsr2));
+  // a body that goes round, which only a key-off ends
+  const round = new Uint8Array([0, 6, ...new Array(14).fill(0), 0, 3, ...new Array(14).fill(0)]);
+  const looped = { ...voice, pitch: 0x1000, off: null };
+  assert.throws(() => pressFrames(looped, round), /never ends/);
+  assert.equal(pressFrames({ ...looped, off: 1470 }, round).length, 1484);
 });
 
 test("soundmix: a press of a call at two sides plays what the player at two sides keys, and a pitch picked by a byte the value the byte names after the volume's roll", () => {

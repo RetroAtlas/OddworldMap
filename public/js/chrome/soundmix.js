@@ -5,7 +5,7 @@ import { SOUNDS } from "../engine/brains.js";
 import { audible, heardAs } from "../engine/hearing.js";
 import { resolveSounds } from "../engine/motion.js";
 import { randomRange, sound } from "../engine/patrolkit.js";
-import { HERTZ, QUIET, grid, newEnvelope, run } from "../engine/spu.js";
+import { HERTZ, QUIET, grid, heard, lasting, newEnvelope, run } from "../engine/spu.js";
 import { allot, blank, keyed, keyedSides, pool, sounded, tones } from "../engine/voice.js";
 import { drawX, drawY, worldX, worldY } from "../model/geometry.js";
 import { cellAt } from "../model/model.js";
@@ -163,22 +163,41 @@ export function pressed(calls, rnd) {
   return st.sounds;
 }
 
+const TICK = HERTZ / LOGIC_FPS; // the frames the SPU gives a tick of the engine's
+
 // what a press of a card's sound plays in the bank it is voiced in, by the bank's file: its bus's
 // level, and the pass's own voices of what it asks, at full scale as the camera's own screen hears
-// them
+// them, each to be drawn at its own pitch and played at a rate of one, a held or re-keyed call's
+// keyed off at its frames
 export function pressVoices({ sounds, bank, calls }, rnd) {
   return {
     level: PREVIEW_GAIN,
-    voices: voices(pressed(calls, rnd), sounds, bank).map(
-      ({ file, rate, left, right, reverb }) => ({
-        file,
-        rate,
-        left,
-        right,
-        wet: reverb,
-      }),
-    ),
+    voices: pressed(calls, rnd).flatMap((asked, n) => {
+      const { hold, rekey } = calls[n];
+      const keyed = Number.isInteger(hold) ? hold : rekey;
+      const off = keyed === undefined ? null : keyed * TICK;
+      return voices([asked], sounds, bank).map(
+        ({ file, pitch, adsr1, adsr2, left, right, reverb }) => ({
+          file,
+          pitch,
+          adsr1,
+          adsr2,
+          off,
+          rate: 1,
+          left,
+          right,
+          wet: reverb,
+        }),
+      );
+    }),
   };
+}
+
+// a press's voice drawn at its own pitch with its envelope, as far as it sounds
+export function pressFrames({ pitch, adsr1, adsr2, off }, bytes) {
+  const frames = lasting(bytes, pitch, adsr1, adsr2, off);
+  if (frames === null) throw new Error("a voice that never ends, pressed with no key-off");
+  return heard(bytes, pitch, adsr1, adsr2, frames, 0, off);
 }
 
 // the voices to start for what a pass heard, by an index's rows and the tones a bank's file keys of
@@ -192,6 +211,7 @@ export function voices(heard, sounds, bank) {
       out.push({
         record,
         file: voice.file,
+        pitch: voice.pitch,
         ...sounded(voice, sounds.volume),
         reverb: voice.reverb,
         priority: voice.priority,

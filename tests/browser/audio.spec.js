@@ -247,7 +247,7 @@ test("a bus says the last voice it played, at its level", async ({ page }) => {
     return held;
   });
   expect(said).toEqual([
-    { rate: 2, left: 0.25, right: 0.5, wet: true, frames: 11025, level: 0.5 },
+    { rate: 2, left: 0.25, right: 0.5, wet: true, frames: 11025, hertz: RATE, level: 0.5 },
     null,
   ]);
 });

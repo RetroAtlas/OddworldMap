@@ -12,6 +12,7 @@ import {
   grid,
   heard,
   keyOff,
+  lasting,
   levelled,
   mute,
   newEnvelope,
@@ -775,4 +776,32 @@ test("spu: a body of the test's own is heard as the model's, round its loop and 
   assert.deepEqual([...ended.subarray(23)], [0, 0, 0, 0, 0, 0, 0]);
   assert.notDeepEqual([...ended.subarray(2, 23)], new Array(21).fill(0));
   assert.throws(() => heard(WAVE, 0x1000, 0x80ff, 0x1fc0), /never ends/);
+});
+
+// [a body, shipped or the test's own, the pitch, its words, the frame keyed off at, the frames it
+// sounds]
+const LASTING = [
+  ["sounds/ao/e65f2a6fe42f.vb", 0x400, 0x80ff, 0xdfe0, null, 15745],
+  ["sounds/ao/e65f2a6fe42f.vb", 0x400, 0x80ff, 0xdfe3, 9000, 9127],
+  [ONCE, 0x2000, 0x80ff, 0x1fc0, null, 23],
+  [ONCE, 0x800, 0x80ff, 0xc000, null, 33],
+  [ONCE, 0x800, 0x80ff, 0xc000, 1, 89],
+  [WAVE, 0x1000, 0x80ff, 0xdfe0, null, null],
+  [WAVE, 0x1000, 0x80ff, 0xdfe0, 100, 114],
+  [WAVE, 0x1000, 0x80ff, 0xceab, null, 107042],
+  [WAVE, 0x400, 0x80ff, 0x1fdf, 300, null],
+  [LATER, 0x3fff, 0xbebf, 0xd170, null, 960066],
+];
+
+test("spu: a voice sounds to its body's end or to the step that brings its envelope to none, and one that goes round and keeps sounding for no count of frames", () => {
+  for (const [held, at, adsr1, adsr2, off, frames] of LASTING) {
+    const body = typeof held === "string" ? shipped(held) : held;
+    assert.equal(lasting(body, at, adsr1, adsr2, off), frames, `${adsr1}/${adsr2} off ${off}`);
+    if (frames !== null && frames < 20000)
+      assert.deepEqual(
+        [...heard(body, at, adsr1, adsr2, frames + 3, 0, off).subarray(frames)],
+        [0, 0, 0],
+        "silent from there",
+      );
+  }
 });

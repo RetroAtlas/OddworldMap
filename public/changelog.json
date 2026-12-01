@@ -1,6 +1,12 @@
 {
  "entries": [
   {
+   "date": "2026-12-01",
+   "tag": "improved",
+   "title": "A card's sounds play at the exact pitch the game asks for",
+   "detail": "Each sound an encyclopedia card plays is now drawn voice by voice at the exact pitch the game hands the PlayStation's sound chip, where it was read off the live map's shared table of pitches at the nearest it held."
+  },
+  {
    "date": "2026-11-30",
    "tag": "new",
    "title": "A bat's call and a rolling ball's rumble on their encyclopedia cards",

@@ -1,6 +1,7 @@
 """The numbers tests/unit/soundmix.test.js and tests/unit/soundmix-pass.test.js hold of the two models, the hint
 fly's with them: stdlib only, no disc."""
 import collections
+import functools
 import itertools
 import json
 import re
@@ -13,9 +14,12 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).res
 import hintfly_trace  # noqa: E402
 import lcd_trace  # noqa: E402
 import voice_trace  # noqa: E402
-from literals import Literals, digest, js, tones  # noqa: E402
-from oddmap import sounds, voice  # noqa: E402
+from literals import Literals, digest, heard_to_end, js, lasting, tones  # noqa: E402
+from oddmap import sounds, spu, voice  # noqa: E402
 from oddmap.paths import ROOT  # noqa: E402
+
+TICKS = 30                          # the engine's ticks a second, which a held call's frames count
+PAST = 4410                         # the frames past a press's end its voice is drawn for, to be silent
 
 
 class PortLiterals(Literals):
@@ -180,7 +184,8 @@ class PortLiterals(Literals):
             [spanned(v) for v in [pitch] if ranged(v)] + \
             ([([0], [len(pitch["of"]) - 1])] if isinstance(pitch, dict) else [])
 
-    def pressed(self, calls, dice):
+    @classmethod
+    def pressed(cls, calls, dice):
         """[(the effect, the volume, the pitch or None, the sides or None)] a press asks of an entry's calls on
         dice of its own, each volume rolled where it is a roll and then its pitch as the player settles it, or the
         one of its values the next byte names, a call at two sides with its sides"""
@@ -190,39 +195,57 @@ class PortLiterals(Literals):
             sided = call["routine"] == "sided"
             volume, pitch, effect = 0 if sided else call["volume"], call.get("pitch", 0), call["effect"]
             among = effect if isinstance(effect, dict) else {}
-            came = self.rolled(*call["before"][-1], dice) if "parted" in among else None
+            came = cls.rolled(*call["before"][-1], dice) if "parted" in among else None
             if "roll" in among:
-                effect = among["roll"][self.rolled(0, len(among["roll"]) - 1, dice)]
-            loud = self.rolled(*volume, dice) if isinstance(volume, list) else volume
+                effect = among["roll"][cls.rolled(0, len(among["roll"]) - 1, dice)]
+            loud = cls.rolled(*volume, dice) if isinstance(volume, list) else volume
             if "of" in among:
                 effect = among["of"][next(dice) % len(among["of"]) if came is None else int(came >= among["parted"])]
             if isinstance(pitch, dict):
                 to = pitch["of"][next(dice) % len(pitch["of"])]
             else:
                 low, high = pitch if isinstance(pitch, list) else (pitch, pitch)
-                to = self.rolled(low, high, dice) if low or high else None
+                to = cls.rolled(low, high, dice) if low or high else None
             out.append((effect, loud, to, [call["left"], call["right"]] if sided else None))
         return out
 
-    def presses(self):
+    @staticmethod
+    def off(call):
+        """the frame a held or re-keyed call's voice is keyed off at, the game's frames at the SPU's rate"""
+        keyed = call.get("hold", call.get("rekey"))
+        return None if keyed is None else keyed * voice.HERTZ // TICKS
+
+    @classmethod
+    @functools.lru_cache(maxsize=None)
+    def drawn(cls, game, file, pitch, adsr1, adsr2, off):
+        """[as many frames as a voice a press draws sounds, by the model, and their digest]"""
+        frames = heard_to_end(cls.games[game].bodies[file], pitch, adsr1, adsr2, off)
+        return [len(frames), spu.digest(frames)]
+
+    @classmethod
+    @functools.lru_cache(maxsize=None)
+    def presses(cls):
         """every press the test digests, a line each, as the test writes its lines"""
         cards = json.loads((ROOT / "public" / "soundcards.json").read_text())
         lines = []
         for game, kinds in cards.items():
-            tables = self.games[game]
+            tables = cls.games[game]
             for kind, held in kinds.items():
                 for entry in held["sounds"]:
                     calls = entry["calls"]
                     banks = sorted({bank for call in calls for effect in sounds.effects_of(call)
                                     if effect in tables.effects
                                     for bank, toned in tables.effects[effect][1].items() if toned})
-                    rolled = [both for call in calls for both in self.ends(call)]
+                    rolled = [both for call in calls for both in cls.ends(call)]
                     low, high = ([byte for both in rolled for byte in both[end]] for end in (0, 1))
                     for bank in banks:
                         for dice in (low, high) if rolled else ([0],):
-                            asked = self.pressed(calls, dice)
-                            voiced = [[held["file"], held["rate"], *held["gains"], held["reverb"]]
-                                      for effect, volume, pitch, sides in asked
+                            asked = cls.pressed(calls, dice)
+                            voiced = [[held["file"], held["pitch"], held["adsr1"], held["adsr2"], off,
+                                       *cls.drawn(game, held["file"], held["pitch"], held["adsr1"], held["adsr2"],
+                                                   off), *held["gains"], held["reverb"]]
+                                      for (effect, volume, pitch, sides), call in zip(asked, calls)
+                                      for off in [cls.off(call)]
                                       if bank in tables.effects.get(effect, (None, {}))[1]
                                       for held in voice_trace.call(tables, effect, bank, volume, pitch, sides=sides)]
                             lines.append(js([game, kind, entry["id"], bank, dice,
@@ -231,15 +254,33 @@ class PortLiterals(Literals):
 
     def test_the_digest_the_test_holds_a_press_of_every_sound_of_the_catalogue_to_is_its_games_models(self):
         self.stands(self.mix, 'assert.equal(createHash("sha1").update(lines.join("\\n")).digest("hex"), PRESSED);')
-        self.stands(self.mix, "const voiced = started.map((v) => [v.file, v.rate, v.left, v.right, v.wet]); "
+        self.stands(self.mix, "const voiced = started.map((v) => [v.file, v.pitch, v.adsr1, v.adsr2, v.off, "
+                    "...drawnOf(v), v.left, v.right, v.wet]); "
                     "lines.push(JSON.stringify([game, type, id, bank, dice, asked, voiced]));")
         self.stands(self.mix, f'const PRESSED = "{digest(self.presses())}";')
+
+    def test_the_frames_the_test_has_a_held_press_drawn_for_are_the_models_and_its_key_offs_the_games_frames(self):
+        hold, rekey = (int(n) for n in self.one(self.mix, r'const held = \{routine: "plain", effect: "HintFly", '
+                                                r"volume: 30, pitch: 0, hold: (\d+)\}; .*?rekey: (\d+)\}\]\}"))
+        offs = self.table(self.mix, "assert.deepEqual([voice.off, rekeyed.off, plain.off, voice.rate], ", ");", 4)
+        self.assertEqual(offs, [self.off({"hold": hold}), self.off({"rekey": rekey}), self.off({}), 1])
+        off, frames = (int(n) for n in self.one(self.mix, r"pressFrames\(\{\.\.\.looped, off: (\d+)\}, round\)"
+                                                          r"\.length, (\d+)\);"))
+        self.stands(self.mix, "const round = new Uint8Array([0, 6, ...new Array(14).fill(0), 0, 3, "
+                    "...new Array(14).fill(0)]); const looped = {...voice, pitch: 0x1000, off: null};")
+        word, = (tone["adsr2"] for tone in self.tables.effects[self.WORD][1][self.BANK])
+        body = bytes([0, 6] + [0] * 14 + [0, 3] + [0] * 14)
+        self.assertEqual(lasting(body, 0x1000, self.hum["adsr1"], word, off), frames)
+        self.assertIsNone(lasting(body, 0x1000, self.hum["adsr1"], word))
 
     def test_the_presses_the_test_holds_by_their_numbers_are_lines_of_its_digest(self):
         made = self.presses()
         held = self.table(self.mix, "const PRESSES = ", ";", self.PRESSES)
         for press in held:
             self.assertIn(js(press), made, press[:4])
+            for file, pitch, adsr1, adsr2, off, frames, sha, *_ in press[6]:
+                heard = spu.heard(self.games[press[0]].bodies[file], pitch, adsr1, adsr2, frames + PAST, 0, off)
+                self.assertEqual((spu.digest(heard[:frames]), any(heard[frames:])), (sha, False), press[:4])
 
     def test_the_ticks_the_test_has_a_pass_hear_of_an_lcd_screen_are_the_lcd_screens_models(self):
         made = self.table(self.mix, "for (const [g, short, id, at, name, ticks, last] of ",
@@ -254,7 +295,8 @@ class PortLiterals(Literals):
 
     def test_the_voices_the_test_has_a_pass_start_of_a_bank_of_two_tones_it_makes_up_are_the_models(self):
         self.stands(self.passed, f"const [HUM] = tones(SOUNDS.sounds.{self.WORD}, BANKS.{self.GAME}.{self.BANK});")
-        self.stands(self.passed, "const voiced = (record, file, rate, gain, tone = HUM) => ({record, file, rate, "
+        self.stands(self.passed, "const voiced = (record, file, rate, gain, tone = HUM) => ({record, file, "
+                    "pitch: rate * 0x400, rate, "
                     "left: gain, right: gain, reverb: true, priority: tone.priority, adsr1: tone.adsr1, "
                     "adsr2: tone.adsr2});")
         self.assertEqual(sorted(tones(self.passed)), ["marked", "panned", "shifted"])

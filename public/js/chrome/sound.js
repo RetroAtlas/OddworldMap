@@ -5,7 +5,7 @@ import { SOUND_GAIN } from "../config.js";
 import { loadBank, loadBytes, loadSounds, refreshSounds } from "../data/data.js";
 import { getSettings } from "../data/settings.js";
 import { LAYOUT, state } from "../data/state.js";
-import { HERTZ } from "../engine/spu.js";
+import { HERTZ, decode } from "../engine/spu.js";
 import { bankOf, soundless } from "../model/soundcards.js";
 import { stepped } from "../painter/spritepaint.js";
 import { armAudio, audio, ready } from "../ui/audio.js";
@@ -16,6 +16,7 @@ const line = $("soundWhy");
 let passed; // what the passes have heard, kept for the page's life
 const indexes = {}; // a game's index: null while it is coming, false once it failed
 const banks = new Map(); // a bank's file to what it holds: null while coming, false once failed
+const fetched = new Map(); // a body's file to the promise of its bytes, a failed one forgotten
 const bodies = new Map(); // a body's file to its buffer: null while coming, false once failed
 const landing = new Map(); // a body's file to the promise of its buffer
 
@@ -124,11 +125,34 @@ function adopt(game, latest) {
   }
 }
 
+const isBody = (bytes) => {
+  try {
+    return !!decode(bytes);
+  } catch {
+    return false;
+  }
+};
+
+// a body's bytes, one fetch a file a visit, asked for again where they did not come or came as no
+// body
+export function bytesFor(file) {
+  if (!fetched.has(file))
+    fetched.set(
+      file,
+      loadBytes(file).then((bytes) => {
+        if (bytes && isBody(bytes)) return bytes;
+        fetched.delete(file);
+        return null;
+      }),
+    );
+  return fetched.get(file);
+}
+
 // a body asked for once a visit, drawn onto its grid as it lands
 function body(file) {
   if (!landing.has(file)) {
     bodies.set(file, null);
-    const held = loadBytes(file).then((bytes) => {
+    const held = bytesFor(file).then((bytes) => {
       let drawn = false;
       try {
         drawn = !!bytes && bodyBuffer(bytes);
@@ -150,12 +174,6 @@ function body(file) {
 function forget(file) {
   bodies.delete(file);
   landing.delete(file);
-}
-
-// a body's buffer, asked for again where it failed, as a retry does
-export function bodyFor(file) {
-  if (bodies.get(file) === false) forget(file);
-  return body(file);
 }
 
 function retry() {

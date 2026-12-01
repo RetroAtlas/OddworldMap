@@ -79,7 +79,7 @@ export function mixer(context, { level = 1 } = {}) {
       source.start(when);
       started++;
       sounding.add(voice);
-      last = { rate, left, right, wet: sent, frames: buffer.length };
+      last = { rate, left, right, wet: sent, frames: buffer.length, hertz: buffer.sampleRate };
       return { ended: over, stop: (at) => cutOne(voice, at) };
     }
 
@@ -210,8 +210,20 @@ export function pressList(send) {
   };
 }
 
-// a list's player, over the page's mixer, its bodies, what a request plays and the audio session
-export function pressPlayer({ ready, bodies, voicesOf, session, online, said }) {
+const later = () => new Promise((go) => setTimeout(go));
+
+// a list's player, over the page's mixer, each voice's bytes and its buffer drawn of them, what a
+// request plays, the audio session and the turn waited ahead of each voice's draw
+export function pressPlayer({
+  ready,
+  bodies,
+  drawn,
+  voicesOf,
+  session,
+  online,
+  said,
+  turn = later,
+}) {
   let current = 0;
   let voices = null;
   let ducking = null;
@@ -259,12 +271,21 @@ export function pressPlayer({ ready, bodies, voicesOf, session, online, said }) 
   async function sound(id, request) {
     const woken = ready();
     const asking = voicesOf(request);
-    const landing = Promise.all(asking.voices.map((voice) => bodies(voice.file)));
+    const landing = asking.voices.map((voice) => bodies(voice));
     const mix = await woken;
     if (!mix) return fail(id, "mute");
-    const buffers = await landing;
-    if (id !== current) return;
-    if (!buffers.every(Boolean)) return fail(id, online() ? "unloaded" : "offline");
+    const buffers = [];
+    for (const [n, voice] of asking.voices.entries()) {
+      const bytes = await landing[n];
+      await turn();
+      if (id !== current) return;
+      if (!bytes) return fail(id, online() ? "unloaded" : "offline");
+      try {
+        buffers.push(drawn(voice, bytes));
+      } catch {
+        return fail(id, "undrawable");
+      }
+    }
     const bus = mix.bus(PREVIEW);
     bus.level(asking.level);
     voices = asking.voices.map(({ rate, left, right, wet }, n) =>

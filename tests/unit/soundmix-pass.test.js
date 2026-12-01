@@ -90,6 +90,7 @@ const [HUM] = tones(SOUNDS.sounds.HintFly, BANKS.AO.E1SNDFX);
 const voiced = (record, file, rate, gain, tone = HUM) => ({
   record,
   file,
+  pitch: rate * 0x400,
   rate,
   left: gain,
   right: gain,

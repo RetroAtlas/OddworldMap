@@ -276,6 +276,28 @@ export function envelope(adsr1, adsr2, frames, clock = 0, off = null, end = null
 // a frame's sample at the level its voice's envelope stands at, of 0x8000
 export const levelled = (sample, level) => (sample * level) >> 15;
 
+const LONGEST = 60 * HERTZ; // the frames a voice that goes round is followed for to its none
+
+// the frames a voice sounds until its body ends or its envelope comes to none, or null for neither
+export function lasting(body, pitch, adsr1, adsr2, off = null) {
+  const form = shape(body);
+  const end = form.repeat ? null : ends(SAMPLES * (form.end + 1), pitch);
+  const last = end ?? LONGEST;
+  const held = newEnvelope(adsr1, adsr2);
+  if (off !== null && off < QUIET) keyOff(held);
+  let frame = QUIET,
+    level = 0;
+  for (const until of off === null || off < QUIET || off >= last ? [last] : [off, last]) {
+    for (const [done, next] of run(held, until - frame)) {
+      if (!next && level) return frame + done - 1;
+      level = next;
+    }
+    frame = until;
+    if (frame === off) keyOff(held);
+  }
+  return end;
+}
+
 // a voice's frames at a pitch at its envelope's levels, muted on the frame a voice that ends goes silent
 export function heard(body, pitch, adsr1, adsr2, frames = null, clock = 0, off = null) {
   const form = shape(body);
