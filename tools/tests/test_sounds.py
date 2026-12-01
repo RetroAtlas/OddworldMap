@@ -295,8 +295,9 @@ class Index(unittest.TestCase):
         self.assertEqual(list(texts), [doc["banks"]["LOUD"]])
         self.assertEqual(json.loads(texts[doc["banks"]["LOUD"]]), {
             "format": 3, "game": "AO", "bank": "LOUD",
-            "tones": [{**FLY._asdict(), "file": name(THREE)}, {**LOW._asdict(), "file": name(TWO)},
-                      {**BANK.tones[5][0]._asdict(), "file": name(ONE)}],
+            "tones": [{**FLY._asdict(), "file": name(THREE), "repeat": False},
+                      {**LOW._asdict(), "file": name(TWO), "repeat": False},
+                      {**BANK.tones[5][0]._asdict(), "file": name(ONE), "repeat": False}],
             "keys": {"2/57": [0, 1], "5/60": [2]}})
         self.assertEqual(doc["unbuilt"], {})
         self.assertEqual(files, {name(ONE): ONE, name(TWO): TWO, name(THREE): THREE})
@@ -407,15 +408,21 @@ class Index(unittest.TestCase):
         self.assertIn("sound: Hum in MUTE: a tone of volume 200",
                       self.refused(None, {"LOUD": BANK, "MUTE": toned(BANK, 2, volume=200)}))
 
-    def test_a_tone_is_its_bank_s_whole_record_under_the_reader_s_names_with_its_body_s_file(self):
+    def test_a_tone_is_its_bank_s_whole_record_under_the_reader_s_names_with_its_body_s_file_and_whether_it_goes_round(self):
         tone = banked(self.made()[1])["LOUD"]["tones"][1]
         self.assertEqual(tone, {
             "priority": 7, "mode": 0, "volume": 64, "pan": 32, "centre": 60, "shift": 20, "key_min": 55, "key_max": 127,
             "vibrato_width": 0, "vibrato_time": 0, "portamento_width": 0, "portamento_time": 0, "bend_min": 0,
             "bend_max": 0, "reserved1": 0xB1, "reserved2": 0xB2, "adsr1": 0x00BF, "adsr2": 0x1FC1, "program": 2,
             "body": 0, "reserved3": 0xC0, "reserved4": 0xC1, "reserved5": 0xC2, "reserved6": 0xC3,
-            "file": "sounds/zz/" + hashlib.sha1(TWO).hexdigest()[:12] + ".vb"})
-        self.assertEqual(list(tone), [*sound.Tone._fields, "file"])
+            "file": "sounds/zz/" + hashlib.sha1(TWO).hexdigest()[:12] + ".vb", "repeat": False})
+        self.assertEqual(list(tone), [*sound.Tone._fields, "file", "repeat"])
+
+    def test_a_tone_whose_body_goes_round_is_said_so_in_its_bank_s_file(self):
+        rounded = BANK._replace(bodies=[b"", body(4, 3), TWO, THREE])
+        with mock.patch.object(sounds, "looping", return_value=None):
+            texts = self.made({"Once": (ONCE, mapped("Lamp"))}, {"LOUD": rounded, "MUTE": BARE})[1]
+        self.assertEqual([tone["repeat"] for tone in banked(texts)["LOUD"]["tones"]], [True])
 
     def test_a_body_is_named_for_its_bytes_in_its_game_s_folder(self):
         self.assertEqual(sounds.body_file(GAME, b"abc"), "sounds/zz/a9993e364706.vb")

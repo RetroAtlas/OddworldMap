@@ -10,12 +10,12 @@ import { bankOf, soundless } from "../model/soundcards.js";
 import { stepped } from "../painter/spritepaint.js";
 import { armAudio, audio, ready } from "../ui/audio.js";
 import { $, cv, embedded } from "../ui/dom.js";
-import { asking, bodyBuffer, newMemo, quietPass, silence, soundPass } from "./soundmix.js";
+import { asking, bodyBuffer, newMemo, onGrid, quietPass, silence, soundPass } from "./soundmix.js";
 
 const line = $("soundWhy");
 let passed; // what the passes have heard, kept for the page's life
 const indexes = {}; // a game's index: null while it is coming, false once it failed
-const banks = new Map(); // a bank's file to what it holds: null while coming, false once failed
+const banks = new Map(); // a bank's file to what the map plays of it: null while coming, false once failed
 const fetched = new Map(); // a body's file to the promise of its bytes, a failed one forgotten
 const bodies = new Map(); // a body's file to its buffer: null while coming, false once failed
 const landing = new Map(); // a body's file to the promise of its buffer
@@ -109,7 +109,7 @@ function ask() {
   if (file && !banks.has(file)) {
     banks.set(file, null);
     loadBank(sounds, bank).then((held) => {
-      banks.set(file, held || false);
+      banks.set(file, held ? onGrid(held) : false);
       if (held) loadSounds(G.id).then((latest) => adopt(G.id, latest));
       sync();
     });

@@ -15,7 +15,7 @@ import hintfly_trace  # noqa: E402
 import lcd_trace  # noqa: E402
 import voice_trace  # noqa: E402
 from literals import Literals, digest, heard_to_end, js, lasting, tones  # noqa: E402
-from oddmap import sounds, spu, voice  # noqa: E402
+from oddmap import sound, sounds, spu, voice  # noqa: E402
 from oddmap.paths import ROOT  # noqa: E402
 
 TICKS = 30                          # the engine's ticks a second, which a held call's frames count
@@ -33,7 +33,7 @@ class PortLiterals(Literals):
     HEARD, PLAYED = 2, 9            # the swarms the test has a pass hear, and the banks whose files it asks for
     TICKED, SCREENS = 10, 2         # the voices of what ticks the test holds, and the LCD screens it has heard
     # how often the test asks each thing a model answers: once more is a run for a test here to make
-    ASKED = {"bodyBuffer": 1, "bodyFiles": 11, "grid": 1, "keyed": 4, "sounded": 4, "voices": 13}
+    ASKED = {"bodyBuffer": 1, "bodyFiles": 12, "grid": 1, "keyed": 4, "sounded": 4, "voices": 13}
     INDEXES = {"SOUNDS": "AO", "EXODDUS": "AE"}        # the test's name for each game's index
     PRESSES = 6                     # the presses the test holds by their numbers beside the digest
 
@@ -135,6 +135,14 @@ class PortLiterals(Literals):
             keyed = dict.fromkeys(voice["file"] for word in effects if word in heard
                                   for voice in swept[name].get(word, {}).get(bank, ()))
             self.assertEqual(list(keyed), [files[body] for body in held.split(", ") if body], (name, bank, asked))
+
+    def test_the_envelopes_the_test_has_the_map_refuse_are_the_ones_the_emit_refuses(self):
+        self.stands(self.passed, "for (const [adsr1, adsr2, moves] of MOVING) "
+                    "assert.equal(moving({adsr1, adsr2}), moves, `${adsr1}/${adsr2}`);")
+        hum = sound.Tone(**{field: self.hum[field] for field in sound.Tone._fields})
+        for adsr1, adsr2, moves in self.rows(self.passed, "const MOVING = ", ";", 13):
+            self.assertEqual(sounds.moving(hum._replace(adsr1=adsr1, adsr2=adsr2)) is not None, moves,
+                             (hex(adsr1), hex(adsr2)))
 
     def test_the_voice_the_test_has_a_pass_start_of_each_thing_that_ticks_is_its_games_models(self):
         self.stands(self.passed, "const sounds = pub(file); const held = filesOf(sounds)[bank]; "

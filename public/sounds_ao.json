@@ -61,17 +61,17 @@
   }
  },
  "banks": {
-  "D1SNDFX": "sounds/ao/banks/D1SNDFX.f69c5f71c97e.json",
-  "D2ENDER": "sounds/ao/banks/D2ENDER.5ee3226cf81b.json",
-  "D2SNDFX": "sounds/ao/banks/D2SNDFX.68b1eb194353.json",
-  "E1SNDFX": "sounds/ao/banks/E1SNDFX.29a578dba963.json",
-  "E2SNDFX": "sounds/ao/banks/E2SNDFX.5fbd01c63de1.json",
-  "F1SNDFX": "sounds/ao/banks/F1SNDFX.22cca7c391a9.json",
-  "F2ENDER": "sounds/ao/banks/F2ENDER.562bec08936f.json",
-  "F2SNDFX": "sounds/ao/banks/F2SNDFX.0efe47db89b8.json",
-  "MLSNDFX": "sounds/ao/banks/MLSNDFX.26690bba0bf4.json",
-  "RFENDER": "sounds/ao/banks/RFENDER.47904d53cba4.json",
-  "RFSNDFX": "sounds/ao/banks/RFSNDFX.d4cee676138a.json"
+  "D1SNDFX": "sounds/ao/banks/D1SNDFX.43cd88dc5d91.json",
+  "D2ENDER": "sounds/ao/banks/D2ENDER.a41c7c2c38a8.json",
+  "D2SNDFX": "sounds/ao/banks/D2SNDFX.e6e420ce89a7.json",
+  "E1SNDFX": "sounds/ao/banks/E1SNDFX.330794c3131b.json",
+  "E2SNDFX": "sounds/ao/banks/E2SNDFX.e0a74d03d427.json",
+  "F1SNDFX": "sounds/ao/banks/F1SNDFX.708f332e8cc0.json",
+  "F2ENDER": "sounds/ao/banks/F2ENDER.d35441bf4d67.json",
+  "F2SNDFX": "sounds/ao/banks/F2SNDFX.d908737332e3.json",
+  "MLSNDFX": "sounds/ao/banks/MLSNDFX.a5485d89fe5c.json",
+  "RFENDER": "sounds/ao/banks/RFENDER.d12c8dd78231.json",
+  "RFSNDFX": "sounds/ao/banks/RFSNDFX.b44c81301ee9.json"
  },
  "sounds": {
   "AirStream": {

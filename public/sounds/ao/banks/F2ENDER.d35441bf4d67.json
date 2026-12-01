@@ -28,7 +28,8 @@
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ao/5c298d9c4714.vb"
+   "file": "sounds/ao/5c298d9c4714.vb",
+   "repeat": false
   },
   {
    "priority": 0,
@@ -55,7 +56,8 @@
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ao/94c4e77b2188.vb"
+   "file": "sounds/ao/94c4e77b2188.vb",
+   "repeat": false
   },
   {
    "priority": 127,
@@ -82,7 +84,8 @@
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ao/4668a260a134.vb"
+   "file": "sounds/ao/4668a260a134.vb",
+   "repeat": false
   },
   {
    "priority": 0,
@@ -109,7 +112,8 @@
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ao/382671eaa609.vb"
+   "file": "sounds/ao/382671eaa609.vb",
+   "repeat": false
   },
   {
    "priority": 127,
@@ -136,7 +140,8 @@
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ao/f71e525ec6e0.vb"
+   "file": "sounds/ao/f71e525ec6e0.vb",
+   "repeat": false
   },
   {
    "priority": 127,
@@ -163,7 +168,8 @@
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ao/7da2f0517864.vb"
+   "file": "sounds/ao/7da2f0517864.vb",
+   "repeat": false
   },
   {
    "priority": 127,
@@ -190,7 +196,8 @@
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ao/49f573e869f7.vb"
+   "file": "sounds/ao/49f573e869f7.vb",
+   "repeat": false
   },
   {
    "priority": 127,
@@ -217,7 +224,8 @@
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ao/161f2588c1be.vb"
+   "file": "sounds/ao/161f2588c1be.vb",
+   "repeat": false
   },
   {
    "priority": 127,
@@ -244,7 +252,8 @@
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ao/53dadcc3cf51.vb"
+   "file": "sounds/ao/53dadcc3cf51.vb",
+   "repeat": false
   },
   {
    "priority": 127,
@@ -271,7 +280,8 @@
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ao/5e38582d9e7b.vb"
+   "file": "sounds/ao/5e38582d9e7b.vb",
+   "repeat": false
   },
   {
    "priority": 127,
@@ -298,7 +308,8 @@
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ao/ca7c70291192.vb"
+   "file": "sounds/ao/ca7c70291192.vb",
+   "repeat": false
   },
   {
    "priority": 64,
@@ -325,7 +336,8 @@
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ao/f612955d3d11.vb"
+   "file": "sounds/ao/f612955d3d11.vb",
+   "repeat": false
   },
   {
    "priority": 127,
@@ -352,7 +364,8 @@
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ao/d76144d8e1fa.vb"
+   "file": "sounds/ao/d76144d8e1fa.vb",
+   "repeat": false
   },
   {
    "priority": 127,
@@ -379,7 +392,8 @@
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ao/d76144d8e1fa.vb"
+   "file": "sounds/ao/d76144d8e1fa.vb",
+   "repeat": false
   }
  ],
  "keys": {

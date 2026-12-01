@@ -327,6 +327,25 @@ for (const [what, glob, file, garbled] of [
     expect(errors).toEqual([]);
   });
 
+test("a sound whose tone the map cannot play has none of its bodies asked for, and the row says nothing of it", async ({
+  page,
+}) => {
+  await page.route(`**${BANK}`, async (route) => {
+    const response = await route.fetch();
+    const held = await response.json();
+    held.tones = held.tones.map((tone) =>
+      `/${tone.file}` === BODY ? { ...tone, adsr1: 0x84ff } : tone,
+    );
+    await route.fulfill({ response, json: held });
+  });
+  const asked = soundFiles(page);
+  await atHint(page);
+  await ticksOn(page, 5);
+  await expect.poll(() => asked.filter((f) => f.endsWith(".vb")), POLL).toEqual(BODIES.slice(1));
+  await page.click("#settingsBtn");
+  await expect(why(page)).toBeHidden();
+});
+
 test("the connection coming back asks again for a sound file that failed", async ({ page }) => {
   const asked = soundFiles(page);
   await failingOnce(page, `**${BODY}`);

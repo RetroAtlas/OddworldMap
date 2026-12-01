@@ -69,20 +69,20 @@
   }
  },
  "banks": {
-  "BAENDER": "sounds/ae/banks/BAENDER.07ba65db976f.json",
-  "BARRACKS": "sounds/ae/banks/BARRACKS.6359a33a8b06.json",
-  "BONEWERK": "sounds/ae/banks/BONEWERK.020a55afe09e.json",
-  "BRENDER": "sounds/ae/banks/BRENDER.30aa11695c54.json",
-  "BREWERY": "sounds/ae/banks/BREWERY.f3e4161c7171.json",
-  "BWENDER": "sounds/ae/banks/BWENDER.472bd17631ae.json",
-  "FEECO": "sounds/ae/banks/FEECO.d4370ac93a6e.json",
-  "FEENDER": "sounds/ae/banks/FEENDER.303c16ebb3ea.json",
-  "MINES": "sounds/ae/banks/MINES.621594ad226c.json",
-  "NECRUM": "sounds/ae/banks/NECRUM.e88a79fb15cc.json",
-  "PARVAULT": "sounds/ae/banks/PARVAULT.058b59f742d8.json",
-  "PVENDER": "sounds/ae/banks/PVENDER.e1369ec6185b.json",
-  "SCRVAULT": "sounds/ae/banks/SCRVAULT.ac1538d9a80f.json",
-  "SVENDER": "sounds/ae/banks/SVENDER.7f3ea85c6c16.json"
+  "BAENDER": "sounds/ae/banks/BAENDER.7a44f934730b.json",
+  "BARRACKS": "sounds/ae/banks/BARRACKS.cfc5b5dc0638.json",
+  "BONEWERK": "sounds/ae/banks/BONEWERK.0f00b5917329.json",
+  "BRENDER": "sounds/ae/banks/BRENDER.d29175dde925.json",
+  "BREWERY": "sounds/ae/banks/BREWERY.9fdb76b2a1ce.json",
+  "BWENDER": "sounds/ae/banks/BWENDER.9f81441e5f25.json",
+  "FEECO": "sounds/ae/banks/FEECO.71c6cb7e7331.json",
+  "FEENDER": "sounds/ae/banks/FEENDER.bc6508f989f1.json",
+  "MINES": "sounds/ae/banks/MINES.88bed67de12e.json",
+  "NECRUM": "sounds/ae/banks/NECRUM.c37249305e8b.json",
+  "PARVAULT": "sounds/ae/banks/PARVAULT.e79955bf85f8.json",
+  "PVENDER": "sounds/ae/banks/PVENDER.4e5f91700390.json",
+  "SCRVAULT": "sounds/ae/banks/SCRVAULT.943139b10e40.json",
+  "SVENDER": "sounds/ae/banks/SVENDER.9e03b6553157.json"
  },
  "sounds": {
   "AirStream": {

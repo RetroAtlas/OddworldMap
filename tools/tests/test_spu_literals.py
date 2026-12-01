@@ -33,15 +33,6 @@ class PortLiterals(Literals):
         """a body of blocks of no sound, each flagged as given, as the test makes one"""
         return b"".join(bytes([0, flag]) + bytes.fromhex(self.nibbles["NONE"]) for flag in flags)
 
-    def rows(self, before, after, count):
-        """the one array the test's source holds between two texts, its comments taken out, its hexadecimal
-        read and a made-up body named by its name, of so many rows"""
-        text = self.one(self.spu, re.escape(before) + r"(\[[^;(){}=]*?\])" + re.escape(after))
-        text = re.sub(r"\b0x[0-9a-f]+\b", lambda word: str(int(word[0], 16)), re.sub(r"//[^\[\]]*", "", text))
-        found = json.loads(re.sub(r"\[([A-Z]+), ", r'["\1", ', text))
-        self.assertEqual(len(found), count, before)
-        return found
-
     @staticmethod
     def steps(levels):
         """the frames whose level is not the one before it, each with that level"""
@@ -271,7 +262,7 @@ class PortLiterals(Literals):
                     "const at = (level) => steps.find(([, held]) => held === level)?.[0] ?? null;")
         self.stands(self.spu, "[levels.length, steps.length, digest(levels), at(0x7fff), at(0)], "
                     "[frames, count, sha, top, none],")
-        for adsr1, adsr2, frames, off, count, sha, top, none in self.rows("const COURSES = ", ";", 23):
+        for adsr1, adsr2, frames, off, count, sha, top, none in self.rows(self.spu, "const COURSES = ", ";", 23):
             got = voice_trace.enveloped(adsr1, adsr2, frames, 0, off)
 
             def at(level):
@@ -280,7 +271,7 @@ class PortLiterals(Literals):
                               at(0)], [frames, count, sha, top, none], (adsr1, adsr2, off))
 
     def test_the_levels_of_the_pairs_the_test_makes_up_for_each_rule_are_the_models(self):
-        rules = self.rows("const RULES = ", ";", 27)
+        rules = self.rows(self.spu, "const RULES = ", ";", 27)
         self.stands(self.spu, "const levels = envelope(adsr1, adsr2, frames, clock, off, end);")
         self.stands(self.spu, "assert.deepEqual([levels.length, stepsOf(levels).length, digest(levels)], "
                     "[frames, count, sha], said);")
@@ -308,23 +299,23 @@ class PortLiterals(Literals):
 
     def test_the_steps_and_the_levelled_samples_the_test_asks_by_numbers_are_the_models(self):
         after = ") assert.deepEqual(rate(adsr1, adsr2, phase, level), stepped,"
-        for adsr1, adsr2, phase, level, stepped in self.rows("for (const [adsr1, adsr2, phase, level, stepped] of ",
+        for adsr1, adsr2, phase, level, stepped in self.rows(self.spu, "for (const [adsr1, adsr2, phase, level, stepped] of ",
                                                              after, 14):
             got = spu.rate(adsr1, adsr2, phase, level)
             self.assertEqual(list(got) if got else None, stepped, (adsr1, adsr2, phase, level))
         after = ") assert.equal(levelled(sample, level), out,"
-        for sample, level, out in self.rows("for (const [sample, level, out] of ", after, 7):
+        for sample, level, out in self.rows(self.spu, "for (const [sample, level, out] of ", after, 7):
             self.assertEqual(spu.levelled(sample, level), out, (sample, level))
 
     def test_the_voices_the_test_hears_at_their_levels_are_the_models(self):
         hummed = int(self.one(self.spu, r"const HUMMED = (\w+);"), 0)
         self.stands(self.spu, "const got = heard(shipped(file), HUMMED, adsr1, adsr2, null, 0, off);")
-        for file, adsr1, adsr2, off, count, sha in self.rows("const HEARD = ", ";", 3):
+        for file, adsr1, adsr2, off, count, sha in self.rows(self.spu, "const HEARD = ", ";", 3):
             got = voice_trace.body(self.tables, file, [hummed], (), (adsr1, adsr2, None, 0, off))["heard"][hummed]
             self.assertEqual([got["count"], got["digest"]], [count, sha], (file, adsr2, off))
         before = "for (const [held, at, adsr1, adsr2, frames, clock, off, count, sha] of "
         after = ") {const got = heard(held, at, adsr1, adsr2, frames, clock, off);"
-        for name, at, adsr1, adsr2, frames, clock, off, count, sha in self.rows(before, after, 4):
+        for name, at, adsr1, adsr2, frames, clock, off, count, sha in self.rows(self.spu, before, after, 4):
             got = spu.heard(self.bodies[name], at, adsr1, adsr2, frames, clock, off)
             self.assertEqual([len(got), spu.digest(got)], [count, sha], (name, at))
         name, at, words, frames, past = self.one(
@@ -340,7 +331,7 @@ class PortLiterals(Literals):
         self.stands(self.spu, 'const body = typeof held === "string" ? shipped(held) : held; '
                     "assert.equal(lasting(body, at, adsr1, adsr2, off), frames, `${adsr1}/${adsr2} off ${off}`);")
         self.stands(self.spu, "[...heard(body, at, adsr1, adsr2, frames + 3, 0, off).subarray(frames)], [0, 0, 0],")
-        for held, at, adsr1, adsr2, off, frames in self.rows("const LASTING = ", ";", 10):
+        for held, at, adsr1, adsr2, off, frames in self.rows(self.spu, "const LASTING = ", ";", 10):
             data = self.bodies[held] if held in self.bodies else self.tables.bodies[held]
             self.assertEqual(lasting(data, at, adsr1, adsr2, off), frames, (held, at, adsr1, adsr2, off))
             if frames is not None and frames < 20000:

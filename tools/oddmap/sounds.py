@@ -312,8 +312,9 @@ def index(game_key, game, effects, banks, levels, volume, data, calls):
     and the banks whose file keys it grouped by the recordings they hold;
     and the paths whose factories build none of a type that asks.
     A bank's file holds each tone a carried row keys there once, its bank's
-    whole record with its body's file, and by each row's program and note
-    the tones it keys, in the order the key-on takes them.
+    whole record with its body's file and whether that body goes round, and
+    by each row's program and note the tones it keys, in the order the
+    key-on takes them.
     A sound is its row with the entries asking for it, each with its type. A
     type the data places nowhere asks for nothing and is refused, as is a
     sound asked for under no bank, which would ship nothing; one that keys
@@ -344,8 +345,8 @@ def index(game_key, game, effects, banks, levels, volume, data, calls):
                 if files.setdefault(file, body) != body:
                     raise SystemExit(f"sound: two bodies would share the name {file}")
             if toned:
-                keys[name][row.program, row.note] = [{**tone._asdict(), "file": body_file(game, body)}
-                                                     for tone, body in toned]
+                keys[name][row.program, row.note] = [{**tone._asdict(), "file": body_file(game, body),
+                                                      "repeat": spu.shape(body).repeat} for tone, body in toned]
         if not (held["in"] or held["silent"] or held["refused"]):
             raise SystemExit(f"sound: {word} is asked for under no bank, none of its records standing under one")
         own = {field: value for field, value in row._asdict().items() if field != "name"}

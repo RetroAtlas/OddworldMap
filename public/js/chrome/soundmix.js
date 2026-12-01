@@ -116,6 +116,27 @@ export const stated = (game, types) => [
   ),
 ];
 
+// whether a tone's envelope moves before a key-off, which a buffer at one level cannot follow: all but
+// an attack at its fastest and a decay at shift 11 or more into the top sustain level, there to rise
+// or never step
+export function moving({ adsr1, adsr2 }) {
+  const top = ((adsr1 >> 8) & 0x7f) === 0 && ((adsr1 >> 4) & 15) >= 11 && (adsr1 & 15) === 15;
+  return !top || (((adsr2 >> 14) & 1) === 1 && ((adsr2 >> 6) & 0x7f) !== 0x7f);
+}
+
+// whether a tone's body goes round, which no grid holds
+export const looping = (tone) => tone.repeat === true;
+
+// a bank's file as the map plays it, every row that keys a tone the grid cannot play keying nothing
+export const onGrid = (bank) => ({
+  ...bank,
+  keys: Object.fromEntries(
+    Object.entries(bank.keys).filter(([, at]) =>
+      at.every((n) => !moving(bank.tones[n]) && !looping(bank.tones[n])),
+    ),
+  ),
+});
+
 // the files of the bodies a bank plays, by its file, of the effects given that can be heard, each once
 export const bodyFiles = (sounds, bank, effects) => [
   ...new Set(

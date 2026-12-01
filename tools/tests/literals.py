@@ -128,6 +128,15 @@ class Literals(unittest.TestCase):
         self.assertEqual(len(found), rows, before)
         return found
 
+    def rows(self, held, before, after, count):
+        """the one array a test's source holds between two texts, its comments taken out, its hexadecimal
+        read and a made-up body named by its name, of so many rows"""
+        text = self.one(held, re.escape(before) + r"(\[[^;(){}=]*?\])" + re.escape(after))
+        text = re.sub(r"\b0x[0-9a-f]+\b", lambda word: str(int(word[0], 16)), re.sub(r"//[^\[\]]*", "", text))
+        found = json.loads(re.sub(r"\[([A-Z]+), ", r'["\1", ', text))
+        self.assertEqual(len(found), count, before)
+        return found
+
     def refused(self, why, answer, *args):
         """a model's words for what it refuses, which are to hold a text"""
         with self.assertRaises(ValueError) as refusal:

@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
+import { shape } from "../../public/js/engine/spu.js";
 import { soundId } from "../../public/js/model/soundid.js";
 
 const site = new URL("../../public/", import.meta.url);
@@ -187,18 +188,19 @@ test("sounds: an index is its format, its game, the game's main volume, each lev
   }
 });
 
-test("sounds: a bank's file is its format, its game and bank, each tone a carried row keys there once as its bank's whole record with its body, and by each row's program and note the tones it keys", () => {
+test("sounds: a bank's file is its format, its game and bank, each tone a carried row keys there once as its bank's whole record with its body and whether that body goes round, and by each row's program and note the tones it keys", () => {
   for (const [game, banks] of Object.entries(BANKS))
     for (const [bank, held] of Object.entries(banks)) {
       const where = `${game} ${bank}`;
       assert.deepEqual(Object.keys(held), ["format", "game", "bank", "tones", "keys"], where);
       assert.deepEqual([held.format, held.game, held.bank], [3, game.toUpperCase(), bank], where);
       for (const tone of held.tones) {
-        assert.deepEqual(Object.keys(tone), [...TONE, "file"], where);
+        assert.deepEqual(Object.keys(tone), [...TONE, "file", "repeat"], where);
         TONE.forEach((field, i) =>
           assert.ok(whole(tone[field], i < 16 ? 0xff : 0xffff), `${where} ${field}`),
         );
         assert.match(tone.file, BODY(game), where);
+        assert.equal(tone.repeat, shape(new Uint8Array(read(tone.file))).repeat, tone.file);
       }
       const told = held.tones.map((tone) => JSON.stringify(tone));
       assert.equal(new Set(told).size, told.length, `${where}: a tone held twice`);
@@ -383,6 +385,7 @@ test("sounds: Oddysee's levels, its main volume, and the hint fly's row, its ton
       reserved5: 0xc2,
       reserved6: 0xc3,
       file: LONG,
+      repeat: false,
     },
   ]);
   // one record in all six banks but for the body's number and one bank's second envelope word

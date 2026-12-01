@@ -8,7 +8,10 @@ import {
   bodyFiles,
   hear,
   listener,
+  looping,
+  moving,
   newMemo,
+  onGrid,
   quietPass,
   soundPass,
   stated,
@@ -301,6 +304,62 @@ test("soundmix: a bank's files are the bodies the tones of the effects given tha
   assert.deepEqual(bodyFiles(index, { tones: [], keys: {} }, ["HintFly"]), []);
 });
 
+// [a tone's two envelope words, whether its level moves before a key-off]
+const MOVING = [
+  // a sustain that falls at the rate of all ones, which never steps
+  [0x80ff, 0xdfe0, false],
+  // the same, its step's field all ones
+  [0x80ff, 0x5fe3, false],
+  // a sustain that rises
+  [0x80ff, 0x1fc0, false],
+  // a decay at shift 11
+  [0x80bf, 0xdfe0, false],
+  // an attack at its fastest that rises in a line
+  [0x00ff, 0xdfe0, false],
+  // an attack a step slower
+  [0x81ff, 0xdfe0, true],
+  // an attack a shift slower
+  [0x84ff, 0xdfe0, true],
+  // an attack at shift 16, which takes seconds to rise
+  [0xc0ff, 0xdfe0, true],
+  // a decay at shift 10
+  [0x80af, 0xdfe0, true],
+  // a sustain level under the top
+  [0x80fe, 0xdfe0, true],
+  // a sustain that falls a step at a time
+  [0x80ff, 0xdfa0, true],
+  // the security orb's, which rings out
+  [0x80ff, 0xceab, true],
+  // a sustain that falls at its fastest
+  [0x80ff, 0xc000, true],
+];
+
+test("soundmix: the map plays no tone whose envelope moves before a key-off or whose body goes round, a bank's file as it plays it keying no row that keys one", () => {
+  for (const [adsr1, adsr2, moves] of MOVING)
+    assert.equal(moving({ adsr1, adsr2 }), moves, `${adsr1}/${adsr2}`);
+  assert.deepEqual(
+    [looping({ repeat: true }), looping({ repeat: false }), looping({})],
+    [true, false, false],
+  );
+  const [flat, swell, round] = [HUM, { ...HUM, adsr1: 0x84ff }, { ...HUM, repeat: true }];
+  const bank = {
+    tones: [flat, swell, round],
+    keys: { "1/1": [0], "1/2": [0, 1], "1/3": [2], "1/4": [0, 0] },
+  };
+  assert.deepEqual(onGrid(bank), { tones: bank.tones, keys: { "1/1": [0], "1/4": [0, 0] } });
+  for (const banks of Object.values(BANKS))
+    for (const [name, held] of Object.entries(banks)) assert.deepEqual(onGrid(held), held, name);
+  const swelling = onGrid(filed(SOUNDS.sounds.HintFly, [swell]));
+  assert.deepEqual(
+    bodyFiles({ sounds: { HintFly: SOUNDS.sounds.HintFly } }, swelling, ["HintFly"]),
+    [],
+  );
+  assert.deepEqual(asking(SOUNDS, "AO", "E1SNDFX", new Set(["HintFly"]), swelling).files, []);
+  const record = asker({ 1: 1 });
+  assert.equal(passAt(mixer(), newMemo(), 1, "RISING", [record]).started, 1);
+  assert.equal(passAt(mixer(), newMemo(), 1, onGrid(POOL.RISING), [record]).started, 0);
+});
+
 test("soundmix: what records of a game's types ask for is what the brains and cycles state for them, each once", () => {
   assert.deepEqual(stated("AO", new Set(["HintFly"])), ["HintFly"]);
   assert.deepEqual(stated("AO", new Set(["UXB", "Mine"])), ["GreenTick", "RedTick"]);
@@ -547,7 +606,8 @@ const BODIES = new Map([
   ["under", { length: 735 * 9 - 1 }],
   ["over", { length: 735 * 9 + 1 }],
 ]);
-// a pass over records that stand on the first swarm's screen with the view on it, through a bank
+// a pass over records that stand on the first swarm's screen with the view on it, through a bank of
+// the pool's by its name or a bank's file
 const STOOD = placed("E1", 1, 44);
 const passAt = (mix, memo, tick, bank, records, sounds = OF_AO, when = 0) =>
   soundPass(
@@ -564,7 +624,7 @@ const passAt = (mix, memo, tick, bank, records, sounds = OF_AO, when = 0) =>
       path: STOOD.path,
       layout: PACKED,
       sounds,
-      bank: POOL[bank],
+      bank: POOL[bank] ?? bank,
       buffers: BODIES,
     },
     when,
