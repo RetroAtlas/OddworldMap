@@ -14,7 +14,7 @@ import {
   offerBanks,
   placesOf,
 } from "../../public/js/model/soundcards.js";
-import { CARDS, CENSUS, FILES, INDEXES, data, place } from "./soundfiles.js";
+import { CARDS, CENSUS, FILES, INDEXES, data, holds, place } from "./soundfiles.js";
 
 const { AO: SOUNDS, AE: EXODDUS } = INDEXES;
 const CALL = { call: "f@8", routine: "plain", effect: "Tick", volume: 35, pitch: 0 };
@@ -602,12 +602,7 @@ test("soundcards: the indexes ask for every sound of the catalogue under each ba
           }
 });
 
-// whether a record holds what an entry's condition asks of it, and whether an entry is made in a
-// level or its ender's part, as the catalogue says them
-const holds = (entry, t) =>
-  [entry.record ?? {}]
-    .flat()
-    .some((set) => Object.entries(set).every(([f, v]) => [v].flat().includes(t.fields[f])));
+// whether an entry is made in a level or its ender's part, as the catalogue says it
 const madeIn = (entry, key) =>
   (entry.levels ?? [key]).includes(key) && !(entry.except ?? []).includes(key);
 

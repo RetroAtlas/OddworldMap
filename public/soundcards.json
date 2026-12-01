@@ -19,7 +19,8 @@
        "pitch": [
         -1,
         1
-       ]
+       ],
+       "hold": 300
       }
      ]
     }
@@ -171,7 +172,8 @@
        "routine": "plain",
        "effect": "PortalOpening",
        "volume": 0,
-       "pitch": -1860
+       "pitch": -1860,
+       "hold": 300
       },
       {
        "call": "00615645bdcd@2168",
@@ -192,7 +194,8 @@
        "routine": "camera",
        "effect": "PortalOpening",
        "volume": 45,
-       "pitch": -1860
+       "pitch": -1860,
+       "hold": 300
       }
      ]
     },
@@ -206,7 +209,8 @@
        "routine": "plain",
        "effect": "PortalOpening",
        "volume": 0,
-       "pitch": -1860
+       "pitch": -1860,
+       "hold": 300
       }
      ]
     }
@@ -381,7 +385,8 @@
        "routine": "plain",
        "effect": "Fire",
        "volume": 40,
-       "pitch": 0
+       "pitch": 0,
+       "hold": 300
       }
      ]
     }
@@ -651,7 +656,8 @@
        "routine": "plain",
        "effect": "Fire",
        "volume": 0,
-       "pitch": 0
+       "pitch": 0,
+       "hold": 300
       }
      ]
     }
@@ -694,7 +700,8 @@
        "routine": "plain",
        "effect": "Gas2",
        "volume": 127,
-       "pitch": 0
+       "pitch": 0,
+       "hold": 300
       }
      ]
     }
@@ -1185,7 +1192,8 @@
        "routine": "plain",
        "effect": "SecurityOrb",
        "volume": 80,
-       "pitch": 0
+       "pitch": 0,
+       "rekey": 15
       }
      ]
     },
@@ -1199,7 +1207,8 @@
        "routine": "plain",
        "effect": "SecurityOrb",
        "volume": 55,
-       "pitch": 0
+       "pitch": 0,
+       "rekey": 15
       }
      ]
     }
@@ -1790,7 +1799,8 @@
        "routine": "pitched",
        "effect": "SecurityOrb",
        "volume": 55,
-       "pitch": -300
+       "pitch": -300,
+       "rekey": 20
       }
      ]
     }
@@ -1889,7 +1899,9 @@
        "routine": "pitched",
        "effect": "SecurityOrb",
        "volume": 55,
-       "pitch": 700
+       "pitch": 700,
+       "rekey": 13,
+       "every": 16
       }
      ]
     }
@@ -2830,7 +2842,8 @@
        "routine": "plain",
        "effect": "PortalOpening",
        "volume": 0,
-       "pitch": -1860
+       "pitch": -1860,
+       "hold": 300
       },
       {
        "call": "cf2bc09926c8@1064",
@@ -2851,7 +2864,8 @@
        "routine": "camera",
        "effect": "PortalOpening",
        "volume": 45,
-       "pitch": -1860
+       "pitch": -1860,
+       "hold": 300
       }
      ]
     },
@@ -2865,7 +2879,8 @@
        "routine": "plain",
        "effect": "PortalOpening",
        "volume": 0,
-       "pitch": -1860
+       "pitch": -1860,
+       "hold": 300
       }
      ]
     }
@@ -3210,7 +3225,10 @@
        "routine": "camera",
        "effect": "DrillMovement",
        "volume": 25,
-       "pitch": 800
+       "pitch": 800,
+       "hold": {
+        "stroke": 56
+       }
       }
      ]
     }
@@ -4334,7 +4352,8 @@
        "routine": "plain",
        "effect": "MinecarMovement",
        "volume": 127,
-       "pitch": 0
+       "pitch": 0,
+       "hold": 300
       }
      ]
     },
@@ -4416,7 +4435,8 @@
        "routine": "plain",
        "effect": "SecurityOrb",
        "volume": 80,
-       "pitch": 0
+       "pitch": 0,
+       "rekey": 15
       }
      ]
     },
@@ -4430,7 +4450,8 @@
        "routine": "plain",
        "effect": "SecurityOrb",
        "volume": 55,
-       "pitch": 0
+       "pitch": 0,
+       "rekey": 15
       }
      ]
     }
@@ -5041,7 +5062,9 @@
        "routine": "pitched",
        "effect": "SecurityOrb",
        "volume": 55,
-       "pitch": 700
+       "pitch": 700,
+       "rekey": 13,
+       "every": 16
       }
      ]
     }
@@ -5140,7 +5163,9 @@
        "routine": "pitched",
        "effect": "SecurityOrb",
        "volume": 55,
-       "pitch": 700
+       "pitch": 700,
+       "rekey": 13,
+       "every": 16
       }
      ]
     }
@@ -5701,7 +5726,11 @@
        "routine": "camera",
        "effect": "WaterFall",
        "volume": 40,
-       "pitch": 0
+       "pitch": 0,
+       "hold": {
+        "MI": 144,
+        "BR": 236
+       }
       }
      ]
     }

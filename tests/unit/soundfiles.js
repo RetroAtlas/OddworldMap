@@ -19,6 +19,11 @@ export const CENSUS = {
   AO: json("tools/data/sound_calls_ao.json"),
   AE: json("tools/data/sound_calls_ae.json"),
 };
+// whether a record holds what an entry's condition asks of it, as the catalogue says it
+export const holds = (entry, t) =>
+  [entry.record ?? {}]
+    .flat()
+    .some((set) => Object.entries(set).every(([f, v]) => [v].flat().includes(t.fields[f])));
 export const place = (g, short, id) => {
   const lvl = data[g].levels.find((l) => l.short === short);
   return { lvl, path: lvl.paths.find((p) => p.id === id) };
