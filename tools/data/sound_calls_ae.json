@@ -10530,7 +10530,18 @@
     "MainMenuController: under update"
    ],
    "routine": "voice",
-   "word": "bu[overlay + (((h[arg0+0x220] << 1) + h[arg0+0x220]) << 2)]",
+   "word": [
+    3,
+    4,
+    5,
+    6,
+    11,
+    12,
+    17,
+    25,
+    26,
+    27
+   ],
    "volume": 0,
    "pitch": 0,
    "object": 0,
@@ -10551,7 +10562,16 @@
     "MainMenuController: under update"
    ],
    "routine": "sligspeak",
-   "word": "bu[overlay + (((h[arg0+0x220] << 1) + h[arg0+0x220]) << 2)]",
+   "word": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8
+   ],
    "volume": 0,
    "pitch": 0,
    "object": 0,
@@ -10572,7 +10592,16 @@
     "MainMenuController: under update"
    ],
    "routine": "glukspeak",
-   "word": "bu[overlay + (((h[arg0+0x220] << 1) + h[arg0+0x220]) << 2)]",
+   "word": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    6,
+    7,
+    8
+   ],
    "volume": 0,
    "pitch": 0,
    "object": 0,

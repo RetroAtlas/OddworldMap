@@ -12,7 +12,7 @@ from oddmap.games import game_setup
 from synthetic import JR_RA, NOP, Assembly, addiu, addu, jal, lbu, lh, lhu, lui, lw, named, ori, sh, sw
 
 LOAD, OVERLAYS = 0x80010000, 0x800A0000
-ZERO, AT, V0, A0, A1, A2, A3, T0, S0, S1, SP, RA = 0, 1, 2, 4, 5, 6, 7, 8, 16, 17, 29, 31
+ZERO, AT, V0, V1, A0, A1, A2, A3, T0, T1, S0, S1, SP, RA = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 16, 17, 29, 31
 GAME = game_setup("AO")
 KNOWN = sound.load_effects("AO", GAME)
 ROWS = KNOWN["SoundEffect"]
@@ -20,6 +20,7 @@ KINDS = max(GAME["tlv_names"]) + 1
 PLACE = {row.name: place for place, row in enumerate(ROWS)}
 DICE = bytes([7, *range(1, 7), 0, *range(8, 256)])
 UXB, BAT, PAUSE = 99, 6, 61          # the types the decomp has for the classes that store one
+MENU = ((0, 3), (1, 5), (0, 7), (0, -1))  # a menu's entries, each a speaker and a word
 UNNAMED = 9                         # a type of record the game has none of
 
 
@@ -44,7 +45,8 @@ def class_routine(base, word, player):
 def routine(*parts, frame=24):
     """a routine's words: a frame about its parts, of which a string marks
     a place and a pair of a register and a place is a branch there where
-    the register holds nothing, or always for the register that never does"""
+    the register holds nothing, or always for the register that never does,
+    and a triple of two registers and a place one where the two are equal"""
     parts = [addiu(SP, SP, -frame), sw(RA, frame - 8, SP), *parts, "out", lw(RA, frame - 8, SP), JR_RA,
              addiu(SP, SP, frame)]
     places, at = {}, 0
@@ -54,8 +56,8 @@ def routine(*parts, frame=24):
         else:
             at += 1
     words = [part for part in parts if not isinstance(part, str)]
-    return [4 << 26 | word[0] << 21 | (places[word[1]] - at - 1) & 0xFFFF if isinstance(word, tuple) else word
-            for at, word in enumerate(words)]
+    return [4 << 26 | word[0] << 21 | (word[1] << 16 if len(word) == 3 else 0) | (places[word[-1]] - at - 1) & 0xFFFF
+            if isinstance(word, tuple) else word for at, word in enumerate(words)]
 
 
 def room(code, words):
@@ -182,7 +184,7 @@ def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, r
 
 
 def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, far=False, orbs=False, balls=None,
-            classes=False, abe=None):
+            classes=False, abe=None, menu=False):
     """(an overlay of the classes a level links, its factories by the type
     of record): the hint fly's class, whose update calls the routine that
     sounds, a class with a table of its own routines, one of which sounds,
@@ -203,7 +205,18 @@ def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, fa
     its word second, a routine that hands it word 2, and one that names the
     word past the table; and where `abe`, the factory of Abe's record, which
     makes the executable's object of another type and its UXB, that one
-    first, or for "late" last"""
+    first, or for "late" last; and where `menu`, a table of four entries of
+    twelve bytes, a half at four naming a speaker and a byte at six a word,
+    with a routine that switches on the half of the entry its object's half
+    at 0x20 picks, its first case handing the executable's voice routine the
+    entry's word, which reads the word's half by that entry and another
+    field by another, and the third entry's word by its address, for
+    "halves" another half by that entry, for "guarded" leaving before its
+    switch where the index is none or the entry's word half -1, and for
+    "tested" where the field by the other index is none, the index 2 or the
+    word half -1, with -1 the first register, and on the entry's word half
+    as 7 to where it leads either way and on its 3 where some way goes
+    around; and one that names the word past the table"""
     code = Assembly(OVERLAYS, bytes(16 + 4 * pad))
     emit = code.emit
     plain, pitched, roll, leaf, mono = (found[name] for name in ("plain", "pitched", "roll", "leaf", "mono"))
@@ -213,6 +226,8 @@ def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, fa
     hut = room(code, 4) if balls == "hut" else None
     slid = code.at + len(code.data) if classes else None
     code.data += (rows("slog") + bytes(8)) * bool(classes)
+    framed = code.at + len(code.data) if menu else None
+    code.data += (b"".join(struct.pack("<I4h", 0, speaker, word, 0, 0) for speaker, word in MENU) + bytes(16)) * bool(menu)
     struct.pack_into(GAME["effect_row"], code.data, sung - code.at, 0, 7, 62, 99, -2, 2)
     hum, factories = PLACE["HintFly"], {}
     factories["UXB"] = emit(*routine(jal(leaf), ori(A0, ZERO, 0x1B0), jal(found["built"]), move(A0, V0)))
@@ -266,6 +281,30 @@ def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, fa
         sll(V0, S0, 2), *named(A0, sung), addu(A0, A0, V0), ori(A1, ZERO, 0), ori(A2, ZERO, 0), jal(mono),
         ori(A3, ZERO, 0)))
     factories["Bat"] = emit(*routine(jal(leaf), NOP, jal(hung), move(A0, V0)))
+    if menu:
+        picked = (lh(V1, 0x20, A0), sll(V0, V1, 1), addu(V0, V0, V1), sll(V0, V0, 2))
+        jumps = framed + 12 * len(MENU) + 8
+        aside = (lh(V1, 0x24, A0), sll(V0, V1, 1), addu(V0, V0, V1), sll(V0, V0, 2), lui(AT, (framed + 0x8008) >> 16),
+                 addu(AT, AT, V0), lh(T0, framed + 8, AT), lui(AT, (framed + 0x801E) >> 16), lh(T0, framed + 30, AT))
+        twice = (*picked, lui(AT, (framed + 0x800A) >> 16), addu(AT, AT, V0), lh(T0, framed + 10, AT))
+        guards = {"guarded": (((V1, "out"), NOP), (addiu(T1, ZERO, -1), (T0, T1, "out"), NOP)),
+                  "tested": ((addiu(T1, ZERO, 2), (V1, T1, "out"), NOP),
+                             (addiu(T1, ZERO, -1), (T1, T0, "out"), NOP, addiu(T1, ZERO, 7), (T0, T1, "on"), NOP, "on",
+                              (A2, "around"), NOP, addiu(T1, ZERO, 3), (T0, T1, "out"), NOP, "around"))}
+        guards = guards.get(menu, ((), ()))
+        if menu == "tested":
+            aside = (*aside[:7], (T0, "out"), NOP, *aside[7:])
+        switched = routine(*aside, *(twice if menu == "halves" else ()), *picked, *guards[0],
+                           lui(AT, (framed + 0x8006) >> 16), addu(AT, AT, V0), lh(T0, framed + 6, AT), *guards[1],
+                           *picked, lui(AT, (framed + 0x8004) >> 16), addu(AT, AT, V0), lh(A1, framed + 4, AT),
+                           sll(A2, A1, 2), lui(AT, (jumps + 0x8000) >> 16), addu(AT, AT, A2), lw(V0, jumps, AT), NOP,
+                           V0 << 21 | 8, NOP, *picked, lui(AT, (framed + 0x8006) >> 16),
+                           addu(AT, AT, V0), lbu(A0, framed + 6, AT), ori(A1, ZERO, 0), ori(A2, ZERO, 0),
+                           jal(found["speak"]), move(A3, ZERO))
+        at = emit(*switched)
+        struct.pack_into("<2I", code.data, jumps - code.at, at + 4 * (switched.index(V0 << 21 | 8) + 2),
+                         at + 4 * (len(switched) - 3))
+        emit(*routine(*named(V0, framed + 12 * len(MENU)), lw(V0, 0, V0)))
     if abe:
         both = [(jal(leaf), NOP, jal(found["pauser"]), move(A0, V0)), (jal(leaf), NOP, jal(found["built"]), move(A0, V0))]
         factories["AbeStart"] = emit(*routine(*(w for part in (both[::-1] if abe == "late" else both) for w in part)))

@@ -245,6 +245,14 @@ class Values(unittest.TestCase):
                          [("tab", "bu", 0x80012345, ("arg", 1)), ("arg", 1)])
 
 
+class Branches(unittest.TestCase):
+    def test_what_a_branch_on_two_registers_compares_is_kept_by_its_address(self):
+        made, _sites = passed(addiu(V0, ZERO, -1), beq(A0, V0, 2), NOP, bne(A1, ZERO, 1), NOP, NOP, j(LOAD + 32), NOP)
+        self.assertEqual({at - LOAD: (equal, flow.text(x), flow.text(y), taken - LOAD, past - LOAD)
+                          for at, (equal, x, y, taken, past) in made.branches.items()},
+                         {4: (True, "arg0", "-1", 16, 12), 12: (False, "arg1", "0", 20, 20)}, "a jump compares nothing")
+
+
 class Handed(unittest.TestCase):
     def test_a_literal_is_read_in_the_delay_slot_and_ahead_of_the_call(self):
         made, (site,) = passed(ori(A0, ZERO, 60), addiu(A2, ZERO, -127), jal(CALLED), ori(A1, ZERO, 35))

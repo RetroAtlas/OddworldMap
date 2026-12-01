@@ -9,6 +9,7 @@ A call is told apart by the words of the routine it lies in, what linking
 moves masked, and by its place in them, so that a routine linked into many
 overlays is one row naming them."""
 import collections
+import itertools
 import json
 import struct
 
@@ -503,6 +504,59 @@ class Census:
                 for entry, site in sorted(unit.callers.get(routine, ())):
                     yield name, entry, site, (home, routine)
 
+    def entries(self, name, entry, site, value):
+        """the numbers a word a routine hands is where it loads it, a byte
+        of a table of entries in its unit by an index made of what it loads,
+        in a case of a switch on a half of the same entry: the bytes the
+        entries hold there whose half is a place of the switch's table that
+        names the block of the call, the table running to the first address
+        past its first entry that the unit's code names, but for what the
+        routine alone names, and of those the entries a way to the call can
+        come with, by the comparisons of the entry's index or a field of it
+        with a number that every way to the call passes; None for a word of
+        any other shape"""
+        unit, made = self.linked.units[name], self.linked.units[name].flow(entry)
+        (part, *more) = flow.alternatives(value)
+        if more or part[0] != "tab" or part[1] not in ("b", "bu") or not unit.img.holds(part[2]):
+            return None
+        word, index = part[2], part[3]
+        stride = flow.substituted(index, lambda inner: flow.lit(1) if inner[0] in ("load", "at", "tab") else None)
+        loaded = {inner for held in made.loads.values() for inner in flow.alternatives(held)}
+        halves = {inner[1:3] for inner in loaded if inner[0] == "tab" and inner[1] in ("h", "hu") and
+                  inner[3] == index and inner[2] != word and stride[0] == "lit" and abs(inner[2] - word) < stride[1]}
+        block = next((first for first, last in made.spans.items() if first <= site <= last), None)
+        places = set()
+        for inner in loaded:
+            at = inner[2] if inner[0] == "tab" and inner[1] == "w" else None
+            for place in itertools.count():
+                if at is None or not unit.holds(at) or not made.start <= unit.word(at) <= made.end:
+                    break
+                places |= {place} if unit.word(at) == block else set()
+                at += 4
+        if len(halves) != 1 or not places:
+            return None
+        (kind, half), stride = halves.pop(), stride[1]
+        start = min(word, half)
+        bound = next((at for at in sorted(set(unit.built) | set(unit.named)) if at >= start + stride
+                      and not unit.namers(at) <= {entry}), unit.img.end)
+        picked = {inner for inner in flow.leaves(index) if inner[0] in ("load", "at", "tab")}
+        tested = [(value, number, equal) for value, number, equal in _held(made, block)
+                  if value in picked and len(picked) == 1 or value[0] == "tab" and value[1] in WIDTHS
+                  and value[3] == index and abs(value[2] - word) < stride]
+
+        def reached(at):
+            for value, number, equal in tested:
+                got = at // stride if value in picked else _read(unit.img, value[1], value[2] + at)
+                if ((got - number) % (1 << 32) == 0) != equal:
+                    return False
+            return True
+        out = None
+        for at in range(0, bound - max(word + 1, half + 2) + 1, stride):
+            if _read(unit.img, kind, half + at) in places and reached(at):
+                held = flow.lit(_read(unit.img, part[1], word + at))
+                out = held if out is None else flow.join(out, held)
+        return out
+
     def row(self, name, entry, site, routine):
         """a call as a row of the table, less the units it lies in"""
         unit = self.linked.units[name]
@@ -520,6 +574,8 @@ class Census:
         built = {}
         for k, what in enumerate(handed):
             value = self.followed(name, entry, flow.argument(state, k))
+            if what == "word":
+                value = self.entries(name, entry, site, value) or value
             row[what] = self.said(name, value, named, what)
             given = self.constructed(name, entry, value) if what in SAID else None
             if given is not None:
@@ -586,6 +642,42 @@ class Census:
                 row[what] if isinstance(row.get(what), list) else [row.get(what)])}
             if said & set(words):
                 yield row, self.places[row["function"], row["at"]]
+
+
+def _held(made, block):
+    """the comparisons of a value with a number that every way to a block of
+    a function passes, each on the one side of it that leads there: (the
+    value, the number, whether the way finds the two equal)"""
+    def after(lead):
+        out, front = {lead}, [lead]
+        while front:
+            for led in made.edges.get(front.pop(), ()):
+                if led not in out:
+                    out.add(led)
+                    front.append(led)
+        return out
+    out = []
+    for at, (equal, x, y, taken, past) in sorted(made.branches.items()):
+        value, number = (x, y) if y[0] == "lit" else (y, x)
+        first = next(first for first, last in made.spans.items() if first <= at <= last)
+        if number[0] != "lit" or value[0] == "lit" or first == block:
+            continue
+        around, front = {made.start}, [made.start] if made.start != first else []
+        while front:
+            for led in made.edges.get(front.pop(), ()):
+                if led != first and led not in around:
+                    around.add(led)
+                    front.append(led)
+        sides = [block in after(lead) for lead in (taken, past)]
+        if block not in around and sides.count(True) == 1:
+            out.append((value, number[1], equal == sides[0]))
+    return out
+
+
+def _read(img, kind, at):
+    """a byte or a half of an image, signed as a load of its kind reads it"""
+    held = img.data[img.offset(at):img.offset(at) + WIDTHS[kind]]
+    return int.from_bytes(held, "little", signed=kind in ("b", "h"))
 
 
 def _coded(w):

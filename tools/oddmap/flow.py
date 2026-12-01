@@ -38,7 +38,7 @@ ARITHMETIC = {32: "+", 33: "+", 34: "-", 35: "-", 36: "&", 37: "|", 38: "^", 39:
 CUTS = {"b": "s8", "bu": "u8", "h": "s16", "hu": "u16"}
 WITHIN = {("u8", "s16"), ("u8", "u16"), ("s8", "s16")}
 
-Flow = collections.namedtuple("Flow", "start end calls stores loads edges spans")
+Flow = collections.namedtuple("Flow", "start end calls stores loads edges spans branches")
 
 
 def lit(n):
@@ -418,9 +418,10 @@ def _leads(space, start, end, value):
     return sorted(out)
 
 
-def _walk(space, start, end, words, leaders, taken, first, state):
+def _walk(space, start, end, words, leaders, taken, first, state, compared=None):
     """a block walked from a state: (the state it leaves, where it leads,
-    the address past it, and the calls, stores and loads it makes)"""
+    the address past it, and the calls, stores and loads it makes), with
+    what a branch on two registers that ends it compares put in `compared`"""
     state, a, leads, calls, stores, loads = state.copy(), first, None, {}, {}, {}
     while leads is None and a in words:
         w = words[a]
@@ -435,6 +436,8 @@ def _walk(space, start, end, words, leaders, taken, first, state):
             _through(space, calls[a], state)
             a += 8
         elif code in (1, 2, 4, 5, 6, 7) or (code == 0 and fn == 8):
+            if code in (4, 5) and compared is not None:
+                compared[a] = (code == 4, through, state.get(rt), branch, a + 8)
             _step(state, words.get(a + 4, 0), a + 4, taken, stores, loads)
             if code == 2:
                 leads = [target]
@@ -463,8 +466,10 @@ def run(space, start, end):
     target, or None for one through a register; what it stores off its
     frame, by the store's address, as the value stored through, the offset,
     the value stored and its width; what it loads, by the load's address;
-    and its blocks, each by its first address, as where it leads and the
-    address it ends on"""
+    its blocks, each by its first address, as where it leads and the
+    address it ends on; and what each branch on two registers compares, by
+    the branch's address, as whether it is taken on their being equal, the
+    two values and where it leads taken and not"""
     words = {a: space.word(a) for a in range(start, end + 8, 4)}
     leaders, taken = {start}, set()
     for a, w in words.items():
@@ -474,14 +479,19 @@ def run(space, start, end):
             leaders.add(a & 0xF0000000 | (w & 0x3FFFFFF) << 2)
     while True:
         known = (set(leaders), set(taken))
-        ins, calls, stores, loads, edges, spans = {start: _entered()}, {}, {}, {}, {}, {}
+        ins, calls, stores, loads, edges, spans, branches = {start: _entered()}, {}, {}, {}, {}, {}, {}
         work = [start]
         while work:
             first = work.pop()
             state = leads = None
-            made, kept, read = {}, {}, {}
+            made, kept, read, judged = {}, {}, {}, {}
             for walked in _walks(ins[first], _reads(words, first, leaders, ins[first])):
-                left, led, a, called, stored, loaded = _walk(space, start, end, words, leaders, taken, first, walked)
+                compared = {}
+                left, led, a, called, stored, loaded = _walk(space, start, end, words, leaders, taken, first, walked,
+                                                             compared)
+                for pc, (equal, x, y, led_to, past) in compared.items():
+                    judged[pc] = (equal, join(judged[pc][1], x), join(judged[pc][2], y), led_to, past) \
+                        if pc in judged else (equal, x, y, led_to, past)
                 state = left if state is None else state.joined(left) or state
                 leads = led if leads is None else list(dict.fromkeys(leads + (led or [])))
                 for site, (target, at) in called.items():
@@ -494,6 +504,7 @@ def run(space, start, end):
             calls.update(made)
             stores.update(kept)
             loads.update(read)
+            branches.update(judged)
             edges[first], spans[first] = [lead for lead in leads or () if lead in words], a - 4
             for lead in edges[first]:
                 joined = ins[lead].joined(state) if lead in ins else state.copy()
@@ -501,7 +512,7 @@ def run(space, start, end):
                     ins[lead] = joined
                     work.append(lead)
         if known == (leaders, taken):
-            return Flow(start, end, calls, stores, loads, edges, spans)
+            return Flow(start, end, calls, stores, loads, edges, spans, branches)
 
 
 def text(value, named=lambda value: None):

@@ -544,6 +544,36 @@ class Classes(unittest.TestCase):
                                                   "argument 0, where the census reads its word as 1"):
             self.made({**CLASSED, "voice": ("volume", "word", "pitch", "object")})
 
+    def test_a_word_a_menu_takes_from_a_table_by_its_switch_is_the_words_of_the_entries_its_case_takes(self):
+        made, found = census(CLASSED, classes=True, overlays={**ALIKE, "F1.OVL": {"flies": False, "menu": True}})
+        (said,) = [row for row in made.table()["calls"] if row["routine"] == "voice" and row["linked"] == ["F1.OVL"]]
+        self.assertEqual({what: said[what] for what in ("word", "volume", "pitch", "object")},
+                         {"word": [3, 7, 255], "volume": 0, "pitch": 0, "object": 0},
+                         "the words of the entries whose speaker is the case's, -1 as the byte loaded reads it")
+        unit = made.linked.units["F1.OVL"]
+        (menu,) = [entry for entry, _site in unit.callers[found["speak"]]]
+        site = [site for site, target in unit.calls[menu] if target == found["speak"]][0]
+        held = unit.flow(menu).calls[site][1]
+        self.assertIsNone(made.entries("F1.OVL", menu, site, flow.lit(3)), "a word of another shape")
+        word = flow.argument(held, 0)
+        self.assertEqual(made.entries("F1.OVL", menu, site, word), flow.join(flow.join(flow.lit(3), flow.lit(7)),
+                                                                             flow.lit(255)))
+        self.assertIsNone(made.entries("F1.OVL", menu, menu + 8, word), "a call in no case of the switch")
+        self.assertIsNone(made.entries("F1.OVL", menu, site, (*word[:3], flow.lit(12))), "by a numeric index")
+        other = flow.op("<<", ("load", "h", ("arg", 0), 0x24), flow.lit(2))
+        self.assertIsNone(made.entries("F1.OVL", menu, site, (*word[:3], other)), "by an index no half is read by")
+        made, _found = census(CLASSED, classes=True, overlays={**ALIKE, "F1.OVL": {"flies": False, "menu": "guarded"}})
+        (said,) = [row for row in made.table()["calls"] if row["routine"] == "voice" and row["linked"] == ["F1.OVL"]]
+        self.assertEqual(said["word"], 7, "the first entry, which an index of none leaves before, and -1 passed over")
+        made, _found = census(CLASSED, classes=True, overlays={**ALIKE, "F1.OVL": {"flies": False, "menu": "tested"}})
+        (said,) = [row for row in made.table()["calls"] if row["routine"] == "voice" and row["linked"] == ["F1.OVL"]]
+        self.assertEqual(said["word"], 3, "the third entry left before by its index and the fourth by its word, the "
+                                          "comparisons a way goes around or leads past either way and the field by "
+                                          "another index passed over")
+        made, _found = census(CLASSED, classes=True, overlays={**ALIKE, "F1.OVL": {"flies": False, "menu": "halves"}})
+        (said,) = [row for row in made.table()["calls"] if row["routine"] == "voice" and row["linked"] == ["F1.OVL"]]
+        self.assertRegex(said["word"], r"^bu\[overlay \+ ", "two halves of the entry read by its index, either the switch's")
+
     def test_where_finds_the_calls_of_a_classs_routine(self):
         made, found = self.made()
         made.table()
