@@ -30,6 +30,18 @@ CALLS = {
 }
 PLAYERS = {"mono": ("row", "volume", "low", "high"), "stereo": ("row", "left", "right", "low", "high"),
            "note": ("block", "program", "note", "volume", "low", "high")}
+# what each class's routine is handed, by its table's short name: a member routine opens on its object
+HANDED = {
+    "AO": {"move": ("word", "volume", "pitch", "object"), "voice": ("word", "volume", "pitch", "object"),
+           "sligmove": ("object", "word"), "sligspeak": ("word", "volume", "pitch", "object"),
+           "slog": ("object", "word"), "scrab": ("object", "word", "volume", "pitch", "direction"),
+           "paramite": ("object", "word"), "elum": ("word", "object")},
+    "AE": {"move": ("word", "volume", "pitch", "object"), "voice": ("word", "volume", "pitch", "object"),
+           "sligmove": ("word", "object"), "sligspeak": ("word", "volume", "pitch", "object"),
+           "slog": ("object", "word"), "scrab": ("object", "word", "volume", "pitch", "direction"),
+           "paramite": ("object", "word", "pitch"), "fleech": ("object", "word"), "glukstep": ("word", "object"),
+           "glukspeak": ("word", "volume", "pitch", "object")},
+}
 WHOLE = {"s8": range(-0x80, 0x80), "u8": range(0x100), "s16": range(-0x8000, 0x8000), "u16": range(0x10000)}
 WIDTHS = {"b": 1, "bu": 1, "h": 2, "hu": 2, "w": 4}
 SAID = ("volume", "pitch", "left", "right")  # the numbers of a sound, which a row also gives as its object is made
@@ -129,12 +141,25 @@ def orders(made, events, site):
 
 
 class Census:
-    """the calls for a sound in a game's linked code"""
-    def __init__(self, linked):
+    """the calls for a sound in a game's linked code, `handing` saying what
+    each class's routine is handed by its table's short name"""
+    def __init__(self, linked, handing=None):
         self.linked, self.fmt = linked, linked.game["effect_row"]
-        known = sound.load_effects(linked.key, linked.game)["SoundEffect"]
-        self.code = code(linked.exe, sound.table(linked.executables[0], known, self.fmt), self.fmt, linked.key)
+        self.handing = HANDED[linked.key] if handing is None else handing
+        known = sound.load_effects(linked.key, linked.game)
+        self.code = code(linked.exe, sound.table(linked.executables[0], known["SoundEffect"], self.fmt), self.fmt,
+                         linked.key)
         self.words = collections.Counter(row.name for row in self.code.rows)
+        players = {routine for routine, (name, _handed) in self.code.routines.items() if name in ("mono", "stereo")}
+        self.tables = sound.classes(linked.units, players, self.code.table, self.fmt,
+                                    {short: known[short] for short in self.handing})
+        self.classes = {}
+        for short, table in self.tables.items():
+            for (name, entry), k in sorted(table.routines.items()):
+                if self.handing[short].index("word") != k:
+                    raise RuntimeError(f"{name}: the routine at {entry:#x} indexes the table of {short} by argument "
+                                       f"{k}, where the census reads its word as {self.handing[short].index('word')}")
+                self.classes[name, entry] = short
         self._lead()
         self.dicing = self._dicing()
         self._handed_to, self._made = {}, {}
@@ -455,8 +480,10 @@ class Census:
     def sites(self):
         """(a unit's name, a routine of it, a call it makes for a sound, the
         routine called) for every such call in the units, the calls the
-        routines themselves make left out. A routine reached any other way
-        is refused: jumped to, or its address held as a word or built."""
+        routines that play an effect themselves make left out: to those, in
+        every unit, and to a class's routine, by (its unit, its address), in
+        its unit and every unit loaded above it. A routine reached any other
+        way is refused: jumped to, or its address held as a word or built."""
         for name, unit in sorted(self.linked.units.items()):
             for routine in sorted(self.code.routines):
                 jumped = 2 << 26 | routine >> 2 & 0x3FFFFFF
@@ -466,6 +493,15 @@ class Census:
                 for entry, site in sorted(unit.callers.get(routine, ())):
                     if name != "EXE" or entry not in self.code.routines:
                         yield name, entry, site, routine
+            for (home, routine), short in sorted(self.classes.items()):
+                if self._holder(name, routine) != (home, routine):
+                    continue
+                jumped = 2 << 26 | routine >> 2 & 0x3FFFFFF
+                if routine in unit.built or routine in unit.words or jumped in unit.words:
+                    raise RuntimeError(f"{name} reaches the routine of {short} at {routine:#x} otherwise than by a "
+                                       "call, which the census cannot read")
+                for entry, site in sorted(unit.callers.get(routine, ())):
+                    yield name, entry, site, (home, routine)
 
     def row(self, name, entry, site, routine):
         """a call as a row of the table, less the units it lies in"""
@@ -476,7 +512,8 @@ class Census:
         made = unit.flow(entry)
         if site not in made.calls:
             raise RuntimeError(f"{name}: no path of the routine at {entry:#x} reaches its call at {site:#x}")
-        role, handed = self.code.routines[routine]
+        role = self.classes.get(routine)
+        role, handed = (role, self.handing[role]) if role else self.code.routines[routine]
         named, rolls = self.reader(name, entry)
         state = made.calls[site][1]
         row = {"owners": self.owners(name, entry), "routine": role}
@@ -530,6 +567,8 @@ class Census:
         return {
             "effects": {self.word(place): {"volume": row.volume, "pitch": [row.pitch_min, row.pitch_max]}
                         for place, row in enumerate(self.code.rows) if self.word(place) in said},
+            "classes": {short: [{"volume": row.volume, "pitch": [row.pitch_min, row.pitch_max]}
+                                for row in self.tables[short].rows] for short in self.handing},
             "paths": {short: {str(path): {"classes": names[0], "factories": linked.factories[level, path][0].name}
                               for (level, path), names in sorted(linked.paths.items()) if level == short}
                       for short in sorted({short for short, _path in linked.paths})},
@@ -539,9 +578,10 @@ class Census:
 
     def where(self, words):
         """(a row, the places its call lies at) for the rows of a table
-        made that an object named owns or that name an effect named"""
+        made that an object named owns, that name an effect named or that
+        call the routine of a class named"""
         for row in self.calls:
-            said = {owner.split(": ")[0] for owner in row["owners"]}
+            said = {owner.split(": ")[0] for owner in row["owners"]} | ({row["routine"]} & set(self.handing))
             said |= {word for what in ("effect", "row") for word in (
                 row[what] if isinstance(row.get(what), list) else [row.get(what)])}
             if said & set(words):

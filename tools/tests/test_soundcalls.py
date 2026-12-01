@@ -21,16 +21,17 @@ from oddmap.exe import Image  # noqa: E402
 from oddmap.games import GAMES, game_setup  # noqa: E402
 from oddmap.objects import Linked, Unit  # noqa: E402
 from oddmap.paths import HERE, SITE  # noqa: E402
-from oddmap.soundcalls import CALLS, PLAYERS, Census  # noqa: E402
+from oddmap.soundcalls import CALLS, HANDED, PLAYERS, Census  # noqa: E402
 from linked import A0, A1, LOAD, OVERLAYS, V0, ZERO, routine  # noqa: E402
 from synthetic import jal, ori  # noqa: E402
 
 ROLL, PLAY = 0x80020000, 0x80030000
 
 
-def census(**shape):
+def census(handing=None, **shape):
+    """a census of the game made up, with the classes `handing` names"""
     executables, blobs, load, found = linked.game(**shape)
-    return Census(Linked("AO", executables, blobs, load)), found
+    return Census(Linked("AO", executables, blobs, load), handing or {}), found
 
 
 def told(table):
@@ -174,6 +175,7 @@ class Tables(unittest.TestCase):
                         "Leaf": {"volume": 50, "pitch": [-2, -2]}, "Bat1": {"volume": 20, "pitch": [-127, 127]},
                         "Bat2": {"volume": 20, "pitch": [-127, 127]}, "Alarm": {"volume": 70, "pitch": [-900, -900]},
                         "HintFly": {"volume": 50, "pitch": [-127, 127]}, "LeverPull": {"volume": 60, "pitch": [0, 0]}},
+            "classes": {},
             "paths": {"D1": {"1": {"classes": "D1.OVL", "factories": "D1.OVL"}},
                       "F1": {"3": {"classes": "F1.OVL", "factories": "F1.OVL"}},
                       "R1": {"1": {"classes": "R1.OVL", "factories": "R1.OVL"},
@@ -226,7 +228,7 @@ class Tables(unittest.TestCase):
         first, second = (soundcalls.written(census()[0].table()) for _ in range(2))
         self.assertEqual(first, second)
         self.assertEqual(first, json.dumps(json.loads(first), indent=1) + "\n")
-        self.assertEqual(list(json.loads(first)), ["effects", "paths", "builds", "calls"])
+        self.assertEqual(list(json.loads(first)), ["effects", "classes", "paths", "builds", "calls"])
         self.assertEqual(list(json.loads(first)["calls"][1]),
                          ["owners", "routine", "effect", "volume", "object", "dice", "function", "at", "linked"])
         self.assertRegex(json.loads(first)["calls"][0]["function"], "^[0-9a-f]{12}$")
@@ -490,6 +492,65 @@ class Tables(unittest.TestCase):
         self.assertFalse(soundcalls._coded(0x800A5364))
 
 
+CLASSED = {short: HANDED["AO"][short] for short in ("voice", "slog")}
+ALIKE = {"R1.OVL": {"classes": True}, "D1.OVL": {"classes": True}, "F1.OVL": {"flies": False}}
+
+
+class Classes(unittest.TestCase):
+    """the calls of a class's routine, over the game made up with Oddysee's
+    voice table of the executable's and its Slog's in two overlays that link
+    them at one address"""
+    def made(self, handing=CLASSED, **shape):
+        return census(handing, classes=True, overlays=ALIKE, **shape)
+
+    def test_a_call_of_a_classs_routine_is_a_row_of_its_tables_short_name_and_the_tables_rows_beside_the_effects(self):
+        made, found = self.made()
+        table = made.table()
+        self.assertEqual(list(table), ["effects", "classes", "paths", "builds", "calls"])
+        self.assertEqual(list(table["classes"]), list(CLASSED))
+        self.assertEqual(table["classes"], {short: [{"volume": row.volume, "pitch": [row.pitch_min, row.pitch_max]}
+                                                    for row in linked.KNOWN[short]] for short in CLASSED})
+        bare = sorted(({key: held for key, held in row.items() if key != "function"} for row in table["calls"]
+                       if row["routine"] in CLASSED), key=lambda row: row["routine"])
+        self.assertEqual(bare, [
+            {"owners": [], "routine": "slog", "object": "computed", "word": 2, "at": 16,
+             "linked": ["D1.OVL", "R1.OVL"]},
+            {"owners": [], "routine": "voice", "word": 3, "volume": 0, "pitch": 0, "object": 0, "at": 20,
+             "linked": ["EXE"]}])
+        (spoken,) = [row for row in table["calls"] if row["routine"] == "mono" and row["row"] == f"rows[{found['voiced']:#x}]"]
+        self.assertEqual({what: spoken[what] for what in ("volume", "low", "high")}, {"volume": 0, "low": 0, "high": 0})
+
+    def test_a_classs_routine_is_read_in_its_own_unit_and_the_units_above_it_alone(self):
+        made, found = self.made()
+        made.table()
+        unit = made.linked.units["R1.OVL"]
+        (slide,) = [entry for (name, entry), short in made.classes.items() if short == "slog" and name == "R1.OVL"]
+        self.assertEqual(made.classes, {("EXE", found["speak"]): "voice", ("R1.OVL", slide): "slog",
+                                        ("D1.OVL", slide): "slog"})
+        (caller,) = [entry for entry, _site in unit.callers[slide]]
+        self.assertEqual(made.places[unit.shape(caller), 16], [("D1.OVL", caller, caller + 16),
+                                                                ("R1.OVL", caller, caller + 16)])
+        self.assertEqual(made.places[made.linked.exe.shape(found["hail"]), 20],
+                         [("EXE", found["hail"], found["hail"] + 20)])
+
+    def test_a_classs_routine_reached_otherwise_than_by_a_call_is_refused(self):
+        made, found = self.made(held="class")
+        with self.assertRaisesRegex(RuntimeError, f"EXE reaches the routine of voice at {found['speak']:#x} otherwise "
+                                                  "than by a call, which the census cannot read"):
+            made.table()
+
+    def test_a_classs_routine_indexing_its_table_by_another_argument_than_its_word_is_refused(self):
+        with self.assertRaisesRegex(RuntimeError, "EXE: the routine at 0x[0-9a-f]+ indexes the table of voice by "
+                                                  "argument 0, where the census reads its word as 1"):
+            self.made({**CLASSED, "voice": ("volume", "word", "pitch", "object")})
+
+    def test_where_finds_the_calls_of_a_classs_routine(self):
+        made, found = self.made()
+        made.table()
+        self.assertEqual([(row["routine"], places) for row, places in made.where(["voice"])],
+                         [("voice", [("EXE", found["hail"], found["hail"] + 20)])])
+
+
 class Refusals(unittest.TestCase):
     def test_a_routine_reached_otherwise_than_by_a_call_is_refused(self):
         for held in ("word", "built", "jumped"):
@@ -514,7 +575,7 @@ class Refusals(unittest.TestCase):
         other, _blobs, _load, _found = linked.game(volume=36)
         refusal = f"the discs' executables differ in the routine at {found['update']:#x}, which calls for a sound"
         with self.assertRaisesRegex(RuntimeError, refusal):
-            Census(Linked("AO", executables + other, blobs, load)).table()
+            Census(Linked("AO", executables + other, blobs, load), {}).table()
         image = Image(executables[0])
 
         def ends(routine):
@@ -523,7 +584,7 @@ class Refusals(unittest.TestCase):
         def differing(at):
             changed = bytearray(executables[0])
             changed[at] ^= 1
-            return Census(Linked("AO", executables + [bytes(changed)], blobs, load)).table()
+            return Census(Linked("AO", executables + [bytes(changed)], blobs, load), {}).table()
         (first, last), (_begun, ended) = ends("update"), ends("echo")
         for at in (first, first + 3, last, last + 3):
             with self.assertRaisesRegex(RuntimeError, refusal, msg=at - first):
@@ -539,7 +600,8 @@ class Tool(unittest.TestCase):
         out = io.StringIO()
         with mock.patch.object(sound_calls, "Disc", lambda image: image), \
                 mock.patch.object(sound_calls.Linked, "read", lambda discs, key: made or census()[0].linked), \
-                mock.patch.dict(sound_calls.os.environ, {"ODDWORLD_DISC_AO": ""}), contextlib.redirect_stdout(out), \
+                mock.patch.dict(sound_calls.os.environ, {"ODDWORLD_DISC_AO": ""}), \
+                mock.patch.dict(soundcalls.HANDED, {"AO": {}}), contextlib.redirect_stdout(out), \
                 contextlib.redirect_stderr(out):
             sound_calls.main(["--game", "AO", *argv])
         return out.getvalue()
@@ -578,10 +640,20 @@ class Tool(unittest.TestCase):
 class Committed(unittest.TestCase):
     """the tables as committed: their shape, and the effects they name to
     the cache of the decomp's rows"""
-    COUNTED = {"AO": (333, 154, {"plain": 160, "pitched": 129, "camera": 27, "sided": 4, "mono": 7, "stereo": 5,
-                                 "note": 1}),
-               "AE": (404, 188, {"plain": 179, "pitched": 161, "camera": 37, "sided": 4, "mono": 10, "stereo": 11,
-                                 "note": 2})}
+    COUNTED = {"AO": (606, 280, {"plain": 160, "pitched": 129, "camera": 27, "sided": 4, "mono": 7, "stereo": 5,
+                                 "note": 1, "move": 91, "voice": 80, "elum": 23, "sligspeak": 22, "slog": 20,
+                                 "scrab": 14, "sligmove": 12, "paramite": 11}),
+               "AE": (684, 346, {"plain": 179, "pitched": 161, "camera": 37, "sided": 4, "mono": 10, "stereo": 11,
+                                 "note": 2, "move": 74, "voice": 51, "sligspeak": 29, "fleech": 25, "paramite": 24,
+                                 "slog": 22, "scrab": 20, "sligmove": 19, "glukspeak": 12, "glukstep": 4})}
+    LENGTHS = {"AO": {"move": 30, "voice": 19, "sligmove": 6, "sligspeak": 13, "slog": 20, "scrab": 9, "paramite": 9,
+                      "elum": 12},
+               "AE": {"move": 30, "voice": 29, "sligmove": 17, "sligspeak": 15, "slog": 19, "scrab": 9, "paramite": 10,
+                      "fleech": 17, "glukstep": 3, "glukspeak": 12}}
+    # the numbers a call's word is followed to past its class's table, each one its routine replaces on that branch
+    PAST = {"AO": {}, "AE": {"ec4d432544ad@144": [232]}}
+    # the rows of a class's table its disc leaves empty where the decomp has one
+    EMPTIED = {"AO": {"voice": [1, 2]}, "AE": {}}
 
     def tables(self):
         for key in sorted(GAMES):
@@ -591,11 +663,11 @@ class Committed(unittest.TestCase):
     def test_a_table_is_as_a_run_writes_it(self):
         for key, _game, text, table in self.tables():
             self.assertEqual(text, soundcalls.written(table), key)
-            self.assertEqual(list(table), ["effects", "paths", "builds", "calls"], key)
+            self.assertEqual(list(table), ["effects", "classes", "paths", "builds", "calls"], key)
 
     def test_a_row_is_its_routines_arguments_between_its_owners_and_where_it_lies(self):
         for key, _game, _text, table in self.tables():
-            handed = {**CALLS[key], **PLAYERS}
+            handed = {**CALLS[key], **PLAYERS, **HANDED[key]}
             for row in table["calls"]:
                 where = f"{key} {row['function']}+{row['at']}"
                 dice = ["dice"] if "dice" in row else []
@@ -649,6 +721,25 @@ class Committed(unittest.TestCase):
                     parts = row.get(what, [])
                     named |= set(parts if isinstance(parts, list) else [parts]) & set(known)
             self.assertEqual(named, set(table["effects"]), key)
+
+    def test_a_classs_table_is_its_rows_at_the_discs_length_and_a_word_past_it_is_one_listed(self):
+        for key, game, _text, table in self.tables():
+            known = sound.load_effects(key, game)
+            self.assertEqual({short: len(rows) for short, rows in table["classes"].items()}, self.LENGTHS[key], key)
+            for short, rows in table["classes"].items():
+                own = [{"volume": 0, "pitch": [0, 0]} if place in self.EMPTIED[key].get(short, ()) else
+                       {"volume": row.volume, "pitch": [row.pitch_min, row.pitch_max]}
+                       for place, row in enumerate(known[short][:len(rows)])]
+                self.assertEqual(rows, own, f"{key} {short}")
+            past = {}
+            for row in table["calls"]:
+                if row["routine"] in table["classes"]:
+                    words = row["word"] if isinstance(row["word"], list) else [row["word"]]
+                    beyond = [word for word in words if isinstance(word, int)
+                              and not 0 <= word < len(table["classes"][row["routine"]])]
+                    if beyond:
+                        past[f"{row['function']}@{row['at']}"] = beyond
+            self.assertEqual(past, self.PAST[key], key)
 
     def test_the_paths_are_the_games_and_their_overlays_the_ones_the_rows_and_the_factories_lie_in(self):
         for key, game, _text, table in self.tables():

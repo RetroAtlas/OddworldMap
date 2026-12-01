@@ -7,19 +7,22 @@ tools/data/sound_calls_ae.json.
     python3 tools/sound_calls.py --game AE --disc <disc 1> <disc 2>
     python3 tools/sound_calls.py --game AO --out /tmp/calls       # write there, to compare with the committed table
     python3 tools/sound_calls.py --game AE --where UXB RedTick    # where the calls of an object or an effect lie
+    python3 tools/sound_calls.py --game AO --where voice          # where the calls of a class's routine lie
 
 --disc defaults to $ODDWORLD_DISC_AO or $ODDWORLD_DISC_AE, the latter holding
 both of Exoddus's images. The routines that play an effect are found in the
 executable by their shape, from the table of effects down, and every call to
-them is read in the executable and in each overlay a path's record names:
-what the call is handed, as far as compiled code says it, the dice its
-routine takes on the way to it, and the object the routine belongs to. A call
-is told apart by the words of its routine and its place in them, so a
-routine many overlays link is one row. docs/sound.md has what a row holds
-and what it does not.
+them is read in the executable and in each overlay a path's record names,
+and so is every call to the routine of a class's table, which hands a player
+a row of its class's own: what the call is handed, as far as compiled code
+says it, the dice its routine takes on the way to it, and the object the
+routine belongs to. A call is told apart by the words of its routine and its
+place in them, so a routine many overlays link is one row. docs/sound.md has
+what a row holds and what it does not.
 
---where prints, for each row an object owns or that names an effect, every
-place the call lies at: the unit, the routine's address and the call's.
+--where prints, for each row an object owns, that names an effect or that
+calls a class's routine, every place the call lies at: the unit, the
+routine's address and the call's.
 """
 import argparse
 import os

@@ -2,7 +2,8 @@
 executable and three overlays in Oddysee's layout, with the routines that
 play an effect, a class of the executable's, a class two of the overlays
 link, a class with a table of its own routines, and the paths whose
-factories build them or do not."""
+factories build them or do not; and where asked, a class's table of rows
+with the routine that plays them, of the executable's and of two overlays."""
 
 import struct
 
@@ -11,9 +12,10 @@ from oddmap.games import game_setup
 from synthetic import JR_RA, NOP, Assembly, addiu, addu, jal, lbu, lh, lhu, lui, lw, named, ori, sh, sw
 
 LOAD, OVERLAYS = 0x80010000, 0x800A0000
-ZERO, AT, V0, A0, A1, A2, A3, S0, S1, SP, RA = 0, 1, 2, 4, 5, 6, 7, 16, 17, 29, 31
+ZERO, AT, V0, A0, A1, A2, A3, T0, S0, S1, SP, RA = 0, 1, 2, 4, 5, 6, 7, 8, 16, 17, 29, 31
 GAME = game_setup("AO")
-ROWS = sound.load_effects("AO", GAME)["SoundEffect"]
+KNOWN = sound.load_effects("AO", GAME)
+ROWS = KNOWN["SoundEffect"]
 KINDS = max(GAME["tlv_names"]) + 1
 PLACE = {row.name: place for place, row in enumerate(ROWS)}
 DICE = bytes([7, *range(1, 7), 0, *range(8, 256)])
@@ -24,6 +26,19 @@ UNNAMED = 9                         # a type of record the game has none of
 def sll(rd, rt, shift): return rt << 16 | rd << 11 | shift << 6
 def sra(rd, rt, shift): return rt << 16 | rd << 11 | shift << 6 | 3
 def move(rd, rs): return rs << 21 | rd << 11 | 33
+def andi(rt, rs, value): return 12 << 26 | rs << 21 | rt << 16 | value & 0xFFFF
+
+
+def rows(table):
+    """a class's table as Oddysee's decomp has it, packed as the disc packs a row"""
+    return b"".join(struct.pack(GAME["effect_row"], *row[1:]) for row in KNOWN[table])
+
+
+def class_routine(base, word, player):
+    """a class's routine: the row at a table's address plus twenty times the
+    low byte of its argument `word`, handed to a player"""
+    return routine(andi(T0, word, 0xFF), sll(A0, T0, 2), addu(A0, A0, T0), sll(A0, A0, 2), *named(AT, base),
+                   addu(A0, AT, A0), jal(player), NOP)
 
 
 def routine(*parts, frame=24):
@@ -63,17 +78,22 @@ def maker(code, held, kind=None):
 
 
 def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, rolling=True, noted=True, bare=False,
-               dice=1, cursors=1, held=None, volume=35, kind=UXB, beneath=False):
+               dice=1, cursors=1, held=None, volume=35, kind=UXB, beneath=False, classes=False):
     """(a synthetic executable's text, what the readers are to find in it),
     each part of its shape set by an argument; where `beneath`, routines
     that call for an effect after or before calling one that takes the
     dice, by the roll a call or two down or by reading a byte, or another
-    call for an effect"""
+    call for an effect; and where `classes`, Oddysee's voice table, its
+    routine, which takes its word first, a routine that hands it word 3,
+    and one that names the word past the table"""
     code = Assembly(LOAD)
     emit = code.emit
     packed = b"".join(struct.pack(GAME["effect_row"], *row[1:]) for row in ROWS)
+    voiced = code.at + 16 if classes else None
+    code.data += (bytes(16) + rows("voice") + bytes(16)) * bool(classes)
     code.data += bytes(16) + packed * tables + bytes(16) + (DICE + bytes(16)) * dice
-    effects, rolled = LOAD + 16, LOAD + 32 + len(packed) * tables
+    effects = LOAD + 16 + (len(rows("voice")) + 32 if classes else 0)
+    rolled = effects + 16 + len(packed) * tables
     cursor = LOAD + len(code.data)
     code.data += bytes(16) + b"".join(struct.pack(GAME["effect_row"], *row) for row in (
         (0, 3, 59, 67, -1, 1), (0, 5, 61, 118, 0, 0)))
@@ -131,6 +151,14 @@ def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, r
         taken["aside"] = emit(*routine((A1, "past"), NOP, jal(taken["reader"]), NOP, "past", *bat2))
         taken["after"] = emit(*routine(*bat1, jal(taken["dicer"]), NOP))
         taken["twice"] = emit(*routine(*bat1, *bat2))
+    if classes:
+        taken["speak"] = emit(*class_routine(voiced, A0, mono))
+        taken["hail"] = emit(*routine(ori(A0, ZERO, 3), ori(A1, ZERO, 0), ori(A2, ZERO, 0), jal(taken["speak"]),
+                                      move(A3, ZERO)))
+        taken["past"] = emit(*routine(*named(V0, voiced + len(rows("voice"))), lw(V0, 0, V0)))
+        taken["voiced"] = voiced
+        if held == "class":
+            code.data += struct.pack("<I", taken["speak"])
     undo = maker(code, uxb)
     undone = emit(*routine(*named(V0, uxb), sw(V0, 12, A0), jal(undo), NOP))
     table(code, uxb, [undone, update, leaf, leaf, leaf, slapped])
@@ -148,7 +176,8 @@ def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, r
                                   pit=pit, abyss=abyss, **taken)
 
 
-def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, far=False, orbs=False, balls=None):
+def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, far=False, orbs=False, balls=None,
+            classes=False):
     """(an overlay of the classes a level links, its factories by the type
     of record): the hint fly's class, whose update calls the routine that
     sounds, a class with a table of its own routines, one of which sounds,
@@ -164,7 +193,10 @@ def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, fa
     one something else, for "hut" with a factory that hands 5 and the
     class of a hut, which makes a ball whose pitch its own field holds, 7
     as its constructor makes it, and for "relay" with the pitch loaded by
-    the routine its update calls and handed on to the one that sounds"""
+    the routine its update calls and handed on to the one that sounds; and
+    where `classes`, Oddysee's table of the Slog's, its routine, which takes
+    its word second, a routine that hands it word 2, and one that names the
+    word past the table"""
     code = Assembly(OVERLAYS, bytes(16 + 4 * pad))
     emit = code.emit
     plain, pitched, roll, leaf, mono = (found[name] for name in ("plain", "pitched", "roll", "leaf", "mono"))
@@ -172,6 +204,8 @@ def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, fa
     orb = room(code, 6) if orbs else None
     ball = room(code, 4) if balls else None
     hut = room(code, 4) if balls == "hut" else None
+    slid = code.at + len(code.data) if classes else None
+    code.data += (rows("slog") + bytes(8)) * bool(classes)
     struct.pack_into(GAME["effect_row"], code.data, sung - code.at, 0, 7, 62, 99, -2, 2)
     hum, factories = PLACE["HintFly"], {}
     factories["UXB"] = emit(*routine(jal(leaf), ori(A0, ZERO, 0x1B0), jal(found["built"]), move(A0, V0)))
@@ -225,6 +259,10 @@ def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, fa
         sll(V0, S0, 2), *named(A0, sung), addu(A0, A0, V0), ori(A1, ZERO, 0), ori(A2, ZERO, 0), jal(mono),
         ori(A3, ZERO, 0)))
     factories["Bat"] = emit(*routine(jal(leaf), NOP, jal(hung), move(A0, V0)))
+    if classes:
+        slide = emit(*class_routine(slid, A1, found["stereo"]))
+        emit(*routine(move(A0, S0), ori(A1, ZERO, 2), jal(slide), NOP))
+        emit(*routine(*named(V0, slid + len(rows("slog"))), lw(V0, 0, V0)))
     if orbs:
         table(code, orb, [leaf, leaf])
         guard = maker(code, orb)

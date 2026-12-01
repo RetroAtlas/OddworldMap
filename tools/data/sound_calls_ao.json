@@ -624,6 +624,850 @@
    ]
   }
  },
+ "classes": {
+  "move": [
+   {
+    "volume": 60,
+    "pitch": [
+     -1,
+     1
+    ]
+   },
+   {
+    "volume": 60,
+    "pitch": [
+     -1,
+     1
+    ]
+   },
+   {
+    "volume": 67,
+    "pitch": [
+     -1,
+     1
+    ]
+   },
+   {
+    "volume": 67,
+    "pitch": [
+     -1,
+     1
+    ]
+   },
+   {
+    "volume": 52,
+    "pitch": [
+     -1,
+     1
+    ]
+   },
+   {
+    "volume": 45,
+    "pitch": [
+     -1,
+     1
+    ]
+   },
+   {
+    "volume": 60,
+    "pitch": [
+     -1,
+     1
+    ]
+   },
+   {
+    "volume": 50,
+    "pitch": [
+     -1,
+     1
+    ]
+   },
+   {
+    "volume": 60,
+    "pitch": [
+     -1,
+     1
+    ]
+   },
+   {
+    "volume": 70,
+    "pitch": [
+     -1,
+     1
+    ]
+   },
+   {
+    "volume": 50,
+    "pitch": [
+     -127,
+     0
+    ]
+   },
+   {
+    "volume": 50,
+    "pitch": [
+     -127,
+     0
+    ]
+   },
+   {
+    "volume": 50,
+    "pitch": [
+     -127,
+     0
+    ]
+   },
+   {
+    "volume": 55,
+    "pitch": [
+     0,
+     127
+    ]
+   },
+   {
+    "volume": 55,
+    "pitch": [
+     0,
+     127
+    ]
+   },
+   {
+    "volume": 55,
+    "pitch": [
+     0,
+     127
+    ]
+   },
+   {
+    "volume": 50,
+    "pitch": [
+     -1,
+     1
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     -1,
+     1
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     -1,
+     1
+    ]
+   },
+   {
+    "volume": 60,
+    "pitch": [
+     -1,
+     0
+    ]
+   },
+   {
+    "volume": 60,
+    "pitch": [
+     -1,
+     1
+    ]
+   },
+   {
+    "volume": 60,
+    "pitch": [
+     -1,
+     1
+    ]
+   },
+   {
+    "volume": 50,
+    "pitch": [
+     -1,
+     1
+    ]
+   },
+   {
+    "volume": 50,
+    "pitch": [
+     -1,
+     1
+    ]
+   },
+   {
+    "volume": 50,
+    "pitch": [
+     -1,
+     1
+    ]
+   },
+   {
+    "volume": 90,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 90,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 90,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 90,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 90,
+    "pitch": [
+     0,
+     0
+    ]
+   }
+  ],
+  "voice": [
+   {
+    "volume": 0,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 0,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 0,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 110,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 0,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 80,
+    "pitch": [
+     0,
+     0
+    ]
+   }
+  ],
+  "sligmove": [
+   {
+    "volume": 40,
+    "pitch": [
+     -256,
+     -256
+    ]
+   },
+   {
+    "volume": 50,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 60,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 60,
+    "pitch": [
+     127,
+     127
+    ]
+   },
+   {
+    "volume": 60,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 60,
+    "pitch": [
+     0,
+     0
+    ]
+   }
+  ],
+  "sligspeak": [
+   {
+    "volume": 127,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     0,
+     0
+    ]
+   }
+  ],
+  "slog": [
+   {
+    "volume": 30,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 30,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 100,
+    "pitch": [
+     -256,
+     0
+    ]
+   },
+   {
+    "volume": 60,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 50,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 100,
+    "pitch": [
+     -256,
+     0
+    ]
+   },
+   {
+    "volume": 90,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 100,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 100,
+    "pitch": [
+     -256,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     -127,
+     127
+    ]
+   },
+   {
+    "volume": 70,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 70,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 30,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 45,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 45,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 67,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 45,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 45,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 45,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 45,
+    "pitch": [
+     0,
+     0
+    ]
+   }
+  ],
+  "scrab": [
+   {
+    "volume": 55,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 70,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 80,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 80,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 60,
+    "pitch": [
+     -127,
+     127
+    ]
+   },
+   {
+    "volume": 90,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 50,
+    "pitch": [
+     -511,
+     0
+    ]
+   },
+   {
+    "volume": 50,
+    "pitch": [
+     0,
+     511
+    ]
+   },
+   {
+    "volume": 110,
+    "pitch": [
+     -1791,
+     -1791
+    ]
+   }
+  ],
+  "paramite": [
+   {
+    "volume": 90,
+    "pitch": [
+     -520,
+     -520
+    ]
+   },
+   {
+    "volume": 75,
+    "pitch": [
+     -520,
+     -520
+    ]
+   },
+   {
+    "volume": 50,
+    "pitch": [
+     -520,
+     -520
+    ]
+   },
+   {
+    "volume": 40,
+    "pitch": [
+     -520,
+     -520
+    ]
+   },
+   {
+    "volume": 40,
+    "pitch": [
+     -520,
+     -520
+    ]
+   },
+   {
+    "volume": 30,
+    "pitch": [
+     -520,
+     -520
+    ]
+   },
+   {
+    "volume": 50,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 40,
+    "pitch": [
+     -520,
+     -520
+    ]
+   },
+   {
+    "volume": 30,
+    "pitch": [
+     -520,
+     -520
+    ]
+   }
+  ],
+  "elum": [
+   {
+    "volume": 50,
+    "pitch": [
+     -127,
+     0
+    ]
+   },
+   {
+    "volume": 50,
+    "pitch": [
+     -127,
+     0
+    ]
+   },
+   {
+    "volume": 50,
+    "pitch": [
+     -127,
+     0
+    ]
+   },
+   {
+    "volume": 118,
+    "pitch": [
+     -1,
+     1
+    ]
+   },
+   {
+    "volume": 80,
+    "pitch": [
+     -630,
+     -630
+    ]
+   },
+   {
+    "volume": 110,
+    "pitch": [
+     0,
+     0
+    ]
+   },
+   {
+    "volume": 127,
+    "pitch": [
+     -1700,
+     -1700
+    ]
+   },
+   {
+    "volume": 90,
+    "pitch": [
+     -600,
+     -600
+    ]
+   },
+   {
+    "volume": 60,
+    "pitch": [
+     -1,
+     1
+    ]
+   },
+   {
+    "volume": 60,
+    "pitch": [
+     -1,
+     1
+    ]
+   },
+   {
+    "volume": 60,
+    "pitch": [
+     -1,
+     1
+    ]
+   },
+   {
+    "volume": 60,
+    "pitch": [
+     -1,
+     1
+    ]
+   }
+  ]
+ },
  "paths": {
   "C1": {
    "1": {
@@ -1580,6 +2424,89 @@
    "owners": [
     "AbeStart: slot 21"
    ],
+   "routine": "voice",
+   "word": 10,
+   "volume": 0,
+   "pitch": 0,
+   "object": "arg0",
+   "dice": null,
+   "function": "0d06fc5d9f93",
+   "at": 408,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: slot 21"
+   ],
+   "routine": "move",
+   "word": 7,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "dice": null,
+   "function": "0d06fc5d9f93",
+   "at": 428,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: slot 21"
+   ],
+   "routine": "voice",
+   "word": 10,
+   "volume": 0,
+   "pitch": 1000,
+   "object": "arg0",
+   "dice": null,
+   "function": "0d06fc5d9f93",
+   "at": 648,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: slot 21"
+   ],
+   "routine": "move",
+   "word": 7,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "dice": null,
+   "function": "0d06fc5d9f93",
+   "at": 668,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: slot 21"
+   ],
+   "routine": "voice",
+   "word": [
+    10,
+    18
+   ],
+   "volume": 0,
+   "pitch": "s16(roll(computed, computed))",
+   "object": "arg0",
+   "dice": null,
+   "function": "0d06fc5d9f93",
+   "at": 1008,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: slot 21"
+   ],
    "routine": "plain",
    "effect": "KillEffect",
    "volume": 127,
@@ -1608,6 +2535,88 @@
    "dice": null,
    "function": "0d06fc5d9f93",
    "at": 2424,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: slot 21"
+   ],
+   "routine": "voice",
+   "word": [
+    10,
+    16
+   ],
+   "volume": 0,
+   "pitch": 0,
+   "object": "arg0",
+   "dice": null,
+   "function": "0d06fc5d9f93",
+   "at": 3064,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: slot 22"
+   ],
+   "routine": "voice",
+   "word": 17,
+   "volume": 0,
+   "pitch": 0,
+   "object": "arg0",
+   "function": "8d8736130228",
+   "at": 72,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under slot 21"
+   ],
+   "routine": "move",
+   "word": 14,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "dice": null,
+   "function": "4427cf792424",
+   "at": 1264,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under slot 21"
+   ],
+   "routine": "voice",
+   "word": 10,
+   "volume": 127,
+   "pitch": 0,
+   "object": "arg0",
+   "dice": null,
+   "function": "4427cf792424",
+   "at": 1284,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under slot 21"
+   ],
+   "routine": "move",
+   "word": 7,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "dice": null,
+   "function": "4427cf792424",
+   "at": 1304,
    "linked": [
     "EXE"
    ]
@@ -1687,6 +2696,40 @@
    ],
    "function": "9e9e32a10d65",
    "at": 504,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under slot 21",
+    "AbeStart: under update"
+   ],
+   "routine": "voice",
+   "word": 10,
+   "volume": 0,
+   "pitch": "roll(-127, 127)",
+   "object": "arg0",
+   "dice": null,
+   "function": "9b3fee3e350a",
+   "at": 272,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under slot 21",
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 13,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "dice": null,
+   "function": "9b3fee3e350a",
+   "at": 292,
    "linked": [
     "EXE"
    ]
@@ -1883,6 +2926,36 @@
    "owners": [
     "AbeStart: under update"
    ],
+   "routine": "voice",
+   "word": 8,
+   "volume": 0,
+   "pitch": 0,
+   "object": "arg0",
+   "function": "0799c595ea1a",
+   "at": 88,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 11,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "0a70ad1e8335",
+   "at": 48,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
    "routine": "plain",
    "effect": "KillEffect",
    "volume": 85,
@@ -1903,6 +2976,39 @@
    "object": 0,
    "function": "13e3404db7b4",
    "at": 272,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 3,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "1da1ef23f465",
+   "at": 40,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": [
+    16,
+    18
+   ],
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "1e991a3fa0f0",
+   "at": 188,
    "linked": [
     "EXE"
    ]
@@ -1937,6 +3043,36 @@
    "object": "arg0",
    "function": "230dc5488201",
    "at": 36,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 1,
+   "volume": 0,
+   "pitch": 127,
+   "object": "arg0",
+   "function": "25f8fe784a1c",
+   "at": 84,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "voice",
+   "word": 18,
+   "volume": 45,
+   "pitch": -200,
+   "object": "arg0",
+   "function": "25f8fe784a1c",
+   "at": 136,
    "linked": [
     "EXE"
    ]
@@ -1987,6 +3123,120 @@
    "owners": [
     "AbeStart: under update"
    ],
+   "routine": "move",
+   "word": 6,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "3459117e2e57",
+   "at": 468,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 9,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "3fd10bfa4946",
+   "at": 48,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 1,
+   "volume": 0,
+   "pitch": 127,
+   "object": "arg0",
+   "function": "42aded2c19fd",
+   "at": 804,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 1,
+   "volume": 0,
+   "pitch": 127,
+   "object": "arg0",
+   "function": "42aded2c19fd",
+   "at": 892,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "voice",
+   "word": [
+    2,
+    3,
+    4
+   ],
+   "volume": 0,
+   "pitch": 0,
+   "object": "arg0",
+   "function": "43b7944c7474",
+   "at": 556,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "voice",
+   "word": [
+    1,
+    5,
+    6,
+    8
+   ],
+   "volume": 0,
+   "pitch": 0,
+   "object": "arg0",
+   "function": "43b7944c7474",
+   "at": 652,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "voice",
+   "word": 7,
+   "volume": 0,
+   "pitch": 0,
+   "object": "arg0",
+   "function": "43b7944c7474",
+   "at": 748,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
    "routine": "plain",
    "effect": "IngameTransition",
    "volume": 90,
@@ -2022,6 +3272,143 @@
    "object": 0,
    "function": "45129e191143",
    "at": 1920,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 3,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "4b53e0b5fcd9",
+   "at": 572,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 3,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "4b53e0b5fcd9",
+   "at": 1084,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 15,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "4e2a6df88d0b",
+   "at": 204,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 6,
+   "volume": 80,
+   "pitch": -200,
+   "object": "arg0",
+   "dice": null,
+   "function": "4eed7f254640",
+   "at": 200,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 6,
+   "volume": 80,
+   "pitch": -200,
+   "object": "arg0",
+   "function": "4eed7f254640",
+   "at": 368,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 1,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "5659a51fc9c7",
+   "at": 76,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "voice",
+   "word": 8,
+   "volume": 0,
+   "pitch": 0,
+   "object": "arg0",
+   "function": "5dcf4c0ea757",
+   "at": 192,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 11,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "6786682c8723",
+   "at": 156,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "voice",
+   "word": 17,
+   "volume": 0,
+   "pitch": 0,
+   "object": "arg0",
+   "dice": null,
+   "function": "782a8075b1c0",
+   "at": 248,
    "linked": [
     "EXE"
    ]
@@ -2089,6 +3476,67 @@
    "owners": [
     "AbeStart: under update"
    ],
+   "routine": "voice",
+   "word": 15,
+   "volume": 0,
+   "pitch": 0,
+   "object": "arg0",
+   "function": "8dcae1ca8aff",
+   "at": 48,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 9,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "8e42ca354da2",
+   "at": 36,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 6,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "90d200919fa6",
+   "at": 76,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 4,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "dice": null,
+   "function": "90d200919fa6",
+   "at": 1332,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
    "routine": "plain",
    "effect": "RespawnDove",
    "volume": 0,
@@ -2117,6 +3565,118 @@
    "owners": [
     "AbeStart: under update"
    ],
+   "routine": "move",
+   "word": [
+    5,
+    6
+   ],
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "a71eac2a012d",
+   "at": 88,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 8,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "dice": null,
+   "function": "ad2fa6a2b190",
+   "at": 984,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 2,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "b00a56b5ed36",
+   "at": 228,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 4,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "dice": null,
+   "function": "b00a56b5ed36",
+   "at": 752,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 2,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "b00a56b5ed36",
+   "at": 928,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 4,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "dice": null,
+   "function": "b00a56b5ed36",
+   "at": 1436,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "voice",
+   "word": 15,
+   "volume": 0,
+   "pitch": 0,
+   "object": "arg0",
+   "dice": null,
+   "function": "b1faa4827d11",
+   "at": 916,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
    "routine": "plain",
    "effect": "WellEnter",
    "volume": 0,
@@ -2131,12 +3691,42 @@
    "owners": [
     "AbeStart: under update"
    ],
+   "routine": "move",
+   "word": 9,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "b84dbd25738f",
+   "at": 328,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
    "routine": "plain",
    "effect": "PickupItem",
    "volume": 0,
    "object": "arg0",
    "function": "b9fdbcf1e3c3",
    "at": 724,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 17,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "bb4e453b0b9c",
+   "at": 184,
    "linked": [
     "EXE"
    ]
@@ -2163,6 +3753,120 @@
    "owners": [
     "AbeStart: under update"
    ],
+   "routine": "move",
+   "word": [
+    16,
+    18
+   ],
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "bb4e453b0b9c",
+   "at": 252,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 19,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "dice": null,
+   "function": "bb4e453b0b9c",
+   "at": 464,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 10,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "dice": [
+    [
+     "byte"
+    ]
+   ],
+   "function": "bde58de4382d",
+   "at": 116,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 10,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "c9d1c1114e68",
+   "at": 48,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 11,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "c9d1c1114e68",
+   "at": 84,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 1,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "d56e44cbd968",
+   "at": 1076,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 1,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "d56e44cbd968",
+   "at": 1236,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
    "routine": "pitched",
    "effect": "Choke",
    "volume": 127,
@@ -2174,6 +3878,225 @@
    "object": 0,
    "function": "d8f898fa5efe",
    "at": 104,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 6,
+   "volume": [
+    50,
+    80,
+    100
+   ],
+   "pitch": [
+    -200,
+    0
+   ],
+   "object": "arg0",
+   "function": "d8f898fa5efe",
+   "at": 160,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": [
+    5,
+    6
+   ],
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "e34be7749b23",
+   "at": 120,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "move",
+   "word": 0,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "e351c84c1d60",
+   "at": 396,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "voice",
+   "word": 17,
+   "volume": 0,
+   "pitch": 0,
+   "object": "arg0",
+   "dice": null,
+   "function": "e43f7399d7bd",
+   "at": 248,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "voice",
+   "word": 4,
+   "volume": 0,
+   "pitch": 0,
+   "object": "arg0",
+   "function": "f4b3c41482b2",
+   "at": 208,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "voice",
+   "word": 6,
+   "volume": 0,
+   "pitch": 0,
+   "object": "arg0",
+   "function": "f4b3c41482b2",
+   "at": 324,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "voice",
+   "word": 5,
+   "volume": 0,
+   "pitch": 0,
+   "object": "arg0",
+   "function": "f4b3c41482b2",
+   "at": 512,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "voice",
+   "word": [
+    1,
+    3
+   ],
+   "volume": 0,
+   "pitch": 0,
+   "object": "arg0",
+   "function": "f4b3c41482b2",
+   "at": 680,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "voice",
+   "word": 2,
+   "volume": 0,
+   "pitch": 0,
+   "object": "arg0",
+   "function": "f4b3c41482b2",
+   "at": 796,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "voice",
+   "word": 8,
+   "volume": 0,
+   "pitch": 0,
+   "object": "arg0",
+   "function": "f4b3c41482b2",
+   "at": 912,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "voice",
+   "word": 7,
+   "volume": 0,
+   "pitch": 0,
+   "object": "arg0",
+   "function": "f4b3c41482b2",
+   "at": 1028,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "voice",
+   "word": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "volume": 0,
+   "pitch": 0,
+   "object": "arg0",
+   "function": "fb77e86c2ee1",
+   "at": 428,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: under update"
+   ],
+   "routine": "voice",
+   "word": [
+    1,
+    2,
+    7,
+    8
+   ],
+   "volume": 0,
+   "pitch": 0,
+   "object": "arg0",
+   "function": "fb77e86c2ee1",
+   "at": 792,
    "linked": [
     "EXE"
    ]
@@ -2674,6 +4597,22 @@
    "dice": null,
    "function": "c83a8013a4a1",
    "at": 1104,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [
+    "AbeStart: update"
+   ],
+   "routine": "voice",
+   "word": "bu[arg0+0x128]",
+   "volume": 0,
+   "pitch": 0,
+   "object": "arg0",
+   "dice": null,
+   "function": "c83a8013a4a1",
+   "at": 1532,
    "linked": [
     "EXE"
    ]
@@ -3866,6 +5805,24 @@
   },
   {
    "owners": [
+    "HoneySack: update"
+   ],
+   "routine": "move",
+   "word": 6,
+   "volume": 90,
+   "pitch": -1000,
+   "object": 0,
+   "function": "89ef22c31905",
+   "at": 540,
+   "linked": [
+    "F1.OVL",
+    "F3.OVL",
+    "F4.OVL",
+    "L1.OVL"
+   ]
+  },
+  {
+   "owners": [
     "LCDScreen: update"
    ],
    "routine": "plain",
@@ -3892,6 +5849,570 @@
   },
   {
    "owners": [
+    "LiftMudokon: slot 21",
+    "Mudokon: slot 21",
+    "RingMudokon: slot 21"
+   ],
+   "routine": "voice",
+   "word": [
+    10,
+    17
+   ],
+   "volume": 0,
+   "pitch": [
+    0,
+    "roll(-127, 127)"
+   ],
+   "object": "arg0",
+   "dice": [
+    [],
+    [
+     "roll(-127, 127)"
+    ]
+   ],
+   "function": "c8cb1817fd5b",
+   "at": 684,
+   "linked": [
+    "D1.OVL",
+    "D2.OVL",
+    "D3.OVL",
+    "D4.OVL",
+    "D7.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F1.OVL",
+    "F3.OVL",
+    "F4.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: slot 21",
+    "Mudokon: slot 21",
+    "RingMudokon: slot 21"
+   ],
+   "routine": "voice",
+   "word": 10,
+   "volume": 0,
+   "pitch": 1000,
+   "object": "arg0",
+   "function": "c8cb1817fd5b",
+   "at": 852,
+   "linked": [
+    "D1.OVL",
+    "D2.OVL",
+    "D3.OVL",
+    "D4.OVL",
+    "D7.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F1.OVL",
+    "F3.OVL",
+    "F4.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: slot 21",
+    "Mudokon: slot 21",
+    "RingMudokon: slot 21"
+   ],
+   "routine": "move",
+   "word": 7,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "c8cb1817fd5b",
+   "at": 872,
+   "linked": [
+    "D1.OVL",
+    "D2.OVL",
+    "D3.OVL",
+    "D4.OVL",
+    "D7.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F1.OVL",
+    "F3.OVL",
+    "F4.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: slot 21",
+    "Mudokon: slot 21",
+    "RingMudokon: slot 21"
+   ],
+   "routine": "voice",
+   "word": [
+    10,
+    18
+   ],
+   "volume": 0,
+   "pitch": "((byte + -128) << 1)",
+   "object": 0,
+   "dice": [
+    [
+     "roll(0, 127)",
+     "byte"
+    ]
+   ],
+   "function": "c8cb1817fd5b",
+   "at": 1060,
+   "linked": [
+    "D1.OVL",
+    "D2.OVL",
+    "D3.OVL",
+    "D4.OVL",
+    "D7.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F1.OVL",
+    "F3.OVL",
+    "F4.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: slot 21",
+    "Mudokon: slot 21",
+    "RingMudokon: slot 21"
+   ],
+   "routine": "voice",
+   "word": [
+    10,
+    18
+   ],
+   "volume": 127,
+   "pitch": "((byte + -128) << 1)",
+   "object": 0,
+   "dice": [
+    [
+     "roll(0, 127)",
+     "byte"
+    ]
+   ],
+   "function": "c8cb1817fd5b",
+   "at": 1220,
+   "linked": [
+    "D1.OVL",
+    "D2.OVL",
+    "D3.OVL",
+    "D4.OVL",
+    "D7.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F1.OVL",
+    "F3.OVL",
+    "F4.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "voice",
+   "word": 3,
+   "volume": 0,
+   "pitch": "h[arg0+0x11c]",
+   "object": "arg0",
+   "function": "0c407859eb77",
+   "at": 208,
+   "linked": [
+    "D2.OVL",
+    "D4.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F3.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "voice",
+   "word": 8,
+   "volume": 0,
+   "pitch": "h[arg0+0x11c]",
+   "object": "arg0",
+   "function": "0c407859eb77",
+   "at": 2456,
+   "linked": [
+    "D2.OVL",
+    "D4.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F3.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "voice",
+   "word": 14,
+   "volume": 0,
+   "pitch": "h[arg0+0x11c]",
+   "object": "arg0",
+   "function": "0c407859eb77",
+   "at": 2776,
+   "linked": [
+    "D2.OVL",
+    "D4.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F3.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "voice",
+   "word": 13,
+   "volume": 0,
+   "pitch": "h[arg0+0x11c]",
+   "object": "arg0",
+   "function": "0c407859eb77",
+   "at": 2828,
+   "linked": [
+    "D2.OVL",
+    "D4.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F3.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "voice",
+   "word": 3,
+   "volume": 0,
+   "pitch": "h[arg0+0x11c]",
+   "object": "arg0",
+   "function": "0c407859eb77",
+   "at": 2888,
+   "linked": [
+    "D2.OVL",
+    "D4.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F3.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "voice",
+   "word": 8,
+   "volume": 0,
+   "pitch": "h[arg0+0x11c]",
+   "object": "arg0",
+   "function": "0c407859eb77",
+   "at": 2940,
+   "linked": [
+    "D2.OVL",
+    "D4.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F3.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "voice",
+   "word": [
+    5,
+    11,
+    15
+   ],
+   "volume": 0,
+   "pitch": "h[arg0+0x11c]",
+   "object": "arg0",
+   "function": "0c407859eb77",
+   "at": 3072,
+   "linked": [
+    "D2.OVL",
+    "D4.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F3.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "voice",
+   "word": 7,
+   "volume": 0,
+   "pitch": "h[arg0+0x11c]",
+   "object": "arg0",
+   "function": "0c407859eb77",
+   "at": 3132,
+   "linked": [
+    "D2.OVL",
+    "D4.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F3.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "voice",
+   "word": 17,
+   "volume": 0,
+   "pitch": 0,
+   "object": "arg0",
+   "function": "10f497016165",
+   "at": 60,
+   "linked": [
+    "D1.OVL",
+    "D2.OVL",
+    "D3.OVL",
+    "D4.OVL",
+    "D7.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F1.OVL",
+    "F3.OVL",
+    "F4.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "move",
+   "word": 15,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "10f497016165",
+   "at": 168,
+   "linked": [
+    "D1.OVL",
+    "D2.OVL",
+    "D3.OVL",
+    "D4.OVL",
+    "D7.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F1.OVL",
+    "F3.OVL",
+    "F4.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
     "LiftMudokon: under update",
     "Mudokon: under update",
     "RingMudokon: under update"
@@ -3910,6 +6431,78 @@
     "E3.OVL",
     "E4.OVL",
     "F3.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "move",
+   "word": 1,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "dice": null,
+   "function": "1a745ef86bb3",
+   "at": 168,
+   "linked": [
+    "D2.OVL",
+    "D4.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F3.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "move",
+   "word": 1,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "22f530b40e2b",
+   "at": 188,
+   "linked": [
+    "D1.OVL",
+    "D2.OVL",
+    "D3.OVL",
+    "D4.OVL",
+    "D7.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F1.OVL",
+    "F3.OVL",
+    "F4.OVL",
     "L1.OVL",
     "L2.OVL",
     "R1.OVL",
@@ -4012,6 +6605,645 @@
     "Mudokon: under update",
     "RingMudokon: under update"
    ],
+   "routine": "move",
+   "word": 2,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "dice": null,
+   "function": "52a7ef64f103",
+   "at": 216,
+   "linked": [
+    "D2.OVL",
+    "D4.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F3.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "move",
+   "word": 4,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "dice": null,
+   "function": "52a7ef64f103",
+   "at": 348,
+   "linked": [
+    "D2.OVL",
+    "D4.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F3.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "move",
+   "word": 2,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "dice": null,
+   "function": "52a7ef64f103",
+   "at": 472,
+   "linked": [
+    "D2.OVL",
+    "D4.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F3.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "move",
+   "word": 4,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "dice": null,
+   "function": "52a7ef64f103",
+   "at": 604,
+   "linked": [
+    "D2.OVL",
+    "D4.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F3.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "move",
+   "word": 1,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "593ba60eb389",
+   "at": 236,
+   "linked": [
+    "D1.OVL",
+    "D2.OVL",
+    "D3.OVL",
+    "D4.OVL",
+    "D7.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F1.OVL",
+    "F3.OVL",
+    "F4.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "move",
+   "word": 1,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "593ba60eb389",
+   "at": 376,
+   "linked": [
+    "D1.OVL",
+    "D2.OVL",
+    "D3.OVL",
+    "D4.OVL",
+    "D7.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F1.OVL",
+    "F3.OVL",
+    "F4.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "move",
+   "word": [
+    5,
+    6
+   ],
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "dice": null,
+   "function": "65d6edac7808",
+   "at": 64,
+   "linked": [
+    "D2.OVL",
+    "D4.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F3.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "move",
+   "word": 6,
+   "volume": 80,
+   "pitch": -200,
+   "object": "arg0",
+   "function": "6f2a0d853312",
+   "at": 116,
+   "linked": [
+    "D2.OVL",
+    "D4.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F3.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "voice",
+   "word": 9,
+   "volume": 0,
+   "pitch": 300,
+   "object": "arg0",
+   "function": "814ef93d9866",
+   "at": 88,
+   "linked": [
+    "D1.OVL",
+    "D2.OVL",
+    "D3.OVL",
+    "D4.OVL",
+    "D7.OVL",
+    "E1.OVL",
+    "F1.OVL",
+    "F3.OVL",
+    "F4.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "voice",
+   "word": 13,
+   "volume": 0,
+   "pitch": 300,
+   "object": "arg0",
+   "function": "814ef93d9866",
+   "at": 640,
+   "linked": [
+    "D1.OVL",
+    "D2.OVL",
+    "D3.OVL",
+    "D4.OVL",
+    "D7.OVL",
+    "E1.OVL",
+    "F1.OVL",
+    "F3.OVL",
+    "F4.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "voice",
+   "word": [
+    8,
+    14
+   ],
+   "volume": 0,
+   "pitch": 300,
+   "object": "arg0",
+   "dice": [
+    [
+     "byte"
+    ]
+   ],
+   "function": "814ef93d9866",
+   "at": 720,
+   "linked": [
+    "D1.OVL",
+    "D2.OVL",
+    "D3.OVL",
+    "D4.OVL",
+    "D7.OVL",
+    "E1.OVL",
+    "F1.OVL",
+    "F3.OVL",
+    "F4.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "voice",
+   "word": 3,
+   "volume": 0,
+   "pitch": 300,
+   "object": "arg0",
+   "function": "88fa2cf00930",
+   "at": 176,
+   "linked": [
+    "D1.OVL",
+    "D2.OVL",
+    "D3.OVL",
+    "D4.OVL",
+    "D7.OVL",
+    "E1.OVL",
+    "F1.OVL",
+    "F3.OVL",
+    "F4.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "move",
+   "word": 9,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "9f6d62c71f5f",
+   "at": 40,
+   "linked": [
+    "D2.OVL",
+    "D4.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F3.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "move",
+   "word": 9,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "a15478d04c8d",
+   "at": 156,
+   "linked": [
+    "D1.OVL",
+    "D2.OVL",
+    "D3.OVL",
+    "D4.OVL",
+    "D7.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F1.OVL",
+    "F3.OVL",
+    "F4.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "move",
+   "word": 13,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "acc7587bbd6b",
+   "at": 40,
+   "linked": [
+    "D2.OVL",
+    "D4.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F3.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "move",
+   "word": 6,
+   "volume": 80,
+   "pitch": -200,
+   "object": "arg0",
+   "dice": null,
+   "function": "acc7587bbd6b",
+   "at": 124,
+   "linked": [
+    "D2.OVL",
+    "D4.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F3.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "move",
+   "word": 13,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "b661a025aa0d",
+   "at": 28,
+   "linked": [
+    "D2.OVL",
+    "D4.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F3.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "move",
+   "word": 13,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "dice": null,
+   "function": "b661a025aa0d",
+   "at": 300,
+   "linked": [
+    "D2.OVL",
+    "D4.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F3.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
    "routine": "plain",
    "effect": [
     "Clean1",
@@ -4028,6 +7260,219 @@
     "E3.OVL",
     "E4.OVL",
     "F3.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "move",
+   "word": 3,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "dice": null,
+   "function": "d95cb85b2ed4",
+   "at": 168,
+   "linked": [
+    "D2.OVL",
+    "D4.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F3.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "move",
+   "word": 3,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "dice": null,
+   "function": "d95cb85b2ed4",
+   "at": 276,
+   "linked": [
+    "D2.OVL",
+    "D4.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F3.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "move",
+   "word": 11,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "dice": null,
+   "function": "e41f8ce69fde",
+   "at": 84,
+   "linked": [
+    "D2.OVL",
+    "D4.OVL",
+    "E1.OVL",
+    "E3.OVL",
+    "E4.OVL",
+    "F3.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "voice",
+   "word": [
+    7,
+    8
+   ],
+   "volume": 0,
+   "pitch": 300,
+   "object": "arg0",
+   "function": "ecea0e6ebb44",
+   "at": 264,
+   "linked": [
+    "D1.OVL",
+    "D2.OVL",
+    "D3.OVL",
+    "D4.OVL",
+    "D7.OVL",
+    "E1.OVL",
+    "F1.OVL",
+    "F3.OVL",
+    "F4.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "voice",
+   "word": 13,
+   "volume": 0,
+   "pitch": 300,
+   "object": "arg0",
+   "function": "ecea0e6ebb44",
+   "at": 980,
+   "linked": [
+    "D1.OVL",
+    "D2.OVL",
+    "D3.OVL",
+    "D4.OVL",
+    "D7.OVL",
+    "E1.OVL",
+    "F1.OVL",
+    "F3.OVL",
+    "F4.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "LiftMudokon: under update",
+    "Mudokon: under update",
+    "RingMudokon: under update"
+   ],
+   "routine": "voice",
+   "word": 14,
+   "volume": 0,
+   "pitch": 300,
+   "object": "arg0",
+   "function": "ecea0e6ebb44",
+   "at": 1008,
+   "linked": [
+    "D1.OVL",
+    "D2.OVL",
+    "D3.OVL",
+    "D4.OVL",
+    "D7.OVL",
+    "E1.OVL",
+    "F1.OVL",
+    "F3.OVL",
+    "F4.OVL",
     "L1.OVL",
     "L2.OVL",
     "R1.OVL",
@@ -4220,6 +7665,32 @@
   },
   {
    "owners": [
+    "MeatSack: update"
+   ],
+   "routine": "move",
+   "word": 7,
+   "volume": 0,
+   "pitch": 32767,
+   "object": 0,
+   "dice": [
+    [],
+    [
+     "byte"
+    ],
+    [
+     "byte",
+     "roll(-2400, -2200)"
+    ]
+   ],
+   "function": "741bd332c8ff",
+   "at": 656,
+   "linked": [
+    "F3.OVL",
+    "F4.OVL"
+   ]
+  },
+  {
+   "owners": [
     "MeatSaw: under update"
    ],
    "routine": "plain",
@@ -4331,6 +7802,21 @@
    "owners": [
     "MenuController: under constructor"
    ],
+   "routine": "voice",
+   "word": 3,
+   "volume": 0,
+   "pitch": 0,
+   "object": 0,
+   "function": "013501a1f9d2",
+   "at": 44,
+   "linked": [
+    "S1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "MenuController: under constructor"
+   ],
    "routine": "pitched",
    "effect": "MenuNavigation",
    "volume": 45,
@@ -4374,6 +7860,36 @@
   },
   {
    "owners": [
+    "MenuController: under constructor"
+   ],
+   "routine": "voice",
+   "word": 4,
+   "volume": 0,
+   "pitch": 0,
+   "object": 0,
+   "function": "e509b0b80888",
+   "at": 388,
+   "linked": [
+    "S1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "MenuController: under constructor"
+   ],
+   "routine": "voice",
+   "word": 13,
+   "volume": 0,
+   "pitch": 0,
+   "object": 0,
+   "function": "e509b0b80888",
+   "at": 524,
+   "linked": [
+    "S1.OVL"
+   ]
+  },
+  {
+   "owners": [
     "Mine: update"
    ],
    "routine": "plain",
@@ -4396,6 +7912,22 @@
    "object": 0,
    "function": "d42c3f0441de",
    "at": 548,
+   "linked": [
+    "E2.OVL",
+    "E3.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "MotionDetector: update"
+   ],
+   "routine": "voice",
+   "word": 16,
+   "volume": 0,
+   "pitch": 0,
+   "object": 0,
+   "function": "d42c3f0441de",
+   "at": 828,
    "linked": [
     "E2.OVL",
     "E3.OVL"
@@ -4512,6 +8044,36 @@
     "Paramite: under constructor",
     "Paramite: under update"
    ],
+   "routine": "paramite",
+   "object": "arg0",
+   "word": 7,
+   "function": "31bd52769db9",
+   "at": 192,
+   "linked": [
+    "F3.OVL",
+    "F4.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Paramite: under constructor",
+    "Paramite: under update"
+   ],
+   "routine": "paramite",
+   "object": "arg0",
+   "word": 7,
+   "function": "31bd52769db9",
+   "at": 3076,
+   "linked": [
+    "F3.OVL",
+    "F4.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Paramite: under constructor",
+    "Paramite: under update"
+   ],
    "routine": "stereo",
    "row": "rows[overlay]",
    "left": [
@@ -4526,6 +8088,36 @@
    "high": -520,
    "function": "8412de8163eb",
    "at": 692,
+   "linked": [
+    "F3.OVL",
+    "F4.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Paramite: under constructor",
+    "Paramite: under update"
+   ],
+   "routine": "paramite",
+   "object": "arg0",
+   "word": 5,
+   "function": "a8ca7319439a",
+   "at": 1032,
+   "linked": [
+    "F3.OVL",
+    "F4.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Paramite: under constructor",
+    "Paramite: under update"
+   ],
+   "routine": "paramite",
+   "object": "arg0",
+   "word": 5,
+   "function": "a8ca7319439a",
+   "at": 4276,
    "linked": [
     "F3.OVL",
     "F4.OVL"
@@ -4576,12 +8168,101 @@
    "owners": [
     "Paramite: under update"
    ],
+   "routine": "voice",
+   "word": 10,
+   "volume": 0,
+   "pitch": 0,
+   "object": "w[0x80082214]",
+   "function": "044309035c39",
+   "at": 324,
+   "linked": [
+    "F3.OVL",
+    "F4.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Paramite: under update"
+   ],
+   "routine": "paramite",
+   "object": "arg0",
+   "word": [
+    3,
+    4
+   ],
+   "function": "1d4a181e299c",
+   "at": 448,
+   "linked": [
+    "F3.OVL",
+    "F4.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Paramite: under update"
+   ],
+   "routine": "paramite",
+   "object": "arg0",
+   "word": 4,
+   "function": "33fa281785c9",
+   "at": 32,
+   "linked": [
+    "F3.OVL",
+    "F4.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Paramite: under update"
+   ],
+   "routine": "paramite",
+   "object": "arg0",
+   "word": 0,
+   "function": "673a8e81aacd",
+   "at": 360,
+   "linked": [
+    "F3.OVL",
+    "F4.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Paramite: under update"
+   ],
    "routine": "plain",
    "effect": "KillEffect",
    "volume": 0,
    "object": 0,
    "function": "69755a7b03d7",
    "at": 28,
+   "linked": [
+    "F3.OVL",
+    "F4.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Paramite: under update"
+   ],
+   "routine": "paramite",
+   "object": "arg0",
+   "word": 2,
+   "function": "76798eced807",
+   "at": 24,
+   "linked": [
+    "F3.OVL",
+    "F4.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Paramite: under update"
+   ],
+   "routine": "paramite",
+   "object": "arg0",
+   "word": 1,
+   "function": "b2e094a854e3",
+   "at": 104,
    "linked": [
     "F3.OVL",
     "F4.OVL"
@@ -4607,6 +8288,50 @@
    "owners": [
     "Paramite: under update"
    ],
+   "routine": "paramite",
+   "object": "arg0",
+   "word": 3,
+   "function": "c2608a3f8a6d",
+   "at": 480,
+   "linked": [
+    "F3.OVL",
+    "F4.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Paramite: under update"
+   ],
+   "routine": "move",
+   "word": 6,
+   "volume": 50,
+   "pitch": 600,
+   "object": 0,
+   "function": "c2608a3f8a6d",
+   "at": 500,
+   "linked": [
+    "F3.OVL",
+    "F4.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Paramite: under update"
+   ],
+   "routine": "paramite",
+   "object": "arg0",
+   "word": 6,
+   "function": "d0428f1d63ee",
+   "at": 396,
+   "linked": [
+    "F3.OVL",
+    "F4.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Paramite: under update"
+   ],
    "routine": "plain",
    "effect": "roll(79, 80)",
    "volume": 0,
@@ -4618,6 +8343,22 @@
    ],
    "function": "de60f4148eed",
    "at": 48,
+   "linked": [
+    "F3.OVL",
+    "F4.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Paramite: under update"
+   ],
+   "routine": "move",
+   "word": 6,
+   "volume": 50,
+   "pitch": 600,
+   "object": 0,
+   "function": "e9f5e5bc097a",
+   "at": 40,
    "linked": [
     "F3.OVL",
     "F4.OVL"
@@ -4741,6 +8482,51 @@
    ],
    "function": "b120c6c7d229",
    "at": 668,
+   "linked": [
+    "D1.OVL",
+    "D2.OVL",
+    "D3.OVL",
+    "D7.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "E4.OVL",
+    "F1.OVL",
+    "F2.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "RockSack: update"
+   ],
+   "routine": "move",
+   "word": 7,
+   "volume": 0,
+   "pitch": 32767,
+   "object": 0,
+   "dice": [
+    [],
+    [
+     "byte"
+    ],
+    [
+     "byte",
+     "roll(-2400, -2200)"
+    ],
+    [
+     "byte",
+     "roll(-2400, -2200)",
+     "roll(h[overlay], h[overlay])"
+    ],
+    [
+     "byte",
+     "roll(h[overlay], h[overlay])"
+    ],
+    [
+     "roll(h[overlay], h[overlay])"
+    ]
+   ],
+   "function": "b120c6c7d229",
+   "at": 688,
    "linked": [
     "D1.OVL",
     "D2.OVL",
@@ -4902,6 +8688,80 @@
   },
   {
    "owners": [
+    "Scrab: slot 22"
+   ],
+   "routine": "scrab",
+   "object": "arg0",
+   "word": 8,
+   "volume": 127,
+   "pitch": -1000,
+   "direction": 0,
+   "function": "fb26a6336756",
+   "at": 68,
+   "linked": [
+    "D2.OVL",
+    "D7.OVL",
+    "E3.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Scrab: under constructor",
+    "Scrab: under screen change"
+   ],
+   "routine": "scrab",
+   "object": "arg0",
+   "word": 1,
+   "volume": 0,
+   "pitch": -1571,
+   "direction": 1,
+   "function": "d1c47883a58d",
+   "at": 2028,
+   "linked": [
+    "D2.OVL",
+    "D7.OVL",
+    "E3.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Scrab: under constructor",
+    "Scrab: under screen change"
+   ],
+   "routine": "scrab",
+   "object": "arg0",
+   "word": 8,
+   "volume": 0,
+   "pitch": -1571,
+   "direction": 1,
+   "function": "d1c47883a58d",
+   "at": 2052,
+   "linked": [
+    "D2.OVL",
+    "D7.OVL",
+    "E3.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Scrab: under constructor",
+    "Scrab: under screen change"
+   ],
+   "routine": "move",
+   "word": 6,
+   "volume": 0,
+   "pitch": -383,
+   "object": 0,
+   "function": "d1c47883a58d",
+   "at": 2072,
+   "linked": [
+    "D2.OVL",
+    "D7.OVL",
+    "E3.OVL"
+   ]
+  },
+  {
+   "owners": [
     "Scrab: under slot 21"
    ],
    "routine": "pitched",
@@ -4981,6 +8841,29 @@
    "owners": [
     "Scrab: under update"
    ],
+   "routine": "scrab",
+   "object": "arg0",
+   "word": 6,
+   "volume": "roll(40, 50)",
+   "pitch": 32767,
+   "direction": 1,
+   "dice": [
+    [
+     "roll(40, 50)"
+    ]
+   ],
+   "function": "1700b557023b",
+   "at": 112,
+   "linked": [
+    "D2.OVL",
+    "D7.OVL",
+    "E3.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Scrab: under update"
+   ],
    "routine": "plain",
    "effect": "KillEffect",
    "volume": 0,
@@ -5003,6 +8886,129 @@
    "owners": [
     "Scrab: under update"
    ],
+   "routine": "voice",
+   "word": 10,
+   "volume": 0,
+   "pitch": 0,
+   "object": "w[arg0+0x11c]",
+   "dice": [
+    [],
+    [
+     "roll(40, 50)"
+    ]
+   ],
+   "function": "1700b557023b",
+   "at": 680,
+   "linked": [
+    "D2.OVL",
+    "D7.OVL",
+    "E3.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Scrab: under update"
+   ],
+   "routine": "scrab",
+   "object": "arg0",
+   "word": 4,
+   "volume": 0,
+   "pitch": 32767,
+   "direction": 1,
+   "function": "1c320a8e50b6",
+   "at": 252,
+   "linked": [
+    "D2.OVL",
+    "D7.OVL",
+    "E3.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Scrab: under update"
+   ],
+   "routine": "scrab",
+   "object": "arg0",
+   "word": 8,
+   "volume": 0,
+   "pitch": "roll(-1600, -900)",
+   "direction": 1,
+   "dice": [
+    [
+     "roll(-1600, -900)"
+    ]
+   ],
+   "function": "22afe1a8ccdb",
+   "at": 64,
+   "linked": [
+    "D2.OVL",
+    "D7.OVL",
+    "E3.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Scrab: under update"
+   ],
+   "routine": "scrab",
+   "object": "arg0",
+   "word": 4,
+   "volume": 0,
+   "pitch": 32767,
+   "direction": 1,
+   "function": "3a3ba45146a1",
+   "at": 44,
+   "linked": [
+    "D2.OVL",
+    "D7.OVL",
+    "E3.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Scrab: under update"
+   ],
+   "routine": "scrab",
+   "object": "arg0",
+   "word": 6,
+   "volume": "roll(40, 50)",
+   "pitch": 32767,
+   "direction": 1,
+   "dice": [
+    [
+     "roll(40, 50)"
+    ]
+   ],
+   "function": "4d3990cedbe0",
+   "at": 112,
+   "linked": [
+    "D2.OVL",
+    "D7.OVL",
+    "E3.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Scrab: under update"
+   ],
+   "routine": "scrab",
+   "object": "arg0",
+   "word": 4,
+   "volume": 0,
+   "pitch": 32767,
+   "direction": 1,
+   "function": "532df19c2a85",
+   "at": 44,
+   "linked": [
+    "D2.OVL",
+    "D7.OVL",
+    "E3.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Scrab: under update"
+   ],
    "routine": "pitched",
    "effect": "KillEffect",
    "volume": 60,
@@ -5015,6 +9021,30 @@
    ],
    "function": "532df19c2a85",
    "at": 80,
+   "linked": [
+    "D2.OVL",
+    "D7.OVL",
+    "E3.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Scrab: under update"
+   ],
+   "routine": "scrab",
+   "object": "arg0",
+   "word": 0,
+   "volume": 60,
+   "pitch": 511,
+   "direction": 1,
+   "dice": [
+    [],
+    [
+     "roll(-255, 255)"
+    ]
+   ],
+   "function": "532df19c2a85",
+   "at": 124,
    "linked": [
     "D2.OVL",
     "D7.OVL",
@@ -5066,12 +9096,111 @@
    "owners": [
     "Scrab: under update"
    ],
+   "routine": "scrab",
+   "object": "arg0",
+   "word": 0,
+   "volume": 0,
+   "pitch": 32767,
+   "direction": 1,
+   "function": "7619c98f2b4e",
+   "at": 44,
+   "linked": [
+    "D2.OVL",
+    "D7.OVL",
+    "E3.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Scrab: under update"
+   ],
+   "routine": "scrab",
+   "object": "arg0",
+   "word": 6,
+   "volume": "roll(40, 50)",
+   "pitch": 32767,
+   "direction": 1,
+   "dice": [
+    [
+     "roll(40, 50)"
+    ]
+   ],
+   "function": "a8a9a822a78c",
+   "at": 104,
+   "linked": [
+    "D2.OVL",
+    "D7.OVL",
+    "E3.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Scrab: under update"
+   ],
+   "routine": "scrab",
+   "object": "arg0",
+   "word": 5,
+   "volume": 100,
+   "pitch": "roll(-600, 200)",
+   "direction": 1,
+   "dice": [
+    [
+     "roll(-600, 200)"
+    ]
+   ],
+   "function": "cbb3482e2bff",
+   "at": 64,
+   "linked": [
+    "D2.OVL",
+    "D7.OVL",
+    "E3.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Scrab: under update"
+   ],
    "routine": "plain",
    "effect": "KillEffect",
    "volume": 0,
    "object": 0,
    "function": "d0cd09486926",
    "at": 308,
+   "linked": [
+    "D2.OVL",
+    "D7.OVL",
+    "E3.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Scrab: under update"
+   ],
+   "routine": "voice",
+   "word": 10,
+   "volume": 0,
+   "pitch": 0,
+   "object": "w[arg0+0x11c]",
+   "function": "d0cd09486926",
+   "at": 328,
+   "linked": [
+    "D2.OVL",
+    "D7.OVL",
+    "E3.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Scrab: under update"
+   ],
+   "routine": "scrab",
+   "object": "arg0",
+   "word": 0,
+   "volume": 0,
+   "pitch": 32767,
+   "direction": 1,
+   "function": "d0cd09486926",
+   "at": 404,
    "linked": [
     "D2.OVL",
     "D7.OVL",
@@ -5105,6 +9234,23 @@
    "object": 0,
    "function": "f98f282757dc",
    "at": 500,
+   "linked": [
+    "D2.OVL",
+    "D7.OVL",
+    "E3.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Scrab: under update"
+   ],
+   "routine": "voice",
+   "word": 10,
+   "volume": 0,
+   "pitch": 0,
+   "object": "w[arg0+0x11c]",
+   "function": "f98f282757dc",
+   "at": 520,
    "linked": [
     "D2.OVL",
     "D7.OVL",
@@ -5335,6 +9481,49 @@
    "owners": [
     "SecurityDoor: update"
    ],
+   "routine": "sligspeak",
+   "word": 0,
+   "volume": 127,
+   "pitch": -200,
+   "object": 0,
+   "function": "fa7a38bccc69",
+   "at": 252,
+   "linked": [
+    "R1.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "SecurityDoor: update"
+   ],
+   "routine": "sligspeak",
+   "word": [
+    1,
+    4,
+    5,
+    6
+   ],
+   "volume": 127,
+   "pitch": -100,
+   "object": 0,
+   "function": "fa7a38bccc69",
+   "at": 612,
+   "linked": [
+    "R1.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "SecurityDoor: update"
+   ],
    "routine": "pitched",
    "effect": "Alarm",
    "volume": 60,
@@ -5475,6 +9664,41 @@
     "SligBoundLeft: slot 21",
     "SligBoundRight: slot 21"
    ],
+   "routine": "sligspeak",
+   "word": 10,
+   "volume": 0,
+   "pitch": "h[arg0+0x108]",
+   "object": "arg0",
+   "function": "93a2997c45a7",
+   "at": 896,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: slot 21",
+    "SligBoundLeft: slot 21",
+    "SligBoundRight: slot 21"
+   ],
    "routine": "plain",
    "effect": "FallingItemHit",
    "volume": 90,
@@ -5482,6 +9706,41 @@
    "dice": null,
    "function": "93a2997c45a7",
    "at": 1052,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: slot 21",
+    "SligBoundLeft: slot 21",
+    "SligBoundRight: slot 21"
+   ],
+   "routine": "move",
+   "word": 13,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "93a2997c45a7",
+   "at": 1252,
    "linked": [
     "D1.OVL",
     "D4.OVL",
@@ -5550,6 +9809,41 @@
    "object": 0,
    "function": "93a2997c45a7",
    "at": 1524,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: slot 21",
+    "SligBoundLeft: slot 21",
+    "SligBoundRight: slot 21"
+   ],
+   "routine": "sligspeak",
+   "word": 10,
+   "volume": 0,
+   "pitch": "h[arg0+0x108]",
+   "object": "arg0",
+   "function": "93a2997c45a7",
+   "at": 1592,
    "linked": [
     "D1.OVL",
     "D4.OVL",
@@ -5691,6 +9985,84 @@
   },
   {
    "owners": [
+    "Slig: under slot 16",
+    "SligBoundLeft: under slot 16",
+    "SligBoundRight: under slot 16"
+   ],
+   "routine": "sligspeak",
+   "word": 10,
+   "volume": 0,
+   "pitch": "h[arg0+0x108]",
+   "object": "arg0",
+   "function": "3efb4228850b",
+   "at": 72,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under slot 16",
+    "SligBoundLeft: under slot 16",
+    "SligBoundRight: under slot 16"
+   ],
+   "routine": "sligspeak",
+   "word": [
+    0,
+    7
+   ],
+   "volume": 0,
+   "pitch": "h[arg0+0x108]",
+   "object": "arg0",
+   "dice": [
+    [
+     "byte"
+    ]
+   ],
+   "function": "3efb4228850b",
+   "at": 320,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
     "Slig: under slot 21",
     "Slig: under slot 27",
     "SligBoundLeft: under slot 21",
@@ -5739,6 +10111,111 @@
   },
   {
    "owners": [
+    "Slig: under slot 22",
+    "SligBoundLeft: under slot 22",
+    "SligBoundRight: under slot 22"
+   ],
+   "routine": "sligspeak",
+   "word": 10,
+   "volume": 0,
+   "pitch": "h[arg0+0x108]",
+   "object": "arg0",
+   "function": "63b7433834e3",
+   "at": 84,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under slot 22",
+    "SligBoundLeft: under slot 22",
+    "SligBoundRight: under slot 22"
+   ],
+   "routine": "move",
+   "word": 15,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "63b7433834e3",
+   "at": 156,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under slot 22",
+    "SligBoundLeft: under slot 22",
+    "SligBoundRight: under slot 22"
+   ],
+   "routine": "sligspeak",
+   "word": 10,
+   "volume": "(((w[arg0+0x10c] - w[0x8008220c]) << 17) >> 16)",
+   "pitch": "h[arg0+0x108]",
+   "object": "arg0",
+   "function": "63b7433834e3",
+   "at": 268,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
     "Slig: under update",
     "SligBoundLeft: under update",
     "SligBoundRight: under update"
@@ -5750,6 +10227,76 @@
    "dice": null,
    "function": "095ade69bfcb",
    "at": 144,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "move",
+   "word": 13,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "1a65019891c5",
+   "at": 28,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "move",
+   "word": 6,
+   "volume": 0,
+   "pitch": 32767,
+   "object": 0,
+   "function": "282213d6c75a",
+   "at": 40,
    "linked": [
     "D1.OVL",
     "D4.OVL",
@@ -5847,12 +10394,148 @@
     "SligBoundLeft: under update",
     "SligBoundRight: under update"
    ],
+   "routine": "sligspeak",
+   "word": 9,
+   "volume": 0,
+   "pitch": "h[arg0+0x108]",
+   "object": "arg0",
+   "function": "3ca4b5183f84",
+   "at": 2720,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "sligspeak",
+   "word": 11,
+   "volume": 0,
+   "pitch": "h[arg0+0x108]",
+   "object": "arg0",
+   "function": "3ca4b5183f84",
+   "at": 2828,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
    "routine": "plain",
    "effect": "KillEffect",
    "volume": 80,
    "object": 0,
    "function": "3ffd669c2d34",
    "at": 56,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "sligmove",
+   "object": "arg0",
+   "word": 4,
+   "function": "4e519391bb16",
+   "at": 112,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "sligmove",
+   "object": "arg0",
+   "word": 5,
+   "function": "4e519391bb16",
+   "at": 356,
    "linked": [
     "D1.OVL",
     "D4.OVL",
@@ -6073,6 +10756,208 @@
     "SligBoundLeft: under update",
     "SligBoundRight: under update"
    ],
+   "routine": "move",
+   "word": 6,
+   "volume": 80,
+   "pitch": -200,
+   "object": "arg0",
+   "function": "66dc417cb785",
+   "at": 88,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "sligmove",
+   "object": "arg0",
+   "word": 1,
+   "function": "8bc6c84f3f2b",
+   "at": 116,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "move",
+   "word": 0,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "93f756731ab2",
+   "at": 416,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "sligmove",
+   "object": "arg0",
+   "word": 2,
+   "function": "94ca9504a902",
+   "at": 32,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "sligmove",
+   "object": "arg0",
+   "word": 3,
+   "function": "a275dde68e47",
+   "at": 292,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "sligmove",
+   "object": "arg0",
+   "word": 3,
+   "function": "a275dde68e47",
+   "at": 604,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
    "routine": "plain",
    "effect": "SligShoot",
    "volume": [
@@ -6082,6 +10967,108 @@
    "object": 0,
    "function": "b209064a9f7b",
    "at": 320,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "sligmove",
+   "object": "arg0",
+   "word": 2,
+   "function": "d895b894ac09",
+   "at": 400,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "sligmove",
+   "object": "arg0",
+   "word": 2,
+   "function": "d895b894ac09",
+   "at": 956,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "move",
+   "word": 6,
+   "volume": 80,
+   "pitch": -200,
+   "object": "arg0",
+   "dice": null,
+   "function": "e00b4082f9c4",
+   "at": 184,
    "linked": [
     "D1.OVL",
     "D4.OVL",
@@ -6140,6 +11127,563 @@
   },
   {
    "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "sligspeak",
+   "word": 1,
+   "volume": 0,
+   "pitch": "h[arg0+0x108]",
+   "object": "arg0",
+   "function": "e4d3f290d589",
+   "at": 964,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "sligspeak",
+   "word": 0,
+   "volume": 0,
+   "pitch": "h[arg0+0x108]",
+   "object": "arg0",
+   "function": "e4d3f290d589",
+   "at": 1004,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "sligspeak",
+   "word": [
+    3,
+    8
+   ],
+   "volume": 0,
+   "pitch": "h[arg0+0x108]",
+   "object": "arg0",
+   "function": "e4d3f290d589",
+   "at": 1044,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "sligspeak",
+   "word": 2,
+   "volume": 0,
+   "pitch": "h[arg0+0x108]",
+   "object": "arg0",
+   "function": "e4d3f290d589",
+   "at": 1084,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "sligspeak",
+   "word": 7,
+   "volume": 0,
+   "pitch": "h[arg0+0x108]",
+   "object": "arg0",
+   "function": "e4d3f290d589",
+   "at": 1124,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "sligspeak",
+   "word": 4,
+   "volume": 0,
+   "pitch": "h[arg0+0x108]",
+   "object": "arg0",
+   "function": "e4d3f290d589",
+   "at": 1164,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "sligspeak",
+   "word": 5,
+   "volume": 0,
+   "pitch": "h[arg0+0x108]",
+   "object": "arg0",
+   "function": "e4d3f290d589",
+   "at": 1204,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "sligspeak",
+   "word": 6,
+   "volume": 0,
+   "pitch": "h[arg0+0x108]",
+   "object": "arg0",
+   "function": "e4d3f290d589",
+   "at": 1244,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "sligspeak",
+   "word": 10,
+   "volume": 0,
+   "pitch": "h[arg0+0x108]",
+   "object": "arg0",
+   "function": "e4d3f290d589",
+   "at": 1280,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "sligspeak",
+   "word": 9,
+   "volume": 0,
+   "pitch": "h[arg0+0x108]",
+   "object": "arg0",
+   "function": "e4d3f290d589",
+   "at": 1316,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "sligspeak",
+   "word": 8,
+   "volume": 0,
+   "pitch": "h[arg0+0x108]",
+   "object": "arg0",
+   "function": "e4d3f290d589",
+   "at": 1352,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "sligspeak",
+   "word": 11,
+   "volume": 0,
+   "pitch": "h[arg0+0x108]",
+   "object": "arg0",
+   "function": "e4d3f290d589",
+   "at": 1388,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "sligmove",
+   "object": "arg0",
+   "word": 0,
+   "function": "ec19aaef62b4",
+   "at": 164,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "sligmove",
+   "object": "arg0",
+   "word": 2,
+   "dice": null,
+   "function": "ec19aaef62b4",
+   "at": 188,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "sligmove",
+   "object": "arg0",
+   "word": 0,
+   "function": "f4e32610c33f",
+   "at": 56,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slig: under update",
+    "SligBoundLeft: under update",
+    "SligBoundRight: under update"
+   ],
+   "routine": "sligmove",
+   "object": "arg0",
+   "word": 2,
+   "dice": null,
+   "function": "f4e32610c33f",
+   "at": 80,
+   "linked": [
+    "D1.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E1.OVL",
+    "E2.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R5.OVL",
+    "R6.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
     "SlingMudokon: under slot 25"
    ],
    "routine": "pitched",
@@ -6164,6 +11708,72 @@
    "owners": [
     "SlingMudokon: under slot 25"
    ],
+   "routine": "voice",
+   "word": 9,
+   "volume": 0,
+   "pitch": 300,
+   "object": "arg0",
+   "function": "41fa09c0bb19",
+   "at": 600,
+   "linked": [
+    "D2.OVL",
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "D7.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "SlingMudokon: under slot 25"
+   ],
+   "routine": "voice",
+   "word": 5,
+   "volume": 0,
+   "pitch": 300,
+   "object": "arg0",
+   "function": "41fa09c0bb19",
+   "at": 872,
+   "linked": [
+    "D2.OVL",
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "D7.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "SlingMudokon: under slot 25"
+   ],
+   "routine": "voice",
+   "word": 13,
+   "volume": 0,
+   "pitch": 300,
+   "object": "arg0",
+   "function": "41fa09c0bb19",
+   "at": 1332,
+   "linked": [
+    "D2.OVL",
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "D7.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "SlingMudokon: under slot 25"
+   ],
    "routine": "pitched",
    "effect": "PossessEffect#21",
    "volume": 0,
@@ -6171,6 +11781,28 @@
    "object": 0,
    "function": "41fa09c0bb19",
    "at": 1352,
+   "linked": [
+    "D2.OVL",
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "D7.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "SlingMudokon: under slot 25"
+   ],
+   "routine": "voice",
+   "word": 14,
+   "volume": 0,
+   "pitch": 300,
+   "object": "arg0",
+   "function": "41fa09c0bb19",
+   "at": 1388,
    "linked": [
     "D2.OVL",
     "D3.OVL",
@@ -6251,12 +11883,84 @@
    "owners": [
     "SlingMudokon: under slot 25"
    ],
+   "routine": "voice",
+   "word": 5,
+   "volume": 0,
+   "pitch": 300,
+   "object": "arg0",
+   "function": "456109b91537",
+   "at": 672,
+   "linked": [
+    "D2.OVL",
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "D7.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "SlingMudokon: under slot 25"
+   ],
    "routine": "plain",
    "effect": "FlyingDoves",
    "volume": 0,
    "object": 0,
    "function": "456109b91537",
    "at": 1452,
+   "linked": [
+    "D2.OVL",
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "D7.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "SlingMudokon: under slot 25"
+   ],
+   "routine": "voice",
+   "word": [
+    7,
+    8
+   ],
+   "volume": 0,
+   "pitch": 300,
+   "object": "arg0",
+   "function": "6237a37cbc75",
+   "at": 240,
+   "linked": [
+    "D2.OVL",
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "D7.OVL",
+    "L1.OVL",
+    "L2.OVL",
+    "R1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "SlingMudokon: under slot 25"
+   ],
+   "routine": "voice",
+   "word": [
+    13,
+    14
+   ],
+   "volume": 0,
+   "pitch": 300,
+   "object": "arg0",
+   "function": "6237a37cbc75",
+   "at": 1092,
    "linked": [
     "D2.OVL",
     "D3.OVL",
@@ -6308,6 +12012,106 @@
     "L1.OVL",
     "L2.OVL",
     "R1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slog: slot 21"
+   ],
+   "routine": "slog",
+   "object": "arg0",
+   "word": 9,
+   "function": "8f73bb0920ac",
+   "at": 200,
+   "linked": [
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E2.OVL",
+    "E4.OVL",
+    "F2.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slog: slot 21"
+   ],
+   "routine": "slog",
+   "object": "arg0",
+   "word": 9,
+   "function": "8f73bb0920ac",
+   "at": 384,
+   "linked": [
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E2.OVL",
+    "E4.OVL",
+    "F2.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slog: slot 21"
+   ],
+   "routine": "slog",
+   "object": "arg0",
+   "word": 9,
+   "function": "8f73bb0920ac",
+   "at": 652,
+   "linked": [
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E2.OVL",
+    "E4.OVL",
+    "F2.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slog: slot 21"
+   ],
+   "routine": "slog",
+   "object": "arg0",
+   "word": 9,
+   "function": "8f73bb0920ac",
+   "at": 672,
+   "linked": [
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E2.OVL",
+    "E4.OVL",
+    "F2.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
    ]
   },
   {
@@ -6370,6 +12174,233 @@
    "owners": [
     "Slog: under update"
    ],
+   "routine": "slog",
+   "object": "arg0",
+   "word": 3,
+   "function": "033943083956",
+   "at": 48,
+   "linked": [
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E2.OVL",
+    "E4.OVL",
+    "F2.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slog: under update"
+   ],
+   "routine": "slog",
+   "object": "arg0",
+   "word": 2,
+   "function": "2dab728e4fc4",
+   "at": 32,
+   "linked": [
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E2.OVL",
+    "E4.OVL",
+    "F2.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slog: under update"
+   ],
+   "routine": "slog",
+   "object": "arg0",
+   "word": 2,
+   "function": "51fb8fa59c58",
+   "at": 32,
+   "linked": [
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E2.OVL",
+    "E4.OVL",
+    "F2.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slog: under update"
+   ],
+   "routine": "slog",
+   "object": "arg0",
+   "word": 4,
+   "dice": null,
+   "function": "51fb8fa59c58",
+   "at": 96,
+   "linked": [
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E2.OVL",
+    "E4.OVL",
+    "F2.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slog: under update"
+   ],
+   "routine": "slog",
+   "object": "arg0",
+   "word": 4,
+   "function": "6b3d87fc5bac",
+   "at": 184,
+   "linked": [
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E2.OVL",
+    "E4.OVL",
+    "F2.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slog: under update"
+   ],
+   "routine": "slog",
+   "object": "arg0",
+   "word": 15,
+   "function": "6fd9e111a6f9",
+   "at": 32,
+   "linked": [
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E2.OVL",
+    "E4.OVL",
+    "F2.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slog: under update"
+   ],
+   "routine": "slog",
+   "object": "arg0",
+   "word": 5,
+   "function": "bd01912cd78a",
+   "at": 356,
+   "linked": [
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E2.OVL",
+    "E4.OVL",
+    "F2.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slog: under update"
+   ],
+   "routine": "slog",
+   "object": "arg0",
+   "word": 16,
+   "dice": null,
+   "function": "bd01912cd78a",
+   "at": 380,
+   "linked": [
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E2.OVL",
+    "E4.OVL",
+    "F2.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slog: under update"
+   ],
+   "routine": "slog",
+   "object": "arg0",
+   "word": 5,
+   "function": "c15775cd99cc",
+   "at": 44,
+   "linked": [
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E2.OVL",
+    "E4.OVL",
+    "F2.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slog: under update"
+   ],
    "routine": "plain",
    "effect": "roll(79, 80)",
    "volume": 100,
@@ -6381,6 +12412,192 @@
    ],
    "function": "c6e51ce1d1e6",
    "at": 148,
+   "linked": [
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E2.OVL",
+    "E4.OVL",
+    "F2.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slog: under update"
+   ],
+   "routine": "slog",
+   "object": "arg0",
+   "word": 3,
+   "dice": [
+    [
+     "roll(0, 100)",
+     "roll(0, 100)"
+    ],
+    [
+     "roll(79, 80)",
+     "roll(0, 100)",
+     "roll(0, 100)"
+    ]
+   ],
+   "function": "c6e51ce1d1e6",
+   "at": 468,
+   "linked": [
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E2.OVL",
+    "E4.OVL",
+    "F2.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slog: under update"
+   ],
+   "routine": "slog",
+   "object": "arg0",
+   "word": 6,
+   "function": "ca625fe6a800",
+   "at": 96,
+   "linked": [
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E2.OVL",
+    "E4.OVL",
+    "F2.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slog: under update"
+   ],
+   "routine": "slog",
+   "object": "arg0",
+   "word": 8,
+   "function": "d78e012849b6",
+   "at": 392,
+   "linked": [
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E2.OVL",
+    "E4.OVL",
+    "F2.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slog: under update"
+   ],
+   "routine": "slog",
+   "object": "arg0",
+   "word": 13,
+   "function": "e39ae55e7576",
+   "at": 32,
+   "linked": [
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E2.OVL",
+    "E4.OVL",
+    "F2.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slog: under update"
+   ],
+   "routine": "slog",
+   "object": "arg0",
+   "word": 8,
+   "function": "e754b1dfa418",
+   "at": 212,
+   "linked": [
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E2.OVL",
+    "E4.OVL",
+    "F2.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slog: under update"
+   ],
+   "routine": "slog",
+   "object": "arg0",
+   "word": 10,
+   "function": "fd538a751b75",
+   "at": 128,
+   "linked": [
+    "D3.OVL",
+    "D4.OVL",
+    "D5.OVL",
+    "E2.OVL",
+    "E4.OVL",
+    "F2.OVL",
+    "R2.OVL",
+    "R3.OVL",
+    "R4.OVL",
+    "R7.OVL",
+    "R8.OVL",
+    "R9.OVL",
+    "RA.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "Slog: under update"
+   ],
+   "routine": "slog",
+   "object": "arg0",
+   "word": 11,
+   "function": "fd538a751b75",
+   "at": 372,
    "linked": [
     "D3.OVL",
     "D4.OVL",
@@ -7326,6 +13543,53 @@
   },
   {
    "owners": [
+    "bee swarm: update"
+   ],
+   "routine": "voice",
+   "word": [
+    10,
+    18
+   ],
+   "volume": 0,
+   "pitch": "s16(roll(computed, computed))",
+   "object": "w[0x80082214]",
+   "dice": [
+    [
+     "roll(0, 100)",
+     "roll(0, 100)",
+     "roll(0, 127)",
+     "roll(computed, computed)"
+    ],
+    [
+     "roll(0, 100)",
+     "roll(14, 15)",
+     "roll(16, 22)",
+     "roll(0, 100)",
+     "roll(0, 127)",
+     "roll(computed, computed)"
+    ],
+    [
+     "roll(0, 100)",
+     "roll(14, 15)",
+     "roll(24, 30)",
+     "roll(0, 100)",
+     "roll(0, 127)",
+     "roll(computed, computed)"
+    ]
+   ],
+   "function": "fb8771740e91",
+   "at": 2420,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL",
+    "F2.OVL",
+    "F3.OVL",
+    "F4.OVL",
+    "L1.OVL"
+   ]
+  },
+  {
+   "owners": [
     "bells: update"
    ],
    "routine": "plain",
@@ -7538,6 +13802,20 @@
    "owners": [
     "elum: slot 21"
    ],
+   "routine": "elum",
+   "word": 7,
+   "object": 0,
+   "function": "dc1cf29f50bd",
+   "at": 172,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: slot 21"
+   ],
    "routine": "plain",
    "effect": "KillEffect",
    "volume": 75,
@@ -7545,6 +13823,20 @@
    "dice": null,
    "function": "dc1cf29f50bd",
    "at": 188,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: slot 22"
+   ],
+   "routine": "elum",
+   "word": 2,
+   "object": "arg0",
+   "function": "36c419f74640",
+   "at": 108,
    "linked": [
     "D1.OVL",
     "F1.OVL"
@@ -7571,6 +13863,23 @@
    "high": 0,
    "function": "121505bae60c",
    "at": 368,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under slot 21",
+    "elum: under slot 22"
+   ],
+   "routine": "move",
+   "word": 4,
+   "volume": 0,
+   "pitch": 32767,
+   "object": 0,
+   "function": "121505bae60c",
+   "at": 444,
    "linked": [
     "D1.OVL",
     "F1.OVL"
@@ -7620,6 +13929,527 @@
    ],
    "function": "121505bae60c",
    "at": 532,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "elum",
+   "word": 0,
+   "object": 0,
+   "function": "08f46a7f9d69",
+   "at": 68,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "elum",
+   "word": 0,
+   "object": 0,
+   "function": "0c890ba22875",
+   "at": 1056,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "elum",
+   "word": 6,
+   "object": 0,
+   "function": "0db3a8fa02d6",
+   "at": 240,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "elum",
+   "word": 6,
+   "object": 0,
+   "function": "0db3a8fa02d6",
+   "at": 344,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "elum",
+   "word": 6,
+   "object": 0,
+   "function": "0db3a8fa02d6",
+   "at": 504,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "elum",
+   "word": 6,
+   "object": 0,
+   "function": "0db3a8fa02d6",
+   "at": 572,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "elum",
+   "word": 6,
+   "object": 0,
+   "function": "0db3a8fa02d6",
+   "at": 600,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "move",
+   "word": 13,
+   "volume": 95,
+   "pitch": -200,
+   "object": "arg0",
+   "function": "0e4b409a5dd8",
+   "at": 260,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "elum",
+   "word": 1,
+   "object": 0,
+   "function": "0e4b409a5dd8",
+   "at": 424,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "elum",
+   "word": 0,
+   "object": 0,
+   "function": "12f823a9cfa8",
+   "at": 72,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "elum",
+   "word": 3,
+   "object": 0,
+   "function": "12f823a9cfa8",
+   "at": 136,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "move",
+   "word": 20,
+   "volume": 75,
+   "pitch": 0,
+   "object": "arg0",
+   "function": "1d46a2ebfb82",
+   "at": 60,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "move",
+   "word": 13,
+   "volume": 95,
+   "pitch": -200,
+   "object": "arg0",
+   "function": "278894d7b782",
+   "at": 216,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "elum",
+   "word": 4,
+   "object": 0,
+   "function": "278894d7b782",
+   "at": 376,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "elum",
+   "word": 5,
+   "object": 0,
+   "function": "2bf6627cec82",
+   "at": 56,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "move",
+   "word": 13,
+   "volume": 95,
+   "pitch": -200,
+   "object": "arg0",
+   "dice": null,
+   "function": "2bf6627cec82",
+   "at": 384,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "move",
+   "word": 20,
+   "volume": 75,
+   "pitch": 0,
+   "object": "arg0",
+   "function": "45bebcd036f4",
+   "at": 60,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "elum",
+   "word": 5,
+   "object": 0,
+   "function": "4f9a526f362b",
+   "at": 56,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "move",
+   "word": 13,
+   "volume": 95,
+   "pitch": -200,
+   "object": "arg0",
+   "dice": null,
+   "function": "4f9a526f362b",
+   "at": 384,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "elum",
+   "word": 4,
+   "object": 0,
+   "function": "58233de0d380",
+   "at": 332,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "move",
+   "word": 13,
+   "volume": 95,
+   "pitch": -200,
+   "object": "arg0",
+   "function": "61caea9ca897",
+   "at": 872,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "move",
+   "word": 13,
+   "volume": 95,
+   "pitch": -200,
+   "object": "arg0",
+   "function": "717d0d7f7089",
+   "at": 792,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "move",
+   "word": 8,
+   "volume": 0,
+   "pitch": 32767,
+   "object": "arg0",
+   "function": "8ac31fc7b1bf",
+   "at": 152,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "elum",
+   "word": 3,
+   "object": 0,
+   "dice": null,
+   "function": "8ac31fc7b1bf",
+   "at": 240,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "move",
+   "word": 13,
+   "volume": 95,
+   "pitch": -200,
+   "object": "arg0",
+   "function": "a7cfa61b6f26",
+   "at": 204,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "elum",
+   "word": 4,
+   "object": 0,
+   "function": "a7cfa61b6f26",
+   "at": 364,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "move",
+   "word": 13,
+   "volume": 95,
+   "pitch": -200,
+   "object": "arg0",
+   "function": "c8b9f4e690a3",
+   "at": 648,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "elum",
+   "word": 2,
+   "object": "arg0",
+   "function": "ccd2110d0041",
+   "at": 176,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "elum",
+   "word": 3,
+   "object": 0,
+   "function": "cd7be6a8fff8",
+   "at": 404,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "move",
+   "word": 21,
+   "volume": 75,
+   "pitch": 0,
+   "object": "arg0",
+   "function": "da564dc16ede",
+   "at": 60,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "elum",
+   "word": 8,
+   "object": 0,
+   "function": "e390567904d0",
+   "at": 224,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "elum",
+   "word": 2,
+   "object": "arg0",
+   "function": "e3d3a0b8f361",
+   "at": 216,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "elum",
+   "word": 3,
+   "object": 0,
+   "function": "eb8a85a10d15",
+   "at": 464,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "move",
+   "word": 13,
+   "volume": 95,
+   "pitch": -200,
+   "object": "arg0",
+   "function": "f0125e2ba497",
+   "at": 888,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [
+    "elum: under update"
+   ],
+   "routine": "move",
+   "word": 13,
+   "volume": 95,
+   "pitch": -200,
+   "object": "arg0",
+   "function": "f6e69bbc7bab",
+   "at": 316,
    "linked": [
     "D1.OVL",
     "F1.OVL"
@@ -8231,6 +15061,32 @@
   },
   {
    "owners": [],
+   "routine": "voice",
+   "word": 13,
+   "volume": 0,
+   "pitch": 0,
+   "object": 0,
+   "function": "23d3aaab39f2",
+   "at": 308,
+   "linked": [
+    "S1.OVL"
+   ]
+  },
+  {
+   "owners": [],
+   "routine": "voice",
+   "word": 13,
+   "volume": 0,
+   "pitch": 0,
+   "object": 0,
+   "function": "23d3aaab39f2",
+   "at": 440,
+   "linked": [
+    "S1.OVL"
+   ]
+  },
+  {
+   "owners": [],
    "routine": "pitched",
    "effect": "ZPop",
    "volume": 60,
@@ -8289,6 +15145,45 @@
    "object": 0,
    "function": "33d2da5df321",
    "at": 284,
+   "linked": [
+    "S1.OVL"
+   ]
+  },
+  {
+   "owners": [],
+   "routine": "voice",
+   "word": 13,
+   "volume": 0,
+   "pitch": 0,
+   "object": 0,
+   "function": "33d2da5df321",
+   "at": 728,
+   "linked": [
+    "S1.OVL"
+   ]
+  },
+  {
+   "owners": [],
+   "routine": "voice",
+   "word": 13,
+   "volume": 0,
+   "pitch": 0,
+   "object": 0,
+   "function": "33d2da5df321",
+   "at": 988,
+   "linked": [
+    "S1.OVL"
+   ]
+  },
+  {
+   "owners": [],
+   "routine": "voice",
+   "word": 13,
+   "volume": 0,
+   "pitch": 0,
+   "object": 0,
+   "function": "33d2da5df321",
+   "at": 1248,
    "linked": [
     "S1.OVL"
    ]
@@ -8393,6 +15288,32 @@
    "object": 0,
    "function": "96a1a101489f",
    "at": 268,
+   "linked": [
+    "S1.OVL"
+   ]
+  },
+  {
+   "owners": [],
+   "routine": "voice",
+   "word": 13,
+   "volume": 0,
+   "pitch": 0,
+   "object": 0,
+   "function": "96a1a101489f",
+   "at": 352,
+   "linked": [
+    "S1.OVL"
+   ]
+  },
+  {
+   "owners": [],
+   "routine": "voice",
+   "word": 13,
+   "volume": 0,
+   "pitch": 0,
+   "object": 0,
+   "function": "96a1a101489f",
+   "at": 484,
    "linked": [
     "S1.OVL"
    ]
@@ -8528,6 +15449,20 @@
   },
   {
    "owners": [],
+   "routine": "move",
+   "word": 13,
+   "volume": 95,
+   "pitch": -200,
+   "object": "arg0",
+   "function": "b05734127571",
+   "at": 120,
+   "linked": [
+    "D1.OVL",
+    "F1.OVL"
+   ]
+  },
+  {
+   "owners": [],
    "routine": "plain",
    "effect": [
     "BellChime_HighPitch",
@@ -8537,6 +15472,19 @@
    "volume": 0,
    "object": 0,
    "function": "b5188667208e",
+   "at": 80,
+   "linked": [
+    "EXE"
+   ]
+  },
+  {
+   "owners": [],
+   "routine": "voice",
+   "word": 7,
+   "volume": 0,
+   "pitch": 0,
+   "object": 0,
+   "function": "c6343e59e663",
    "at": 80,
    "linked": [
     "EXE"
@@ -8610,6 +15558,123 @@
    "at": 76,
    "linked": [
     "EXE"
+   ]
+  },
+  {
+   "owners": [],
+   "routine": "voice",
+   "word": 4,
+   "volume": 0,
+   "pitch": 0,
+   "object": 0,
+   "function": "e18b4f4d0a64",
+   "at": 1040,
+   "linked": [
+    "S1.OVL"
+   ]
+  },
+  {
+   "owners": [],
+   "routine": "voice",
+   "word": 6,
+   "volume": 0,
+   "pitch": 0,
+   "object": 0,
+   "function": "e18b4f4d0a64",
+   "at": 1124,
+   "linked": [
+    "S1.OVL"
+   ]
+  },
+  {
+   "owners": [],
+   "routine": "voice",
+   "word": 3,
+   "volume": 0,
+   "pitch": 0,
+   "object": 0,
+   "function": "e18b4f4d0a64",
+   "at": 1208,
+   "linked": [
+    "S1.OVL"
+   ]
+  },
+  {
+   "owners": [],
+   "routine": "voice",
+   "word": 5,
+   "volume": 0,
+   "pitch": 0,
+   "object": 0,
+   "function": "e18b4f4d0a64",
+   "at": 1292,
+   "linked": [
+    "S1.OVL"
+   ]
+  },
+  {
+   "owners": [],
+   "routine": "voice",
+   "word": 1,
+   "volume": 0,
+   "pitch": 0,
+   "object": 0,
+   "function": "e18b4f4d0a64",
+   "at": 1544,
+   "linked": [
+    "S1.OVL"
+   ]
+  },
+  {
+   "owners": [],
+   "routine": "voice",
+   "word": 2,
+   "volume": 0,
+   "pitch": 0,
+   "object": 0,
+   "function": "e18b4f4d0a64",
+   "at": 1628,
+   "linked": [
+    "S1.OVL"
+   ]
+  },
+  {
+   "owners": [],
+   "routine": "voice",
+   "word": 11,
+   "volume": 0,
+   "pitch": 0,
+   "object": 0,
+   "function": "e18b4f4d0a64",
+   "at": 1712,
+   "linked": [
+    "S1.OVL"
+   ]
+  },
+  {
+   "owners": [],
+   "routine": "voice",
+   "word": 7,
+   "volume": 0,
+   "pitch": 0,
+   "object": 0,
+   "function": "e18b4f4d0a64",
+   "at": 1796,
+   "linked": [
+    "S1.OVL"
+   ]
+  },
+  {
+   "owners": [],
+   "routine": "voice",
+   "word": 12,
+   "volume": 0,
+   "pitch": 0,
+   "object": 0,
+   "function": "e18b4f4d0a64",
+   "at": 1972,
+   "linked": [
+    "S1.OVL"
    ]
   },
   {
