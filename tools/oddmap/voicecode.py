@@ -18,8 +18,8 @@ LH, LBU, LHU, SH, SW = 33, 36, 37, 41, 43     # the loads and stores a table or 
 
 Code = collections.namedtuple("Code", "table plain pitched sided camera mono stereo roll cursor enter change balance "
                               "key_on banked key_off silence voice_off place_off stop tones allot assign noise pitch "
-                              "sides repitch pitches hush flush tick blank set_up count open send end event bank "
-                              "main volumes levels kept changed pointers words")
+                              "sides repitch pitches hush flush tick blank set_up count loader open send end event bank "
+                              "start main volumes levels kept changed pointers words")
 
 
 def _targets(img, start):
@@ -250,7 +250,8 @@ def code(game, exe, rows, fmt):
         raise RuntimeError(f"the allocator makes {len(silenced)} calls and loads {len(reserved)} words by name, where "
                            "Oddysee's makes one call, to silence the noise, and Exoddus's loads one word, its mask of "
                            "reserved voices")
-    load = _targets(exe, one(_naming(exe, bank, (SW,)), "the loader of a level's banks, which stores that word"))
+    loader = one(_naming(exe, bank, (SW,)), "the loader of a level's banks, which stores that word")
+    load = _targets(exe, loader)
     each = one({target for target, after in zip(load, load[1:]) if target == after},
                "the loading of a bank, the routine the loader calls twice running")
     form = one({entry(exe, site) for site in references(exe, FORM)}, "the test of a header's form")
@@ -266,10 +267,10 @@ def code(game, exe, rows, fmt):
                 silence=silence, voice_off=voice_off, place_off=place_off, stop=stop,
                 tones=toned, allot=allot, assign=assign, noise=noise, pitch=keyed, sides=sides_, repitch=repitch_,
                 pitches=pitches, hush=next(iter(silenced), None), flush=flush, tick=tick, blank=blank, set_up=set_up,
-                count=count, open=open_, send=after[0], end=after[1],
+                count=count, loader=loader, open=open_, send=after[0], end=after[1],
                 event=one({target for inner in _targets(exe, after[1]) for target in _targets(exe, inner)},
                           "the BIOS's test of an event, what the wait for a sending's end asks"),
-                bank=bank, main=main_, volumes=volumes,
+                bank=bank, start=start, main=main_, volumes=volumes,
                 levels=one((_built(exe, flush) | _indexed(exe, flush, SH)) & _indexed(exe, assign, SH),
                            "the voices' levels, the table the flush builds or stores at by an index that the sample "
                            "and envelope store at"),

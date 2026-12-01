@@ -23,7 +23,7 @@ TONE = struct.Struct("<16B8H")
 PROGRAMS, SLOTS = 128, 16           # the programs of a bank, and the tones of a program
 # of a level's record, the words naming its banks, its sequence file, its
 # reverb depth and itself; where it names the file; the size of a bank's entry
-LEVEL, NAMED, ENTRY = struct.Struct("<8x2Ih2xI36x"), 12, 16
+LEVEL, NAMED, ENTRY = struct.Struct("<8x2IH2xI36x"), 12, 16
 
 Header = collections.namedtuple("Header", "form version id size reserved0 programs tones bodies volume pan "
                                 "attribute1 attribute2 reserved1")
@@ -67,13 +67,11 @@ def bank(vh, vb):
     return Bank(header, programs, tones, bodies)
 
 
-def levels(data, shorts):
-    """{a level's id: what its record in the executable names of its sound,
-    its bank, its sequence file and its reverb depth}, the records found
-    through the sequence file each names. They lie an array and a level's id
-    is its record's place in it, counted from the first one found, so each
-    is held to the name the game numbers that place by. A level names one
-    bank."""
+def records(data):
+    """{a level's id: where its record lies in the executable}, the records
+    found through the sequence file each names. They lie an array and a
+    level's id is its record's place in it, counted from the first one
+    found"""
     img = Image(data)
     sites = sorted({site for name in re.finditer(rb"[A-Z0-9]+\.BSQ\0", data)
                     for site in img.words_equal(img.addr(name.start()))})
@@ -84,7 +82,17 @@ def levels(data, shorts):
         place, off = divmod(site - sites[0], LEVEL.size)
         if off:
             raise RuntimeError("a level's record lies off the array of them")
-        entry, bsq, reverb, short = LEVEL.unpack_from(data, img.offset(site - NAMED))
+        out[place] = site - NAMED
+    return out
+
+
+def levels(data, shorts):
+    """{a level's id: what its record in the executable names of its sound,
+    its bank, its sequence file and its reverb depth}, each record held to
+    the name the game numbers its place by. A level names one bank."""
+    img, out = Image(data), {}
+    for place, record in records(data).items():
+        entry, bsq, reverb, short = LEVEL.unpack_from(data, img.offset(record))
         short, banks = img.cstring(short).decode("ascii"), []
         if shorts.get(place) != short:
             raise RuntimeError(f"the record in place {place} is {short}'s, which the game numbers otherwise")

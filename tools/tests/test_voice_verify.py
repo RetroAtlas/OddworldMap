@@ -173,18 +173,17 @@ def executable(game="AO", tables=1, lone=2, sided=1, cameras=1, unpitched=1, mad
         emit(jal(set_up[0] if set_up else other), addiu(A0, 0, 16) if counted else lw(A0, 8, A1), JR_RA, NOP)
     blank = [emit(lui(V0, (GUARD + 0x8000) >> 16), (lhu if theirs else lh)(V0, GUARD, V0),
                   *(w for target in tick[:ticks] for w in (jal(target), NOP)), JR_RA, NOP) for _ in range(blanks)]
-    for _ in range(starts):
-        sets_main = (jal(install), NOP, ori(A0, 0, 127), jal(main), ori(A1, 0, 100) if heard else NOP)
-        emit(*named(A0, blank[0] if blank else LOAD), *(sets_main if handed else ()), JR_RA, NOP)
+    sets_main = (jal(install), NOP, ori(A0, 0, 127), jal(main), ori(A1, 0, 100) if heard else NOP)
+    start = [emit(*named(A0, blank[0] if blank else LOAD), *(sets_main if handed else ()), JR_RA, NOP)
+             for _ in range(starts)]
     form = [emit(lui(V1, 0x56), lw(A1, 0, A0), ori(V1, V1, 0x4142), JR_RA, NOP) for _ in range(forms)]
     opened = emit(jal(form[0] if form else other), NOP, JR_RA, NOP)
     wait = emit(*(w for k in range(events) for w in (jal(event if not k else other), NOP)), JR_RA, NOP)
     end = emit(jal(wait), NOP, JR_RA, NOP)
     each = emit(jal(other), NOP, *(w for target in ([opened] if opens else []) + [send, end, freed][:after]
                                    for w in (jal(target), NOP)), JR_RA, NOP)
-    for _ in range(loaders):
-        emit(lui(AT, (BANKED + 0x8000) >> 16), sw(S0, BANKED, AT), jal(other), NOP, jal(each), NOP,
-             *((jal(each), NOP) if twice else ()), jal(other), NOP, JR_RA, NOP)
+    loader = [emit(lui(AT, (BANKED + 0x8000) >> 16), sw(S0, BANKED, AT), jal(other), NOP, jal(each), NOP,
+                   *((jal(each), NOP) if twice else ()), jal(other), NOP, JR_RA, NOP) for _ in range(loaders)]
     emit(lui(AT, (BANKED + 0x8000) >> 16), sw(0, BANKED, AT), jal(each), NOP, JR_RA, NOP)
     return Image(bytes(head + code.data)), voicecode.Code(
         table=table, plain=plain, pitched=pitched[0] if pitched else None, sided=two[0] if two else None,
@@ -195,8 +194,9 @@ def executable(game="AO", tables=1, lone=2, sided=1, cameras=1, unpitched=1, mad
         stop=stop[0] if stop else None, tones=toned, allot=allot, assign=assign, noise=noise, pitch=keyed, sides=sides,
         repitch=repitch, pitches=pitches, hush=None if theirs else hush, flush=flush, tick=tick[0],
         blank=blank[0] if blank else None,
-        set_up=set_up[0] if set_up else None, count=16, open=opened, send=send, end=end, event=event,
-        bank=BANKED, main=main, volumes=(127, 100), levels=LEVELS, kept=HELD, changed=CHANGED, pointers=pointers,
+        set_up=set_up[0] if set_up else None, count=16, loader=loader[0] if loader else None, open=opened, send=send,
+        end=end, event=event, bank=BANKED, start=start[0] if start else None, main=main, volumes=(127, 100),
+        levels=LEVELS, kept=HELD, changed=CHANGED, pointers=pointers,
         words=(MONO, DAMPER, VARIED, HOLD) + (RESERVED,) * theirs)
 
 

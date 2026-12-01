@@ -120,7 +120,7 @@ def executable(levels, apart=0):
         if level is None:
             return struct.pack("<16x2h40x", 16, 5)
         short, stems, bsq, reverb = level
-        return struct.pack("<4I2hI", 0x80011111, 0x80012222, banks(stems) if stems is not None else 0, text(bsq),
+        return struct.pack("<4I2HI", 0x80011111, 0x80012222, banks(stems) if stems is not None else 0, text(bsq),
                            reverb, 7, text(short)) + b"\x55" * 36
 
     records = [record(level) for level in levels]
@@ -143,6 +143,16 @@ class Levels(unittest.TestCase):
             2: Level(short="F2", vh="F2SNDFX.VH", vb="F2SNDFX.VB", bsq="F2SEQ.BSQ", reverb=23),
             4: Level(short="F4", vh="F2ENDER.VH", vb="F2ENDER.VB", bsq="F2SEQ.BSQ", reverb=32),
         })
+
+    def test_a_levels_reverb_depth_is_its_half_read_unsigned(self):
+        game = self.GAME[:4] + [("F4", ["F2ENDER"], "F2SEQ.BSQ", 0x8020)]
+        self.assertEqual(sound.levels(executable(game), self.SHORTS)[4].reverb, 0x8020)
+
+    def test_a_levels_record_lies_at_its_place_in_the_array(self):
+        data = executable(self.GAME)
+        got = sound.records(data)
+        self.assertEqual({place: at - got[0] for place, at in got.items()}, {0: 0, 2: 120, 4: 240})
+        self.assertEqual(struct.unpack_from("<2I", data, got[0] - LOAD + 0x800), (0x80011111, 0x80012222))
 
     def test_a_record_off_the_array_is_refused(self):
         with self.assertRaisesRegex(RuntimeError, "off the array"):

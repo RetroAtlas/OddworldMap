@@ -148,6 +148,12 @@ class Law(unittest.TestCase):
     def test_the_main_volume_is_129_to_one_in_fifteen_bits(self):
         self.assertEqual([voice.main(volume) for volume in (127, 100, 0, 255, -1)], [0x3FFF, 0x3264, 0, 127, 0x7F7F])
 
+    def test_a_depth_by_its_low_sixteen_bits_signed_is_0x7fff_over_127_cut_toward_zero_in_sixteen_bits(self):
+        self.assertEqual([voice.depth(word) for word in (0, 1, 16, 23, 24, 32, 64, 127, 128, 255, 0x7FFF, 0x10010)],
+                         [0, 0x102, 0x1020, 0x172E, 0x1830, 0x2040, 0x4080, 0x7FFF, 0x8101, 0x100, 0, 0x1020])
+        self.assertEqual([voice.depth(word) for word in (0x8000, 0xFFFF, -1, -64, -127)],
+                         [0xFEFE, 0xFEFE, 0xFEFE, 0xBF80, 0x8001])
+
     def test_a_pitch_of_0x1000_is_44100_samples_a_second_and_a_side_is_a_part_of_0x4000(self):
         self.assertEqual([voice.rate(word) for word in (0x1000, 0x400, 966, 0x3FFF, 0x4000, 0x8000)],
                          [44100, 11025, 10400.537109375] + [176389.2333984375] * 3)

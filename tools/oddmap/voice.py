@@ -203,6 +203,14 @@ def main(volume):
     return volume * 129 & 0x7FFF
 
 
+def depth(word):
+    """the word the SPU's reverb output volume is set to, for a side, by the
+    depth the game hands the library: the depth by its low sixteen bits,
+    signed, times 0x7FFF over 127, cut toward zero, in sixteen bits"""
+    word = s16(word)
+    return abs(word) * 0x7FFF // 127 * (-1 if word < 0 else 1) & 0xFFFF
+
+
 def rate(word):
     """the samples a second a voice is played at, by its pitch: the SPU's
     published description, but that a pitch is held to 0x3FFF, as a test
