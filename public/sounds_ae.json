@@ -70,16 +70,16 @@
  },
  "banks": {
   "BAENDER": "sounds/ae/banks/BAENDER.979de871a00e.json",
-  "BARRACKS": "sounds/ae/banks/BARRACKS.3538ac6f281d.json",
+  "BARRACKS": "sounds/ae/banks/BARRACKS.368d7694d4e7.json",
   "BONEWERK": "sounds/ae/banks/BONEWERK.fe1d1e831ddc.json",
   "BRENDER": "sounds/ae/banks/BRENDER.7a24bb27a24d.json",
   "BREWERY": "sounds/ae/banks/BREWERY.b322e3423ac6.json",
   "BWENDER": "sounds/ae/banks/BWENDER.f6cf620dd3a3.json",
   "FEECO": "sounds/ae/banks/FEECO.f14b589fe53f.json",
   "FEENDER": "sounds/ae/banks/FEENDER.e90dc87ef7d6.json",
-  "MINES": "sounds/ae/banks/MINES.3a7d3375e740.json",
+  "MINES": "sounds/ae/banks/MINES.48f8cdce170d.json",
   "NECRUM": "sounds/ae/banks/NECRUM.8df89d2a6395.json",
-  "PARVAULT": "sounds/ae/banks/PARVAULT.e68313f0b850.json",
+  "PARVAULT": "sounds/ae/banks/PARVAULT.8d7dd005bfb6.json",
   "PVENDER": "sounds/ae/banks/PVENDER.0f08de7a8020.json",
   "SCRVAULT": "sounds/ae/banks/SCRVAULT.f2d84c125557.json",
   "SVENDER": "sounds/ae/banks/SVENDER.591854fbcfaf.json"
@@ -741,6 +741,48 @@
      "PARVAULT",
      "SCRVAULT",
      "SVENDER"
+    ]
+   ]
+  },
+  "Gas1": {
+   "block": 0,
+   "program": 18,
+   "note": 38,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BARRACKS",
+    "MINES"
+   ],
+   "silent": [
+    "BREWERY"
+   ],
+   "recordings": [
+    [
+     "BARRACKS",
+     "MINES"
+    ]
+   ]
+  },
+  "Gas2": {
+   "block": 0,
+   "program": 18,
+   "note": 48,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BARRACKS",
+    "MINES"
+   ],
+   "silent": [
+    "BREWERY"
+   ],
+   "recordings": [
+    [
+     "BARRACKS",
+     "MINES"
     ]
    ]
   },
@@ -2002,6 +2044,40 @@
     [
      "BREWERY",
      "MINES"
+    ]
+   ]
+  },
+  "WebDrop1": {
+   "block": 0,
+   "program": 5,
+   "note": 72,
+   "volume": 127,
+   "pitch_min": -500,
+   "pitch_max": 500,
+   "in": [
+    "PARVAULT"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "PARVAULT"
+    ]
+   ]
+  },
+  "WebDrop2": {
+   "block": 0,
+   "program": 5,
+   "note": 73,
+   "volume": 127,
+   "pitch_min": -500,
+   "pitch_max": 500,
+   "in": [
+    "PARVAULT"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "PARVAULT"
     ]
    ]
   },

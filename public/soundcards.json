@@ -3500,6 +3500,32 @@
     }
    ]
   },
+  "GasEmitter": {
+   "sounds": [
+    {
+     "id": "as-it-lets-out-gas",
+     "label": "As it lets out gas",
+     "group": "Gas",
+     "calls": [
+      {
+       "call": "76f78aeb1768@356",
+       "routine": "plain",
+       "effect": "Gas1",
+       "volume": 127,
+       "pitch": 0
+      },
+      {
+       "call": "76f78aeb1768@384",
+       "routine": "plain",
+       "effect": "Gas2",
+       "volume": 127,
+       "pitch": 0,
+       "hold": 300
+      }
+     ]
+    }
+   ]
+  },
   "Glukkon": {
    "sounds": [
     {
@@ -4698,6 +4724,35 @@
        "pitch": [
         -255,
         127
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "ParamiteWebLine": {
+   "sounds": [
+    {
+     "id": "as-a-drop-runs-down-it",
+     "label": "As a drop runs down it",
+     "group": "Dripping",
+     "calls": [
+      {
+       "call": "e9eb4654a27b@168",
+       "routine": "plain",
+       "effect": {
+        "roll": [
+         "WebDrop1",
+         "WebDrop2"
+        ]
+       },
+       "volume": [
+        40,
+        80
+       ],
+       "pitch": [
+        -500,
+        500
        ]
       }
      ]
