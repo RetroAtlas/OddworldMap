@@ -2,13 +2,15 @@
 envelope words: the samples a body's ADPCM decodes to, where a voice of it
 ends or goes round, the voice a frame at a time, drawn through the SPU's
 interpolator as its counter steps, and the level its envelope multiplies each
-frame by, in the integers the SPU keeps.
+frame by, in the integers the SPU keeps; and what its reverb makes of the
+voices sent to it.
 
 None of it is on a game's disc. The model is right only as far as a
 console's own voice agrees with it: tools/spu_verify.py holds it to the
 captures of one and to the asserts of its envelope that another project's
 test suite keeps, and what they do not reach is the SPU's published
-description or the model's alone."""
+description or the model's alone. No capture of a console's reverb is kept,
+so its network is the published description's and the model's alone."""
 import collections
 import hashlib
 import itertools
@@ -63,6 +65,19 @@ GAUSS = (
     22467, 22498, 22527, 22556, 22584, 22611, 22637, 22662, 22686, 22709, 22731, 22752, 22772, 22791, 22809, 22826,
     22842, 22857, 22872, 22885, 22897, 22908, 22918, 22927, 22935, 22942, 22948, 22953, 22957, 22960, 22962, 22963,
 )
+
+# the reverb's 32 registers in the order the SPU has them from 0x1F801DC0, by the published description's names
+REVERB = ("dAPF1", "dAPF2", "vIIR", "vCOMB1", "vCOMB2", "vCOMB3", "vCOMB4", "vWALL", "vAPF1", "vAPF2", "mLSAME",
+          "mRSAME", "mLCOMB1", "mRCOMB1", "mLCOMB2", "mRCOMB2", "dLSAME", "dRSAME", "mLDIFF", "mRDIFF", "mLCOMB3",
+          "mRCOMB3", "mLCOMB4", "mRCOMB4", "dLDIFF", "dRDIFF", "mLAPF1", "mRAPF1", "mLAPF2", "mRAPF2", "vLIN", "vRIN")
+# the 39 taps the published description resamples the reverb's input and output by, each a part of 0x8000 (the
+# model's scale, the description giving the taps alone)
+FIR = (-0x0001, 0, 0x0002, 0, -0x000A, 0, 0x0023, 0, -0x0067, 0, 0x010A, 0, -0x0268, 0, 0x0534, 0, -0x0B90, 0, 0x2806,
+       0x4000, 0x2806, 0, -0x0B90, 0, 0x0534, 0, -0x0268, 0, 0x010A, 0, -0x0067, 0, 0x0023, 0, -0x000A, 0, 0x0002, 0,
+       -0x0001)
+TAPS = tuple((place, tap) for place, tap in enumerate(FIR) if tap)
+MEMORY = 0x80000                    # the bytes of the SPU's memory, at whose end a work area ends
+LONGEST = 20 * 44100                # the frames a response is heard for at the most (the model's)
 
 Shape = collections.namedtuple("Shape", "end repeat start")
 Decoded = collections.namedtuple("Decoded", "samples loop")
@@ -326,3 +341,150 @@ def heard(body, pitch, adsr1, adsr2, frames=None, clock=0, off=None, before=STIL
 def digest(samples):
     """the SHA-1 of samples as sixteen bits each, the low byte first"""
     return hashlib.sha1(struct.pack(f"<{len(samples)}h", *samples)).hexdigest()
+
+
+class Reverb:
+    """the reverb's network over its work area, a side's turn at a time: its
+    registers by their names, each the word the SPU holds, and its work
+    area's start, in eights of bytes. A volume is signed and an address
+    counts eights of bytes, and the work area is a ring of samples from the
+    start to the end of the SPU's memory, the buffer's place in it beginning
+    at the start, each address counted from that place and wrapping at the
+    area's end, a write held to sixteen bits and a product divided by 0x8000
+    (the published description's); an address past a whole ring wrapping
+    round it again, the division an arithmetic shift down fifteen bits,
+    every sum standing whole until it is written, and a volume of -0x8000,
+    at which every published example but Reverb off has vLIN and vRIN,
+    multiplying as minus one, though the description's note on vIIR's bug
+    has it that it might not (the model's). A linear network keeps every
+    product whole and holds no write, what a convolution can take of it (the
+    model's). With the reverb off nothing is written and the two reflections
+    are passed over, the rest reading as ever (the published description's)"""
+    def __init__(self, registers, start, linear=False):
+        words = {name: registers[name] & 0xFFFF for name in REVERB}
+        v = {name: (word ^ 0x8000) - 0x8000 for name, word in words.items() if name[0] == "v"}
+        m = {name: 4 * word for name, word in words.items() if name[0] != "v"}
+        if v["vIIR"] == -0x8000:
+            raise ValueError("a vIIR of -0x8000, whose writes the published description has negated, which the model "
+                             "does not follow")
+        if not 0 <= 8 * start < MEMORY:
+            raise ValueError(f"a work area from {start:#x}, off the SPU's memory")
+        self.size, self.at, self.on, self.linear = (MEMORY - 8 * start) // 2, 0, True, linear
+        self.ring = [0] * self.size
+        self.comb, self.apf = [v[f"vCOMB{k}"] for k in (1, 2, 3, 4)], [(v[f"vAPF{k}"], m[f"dAPF{k}"]) for k in (1, 2)]
+        self.wall, self.iir = v["vWALL"], v["vIIR"]
+        self.sides = [(v[f"v{own}IN"], ((m[f"m{own}SAME"], m[f"d{own}SAME"]), (m[f"m{own}DIFF"], m[f"d{other}DIFF"])),
+                       [m[f"m{own}COMB{k}"] for k in (1, 2, 3, 4)], [m[f"m{own}APF{k}"] for k in (1, 2)])
+                      for own, other in ("LR", "RL")]
+
+    def times(self, a, b):
+        """a product, divided by 0x8000"""
+        return a * b / 0x8000 if self.linear else a * b >> 15
+
+    def write(self, place, sample):
+        """a sample written a place of halves on from the buffer's, held to
+        sixteen bits, where the reverb is on"""
+        if self.on:
+            self.ring[(self.at + place) % self.size] = sample if self.linear else held(sample)
+
+    def read(self, place):
+        """the sample a place of halves on from the buffer's"""
+        return self.ring[(self.at + place) % self.size]
+
+    def tick(self, side, sample):
+        """a side's turn, the left 0, at a sample of its input: the same side's
+        and the other's reflection, the early echo of four taps and the two
+        all-pass filters by the published formula, each read and write of the
+        work area in the order the published description has the SPU's
+        memory see them, the other side's displacement read before the same
+        side's reflection is written, the first echo before the other side's
+        is, and both filters' taps before either filter writes; what the side
+        gives, before its output volume and held to sixteen bits but where
+        the network is linear (the model's)"""
+        heard, ((same, own), (diff, other)), combs, (first, second) = self.sides[side]
+        heard = self.times(heard, sample)
+        own, before, other = self.read(own), self.read(same - 1), self.read(other)
+        self.reflect(same, heard, own, before)
+        before, echo = self.read(diff - 1), self.read(combs[0])
+        self.reflect(diff, heard, other, before)
+        out = sum(self.times(volume, sample) for volume, sample in
+                  zip(self.comb, [echo] + [self.read(at) for at in combs[1:]]))
+        backs = [self.read(at - distance) for at, (_, distance) in zip((first, second), self.apf)]
+        for at, (volume, _), back in zip((first, second), self.apf, backs):
+            out -= self.times(volume, back)
+            self.write(at, out)
+            out = self.times(out, volume) + back
+        return out if self.linear else held(out)
+
+    def reflect(self, into, heard, wall, before):
+        """a reflection written, where the reverb is on, of the input and the
+        samples read at its wall and before it"""
+        if self.on:
+            self.write(into, self.times(heard + self.times(wall, self.wall) - before, self.iir) + before)
+
+    def step(self):
+        """the buffer a sample on, back to the start past the end (the
+        published description's)"""
+        self.at = (self.at + 1) % self.size
+
+
+def outputs(reverb, inputs, volumes=None, phase=0):
+    """[the left, the right] a reverb gives at 44,100 Hz, a frame at a time
+    without end, of its two inputs at 44,100 Hz, past their ends none, and
+    its output volume's two words, or none for an output volume of one,
+    which only a linear network takes. Each side takes its turn on its own
+    cycle of 44,100 Hz and the buffer steps on after the right's (the
+    published description's), the left's being the even ones counting the
+    first as `phase` (the model's). A side's input is resampled to 22,050
+    Hz by the published taps over its samples up to its turn, the voices'
+    sum taken whole, and held to sixteen bits (the model's, the description
+    giving the taps alone); what the side gives is multiplied by its output
+    volume (the published description's, the cut the model's) and stands
+    doubled on its turn and at none on the other side's, to be resampled
+    back by the taps and never held (the model's)"""
+    if volumes is None and not reverb.linear:
+        raise ValueError("an output volume of one, which the SPU's words do not hold")
+    gains = volumes and [((word & 0xFFFF) ^ 0x8000) - 0x8000 for word in volumes]
+    cut = (lambda value: value / 0x8000) if reverb.linear else (lambda value: value >> 15)
+    late, frame = [[0] * len(FIR) for _ in range(2)], 0
+    while True:
+        side = (frame + phase) & 1
+        samples = inputs[side]
+        sample = cut(sum(tap * samples[frame - place] for place, tap in TAPS if 0 <= frame - place < len(samples)))
+        out = reverb.tick(side, sample if reverb.linear else held(sample))
+        if side:
+            reverb.step()
+        late[side][frame % len(FIR)] = 2 * (out if gains is None else cut(out * gains[side]))
+        late[1 - side][frame % len(FIR)] = 0
+        yield [cut(sum(tap * late[each][(frame - place) % len(FIR)] for place, tap in TAPS)) for each in (0, 1)]
+        frame += 1
+
+
+def unit(registers, start, inputs, volumes, frames=None, phase=0, linear=False):
+    """[the left, the right] the reverb gives at 44,100 Hz of its two inputs
+    and its output volume's two words, before the main volume, as far as
+    the longer input or a count of frames"""
+    heard = outputs(Reverb(registers, start, linear), inputs, volumes, phase)
+    run = list(itertools.islice(heard, max(map(len, inputs)) if frames is None else frames))
+    return [[frame[0] for frame in run], [frame[1] for frame in run]]
+
+
+def response(registers, start, side, phase=0, floor=1 / 0x8000, longest=LONGEST):
+    """[the left, the right] of the linear reverb's answer at 44,100 Hz, at an
+    output volume of one, to a sample of one on a side's input on the first
+    frame, `phase` that frame's parity: as far as its last sample at or over
+    the floor, after which a whole ring of the work area's samples stays
+    under it, and refused where it is heard past the longest (the model's
+    end)"""
+    reverb, impulse = Reverb(registers, start, linear=True), [[0], [0]]
+    impulse[side] = [1]
+    out, last = [[], []], -1
+    for frame, heard in enumerate(outputs(reverb, impulse, phase=phase)):
+        for each in (0, 1):
+            out[each].append(heard[each])
+        if max(map(abs, heard)) >= floor:
+            last = frame
+        elif frame - last > 2 * reverb.size:
+            return [out[0][:last + 1], out[1][:last + 1]]
+        if frame >= longest:
+            raise ValueError(f"a response heard past {longest} frames")
