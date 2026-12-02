@@ -36,8 +36,8 @@ const OUT = json("tools/data/soundcards_out.json");
 const MAIN = ["plain", "pitched", "camera", "sided"];
 // why no entry names a row: a class table's row or a sequence in its moment, the movement routine
 // every walker shares, numbers for an object at half scale, a number the census leaves computed,
-// and a sound no placed record sets
-const WHY = ["class", "sequence", "movement", "halfscale", "computed", "unset"];
+// a call whose rolls the census cannot tell the dice of, and a sound no placed record sets
+const WHY = ["class", "sequence", "movement", "halfscale", "computed", "untold", "unset"];
 // why no entry plays a value a row it names lists: numbers made for an object at half scale, for a
 // record's field no placed record holds or for an object whose own routine never makes the call, and
 // a number the census leaves computed
@@ -378,7 +378,7 @@ test("soundcards.json: the sanitizer keeps it whole, it names the types its game
       else if (type !== "AbeStart") assert.ok(!placed(game, type), `${game} ${type} is placed`);
     }
   for (const s of statements) assert.ok(CARDS[s.game]?.[s.object], `${s.game} ${s.object}`);
-  assert.equal(ENTRIES.length, 369);
+  assert.equal(ENTRIES.length, 415);
 });
 
 test("soundcards.json: every call of an entry is the census's row it names, every number that row's", () => {
@@ -579,6 +579,22 @@ const BESIDE = {
   "AO gas-starts": ["DeathClock"],
   "AO gas-chokes": ["DeathClock"],
   "AO gas-last": ["DeathClock"],
+  "AE picks-up": ["RockSack", "MeatSack", "BoneBag", "BoomMachine"],
+  "AE throws": ["RockSack", "MeatSack", "BoneBag", "BoomMachine"],
+  "AE into-a-well": ["LocalWell", "WellExpress"],
+  "AE out-of-a-well": ["LocalWell", "WellExpress"],
+  "AE leaves-a-stone": ["HandStone"],
+  "AE touches-a-hand-stone": ["HandStone", "MovieHandStone"],
+  "AE brew-served": [["BrewMachine", { brew_count: [2, 3, 4, 5, 7, 9, 10] }]],
+  "AE brew-empty": ["BrewMachine"],
+  "AE drinks": [["BrewMachine", { brew_count: [2, 3, 4, 5, 7, 9, 10] }]],
+  "AE power-pulses": [
+    ["SlapLock", { give_invisibility_power_up: 1 }],
+    ["BirdPortal", { portal_type: 2 }],
+  ],
+  "AE gas-starts": ["GasCountdown"],
+  "AE gas-chokes": ["GasCountdown"],
+  "AE gas-last": ["GasCountdown"],
 };
 
 test("soundcards.json: a sound Abe makes with an object is made in the places where the console builds one", () => {
@@ -626,6 +642,57 @@ test("soundcards.json: a moment its routine makes for one kind of its type's rec
   }
 });
 
+// the records whose sounds a maker no record places gives off, by type and the fields that give them:
+// a ring Mudokon of Oddysee's whose action is 1, an Exoddus slap lock that gives invisibility or a
+// Mudokon of the states that give healing rings, each sleeper as its record places it asleep, and
+// what fires a bullet, which an Exoddus crawling Slig does only once a locker makes it a Slig
+const GIVEN_BY = {
+  "AO ability ring": [["RingMudokon", { action: 1 }]],
+  "AO bullet": [["Slig"], ["SligSpawner"], ["SlingMudokon"]],
+  "AO snooz particle": [
+    ["Slig", { start_state: 2 }],
+    ["Slog", { asleep: 1 }],
+  ],
+  "AE ability ring": [
+    ["SlapLock", { give_invisibility_power_up: 1 }],
+    ["Mudokon", { state: [3, 4] }],
+  ],
+  "AE bullet": [["Slig"], ["SligSpawner"]],
+  "AE snooze particle": [
+    ["Slig", { start_state: 2 }],
+    ["Slog", { asleep: 1 }],
+    ["Fleech", [{ asleep: 1 }, { hanging: 1 }, { goes_to_sleep: 1 }]],
+    ["CrawlingSlig"],
+    ["ZzzSpawner"],
+  ],
+};
+
+test("soundcards.json: a maker's sounds are made where the records that give them stand, as many as stand there", () => {
+  const counted = (places, into = new Map()) => {
+    for (const { key, count } of places) into.set(key, (into.get(key) ?? 0) + count);
+    return into;
+  };
+  for (const [named, given] of Object.entries(GIVEN_BY)) {
+    const [game, ...words] = named.split(" ");
+    const maker = words.join(" ");
+    const giving = new Map();
+    for (const [type, record] of given)
+      counted(placesOf(data[game].levels, INDEXES[game], type, record && { record }), giving);
+    const { sounds: entries, stands } = CARDS[game][maker];
+    for (const entry of entries.filter((one) => !one.pending)) {
+      const places = placesOf(data[game].levels, INDEXES[game], maker, entry, stands);
+      assert.deepEqual(counted(places), giving, `${named} ${entry.id}`);
+    }
+  }
+});
+
+test("soundcards.json: an entry that plays names each call once a frame, its moment one of the game's", () => {
+  for (const { game, type, entry } of ENTRIES.filter((one) => !one.entry.pending)) {
+    const made = entry.calls.map(({ call, tick = 0 }) => `${call} ${tick}`);
+    assert.equal(new Set(made).size, made.length, `${game} ${type} ${entry.id}`);
+  }
+});
+
 // how many times an Oddysee bell rung strikes, as its ring sets its count (L1.OVL 0x800a57bc to
 // 0x800a5828), and the frames between strikes, its update counting the count down before each
 // (0x800a53e0, 0x800a542c)
@@ -661,7 +728,7 @@ test("soundcards.json: a moment of Abe's whose routine cries his ouch, a row of 
       assert.equal(entry.pending, "M5", `${game} ${entry.id}`);
       waiting.push(`${game} ${entry.id}`);
     }
-  assert.deepEqual(waiting, ["AO crushed", "AO mauled", "AO shot"]);
+  assert.deepEqual(waiting, ["AO crushed", "AO mauled", "AO shot", "AE shot"]);
 });
 
 test("soundcards.json: a falling item's scraps of meat bounce in the levels where it falls as meat", () => {

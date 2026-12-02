@@ -108,10 +108,15 @@ const named = (s, row) =>
     : s.named
       ? loaded(row)
       : oneOf(row.effect).includes(s.effect);
-// whether a statement gives, of the arguments a row reads together, the values one way to the call hands
+// whether a statement gives, of the arguments a row reads together, the values one way to the call hands,
+// each effect the dice pick among on a way of its own with the statement's other values
 const together = (s, row) =>
   !row.joint ||
-  row.joint.values.some((values) => row.joint.of.every((what, k) => s[what] === values[k]));
+  oneOf(s.effect?.of ?? s.effect).every((effect) =>
+    row.joint.values.some((values) =>
+      row.joint.of.every((what, k) => (what === "effect" ? effect : s[what]) === values[k]),
+    ),
+  );
 
 // the calls that hand the player no pitch, which is then the effect's own row's
 const UNPITCHED = ["plain", "camera", "sided"];

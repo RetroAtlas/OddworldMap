@@ -366,6 +366,26 @@ test("soundcalls: a statement fits a row whose arguments the census reads togeth
   assert.ok(fits({ ...pulled, effect: "Tock", right: 90 }, ring, own));
   not({ ...pulled, effect: "Tock" }, ring, "an effect of one way with another's sides");
   not({ ...pulled, left: 15, right: 90 }, ring, "the sides turned");
+  const turn = {
+    owners: ["shrykull: update"],
+    routine: "pitched",
+    effect: ["Tick", "Tock"],
+    volume: 127,
+    pitch: [-512, 0],
+    joint: {
+      of: ["effect", "pitch"],
+      values: [
+        ["Tick", -512],
+        ["Tock", -512],
+        ["Tock", 0],
+      ],
+    },
+    dice: [[], ["byte"]],
+  };
+  const picked = { object: "shrykull", routine: "pitched", effect: { of: ["Tick", "Tock"] } };
+  const turned = { ...picked, volume: 127, pitch: -512 };
+  assert.ok(fits(turned, turn, own), "each effect the dice pick among on a way at the pitch");
+  not({ ...turned, pitch: 0 }, turn, "an effect the dice pick that no way hands at the pitch");
 });
 
 // the records the console never makes, their path's factories building none
