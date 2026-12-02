@@ -293,6 +293,27 @@ test("soundcalls: a call at two sides fits a row by each side, a pitch picked by
   );
 });
 
+test("soundcalls: a number fits a row that works it out of a field its object sets before the call by the value the statement says the field then holds", () => {
+  const count = "b[arg0+0xe8]";
+  const ring = {
+    owners: ["Bells: update"],
+    routine: "pitched",
+    effect: "Tick",
+    volume: `(((((${count} << 1) + ${count}) << 4) - ((${count} << 1) + ${count})) + 45)`,
+    pitch: `(128 - (${count} << 7))`,
+    constructed: { volume: [45], pitch: [128] },
+  };
+  const struck = { object: "Bells", routine: "pitched", effect: "Tick", volume: 90, pitch: 0 };
+  const not = (s, why) => assert.ok(!fits(s, ring, OWN), why);
+  assert.ok(fits({ ...struck, reads: { [count]: 1 } }, ring, OWN), "its count at one");
+  assert.ok(fits({ ...struck, volume: 45, pitch: 128, reads: { [count]: 0 } }, ring, OWN));
+  assert.ok(fits({ ...struck, volume: 45, pitch: 128 }, ring, OWN), "the count as it is made");
+  not(struck, "a strike its count as made works out not");
+  not({ ...struck, reads: { [count]: 2 } }, "another count's volume");
+  not({ ...struck, pitch: 128, reads: { [count]: 1 } }, "another count's pitch, as made");
+  not({ ...struck, reads: { "b[arg0+0xe9]": 1 } }, "a field the row reads not");
+});
+
 test("soundcalls: a statement fits a row whose arguments the census reads together only by one way's values together", () => {
   const own = { ...OWN, Tock: { volume: 50, pitch: [0, 0] } };
   const not = (s, row, why) => assert.ok(!fits(s, row, own), why);

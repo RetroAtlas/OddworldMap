@@ -13,8 +13,9 @@ const says = (held, s) =>
     ? oneOf(held).some((v) => typeof v === "string" && !ROLL.test(v))
     : oneOf(held).includes(Array.isArray(s) ? roll(s) : s);
 
-// arithmetic as the census writes it, worked at a byte, and NaN for what it writes otherwise
-const TERM = /^(byte|-?\d+|0x[0-9a-f]+|([su])(8|16)\(|\()\s*/;
+// arithmetic as the census writes it, worked at a byte and at the values its loads are said to hold,
+// and NaN for what it writes otherwise
+const TERM = /^(byte|-?\d+|0x[0-9a-f]+|[a-z]+\[[^\]]+\]|([su])(8|16)\(|\()\s*/;
 const OPERATOR = /^(>>>|>>|<<|[-+&|^*])\s*/;
 const APPLY = {
   "+": (a, b) => a + b,
@@ -27,7 +28,7 @@ const APPLY = {
   ">>": (a, b) => a >> b,
   ">>>": (a, b) => a >>> b,
 };
-function worked(text, byte) {
+function worked(text, byte, reads = {}) {
   let at = 0;
   const take = (pattern) => {
     const found = text.slice(at).match(pattern);
@@ -38,6 +39,7 @@ function worked(text, byte) {
     const found = take(TERM);
     if (!found) return NaN;
     if (found[1] === "byte") return byte;
+    if (found[1].endsWith("]")) return reads[found[1]] ?? NaN;
     if (found[2]) {
       const v = term();
       if (!take(/^\)\s*/)) return NaN;
@@ -67,6 +69,11 @@ const picks = (held, s) =>
 
 // whether a statement's number, roll or pick is one value a row lists
 export const plays = (held, s) => s !== undefined && (says(held, s) || picks(held, s));
+
+// whether a statement's number is one the row works out of what its loads hold as the call is made
+const reckons = (held, s, reads) =>
+  Number.isInteger(s) &&
+  oneOf(held).some((v) => typeof v === "string" && worked(v, NaN, reads) === s);
 
 // each game's main table as the decomp's cache has it, by place: each row's id, its word and its
 // place after it where rows share the word, and the two ends of its own pitch
@@ -110,14 +117,17 @@ const together = (s, row) =>
 const UNPITCHED = ["plain", "camera", "sided"];
 // the routines a brain's statement can be made through
 export const ROUTINES = ["plain", "camera", "pitched"];
-// whether a statement is a row's call in everything it says, a number the row's own or as made; a
-// row whose dice the census cannot tell holds none, or where `untold` one that takes no dice
+// whether a statement is a row's call in everything it says, a number the row's own, or worked out of
+// what the statement says its loads hold, or else as made; a row whose dice the census cannot tell
+// holds none, or where `untold` one that takes no dice
 export function fits(s, row, effects, untold = false) {
   if (!row.owners.some((owner) => owner.split(": ")[0] === s.object)) return false;
   if (row.routine !== s.routine || !named(s, row)) return false;
   const has = (what) =>
     says(row[what], s[what]) ||
-    (row.constructed?.[what] !== undefined && says(row.constructed[what], s[what]));
+    (s.reads
+      ? reckons(row[what], s[what], s.reads)
+      : row.constructed?.[what] !== undefined && says(row.constructed[what], s[what]));
   const sided = row.routine === "sided";
   if (sided ? !has("left") || !has("right") : !has("volume")) return false;
   const pitched = row.routine === "pitched";

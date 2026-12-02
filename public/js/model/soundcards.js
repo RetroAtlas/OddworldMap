@@ -69,12 +69,20 @@ const holds = (v) =>
     Object.keys(v).length > 0 &&
     Object.entries(v).every(([key, n]) => PLACE.test(key) && span(n)));
 
-// a call as a brain states one, naming the census's row it is, with a held voice's time and the frame
-// of its moment it is made on: or null
+// what the fields a call's numbers are worked out of hold as it is made, by the census's words for
+// each load
+const LOAD = /^[a-z]+\[[^\]]+\]$/;
+const loads = (v) =>
+  record(v) &&
+  Object.keys(v).length > 0 &&
+  Object.entries(v).every(([load, n]) => LOAD.test(load) && Number.isInteger(n));
+
+// a call as a brain states one, naming the census's row it is, with a held voice's time, the frame of
+// its moment it is made on and what the fields its numbers are worked out of hold: or null
 function sanitizeCall(c) {
   if (!c || typeof c !== "object") return null;
   const { call, routine, effect, picked, named, before, volume, left, right, pitch } = c;
-  const { hold, rekey, every, tick } = c;
+  const { hold, rekey, every, tick, reads } = c;
   if (before !== undefined && !(Array.isArray(before) && before.every(taken))) return null;
   const one = typeof effect === "string";
   if (![call, routine].every(word) || !(one ? soundId(effect) : among(effect, before))) return null;
@@ -89,6 +97,7 @@ function sanitizeCall(c) {
   if (every !== undefined && !(span(every) && rekey !== undefined && every >= rekey)) return null;
   if (hold !== undefined && rekey !== undefined) return null;
   if (tick !== undefined && !span(tick)) return null;
+  if (reads !== undefined && !loads(reads)) return null;
   return {
     call,
     routine,
@@ -102,6 +111,7 @@ function sanitizeCall(c) {
     ...(rekey !== undefined && { rekey }),
     ...(every !== undefined && { every }),
     ...(tick !== undefined && { tick }),
+    ...(reads && { reads }),
   };
 }
 
