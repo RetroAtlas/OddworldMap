@@ -1,10 +1,12 @@
 """A game's sound as its discs hold it: a bank, the programs and tones of its
 VH and the bodies of its VB; the record of each level in the executable,
 which names the bank and the sequence file the level loads and its reverb
-depth; a table of effects, each row a program and a note of whichever bank
-is loaded, found in a disc's code by the rows the decomp has for it; and the
-tables of a class of objects, each found where the routine that plays its
-rows indexes it.
+depth; the executable's table of sequences, each named by a file, and the
+chunks of a level's sequence file, each a sequence by the id its name
+hashes to; a table of effects, each row a program and a note of whichever
+bank is loaded, found in a disc's code by the rows the decomp has for it;
+and the tables of a class of objects, each found where the routine that
+plays its rows indexes it.
 
 The decomp's rows are cached under tools/data/ with the pathdata/objects
 discipline: re-parsed only when deleted, and only from the checkout at the
@@ -17,6 +19,7 @@ import struct
 
 from oddmap import flow
 from oddmap.decomp import cached
+from oddmap.disc import parse_chunks
 from oddmap.exe import Image, one
 from oddmap.paths import HERE, REPO
 from oddmap.schema import _strip_comments
@@ -37,6 +40,8 @@ Tone = collections.namedtuple("Tone", "priority mode volume pan centre shift key
                               "reserved2 adsr1 adsr2 program body reserved3 reserved4 reserved5 reserved6")
 Bank = collections.namedtuple("Bank", "header programs tones bodies")
 Level = collections.namedtuple("Level", "short vh vb bsq reverb")
+Sequence = collections.namedtuple("Sequence", "name id block volume data open")
+SEQ = "Seq "                        # the tag of a sequence's chunk in a BSQ
 Effect = collections.namedtuple("Effect", "name block program note volume pitch_min pitch_max")
 
 # a table of effects, by the enum that numbers its rows: the header declaring
@@ -132,6 +137,65 @@ def levels(data, shorts):
             entry += ENTRY
         vh, vb = one(banks, f"the bank of level {place}")
         out[place] = Level(short, vh, vb, img.cstring(bsq).decode("ascii"), reverb)
+    return out
+
+
+def sequences(data, row):
+    """(where the executable keeps its table of sequences, its records), the
+    table found as the longest run of words a record's width apart, each
+    the address of a sequence file's name, a `NAME.SEQ` string. A record is
+    every field the game packs into one, `row` its packing with the names of
+    its fields, and its name the string it points at"""
+    fmt, fields = row
+    width, img = struct.calcsize(fmt), Image(data)
+    names = {img.addr(m.start()): m.group(1).decode("ascii") for m in re.finditer(rb"([A-Z0-9_]+\.SEQ)\0", data)}
+    sites = sorted(site for at in names for site in img.words_equal(at))
+    if not sites:
+        raise RuntimeError("no word of the executable names a sequence file")
+    runs = [[sites[0]]]
+    for site in sites[1:]:
+        if site - runs[-1][-1] == width:
+            runs[-1].append(site)
+        else:
+            runs.append([site])
+    longest = max(map(len, runs))
+    run = one([run for run in runs if len(run) == longest], "the table of sequences, the longest run of records")
+    out = []
+    for at in run:
+        held = dict(zip(fields.split(), struct.unpack_from(fmt, data, img.offset(at))))
+        out.append(Sequence(**{**held, "name": names[held["name"]]}))
+    return run[0], out
+
+
+def seq_hash(name):
+    """the id a game's loader gives a sequence by the name of its file, by
+    which the sequence's chunk goes in a BSQ: of the name's first eight
+    letters, up to a full stop, each a digit by its value and any other by
+    its capital's code less every ten, a nought first by nine, each added to
+    ten times what the ones before it came to"""
+    out = 0
+    for place, letter in enumerate(name[:8]):
+        if letter == ".":
+            break
+        code = ord(letter) - 32 * ("a" <= letter <= "z")
+        digit = "0" <= letter <= "9"
+        out = 10 * out + (code % 10 if not digit else 9 if not place and letter == "0" else code - 48)
+    return out
+
+
+def chunks(bsq, names):
+    """{a sequence's name: its chunk} for each chunk of a BSQ, every one of
+    which is a sequence's, by the name of those given whose hash is its id;
+    a chunk of another tag, one no name hashes to and one whose id two
+    names hash to are refused"""
+    hashed = collections.defaultdict(set)
+    for name in names:
+        hashed[seq_hash(name)].add(name)
+    out = {}
+    for (tag, rid), body in parse_chunks(bsq).items():
+        if tag != SEQ:
+            raise RuntimeError(f"a chunk {tag!r} in a sequence file, where every chunk is a sequence's")
+        out[one(hashed.get(rid, ()), f"the name of the sequence {rid}, the one whose hash is its id")] = body
     return out
 
 

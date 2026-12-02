@@ -37,6 +37,8 @@ GAMES = {
         "filed_by_midpoint": False,
         # a sound effect's row as the executable packs it
         "effect_row": "<3i3h2x",
+        # a record of the table of sequences as the executable packs it, with the names of its fields
+        "sequence_row": ("<IiHHIh2x", "name id block volume data open"),
         # a release's camera is its own where any pixel differs: the smallest
         # edit the census found sits among the re-encodes
         "camera_gate": None,
@@ -71,6 +73,7 @@ GAMES = {
                         "files": ("\\ST\\ST.OVL;1", 16), "factories": 24, "factories_in": 1},
         "filed_by_midpoint": True,
         "effect_row": "<4b2h",
+        "sequence_row": ("<IibbhI", "name id block volume open data"),
         # a release's camera is its own where some window's mean luma moves this
         # far, and a camera inside the margin needs a verdict
         "camera_gate": 16, "camera_margin": 4,

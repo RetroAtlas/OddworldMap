@@ -1,7 +1,8 @@
 """The readers of a game's sound over synthetic bytes: a bank, the level
-records of an executable, a table of effects as the decomp writes one and as
-a disc holds it, and a class's table as the decomp writes one and as a game's
-linked code holds it. Stdlib only, no disc."""
+records of an executable, its table of sequences and a sequence file's
+chunks, a table of effects as the decomp writes one and as a disc holds it,
+and a class's table as the decomp writes one and as a game's linked code
+holds it. Stdlib only, no disc."""
 
 import json
 import struct
@@ -181,6 +182,95 @@ class Levels(unittest.TestCase):
             sound.levels(executable(self.GAME + [("R6", ["RFENDER"], "R6SEQ.BSQ", 16)]), self.SHORTS)
         with self.assertRaisesRegex(RuntimeError, "the record in place 4 is F4's"):
             sound.levels(executable(self.GAME), {0: "S1", 2: "F2"})
+
+
+def sequenced(game_key, names, strays=(), runs=1):
+    """(an executable holding a table of sequences of the names given, as
+    many times over as `runs` says, in a game's packing, each field of a
+    record a number of its own, with a word naming each stray name away
+    from the table and two a record's width apart naming the first name;
+    where each table lies, and where the two words do)"""
+    code, held, width = Assembly(LOAD, bytes(4)), {}, 20 if game_key == "AO" else 16
+    for name in [*names, *strays]:
+        held[name] = code.at + len(code.data)
+        code.data += name.encode() + bytes(4 - len(name) % 4)
+    pair = code.at + len(code.data)
+    code.data += struct.pack("<I", held[names[0]]) + bytes(width - 4) + struct.pack("<I", held[names[0]]) + bytes(8)
+    tables = []
+    for _run in range(runs):
+        tables.append(code.at + len(code.data))
+        for k, name in enumerate(names):
+            record = bytearray(width)
+            struct.pack_into("<Ii", record, 0, held[name], -1000 - k)
+            if game_key == "AO":
+                struct.pack_into("<2HIh", record, 8, 0xFFF0 + k, 0x8000 + k, 0x80013000 + k, -1 - k)
+            else:
+                struct.pack_into("<bBhI", record, 8, -1 - k, 0xC8 + k, -9 - k, 0x80013000 + k)
+            code.data += record
+        code.data += bytes(16)
+    code.data += struct.pack(f"<{len(strays)}I", *(held[name] for name in strays))
+    head = bytearray(0x800)
+    struct.pack_into("<I", head, 0x18, LOAD)
+    return bytes(head + code.data), tables, pair
+
+
+def bsq(*held):
+    """a sequence file of the chunks given, each a tag, an id and a body, as
+    the chunk walker reads one"""
+    return b"".join(struct.pack("<IHHII", 16 + len(body), 0, 0, struct.unpack("<I", tag.encode())[0], rid) + body
+                    for tag, rid, body in held) + struct.pack("<IHHII", 16, 0, 0, struct.unpack("<I", b"End!")[0], 0)
+
+
+class Sequences(unittest.TestCase):
+    NAMES = ["OHM.SEQ", "MI_10_1.SEQ", "GUN.SEQ"]
+
+    def test_a_table_of_sequences_is_found_by_its_names_each_record_whole_in_each_games_packing(self):
+        data, (at,), _pair = sequenced("AO", self.NAMES)
+        self.assertEqual(sound.sequences(data, games.GAMES["AO"]["sequence_row"]), (at, [
+            sound.Sequence(name="OHM.SEQ", id=-1000, block=0xFFF0, volume=0x8000, data=0x80013000, open=-1),
+            sound.Sequence(name="MI_10_1.SEQ", id=-1001, block=0xFFF1, volume=0x8001, data=0x80013001, open=-2),
+            sound.Sequence(name="GUN.SEQ", id=-1002, block=0xFFF2, volume=0x8002, data=0x80013002, open=-3)]))
+        data, (at,), _pair = sequenced("AE", self.NAMES)
+        self.assertEqual(sound.sequences(data, games.GAMES["AE"]["sequence_row"]), (at, [
+            sound.Sequence(name="OHM.SEQ", id=-1000, block=-1, volume=-56, data=0x80013000, open=-9),
+            sound.Sequence(name="MI_10_1.SEQ", id=-1001, block=-2, volume=-55, data=0x80013001, open=-10),
+            sound.Sequence(name="GUN.SEQ", id=-1002, block=-3, volume=-54, data=0x80013002, open=-11)]))
+
+    def test_the_table_is_the_longest_run_of_words_naming_a_sequence_file(self):
+        data, (at,), _pair = sequenced("AO", self.NAMES, strays=["STRAY.SEQ"])
+        found, held = sound.sequences(data, games.GAMES["AO"]["sequence_row"])
+        self.assertEqual((found, [record.name for record in held]), (at, self.NAMES))
+        data, _tables, pair = sequenced("AE", self.NAMES[:1])
+        self.assertEqual(sound.sequences(data, games.GAMES["AE"]["sequence_row"])[0], pair,
+                         "two words a record's width apart outrun a table of one")
+
+    def test_an_executable_naming_no_sequence_file_or_two_tables_as_long_is_refused(self):
+        for names, refusal in ((["OHM.SEX"], "no word of the executable names a sequence file"),
+                               (["ohm.SEQ"], "no word of the executable names a sequence file"),
+                               (["OHM.SEQS"], "no word of the executable names a sequence file")):
+            with self.assertRaisesRegex(RuntimeError, refusal):
+                sound.sequences(sequenced("AO", names)[0], games.GAMES["AO"]["sequence_row"])
+        with self.assertRaisesRegex(RuntimeError, "2 candidates for the table of sequences, the longest run of records"):
+            sound.sequences(sequenced("AE", self.NAMES, runs=2)[0], games.GAMES["AE"]["sequence_row"])
+
+    def test_a_sequence_goes_by_the_hash_of_its_files_name(self):
+        for name, hashed in (("OHM.SEQ", 927), ("MI_10_1.SEQ", 7351051), ("0AB.SEQ", 956), ("A0B.SEQ", 506),
+                             ("ohm.seq", 927), ("ABCDEFGHIJ.SEQ", 56789012), ("OHMS", 9273), ("O", 9), ("", 0)):
+            self.assertEqual(sound.seq_hash(name), hashed, name)
+
+    def test_a_sequence_files_chunks_are_its_sequences_by_name(self):
+        held = bsq(("Seq ", 927, b"pQES ohm"), ("Seq ", 7351051, b"pQES mines"))
+        self.assertEqual(sound.chunks(held, self.NAMES + ["MI_10_1.SEQ"]),
+                         {"OHM.SEQ": b"pQES ohm", "MI_10_1.SEQ": b"pQES mines"})
+        self.assertEqual(sound.chunks(bsq(), self.NAMES), {})
+
+    def test_a_chunk_of_another_tag_or_no_one_names_id_is_refused(self):
+        for held, names, refusal in (
+                (bsq(("Seq ", 927, b"x"), ("Anim", 927, b"y")), self.NAMES, "a chunk 'Anim' in a sequence file"),
+                (bsq(("Seq ", 928, b"x")), self.NAMES, "0 candidates for the name of the sequence 928"),
+                (bsq(("Seq ", 56, b"x")), ["AB.SEQ", "KB.SEQ"], "2 candidates for the name of the sequence 56")):
+            with self.assertRaisesRegex(RuntimeError, refusal):
+                sound.chunks(held, names)
 
 
 HPP = """
