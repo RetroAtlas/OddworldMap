@@ -9,9 +9,11 @@ import {
   LOADING,
   UNPLAYED,
   cardList,
+  cardLists,
   cardSounds,
   cardsOf,
   offerBanks,
+  standsOf,
 } from "../model/soundcards.js";
 import { pressList, ready } from "../ui/audio.js";
 
@@ -146,22 +148,29 @@ function build(groups, sounds, held, quiet) {
   });
 }
 
-// what a list offers from a place, with its game's index and the files that came of the banks it
-// voices its sounds in, whether every one did, or null where the index failed
-async function listed(G, type, lvl, path) {
+// what a list offers of each maker and the banks' files that came, or null where the index failed
+async function listed(G, makers, lvl, path) {
   const sounds = await loadSounds(G.id);
   if (!sounds) return null;
-  const entries = cardsOf(G.id, type);
-  const offer = cardSounds(entries, sounds, pristineLevels(G), type, lvl, path);
-  const named = offerBanks(offer);
+  const offers = makers.map((maker) =>
+    cardSounds(
+      cardsOf(G.id, maker),
+      sounds,
+      pristineLevels(G),
+      maker,
+      lvl,
+      path,
+      standsOf(G.id, maker),
+    ),
+  );
+  const named = offerBanks(offers.flat());
   const files = await Promise.all(named.map((bank) => loadBank(sounds, bank)));
   const held = new Map(named.flatMap((bank, n) => (files[n] ? [[bank, files[n]]] : [])));
-  return { sounds, offer, held, whole: held.size === named.length };
+  return { sounds, offers, held, whole: held.size === named.length };
 }
 
-// a type's sounds as a card offers them from the place in view, filled once its game's index and the
-// files of its banks are in
-export function soundList(G, type, lvl, path) {
+// the sounds of makers as a card offers them from a place or none, filled once their files are in
+export function soundList(G, makers, lvl, path) {
   const list = document.createElement("div");
   list.className = "sl-list";
   list.dataset.game = G.id;
@@ -173,15 +182,16 @@ export function soundList(G, type, lvl, path) {
   quiet.id = `sl-quiet-${++named}`;
   quiet.hidden = true;
   list.append(why, quiet);
-  const key = `${G.id} ${type} ${lvl.short} ${path.id}`;
+  const key = `${G.id} ${makers.join(",")} ${lvl?.short} ${path?.id}`;
   list.dataset.key = `${key} ${G.release?.name ?? ""}`;
-  const fill = ({ sounds, offer, held }) => {
+  const fill = ({ sounds, offers, held }) => {
     why.textContent = "";
-    why.before(...build(cardList(G.id, type, offer), sounds, held, quiet.id));
+    const lists = makers.map((maker, n) => cardList(G.id, maker, offers[n]));
+    why.before(...build(cardLists(lists), sounds, held, quiet.id));
   };
   // an asking begun offline that fails with the connection back is asked again
   const ask = (began = navigator.onLine === false) =>
-    listed(G, type, lvl, path).then((got) => {
+    listed(G, makers, lvl, path).then((got) => {
       if (got) {
         if (got.whole) keep(key, got);
         fill(got);

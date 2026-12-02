@@ -199,7 +199,7 @@ class Writing(unittest.TestCase):
     def entry(sid, **more):
         return {"id": sid.lower(), "map": True, "calls": [{"effect": sid}], **more}
 
-    def write(self, out, cards=None, read=None, data=None):
+    def write(self, out, cards=None, read=None, data=None, stood=None):
         cards = {"Fly": [self.entry("Hi")], "Lamp": [self.entry("Once")]} if cards is None else cards
         asked, said = [], io.StringIO()
         with tempfile.TemporaryDirectory() as site, \
@@ -208,8 +208,9 @@ class Writing(unittest.TestCase):
                 mock.patch.object(sounds, "census", return_value=census(data or self.MAP)), \
                 mock.patch.dict(voice.BUILDS, {"ZZ": voice.BUILDS["AO"]}), contextlib.redirect_stdout(said):
             (Path(site) / "map_data_zz.json").write_text(json.dumps(data or self.MAP))
-            (Path(site) / sounds.CATALOGUE).write_text(json.dumps(
-                {"ZZ": {kind: {"sounds": entries} for kind, entries in cards.items()}}))
+            (Path(site) / sounds.CATALOGUE).write_text(json.dumps({"ZZ": {
+                kind: {"sounds": entries, **({"stands": stood[kind]} if kind in (stood or {}) else {})}
+                for kind, entries in cards.items()}}))
             dst = sounds.write_sounds("ZZ", GAME, ["one", "two"], out, Path(site))
         self.assertEqual(asked, [("ZZ", GAME, ["one", "two"], {"SoundEffect"})])
         return dst, said.getvalue()
@@ -250,6 +251,22 @@ class Writing(unittest.TestCase):
                     self.assertRaises(FileNotFoundError) as missed:
                 sounds.write_sounds("ZZ", GAME, ["one", "two"], out)
             self.assertEqual(Path(missed.exception.filename), SITE / "map_data_zz.json")
+
+    def test_a_maker_s_sound_is_written_where_the_site_s_catalogue_says_it_stands(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            cards = {"Maker": [{"id": "hi", "calls": [{"effect": "Hi"}]}]}
+            for stand, banks in (({"from": ["Lamp"]}, ["LOUD"]), ({"from": ["Fly"]}, ["LOUD"]),
+                                 ({"except": ["AA", "DD"]}, [])):
+                with self.subTest(stand=stand):
+                    if banks:
+                        self.write(out, cards, stood={"Maker": stand})
+                        held = json.loads((out / "sounds_zz.json").read_text())["sounds"]["Hi"]
+                        self.assertEqual(held["in"] + held["silent"], banks)
+                        continue
+                    with self.assertRaises(SystemExit) as caught:
+                        self.write(out, cards, stood={"Maker": stand})
+                    self.assertIn("Hi is asked for under no bank", str(caught.exception))
 
     def test_it_leaves_the_folder_what_it_names_and_what_an_overlay_of_the_game_beside_it_names(self):
         kept, theirs, other = "sounds/zz/aaaaaaaaaaaa.vb", "sounds/zz/bbbbbbbbbbbb.vb", "sounds/yy/cccccccccccc.vb"

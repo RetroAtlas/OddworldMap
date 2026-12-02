@@ -43,6 +43,15 @@ def catalogue(game_key, site=SITE):
     return {kind: held["sounds"] for kind, held in sorted(cards.items())}
 
 
+def stands(game_key, site=SITE):
+    """{a type: where its maker stands} of a game, for each maker the
+    catalogue says stands where no record of it is placed: in every place
+    but some, or where the records of other types stand, on the paths a
+    level's own code makes it on, or both"""
+    cards = json.loads((site / CATALOGUE).read_text()).get(game_key, {})
+    return {kind: held["stands"] for kind, held in sorted(cards.items()) if "stands" in held}
+
+
 def effects_of(call):
     """the sounds a call of an entry may key: its effect, or those the dice
     pick it among"""
@@ -232,13 +241,25 @@ def made_in(entry, key):
     return key in entry.get("levels", [key]) and key not in entry.get("except", [])
 
 
-def asked(data, levels, calls, asks):
+def tracked(calls):
+    """the types whose building the census of a game's calls can tell: those
+    some call belongs to, which a factory's list names where it makes one"""
+    return set().union(*calls["builds"].values())
+
+
+def asked(data, levels, calls, asks, stood=None):
     """the banks under which a sound is asked for, in order: for each entry
     asking for it, those under which a record of its type the console builds
     meets its condition in a place it is made in, and for an entry the map
     plays, those under which the map places a record of its type at all, as
-    the map's own brains sound every one"""
-    out = set()
+    the map's own brains sound every one. A maker that stands where other
+    types' records do is asked for under theirs, a type the census cannot
+    tell the building of taken as built wherever placed, one a level's own
+    code makes on some of its paths under each of those it is made in,
+    whatever its condition, and one that stands in every place but some
+    under every other place it is made in, where no record's field can meet
+    a condition"""
+    out, told = set(), tracked(calls)
     for level in data["levels"]:
         short = level["short"]
         for path in level["paths"]:
@@ -247,31 +268,42 @@ def asked(data, levels, calls, asks):
                 raise SystemExit(f"sound: {short} P{path['id']} is in no census of the game's calls")
             key, built = short + (" ender" if path.get("section") else ""), calls["builds"].get(at["factories"], ())
             for kind, entry in asks:
-                placed = [record for record in path["tlvs"] if record["name"] == kind]
-                if placed and (entry.get("map") or kind in built and made_in(entry, key) and any(
-                        meets(entry.get("record"), record) for record in placed)):
+                stand = (stood or {}).get(kind, {})
+                if "except" in stand:
+                    if key not in stand["except"] and made_in(entry, key) and "record" not in entry:
+                        out.add(bank_of(levels, short, path))
+                    continue
+                if made_in(entry, key) and path["id"] in stand.get("paths", {}).get(short, ()):
+                    out.add(bank_of(levels, short, path))
+                    continue
+                kinds = stand.get("from", [] if "paths" in stand else [kind])
+                placed = [record for record in path["tlvs"] if record["name"] in kinds]
+                if placed and (entry.get("map") or made_in(entry, key) and any(
+                        (record["name"] in built or record["name"] not in told) and meets(entry.get("record"), record)
+                        for record in placed)):
                     out.add(bank_of(levels, short, path))
     return sorted(name for name in out if name)
 
 
 def unbuilt(data, calls, kinds):
-    """{a type: {a level: [the paths]}} for the types given: each path where
-    the map places one and whose factories, as the census of the game's calls
-    has them, make no object for it, which the console never builds. A path
-    the census does not hold is refused"""
-    out = {}
+    """{a type: {a level: [the paths]}} for the types given whose building
+    the census can tell: each path where the map places one and whose
+    factories, as the census of the game's calls has them, make no object for
+    it, which the console never builds. A path the census does not hold is
+    refused"""
+    out, told = {}, tracked(calls)
     for level in data["levels"]:
         for path in level["paths"]:
             at = calls["paths"].get(level["short"], {}).get(str(path["id"]))
             if not at:
                 raise SystemExit(f"sound: {level['short']} P{path['id']} is in no census of the game's calls")
-            for kind in sorted(set(kinds) & {placed["name"] for placed in path["tlvs"]}):
+            for kind in sorted(set(kinds) & told & {placed["name"] for placed in path["tlvs"]}):
                 if kind not in calls["builds"].get(at["factories"], ()):
                     out.setdefault(kind, {}).setdefault(level["short"], []).append(path["id"])
     return {kind: out[kind] for kind in sorted(out)}
 
 
-def index(game_key, game, effects, banks, levels, volume, data, calls):
+def index(game_key, game, effects, banks, levels, volume, data, calls, stood=None):
     """(the index, {a bank's file: its text}, {a body's file: its bytes}).
 
     The index holds the game it is of, by its key, which is whose law voices
@@ -287,18 +319,27 @@ def index(game_key, game, effects, banks, levels, volume, data, calls):
     key-on takes them.
     A sound is its row with the entries asking for it, each with its type. A
     type the data places nowhere asks for nothing and is refused, as is a
-    sound asked for under no bank, which would ship nothing; one that keys
+    maker standing where the records of a type it places nowhere do or on a
+    path it does not have, and a sound asked for under no bank, which would
+    ship nothing; one that keys
     nothing under any is silent in each. What a port takes for granted is not
     read of a sound."""
     doc = {"format": FORMAT, "game": game_key, "volume": volume, "levels": levels, "banks": {}, "sounds": {}}
-    stood = standing(data, levels)
+    stood, placed = stood or {}, set().union(*standing(data, levels).values())
+    paths = {(level["short"], path["id"]) for level in data["levels"] for path in level["paths"]}
+    for kind, stand in sorted(stood.items()):
+        for short, ids in sorted(stand.get("paths", {}).items()):
+            for at in ids:
+                if (short, at) not in paths:
+                    raise SystemExit(f"sound: {kind} stands on {short} P{at}, and the map's data has no such path")
     keys, files = collections.defaultdict(dict), {}
     for word, (row, asks) in sorted(effects.items()):
         for kind, _entry in asks:
-            if not any(kind in placed for placed in stood.values()):
-                raise SystemExit(f"sound: {kind} is to ask for {word}, and the map's data places none")
+            for other in sorted(kinds_asking({word: (row, [(kind, _entry)])}, stood) - placed):
+                where = "" if other == kind else f" where {other} stands"
+                raise SystemExit(f"sound: {kind} is to ask for {word}{where}, and the map's data places none")
         held, sounding = {"in": [], "silent": []}, []
-        for name in asked(data, levels, calls, asks):
+        for name in asked(data, levels, calls, asks, stood):
             try:
                 toned = keyed(game_key, row, banks[name])
             except ValueError as refused:
@@ -325,8 +366,17 @@ def index(game_key, game, effects, banks, levels, volume, data, calls):
         text = json.dumps({"format": FORMAT, "game": game_key, "bank": name, "tones": tones, "keys": kept}, indent=1)
         doc["banks"][name] = bank_file(game, name, text)
         texts[doc["banks"][name]] = text
-    doc["unbuilt"] = unbuilt(data, calls, {kind for _, asks in effects.values() for kind, _entry in asks})
+    doc["unbuilt"] = unbuilt(data, calls, kinds_asking(effects, stood))
     return doc, texts, files
+
+
+def kinds_asking(effects, stood):
+    """the types whose records a sound is asked for by: each type an entry
+    asking for one is of, or for a maker that stands where other types'
+    records do, those types, and none for one that stands on paths alone or
+    in every place but some"""
+    return {other for _, asks in effects.values() for kind, _entry in asks
+            for other in stood.get(kind, {}).get("from", [] if stood.get(kind) else [kind])}
 
 
 def named(document, folder):
@@ -414,7 +464,7 @@ def write_sounds(game_key, game, discs, out, site=SITE):
     effects = {sid: (row_of(read.tables[PLAYED], sid), held) for sid, held in asks.items()}
     data = json.loads((site / game["data_file"]).read_text())
     doc, texts, files = index(game_key, game, effects, read.banks, read.levels, read.volume, data,
-                              census(game_key, game))
+                              census(game_key, game), stands(game_key, site))
     folder = out / game["sounds_dir"]
     kept = set(files) | set(texts)
     for overlay in sorted(out.glob(f"release_{game_key.lower()}_*.json")):

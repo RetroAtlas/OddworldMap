@@ -13,7 +13,7 @@ import { catOf } from "../config.js";
 import { census } from "../data/census.js";
 import { foldOpen, keepFold } from "../data/settings.js";
 import { fieldHelp, unitNote } from "../model/fields.js";
-import { cardsOf, soundCardsIn, soundsSummary } from "../model/soundcards.js";
+import { cardsOf, makersOf, soundCardsIn, soundsSummary } from "../model/soundcards.js";
 import { typeProse } from "../model/typeinfo.js";
 import { closeDialog, openDialog, trapDialogKeys } from "../ui/dialog.js";
 import { hushSounds, putBack, shownLists, soundList } from "./soundlist.js";
@@ -91,15 +91,16 @@ function render(name) {
   // asked for only once it is open: at once where the catalogue is in, and else as it lands
   const G = state.data;
   const soundsFold = () => {
-    const sounds = cardsOf(G.id, name);
-    if (!sounds.length) return null;
+    const makers = makersOf(G.id, name);
+    const count = makers.reduce((n, maker) => n + cardsOf(G.id, maker).length, 0);
+    if (!count) return null;
     const fold = document.createElement("details");
     fold.className = "fold tc-sounds";
     const summary = document.createElement("summary");
-    summary.textContent = soundsSummary(sounds.length, GAME_SHORT[G.id] ?? G.id, G.release?.name);
+    summary.textContent = soundsSummary(count, GAME_SHORT[G.id] ?? G.id, G.release?.name);
     fold.append(summary);
     const fill = () => {
-      if (!fold.querySelector(".sl-list")) fold.append(soundList(G, name, state.lvl, state.path));
+      if (!fold.querySelector(".sl-list")) fold.append(soundList(G, makers, state.lvl, state.path));
     };
     fold.open = foldOpen("sounds");
     if (fold.open) fill();

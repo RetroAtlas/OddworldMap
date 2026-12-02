@@ -27,6 +27,7 @@ const some = (v, each) => Array.isArray(v) && v.length > 0 && v.every(each);
 const ID = /^[a-z]+(-[a-z]+)*$/;
 const MILESTONE = /^M[1-9]$/;
 const PLACE = /^[A-Z0-9]{2}( ender)?$/;
+const LEVEL = /^[A-Z0-9]{2}$/;
 
 // a pitch picked from several by a byte of the dice, the byte's remainder by their count naming one
 const pick = (v) =>
@@ -142,14 +143,41 @@ function sanitizeEntry(e) {
   };
 }
 
-// a type's record: its sounds in order, an id named twice keeping its first and a sound alike with
-// none of the others dropped, or null where it has no sound
+// the paths of a level whose own code makes a maker, by level, each once
+const onPaths = (v) =>
+  record(v) &&
+  Object.keys(v).length > 0 &&
+  Object.entries(v).every(
+    ([short, ids]) =>
+      LEVEL.test(short) &&
+      some(ids, (id) => Number.isInteger(id) && id > 0) &&
+      new Set(ids).size === ids.length,
+  );
+
+// where a maker no record places stands: every place but some, or where other types' records do,
+// on the paths a level's own code makes it on, or both
+const stands = (v) =>
+  record(v) &&
+  (v.except
+    ? Object.keys(v).length === 1 &&
+      some(v.except, (k) => PLACE.test(k)) &&
+      new Set(v.except).size === v.except.length
+    : Object.keys(v).length > 0 &&
+      Object.keys(v).every((k) => k === "from" || k === "paths") &&
+      (v.from === undefined || (some(v.from, word) && new Set(v.from).size === v.from.length)) &&
+      (v.paths === undefined || onPaths(v.paths)));
+
+// a type's record, its sounds each once and none alike with no other, or null where it has none or
+// its name or stand is garbage
 function sanitizeType(t) {
   if (!record(t)) return null;
+  if ((t.name !== undefined && !word(t.name)) || (t.stands !== undefined && !stands(t.stands)))
+    return null;
   const sounds = Array.isArray(t.sounds) ? t.sounds.map(sanitizeEntry).filter(Boolean) : [];
   const once = sounds.filter((e, n) => sounds.findIndex((other) => other.id === e.id) === n);
   const kept = once.filter(({ alike }) => !alike || once.some((other) => other.id === alike));
-  return kept.length ? { sounds: kept } : null;
+  if (!kept.length) return null;
+  return { ...(t.name && { name: t.name }), ...(t.stands && { stands: t.stands }), sounds: kept };
 }
 
 // by game and type, each type's record, so a missing or garbage file never breaks a card
@@ -178,6 +206,21 @@ export const soundCardsIn = () => cards !== null;
 // a type's entries in a game, in the order its card lists them
 export const cardsOf = (game, type) => cards?.[game]?.[type]?.sounds ?? [];
 
+// where a type's maker stands where no record of it is placed, or null where its records say it
+export const standsOf = (game, type) => cards?.[game]?.[type]?.stands ?? null;
+
+// the name a type's maker goes by, its type's own where the catalogue gives it none
+export const nameOf = (game, type) => cards?.[game]?.[type]?.name ?? type;
+
+// the makers whose sounds a type's card lists: its own, then each that stands where its records do,
+// in the catalogue's order
+export const makersOf = (game, type) => [
+  type,
+  ...Object.entries(cards?.[game] ?? {})
+    .filter(([, held]) => held.stands?.from?.includes(type))
+    .map(([maker]) => maker),
+];
+
 const placeKey = (lvl, path) => (path.section ? `${lvl.short} ender` : lvl.short);
 
 // whether a record meets an entry's condition, where it has one
@@ -195,10 +238,13 @@ const within = (entry, key) =>
 // where levels place a type the console builds, or for an entry the records of it meeting its
 // condition in the places it is made in: each level, or its ender's part where a path carries a
 // section, in their order, with the bank it sounds through, its name and how many of the type stand
-// there, a path the index says the console builds none of it on and a demo's copy standing for none
-export function placesOf(levels, sounds, type, entry = null) {
+// there, a path the index says the console builds none of it on and a demo's copy standing for none;
+// a maker that stands where other types' records do counts theirs, one a level's own code makes on
+// some of its paths one on each of those whatever an entry's condition holds, and one that stands in
+// every place but some stands once in each
+export function placesOf(levels, sounds, type, entry = null, stand = null) {
   const out = new Map();
-  for (const { key, lvl, path, records } of standing(levels, sounds, type, entry)) {
+  for (const { key, lvl, path, records } of standing(levels, sounds, type, entry, stand)) {
     if (!out.has(key))
       out.set(key, {
         key,
@@ -211,14 +257,25 @@ export function placesOf(levels, sounds, type, entry = null) {
   return [...out.values()];
 }
 
-function* standing(levels, sounds, type, entry) {
-  const unbuilt = sounds.unbuilt[type] ?? {};
+function* standing(levels, sounds, type, entry, stand) {
+  const kinds = stand?.from ?? (stand?.paths ? [] : [type]);
+  const built = (t, lvl, path) => !sounds.unbuilt[t.name]?.[lvl.short]?.includes(path.id);
+  const once = new Set();
   for (const lvl of levels)
     for (const path of lvl.paths) {
       const key = placeKey(lvl, path);
-      if (isDemoPath(path) || unbuilt[lvl.short]?.includes(path.id) || !within(entry, key))
+      if (isDemoPath(path) || !within(entry, key)) continue;
+      if (stand?.except) {
+        // no record stands for such a maker, so no record's field can be held to a condition
+        if (stand.except.includes(key) || entry?.record || once.has(key)) continue;
+        once.add(key);
+        yield { key, lvl, path, records: [null] };
         continue;
-      const records = path.tlvs.filter((t) => t.name === type && meets(entry?.record, t));
+      }
+      const records = path.tlvs.filter(
+        (t) => kinds.includes(t.name) && built(t, lvl, path) && meets(entry?.record, t),
+      );
+      if (stand?.paths?.[lvl.short]?.includes(path.id)) records.push(null);
       if (records.length) yield { key, lvl, path, records };
     }
 }
@@ -261,9 +318,9 @@ const recording = (entry, sounds, bank) =>
 // keys none of it, and each other recording its places' banks hold as where most of those stand;
 // never in a bank the index says nothing of for one of its calls, so that a sound no bank they stand
 // under keys is unplayed: on no level's sounds where every one is silent in it, and else on its way,
-// as one a milestone is to bring is
-export function cardSounds(entries, sounds, levels, type, lvl, path) {
-  const key = placeKey(lvl, path);
+// as one a milestone is to bring is; with no level of its game in view, where most of them stand
+export function cardSounds(entries, sounds, levels, type, lvl, path, stand = null) {
+  const key = lvl ? placeKey(lvl, path) : null;
   return entries.map((entry) => {
     const { id, label, group, map = false, alike = null, calls } = entry;
     const none = {
@@ -279,7 +336,7 @@ export function cardSounds(entries, sounds, levels, type, lvl, path) {
       also: [],
     };
     if (entry.pending) return { ...none, unplayed: "later" };
-    const places = placesOf(levels, sounds, type, entry);
+    const places = placesOf(levels, sounds, type, entry, stand);
     const here = places.find((p) => p.key === key) ?? null;
     const held = (p) => heldIn(entry, p.key);
     const heard = places.filter(
@@ -297,7 +354,7 @@ export function cardSounds(entries, sounds, levels, type, lvl, path) {
     }
     recorded.delete(recording(entry, sounds, at.bank));
     // a place other than the one in view is the visitor's own level only from its ender's part
-    const named = (p) => (p.key === lvl.short ? `the rest of ${lvl.name}` : p.name);
+    const named = (p) => (p.key === lvl?.short ? `the rest of ${lvl.name}` : p.name);
     const silent = here && at !== here && keys(entry, sounds, here.bank) === false;
     return {
       id,
@@ -434,4 +491,16 @@ export function cardList(game, type, offer) {
       }),
     };
   });
+}
+
+// what a card lists of several makers' lists: each one's groups in turn, and all their sounds on
+// their way after the rest
+export function cardLists(lists) {
+  const later = lists.flat().filter((group) => group.name === ON_THE_WAY);
+  return [
+    ...lists.flat().filter((group) => group.name !== ON_THE_WAY),
+    ...(later.length
+      ? [{ name: ON_THE_WAY, note: null, sounds: later.flatMap((group) => group.sounds) }]
+      : []),
+  ];
 }

@@ -511,6 +511,36 @@ async function unplayed(page) {
   await card(page, "HintFly", { folds: { sounds: true } });
 }
 
+test("a card lists the sounds of a maker that stands where its records do after its own, under the maker's keys, and theirs on the way last", async ({
+  page,
+}) => {
+  await page.route("**/soundcards.json", async (route) => {
+    const response = await route.fetch();
+    const cards = await response.json();
+    const [hum] = cards.AO.HintFly.sounds;
+    cards.AO["fly swarm"] = {
+      name: "The swarm",
+      stands: { from: ["HintFly"] },
+      sounds: [
+        { ...hum, id: "hums", label: "As it hums", group: "Swarming", map: false },
+        { id: "later", label: "As it is to come", group: "Swarming", pending: "M5", calls: [] },
+      ],
+    };
+    await route.fulfill({ response, json: cards });
+  });
+  await card(page, "HintFly", { folds: { sounds: true } });
+  await expect(page.locator(".tc-sounds summary")).toHaveText("Sounds · 4 in Oddysee");
+  await expect(page.locator(".sl-ghead")).toHaveText(["Humming", "Swarming", "On the way"]);
+  await expect(page.locator(".sl-play")).toHaveCount(3);
+  await expect(page.locator(".sl-play").last()).toHaveAttribute(
+    "data-sound",
+    "AO fly swarm hums E1SNDFX",
+  );
+  await expect(page.locator(".sl-group").last().locator(".sl-unplayed")).toHaveText(
+    "As it is to come",
+  );
+});
+
 test("a sound on no level's sounds is listed by its label and its note, with no button", async ({
   page,
 }) => {

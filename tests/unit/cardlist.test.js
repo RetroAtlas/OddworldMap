@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cardList, cardSounds } from "../../public/js/model/soundcards.js";
+import { ON_THE_WAY, cardList, cardLists, cardSounds } from "../../public/js/model/soundcards.js";
 import { CARDS, INDEXES, data, place } from "./soundfiles.js";
 
 const CALL = { call: "f@8", routine: "plain", effect: "Tick", volume: 35, pitch: 0 };
@@ -69,6 +69,28 @@ test("soundcards: a card lists its sounds by group, each under a key of its game
   ];
   assert.deepEqual(listed("AO", "UXB", "R1", 15), [
     ["Ticking", null, [tick("red", "red", "RedTick"), tick("green", "green", "GreenTick")]],
+  ]);
+});
+
+test("soundcards: a card of several makers lists each one's groups in turn and every sound on its way after the rest, a silence a group shares kept under its heading", () => {
+  const group = (name, ...keys) => ({
+    name,
+    note: name === "Ticking" ? "silent in Level A, as in the game" : null,
+    sounds: keys.map((key) => ({ key })),
+  });
+  const own = [group("Ticking", "own-1", "own-2"), group(ON_THE_WAY, "own-3")];
+  const shot = [group("Its shots", "shot-1"), group(ON_THE_WAY, "shot-2", "shot-3")];
+  const rock = [group("Its rocks", "rock-1")];
+  assert.deepEqual(cardLists([own, shot, rock]), [
+    group("Ticking", "own-1", "own-2"),
+    group("Its shots", "shot-1"),
+    group("Its rocks", "rock-1"),
+    group(ON_THE_WAY, "own-3", "shot-2", "shot-3"),
+  ]);
+  assert.deepEqual(cardLists([own]), own);
+  assert.deepEqual(cardLists([rock, []]), rock, "a maker with nothing to list adds nothing");
+  assert.deepEqual(cardLists([[group(ON_THE_WAY, "one")], [group(ON_THE_WAY, "two")]]), [
+    group(ON_THE_WAY, "one", "two"),
   ]);
 });
 

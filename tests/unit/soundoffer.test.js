@@ -123,11 +123,14 @@ const offered = (game, type, short, id) => {
 };
 const told = (offer) => offer.map(({ id, bank, as, silent }) => [id, bank, as, silent]);
 
-test("soundcards: the paths an index says the console builds none of a type on are, for every type of the catalogue that asks for a sound, every path whose factories the census says make none of it", () => {
+test("soundcards: the paths an index says the console builds none of a type on are, for every type whose records the catalogue asks a sound by, every path whose factories the census says make none of it, and none of a type it cannot tell", () => {
   for (const [game, types] of Object.entries(CARDS)) {
     const { paths, builds } = CENSUS[game];
-    for (const [type, { sounds: entries }] of Object.entries(types)) {
-      if (entries.every((e) => e.pending)) continue;
+    const told = new Set(Object.values(builds).flat());
+    const asking = Object.entries(types)
+      .filter(([, { sounds: entries }]) => !entries.every((e) => e.pending))
+      .flatMap(([type, { stands }]) => (stands?.except ? [] : (stands?.from ?? [type])));
+    for (const type of new Set(asking)) {
       const unbuilt = INDEXES[game].unbuilt[type] ?? {};
       const never = {};
       for (const lvl of data[game].levels)
@@ -135,7 +138,8 @@ test("soundcards: the paths an index says the console builds none of a type on a
           if (!path.tlvs.some((t) => t.name === type)) continue;
           const at = paths[lvl.short]?.[path.id];
           assert.ok(at, `${game} ${lvl.short} P${path.id} is in the census`);
-          if (!builds[at.factories].includes(type)) (never[lvl.short] ??= []).push(path.id);
+          if (told.has(type) && !builds[at.factories].includes(type))
+            (never[lvl.short] ??= []).push(path.id);
         }
       assert.deepEqual(unbuilt, never, `${game} ${type}`);
     }
@@ -262,6 +266,115 @@ const TICK = [
 ];
 const offer = (levels, short, { card = TICK, sounds = MADE, unbuilt } = {}) =>
   told(cardSounds(card, { ...sounds, unbuilt: { Box: unbuilt } }, levels, "Box", { short }, {}));
+
+test("soundcards: a maker that stands in every place but some stands once in each other, one that stands where other types' records do counts theirs the console builds, and one its level's code makes on a path one there, each in the places it is made in", () => {
+  const box = (fields) => ({ name: "Box", ...(fields && { fields }) });
+  const levels = [
+    {
+      short: "A",
+      name: "Level A",
+      paths: [{ id: 1, tlvs: [box(), box({ size: 2 }), { name: "Maker" }] }],
+    },
+    {
+      short: "B",
+      name: "Level B",
+      paths: [
+        { id: 1, tlvs: [box(), { name: "Crate" }] },
+        { id: 2, tlvs: [box()] },
+        { id: 3, section: "Level B Ender", tlvs: [{ name: "Crate" }] },
+      ],
+    },
+    { short: "C", name: "Level C", paths: [{ id: 1, tlvs: [] }] },
+    { short: "D", name: "Level D", paths: [{ id: 1, tlvs: [{ name: "DemoSpawnPoint" }, box()] }] },
+  ];
+  const where = (stand, entry = null, sounds = MADE) =>
+    placesOf(levels, sounds, "Maker", entry, stand).map((p) => [p.key, p.bank, p.count]);
+  const everywhere = { except: ["C"] };
+  assert.deepEqual(where(everywhere), [
+    ["A", "BA", 1],
+    ["B", "BB", 1],
+    ["B ender", null, 1],
+  ]);
+  assert.deepEqual(where({ except: ["C", "B ender"] }), [
+    ["A", "BA", 1],
+    ["B", "BB", 1],
+  ]);
+  assert.deepEqual(where(everywhere, { levels: ["B"] }), [["B", "BB", 1]]);
+  assert.deepEqual(where(everywhere, { except: ["A", "B"] }), [["B ender", null, 1]]);
+  assert.deepEqual(where(everywhere, { record: { size: 2 } }), [], "a field held of no record");
+  const from = { from: ["Box", "Crate"] };
+  assert.deepEqual(where(from), [
+    ["A", "BA", 2],
+    ["B", "BB", 3],
+    ["B ender", null, 1],
+  ]);
+  assert.deepEqual(where({ from: ["Crate"] }), [
+    ["B", "BB", 1],
+    ["B ender", null, 1],
+  ]);
+  assert.deepEqual(where(from, { record: { size: 2 } }), [["A", "BA", 1]]);
+  assert.deepEqual(where(from, { except: ["B ender"] }), [
+    ["A", "BA", 2],
+    ["B", "BB", 3],
+  ]);
+  assert.deepEqual(
+    where(from, null, { ...MADE, unbuilt: { Box: { B: [1] }, Maker: { A: [1] } } }),
+    [
+      ["A", "BA", 2],
+      ["B", "BB", 2],
+      ["B ender", null, 1],
+    ],
+    "a record of a type its path builds none of standing for none, the maker's own unbuilt nothing",
+  );
+  assert.deepEqual(where(null), [["A", "BA", 1]], "a maker with no stand by its own records");
+  assert.deepEqual(
+    where({ paths: { B: [2] } }),
+    [["B", "BB", 1]],
+    "on a path its level makes it on",
+  );
+  assert.deepEqual(
+    where({ from: ["Crate"], paths: { A: [1], B: [1, 2] } }, { record: { size: 9 } }),
+    [
+      ["A", "BA", 1],
+      ["B", "BB", 2],
+    ],
+    "one on each such path whatever the condition holds, beside the records meeting it",
+  );
+  assert.deepEqual(where({ paths: { B: [1, 3] } }, { except: ["B ender"] }), [["B", "BB", 1]]);
+});
+
+test("soundcards: a maker's sound is voiced in the level in view where it stands there and the bank keys it, else where most of it stand, and with no level of its game in view where most stand, never silent", () => {
+  const levels = [level("A", 1), level("B", 3), level("C", 2), level("D", 2)];
+  const voiced = (stand, short) => {
+    const lvl = levels.find((l) => l.short === short) ?? null;
+    return told(cardSounds(TICK, MADE, levels, "Maker", lvl, lvl?.paths[0] ?? null, stand));
+  };
+  const everywhere = { except: ["C"] };
+  assert.deepEqual(voiced(everywhere, "B"), [["tick", "BB", null, null]]);
+  assert.deepEqual(
+    voiced(everywhere, "C"),
+    [["tick", "BA", "Level A", null]],
+    "where it stands not",
+  );
+  assert.deepEqual(
+    voiced(everywhere, "D"),
+    [["tick", "BA", "Level A", "Level D"]],
+    "silent in view",
+  );
+  assert.deepEqual(
+    voiced(everywhere, null),
+    [["tick", "BA", "Level A", null]],
+    "the first, all tied",
+  );
+  const from = { from: ["Box"] };
+  assert.deepEqual(voiced(from, "C"), [["tick", "BC", null, null]]);
+  assert.deepEqual(voiced(from, null), [["tick", "BB", "Level B", null]], "where most stand");
+  assert.deepEqual(
+    told(cardSounds(TICK, MADE, levels, "Box", null, null)),
+    [["tick", "BB", "Level B", null]],
+    "a type of its own records, with no level in view",
+  );
+});
 
 test("soundcards: a sound every bank where its type stands is silent in is offered on no level's sounds, and a tie goes to the first", () => {
   const [none] = cardSounds(TICK, MADE, [level("D", 4)], "Box", { short: "D" }, {});
@@ -577,11 +690,11 @@ test("soundcards: a bank the index says nothing of for a sound's call says nothi
   );
 });
 
-test("soundcards: the indexes ask for every sound of the catalogue under each bank the records it is made by stand under", () => {
+test("soundcards: the indexes ask for every sound of the catalogue under each bank where its maker stands", () => {
   for (const [game, types] of Object.entries(CARDS))
-    for (const [type, { sounds: entries }] of Object.entries(types))
+    for (const [type, { sounds: entries, stands }] of Object.entries(types))
       for (const entry of entries.filter((e) => !e.pending))
-        for (const { bank, key } of placesOf(data[game].levels, INDEXES[game], type, entry))
+        for (const { bank, key } of placesOf(data[game].levels, INDEXES[game], type, entry, stands))
           for (const effect of entry.calls.flatMap(effectsOf)) {
             const sound = INDEXES[game].sounds[effect];
             const asked = [...(sound?.in ?? []), ...(sound?.silent ?? [])];
@@ -593,27 +706,31 @@ test("soundcards: the indexes ask for every sound of the catalogue under each ba
 const madeIn = (entry, key) =>
   (entry.levels ?? [key]).includes(key) && !(entry.except ?? []).includes(key);
 
-test("soundcards: every entry but a pending one is made by a record the console builds in a place it is made in", () => {
+test("soundcards: every entry but a pending one is made where its maker stands, by a record the console builds where one stands for it, in a place it is made in", () => {
   for (const [game, types] of Object.entries(CARDS))
-    for (const [type, { sounds: entries }] of Object.entries(types))
+    for (const [type, { sounds: entries, stands }] of Object.entries(types))
       for (const entry of entries.filter((e) => !e.pending))
         assert.ok(
-          placesOf(data[game].levels, INDEXES[game], type, entry).length,
+          placesOf(data[game].levels, INDEXES[game], type, entry, stands).length,
           `${game} ${type} "${entry.label}"`,
         );
 });
 
 test("soundcards: a type's entries of the same calls are made in places apart, so no level offers one moment twice", () => {
   for (const [game, types] of Object.entries(CARDS))
-    for (const [type, { sounds: entries }] of Object.entries(types))
+    for (const [type, { sounds: entries, stands }] of Object.entries(types))
       entries.forEach((a, n) => {
         for (const b of entries.slice(n + 1)) {
           if (!a.calls.length || !isDeepStrictEqual(a.calls, b.calls)) continue;
           // a pending entry stands nowhere yet, so each is placed as if made
           const keys = (entry) =>
-            placesOf(data[game].levels, INDEXES[game], type, { ...entry, pending: null }).map(
-              (p) => p.key,
-            );
+            placesOf(
+              data[game].levels,
+              INDEXES[game],
+              type,
+              { ...entry, pending: null },
+              stands,
+            ).map((p) => p.key);
           const both = keys(a).filter((key) => keys(b).includes(key));
           assert.deepEqual(both, [], `${game} ${type} "${a.label}" and "${b.label}"`);
         }
@@ -622,9 +739,12 @@ test("soundcards: a type's entries of the same calls are made in places apart, s
 
 // what a type's card voices each sound as from a path, counted again from the census's built records
 // meeting the sound's condition in the places it is made in, each level's bank as the table above
-// names it and the port's own law of what a bank keys
+// names it and the port's own law of what a bank keys, a maker's by where it stands
 function recounted(game, type, lvl, path) {
   const { paths, builds } = CENSUS[game];
+  const told = new Set(Object.values(builds).flat());
+  const { stands } = CARDS[game][type];
+  const kinds = stands?.from ?? [type];
   const placed = (entry) => {
     const places = new Map();
     for (const l of data[game].levels)
@@ -632,10 +752,18 @@ function recounted(game, type, lvl, path) {
         const made = builds[paths[l.short]?.[p.id]?.factories] ?? [];
         const key = p.section ? `${l.short} ender` : l.short;
         const demo = p.tlvs.some((t) => t.name === "DemoSpawnPoint");
+        const records = p.tlvs.filter(
+          (t) =>
+            kinds.includes(t.name) &&
+            (made.includes(t.name) || !told.has(t.name)) &&
+            holds(entry, t),
+        );
         const n =
-          made.includes(type) && madeIn(entry, key) && !demo
-            ? p.tlvs.filter((t) => t.name === type && holds(entry, t)).length
-            : 0;
+          !madeIn(entry, key) || demo
+            ? 0
+            : stands?.except
+              ? Number(!stands.except.includes(key) && !entry.record && !places.has(key))
+              : records.length;
         if (!n) continue;
         const bank = BANKS[game][l.short].split(" ")[p.section ? 1 : 0];
         const was = places.get(key) ?? { key, name: p.section || l.name, bank, n: 0 };
@@ -668,11 +796,11 @@ function recounted(game, type, lvl, path) {
 
 test("soundcards: from every path of both games a card voices each sound as a count of the census's built records and the port's law of the voice have it", () => {
   for (const [game, types] of Object.entries(CARDS))
-    for (const [type, { sounds: entries }] of Object.entries(types))
+    for (const [type, { sounds: entries, stands }] of Object.entries(types))
       for (const lvl of data[game].levels)
         for (const path of lvl.paths) {
           const sounds = INDEXES[game];
-          const offer = cardSounds(entries, sounds, data[game].levels, type, lvl, path);
+          const offer = cardSounds(entries, sounds, data[game].levels, type, lvl, path, stands);
           const where = `${game} ${type} ${lvl.short} P${path.id}`;
           assert.deepEqual(told(offer), recounted(game, type, lvl, path), where);
         }
@@ -680,10 +808,11 @@ test("soundcards: from every path of both games a card voices each sound as a co
 
 test("soundcards: from every path of both games a card lists a row for each of its type's sounds, so that its summary counts the rows it shows", () => {
   for (const [game, types] of Object.entries(CARDS))
-    for (const [type, { sounds: entries }] of Object.entries(types))
+    for (const [type, { sounds: entries, stands }] of Object.entries(types))
       for (const lvl of data[game].levels)
         for (const path of lvl.paths) {
-          const offer = cardSounds(entries, INDEXES[game], data[game].levels, type, lvl, path);
+          const sounds = INDEXES[game];
+          const offer = cardSounds(entries, sounds, data[game].levels, type, lvl, path, stands);
           const rows = cardList(game, type, offer).flatMap((group) => group.sounds);
           assert.equal(rows.length, entries.length, `${game} ${type} ${lvl.short} P${path.id}`);
         }

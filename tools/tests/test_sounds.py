@@ -230,6 +230,40 @@ class Standing(unittest.TestCase):
             sounds.asked(data, self.ENDED, {"paths": {}, "builds": {}}, [("Fly", {})])
         self.assertIn("AA P1 is in no census of the game's calls", str(caught.exception))
 
+    def test_a_maker_is_asked_for_where_the_records_it_stands_by_stand_or_in_every_place_but_some(self):
+        def path(at, *kinds, section=None):
+            return {"id": at, "tlvs": [{"name": kind, "fields": {"job": at}} for kind in kinds],
+                    **({"section": section} if section else {})}
+        data = {"levels": [{"short": "AA", "paths": [path(1, "Fly", "Maker"), path(2, "Lamp", section="Late")]},
+                           {"short": "CC", "paths": [path(1)]}, {"short": "DD", "paths": [path(1, "Lamp")]},
+                           {"short": "BB", "paths": [path(1, "Fly")]}]}
+
+        def asked(entry, stand, never=()):
+            return sounds.asked(data, self.ENDED, census(data, never), [("Maker", entry)], {"Maker": stand})
+        everywhere = {"except": ["CC"]}
+        self.assertEqual(asked({}, everywhere), ["LOUD", "SOFT"], "every place but one, a place of no bank none")
+        self.assertEqual(asked({}, {"except": ["CC", "AA ender"]}), ["LOUD"])
+        self.assertEqual(asked({"levels": ["AA ender"]}, everywhere), ["SOFT"])
+        self.assertEqual(asked({"record": {"job": 1}}, everywhere), [], "a field held of no record")
+        self.assertEqual(asked({}, {"from": ["Lamp"]}), ["LOUD", "SOFT"])
+        self.assertEqual(asked({}, {"from": ["Fly"]}), ["LOUD"], "a record under no bank asking for none")
+        self.assertEqual(asked({"record": {"job": 2}}, {"from": ["Fly", "Lamp"]}), ["SOFT"])
+        self.assertEqual(asked({"except": ["AA ender"]}, {"from": ["Lamp"]}), ["LOUD"])
+        self.assertEqual(asked({}, {"from": ["Lamp"]}, never={("DD", 1, "Lamp")}), ["SOFT"], "one never built")
+        self.assertEqual(asked({}, {"from": ["Moth"]}), [])
+        self.assertEqual(asked({}, {"paths": {"DD": [1]}}), ["LOUD"], "a path a level's own code makes it on")
+        self.assertEqual(asked({"record": {"job": 9}}, {"from": ["Fly"], "paths": {"AA": [2]}}), ["SOFT"],
+                         "a given path whatever its condition, its ender's part's bank")
+        self.assertEqual(asked({"except": ["DD"]}, {"paths": {"DD": [1]}}), [], "a given path it is not made in")
+        self.assertEqual(sounds.asked(data, self.ENDED, census(data), [("Maker", {})]), ["LOUD"],
+                         "a maker of no stand by its own records")
+        untold = census(data)
+        untold["builds"] = {unit: [kind for kind in kinds if kind != "Lamp"] for unit, kinds in untold["builds"].items()}
+        self.assertEqual(sounds.asked(data, self.ENDED, untold, [("Maker", {})], {"Maker": {"from": ["Lamp"]}}),
+                         ["LOUD", "SOFT"], "a type no factory's list names taken as built wherever placed")
+        self.assertEqual(sounds.unbuilt(data, untold, {"Lamp", "Fly"}), {}, "and never said to be unbuilt")
+        self.assertEqual(sounds.tracked(untold), {"Fly", "Maker"})
+
 
 class Index(unittest.TestCase):
     LEVELS = {"BB": {"bank": "LOUD", "reverb": 23}, "AA": None, "CC": {"bank": "MUTE", "reverb": 16}}
@@ -363,6 +397,36 @@ class Index(unittest.TestCase):
         self.assertIn("Once is asked for under no bank, none of its records standing under one",
                       self.refused({"Hum": (HUM, mapped("Fly")), "Once": (ONCE, mapped("Moth"))}))
 
+    def test_a_maker_s_sounds_are_asked_for_where_it_stands_and_the_paths_built_of_the_types_it_stands_by_held(self):
+        effects = {"Hum": (HUM, [("Maker", {})]), "Once": (ONCE, [("Ring", {}), ("Bell", {})])}
+        stood = {"Maker": {"from": ["Fly", "Bell"]}, "Ring": {"except": ["AA"]}}
+        doc, _, _ = sounds.index("AO", GAME, effects, {"LOUD": BANK, "MUTE": BARE}, self.LEVELS, 100, self.MAP,
+                                 census(self.MAP, never={("CC", 1, "Bell")}), stood)
+        self.assertEqual({word: held["in"] + held["silent"] for word, held in doc["sounds"].items()},
+                         {"Hum": ["LOUD", "MUTE"], "Once": ["LOUD", "MUTE"]})
+        self.assertEqual(doc["unbuilt"], {"Bell": {"CC": [1]}}, "the types a maker stands by, and none of one "
+                         "that stands everywhere")
+        self.assertEqual(sounds.kinds_asking(effects, stood), {"Fly", "Bell"})
+        self.assertEqual(sounds.kinds_asking(effects, {**stood, "Maker": {"paths": {"AA": [1]}}}), {"Bell"},
+                         "none for a maker that stands on paths alone")
+
+    def test_a_maker_standing_where_a_type_the_map_places_nowhere_stands_or_on_a_path_it_lacks_is_refused(self):
+        effects = {"Hum": (HUM, [("Maker", {})])}
+        for stand in ({"from": ["Fly", "Rock"]}, {"from": ["Rock"]}):
+            with self.subTest(stand=stand), self.assertRaises(SystemExit) as caught:
+                sounds.index("AO", GAME, effects, {"LOUD": BANK, "MUTE": BARE}, self.LEVELS, 100, self.MAP,
+                             census(self.MAP), {"Maker": stand})
+            self.assertIn("Maker is to ask for Hum where Rock stands, and the map's data places none",
+                          str(caught.exception))
+        doc, _, _ = sounds.index("AO", GAME, effects, {"LOUD": BANK, "MUTE": BARE}, self.LEVELS, 100, self.MAP,
+                                 census(self.MAP), {"Maker": {"except": ["AA"]}})
+        self.assertEqual(doc["sounds"]["Hum"]["in"] + doc["sounds"]["Hum"]["silent"], ["LOUD", "MUTE"],
+                         "a maker no record of which is placed, standing everywhere but one place")
+        with self.assertRaises(SystemExit) as caught:
+            sounds.index("AO", GAME, effects, {"LOUD": BANK, "MUTE": BARE}, self.LEVELS, 100, self.MAP,
+                         census(self.MAP), {"Maker": {"paths": {"AA": [1, 9]}}})
+        self.assertIn("Maker stands on AA P9, and the map's data has no such path", str(caught.exception))
+
     def test_a_type_the_map_places_nowhere_is_refused_with_the_effect_it_is_to_ask_for(self):
         for kinds in (["Ghost"], ["Fly", "Ghost"], ["Ghost", "Fly"], []):
             said = self.refused({"Hum": (HUM, mapped(*kinds))})
@@ -440,6 +504,15 @@ class Catalogue(unittest.TestCase):
         shipped = json.loads((SITE / sounds.CATALOGUE).read_text())
         self.assertEqual(sounds.catalogue("AO"), {kind: held["sounds"] for kind, held in shipped["AO"].items()})
 
+    def test_where_a_game_s_makers_stand_is_each_one_s_stand_and_none_of_a_type_of_its_own_records(self):
+        with tempfile.TemporaryDirectory() as site:
+            (Path(site) / sounds.CATALOGUE).write_text(json.dumps({"ZZ": {
+                "Lamp": {"sounds": [1]}, "Fly": {"name": "Flies", "stands": {"from": ["Lamp"]}, "sounds": [2]},
+                "Abe": {"stands": {"except": ["AA"]}, "sounds": [3]}}}))
+            self.assertEqual(list(sounds.stands("ZZ", Path(site)).items()),
+                             [("Abe", {"except": ["AA"]}), ("Fly", {"from": ["Lamp"]})])
+            self.assertEqual(sounds.stands("YY", Path(site)), {})
+
     def test_each_sound_is_asked_for_by_the_entries_whose_calls_name_it_or_may_key_it_but_one_a_milestone_is_to_bring(self):
         lamp = {"id": "once", "calls": [{"effect": "Once"}, {"effect": "Once"}]}
         fly = {"id": "both", "calls": [{"effect": "Once"}, {"effect": "Hum"}]}
@@ -502,14 +575,14 @@ class Committed(unittest.TestCase):
             doc = json.loads(side.read_text())
             data = json.loads((SITE / game["data_file"]).read_text())
             calls = sounds.census(game_key, game)
-            asking = sounds.asking(sounds.catalogue(game_key))
+            asking, stood = sounds.asking(sounds.catalogue(game_key)), sounds.stands(game_key)
             for word, asks in asking.items():
                 with self.subTest(game=game_key, word=word):
                     held = doc["sounds"][word]
                     asked = sorted(held["in"] + held["silent"])
-                    self.assertEqual(asked, sounds.asked(data, doc["levels"], calls, asks),
+                    self.assertEqual(asked, sounds.asked(data, doc["levels"], calls, asks, stood),
                                      f"{side.name} is not of the map's records: emit the sound again")
-            kinds = {kind for asks in asking.values() for kind, _entry in asks}
+            kinds = sounds.kinds_asking({word: (None, asks) for word, asks in asking.items()}, stood)
             self.assertEqual(doc["unbuilt"], sounds.unbuilt(data, calls, kinds),
                              f"{side.name} is not of the census's builds: emit the sound again")
 

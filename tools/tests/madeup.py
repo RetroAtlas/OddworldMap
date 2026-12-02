@@ -48,8 +48,10 @@ def name(held):
 
 def census(data, never=()):
     """the census of a map's game whose every path's factories build every type the map places, but for the
-    (level, path, type) given, which they build none of"""
-    paths, builds = {}, {}
+    (level, path, type) given, which they build none of, and which tells the building of every type placed, as
+    the overlays no path loads name it"""
+    paths, builds = {}, {"ZZ.OVL": sorted({placed["name"] for level in data["levels"] for path in level["paths"]
+                                            for placed in path["tlvs"]})}
     for level in data["levels"]:
         for path in level["paths"]:
             unit = f"{level['short']}{path['id']}.OVL"

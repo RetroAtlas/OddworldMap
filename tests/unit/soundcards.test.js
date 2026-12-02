@@ -9,10 +9,13 @@ import {
   UNPLAYED,
   cardsOf,
   effectsOf,
+  makersOf,
+  nameOf,
   sanitizeSoundCards,
   setSoundCards,
   soundless,
   soundsSummary,
+  standsOf,
 } from "../../public/js/model/soundcards.js";
 import { isDemoPath } from "../../public/js/model/demo.js";
 import { CARDS, CENSUS, data, holds, json } from "./soundfiles.js";
@@ -207,6 +210,67 @@ test("soundcards: the catalogue's sanitizer keeps an entry whole or drops it, in
   assert.deepEqual(cardsOf("AO", "UXB"), []);
 });
 
+test("soundcards: the sanitizer keeps a maker's name and where it stands whole, or drops its type, and a card lists the sounds of the makers that stand where its records do", () => {
+  const abe = { name: "Abe", stands: { except: ["C1", "S1"] }, sounds: [ENTRY] };
+  const shot = { name: "Bullets", stands: { from: ["Slig", "SlingMudokon"] }, sounds: [ENTRY] };
+  const rock = { stands: { from: ["RockSack"] }, sounds: [ENTRY] };
+  const face = {
+    stands: { from: ["BirdPortal"], paths: { L1: [3, 5], R2: [1] } },
+    sounds: [ENTRY],
+  };
+  const lines = { stands: { paths: { L1: [3] } }, sounds: [ENTRY] };
+  const whole = {
+    AO: { AbeStart: abe, bullet: shot, rock, face, lines, Slig: { sounds: [ENTRY] } },
+  };
+  assert.deepEqual(sanitizeSoundCards(whole), whole);
+  for (const [bad, why] of [
+    [{ ...abe, name: "" }, "no name"],
+    [{ ...abe, name: 3 }, "a name no word"],
+    [{ ...abe, stands: "everywhere" }, "a stand no record"],
+    [{ ...abe, stands: {} }, "a stand of nothing"],
+    [{ ...abe, stands: { except: [] } }, "a stand everywhere but nowhere"],
+    [{ ...abe, stands: { except: ["C1", "C1"] } }, "a place named twice"],
+    [{ ...abe, stands: { except: ["c1"] } }, "a place by no level's key"],
+    [{ ...abe, stands: { except: "C1" } }, "places no list"],
+    [{ ...shot, stands: { from: [] } }, "a stand where no type stands"],
+    [{ ...shot, stands: { from: ["Slig", "Slig"] } }, "a type named twice"],
+    [{ ...shot, stands: { from: ["Slig", 3] } }, "a type no word"],
+    [{ ...shot, stands: { from: ["Slig"], except: ["C1"] } }, "both stands at once"],
+    [{ ...shot, stands: { from: ["Slig"], by: 1 } }, "a stand of more"],
+    [{ ...face, stands: { paths: {} } }, "paths of no level"],
+    [{ ...face, stands: { paths: { l1: [3] } } }, "paths by no level's key"],
+    [{ ...face, stands: { paths: { "L1 ender": [3] } } }, "paths by a part of a level"],
+    [{ ...face, stands: { paths: { L1: [] } } }, "a level of no path"],
+    [{ ...face, stands: { paths: { L1: [3, 3] } } }, "a path named twice"],
+    [{ ...face, stands: { paths: { L1: ["3"] } } }, "a path by no number"],
+    [{ ...face, stands: { paths: { L1: [0] } } }, "a path by no path's number"],
+    [{ ...face, stands: { paths: { L1: [3] }, except: ["C1"] } }, "paths and everywhere at once"],
+  ])
+    assert.deepEqual(
+      sanitizeSoundCards({ AO: { AbeStart: bad, Slig: whole.AO.Slig } }),
+      {
+        AO: { Slig: whole.AO.Slig },
+      },
+      why,
+    );
+  setSoundCards(whole);
+  assert.deepEqual(
+    [standsOf("AO", "AbeStart"), standsOf("AO", "rock"), standsOf("AO", "Slig")],
+    [abe.stands, rock.stands, null],
+  );
+  assert.deepEqual(
+    [nameOf("AO", "AbeStart"), nameOf("AO", "rock"), nameOf("AO", "Slig"), nameOf("AE", "Abe")],
+    ["Abe", "rock", "Slig", "Abe"],
+  );
+  assert.deepEqual(makersOf("AO", "Slig"), ["Slig", "bullet"]);
+  assert.deepEqual(makersOf("AO", "SlingMudokon"), ["SlingMudokon", "bullet"]);
+  assert.deepEqual(makersOf("AO", "RockSack"), ["RockSack", "rock"]);
+  assert.deepEqual(makersOf("AO", "AbeStart"), ["AbeStart"]);
+  assert.deepEqual(makersOf("AE", "Slig"), ["Slig"]);
+  setSoundCards(null);
+  assert.deepEqual([standsOf("AO", "AbeStart"), makersOf("AO", "Slig")], [null, ["Slig"]]);
+});
+
 test("soundcards: the sanitizer keeps an effect the dice pick among several, one a record's field names, a hold, a re-keying and its cadence whole, each within its bounds, or drops the entry", () => {
   const rolled = { ...CALL, effect: { roll: ["Bat1", "Bat2"] }, volume: [20, 26], pitch: 0 };
   const bytes = { ...CALL, effect: { of: ["Eating1", "Eating2"] }, volume: 0, pitch: [-5, 5] };
@@ -276,14 +340,31 @@ test("soundcards: the sanitizer keeps an effect the dice pick among several, one
     assert.deepEqual(sanitizeSoundCards(one(calls, more ?? {})), kept(ENTRY), why);
 });
 
-test("soundcards.json: the sanitizer keeps it whole, it names the types its game places, and every type a brain or a cycle sounds has its sounds there", () => {
+test("soundcards.json: the sanitizer keeps it whole, it names the types its game places or the makers that stand where they do or in every level but some, and every type a brain or a cycle sounds has its sounds there", () => {
   assert.deepEqual(sanitizeSoundCards(CARDS), CARDS);
+  const placed = (game, type) =>
+    data[game].levels.some((l) => l.paths.some((p) => p.tlvs.some((t) => t.name === type)));
   for (const [game, types] of Object.entries(CARDS))
-    for (const type of Object.keys(types))
-      assert.ok(
-        data[game].levels.some((l) => l.paths.some((p) => p.tlvs.some((t) => t.name === type))),
-        `${game} ${type} is placed`,
-      );
+    for (const [type, { stands }] of Object.entries(types)) {
+      for (const other of stands?.from ?? [])
+        assert.ok(
+          placed(game, other) && !types[other]?.stands,
+          `${game} ${type} stands by ${other}`,
+        );
+      for (const key of stands?.except ?? [])
+        assert.ok(
+          data[game].levels.some((l) => key.split(" ")[0] === l.short),
+          `${game} ${type} stands everywhere but ${key}`,
+        );
+      for (const [short, ids] of Object.entries(stands?.paths ?? {}))
+        for (const id of ids)
+          assert.ok(
+            data[game].levels.some((l) => l.short === short && l.paths.some((p) => p.id === id)),
+            `${game} ${type} stands on ${short} P${id}`,
+          );
+      if (!stands) assert.ok(placed(game, type), `${game} ${type} is placed`);
+      else if (type !== "AbeStart") assert.ok(!placed(game, type), `${game} ${type} is placed`);
+    }
   for (const s of statements) assert.ok(CARDS[s.game]?.[s.object], `${s.game} ${s.object}`);
   assert.equal(ENTRIES.length, 312);
 });
@@ -531,10 +612,10 @@ test("soundcards.json: a hum the game keys again runs as long as its object's an
         }
 });
 
-test("soundcards.json: labels and groups read as plain words with no game's word, a type's labels and ids each its own", () => {
+test("soundcards.json: labels, groups and makers' names read as plain words with no game's word, a type's labels and ids each its own", () => {
   for (const [game, types] of Object.entries(CARDS))
-    for (const [type, { sounds }] of Object.entries(types)) {
-      for (const { label, group } of sounds)
+    for (const [type, { name, sounds }] of Object.entries(types)) {
+      for (const { label, group } of [...sounds, ...(name ? [{ label: name, group: name }] : [])])
         for (const words of [label, group]) {
           const where = `${game} ${type} "${words}"`;
           assert.match(words, PLAIN, where);
