@@ -22,6 +22,7 @@ DICE = bytes([7, *range(1, 7), 0, *range(8, 256)])
 UXB, BAT, PAUSE = 99, 6, 61          # the types the decomp has for the classes that store one
 MENU = ((0, 3), (1, 5), (0, 7), (0, -1))  # a menu's entries, each a speaker and a word
 UNNAMED = 9                         # a type of record the game has none of
+SEQUENCES = (("OHM.SEQ", 127), ("GUN.SEQ", 40), ("WHISTLE1.SEQ", 90), ("MYSTERY1.SEQ", 60))  # each with its volume
 
 
 def sll(rd, rt, shift): return rt << 16 | rd << 11 | shift << 6
@@ -37,11 +38,12 @@ def rows(table):
     return b"".join(struct.pack(GAME["effect_row"], *row[1:]) for row in KNOWN[table])
 
 
-def class_routine(base, word, player):
+def class_routine(base, word, player, after=()):
     """a class's routine: the row at a table's address plus twenty times the
-    low byte of its argument `word`, handed to a player"""
+    low byte of its argument `word`, handed to a player, and then the words
+    `after` gives"""
     return routine(andi(T0, word, 0xFF), sll(A0, T0, 2), addu(A0, A0, T0), sll(A0, A0, 2), *named(AT, base),
-                   addu(A0, AT, A0), jal(player), NOP)
+                   addu(A0, AT, A0), jal(player), NOP, *after)
 
 
 def routine(*parts, frame=24):
@@ -83,9 +85,18 @@ def maker(code, held, kind=None):
 
 def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, rolling=True, noted=True, bare=False,
                dice=1, cursors=1, held=None, volume=35, kind=UXB, beneath=False, classes=False, paused=False,
-               paired=False):
+               paired=False, loaders=1, keeps=1, players=2, apart=False, handing=1, stops=1, volumes=1):
     """(a synthetic executable's text, what the readers are to find in it),
-    each part of its shape set by an argument; where `beneath`, routines
+    each part of its shape set by an argument: with a table of sequences,
+    the loader its caller hands it, which keeps it at a word and its second
+    argument at another, and of the routines that load the word, two
+    players that make the same seven calls, of which one hands the sixth
+    its fourth argument, the game's stop and its change of a sequence's
+    volumes, one that makes the test that a sequence plays and another
+    call, one that makes seven calls, the first and the third apart, and
+    one that makes another call and the change of volumes, with a routine
+    that calls them for a sequence of the table by two ways and for one
+    past it, and a routine handed the table second; where `beneath`, routines
     that call for an effect after or before calling one that takes the
     dice, by the roll a call or two down or by reading a byte, or another
     call for an effect; where `classes`, Oddysee's voice table, its
@@ -117,6 +128,14 @@ def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, r
         (0, 3, 59, 67, -1, 1), (0, 5, 61, 118, 0, 0)))
     spoken, uxb = cursor + 16, room(code, 14)
     pause = room(code, 4) if paused else None
+    files = {}
+    for name, _volume in SEQUENCES:
+        files[name] = code.at + len(code.data)
+        code.data += name.encode() + bytes(4 - len(name) % 4)
+    sequences = code.at + len(code.data)
+    code.data += b"".join(struct.pack("<IiHHIh2x", files[name], 0, 0, loud, 0, -1) for name, loud in SEQUENCES)
+    kept = code.at + len(code.data) + 4
+    code.data += bytes(16)
     leaf = emit(JR_RA, NOP)
     roll = emit(*(w for k in range(cursors) for w in (lui(V0, (cursor + 8 * k + 0x8000) >> 16),
                                                       lbu(V0, cursor + 8 * k, V0))),
@@ -136,11 +155,37 @@ def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, r
     sided = emit(*routine(*named(V0, effects), jal(stereo), NOP))
     by_camera = emit(*routine(*named(V0, effects), *(w for target in (mono, stereo, leaf)[:camera]
                                                      for w in (jal(target), NOP))))
+    plays, halts, closes, opens, turns, starts = (emit(JR_RA, NOP) for _ in range(6))
+    word = (lui(V0, (kept + 0x8000) >> 16), lw(V0, kept, V0))
+    loader = emit(*routine(*(w for k in range(keeps) for w in (lui(AT, (kept + 4 * k + 0x8000) >> 16),
+                                                               sw(A0, kept + 4 * k, AT))),
+                           lui(AT, (kept - 4 + 0x8000) >> 16), sw(A1, kept - 4, AT)))
+    others = [loader] + [emit(*routine(lui(AT, (kept + 0x8000) >> 16), sw(A0, kept, AT))) for _ in range(loaders - 1)]
+    for k in range(loaders):
+        emit(*routine(*named(A0, sequences), jal(others[k]), NOP))
+    made = []
+    for k in range(players):
+        hands = k >= players - handing
+        made.append((emit(*routine(move(S0, A3), *word, *(w for target in (plays, halts, plays, closes, opens)
+                                                         for w in (jal(target), NOP)),
+                                   jal(turns), move(A2, S0) if hands else ori(A2, ZERO, 127),
+                                   jal(leaf if apart and k == players - 1 else starts), NOP)), hands))
+    seq, seqsides = (next((at for at, hands in made if hands == wanted), leaf) for wanted in (False, True))
+    seqstop = [emit(*routine(*word, jal(plays), NOP, jal(halts), NOP)) for _ in range(stops)][:1] or [leaf]
+    seqvolume = [emit(*routine(*word, jal(plays), NOP, jal(turns), NOP)) for _ in range(volumes)][:1] or [leaf]
+    emit(*routine(*word, jal(plays), NOP, jal(leaf), NOP))
     if bare:
         emit(*routine(jal(lone_key), NOP))
     update = emit(*routine(ori(A0, ZERO, PLACE["GreenTick"]), (A1, "red"), NOP, ori(A0, ZERO, PLACE["RedTick"]),
                            "red", ori(A1, ZERO, volume), jal(plain), move(A2, ZERO)))
     slapped = emit(*routine(ori(A0, ZERO, 21), ori(A1, ZERO, 35), jal(plain), move(A2, ZERO)))
+    sung = emit(*routine(lhu(A0, 0x26, A0), ori(A1, ZERO, 90), jal(seqvolume[0]), ori(A2, ZERO, 40),
+                         ori(A0, ZERO, 0), ori(A1, ZERO, 0), jal(seq), ori(A2, ZERO, 1),
+                         ori(A0, ZERO, 0), jal(seqstop[0]), NOP,
+                         (A3, "other"), ori(A0, ZERO, 1), ori(A2, ZERO, 95), (ZERO, "call"), ori(A3, ZERO, 65),
+                         "other", ori(A0, ZERO, 2), ori(A2, ZERO, 127), ori(A3, ZERO, 127),
+                         "call", jal(seqsides), ori(A1, ZERO, 1),
+                         ori(A0, ZERO, 7), ori(A1, ZERO, 0), jal(seq), move(A2, ZERO)))
     dead = emit(*routine(lui(V0, (cursor + 0x8000) >> 16), lbu(V0, cursor, V0), lui(AT, (rolled + 0x8000) >> 16),
                          addu(AT, AT, V0), lbu(A1, rolled, AT), ori(A0, ZERO, PLACE["Alarm"]), ori(A2, ZERO, 300),
                          jal(pitched[0] if pitched else leaf), move(A3, ZERO)))
@@ -187,7 +232,7 @@ def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, r
         taken["after"] = emit(*routine(*bat1, jal(taken["dicer"]), NOP))
         taken["twice"] = emit(*routine(*bat1, *bat2))
     if classes:
-        taken["query"], taken["rect"], taken["sequenced"] = (emit(JR_RA, NOP) for _ in range(3))
+        taken["query"], taken["rect"], taken["sequenced"] = emit(JR_RA, NOP), emit(JR_RA, NOP), seqsides
         speak = class_routine(voiced, A0, mono)
         parts = {"query": (beq(S0, ZERO, 5), NOP, *named(A0, mapped), jal(taken["query"]), lh(A1, 0xAA, S0)),
                  "rect": (*named(A0, mapped), jal(taken["rect"]), NOP),
@@ -216,6 +261,11 @@ def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, r
     if paused:
         table(code, pause, [leaf, leaf])
         taken["pause"], taken["pauser"] = pause, maker(code, pause, PAUSE)
+    emit(*routine(*word, *(w for target in (plays, halts, closes, plays, opens, turns, starts)
+                           for w in (jal(target), NOP))))
+    emit(*routine(*word, jal(closes), NOP, jal(turns), NOP))
+    handed = emit(JR_RA, NOP)
+    emit(*routine(*named(A1, sequences), jal(handed), NOP))
     if held == "word":
         code.data += struct.pack("<I", plain)
     elif held == "built":
@@ -226,7 +276,8 @@ def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, r
                                   camera=by_camera, mono=mono, stereo=stereo, note=note, roll=roll, cursor=cursor,
                                   dice=rolled, leaf=leaf, uxb=uxb, built=built, undo=undo, undone=undone, update=update,
                                   slapped=slapped, dead=dead, menu=menu, spoken=spoken, gamble=gamble, echo=echo,
-                                  pit=pit, abyss=abyss, **taken)
+                                  pit=pit, abyss=abyss, sequences=sequences, kept=kept, loader=loader, seq=seq,
+                                  seqsides=seqsides, seqstop=seqstop[0], seqvolume=seqvolume[0], sung=sung, **taken)
 
 
 def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, far=False, orbs=False, balls=None,
@@ -248,8 +299,9 @@ def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, fa
     as its constructor makes it, and for "relay" with the pitch loaded by
     the routine its update calls and handed on to the one that sounds; and
     where `classes`, Oddysee's table of the Slog's, its routine, which takes
-    its word second, a routine that hands it word 2, and one that names the
-    word past the table; and where `abe`, the factory of Abe's record, which
+    its word second and then plays the table's fourth sequence at sides of
+    the byte that holds its volume, a routine that hands it word 2, and one
+    that names the word past the table; and where `abe`, the factory of Abe's record, which
     makes the executable's object of another type and its UXB, that one
     first, or for "late" last; and where `menu`, a table of four entries of
     twelve bytes, a half at four naming a speaker and a byte at six a word,
@@ -355,7 +407,10 @@ def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, fa
         both = [(jal(leaf), NOP, jal(found["pauser"]), move(A0, V0)), (jal(leaf), NOP, jal(found["built"]), move(A0, V0))]
         factories["AbeStart"] = emit(*routine(*(w for part in (both[::-1] if abe == "late" else both) for w in part)))
     if classes:
-        slide = emit(*class_routine(slid, A1, found["stereo"]))
+        loud = found["sequences"] + 20 * 3 + 10
+        slide = emit(*class_routine(slid, A1, found["stereo"], (
+            lui(V0, (loud + 0x8000) >> 16), lbu(A2, loud, V0), ori(A0, ZERO, 3), ori(A1, ZERO, 1),
+            jal(found["seqsides"]), move(A3, A2), move(A2, ZERO), move(A3, ZERO))))
         emit(*routine(move(A0, S0), ori(A1, ZERO, 2), jal(slide), NOP))
         emit(*routine(*named(V0, slid + len(rows("slog"))), lw(V0, 0, V0)))
     if orbs:

@@ -40,7 +40,7 @@ from oddmap.fixed import s16, s32  # noqa: E402
 from oddmap.games import GAMES  # noqa: E402
 from oddmap.objects import RAM, Linked, Unit  # noqa: E402
 from oddmap.releases import load_releases, sha1_file  # noqa: E402
-from oddmap.soundcalls import Census  # noqa: E402
+from oddmap.soundcalls import SEQUENCED, Census  # noqa: E402
 
 OBJECT, OTHER = 0x801E0000, 0x801E8000  # the object that asks, and one that stands for the hero where it is not
 LIMIT = 200_000
@@ -61,8 +61,8 @@ Found = collections.namedtuple("Found", "census rows copies recorded query rect 
 def code(census):
     """what a run needs of a game's code, found by shape from the census's:
     the class tables' rows and copies; the routines a run records, the two
-    players, the game's calls for an effect and the sequence player, the one
-    the voice routine hands a number and a repeat of 1; the direction query,
+    players, the game's calls for an effect and the sequence player, the
+    census's player of a sequence at two sides; the direction query,
     the one callee of the classes' routines handed the map's address and a
     field of the routine's own object, and the camera's rect, the other
     handed the map's address; the level, the half at the map's address; the
@@ -89,10 +89,7 @@ def code(census):
     level = one(mapped[query], "the map's address the direction query is handed")
     rect = one({target for target, held in mapped.items() if target != query and held == {level}},
                "the camera's rect, the other callee handed the map's address")
-    sequence = one({target for short, _name, _entry, target, state in calls if short == "voice"
-                    and flow.argument(state, 1) == flow.lit(1)
-                    and all(part[0] == "lit" for part in flow.alternatives(flow.argument(state, 0)))},
-                   "the sequence player, handed a number and a repeat of 1")
+    sequence = next(at for at, (role, _handed) in found.routines.items() if role == "seqsides")
     named = collections.defaultdict(set)
     for (name, entry), short in census.classes.items():
         for value in linked.units[name].flow(entry).loads.values():
@@ -101,17 +98,19 @@ def code(census):
     others = {at for short, held in named.items() if short != "voice" for kind, at in held if kind == "w"} - {hero}
     controlled = one(others, "the creature Abe controls, the other word loaded by name") if others else None
     sequences = {}
-    for _short, _name, _entry, target, state in calls:
-        if target == sequence:
-            for part in flow.leaves(flow.argument(state, 2)):
-                if part[0] == "at" and part[1] in ("b", "bu") and exe.img.holds(part[2]):
-                    held = exe.img.data[exe.img.offset(part[2])]
-                    for number in flow.alternatives(flow.argument(state, 0)):
-                        sequences[number[1]] = held - 256 if part[1] == "b" and held > 127 else held
+    for (name, entry), _short in sorted(census.classes.items()):
+        for _site, (target, state) in sorted(linked.units[name].flow(entry).calls.items()):
+            if target == sequence:
+                for part in flow.leaves(flow.argument(state, 2)):
+                    if part[0] == "at" and part[1] in ("b", "bu") and exe.img.holds(part[2]):
+                        held = exe.img.data[exe.img.offset(part[2])]
+                        for number in flow.alternatives(flow.argument(state, 0)):
+                            sequences[number[1]] = held - 256 if part[1] == "b" and held > 127 else held
     rows = {short: [(row.volume, row.pitch_min, row.pitch_max) for row in table.rows]
             for short, table in census.tables.items()}
     copies = {(name, base): short for short, table in census.tables.items() for name, base in table.copies}
-    recorded = {**{at: role for at, (role, _handed) in found.routines.items()}, sequence: "seq"}
+    recorded = {**{at: role for at, (role, _handed) in found.routines.items() if role not in SEQUENCED},
+                sequence: "seq"}
     cases = {}
     for (name, entry), short in census.classes.items():
         unit, made = linked.units[name], linked.units[name].flow(entry)

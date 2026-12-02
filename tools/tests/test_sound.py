@@ -264,6 +264,28 @@ class Sequences(unittest.TestCase):
                          {"OHM.SEQ": b"pQES ohm", "MI_10_1.SEQ": b"pQES mines"})
         self.assertEqual(sound.chunks(bsq(), self.NAMES), {})
 
+    def test_a_sequence_is_held_by_the_files_of_the_levels_whose_files_hold_its_chunk(self):
+        class Archive:
+            def __init__(self, files):
+                self.held = files
+                self.files = list(files)
+
+            def read(self, name):
+                return self.held[name]
+        levels = {0: Level("S1", "OPTSNDFX.VH", "OPTSNDFX.VB", "S1SEQ.BSQ", 16),
+                  2: Level("F2", "F2SNDFX.VH", "F2SNDFX.VB", "F2SEQ.BSQ", 23),
+                  4: Level("F4", "F2ENDER.VH", "F2ENDER.VB", "F2SEQ.BSQ", 32)}
+        archives = {"S1": Archive({"S1SEQ.BSQ": bsq(("Seq ", 927, b"ohm"))}),
+                    "F2": Archive({"F2SEQ.BSQ": bsq(("Seq ", 927, b"ohm"), ("Seq ", 7351051, b"mines")),
+                                   "F2SNDFX.VH": b""}),
+                    "F4": Archive({"F2SEQ.BSQ": bsq(("Seq ", 927, b"ohm"))})}
+        self.assertEqual(sound.held(levels, archives, self.NAMES), {"MI_10_1.SEQ": ["F2SEQ.BSQ"],
+                                                                    "OHM.SEQ": ["F2SEQ.BSQ", "S1SEQ.BSQ"]})
+        for short, held in (("F4", {"F4SEQ.BSQ": bsq()}), ("F4", None)):
+            lain = {**archives, short: Archive(held)} if held else {name: archives[name] for name in ("S1", "F2")}
+            with self.assertRaisesRegex(RuntimeError, "F4's archive holds no F2SEQ.BSQ, the sequence file its record"):
+                sound.held(levels, lain, self.NAMES)
+
     def test_a_chunk_of_another_tag_or_no_one_names_id_is_refused(self):
         for held, names, refusal in (
                 (bsq(("Seq ", 927, b"x"), ("Anim", 927, b"y")), self.NAMES, "a chunk 'Anim' in a sequence file"),

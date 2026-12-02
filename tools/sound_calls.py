@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Read off a game's discs every call its code makes for a sound effect, and
-write the table of them: tools/data/sound_calls_ao.json or
+"""Read off a game's discs every call its code makes for a sound effect or a
+sequence, and write the table of them: tools/data/sound_calls_ao.json or
 tools/data/sound_calls_ae.json.
 
     python3 tools/sound_calls.py --game AO
@@ -11,18 +11,20 @@ tools/data/sound_calls_ae.json.
 
 --disc defaults to $ODDWORLD_DISC_AO or $ODDWORLD_DISC_AE, the latter holding
 both of Exoddus's images. The routines that play an effect are found in the
-executable by their shape, from the table of effects down, and every call to
-them is read in the executable and in each overlay a path's record names,
-and so is every call to the routine of a class's table, which hands a player
-a row of its class's own: what the call is handed, as far as compiled code
-says it, the dice its routine takes on the way to it, and the object the
-routine belongs to. A call is told apart by the words of its routine and its
-place in them, so a routine many overlays link is one row. docs/sound.md has
-what a row holds and what it does not.
+executable by their shape, from the table of effects down, and those that
+play a sequence from the table of sequences, and every call to them is read
+in the executable and in each overlay a path's record names, and so is
+every call to the routine of a class's table, which hands a player a row of
+its class's own: what the call is handed, as far as compiled code says it,
+the dice its routine takes on the way to it, and the object the routine
+belongs to. A call is told apart by the words of its routine and its place
+in them, so a routine many overlays link is one row. Beside the calls stand
+the sequences they name, each with the sequence files of the discs' levels
+that hold it. docs/sound.md has what a row holds and what it does not.
 
---where prints, for each row an object owns, that names an effect or that
-calls a class's routine, every place the call lies at: the unit, the
-routine's address and the call's.
+--where prints, for each row an object owns, that names an effect or a
+sequence or that calls a class's routine, every place the call lies at: the
+unit, the routine's address and the call's.
 """
 import argparse
 import os
@@ -32,10 +34,19 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+from oddmap import records, sound  # noqa: E402
 from oddmap.disc import Disc  # noqa: E402
 from oddmap.games import GAMES  # noqa: E402
 from oddmap.objects import Linked  # noqa: E402
 from oddmap.soundcalls import Census, written  # noqa: E402
+
+
+def held(discs, linked):
+    """the sequence files each sequence of a game's table lies in, by its
+    file's name, as the levels' records name them in the discs' archives"""
+    data, game = linked.executables[0], linked.game
+    names = [record.name for record in sound.sequences(data, game["sequence_row"])[1]]
+    return sound.held(sound.levels(data, game["level_short"]), records.archives(discs, game), names)
 
 
 def main(argv=None):
@@ -53,15 +64,17 @@ def main(argv=None):
     if not images:
         ap.error(f"no disc image: pass --disc or set ${env}")
     try:
-        census = Census(Linked.read([Disc(image) for image in images], args.game))
+        discs = [Disc(image) for image in images]
+        linked = Linked.read(discs, args.game)
+        census = Census(linked, held=held(discs, linked))
         table = census.table()
     except RuntimeError as e:
         sys.exit(f"{args.game}: {e}")
     calls = table["calls"]
     if args.where:
         for row, places in census.where(args.where):
-            print(", ".join(row["owners"]) or "no object", row["routine"], row.get("effect", row.get("row", "")),
-                  f"{row['function']}+{row['at']}")
+            print(", ".join(row["owners"]) or "no object", row["routine"],
+                  row.get("effect", row.get("row", row.get("sequence", ""))), f"{row['function']}+{row['at']}")
             for name, entry, site in places:
                 print(f"    {name} {entry:#x} {site:#x}")
         return

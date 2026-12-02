@@ -26,7 +26,7 @@ from oddmap.games import GAMES  # noqa: E402
 from oddmap.objects import Linked  # noqa: E402
 from oddmap.paths import HERE  # noqa: E402
 from oddmap.releases import sha1_file  # noqa: E402
-from oddmap.soundcalls import HANDED, Census  # noqa: E402
+from oddmap.soundcalls import HANDED, SEQUENCED, Census  # noqa: E402
 from synthetic import lh, ori  # noqa: E402
 
 CLASSED = {short: HANDED["AO"][short] for short in ("voice", "slog")}
@@ -43,12 +43,13 @@ def disc(game_key, table, call, rows, dice, sequences=None, played=None):
     pitch handed and its object for a high end, then sequence 20 at the
     volume played at its scale; the Slog's, its row at sides of its word
     and none, its high end what its frame holds there, the return of the
-    run"""
+    run, then sequence 3 at the volume the table of sequences gives it"""
     if table == "voice":
         loud = {**classes.PLAYED["AO"], **(played or {})}[20][call.scale == HALF]
         return [("mono", "voice", call.word & 0xFF, s16(call.volume), s16(call.pitch),
                  s16(class_verify.OBJECT if call.scale is not None else 0)), ("seq", 20, 1, loud, loud)]
-    return [("stereo", "slog", call.word & 0xFF, call.word & 0xFF, 0, 0, s16(r3000.HALT))]
+    loud = (sequences or {}).get(3)
+    return [("stereo", "slog", call.word & 0xFF, call.word & 0xFF, 0, 0, s16(r3000.HALT)), ("seq", 3, 1, loud, loud)]
 
 
 def quieter(census, found, number=None):
@@ -73,9 +74,10 @@ class Found(unittest.TestCase):
         census, found = made()
         got = class_verify.code(census)
         self.assertEqual((got.query, got.rect, got.level, got.hero, got.controlled, got.sequences, got.cases),
-                         (found["query"], found["rect"], found["map"], found["hero"], None, {}, {}))
-        self.assertEqual(got.recorded, {**{at: role for at, (role, _handed) in census.code.routines.items()},
-                                        found["sequenced"]: "seq"})
+                         (found["query"], found["rect"], found["map"], found["hero"], None, {3: linked.SEQUENCES[3][1]}, {}))
+        self.assertEqual(got.recorded, {**{at: role for at, (role, _handed) in census.code.routines.items()
+                                           if role not in SEQUENCED}, found["seqsides"]: "seq"})
+        self.assertEqual(found["sequenced"], found["seqsides"])
         self.assertEqual(got.rows, {short: [(row.volume, row.pitch_min, row.pitch_max) for row in linked.KNOWN[short]]
                                     for short in CLASSED})
         slid = {base for (name, base), short in got.copies.items() if short == "slog"}
@@ -103,7 +105,6 @@ class Found(unittest.TestCase):
     def test_a_shape_that_is_off_is_refused_by_the_part(self):
         for part, refusal in (("query", "0 candidates for the direction query"),
                               ("rect", "0 candidates for the camera's rect"),
-                              ("sequence", "0 candidates for the sequence player"),
                               ("hero", "0 candidates for the hero")):
             census, _found = made({part})
             with self.assertRaisesRegex(RuntimeError, refusal, msg=part):
@@ -170,7 +171,7 @@ class Runs(unittest.TestCase):
     def test_the_check_agrees_with_a_model_that_answers_as_the_routines_do_and_counts_its_runs(self):
         with mock.patch.object(classes, "calls", disc), mock.patch.object(class_verify, "inputs", few):
             got = class_verify.verify(self.code, "AO")
-        self.assertEqual(got, {"voice": (19 * 3 * 3, 0, 19 * 3 * 3, None), "slog": (20 * 6 * 3, 0, 0, None)},
+        self.assertEqual(got, {"voice": (19 * 3 * 3, 0, 19 * 3 * 3, None), "slog": (20 * 6 * 3, 0, 20 * 6 * 3, None)},
                          "every word at three places of the dice, each copy on three calls")
 
     def test_a_run_of_another_executable_is_told_the_volumes_its_own_voice_routine_plays(self):
@@ -203,7 +204,7 @@ class Runs(unittest.TestCase):
                          "a word the model answers with nothing is no run, and a difference")
         unset = lambda *args, **kw: None if args[1] == "slog" and args[2].word >= 17 else disc(*args)  # noqa: E731
         with mock.patch.object(classes, "calls", unset), mock.patch.object(class_verify, "inputs", few):
-            self.assertEqual(class_verify.verify(self.code, "AO")["slog"], (17 * 6 * 3, 0, 0, None),
+            self.assertEqual(class_verify.verify(self.code, "AO")["slog"], (17 * 6 * 3, 0, 17 * 6 * 3, None),
                              "the words of Oddysee's Slog from the one UNSET names, which the model answers with nothing")
         with mock.patch.object(classes, "calls", lambda *args, **kw: None), \
                 mock.patch.object(classes, "UNSET", {"AO": {"voice": 0, "slog": 0}}), \
@@ -232,7 +233,7 @@ class Tool(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual([line.split(":")[0] for line in said], ["AO executable 1 voice", "AO executable 1 slog"])
         self.assertTrue(all(line.endswith("agrees") for line in said), said)
-        self.assertTrue(said[1].endswith(" 2 copies, 360 runs, 0 rolled, 0 sequences: agrees"), said[1])
+        self.assertTrue(said[1].endswith(" 2 copies, 360 runs, 0 rolled, 360 sequences: agrees"), said[1])
         code, said = self.run_tool(lambda *args, **kw: [("seq", 20, 1, 127, 127)])
         self.assertEqual(code, 1)
         self.assertIn("DIFFERS first at", said[0])

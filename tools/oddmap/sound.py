@@ -199,6 +199,21 @@ def chunks(bsq, names):
     return out
 
 
+def held(levels, archives, names):
+    """{a sequence's name: the sequence files levels name that hold its
+    chunk}, given the levels' records, their archives by short name and the
+    names of the table of sequences; a level whose archive holds no file of
+    the name its record gives is refused"""
+    out = collections.defaultdict(set)
+    for level in levels.values():
+        archive = archives.get(level.short)
+        if archive is None or level.bsq not in archive.files:
+            raise RuntimeError(f"{level.short}'s archive holds no {level.bsq}, the sequence file its record names")
+        for name in chunks(archive.read(level.bsq), names):
+            out[name].add(level.bsq)
+    return {name: sorted(files) for name, files in sorted(out.items())}
+
+
 def effect_rows(hpp, cpp, enum, array):
     """a table's rows as the decomp has them, each under the word its
     enumerator names it by: the enumerator less the number it ends on, which

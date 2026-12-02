@@ -5,6 +5,7 @@ import collections
 import contextlib
 import io
 import json
+import re
 import struct
 import sys
 import tempfile
@@ -21,17 +22,18 @@ from oddmap.exe import Image  # noqa: E402
 from oddmap.games import GAMES, game_setup  # noqa: E402
 from oddmap.objects import Linked, Unit  # noqa: E402
 from oddmap.paths import HERE, SITE  # noqa: E402
-from oddmap.soundcalls import CALLS, HANDED, PLAYERS, Census  # noqa: E402
+from oddmap.soundcalls import CALLS, HANDED, PLAYERS, SEQUENCED, Census  # noqa: E402
 from linked import A0, A1, LOAD, OVERLAYS, V0, ZERO, routine  # noqa: E402
 from synthetic import jal, ori  # noqa: E402
 
 ROLL, PLAY = 0x80020000, 0x80030000
 
 
-def census(handing=None, **shape):
-    """a census of the game made up, with the classes `handing` names"""
+def census(handing=None, files=None, **shape):
+    """a census of the game made up, with the classes `handing` names and
+    the sequence files `files` gives"""
     executables, blobs, load, found = linked.game(**shape)
-    return Census(Linked("AO", executables, blobs, load), handing or {}), found
+    return Census(Linked("AO", executables, blobs, load), handing or {}, files), found
 
 
 def told(table):
@@ -46,10 +48,12 @@ class Routines(unittest.TestCase):
         text, want = linked.executable(**shape)
         head = bytearray(0x800)
         struct.pack_into("<I", head, 0x18, LOAD)
-        exe = Unit("EXE", Image(bytes(head) + text))
-        return soundcalls.code(exe, linked.ROWS, linked.GAME["effect_row"], "AO"), want
+        data = bytes(head) + text
+        exe = Unit("EXE", Image(data))
+        return soundcalls.code(exe, linked.ROWS, linked.GAME["effect_row"], "AO",
+                               sound.sequences(data, linked.GAME["sequence_row"])), want
 
-    def test_the_routines_that_play_an_effect_are_found_by_their_shape(self):
+    def test_the_routines_that_play_an_effect_or_a_sequence_are_found_by_their_shape(self):
         code, want = self.found()
         self.assertEqual((code.table, code.roll, code.cursor, code.dice),
                          (want["table"], want["roll"], want["cursor"], want["dice"]))
@@ -60,8 +64,15 @@ class Routines(unittest.TestCase):
             want["camera"]: ("camera", ("effect", "volume", "direction")),
             want["mono"]: ("mono", ("row", "volume", "low", "high")),
             want["stereo"]: ("stereo", ("row", "left", "right", "low", "high")),
-            want["note"]: ("note", ("block", "program", "note", "volume", "low", "high"))})
-        self.assertEqual((code.rows, code.width), (linked.ROWS, 20))
+            want["note"]: ("note", ("block", "program", "note", "volume", "low", "high")),
+            want["seq"]: ("seq", ("sequence", "repeat", "restart")),
+            want["seqsides"]: ("seqsides", ("sequence", "repeat", "left", "right")),
+            want["seqstop"]: ("seqstop", ("sequence",)),
+            want["seqvolume"]: ("seqvolume", ("sequence", "left", "right"))})
+        self.assertEqual((code.rows, code.width, code.sequences), (linked.ROWS, 20, ["OHM", "GUN", "WHISTLE1", "MYSTERY1"]))
+        text, _want = linked.executable()
+        self.assertEqual(soundcalls.sequenced(Unit("EXE", Image(text, LOAD)), want["sequences"]), soundcalls.Sequenced(
+            want["loader"], want["kept"], want["seq"], want["seqsides"], want["seqstop"], want["seqvolume"]))
 
     def test_an_exoddus_call_ends_on_a_scale(self):
         self.assertEqual({name: handed[-1] for name, handed in CALLS["AE"].items()},
@@ -89,6 +100,24 @@ class Routines(unittest.TestCase):
             (dict(dice=2), "2 candidates for the dice"),
             (dict(cursors=0), "0 candidates for the dice's cursor, the byte the roll loads by name"),
             (dict(cursors=2), "2 candidates for the dice's cursor"),
+            (dict(loaders=0), "0 candidates for the loader of a level's sequences, the routine called with the "
+                              "table's address"),
+            (dict(loaders=2), "2 candidates for the loader of a level's sequences"),
+            (dict(keeps=0), "0 candidates for the word the loader keeps the table at, where it stores its first"),
+            (dict(keeps=2), "2 candidates for the word the loader keeps the table at"),
+            (dict(players=1), "1 routines that load the table and make seven calls, the first and the third alike, "
+                              "where the game's two players make the same seven"),
+            (dict(players=3), "3 routines that load the table and make seven calls"),
+            (dict(apart=True), "2 routines that load the table and make seven calls"),
+            (dict(handing=0), "0 candidates for the player at two sides, the one that hands the change of volume "
+                              "its fourth argument"),
+            (dict(handing=2), "2 candidates for the player at two sides"),
+            (dict(stops=0), "0 candidates for the game's stop of a sequence, the routine that loads the table and "
+                            "makes the players' first two calls"),
+            (dict(stops=2), "2 candidates for the game's stop of a sequence"),
+            (dict(volumes=0), "0 candidates for the game's change of a sequence's volumes, the routine that loads "
+                              "the table and makes the players' first and sixth calls"),
+            (dict(volumes=2), "2 candidates for the game's change of a sequence's volumes"),
         ]:
             with self.assertRaises(RuntimeError, msg=shape) as raised:
                 self.found(**shape)
@@ -167,7 +196,8 @@ class Orders(unittest.TestCase):
 
 class Tables(unittest.TestCase):
     def test_the_census_of_a_game_whole(self):
-        made, found = census()
+        made, found = census(files={"OHM.SEQ": ["R1SEQ.BSQ", "S1SEQ.BSQ"], "WHISTLE1.SEQ": ["R1SEQ.BSQ"],
+                                    "SLIGBOMB.SEQ": ["R1SEQ.BSQ"]})
         overlays = ["D1.OVL", "F1.OVL", "R1.OVL"]
         self.assertEqual(told(made.table()), {
             "effects": {"GreenTick": {"volume": 65, "pitch": [0, 0]}, "RedTick": {"volume": 65, "pitch": [0, 0]},
@@ -175,6 +205,8 @@ class Tables(unittest.TestCase):
                         "Leaf": {"volume": 50, "pitch": [-2, -2]}, "Bat1": {"volume": 20, "pitch": [-127, 127]},
                         "Bat2": {"volume": 20, "pitch": [-127, 127]}, "Alarm": {"volume": 70, "pitch": [-900, -900]},
                         "HintFly": {"volume": 50, "pitch": [-127, 127]}, "LeverPull": {"volume": 60, "pitch": [0, 0]}},
+            "sequences": {"OHM": {"volume": 127, "files": ["R1SEQ.BSQ", "S1SEQ.BSQ"]},
+                          "GUN": {"volume": 40, "files": []}, "WHISTLE1": {"volume": 90, "files": ["R1SEQ.BSQ"]}},
             "classes": {},
             "paths": {"D1": {"1": {"classes": "D1.OVL", "factories": "D1.OVL"}},
                       "F1": {"3": {"classes": "F1.OVL", "factories": "F1.OVL"}},
@@ -205,30 +237,41 @@ class Tables(unittest.TestCase):
                  "high": 0, "function": 4, "at": 128, "linked": ["EXE"]},
                 {"owners": [], "routine": "mono", "row": 0, "volume": 1, "low": 2, "high": 3, "function": 4,
                  "at": 148, "linked": ["EXE"]},
+                {"owners": [], "routine": "seqvolume", "sequence": "hu[arg0+0x26]", "left": 90, "right": 40,
+                 "function": 5, "at": 16, "linked": ["EXE"]},
+                {"owners": [], "routine": "seq", "sequence": "OHM", "repeat": 0, "restart": 1, "function": 5,
+                 "at": 32, "linked": ["EXE"]},
+                {"owners": [], "routine": "seqstop", "sequence": "OHM", "function": 5, "at": 44, "linked": ["EXE"]},
+                {"owners": [], "routine": "seqsides", "sequence": ["GUN", "WHISTLE1"], "repeat": 1, "left": [95, 127],
+                 "right": [65, 127], "joint": {"of": ["sequence", "left", "right"],
+                                               "values": [["GUN", 95, 65], ["WHISTLE1", 127, 127]]},
+                 "function": 5, "at": 84, "linked": ["EXE"]},
+                {"owners": [], "routine": "seq", "sequence": 7, "repeat": 0, "restart": 0, "function": 5, "at": 100,
+                 "linked": ["EXE"]},
                 {"owners": [], "routine": "pitched", "effect": "Alarm", "volume": "byte", "pitch": 300, "object": 0,
-                 "dice": [["byte"]], "function": 5, "at": 36, "linked": ["EXE"]},
+                 "dice": [["byte"]], "function": 6, "at": 36, "linked": ["EXE"]},
                 {"owners": [], "routine": "plain", "effect": "Dove", "volume": "s16(call@8)", "object": 0,
-                 "function": 6, "at": 28, "linked": ["EXE"]},
+                 "function": 7, "at": 28, "linked": ["EXE"]},
                 {"owners": [], "routine": "pitched", "effect": "Dove", "volume": "hu[overlay + arg1]", "pitch": 0,
-                 "object": 0, "function": 7, "at": 28, "linked": overlays},
+                 "object": 0, "function": 8, "at": 28, "linked": overlays},
                 {"owners": [], "routine": "plain", "effect": "Dove", "volume": "h[overlay]", "object": 0,
-                 "function": 7, "at": 48, "linked": overlays},
+                 "function": 8, "at": 48, "linked": overlays},
                 {"owners": [], "routine": "mono", "row": "row(0, 7, 62, 99, -2, 2)", "volume": 0, "low": 32767,
-                 "high": 32767, "function": 7, "at": 72, "linked": overlays},
+                 "high": 32767, "function": 8, "at": 72, "linked": overlays},
                 {"owners": [], "routine": "mono", "row": "row(0, 3, 59, 67, -1, 1)", "volume": 0, "low": 32767,
-                 "high": 32767, "function": 7, "at": 96, "linked": overlays},
+                 "high": 32767, "function": 8, "at": 96, "linked": overlays},
                 {"owners": [], "routine": "mono", "row": "rows[overlay]", "volume": 0, "low": 0, "high": 0,
-                 "function": 7, "at": 128, "linked": overlays},
+                 "function": 8, "at": 128, "linked": overlays},
                 {"owners": [], "routine": "plain", "effect": "Leaf", "volume": 5, "object": 0, "dice": None,
-                 "function": 8, "at": 80, "linked": ["EXE"]},
+                 "function": 9, "at": 80, "linked": ["EXE"]},
             ]})
-        self.assertEqual(made.counted, {"EXE": 10, "R1.OVL": 8, "D1.OVL": 8, "F1.OVL": 6})
+        self.assertEqual(made.counted, {"EXE": 15, "R1.OVL": 8, "D1.OVL": 8, "F1.OVL": 6})
 
     def test_a_table_is_written_a_value_a_line_and_alike_twice(self):
         first, second = (soundcalls.written(census()[0].table()) for _ in range(2))
         self.assertEqual(first, second)
         self.assertEqual(first, json.dumps(json.loads(first), indent=1) + "\n")
-        self.assertEqual(list(json.loads(first)), ["effects", "classes", "paths", "builds", "calls"])
+        self.assertEqual(list(json.loads(first)), ["effects", "sequences", "classes", "paths", "builds", "calls"])
         self.assertEqual(list(json.loads(first)["calls"][1]),
                          ["owners", "routine", "effect", "volume", "object", "dice", "function", "at", "linked"])
         self.assertRegex(json.loads(first)["calls"][0]["function"], "^[0-9a-f]{12}$")
@@ -383,7 +426,9 @@ class Tables(unittest.TestCase):
             (flow.lit(0x80012345), "volume", "0x80012345"), (flow.lit(OVERLAYS + 8), "volume", "overlay"),
             (flow.lit(0x100 | 60), "effect", "HintFly"), (flow.lit(21), "effect", "PossessEffect#21"),
             (flow.lit(rows - 1), "effect", "SligBleh"), (flow.lit(rows), "effect", rows),
-            (flow.lit(0), "effect", "Unknown"),
+            (flow.lit(0), "effect", "Unknown"), (flow.lit(2), "sequence", "WHISTLE1"),
+            (flow.lit(0x10001), "sequence", "GUN"), (flow.lit(4), "sequence", 4),
+            (flow.join(flow.lit(0), flow.lit(0xFFFF)), "sequence", [65535, "OHM"]),
             (flow.lit(table), "row", "Unknown"), (flow.lit(table + 20 * (rows - 1)), "row", "SligBleh"),
             (flow.lit(table + 20 * rows), "row", "row(0, 0, 0, 0, 0, 263)"),
             (flow.lit(table + 4), "row", "row(0, 36, 75, 0, 0, 0)"), (flow.lit(0), "row", 0),
@@ -460,6 +505,13 @@ class Tables(unittest.TestCase):
                          [("stereo", [("EXE", found["menu"], found["menu"] + 64)]),
                           ("pitched", [("EXE", found["dead"], found["dead"] + 36)])])
         self.assertEqual(list(made.where(["Slig"])), [])
+
+    def test_where_finds_the_calls_that_name_a_sequence(self):
+        made, found = census()
+        made.table()
+        self.assertEqual([(row["routine"], places) for row, places in made.where(["OHM"])],
+                         [("seq", [("EXE", found["sung"], found["sung"] + 32)]),
+                          ("seqstop", [("EXE", found["sung"], found["sung"] + 44)])])
 
     def test_the_rows_of_a_call_in_the_units_that_link_it_are_one(self):
         base = {"routine": "plain", "function": "0123456789ab", "at": 8}
@@ -540,7 +592,7 @@ class Classes(unittest.TestCase):
     def test_a_call_of_a_classs_routine_is_a_row_of_its_tables_short_name_and_the_tables_rows_beside_the_effects(self):
         made, found = self.made()
         table = made.table()
-        self.assertEqual(list(table), ["effects", "classes", "paths", "builds", "calls"])
+        self.assertEqual(list(table), ["effects", "sequences", "classes", "paths", "builds", "calls"])
         self.assertEqual(list(table["classes"]), list(CLASSED))
         self.assertEqual(table["classes"], {short: [{"volume": row.volume, "pitch": [row.pitch_min, row.pitch_max]}
                                                     for row in linked.KNOWN[short]] for short in CLASSED})
@@ -666,11 +718,15 @@ class Refusals(unittest.TestCase):
             self.assertEqual(differing(at), census()[0].table(), at - first)
 
 
+FILES = {"OHM.SEQ": ["R1SEQ.BSQ"]}     # the sequence files the tool is answered with
+
+
 class Tool(unittest.TestCase):
     def run_tool(self, *argv, made=None):
         out = io.StringIO()
         with mock.patch.object(sound_calls, "Disc", lambda image: image), \
                 mock.patch.object(sound_calls.Linked, "read", lambda discs, key: made or census()[0].linked), \
+                mock.patch.object(sound_calls, "held", lambda discs, linked: FILES), \
                 mock.patch.dict(sound_calls.os.environ, {"ODDWORLD_DISC_AO": ""}), \
                 mock.patch.dict(soundcalls.HANDED, {"AO": {}}), contextlib.redirect_stdout(out), \
                 contextlib.redirect_stderr(out):
@@ -682,8 +738,19 @@ class Tool(unittest.TestCase):
             said = self.run_tool("--disc", "one.bin", "--out", tmp)
             self.assertEqual([p.name for p in Path(tmp).iterdir()], ["sound_calls_ao.json"])
             self.assertEqual((Path(tmp) / "sound_calls_ao.json").read_text(),
-                             soundcalls.written(census()[0].table()))
-        self.assertEqual(said, "AO: 32 calls in 4 units, 18 told apart in 9 routines; 5 belong to an object\n")
+                             soundcalls.written(census(files=FILES)[0].table()))
+        self.assertEqual(said, "AO: 37 calls in 4 units, 23 told apart in 10 routines; 5 belong to an object\n")
+
+    def test_the_files_each_sequence_lies_in_are_read_off_the_archives_of_the_levels(self):
+        class Archive:
+            files = ["R1SEQ.BSQ"]
+
+            def read(self, name):
+                return struct.pack("<IHHII", 18, 0, 0, struct.unpack("<I", b"Seq ")[0], 927) + b"pQ"
+        levels = {1: sound.Level("R1", "RFSNDFX.VH", "RFSNDFX.VB", "R1SEQ.BSQ", 16)}
+        with mock.patch.object(sound_calls.sound, "levels", lambda data, shorts: levels), \
+                mock.patch.object(sound_calls.records, "archives", lambda discs, game: {"R1": Archive()}):
+            self.assertEqual(sound_calls.held(["one.bin"], census()[0].linked), {"OHM.SEQ": ["R1SEQ.BSQ"]})
 
     def test_where_prints_each_place_a_call_lies_at_and_writes_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -711,12 +778,16 @@ class Tool(unittest.TestCase):
 class Committed(unittest.TestCase):
     """the tables as committed: their shape, and the effects they name to
     the cache of the decomp's rows"""
-    COUNTED = {"AO": (606, 280, {"plain": 160, "pitched": 129, "camera": 27, "sided": 4, "mono": 7, "stereo": 5,
+    COUNTED = {"AO": (692, 316, {"plain": 160, "pitched": 129, "camera": 27, "sided": 4, "mono": 7, "stereo": 5,
                                  "note": 1, "move": 91, "voice": 80, "elum": 23, "sligspeak": 22, "slog": 20,
-                                 "scrab": 14, "sligmove": 12, "paramite": 11}),
-               "AE": (684, 346, {"plain": 179, "pitched": 161, "camera": 37, "sided": 4, "mono": 10, "stereo": 11,
+                                 "scrab": 14, "sligmove": 12, "paramite": 11, "seq": 30, "seqsides": 28, "seqstop": 26,
+                                 "seqvolume": 2}),
+               "AE": (776, 379, {"plain": 179, "pitched": 161, "camera": 37, "sided": 4, "mono": 10, "stereo": 11,
                                  "note": 2, "move": 74, "voice": 51, "sligspeak": 29, "fleech": 25, "paramite": 24,
-                                 "slog": 22, "scrab": 20, "sligmove": 19, "glukspeak": 12, "glukstep": 4})}
+                                 "slog": 22, "scrab": 20, "sligmove": 19, "glukspeak": 12, "glukstep": 4, "seq": 23,
+                                 "seqsides": 39, "seqstop": 28, "seqvolume": 2})}
+    # the sequences some row names, and those of them no level's sequence file holds
+    SEQUENCES = {"AO": (22, []), "AE": (20, ["ONCHAIN", "PANTING", "SLOSLEEP"])}
     LENGTHS = {"AO": {"move": 30, "voice": 19, "sligmove": 6, "sligspeak": 13, "slog": 20, "scrab": 9, "paramite": 9,
                       "elum": 12},
                "AE": {"move": 30, "voice": 29, "sligmove": 17, "sligspeak": 15, "slog": 19, "scrab": 9, "paramite": 10,
@@ -725,7 +796,7 @@ class Committed(unittest.TestCase):
     PAST = {"AO": {}, "AE": {"ec4d432544ad@144": [232]}}
     # the rows of a class's table its disc leaves empty where the decomp has one
     EMPTIED = {"AO": {"voice": [1, 2]}, "AE": {}}
-    JOINED = {"AO": 12, "AE": 9}        # the rows that give what their arguments hand together
+    JOINED = {"AO": 15, "AE": 11}       # the rows that give what their arguments hand together
 
     def tables(self):
         for key in sorted(GAMES):
@@ -735,12 +806,12 @@ class Committed(unittest.TestCase):
     def test_a_table_is_as_a_run_writes_it(self):
         for key, _game, text, table in self.tables():
             self.assertEqual(text, soundcalls.written(table), key)
-            self.assertEqual(list(table), ["effects", "classes", "paths", "builds", "calls"], key)
+            self.assertEqual(list(table), ["effects", "sequences", "classes", "paths", "builds", "calls"], key)
 
     def test_a_row_is_its_routines_arguments_between_its_owners_and_where_it_lies(self):
         for key, _game, _text, table in self.tables():
             self.assertEqual(sum("joint" in row for row in table["calls"]), self.JOINED[key], key)
-            handed = {**CALLS[key], **PLAYERS, **HANDED[key]}
+            handed = {**CALLS[key], **PLAYERS, **SEQUENCED, **HANDED[key]}
             for row in table["calls"]:
                 where = f"{key} {row['function']}+{row['at']}"
                 dice = ["dice"] if "dice" in row else []
@@ -804,6 +875,21 @@ class Committed(unittest.TestCase):
                     parts = row.get(what, [])
                     named |= set(parts if isinstance(parts, list) else [parts]) & set(known)
             self.assertEqual(named, set(table["effects"]), key)
+
+    def test_every_sequence_a_row_names_stands_with_its_volume_and_the_files_that_hold_it(self):
+        for key, _game, _text, table in self.tables():
+            count, unheld = self.SEQUENCES[key]
+            named = {part for row in table["calls"] if "sequence" in row for part in (
+                row["sequence"] if isinstance(row["sequence"], list) else [row["sequence"]])
+                if isinstance(part, str) and re.fullmatch(r"[A-Z][A-Z0-9_]*", part)}
+            self.assertEqual((set(table["sequences"]), len(named)), (named, count), key)
+            for name, held in table["sequences"].items():
+                self.assertEqual(list(held), ["volume", "files"], f"{key} {name}")
+                self.assertTrue(0 < held["volume"] <= 127, f"{key} {name}")
+                self.assertEqual(held["files"], sorted(set(held["files"])), f"{key} {name}")
+                self.assertTrue(all(re.fullmatch(r"[A-Z0-9]+\.BSQ", file) for file in held["files"]), f"{key} {name}")
+            self.assertEqual(sorted(name for name, held in table["sequences"].items() if not held["files"]), unheld,
+                             key)
 
     def test_a_classs_table_is_its_rows_at_the_discs_length_and_a_word_past_it_is_one_listed(self):
         for key, game, _text, table in self.tables():

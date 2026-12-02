@@ -1,9 +1,10 @@
-"""A census of the calls a game's code makes for a sound effect, read off its
-discs: the routines that play one, found in the executable by their shape
-from the table of effects down; every call to them in the executable and in
-each overlay a path's record names; what each call is handed, as far as
-compiled code says it; the dice its routine takes on the way to it; and the
-object the routine belongs to.
+"""A census of the calls a game's code makes for a sound effect or a
+sequence, read off its discs: the routines that play one, found in the
+executable by their shape from the table of effects and the table of
+sequences down; every call to them in the executable and in each overlay a
+path's record names; what each call is handed, as far as compiled code says
+it; the dice its routine takes on the way to it; and the object the routine
+belongs to.
 
 A call is told apart by the words of the routine it lies in, what linking
 moves masked, and by its place in them, so that a routine linked into many
@@ -31,6 +32,9 @@ CALLS = {
 }
 PLAYERS = {"mono": ("row", "volume", "low", "high"), "stereo": ("row", "left", "right", "low", "high"),
            "note": ("block", "program", "note", "volume", "low", "high")}
+# what the game's routines over a sequence are handed
+SEQUENCED = {"seq": ("sequence", "repeat", "restart"), "seqsides": ("sequence", "repeat", "left", "right"),
+             "seqstop": ("sequence",), "seqvolume": ("sequence", "left", "right")}
 # what each class's routine is handed, by its table's short name: a member routine opens on its object
 HANDED = {
     "AO": {"move": ("word", "volume", "pitch", "object"), "voice": ("word", "volume", "pitch", "object"),
@@ -46,15 +50,62 @@ HANDED = {
 WHOLE = {"s8": range(-0x80, 0x80), "u8": range(0x100), "s16": range(-0x8000, 0x8000), "u16": range(0x10000)}
 WIDTHS = {"b": 1, "bu": 1, "h": 2, "hu": 2, "w": 4}
 SAID = ("volume", "pitch", "left", "right")  # the numbers of a sound, which a row also gives as its object is made
-JOINT = ("effect", "row", "word", *SAID, "low", "high")  # what of a call a row may give together, a way each
+# what of a call a row may give together, a way each
+JOINT = ("effect", "row", "word", "sequence", *SAID, "low", "high")
 
-Code = collections.namedtuple("Code", "table rows width routines roll cursor dice")
+Code = collections.namedtuple("Code", "table rows width routines roll cursor dice sequences")
+Sequenced = collections.namedtuple("Sequenced", "loader word seq seqsides seqstop seqvolume")
 
 
-def code(exe, rows, fmt, game_key):
-    """where an executable holds what plays an effect, given its unit and
-    the rows of its table of effects as the disc has them, in the layout
-    `fmt`.
+def sequenced(exe, table):
+    """the game's routines over a sequence, given its executable's unit and
+    where it keeps its table of sequences: the loader of a level's
+    sequences and the word it keeps the table at, the player of a sequence
+    at the volume its table gives it and the player at two sides, its stop
+    of a sequence and its change of a sequence's volumes.
+
+    The loader of a level's sequences is the routine called with the
+    table's address, which it keeps at a word, storing its first argument
+    there by name. Of the routines that load the word by name, the two whose
+    calls are seven, the first and the third alike, are the game's two
+    players, which make the same seven; the one of them that hands the
+    sixth, the library's change of a sequence's volumes, its own fourth
+    argument is the player at two sides, and the other the player at the
+    table's volume. Of the others, the one whose calls are the players'
+    first and second, the library's test that a sequence plays and its
+    stop, is the game's stop, and the one whose calls are their first and
+    sixth its change of a sequence's volumes."""
+    loader = one({target for builder in exe.builders(table) for _site, (target, state) in exe.flow(builder).calls.items()
+                  if flow.argument(state, 0) == flow.lit(table)},
+                 "the loader of a level's sequences, the routine called with the table's address")
+    word = one({(base[1] + offset) & 0xFFFFFFFF for base, offset, value, width in exe.flow(loader).stores.values()
+                if base[0] == "lit" and value == ("arg", 0) and width == 4},
+               "the word the loader keeps the table at, where it stores its first argument by name")
+    readers = {entry: [target for _site, target in exe.calls.get(entry, ())] for entry in exe.namers(word) - {loader}}
+    players = sorted(entry for entry, made in readers.items() if len(made) == 7 and made[0] == made[2])
+    if len(players) != 2 or readers[players[0]] != readers[players[1]]:
+        raise RuntimeError(f"{len(players)} routines that load the table and make seven calls, the first and the "
+                           "third alike, where the game's two players make the same seven")
+    made = readers[players[0]]
+
+    def sides(player):
+        site, _target = exe.calls[player][5]
+        return ("arg", 3) in flow.leaves(flow.argument(exe.flow(player).calls[site][1], 2))
+    both = one({player for player in players if sides(player)},
+               "the player at two sides, the one that hands the change of volume its fourth argument")
+    stop = one({entry for entry, held in readers.items() if held == made[:2]},
+               "the game's stop of a sequence, the routine that loads the table and makes the players' first two calls")
+    volume = one({entry for entry, held in readers.items() if held == [made[0], made[5]]},
+                 "the game's change of a sequence's volumes, the routine that loads the table and makes the players' "
+                 "first and sixth calls")
+    return Sequenced(loader, word, one(set(players) - {both}, "the player at the table's volume"), both, stop, volume)
+
+
+def code(exe, rows, fmt, game_key, sequences):
+    """where an executable holds what plays an effect or a sequence, given
+    its unit, the rows of its table of effects as the disc has them, in the
+    layout `fmt`, and its table of sequences, where it lies and its records,
+    whose routines `sequenced` finds.
 
     The routines that build the table's address are the game's calls for an
     effect, and what they call are its two players: the mono player, which
@@ -105,13 +156,16 @@ def code(exe, rows, fmt, game_key):
             raise RuntimeError(f"{len(exe.callers[bare])} calls are made to a key-on with no row and no roll, "
                                "which the census reads none of")
     dice = one(permutation_windows(exe.img.data), "the dice, the run of 256 bytes that holds every byte once")
+    played = sequenced(exe, sequences[0])
     return Code(table=table, rows=rows, width=struct.calcsize(fmt),
                 routines={**{routine: (name, CALLS[game_key][name]) for routine, name in
                              ((plain, "plain"), (pitched, "pitched"), (sided, "sided"), (camera, "camera"))},
                           **{routine: (name, PLAYERS[name]) for routine, name in
-                             ((mono, "mono"), (stereo, "stereo"), (note, "note"))}},
+                             ((mono, "mono"), (stereo, "stereo"), (note, "note"))},
+                          **{getattr(played, name): (name, handed) for name, handed in SEQUENCED.items()}},
                 roll=roll, dice=exe.img.addr(dice),
-                cursor=one(bytes_loaded(exe.img, roll), "the dice's cursor, the byte the roll loads by name"))
+                cursor=one(bytes_loaded(exe.img, roll), "the dice's cursor, the byte the roll loads by name"),
+                sequences=[record.name[:-len(".SEQ")] for record in sequences[1]])
 
 
 def orders(made, events, site):
@@ -144,13 +198,15 @@ def orders(made, events, site):
 
 class Census:
     """the calls for a sound in a game's linked code, `handing` saying what
-    each class's routine is handed by its table's short name"""
-    def __init__(self, linked, handing=None):
+    each class's routine is handed by its table's short name and `held` the
+    sequence files each sequence's chunk lies in, by its file's name"""
+    def __init__(self, linked, handing=None, held=None):
         self.linked, self.fmt = linked, linked.game["effect_row"]
         self.handing = HANDED[linked.key] if handing is None else handing
+        self.held = held or {}
         known = sound.load_effects(linked.key, linked.game)
         self.code = code(linked.exe, sound.table(linked.executables[0], known["SoundEffect"], self.fmt), self.fmt,
-                         linked.key)
+                         linked.key, sound.sequences(linked.executables[0], linked.game["sequence_row"]))
         self.words = collections.Counter(row.name for row in self.code.rows)
         players = {routine for routine, (name, _handed) in self.code.routines.items() if name in ("mono", "stereo")}
         self.tables = sound.classes(linked.units, players, self.code.table, self.fmt,
@@ -447,9 +503,9 @@ class Census:
 
     def said(self, name, value, named, what):
         """a value as the table holds it: a number, words, or a list of the
-        several it is one of; an effect's number as the effect's word, and
-        the row a player is handed as the word of a row of the table of
-        effects, or as the row itself"""
+        several it is one of; an effect's number as the effect's word, the
+        row a player is handed as the word of a row of the table of effects,
+        or as the row itself, and a sequence's number as its name"""
         unit, found, out = self.linked.units[name], self.code, set()
         for part in flow.alternatives(value):
             tables = {leaf[1] for leaf in flow.leaves(part) if leaf[0] == "lit" and leaf[1] in RAM}
@@ -459,6 +515,8 @@ class Census:
                 out.add(flow.text(part, named))
             elif what == "effect":
                 out.add(self.word(part[1] & 0xFF))
+            elif what == "sequence":
+                out.add(self.sequence(part[1] & 0xFFFF))
             elif what == "row" and unit.holds(part[1]):
                 place, off = divmod(part[1] - found.table, found.width)
                 while not unit.img.holds(part[1]):
@@ -478,6 +536,11 @@ class Census:
             return place
         name = self.code.rows[place].name
         return name if self.words[name] == 1 else f"{name}#{place}"
+
+    def sequence(self, place):
+        """the name a sequence of the table goes by, less its file's
+        extension, and the place alone past the table"""
+        return self.code.sequences[place] if place < len(self.code.sequences) else place
 
     def sites(self):
         """(a unit's name, a routine of it, a call it makes for a sound, the
@@ -617,10 +680,12 @@ class Census:
 
     def table(self):
         """the census as the table a run writes: the effects its calls name,
-        each as its row of the disc's table has it; each path's overlays as
-        its record names them; the records each overlay of factories builds
-        an object for, of those some call belongs to; and the calls, each
-        with the units it lies in"""
+        each as its row of the disc's table has it; the sequences they name,
+        each with the volume the table of sequences gives it and the
+        sequence files its chunk lies in; each path's overlays as its record
+        names them; the records each overlay of factories builds an object
+        for, of those some call belongs to; and the calls, each with the
+        units it lies in"""
         linked = self.linked
         for other in linked.executables[1:]:
             apart = {at for at in range(0, len(other), 4) if other[at:at + 4] != linked.executables[0][at:at + 4]}
@@ -639,12 +704,15 @@ class Census:
         calls = sorted((_one(held) for held in rows.values()),
                        key=lambda row: (row["owners"] or ["~"], row["function"], row["at"]))
         self.calls = calls
-        said = {word for row in calls for what in ("effect", "row") for word in (
+        said = {word for row in calls for what in ("effect", "row", "sequence") for word in (
             row[what] if isinstance(row.get(what), list) else [row.get(what)]) if isinstance(word, str)}
         owning = {owner.split(": ")[0] for row in calls for owner in row["owners"]}
+        records = sound.sequences(linked.executables[0], linked.game["sequence_row"])[1]
         return {
             "effects": {self.word(place): {"volume": row.volume, "pitch": [row.pitch_min, row.pitch_max]}
                         for place, row in enumerate(self.code.rows) if self.word(place) in said},
+            "sequences": {name: {"volume": record.volume, "files": self.held.get(record.name, [])}
+                          for name, record in zip(self.code.sequences, records) if name in said},
             "classes": {short: [{"volume": row.volume, "pitch": [row.pitch_min, row.pitch_max]}
                                 for row in self.tables[short].rows] for short in self.handing},
             "paths": {short: {str(path): {"classes": names[0], "factories": linked.factories[level, path][0].name}
@@ -656,11 +724,11 @@ class Census:
 
     def where(self, words):
         """(a row, the places its call lies at) for the rows of a table
-        made that an object named owns, that name an effect named or that
-        call the routine of a class named"""
+        made that an object named owns, that name an effect or a sequence
+        named or that call the routine of a class named"""
         for row in self.calls:
             said = {owner.split(": ")[0] for owner in row["owners"]} | ({row["routine"]} & set(self.handing))
-            said |= {word for what in ("effect", "row") for word in (
+            said |= {word for what in ("effect", "row", "sequence") for word in (
                 row[what] if isinstance(row.get(what), list) else [row.get(what)])}
             if said & set(words):
                 yield row, self.places[row["function"], row["at"]]
