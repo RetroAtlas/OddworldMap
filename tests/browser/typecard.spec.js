@@ -340,7 +340,7 @@ test("on a release a card's Sounds say none plays, and ask for no sound", async 
     hash: "/#AO/R1/15/9781/786/1.00/jp",
   });
   await expect(page.locator(".tc-sounds > summary")).toHaveText("Sounds · none on Japan");
-  await expect(line(page)).toHaveText("A card's sounds play on the release the map is built on.");
+  await expect(line(page)).toHaveText("Sounds play on the release the map is built on.");
   expect(await page.locator(".sl-play").count()).toBe(0);
   expect(asked).toEqual([]);
 });

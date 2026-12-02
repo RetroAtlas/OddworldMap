@@ -22,6 +22,17 @@ export function openDialog(overlay, close) {
   dialogClose = close;
 }
 
+// one dialog in another's place: the entry the first stands on stands for the second, so a back press
+// runs the second's close, and the first gone at once, so the two never show together
+export function swapDialog(from, to, close) {
+  from.style.transition = "none";
+  from.classList.remove("open");
+  from.getBoundingClientRect(); // the change taken before its transition is back
+  from.style.transition = "";
+  to.classList.add("open");
+  if (dialogClose) dialogClose = close;
+}
+
 export function closeDialog(overlay) {
   overlay.classList.remove("open");
   if (!dialogClose) return;

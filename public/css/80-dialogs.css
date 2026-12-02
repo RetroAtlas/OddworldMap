@@ -300,6 +300,10 @@
 #soundWhy[hidden] {
   display: none;
 }
+#sLibrary {
+  margin-left: 20px;
+  font-size: 12px;
+}
 .ofl-intro {
   color: var(--dim);
   font-size: 12px;
@@ -426,7 +430,8 @@ kbd {
   margin-top: 12px;
   font-size: 12px;
 }
-.tc-sounds > summary {
+/* a fold of sounds, a card's or a maker's in a library, its marker no part of its name */
+.soundfold > summary {
   display: flex;
   align-items: center;
   gap: 5px;
@@ -434,11 +439,18 @@ kbd {
   border-bottom: 1px solid var(--line);
   font-size: 12px;
 }
-.tc-sounds > summary::before {
+.soundfold > summary::before {
   content: "\25B8" / "";
 }
-.tc-sounds > summary:hover {
+.soundfold > summary:hover {
   color: var(--accent);
+}
+#soundLibrary {
+  --dialog-w: 520px;
+}
+.lib-head {
+  margin-top: 14px;
+  padding-left: 0;
 }
 /* a list of sounds: a group's name over its sounds and any silence they share, each a toggle
    with its notes after, wrapping, or its label where none plays, and whether more are to come */

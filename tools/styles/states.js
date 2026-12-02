@@ -77,6 +77,12 @@ const unplayedCard = async (p) => {
   );
   await p.click(".tc-sounds > summary");
 };
+// the library opened from Settings, the first sound of the fold it opens on pressed
+const library = async (p) => {
+  await p.click("#settingsBtn");
+  await p.click("#sLibrary");
+  await p.click(".lib-maker[open] .sl-play");
+};
 // the feed's first entries are no flagship, so the flagship tag's foil and the entry's sheen show
 // only with the other kinds switched off
 const flagships = async (p) => {
@@ -237,6 +243,20 @@ export const states = [
     hash: "#AO/E1/1",
     steps: [garbled("sounds/ao/*.vb"), soundsCard],
     stands: ['.sl-play[aria-pressed="false"]', ".sl-why:not(:empty)"],
+  },
+  {
+    name: "the sound library",
+    screen: WIDE,
+    hash: "#AO/E1/1",
+    steps: [stall("sounds/ao/*.vb"), library],
+    stands: ["#soundLibrary .lib-head", '.lib-maker[open] .sl-play[aria-pressed="true"]'],
+  },
+  {
+    name: "a phone's sound library",
+    screen: PHONE,
+    hash: "#AO/E1/1",
+    steps: [stall("sounds/ao/*.vb"), click("#menuBtn"), library],
+    stands: ["#soundLibrary .lib-head", '.lib-maker[open] .sl-play[aria-pressed="true"]'],
   },
   { name: "a tooltip", screen: WIDE, hash: MI, steps: hover, stands: "#tip", held: true },
   {

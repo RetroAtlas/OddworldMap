@@ -1,6 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ON_THE_WAY, cardList, cardLists, cardSounds } from "../../public/js/model/soundcards.js";
+import {
+  ON_THE_WAY,
+  UNPLACED,
+  cardList,
+  cardLists,
+  cardSounds,
+  libraryOf,
+  makerSummary,
+  setSoundCards,
+} from "../../public/js/model/soundcards.js";
 import { CARDS, INDEXES, data, place } from "./soundfiles.js";
 
 const CALL = { call: "f@8", routine: "plain", effect: "Tick", volume: 35, pitch: 0 };
@@ -92,6 +101,65 @@ test("soundcards: a card of several makers lists each one's groups in turn and e
   assert.deepEqual(cardLists([[group(ON_THE_WAY, "one")], [group(ON_THE_WAY, "two")]]), [
     group(ON_THE_WAY, "one", "two"),
   ]);
+});
+
+test("soundcards: a game's library lists Abe first, then the types the map places by the sidebar's categories, each by name, then the makers no record places by name, an article aside, each with how many sounds it lists and how many are on their way", () => {
+  const sound = (id, more = {}) => ({
+    id,
+    label: `As ${id}`,
+    group: "Sounding",
+    calls: [CALL],
+    ...more,
+  });
+  const later = (id) => ({ id, label: `As ${id}`, group: "Sounding", pending: "M5", calls: [] });
+  setSoundCards({
+    AO: {
+      UXB: { sounds: [sound("ticks")] },
+      bullet: { name: "Bullets", stands: { from: ["Slig"] }, sounds: [sound("hits")] },
+      Slig: { sounds: [sound("shoots"), later("speaks")] },
+      AbeStart: {
+        name: "Abe",
+        stands: { except: ["S1"] },
+        sounds: [sound("throws"), later("speaks")],
+      },
+      "death bird": {
+        name: "The death bird",
+        stands: { except: ["S1"] },
+        sounds: [sound("rises")],
+      },
+      "zz alarm": { name: "Alarms", stands: { from: ["Slig"] }, sounds: [sound("sounds")] },
+      rock: { name: "Rocks", stands: { from: ["Slig"] }, sounds: [sound("lands")] },
+      Mine: { sounds: [sound("flashes")] },
+      Door: { sounds: [sound("opens")] },
+    },
+  });
+  const maker = (type, name, count, later = 0) => ({ maker: type, name, count, later });
+  assert.deepEqual(libraryOf("AO"), [
+    { heading: null, makers: [maker("AbeStart", "Abe", 2, 1)] },
+    { heading: "Doors / Transitions", makers: [maker("Door", "Door", 1)] },
+    { heading: "Hazards", makers: [maker("Mine", "Mine", 1), maker("UXB", "UXB", 1)] },
+    { heading: "Enemies / spawners", makers: [maker("Slig", "Slig", 2, 1)] },
+    {
+      heading: UNPLACED,
+      makers: [
+        maker("zz alarm", "Alarms", 1),
+        maker("bullet", "Bullets", 1),
+        maker("death bird", "The death bird", 1),
+        maker("rock", "Rocks", 1),
+      ],
+    },
+  ]);
+  assert.deepEqual(libraryOf("AE"), [], "a game the catalogue holds nothing of");
+  assert.equal(makerSummary(maker("AbeStart", "Abe", 28, 13)), "Abe · 28, 13 on the way");
+  assert.equal(makerSummary(maker("bullet", "Bullets", 4)), "Bullets · 4");
+  assert.equal(UNPLACED, "Not placed on the map");
+  setSoundCards(CARDS);
+  for (const game of ["AO", "AE"]) {
+    const listed = libraryOf(game).flatMap((group) => group.makers.map((one) => one.maker));
+    assert.deepEqual([...listed].sort(), Object.keys(CARDS[game]).sort(), game);
+    assert.equal(listed[0], "AbeStart", game);
+  }
+  setSoundCards(null);
 });
 
 test("soundcards: a sound the game makes as it makes another says so, by the other's label", () => {

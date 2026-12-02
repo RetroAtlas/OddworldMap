@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { settle } from "./helpers.js";
 
-// The other game's dataset landing at the moment each test holds it to, a card's Sounds offline.
+// The other game's dataset landing at the moment each test holds it to, a card's or a library's
+// Sounds offline.
 
 const ZONE = { game: "AO", level: "E1", path: 1 };
 const RED_TICK = "AO UXB red E1SNDFX";
@@ -95,4 +96,31 @@ test("back online, a card that waited offline as the other game's dataset settle
   index();
   await expect(sound(page, RED_TICK)).toBeVisible();
   await expect(line(page)).toBeEmpty();
+});
+
+test("offline, a press's line in the library stands as the other game's dataset settles", async ({
+  page,
+  context,
+}) => {
+  const other = holdFirst(context, "**/map_data_ae.json");
+  await page.addInitScript(() =>
+    localStorage.setItem("owm:settings", JSON.stringify({ sound: false, cacheMap: true })),
+  );
+  await page.goto("/#AO/E1/1");
+  await settle(page, ZONE);
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new CustomEvent("soundlibrary-open", { detail: { game: "AO", maker: "UXB" } }),
+    ),
+  );
+  await expect(page.locator("#soundLibraryOverlay")).toHaveClass(/open/);
+  await expect(sound(page, RED_TICK)).toBeVisible();
+  await context.setOffline(true);
+  await sound(page, RED_TICK).click();
+  const why = page.locator('.lib-maker[data-maker="UXB"] .sl-why');
+  await expect(why).toHaveText(KEPT);
+  const rebuilt = changed(page);
+  other();
+  await rebuilt;
+  await expect(why).toHaveText(KEPT);
 });

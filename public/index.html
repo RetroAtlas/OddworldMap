@@ -719,6 +719,9 @@
               flies hum. An object's encyclopedia card, the ⓘ beside it in a screen's list, plays
               its sounds on a press, whether this is on or off.
             </div>
+            <button type="button" class="linkbtn" id="sLibrary">
+              Every sound the cards play, in one list
+            </button>
           </section>
         </div>
       </aside>
@@ -789,6 +792,22 @@
           <button id="typeCardClose" class="closebtn" aria-label="Close">×</button>
         </div>
         <div class="dlg-body" id="typeCardBody"></div>
+      </aside>
+    </div>
+
+    <div class="overlay" id="soundLibraryOverlay">
+      <aside
+        id="soundLibrary"
+        class="dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="soundLibraryTitle"
+      >
+        <div class="dlg-head">
+          <h2 id="soundLibraryTitle"></h2>
+          <button id="soundLibraryClose" class="closebtn" aria-label="Close">×</button>
+        </div>
+        <div class="dlg-body" id="soundLibraryBody"></div>
       </aside>
     </div>
 

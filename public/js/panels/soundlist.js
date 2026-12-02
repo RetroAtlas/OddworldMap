@@ -14,11 +14,12 @@ import {
   cardsOf,
   offerBanks,
   standsOf,
+  unlisted,
 } from "../model/soundcards.js";
 import { pressList, ready } from "../ui/audio.js";
 
 const landed = new Map(); // a list's files once they are in, by its game, type and place, so it stands at once
-let stalled = null; // the last list whose files failed with no connection, with the asking of them again
+const stalled = new Map(); // each list whose files failed with no connection, to its asking of them again
 let presses = null;
 let named = 0; // the headings and notes given an id, which their buttons point at
 
@@ -69,6 +70,11 @@ function fetched(button, request) {
 export function hushSounds() {
   presses?.stop();
   mark();
+}
+
+// whatever a part of the page has sounding or on its way, let go
+export function hushIn(part) {
+  if (part.querySelector('.sl-play[aria-pressed="true"]')) hushSounds();
 }
 
 function noted(text) {
@@ -170,7 +176,7 @@ async function listed(G, makers, lvl, path) {
 }
 
 // the sounds of makers as a card offers them from a place or none, filled once their files are in
-export function soundList(G, makers, lvl, path) {
+export function soundList(G, makers, lvl, path, host = "card") {
   const list = document.createElement("div");
   list.className = "sl-list";
   list.dataset.game = G.id;
@@ -198,11 +204,10 @@ export function soundList(G, makers, lvl, path) {
       } else if (soundsOutdated(G.id)) why.textContent = UNPLAYED.updated;
       else if (navigator.onLine === false) {
         why.textContent = unkept(UNPLAYED.away);
-        // a list put back in another's place stands for that place while it waits
-        if (!(stalled?.list.isConnected && stalled.list.dataset.key === list.dataset.key))
-          stalled = { list, ask: () => ask(true) };
+        for (const other of stalled.keys()) if (!other.isConnected) stalled.delete(other);
+        stalled.set(list, () => ask(true));
       } else if (began) ask();
-      else why.textContent = UNPLAYED.unlisted;
+      else why.textContent = unlisted(host);
     });
   if (G.release) why.textContent = UNPLAYED.released;
   else if (typeof AudioContext !== "function") why.textContent = UNPLAYED.mute;
@@ -232,11 +237,12 @@ function keep(key, got) {
   landed.set(key, got);
 }
 
-// the connection back: a list that could not list is asked for again, and a press's line cleared
+// the connection back: each list still shown that could not list is asked for again, and a press's
+// line cleared
 function online() {
-  const was = stalled;
-  stalled = null;
-  if (was?.list.isConnected) was.ask();
+  const was = [...stalled];
+  stalled.clear();
+  for (const [list, ask] of was) if (list.isConnected) ask();
   for (const why of document.querySelectorAll(".sl-why"))
     if (why.textContent.startsWith(UNPLAYED.offline)) why.textContent = "";
 }

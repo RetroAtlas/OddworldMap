@@ -1,7 +1,7 @@
 // What a type's card offers of its sounds, from the curated soundcards.json, the bank a path sounds
 // through and why a page plays none of a dataset's sound. Importable in bare Node.
 
-import { LOGIC_FPS } from "../config.js";
+import { CATS, LOGIC_FPS, catOf } from "../config.js";
 import { isDemoPath } from "./demo.js";
 import { soundId } from "./soundid.js";
 
@@ -234,6 +234,46 @@ export const makersOf = (game, type) => [
     .map(([maker]) => maker),
 ];
 
+// the type Abe's sounds stand under, which a game's library lists first
+export const ABE = "AbeStart";
+
+// the heading a library lists the makers no record places under
+export const UNPLACED = "Not placed on the map";
+
+// a maker's name as a library orders it, its article aside
+const ordered = (name) => name.replace(/^The /, "");
+
+// a game's library: Abe, then the types the map places under the sidebar's categories, each by name,
+// then the makers no record places, each maker with its name and how many of its sounds are listed
+// and on their way
+export function libraryOf(game) {
+  const types = Object.entries(cards?.[game] ?? {});
+  const maker = ([type, held]) => ({
+    maker: type,
+    name: held.name ?? type,
+    count: held.sounds.length,
+    later: held.sounds.filter((entry) => entry.pending).length,
+  });
+  const sorted = (picked) =>
+    picked.map(maker).sort((a, b) => ordered(a.name).localeCompare(ordered(b.name)));
+  const placed = types.filter(([type, held]) => type !== ABE && !held.stands);
+  return [
+    { heading: null, makers: types.filter(([type]) => type === ABE).map(maker) },
+    ...CATS.map((cat) => ({
+      heading: cat.label,
+      makers: sorted(placed.filter(([type]) => catOf({ name: type }) === cat)),
+    })),
+    {
+      heading: UNPLACED,
+      makers: sorted(types.filter(([type, held]) => type !== ABE && held.stands)),
+    },
+  ].filter((group) => group.makers.length);
+}
+
+// a maker's fold in a library: its name and how many sounds it lists, and how many are on their way
+export const makerSummary = ({ name, count, later }) =>
+  `${name} · ${count}${later ? `, ${later} on the way` : ""}`;
+
 const placeKey = (lvl, path) => (path.section ? `${lvl.short} ender` : lvl.short);
 
 // whether a record meets an entry's condition, where it has one
@@ -430,12 +470,14 @@ export const UNPLAYED = {
   offline: "This sound isn't on this device yet. It plays once you're back online.",
   away: "These sounds aren't on this device yet. They list once you're back online.",
   unloaded: "This sound did not load. Press it again to try again.",
-  unlisted: "These sounds did not load. Open the card again to try again.",
   unfiled: "This sound did not load. Press it to try again.",
   undrawable: "This sound cannot be played.",
   updated: "The map has been updated. Reload the page to hear its sounds.",
-  released: "A card's sounds play on the release the map is built on.",
+  released: "Sounds play on the release the map is built on.",
 };
+
+// what a list says where its game's index did not load, by what it is a list of
+export const unlisted = (host) => `These sounds did not load. Open the ${host} again to try again.`;
 
 // what an offline line adds where the device keeps no sound
 export const KEEP = "“Keep the map on this device” in Settings keeps the sounds you play.";

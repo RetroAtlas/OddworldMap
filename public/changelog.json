@@ -3,6 +3,12 @@
   {
    "date": "2026-12-02",
    "tag": "new",
+   "title": "Every sound the cards play, in one list",
+   "detail": "Settings' Sound section now opens a list of every sound the cards play in the game you are in: Abe's first, then every kind of object the map places that makes a sound of its own, under the sidebar's categories, then what the game makes that the map places nowhere, from the bullets and the Shrykull to a sleeper's Zs. Each kind is a fold saying how many sounds it has and how many are on the way, and plays them as its card does, as in the level you are looking at, whether or not the map's own sound is on."
+  },
+  {
+   "date": "2026-12-02",
+   "tag": "new",
    "title": "Abe's own sounds, and what Exoddus's objects make through another, on the cards",
    "detail": "In Exoddus too the encyclopedia card of Abe's start plays Abe: picking something up and throwing it, jumping into a well and out of one, a brew machine serving him or found empty and his drinking the brew, his chant taking hold of a mind and his gasps in the gas, his deaths, footsteps and game speak listed as on the way. And a card plays what its object makes through another: a Slig's bullets hitting, a rock sack's rocks, a bone bag's bones and a meat sack's meat landing, the fart a brew machine lets Abe make, the countdown a meter starts in the Mines, the power rings a slap lock or one of the Brewery's healing Mudokons gives off and the whirlwind of spirits a slap lock does, a sleeper's Zs, and on a bird portal's card the Shrykull."
   },

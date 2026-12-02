@@ -1,0 +1,189 @@
+import { expect, test } from "@playwright/test";
+import { POLL, settle } from "./helpers.js";
+
+// the Free-Fire Zone, where Abe picks things up as the Stock Yards' bank voices it
+const ZONE = { game: "AO", level: "E1", path: 1 };
+const PICKS_UP = "AO AbeStart picks-up E1SNDFX";
+
+// a body of silence that keeps a voice sounding for some seconds, its last block ending the voice
+const BLOCKS = 1969;
+const LONG = Buffer.alloc(16 * BLOCKS);
+LONG[16 * (BLOCKS - 1) + 1] = 1;
+
+const preview = (page) =>
+  page.evaluate(
+    () => window.__audio.voiceCounts().preview ?? { started: 0, cut: 0, ended: 0, sounding: 0 },
+  );
+
+// a visit with Sound effects on the map off, every body one that sounds a while, and the library
+// opened from Settings by its link
+async function library(page, { hash = "/#AO/E1/1", at = ZONE } = {}) {
+  await page.addInitScript(() =>
+    localStorage.setItem("owm:settings", JSON.stringify({ sound: false })),
+  );
+  await page.route("**/sounds/ao/*.vb", (route) => route.fulfill({ body: LONG }));
+  await page.goto(hash);
+  await settle(page, at);
+  await page.evaluate(async () => {
+    window.__audio = await import(new URL("js/ui/audio.js", location.href).href);
+  });
+  await page.locator("#settingsBtn").click();
+  await expect(page.locator("#settingsOverlay")).toHaveClass(/open/);
+  await page.locator("#sLibrary").click();
+  await expect(page.locator("#soundLibraryOverlay")).toHaveClass(/open/);
+}
+
+test("the library opens in Settings' place, its makers Abe first and open and the rest closed", async ({
+  page,
+}) => {
+  await library(page);
+  await expect(page.locator("#settingsOverlay")).not.toHaveClass(/open/);
+  await expect(page.locator("#soundLibraryTitle")).toHaveText("Sounds of Abe's Oddysee");
+  const folds = page.locator(".lib-maker");
+  await expect(folds.first().locator("summary")).toHaveText(/^Abe · \d+, \d+ on the way$/);
+  await expect(folds.first()).toHaveJSProperty("open", true);
+  await expect(folds.nth(1)).toHaveJSProperty("open", false);
+  await expect(page.locator(".lib-head").first()).toHaveText("Mudokons");
+  await expect(page.locator(".lib-head").last()).toHaveText("Not placed on the map");
+});
+
+test("a press in the library plays on the preview bus with the setting off", async ({ page }) => {
+  await library(page);
+  await page.locator(`[data-sound="${PICKS_UP}"]`).click();
+  await expect.poll(async () => (await preview(page)).sounding, POLL).toBe(1);
+  await expect(page.locator(`[data-sound="${PICKS_UP}"]`)).toHaveAttribute("aria-pressed", "true");
+});
+
+test("closing the library cuts its sound", async ({ page }) => {
+  await library(page);
+  await page.locator(`[data-sound="${PICKS_UP}"]`).click();
+  await expect.poll(async () => (await preview(page)).sounding, POLL).toBe(1);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#soundLibraryOverlay")).not.toHaveClass(/open/);
+  expect(await preview(page)).toMatchObject({ cut: 1, sounding: 0 });
+});
+
+test("back after Settings' link closes the library alone, the view unmoved, no entry of Settings' left behind, and puts the keyboard on the gear", async ({
+  page,
+}) => {
+  await library(page);
+  const at = page.url();
+  await page.goBack();
+  await expect(page.locator("#soundLibraryOverlay")).not.toHaveClass(/open/);
+  await expect(page.locator("#settingsOverlay")).not.toHaveClass(/open/);
+  expect(page.url()).toBe(at);
+  expect(await page.evaluate(() => history.state?.dialog ?? null)).toBeNull();
+  await expect(page.locator("#settingsBtn")).toBeFocused();
+});
+
+test("Settings gives way to the library at once, the two never shown together", async ({
+  page,
+}) => {
+  await page.goto("/#AO/E1/1");
+  await settle(page, ZONE);
+  await page.locator("#settingsBtn").click();
+  await expect(page.locator("#settingsOverlay")).toHaveCSS("opacity", "1");
+  const settings = await page.evaluate(() => {
+    document.getElementById("sLibrary").click();
+    const { opacity, visibility } = getComputedStyle(document.getElementById("settingsOverlay"));
+    return { opacity, visibility };
+  });
+  expect(settings).toEqual({ opacity: "0", visibility: "hidden" });
+});
+
+test("back online, every list of the library that could not list lists its sounds", async ({
+  page,
+  context,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("owm:settings", JSON.stringify({ sound: false })),
+  );
+  await page.goto("/#AO/E1/1");
+  await settle(page, ZONE);
+  await expect
+    .poll(() =>
+      page.evaluate(async () =>
+        (await import(new URL("js/model/soundcards.js", location.href).href)).soundCardsIn(),
+      ),
+    )
+    .toBe(true);
+  await context.setOffline(true);
+  await page.locator("#settingsBtn").click();
+  await page.locator("#sLibrary").click();
+  await page.locator('.lib-maker[data-maker="Mine"] > summary').click();
+  const away = page.locator(".lib-maker .sl-why", { hasText: "They list once you're back online" });
+  await expect(away).toHaveCount(2);
+  await context.setOffline(false);
+  await expect(page.locator(`[data-sound="${PICKS_UP}"]`)).toBeVisible();
+  await expect(page.locator('.lib-maker[data-maker="Mine"] [data-sound]').first()).toBeVisible();
+  await expect(away).toHaveCount(0);
+});
+
+test("closing a fold of the library cuts its sound", async ({ page }) => {
+  await library(page);
+  await page.locator(`[data-sound="${PICKS_UP}"]`).click();
+  await expect.poll(async () => (await preview(page)).sounding, POLL).toBe(1);
+  await page.locator('.lib-maker[data-maker="AbeStart"] > summary').click();
+  await expect.poll(async () => (await preview(page)).cut, POLL).toBe(1);
+});
+
+test("closing a fold of the library that plays nothing leaves another's sound playing", async ({
+  page,
+}) => {
+  await library(page);
+  await page.locator('.lib-maker[data-maker="Mine"] > summary').click();
+  await page.locator(`[data-sound="${PICKS_UP}"]`).click();
+  await expect.poll(async () => (await preview(page)).sounding, POLL).toBe(1);
+  await page.locator('.lib-maker[data-maker="Mine"] > summary').click();
+  await expect(page.locator('.lib-maker[data-maker="Mine"]')).toHaveJSProperty("open", false);
+  expect(await preview(page)).toMatchObject({ cut: 0, sounding: 1 });
+});
+
+test("a library whose catalogue did not load says to open the list again", async ({ page }) => {
+  await page.route("**/soundcards.json", (route) => route.fulfill({ status: 500 }));
+  await library(page);
+  await expect(page.locator("#soundLibraryBody")).toHaveText(
+    "These sounds did not load. Open the list again to try again.",
+  );
+});
+
+test("a fold of the library whose index did not load says to open the list again", async ({
+  page,
+}) => {
+  await page.route("**/sounds_ao.json", (route) => route.fulfill({ status: 500 }));
+  await library(page);
+  await expect(page.locator('.lib-maker[data-maker="AbeStart"] .sl-why')).toHaveText(
+    "These sounds did not load. Open the list again to try again.",
+  );
+});
+
+test("on a release the library says none plays, and asks for no sound", async ({ page }) => {
+  const asked = [];
+  page.on("request", (r) => /sounds/.test(r.url()) && asked.push(r.url()));
+  await library(page, {
+    hash: "/#AO/R1/15/9781/786/1.00/jp",
+    at: { game: "AO", level: "R1", path: 15 },
+  });
+  await expect(page.locator("#soundLibraryBody")).toHaveText(
+    "Sounds play on the release the map is built on.",
+  );
+  expect(asked).toEqual([]);
+});
+
+test("a rebuild for a game landing keeps the library's folds as they stood", async ({ page }) => {
+  await library(page);
+  await page.locator('.lib-maker[data-maker="Mine"] > summary').click();
+  await page.locator('.lib-maker[data-maker="AbeStart"] > summary').click();
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("games-changed")));
+  await expect(page.locator('.lib-maker[data-maker="Mine"]')).toHaveJSProperty("open", true);
+  await expect(page.locator('.lib-maker[data-maker="AbeStart"]')).toHaveJSProperty("open", false);
+});
+
+test("a rebuild for a game landing keeps the keyboard on the library's sound it was on", async ({
+  page,
+}) => {
+  await library(page);
+  await page.locator(`[data-sound="${PICKS_UP}"]`).focus();
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("games-changed")));
+  await expect(page.locator(`[data-sound="${PICKS_UP}"]`)).toBeFocused();
+});

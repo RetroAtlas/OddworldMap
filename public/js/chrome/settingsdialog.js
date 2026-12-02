@@ -143,6 +143,11 @@ export function initSettings() {
   bind("sSound", "sound", () =>
     window.dispatchEvent(new CustomEvent("settings-changed", { detail: { key: "sound" } })),
   );
+  // the library opens in this dialog's place, and closing it returns to the gear
+  $("sLibrary").onclick = () =>
+    window.dispatchEvent(
+      new CustomEvent("soundlibrary-open", { detail: { from: overlay, opener: btn } }),
+    );
 
   applyCacheMap(s.cacheMap); // boot: register, or sweep leftovers from a mid-session disable
   bind("sCacheMap", "cacheMap", (on) => {

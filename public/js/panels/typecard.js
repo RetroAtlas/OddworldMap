@@ -95,7 +95,7 @@ function render(name) {
     const count = makers.reduce((n, maker) => n + cardsOf(G.id, maker).length, 0);
     if (!count) return null;
     const fold = document.createElement("details");
-    fold.className = "fold tc-sounds";
+    fold.className = "fold soundfold tc-sounds";
     const summary = document.createElement("summary");
     summary.textContent = soundsSummary(count, GAME_SHORT[G.id] ?? G.id, G.release?.name);
     fold.append(summary);
