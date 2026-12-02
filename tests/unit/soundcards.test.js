@@ -271,7 +271,7 @@ test("soundcards: the sanitizer keeps a maker's name and where it stands whole, 
   assert.deepEqual([standsOf("AO", "AbeStart"), makersOf("AO", "Slig")], [null, ["Slig"]]);
 });
 
-test("soundcards: the sanitizer keeps an effect the dice pick among several, one a record's field names, a hold, a re-keying and its cadence whole, each within its bounds, or drops the entry", () => {
+test("soundcards: the sanitizer keeps an effect the dice pick among several, one a record's field names, a hold, a re-keying, its cadence and the frame a call is made on whole, each within its bounds, or drops the entry", () => {
   const rolled = { ...CALL, effect: { roll: ["Bat1", "Bat2"] }, volume: [20, 26], pitch: 0 };
   const bytes = { ...CALL, effect: { of: ["Eating1", "Eating2"] }, volume: 0, pitch: [-5, 5] };
   const parted = {
@@ -286,6 +286,7 @@ test("soundcards: the sanitizer keeps an effect the dice pick among several, one
   const rekeyed = { ...CALL, routine: "pitched", effect: "SecurityOrb", rekey: 13, pitch: 700 };
   const paced = { ...rekeyed, every: 16 };
   const longest = { ...held, hold: 1500 };
+  const later = { ...CALL, effect: "Fire", tick: 4 };
   const entry = (id, calls, more = {}) => ({ ...ENTRY, id, label: id, ...more, calls });
   const whole = {
     AO: {
@@ -293,7 +294,7 @@ test("soundcards: the sanitizer keeps an effect the dice pick among several, one
         sounds: [
           entry("rolled", [rolled, bytes, parted]),
           entry("named", [named], { record: { sound_effect: 1 } }),
-          entry("held", [held, placed, stroke, rekeyed, paced, longest]),
+          entry("held", [held, placed, stroke, rekeyed, paced, longest, later]),
         ],
       },
     },
@@ -336,6 +337,10 @@ test("soundcards: the sanitizer keeps an effect the dice pick among several, one
     [[{ ...paced, every: 12 }], "a cadence under its re-keying"],
     [[{ ...held, every: 16 }], "a cadence with no re-keying"],
     [[{ ...rekeyed, hold: 300 }], "a hold and a re-keying"],
+    [[{ ...later, tick: 0 }], "a call made on the frame its moment is"],
+    [[{ ...later, tick: 1.5 }], "a call made between frames"],
+    [[{ ...later, tick: 1501 }], "a call made past the most"],
+    [[{ ...later, tick: "4" }], "a frame no number"],
   ])
     assert.deepEqual(sanitizeSoundCards(one(calls, more ?? {})), kept(ENTRY), why);
 });

@@ -4,6 +4,7 @@
 const CUT = 0.005; // the seconds a cut voice falls to nothing over
 const EASE = 0.01; // the seconds' constant a bus's level comes to a new one by
 const REST = 0.02; // the seconds a hidden tab's cut voices fall in before its context rests
+export const LEAD = 0.025; // the seconds past the clock a press starts its voices at, past a slow device's callback
 const GESTURES = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
 export const PREVIEW = "preview"; // the one bus a duck leaves sounding
 
@@ -288,8 +289,18 @@ export function pressPlayer({
     }
     const bus = mix.bus(PREVIEW);
     bus.level(asking.level);
-    voices = asking.voices.map(({ rate, left, right, wet }, n) =>
-      bus.play({ buffer: buffers[n], rate, left, right, wet }),
+    // every voice pinned to one time, so that a callback falling among their starts parts none, and
+    // a voice's start counted in frames at its body's rate from there
+    const at = (mix.context?.currentTime ?? 0) + LEAD;
+    voices = asking.voices.map(({ rate, left, right, wet, start = 0 }, n) =>
+      bus.play({
+        buffer: buffers[n],
+        rate,
+        left,
+        right,
+        wet,
+        when: at + start / buffers[n].sampleRate,
+      }),
     );
     mix.duck(true);
     ducking = mix;

@@ -424,6 +424,7 @@ function pressLines(cards) {
               v.left,
               v.right,
               v.wet,
+              ...(v.start ? [v.start] : []),
             ]);
             assert.ok(
               voiced.every((v) => v[5] !== null),
@@ -498,7 +499,7 @@ test("soundmix: a sound the catalogue says the game makes as it makes another pr
   ]);
 });
 
-test("soundmix: a press keys a held call's voices off at its hold and a re-keyed one's at its interval, each voice drawn at its own pitch with its envelope as far as it sounds", () => {
+test("soundmix: a press keys a held call's voices off at its hold and a re-keyed one's at its interval, starts a call's made frames into its moment that many in, each voice drawn at its own pitch with its envelope as far as it sounds", () => {
   const sounds = INDEXES.AO,
     bank = BANKS.AO.E1SNDFX;
   const held = { routine: "plain", effect: "HintFly", volume: 30, pitch: 0, hold: 300 };
@@ -508,10 +509,13 @@ test("soundmix: a press keys a held call's voices off at its hold and a re-keyed
     rolls([0]),
   ).voices;
   const [plain] = pressVoices(
-    { sounds, bank, calls: [{ ...held, hold: undefined }] },
+    { sounds, bank, calls: [{ ...held, hold: undefined, tick: 4 }] },
     rolls([0]),
   ).voices;
-  assert.deepEqual([voice.off, rekeyed.off, plain.off, voice.rate], [441000, 7350, null, 1]);
+  assert.deepEqual(
+    [voice.off, rekeyed.off, plain.off, voice.rate, plain.start, voice.start ?? null],
+    [441000, 7350, null, 1, 5880, null],
+  );
   const bytes = bytesOf(voice.file);
   const { pitch, adsr1, adsr2, off } = rekeyed;
   assert.deepEqual(

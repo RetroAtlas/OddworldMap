@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pressList, pressPlayer } from "../../public/js/ui/audio.js";
+import { LEAD, pressList, pressPlayer } from "../../public/js/ui/audio.js";
 
 const defer = () => {
   let settle;
@@ -313,6 +313,36 @@ test("press: a session that refuses to be set leaves the press to play and to be
   await flush();
   assert.equal(W.player.inHand(), 0);
   assert.equal(W.w.ducked, false);
+});
+
+test("press: a press starts each voice a lead past the clock as its draws are done, its start's frames at its body's rate after that", async () => {
+  const when = [];
+  const mix = {
+    context: { currentTime: 10 },
+    duck() {},
+    bus: () => ({
+      level() {},
+      play(voice) {
+        when.push(voice.when);
+        return { ended: new Promise(() => {}), stop() {} };
+      },
+    }),
+  };
+  const voice = { rate: 1, left: 1, right: 1 };
+  const player = pressPlayer({
+    ready: () => Promise.resolve(mix),
+    bodies: () => Promise.resolve("bytes"),
+    drawn: () => ({ sampleRate: 100 }),
+    voicesOf: () => ({ level: 1, voices: [voice, { ...voice, start: 50 }] }),
+    session: null,
+    online: () => true,
+    said() {},
+    turn: () => Promise.resolve(),
+  });
+  player.heard({ id: 1, calls: [] });
+  await flush();
+  assert.equal(LEAD, 0.025);
+  assert.deepEqual(when, [10 + LEAD, 10 + LEAD + 0.5]);
 });
 
 test("press: a list's press of what it holds stops it, and one no player hears holds nothing", () => {

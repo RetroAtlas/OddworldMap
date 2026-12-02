@@ -228,6 +228,12 @@ class PortLiterals(Literals):
         return None if keyed is None else keyed * voice.HERTZ // TICKS
 
     @staticmethod
+    def start(call):
+        """[the frame a call made some frames into its moment starts its voices at], or none for one made
+        at its start"""
+        return [call["tick"] * voice.HERTZ // TICKS] if call.get("tick") else []
+
+    @staticmethod
     @functools.lru_cache(maxsize=None)
     def places(game):
         """the places of the paths the game plays, by the bank each sounds through"""
@@ -286,7 +292,7 @@ class PortLiterals(Literals):
                             asked = cls.pressed(calls, dice)
                             voiced = [[held["file"], held["pitch"], held["adsr1"], held["adsr2"], off,
                                        *cls.drawn(game, held["file"], held["pitch"], held["adsr1"], held["adsr2"],
-                                                   off), *held["gains"], held["reverb"]]
+                                                   off), *held["gains"], held["reverb"], *cls.start(call)]
                                       for (effect, volume, pitch, sides), call in zip(asked, calls)
                                       for off in [cls.off(call)]
                                       if bank in tables.effects.get(effect, (None, {}))[1]
@@ -299,7 +305,7 @@ class PortLiterals(Literals):
         self.stands(self.mix, 'assert.equal(createHash("sha1").update(lines.join("\\n")).digest("hex"), PRESSED);')
         self.stands(self.mix, "const calls = entry.calls.map(heldThrough(game, entry, bank)); ")
         self.stands(self.mix, "const voiced = started.map((v) => [v.file, v.pitch, v.adsr1, v.adsr2, v.off, "
-                    "...drawnOf(v), v.left, v.right, v.wet]); "
+                    "...drawnOf(v), v.left, v.right, v.wet, ...(v.start ? [v.start] : [])]); "
                     "assert.ok(voiced.every((v) => v[5] !== null), `${game} ${type} ${id} ${bank}: a voice that "
                     "never ends`); lines.push(JSON.stringify([game, type, id, bank, dice, asked, voiced]));")
         self.stands(self.mix, ".filter((path) => !isDemoPath(path) && bankOf(INDEXES[game], lvl, path) === bank) "
@@ -308,11 +314,14 @@ class PortLiterals(Literals):
                     "hold[key])); assert.equal(values.size, 1, `${game} ${entry.id} ${bank}`);")
         self.stands(self.mix, f'const PRESSED = "{digest(self.presses())}";')
 
-    def test_the_frames_the_test_has_a_held_press_drawn_for_are_the_models_and_its_key_offs_the_games_frames(self):
+    def test_the_frames_the_test_has_a_held_press_drawn_for_are_the_models_and_its_key_offs_and_start_the_games(self):
         hold, rekey = (int(n) for n in self.one(self.mix, r'const held = \{routine: "plain", effect: "HintFly", '
                                                 r"volume: 30, pitch: 0, hold: (\d+)\}; .*?rekey: (\d+)\}\]\}"))
-        offs = self.table(self.mix, "assert.deepEqual([voice.off, rekeyed.off, plain.off, voice.rate], ", ");", 4)
-        self.assertEqual(offs, [self.off({"hold": hold}), self.off({"rekey": rekey}), self.off({}), 1])
+        tick = int(self.one(self.mix, r"calls: \[\{\.\.\.held, hold: undefined, tick: (\d+)\}\]"))
+        offs = self.table(self.mix, "assert.deepEqual([voice.off, rekeyed.off, plain.off, voice.rate, plain.start, "
+                          "voice.start ?? null], ", ");", 6)
+        self.assertEqual(offs, [self.off({"hold": hold}), self.off({"rekey": rekey}), self.off({}), 1,
+                                *self.start({"tick": tick}), None])
         off, frames = (int(n) for n in self.one(self.mix, r"pressFrames\(\{\.\.\.looped, off: (\d+)\}, round\)"
                                                           r"\.length, (\d+)\);"))
         self.stands(self.mix, "const round = new Uint8Array([0, 6, ...new Array(14).fill(0), 0, 3, "
