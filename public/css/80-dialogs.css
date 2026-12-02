@@ -430,6 +430,10 @@ kbd {
   margin-top: 12px;
   font-size: 12px;
 }
+.tc-library {
+  margin-top: 8px;
+  font-size: 12px;
+}
 /* a fold of sounds, a card's or a maker's in a library, its marker no part of its name */
 .soundfold > summary {
   display: flex;

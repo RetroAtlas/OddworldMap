@@ -21,7 +21,8 @@ const overlay = $("soundLibraryOverlay"),
   closeBtn = $("soundLibraryClose");
 
 let openedBy = null, // where focus returns on close
-  shown = null; // the game on the library and the folds standing open, for a re-render
+  shown = null, // the game on the library and the folds standing open, for a re-render
+  moved = false; // the visitor has scrolled the list since the library opened
 
 // a game's dataset, the one in hand where it is that game's, a release among them
 const datasetOf = (game) =>
@@ -61,7 +62,7 @@ function render() {
       fold.append(summary);
       const fill = () => {
         if (!fold.querySelector(".sl-list"))
-          fold.append(soundList(G, [one.maker], lvl, path, "list"));
+          fold.append(soundList(G, [one.maker], lvl, path, "list", place));
       };
       fold.open = open.has(one.maker);
       if (fold.open) fill();
@@ -71,12 +72,20 @@ function render() {
   }
 }
 
+// the maker the library is opened at at the top of its list, again as each list above it fills,
+// until the visitor scrolls
+function place() {
+  if (moved || !shown) return;
+  body.querySelector(`.lib-maker[data-maker="${CSS.escape(shown.at)}"]`)?.scrollIntoView({
+    block: "start",
+  });
+}
+
 function show() {
   render();
   body.scrollTop = 0;
-  body.querySelector(`.lib-maker[data-maker="${CSS.escape(shown.at)}"]`)?.scrollIntoView({
-    block: "nearest",
-  });
+  moved = false;
+  place();
 }
 
 // opened at a maker beside Abe's fold, in the place of a dialog it is opened from where it names one
@@ -130,6 +139,8 @@ export function initSoundLibrary() {
           ?.querySelector("summary"));
     (again || closeBtn).focus();
   });
+  for (const kind of ["wheel", "touchmove", "keydown", "pointerdown"])
+    body.addEventListener(kind, () => (moved = true), { passive: true });
   closeBtn.onclick = close;
   overlay.onclick = (e) => {
     if (e.target === overlay) close();

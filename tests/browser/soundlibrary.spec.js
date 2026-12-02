@@ -33,6 +33,24 @@ async function library(page, { hash = "/#AO/E1/1", at = ZONE } = {}) {
   await expect(page.locator("#soundLibraryOverlay")).toHaveClass(/open/);
 }
 
+// the same visit with a type's card open where the page stands, its Sounds open, opened from what
+// holds the keyboard
+async function fromCard(page, type, { hash = "/#AO/E1/1", at = ZONE, from = null } = {}) {
+  await page.addInitScript(() => {
+    localStorage.setItem("owm:settings", JSON.stringify({ sound: false }));
+    localStorage.setItem("owm:folds", JSON.stringify({ sounds: true }));
+  });
+  await page.route("**/sounds/ao/*.vb", (route) => route.fulfill({ body: LONG }));
+  await page.goto(hash);
+  await settle(page, at);
+  if (from) await page.locator(from).focus();
+  await page.evaluate(async (type) => {
+    window.__audio = await import(new URL("js/ui/audio.js", location.href).href);
+    window.dispatchEvent(new CustomEvent("typecard-open", { detail: { type } }));
+  }, type);
+  await expect(page.locator("#typeCardOverlay")).toHaveClass(/open/);
+}
+
 test("the library opens in Settings' place, its makers Abe first and open and the rest closed", async ({
   page,
 }) => {
@@ -186,4 +204,105 @@ test("a rebuild for a game landing keeps the keyboard on the library's sound it 
   await page.locator(`[data-sound="${PICKS_UP}"]`).focus();
   await page.evaluate(() => window.dispatchEvent(new CustomEvent("games-changed")));
   await expect(page.locator(`[data-sound="${PICKS_UP}"]`)).toBeFocused();
+});
+
+test("a card's link opens the library in the card's place at the card's maker, Abe's fold open beside it", async ({
+  page,
+}) => {
+  await fromCard(page, "UXB");
+  await page.locator(".tc-library").click();
+  await expect(page.locator("#soundLibraryOverlay")).toHaveClass(/open/);
+  await expect(page.locator("#typeCardOverlay")).not.toHaveClass(/open/);
+  await expect(page.locator('.lib-maker[data-maker="UXB"]')).toHaveJSProperty("open", true);
+  await expect(page.locator('.lib-maker[data-maker="AbeStart"]')).toHaveJSProperty("open", true);
+});
+
+test("a card's link lands the library at the card's kind, in view once the lists above it fill", async ({
+  page,
+}) => {
+  await fromCard(page, "Door");
+  // with no scroll anchoring, which not every browser has, a list filling above pushes the fold away
+  await page.addStyleTag({ content: "#soundLibraryBody { overflow-anchor: none; }" });
+  await page.locator(".tc-library").click();
+  await expect(page.locator('.lib-maker[data-maker="AbeStart"] .sl-sound').first()).toBeVisible();
+  await expect(page.locator('.lib-maker[data-maker="Door"] .sl-sound').first()).toBeInViewport();
+  await expect(page.locator('.lib-maker[data-maker="Door"] > summary')).toBeInViewport();
+});
+
+test("a library a card's link opened stays where the visitor scrolls it as more lists fill", async ({
+  page,
+}) => {
+  await fromCard(page, "Door");
+  await page.locator(".tc-library").click();
+  await expect(page.locator('.lib-maker[data-maker="AbeStart"] .sl-sound').first()).toBeVisible();
+  const body = page.locator("#soundLibraryBody");
+  // the library opens scrolled to the card's kind, so the wheel's move is told from where it found the list
+  await body.evaluate((b) => {
+    window.__found = new Promise((at) =>
+      b.addEventListener("wheel", () => at(b.scrollTop), { once: true }),
+    );
+  });
+  await body.hover();
+  await page.mouse.wheel(0, 400);
+  const top = (await page.evaluate(() => window.__found)) + 400;
+  await expect.poll(() => body.evaluate((b) => b.scrollTop), POLL).toBe(top);
+  await page.locator('.lib-maker[data-maker="Mine"] > summary').evaluate((s) => s.click());
+  await expect(page.locator('.lib-maker[data-maker="Mine"] .sl-sound').first()).toBeAttached();
+  expect(await body.evaluate((b) => b.scrollTop)).toBe(top);
+});
+
+test("a library opened again at a card's kind lands there though the last was scrolled", async ({
+  page,
+}) => {
+  await fromCard(page, "Door");
+  await page.locator(".tc-library").click();
+  await expect(page.locator('.lib-maker[data-maker="AbeStart"] .sl-sound').first()).toBeVisible();
+  await page.locator("#soundLibraryBody").hover();
+  await page.mouse.wheel(0, 400);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#soundLibraryOverlay")).not.toHaveClass(/open/);
+  await page.evaluate(() =>
+    window.dispatchEvent(new CustomEvent("typecard-open", { detail: { type: "Door" } })),
+  );
+  await page.locator(".tc-library").click();
+  await expect(page.locator('.lib-maker[data-maker="AbeStart"] .sl-sound').first()).toBeVisible();
+  await expect(page.locator('.lib-maker[data-maker="Door"] > summary')).toBeInViewport();
+});
+
+test("back after a card's link closes the library alone, the view unmoved", async ({ page }) => {
+  await fromCard(page, "UXB");
+  const at = page.url();
+  await page.locator(".tc-library").click();
+  await expect(page.locator("#soundLibraryOverlay")).toHaveClass(/open/);
+  await page.goBack();
+  await expect(page.locator("#soundLibraryOverlay")).not.toHaveClass(/open/);
+  await expect(page.locator("#typeCardOverlay")).not.toHaveClass(/open/);
+  expect(page.url()).toBe(at);
+});
+
+test("following a card's link cuts the card's sound", async ({ page }) => {
+  await fromCard(page, "UXB");
+  await page.locator('[data-sound="AO UXB red E1SNDFX"]').click();
+  await expect.poll(async () => (await preview(page)).sounding, POLL).toBe(1);
+  await page.locator(".tc-library").click();
+  await expect.poll(async () => (await preview(page)).cut, POLL).toBe(1);
+});
+
+test("closing a library opened from a card's link puts the keyboard back where the card's close would", async ({
+  page,
+}) => {
+  await fromCard(page, "UXB", { from: "#settingsBtn" });
+  await page.locator(".tc-library").click();
+  await expect(page.locator("#soundLibraryOverlay")).toHaveClass(/open/);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#settingsBtn")).toBeFocused();
+});
+
+test("on a release a card's Sounds offer no link to the library", async ({ page }) => {
+  await fromCard(page, "UXB", {
+    hash: "/#AO/R1/15/9781/786/1.00/jp",
+    at: { game: "AO", level: "R1", path: 15 },
+  });
+  await expect(page.locator(".tc-sounds > summary")).toHaveText("Sounds · none on Japan");
+  await expect(page.locator(".tc-library")).toBeHidden();
 });

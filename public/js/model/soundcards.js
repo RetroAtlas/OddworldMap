@@ -270,6 +270,11 @@ export function libraryOf(game) {
   ].filter((group) => group.makers.length);
 }
 
+// the fold a card's link opens a library at: its type's own, or the first maker standing where its
+// records do
+export const libraryAt = (game, type) =>
+  makersOf(game, type).find((maker) => cardsOf(game, maker).length) ?? null;
+
 // a maker's fold in a library: its name and how many sounds it lists, and how many are on their way
 export const makerSummary = ({ name, count, later }) =>
   `${name} · ${count}${later ? `, ${later} on the way` : ""}`;

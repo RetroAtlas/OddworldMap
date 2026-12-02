@@ -6,6 +6,7 @@ import {
   cardList,
   cardLists,
   cardSounds,
+  libraryAt,
   libraryOf,
   makerSummary,
   setSoundCards,
@@ -103,15 +104,11 @@ test("soundcards: a card of several makers lists each one's groups in turn and e
   ]);
 });
 
+// an entry of a made-up catalogue, and one a milestone is to bring
+const sound = (id) => ({ id, label: `As ${id}`, group: "Sounding", calls: [CALL] });
+const later = (id) => ({ id, label: `As ${id}`, group: "Sounding", pending: "M5", calls: [] });
+
 test("soundcards: a game's library lists Abe first, then the types the map places by the sidebar's categories, each by name, then the makers no record places by name, an article aside, each with how many sounds it lists and how many are on their way", () => {
-  const sound = (id, more = {}) => ({
-    id,
-    label: `As ${id}`,
-    group: "Sounding",
-    calls: [CALL],
-    ...more,
-  });
-  const later = (id) => ({ id, label: `As ${id}`, group: "Sounding", pending: "M5", calls: [] });
   setSoundCards({
     AO: {
       UXB: { sounds: [sound("ticks")] },
@@ -159,6 +156,24 @@ test("soundcards: a game's library lists Abe first, then the types the map place
     assert.deepEqual([...listed].sort(), Object.keys(CARDS[game]).sort(), game);
     assert.equal(listed[0], "AbeStart", game);
   }
+  setSoundCards(null);
+});
+
+test("soundcards: a card's link opens its game's library at its type's own fold, or where the type has no sounds of its own at the first maker standing where its records do", () => {
+  setSoundCards({
+    AO: {
+      Slig: { sounds: [sound("shoots")] },
+      bullet: { name: "Bullets", stands: { from: ["Slig"] }, sounds: [sound("hits")] },
+      shrykull: {
+        name: "The Shrykull",
+        stands: { from: ["BirdPortal"] },
+        sounds: [sound("roars")],
+      },
+    },
+  });
+  assert.equal(libraryAt("AO", "Slig"), "Slig");
+  assert.equal(libraryAt("AO", "BirdPortal"), "shrykull");
+  assert.equal(libraryAt("AO", "Door"), null);
   setSoundCards(null);
 });
 

@@ -176,7 +176,7 @@ async function listed(G, makers, lvl, path) {
 }
 
 // the sounds of makers as a card offers them from a place or none, filled once their files are in
-export function soundList(G, makers, lvl, path, host = "card") {
+export function soundList(G, makers, lvl, path, host = "card", filled = null) {
   const list = document.createElement("div");
   list.className = "sl-list";
   list.dataset.game = G.id;
@@ -194,6 +194,7 @@ export function soundList(G, makers, lvl, path, host = "card") {
     why.textContent = "";
     const lists = makers.map((maker, n) => cardList(G.id, maker, offers[n]));
     why.before(...build(cardLists(lists), sounds, held, quiet.id));
+    filled?.(list);
   };
   // an asking begun offline that fails with the connection back is asked again
   const ask = (began = navigator.onLine === false) =>

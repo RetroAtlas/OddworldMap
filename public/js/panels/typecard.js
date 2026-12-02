@@ -13,7 +13,7 @@ import { catOf } from "../config.js";
 import { census } from "../data/census.js";
 import { foldOpen, keepFold } from "../data/settings.js";
 import { fieldHelp, unitNote } from "../model/fields.js";
-import { cardsOf, makersOf, soundCardsIn, soundsSummary } from "../model/soundcards.js";
+import { cardsOf, libraryAt, makersOf, soundCardsIn, soundsSummary } from "../model/soundcards.js";
 import { typeProse } from "../model/typeinfo.js";
 import { closeDialog, openDialog, trapDialogKeys } from "../ui/dialog.js";
 import { hushSounds, putBack, shownLists, soundList } from "./soundlist.js";
@@ -99,8 +99,15 @@ function render(name) {
     const summary = document.createElement("summary");
     summary.textContent = soundsSummary(count, GAME_SHORT[G.id] ?? G.id, G.release?.name);
     fold.append(summary);
+    const foot = document.createElement("button");
+    foot.type = "button";
+    foot.className = "linkbtn tc-library";
+    foot.textContent = `Every sound the cards play in ${GAME_SHORT[G.id] ?? G.id}, in one list`;
+    foot.hidden = !!G.release;
+    foot.onclick = () => library(G.id, libraryAt(G.id, name));
+    fold.append(foot);
     const fill = () => {
-      if (!fold.querySelector(".sl-list")) fold.append(soundList(G, makers, state.lvl, state.path));
+      if (!fold.querySelector(".sl-list")) foot.before(soundList(G, makers, state.lvl, state.path));
     };
     fold.open = foldOpen("sounds");
     if (fold.open) fill();
@@ -180,6 +187,16 @@ function open(name) {
   openDialog(overlay, close);
   body.scrollTop = 0;
   closeBtn.focus();
+}
+
+// the game's library in the card's place, at a maker's fold, its close returning where the card's would
+function library(game, maker) {
+  const opener = openedBy;
+  shown = openedBy = null;
+  hushSounds();
+  window.dispatchEvent(
+    new CustomEvent("soundlibrary-open", { detail: { game, maker, from: overlay, opener } }),
+  );
 }
 
 function close() {
