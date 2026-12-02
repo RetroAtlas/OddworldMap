@@ -1,5 +1,555 @@
 {
  "AO": {
+  "AbeStart": {
+   "name": "Abe",
+   "stands": {
+    "except": [
+     "C1",
+     "S1"
+    ]
+   },
+   "sounds": [
+    {
+     "id": "picks-up",
+     "label": "As he picks something up",
+     "group": "Picking up",
+     "levels": [
+      "R1",
+      "E1",
+      "F1",
+      "F2",
+      "F4",
+      "D1",
+      "D2",
+      "E2",
+      "R2"
+     ],
+     "calls": [
+      {
+       "call": "b9fdbcf1e3c3@724",
+       "routine": "plain",
+       "effect": "PickupItem",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "throws",
+     "label": "As he throws",
+     "group": "Picking up",
+     "levels": [
+      "R1",
+      "E1",
+      "F1",
+      "F2",
+      "F4",
+      "D1",
+      "D2",
+      "E2",
+      "R2"
+     ],
+     "calls": [
+      {
+       "call": "262686eb6e01@36",
+       "routine": "plain",
+       "effect": "AirStream",
+       "volume": 0,
+       "pitch": -2
+      }
+     ]
+    },
+    {
+     "id": "into-a-well",
+     "label": "As he jumps into a well",
+     "group": "Wells",
+     "levels": [
+      "L1",
+      "F1",
+      "F2",
+      "F4",
+      "D1",
+      "D2",
+      "D7"
+     ],
+     "calls": [
+      {
+       "call": "b3e684a9e397@512",
+       "routine": "plain",
+       "effect": "WellEnter",
+       "volume": 0,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "out-of-a-well",
+     "label": "As he comes out of a well",
+     "group": "Wells",
+     "levels": [
+      "L1",
+      "F1",
+      "F2",
+      "F4",
+      "D1",
+      "D2",
+      "D7"
+     ],
+     "calls": [
+      {
+       "call": "86575b20a794@776",
+       "routine": "plain",
+       "effect": "WellExit",
+       "volume": 0,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "touches-a-song-stone",
+     "label": "As he touches a bell song stone",
+     "group": "Stones",
+     "levels": [
+      "L1",
+      "F1",
+      "F2",
+      "D1",
+      "D2"
+     ],
+     "calls": [
+      {
+       "call": "45129e191143@184",
+       "routine": "plain",
+       "effect": "IngameTransition",
+       "volume": 90,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "touches-a-hand-stone",
+     "label": "As he touches a hand stone",
+     "group": "Stones",
+     "levels": [
+      "R1",
+      "L1",
+      "F1",
+      "F2",
+      "D1",
+      "D2",
+      "R2"
+     ],
+     "pending": "M5",
+     "calls": [
+      {
+       "call": "45129e191143@184",
+       "routine": "plain",
+       "effect": "IngameTransition",
+       "volume": 90,
+       "pitch": 0
+      },
+      {
+       "call": "45129e191143@488",
+       "routine": "pitched",
+       "effect": "HandstoneTransition",
+       "volume": 127,
+       "pitch": -300
+      }
+     ]
+    },
+    {
+     "id": "leaves-a-stone",
+     "label": "As a stone's vision lets him go",
+     "group": "Stones",
+     "levels": [
+      "R1",
+      "L1",
+      "F1",
+      "F2",
+      "D1",
+      "D2",
+      "R2"
+     ],
+     "calls": [
+      {
+       "call": "45129e191143@1920",
+       "routine": "plain",
+       "effect": "IngameTransition",
+       "volume": 90,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "chant-finds",
+     "label": "As his chant finds a mind",
+     "group": "Chanting",
+     "levels": [
+      "R1",
+      "E1",
+      "L1",
+      "F1",
+      "F2",
+      "D1",
+      "D2",
+      "E2",
+      "R2",
+      "R6"
+     ],
+     "calls": [
+      {
+       "call": "868b4de80abb@892",
+       "routine": "pitched",
+       "effect": "PossessEffect#21",
+       "volume": 0,
+       "pitch": -600
+      }
+     ]
+    },
+    {
+     "id": "takes-over",
+     "label": "As he takes over a mind",
+     "group": "Chanting",
+     "levels": [
+      "R1",
+      "E1",
+      "L1",
+      "F1",
+      "F2",
+      "D1",
+      "D2",
+      "E2",
+      "R2",
+      "R6"
+     ],
+     "calls": [
+      {
+       "call": "868b4de80abb@1532",
+       "routine": "pitched",
+       "effect": "PossessEffect#21",
+       "volume": 70,
+       "pitch": 400
+      }
+     ]
+    },
+    {
+     "id": "power-pulses",
+     "label": "As a power he holds pulses",
+     "group": "Chanting",
+     "levels": [
+      "L1",
+      "F2",
+      "D1",
+      "R2",
+      "R6"
+     ],
+     "calls": [
+      {
+       "call": "c83a8013a4a1@1104",
+       "routine": "pitched",
+       "effect": "PossessEffect#21",
+       "volume": 25,
+       "pitch": 2650
+      }
+     ]
+    },
+    {
+     "id": "grabs-a-ring",
+     "label": "As he grabs a ring to pull",
+     "group": "Pulling",
+     "levels": [
+      "R1",
+      "F1",
+      "F2",
+      "D1",
+      "R2",
+      "R6"
+     ],
+     "calls": [
+      {
+       "call": "30ec2296e7bb@180",
+       "routine": "plain",
+       "effect": "RingRopePull",
+       "volume": 0,
+       "pitch": -800
+      }
+     ]
+    },
+    {
+     "id": "doves-gather",
+     "label": "As doves gather to bring him back",
+     "group": "Coming back",
+     "calls": [
+      {
+       "call": "a6d049e158e8@2264",
+       "routine": "plain",
+       "effect": "RespawnDove",
+       "volume": 0,
+       "pitch": -255
+      }
+     ]
+    },
+    {
+     "id": "comes-back",
+     "label": "As he comes back to life",
+     "group": "Coming back",
+     "calls": [
+      {
+       "call": "a6d049e158e8@2320",
+       "routine": "plain",
+       "effect": "Respawn",
+       "volume": 90,
+       "pitch": 1
+      }
+     ]
+    },
+    {
+     "id": "gas-starts",
+     "label": "As he starts to gasp in gas",
+     "group": "Dying",
+     "levels": [
+      "R6"
+     ],
+     "calls": [
+      {
+       "call": "d8f898fa5efe@104",
+       "routine": "pitched",
+       "effect": "Choke",
+       "volume": 127,
+       "pitch": 128
+      }
+     ]
+    },
+    {
+     "id": "gas-chokes",
+     "label": "As he gasps in gas",
+     "group": "Dying",
+     "levels": [
+      "R6"
+     ],
+     "calls": [
+      {
+       "call": "d8f898fa5efe@104",
+       "routine": "pitched",
+       "effect": "Choke",
+       "volume": 127,
+       "pitch": 384
+      }
+     ]
+    },
+    {
+     "id": "gas-last",
+     "label": "As he gasps his last in gas",
+     "group": "Dying",
+     "levels": [
+      "R6"
+     ],
+     "calls": [
+      {
+       "call": "d8f898fa5efe@104",
+       "routine": "pitched",
+       "effect": "Choke",
+       "volume": 127,
+       "pitch": 640
+      }
+     ]
+    },
+    {
+     "id": "crushed",
+     "label": "As a falling rock crushes him",
+     "group": "Dying",
+     "pending": "M5",
+     "calls": [
+      {
+       "call": "0d06fc5d9f93@1720",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "mauled",
+     "label": "As a beast mauls him",
+     "group": "Dying",
+     "pending": "M5",
+     "calls": [
+      {
+       "call": "0d06fc5d9f93@2424",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 127,
+       "pitch": 0
+      },
+      {
+       "call": "0d06fc5d9f93@2424",
+       "routine": "plain",
+       "effect": "FallingItemHit",
+       "volume": 90,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "shot",
+     "label": "As a bullet hits him",
+     "group": "Dying",
+     "pending": "M5",
+     "calls": [
+      {
+       "call": "4427cf792424@1324",
+       "routine": "pitched",
+       "effect": "Eating1",
+       "volume": 0,
+       "pitch": -500
+      },
+      {
+       "call": "4427cf792424@1340",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "long-drop",
+     "label": "As he lands at the foot of a long drop",
+     "group": "Dying",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "0bf861554640@60",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 85,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "hops-into-a-bell",
+     "label": "As he hops into a bell",
+     "group": "Moving",
+     "pending": "M5",
+     "calls": [
+      {
+       "call": "13e3404db7b4@272",
+       "routine": "plain",
+       "effect": "RingBellHammer",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "leaps-into-a-bell",
+     "label": "As he leaps into a bell",
+     "group": "Moving",
+     "pending": "M5",
+     "calls": [
+      {
+       "call": "3459117e2e57@272",
+       "routine": "plain",
+       "effect": "RingBellHammer",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "onto-the-elum",
+     "label": "As he climbs onto the Elum",
+     "group": "Moving",
+     "pending": "M5",
+     "calls": [
+      {
+       "call": "bb4e453b0b9c@200",
+       "routine": "plain",
+       "effect": "AbeGenericMovement",
+       "volume": 0,
+       "pitch": [
+        -1,
+        1
+       ]
+      },
+      {
+       "call": "bb4e453b0b9c@200",
+       "routine": "plain",
+       "effect": "MountingElum",
+       "volume": 0,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "off-the-elum",
+     "label": "As he climbs off the Elum",
+     "group": "Moving",
+     "pending": "M5",
+     "calls": [
+      {
+       "call": "1e991a3fa0f0@236",
+       "routine": "plain",
+       "effect": "AbeGenericMovement",
+       "volume": 17,
+       "pitch": [
+        -1,
+        1
+       ]
+      },
+      {
+       "call": "1e991a3fa0f0@236",
+       "routine": "plain",
+       "effect": "MountingElum",
+       "volume": 0,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "footsteps",
+     "label": "His footsteps",
+     "group": "Moving",
+     "pending": "M5",
+     "calls": []
+    },
+    {
+     "id": "speaks",
+     "label": "As he speaks",
+     "group": "Speaking",
+     "pending": "M5",
+     "calls": []
+    },
+    {
+     "id": "chants",
+     "label": "As he chants",
+     "group": "Chanting",
+     "pending": "M6",
+     "calls": []
+    },
+    {
+     "id": "whistles",
+     "label": "As he whistles",
+     "group": "Speaking",
+     "pending": "M6",
+     "calls": []
+    }
+   ]
+  },
   "BackgroundAnimation": {
    "sounds": [
     {
@@ -2733,6 +3283,752 @@
        "effect": "ZBall",
        "volume": 50,
        "pitch": -400
+      }
+     ]
+    }
+   ]
+  },
+  "ability ring": {
+   "name": "Power rings",
+   "stands": {
+    "from": [
+     "RingMudokon"
+    ]
+   },
+   "sounds": [
+    {
+     "id": "sent-out",
+     "label": "As one is sent out",
+     "group": "Rings",
+     "record": {
+      "action": 1
+     },
+     "calls": [
+      {
+       "call": "51fc203ca990@1284",
+       "routine": "plain",
+       "effect": "IngameTransition",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "reaches-abe",
+     "label": "As one reaches Abe",
+     "group": "Rings",
+     "record": {
+      "action": 1
+     },
+     "calls": [
+      {
+       "call": "eea267cace20@976",
+       "routine": "plain",
+       "effect": "IngameTransition",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
+  "alarm": {
+   "name": "The siren",
+   "stands": {
+    "from": [
+     "MotionDetector",
+     "SecurityClaw",
+     "DeathClock"
+    ]
+   },
+   "sounds": [
+    {
+     "id": "sounds",
+     "label": "As the siren wails",
+     "group": "Siren",
+     "calls": [
+      {
+       "call": "04a777ea5e5a@216",
+       "routine": "plain",
+       "effect": "Alarm",
+       "volume": 0,
+       "pitch": -900
+      }
+     ]
+    }
+   ]
+  },
+  "bee swarm": {
+   "name": "Bee swarms",
+   "stands": {
+    "from": [
+     "BeeSwarmHole",
+     "HoneySack"
+    ]
+   },
+   "sounds": [
+    {
+     "id": "chase",
+     "label": "As a swarm gives chase",
+     "group": "Buzzing",
+     "calls": [
+      {
+       "call": "fb8771740e91@420",
+       "routine": "plain",
+       "effect": {
+        "roll": [
+         "Bees1",
+         "Bees2"
+        ]
+       },
+       "volume": [
+        24,
+        30
+       ],
+       "pitch": [
+        -127,
+        127
+       ],
+       "before": [
+        [
+         0,
+         100
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "swarm",
+     "label": "As a swarm buzzes about",
+     "group": "Buzzing",
+     "calls": [
+      {
+       "call": "fb8771740e91@520",
+       "routine": "plain",
+       "effect": {
+        "roll": [
+         "Bees1",
+         "Bees2"
+        ]
+       },
+       "volume": [
+        16,
+        22
+       ],
+       "pitch": [
+        -127,
+        127
+       ],
+       "before": [
+        [
+         0,
+         100
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sting",
+     "label": "As a swarm stings Abe",
+     "group": "Stinging",
+     "pending": "M5",
+     "calls": []
+    }
+   ]
+  },
+  "bells": {
+   "name": "Bells",
+   "stands": {
+    "from": [
+     "ChimeLock"
+    ]
+   },
+   "sounds": [
+    {
+     "id": "low",
+     "label": "As the low bell rings",
+     "group": "Chimes",
+     "calls": [
+      {
+       "call": "b1763b480eae@164",
+       "routine": "plain",
+       "effect": "BellChime_LowPitch",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "middle",
+     "label": "As the middle bell rings",
+     "group": "Chimes",
+     "calls": [
+      {
+       "call": "b1763b480eae@264",
+       "routine": "pitched",
+       "effect": "BellChime_MediumPitch",
+       "volume": 90,
+       "pitch": 0,
+       "reads": {
+        "b[arg0+0xe8]": 1
+       }
+      },
+      {
+       "call": "b1763b480eae@264",
+       "routine": "pitched",
+       "effect": "BellChime_MediumPitch",
+       "volume": 45,
+       "pitch": 128,
+       "tick": 4,
+       "reads": {
+        "b[arg0+0xe8]": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "high",
+     "label": "As the high bell rings",
+     "group": "Chimes",
+     "calls": [
+      {
+       "call": "b1763b480eae@264",
+       "routine": "pitched",
+       "effect": "BellChime_HighPitch",
+       "volume": 90,
+       "pitch": 0,
+       "reads": {
+        "b[arg0+0xe8]": 2
+       }
+      },
+      {
+       "call": "b1763b480eae@264",
+       "routine": "pitched",
+       "effect": "BellChime_HighPitch",
+       "volume": 60,
+       "pitch": 128,
+       "tick": 4,
+       "reads": {
+        "b[arg0+0xe8]": 1
+       }
+      },
+      {
+       "call": "b1763b480eae@264",
+       "routine": "pitched",
+       "effect": "BellChime_HighPitch",
+       "volume": 30,
+       "pitch": 256,
+       "tick": 8,
+       "reads": {
+        "b[arg0+0xe8]": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "bullet": {
+   "name": "Bullets",
+   "stands": {
+    "from": [
+     "Slig",
+     "SligSpawner",
+     "SlingMudokon"
+    ]
+   },
+   "sounds": [
+    {
+     "id": "hits",
+     "label": "As a bullet hits",
+     "group": "Shots",
+     "calls": [
+      {
+       "call": "27fd7009d6db@1796",
+       "routine": "pitched",
+       "effect": "AirStream",
+       "volume": 90,
+       "pitch": 2000
+      },
+      {
+       "call": "27fd7009d6db@1832",
+       "routine": "pitched",
+       "effect": "MeatBounce",
+       "volume": 90,
+       "pitch": [
+        300,
+        700
+       ]
+      },
+      {
+       "call": "27fd7009d6db@1868",
+       "routine": "pitched",
+       "effect": "KillEffect",
+       "volume": 90,
+       "pitch": [
+        900,
+        1400
+       ],
+       "before": [
+        [
+         300,
+         700
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "hits-from-behind",
+     "label": "As a shot from the background hits",
+     "group": "Shots",
+     "alike": "hits",
+     "calls": [
+      {
+       "call": "27fd7009d6db@608",
+       "routine": "pitched",
+       "effect": "AirStream",
+       "volume": 90,
+       "pitch": 2000
+      },
+      {
+       "call": "27fd7009d6db@644",
+       "routine": "pitched",
+       "effect": "MeatBounce",
+       "volume": 90,
+       "pitch": [
+        300,
+        700
+       ]
+      },
+      {
+       "call": "27fd7009d6db@1868",
+       "routine": "pitched",
+       "effect": "KillEffect",
+       "volume": 90,
+       "pitch": [
+        900,
+        1400
+       ],
+       "before": [
+        [
+         300,
+         700
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ricochets",
+     "label": "As a bullet ricochets",
+     "group": "Shots",
+     "calls": [
+      {
+       "call": "27fd7009d6db@1952",
+       "routine": "plain",
+       "effect": "Bullet2",
+       "volume": 75,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "whistles-past",
+     "label": "As a bullet whistles past",
+     "group": "Shots",
+     "calls": [
+      {
+       "call": "27fd7009d6db@1952",
+       "routine": "plain",
+       "effect": "Bullet1",
+       "volume": 75,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
+  "death bird": {
+   "name": "The death bird",
+   "stands": {
+    "except": [
+     "C1",
+     "S1"
+    ]
+   },
+   "sounds": [
+    {
+     "id": "rises",
+     "label": "As a bird rises from where he fell",
+     "group": "Rising",
+     "calls": [
+      {
+       "call": "f53bc0647b87@332",
+       "routine": "plain",
+       "effect": "AbeDove",
+       "volume": 0,
+       "pitch": -127
+      }
+     ]
+    }
+   ]
+  },
+  "grenade": {
+   "name": "Grenades",
+   "stands": {
+    "from": [
+     "BoomMachine"
+    ]
+   },
+   "sounds": [
+    {
+     "id": "lands",
+     "label": "As a grenade lands",
+     "group": "Landing",
+     "calls": [
+      {
+       "call": "92021483d065@504",
+       "routine": "plain",
+       "effect": "GrenadeBounce",
+       "volume": 75,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "comes-to-rest",
+     "label": "As a grenade bounces to rest",
+     "group": "Landing",
+     "calls": [
+      {
+       "call": "92021483d065@504",
+       "routine": "plain",
+       "effect": "GrenadeBounce",
+       "volume": 40,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "bounces-off-a-bomb",
+     "label": "As a grenade bounces off a bomb",
+     "group": "Landing",
+     "calls": [
+      {
+       "call": "67a816c42daf@348",
+       "routine": "plain",
+       "effect": "RockBounceOnMine",
+       "volume": 0,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "counts-down",
+     "label": "As a grenade counts down",
+     "group": "Counting down",
+     "calls": [
+      {
+       "call": "c37e0759f449@56",
+       "routine": "plain",
+       "effect": "GreenTick",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
+  "meat": {
+   "name": "Meat",
+   "stands": {
+    "from": [
+     "MeatSack"
+    ]
+   },
+   "sounds": [
+    {
+     "id": "lands",
+     "label": "As a piece of meat lands",
+     "group": "Landing",
+     "calls": [
+      {
+       "call": "db4959c9a6a5@544",
+       "routine": "pitched",
+       "effect": "MeatBounce",
+       "volume": 0,
+       "pitch": -650
+      }
+     ]
+    }
+   ]
+  },
+  "particle burst": {
+   "name": "Bursts of meat",
+   "stands": {
+    "from": [
+     "FallingItem"
+    ]
+   },
+   "sounds": [
+    {
+     "id": "bounces",
+     "label": "As its scraps of meat bounce",
+     "group": "Bursting",
+     "levels": [
+      "R1",
+      "R2"
+     ],
+     "calls": [
+      {
+       "call": "617e3504a580@596",
+       "routine": "pitched",
+       "effect": "KillEffect",
+       "volume": 50,
+       "pitch": [
+        -900,
+        -300
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "rock": {
+   "name": "Rocks",
+   "stands": {
+    "from": [
+     "RockSack"
+    ]
+   },
+   "sounds": [
+    {
+     "id": "lands",
+     "label": "As a rock lands",
+     "group": "Landing",
+     "calls": [
+      {
+       "call": "9029e1426c56@740",
+       "routine": "plain",
+       "effect": "RockBounce",
+       "volume": 80,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "comes-to-rest",
+     "label": "As a rock bounces to rest",
+     "group": "Landing",
+     "calls": [
+      {
+       "call": "9029e1426c56@740",
+       "routine": "plain",
+       "effect": "RockBounce",
+       "volume": 40,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bounces-off-a-bomb",
+     "label": "As a rock bounces off a bomb",
+     "group": "Landing",
+     "calls": [
+      {
+       "call": "ce5b75a863a0@332",
+       "routine": "plain",
+       "effect": "RockBounceOnMine",
+       "volume": 80,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "shrykull": {
+   "name": "The Shrykull",
+   "stands": {
+    "from": [
+     "BirdPortal"
+    ],
+    "paths": {
+     "L1": [
+      3,
+      5,
+      6
+     ]
+    }
+   },
+   "sounds": [
+    {
+     "id": "abe-turns",
+     "label": "As Abe turns into the Shrykull",
+     "group": "Changing",
+     "record": {
+      "portal_type": 2
+     },
+     "calls": [
+      {
+       "call": "4cfe9da310df@108",
+       "routine": "pitched",
+       "effect": "Shrykull1",
+       "volume": 127,
+       "pitch": -2000
+      },
+      {
+       "call": "4cfe9da310df@128",
+       "routine": "pitched",
+       "effect": "Shrykull2",
+       "volume": 127,
+       "pitch": 0
+      },
+      {
+       "call": "4cfe9da310df@144",
+       "routine": "plain",
+       "effect": "IngameTransition",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "roars",
+     "label": "As the Shrykull roars",
+     "group": "Roaring",
+     "record": {
+      "portal_type": 2
+     },
+     "calls": [
+      {
+       "call": "4cfe9da310df@276",
+       "routine": "pitched",
+       "effect": {
+        "of": [
+         "Shrykull1",
+         "Shrykull2"
+        ]
+       },
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "zaps",
+     "label": "As the Shrykull zaps a foe",
+     "group": "Zapping",
+     "record": {
+      "portal_type": 2
+     },
+     "calls": [
+      {
+       "call": "4cfe9da310df@1252",
+       "routine": "pitched",
+       "effect": "Respawn",
+       "volume": 100,
+       "pitch": 2000
+      },
+      {
+       "call": "4cfe9da310df@1268",
+       "routine": "plain",
+       "effect": "Zap1",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "roars-over",
+     "label": "As the Shrykull roars over a kill",
+     "group": "Roaring",
+     "record": {
+      "portal_type": 2
+     },
+     "alike": "roars",
+     "calls": [
+      {
+       "call": "4cfe9da310df@1472",
+       "routine": "pitched",
+       "effect": {
+        "of": [
+         "Shrykull1",
+         "Shrykull2"
+        ]
+       },
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "turns-back",
+     "label": "As the Shrykull turns back into Abe",
+     "group": "Changing",
+     "record": {
+      "portal_type": 2
+     },
+     "calls": [
+      {
+       "call": "4cfe9da310df@2096",
+       "routine": "pitched",
+       "effect": "Shrykull1",
+       "volume": 127,
+       "pitch": -2000
+      },
+      {
+       "call": "4cfe9da310df@2116",
+       "routine": "pitched",
+       "effect": "Shrykull2",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
+  "snooz particle": {
+   "name": "Sleepers' Zs",
+   "stands": {
+    "from": [
+     "Slig",
+     "Slog"
+    ]
+   },
+   "sounds": [
+    {
+     "id": "pops",
+     "label": "As a sleeper's Z pops",
+     "group": "Sleeping",
+     "record": [
+      {
+       "start_state": 2
+      },
+      {
+       "asleep": 1
+      }
+     ],
+     "calls": [
+      {
+       "call": "318b072e73f2@192",
+       "routine": "plain",
+       "effect": "ZPop",
+       "volume": 0,
+       "pitch": 0
       }
      ]
     }

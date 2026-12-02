@@ -11,6 +11,7 @@ import {
   effectsOf,
   makersOf,
   nameOf,
+  placesOf,
   sanitizeSoundCards,
   setSoundCards,
   soundless,
@@ -18,7 +19,8 @@ import {
   standsOf,
 } from "../../public/js/model/soundcards.js";
 import { isDemoPath } from "../../public/js/model/demo.js";
-import { CARDS, CENSUS, data, holds, json } from "./soundfiles.js";
+import { spriteDraws } from "../../public/js/rules/sprites.js";
+import { CARDS, CENSUS, INDEXES, data, holds, json } from "./soundfiles.js";
 import { fits, plays } from "./soundrows.js";
 
 // every entry of the shipped catalogue, with its game and type
@@ -33,8 +35,8 @@ const OUT = json("tools/data/soundcards_out.json");
 // the routines a main table's row is called through, the players' own calls keying none
 const MAIN = ["plain", "pitched", "camera", "sided"];
 // why no entry names a row: a class table's row or a sequence in its moment, the movement routine
-// every walker shares, numbers for an object at half scale, a number the census leaves computed, and
-// a sound no placed record sets
+// every walker shares, numbers for an object at half scale, a number the census leaves computed,
+// and a sound no placed record sets
 const WHY = ["class", "sequence", "movement", "halfscale", "computed", "unset"];
 // why no entry plays a value a row it names lists: numbers made for an object at half scale, for a
 // record's field no placed record holds or for an object whose own routine never makes the call, and
@@ -376,7 +378,7 @@ test("soundcards.json: the sanitizer keeps it whole, it names the types its game
       else if (type !== "AbeStart") assert.ok(!placed(game, type), `${game} ${type} is placed`);
     }
   for (const s of statements) assert.ok(CARDS[s.game]?.[s.object], `${s.game} ${s.object}`);
-  assert.equal(ENTRIES.length, 312);
+  assert.equal(ENTRIES.length, 369);
 });
 
 test("soundcards.json: every call of an entry is the census's row it names, every number that row's", () => {
@@ -558,6 +560,54 @@ test("soundcards.json: a drill is held for the median stroke of the drills a car
             assert.ok(Object.hasOwn(hold, key), `${game} ${type} ${entry.id} ${key} ${tlv.x1}`);
 });
 
+const holdsByPlace = (hold) => !!hold && typeof hold === "object" && !Object.hasOwn(hold, "stroke");
+
+// the objects a sound Abe makes with one is made beside, by type and the field a record of it holds,
+// or the makers that give it him by where they stand
+const BESIDE = {
+  "AO picks-up": ["RockSack", "MeatSack", "BoomMachine"],
+  "AO throws": ["RockSack", "MeatSack", "BoomMachine"],
+  "AO into-a-well": ["WellLocal", "WellExpress"],
+  "AO out-of-a-well": ["WellLocal", "WellExpress"],
+  "AO touches-a-song-stone": ["BellSongStone"],
+  "AO leaves-a-stone": ["HandStone"],
+  "AO touches-a-hand-stone": ["HandStone", "MovieStone"],
+  "AO chant-finds": ["Slig", "SligSpawner", "ChimeLock"],
+  "AO takes-over": ["Slig", "SligSpawner", "ChimeLock"],
+  "AO power-pulses": ["ability ring", "shrykull"],
+  "AO grabs-a-ring": ["PullRingRope"],
+  "AO gas-starts": ["DeathClock"],
+  "AO gas-chokes": ["DeathClock"],
+  "AO gas-last": ["DeathClock"],
+};
+
+test("soundcards.json: a sound Abe makes with an object is made in the places where the console builds one", () => {
+  const made = [];
+  for (const [game, { AbeStart }] of Object.entries(CARDS))
+    for (const entry of AbeStart?.sounds ?? []) {
+      const beside = BESIDE[`${game} ${entry.id}`];
+      if (!beside) {
+        assert.equal(entry.levels, undefined, `${game} ${entry.id} is made with no object`);
+        continue;
+      }
+      const keys = new Set(
+        beside.flatMap((one) => {
+          const [type, record] = [one].flat();
+          const maker = CARDS[game][type];
+          const places = maker?.stands
+            ? maker.sounds.flatMap((made) =>
+                placesOf(data[game].levels, INDEXES[game], type, made, maker.stands),
+              )
+            : placesOf(data[game].levels, INDEXES[game], type, record && { record });
+          return places.map((p) => p.key);
+        }),
+      );
+      assert.deepEqual(new Set(entry.levels), keys, `${game} ${entry.id}`);
+      made.push(`${game} ${entry.id}`);
+    }
+  assert.deepEqual(made.sort(), Object.keys(BESIDE).sort());
+});
+
 // the moments a type's routine makes for its records of one kind alone, by a field the census does not
 // read, each by the record and the decomp's test of it
 const KIND = {
@@ -576,7 +626,54 @@ test("soundcards.json: a moment its routine makes for one kind of its type's rec
   }
 });
 
-const holdsByPlace = (hold) => !!hold && typeof hold === "object" && !Object.hasOwn(hold, "stroke");
+// how many times an Oddysee bell rung strikes, as its ring sets its count (L1.OVL 0x800a57bc to
+// 0x800a5828), and the frames between strikes, its update counting the count down before each
+// (0x800a53e0, 0x800a542c)
+const STRIKES = { low: 1, middle: 2, high: 3 };
+const CADENCE = 4;
+
+test("soundcards.json: a bell rung strikes as many times as its ring sets its count, its strikes apart by the update's cadence, the count down by one at each", () => {
+  for (const [id, strikes] of Object.entries(STRIKES)) {
+    const { calls } = CARDS.AO.bells.sounds.find((entry) => entry.id === id);
+    assert.equal(calls.length, strikes, id);
+    calls.forEach((call, n) => {
+      assert.equal(call.tick ?? 0, n * CADENCE, `${id} ${n}`);
+      if (strikes > 1) assert.deepEqual(call.reads, { "b[arg0+0xe8]": strikes - 1 - n }, id);
+    });
+  }
+});
+
+// the row of Abe's voice table he cries as he is knocked back, which his deaths cry too
+const OUCH = { AO: 10, AE: 9 };
+
+test("soundcards.json: a moment of Abe's whose routine cries his ouch, a row of his voice table, waits on the milestone that plays such rows", () => {
+  const waiting = [];
+  for (const [game, { AbeStart }] of Object.entries(CARDS))
+    for (const entry of AbeStart?.sounds ?? []) {
+      const made = new Set(entry.calls.map(({ call }) => call.split("@")[0]));
+      const cries = CENSUS[game].calls.some(
+        (row) =>
+          made.has(row.function) &&
+          row.routine === "voice" &&
+          [row.word].flat().includes(OUCH[game]),
+      );
+      if (!cries) continue;
+      assert.equal(entry.pending, "M5", `${game} ${entry.id}`);
+      waiting.push(`${game} ${entry.id}`);
+    }
+  assert.deepEqual(waiting, ["AO crushed", "AO mauled", "AO shot"]);
+});
+
+test("soundcards.json: a falling item's scraps of meat bounce in the levels where it falls as meat", () => {
+  const meat = new Set();
+  for (const lvl of data.AO.levels)
+    for (const path of lvl.paths)
+      for (const t of path.tlvs.filter((one) => one.name === "FallingItem"))
+        if (spriteDraws(data.AO, lvl, path, t, { anims: {} })[0]?.anim.startsWith("FallingMeat"))
+          meat.add(lvl.short);
+  const bounce = CARDS.AO["particle burst"].sounds.find((entry) => entry.id === "bounces");
+  assert.deepEqual(bounce.levels, [...meat]);
+});
 
 // the frames of its animation an object keys its hum again on, read off its update's code
 // (SecurityOrb.cpp, MovingBomb.cpp); Oddysee's claw keys it every 20 frames of the game's own count

@@ -716,6 +716,44 @@ test("soundcards: every entry but a pending one is made where its maker stands, 
         );
 });
 
+test("soundcards: a maker that stands where no record of it is placed makes its sounds only on paths that load the code making them, a type the census tells nothing of built wherever placed", () => {
+  const out = JSON.parse(
+    readFileSync(new URL("../../tools/data/soundcards_out.json", import.meta.url), "utf8"),
+  );
+  for (const [game, types] of Object.entries(CARDS)) {
+    const { paths, builds, calls } = CENSUS[game];
+    const told = new Set(Object.values(builds).flat());
+    // a call's code is its row's and that of each row standing out as the same call elsewhere
+    const linked = new Map(calls.map((r) => [`${r.function}@${r.at}`, [...r.linked]]));
+    for (const [row, twin] of Object.entries(out[game]))
+      if (linked.has(twin)) linked.get(twin).push(...linked.get(row));
+    for (const [type, { sounds: entries, stands }] of Object.entries(types))
+      for (const entry of stands ? entries.filter((e) => !e.pending) : [])
+        for (const lvl of data[game].levels)
+          for (const path of lvl.paths) {
+            const key = path.section ? `${lvl.short} ender` : lvl.short;
+            const at = paths[lvl.short][path.id];
+            const kinds = stands?.from ?? (stands?.paths ? [] : [type]);
+            const made = stands?.except
+              ? !stands.except.includes(key) && !entry.record
+              : !!stands?.paths?.[lvl.short]?.includes(path.id) ||
+                path.tlvs.some(
+                  (t) =>
+                    kinds.includes(t.name) &&
+                    (builds[at.factories].includes(t.name) || !told.has(t.name)) &&
+                    holds(entry, t),
+                );
+            if (path.tlvs.some((t) => t.name === "DemoSpawnPoint") || !madeIn(entry, key) || !made)
+              continue;
+            for (const { call } of entry.calls)
+              assert.ok(
+                ["EXE", at.classes].some((unit) => linked.get(call).includes(unit)),
+                `${game} ${type} "${entry.label}" ${call} on ${lvl.short} P${path.id}`,
+              );
+          }
+  }
+});
+
 test("soundcards: a type's entries of the same calls are made in places apart, so no level offers one moment twice", () => {
   for (const [game, types] of Object.entries(CARDS))
     for (const [type, { sounds: entries, stands }] of Object.entries(types))
@@ -744,7 +782,7 @@ function recounted(game, type, lvl, path) {
   const { paths, builds } = CENSUS[game];
   const told = new Set(Object.values(builds).flat());
   const { stands } = CARDS[game][type];
-  const kinds = stands?.from ?? [type];
+  const kinds = stands?.from ?? (stands?.paths ? [] : [type]);
   const placed = (entry) => {
     const places = new Map();
     for (const l of data[game].levels)
@@ -758,12 +796,13 @@ function recounted(game, type, lvl, path) {
             (made.includes(t.name) || !told.has(t.name)) &&
             holds(entry, t),
         );
+        const given = Number(!!stands?.paths?.[l.short]?.includes(p.id));
         const n =
           !madeIn(entry, key) || demo
             ? 0
             : stands?.except
               ? Number(!stands.except.includes(key) && !entry.record && !places.has(key))
-              : records.length;
+              : records.length + given;
         if (!n) continue;
         const bank = BANKS[game][l.short].split(" ")[p.section ? 1 : 0];
         const was = places.get(key) ?? { key, name: p.section || l.name, bank, n: 0 };
