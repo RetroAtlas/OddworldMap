@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Run a disc's own voicing of an effect beside the model of it: the game's
 calls for an effect, its players and the library's key-on beneath them, the
-library's key-offs and the game's stop of the voices of a mask, found in the
-executable by their shape and run in tools/oddmap/r3000.py's interpreter,
-against tools/oddmap/voice.py over the same banks, rows and dice, comparing
-after every call what it answers, the dice's cursor, what the model names of
-every voice's record and the words kept for the SPU, and after every
-vertical blank what the SPU's registers were handed.
+library's key-on of a sequence's note, its key-offs and the game's stop of
+the voices of a mask, found in the executable by their shape and run in
+tools/oddmap/r3000.py's interpreter, against tools/oddmap/voice.py over the
+same banks, rows, notes and dice, comparing after every call what it
+answers, the dice's cursor, what the model names of every voice's record
+and the words kept for the SPU, and after every vertical blank what the
+SPU's registers were handed.
 
     python3 tools/voice_verify.py --game AO               # every bank the levels load
     python3 tools/voice_verify.py --game AE --bank MINES --seed 7
@@ -27,9 +28,13 @@ roll from every place of the dice where its row's range is one, and through
 each of the game's calls and players at volumes, sides and pitches drawn from
 --seed, a player's voices stopped now and then as the game stops them, under
 a main volume that changes and blanks that find some voices silent and
-others not. What the machine holds about the pitch table is handed
-to the model again after every blank and every word set by hand, a library
-keeping words of its own there.
+others not; then every note of every sequence the census of the game's
+calls names, keyed as the sequencer keys one under kinds, channel volumes,
+the sequence's two volumes, velocities and pans drawn, its record laid where
+the key-on reads it, and keyed off now and then by its note or with every
+voice of its sequence. What the machine holds about the pitch table is
+handed to the model again after every blank and every word set by hand, a
+library keeping words of its own there.
 
 What the discs' rows and banks do not reach is put there by hand, over a
 bank made up: see by_hand in oddmap/voice.py. The last line counts the
@@ -42,6 +47,8 @@ agree, and the first thing they differ on is named with its bank and call.
 import argparse
 import collections
 import functools
+import itertools
+import json
 import os
 import struct
 import sys
@@ -51,7 +58,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from oddmap import records, sound, voice, voicecode  # noqa: E402
+from oddmap import records, seqcode, sequencer, sound, voice, voicecode  # noqa: E402
 from oddmap.disc import Disc  # noqa: E402
 from oddmap.exe import Image, calls, end, executable  # noqa: E402
 from oddmap.fixed import FP  # noqa: E402
@@ -64,6 +71,11 @@ from oddmap.voicecode import SPU  # noqa: E402
 
 ROW, LIST, THING, PAGE, HEADERS, BODIES = 0x80100000, 0x80100100, 0x80100200, 0x80110000, 0x80120000, 0x801D0000
 APART = 0x10000                     # the room a bank's header is given
+SCORES = 0x80101000                 # where the records a note is keyed for are laid
+SLOTTED = 0x400                     # how far apart each slot's records lie
+ASIDE = 3                           # the volume laid for every channel but the one a note is keyed on
+# a sequence's record as each build lays it out: its size and where it keeps its channel, their volumes and its two
+NOTED = {"AO": (172, 18, 78, 116), "AE": (176, 23, 96, 88)}
 SCALE = 0xB4                        # where an object of Oddysee's keeps its scale
 OWN = 0                             # the direction the call by the camera is handed for the camera's own screen
 OTHERS = "MONK"                     # the bank the game's loader opens once, before any level's own
@@ -73,10 +85,10 @@ Layout = collections.namedtuple("Layout", "size record")
 LAYOUTS = {
     "AO": Layout(52, {"on": (27, "r8"), "level": (6, "r16"), "priority": (24, "s16"), "age": (2, "r16"),
                       "bank": (22, "s16"), "program": (18, "s16"), "note": (12, "r16"), "slot": (20, "r16"),
-                      "pan": (10, "r8"), "kind": (14, "s16")}),
+                      "pan": (10, "r8"), "kind": (14, "s16"), "velocity": (8, "r16")}),
     "AE": Layout(54, {"on": (29, "r8"), "level": (6, "r16"), "priority": (26, "s16"), "age": (2, "r16"),
                       "bank": (24, "s16"), "program": (20, "s16"), "note": (14, "r16"), "slot": (22, "r16"),
-                      "pan": (10, "r8"), "kind": (16, "s16")}),
+                      "pan": (10, "r8"), "kind": (16, "s16"), "velocity": (8, "r16")}),
 }
 # a voice's registers, as the library keeps a word for each and as the SPU has them, with the level it reports
 REGISTERS = {"left": 0, "right": 2, "pitch": 4, "body": 6, "adsr1": 8, "adsr2": 10}
@@ -94,7 +106,7 @@ MODELLED = ("plain", "pitched", "sided", "camera", "mono", "stereo", "roll", "en
             "repitch", "flush", "main")
 # the calls whose answer is a mask of voices
 MASKS = ("effect", "effect_at", "effect_sides", "effect_camera", "play", "play_sides")
-Tally = collections.namedtuple("Tally", "calls blanks keyed taken off none rolled bytes changed let_go steps ran")
+Tally = collections.namedtuple("Tally", "calls notes blanks keyed taken off none rolled bytes changed let_go steps ran")
 
 
 class Differs(Exception):
@@ -123,10 +135,12 @@ class Console:
     Answered are the calls a bank's sending makes, with nothing, and the
     BIOS's test of the event that ends it, with its having come; the noise,
     Oddysee's silencing of the noise and the key-off's silencing of a voice
-    of noise are refused, the model having no voice of noise."""
-    def __init__(self, game, exe, code, fmt):
+    of noise are refused, the model having no voice of noise. A sequence's
+    note is keyed given where the library keeps its table of sequences, and
+    its voices keyed off given the library's key-off of them."""
+    def __init__(self, game, exe, code, fmt, score=None, off=None):
         self.m, self.game, self.code, self.fmt = Wired(code.pointers), game, code, fmt
-        self.layout = LAYOUTS[game]
+        self.layout, self.score, self.off = LAYOUTS[game], score, off
         self.records = code.levels - self.layout.record["level"][0]
         self.m.load(exe.load, exe.data[exe.head:])
         for pointer in code.pointers:
@@ -241,6 +255,26 @@ class Console:
     def key_off_note(self, kind, number, program, note):
         return self.call(self.code.key_off, kind, number, program, note)
 
+    def key_on_note(self, kind, number, program, note, velocity, pan, channel, left, right):
+        """a sequence's note keyed by the library's key-on proper as the
+        sequencer keys one, the sequence's record laid where the table of
+        sequences names it for the kind: the channel the note is of, by its
+        slot and the note, at the volume given and every other at ASIDE, and
+        the sequence's two volumes"""
+        size, at_channel, at_volumes, at_sides = NOTED[self.game]
+        slot, track = kind & 0xFF, kind >> 8 & 0xFF
+        self.m.w32(self.score + 4 * slot, SCORES + SLOTTED * slot)
+        record, which = SCORES + SLOTTED * slot + size * track, (slot + note) % sequencer.CHANNELS
+        self.m.w8(record + at_channel, which)
+        for held in range(sequencer.CHANNELS):
+            self.m.w16(record + at_volumes + 2 * held, channel if held == which else ASIDE)
+        self.m.w16(record + at_sides, left)
+        self.m.w16(record + at_sides + 2, right)
+        return self.call(self.code.key_on, kind, number, program, note, stack=(velocity, pan))
+
+    def key_off_kind(self, kind):
+        self.call(self.off, kind)
+
     def stop(self, mask):
         self.call(self.code.stop, mask)
 
@@ -344,6 +378,32 @@ def sweep(game, rows, seed, heard):
         yield blank(crowded)
 
 
+def noted(notes, seed, number):
+    """the steps of a bank's run over the notes of the sequences the census
+    names: each note keyed in the bank three times, under a kind, a channel's
+    volume, the sequence's two volumes, a velocity and a pan drawn from the
+    seed, now and then keyed off by its note or with every voice of its
+    sequence, and a blank after each that finds a third of the voices
+    silent"""
+    numbers, blanks = drawn(seed), 0
+
+    def pick(*among):
+        return among[next(numbers) % len(among)]
+
+    for program, note, velocity, pan in notes:
+        for _ in range(3):
+            kind = pick(0, 1, 5, 15) | pick(0, 0, 0, 1) << 8
+            yield ("key_on_note", kind, number, program, note, pick(velocity, velocity, 127, 64, 1, 0),
+                   pick(pan, pan, 0, 127, 30, 100), pick(127, 100, 64, 1, 0), pick(127, 60, 40, 13, 10, 1),
+                   pick(127, 60, 40, 13, 10, 1))
+            if not next(numbers) % 3:
+                yield ("key_off_note", kind, number, program, note)
+            if not next(numbers) % 4:
+                yield ("key_off_kind", kind)
+            blanks += 1
+            yield ("blank", [0 if not (blanks + index) % 3 else 1 + next(numbers) % SOUNDING for index in range(VOICES)])
+
+
 def run(console, world, rows, steps, where):
     """steps taken on the disc's code and on the model, everything compared
     after each, a stop of None being of what the call before it answered:
@@ -412,7 +472,9 @@ def run(console, world, rows, steps, where):
                 raise Fault(f"{where}, step {seen['steps']}, {step}: {e}") from None
             differ("what the call answers", disc, ours)
             seen["calls"] += 1
-            masked = kind in MASKS or kind == "key_on" and (args[3] | args[4]) & 0xFFFF
+            seen["notes"] += kind == "key_on_note"
+            masked = (kind in MASKS or kind == "key_on" and (args[3] | args[4]) & 0xFFFF
+                      or kind == "key_on_note" and args[4] & 0xFFFF)
             for index, (busy, pitch, changed) in enumerate(was):
                 if masked and ours >= 0 and ours >> index & 1:
                     seen["keyed"] += 1
@@ -425,15 +487,33 @@ def run(console, world, rows, steps, where):
             seen["bytes"] += (world.cursor - cursor) & 255
             answered = ours
         compare()
-    return Tally(seen["calls"], seen["blanks"], seen["keyed"], seen["taken"], seen["off"], seen["none"],
+    return Tally(seen["calls"], seen["notes"], seen["blanks"], seen["keyed"], seen["taken"], seen["off"], seen["none"],
                  seen["rolled"], seen["bytes"], seen["changed"], seen["let_go"], m.steps - before, frozenset(m.code))
+
+
+def notes_of(game_key, data, game, archives):
+    """the notes of the sequences the census of the game's calls names, each
+    (its program, note, velocity and pan) once, in the order the sequencer
+    keys them, of every one a level's sequence file in the archives holds"""
+    named = json.loads((HERE / "data" / f"sound_calls_{game_key.lower()}.json").read_text())["sequences"]
+    names, bodies = [record.name for record in sound.sequences(data, game["sequence_row"])[1]], {}
+    for level in sound.levels(data, game["level_short"]).values():
+        archive = archives.get(level.short)
+        if archive is not None and level.bsq in archive.files:
+            for name, body in sound.chunks(archive.read(level.bsq), names).items():
+                if name[:-len(".SEQ")] in named:
+                    bodies.setdefault(name, body)
+    keyed = (call[3:] for _, body in sorted(bodies.items()) for _, call in sequencer.run(game_key, body)[0]
+             if call[0] == "key_on")
+    return list(dict.fromkeys(keyed))
 
 
 @functools.lru_cache(maxsize=None)
 def opened(image, game_key):
     """a disc's sound in a machine, kept between a worker's banks: (the
     console, the rows of the table of effects, the dice, every bank of the
-    disc's archives, each its header's bytes and as the reader has it)"""
+    disc's archives, each its header's bytes and as the reader has it, and
+    the notes of the sequences the census names that the archives hold)"""
     disc = Disc(image)
     data = executable(disc)[1]
     game, exe = game_setup(game_key), Image(data)
@@ -441,13 +521,15 @@ def opened(image, game_key):
     code = voicecode.code(game_key, exe, rows, game["effect_row"])
     if code.count != VOICES:
         raise RuntimeError(f"the library is set up with {code.count} voices, not the model's {VOICES}")
-    banks = {}
-    for lvl in records.archives([disc], game).values():
+    played = seqcode.code(game_key, exe, code, sound.sequences(data, game["sequence_row"])[0])
+    banks, archives = {}, records.archives([disc], game)
+    for lvl in archives.values():
         for held in lvl.files:
             if held.endswith(".VH") and held[:-3] not in banks and f"{held[:-3]}.VB" in lvl.files:
                 header = lvl.read(held)
                 banks[held[:-3]] = header, sound.bank(header, lvl.read(f"{held[:-3]}.VB"))
-    return Console(game_key, exe, code, game["effect_row"]), rows, read_dice(disc), banks
+    return (Console(game_key, exe, code, game["effect_row"], played.score, played.off), rows, read_dice(disc), banks,
+            notes_of(game_key, data, game, archives))
 
 
 def check(job):
@@ -455,7 +537,7 @@ def check(job):
     how it failed"""
     image, game_key, name, seed = job
     try:
-        console, rows, dice, banks = opened(image, game_key)
+        console, rows, dice, banks, notes = opened(image, game_key)
         console.fresh()
         world = voice.World(game_key, dice, console.m.r8(console.code.cursor), console.around())
         steps = sweep(game_key, rows, seed, console.code.volumes)
@@ -469,6 +551,8 @@ def check(job):
                 raise Differs(f"the disc opens {held or 'a bank made up'} as bank {number}, the model otherwise")
         console.level([number, voice.BANKS - 1])
         world.blocks = [number, voice.BANKS - 1]
+        if name:
+            steps = itertools.chain(steps, noted(notes, seed, number))
         return run(console, world, rows, steps, name or "by hand")
     except (Differs, Fault, RuntimeError, ValueError) as e:
         return str(e)
@@ -487,19 +571,19 @@ def report(disc, name, got):
     where = f"{disc} {name}" if name else f"{disc}, by hand over a bank made up"
     if isinstance(got, str):
         return f"{where}: {got}", False
-    return (f"{where}: the disc's code and the model agree over {got.calls:,} calls and {got.blanks:,} blanks, "
-            f"{got.keyed:,} voices keyed, {got.taken:,} of them taken from a voice not yet let go, {got.off:,} keyed "
-            f"off, {got.none:,} calls answered with none, {got.rolled:,} rolls of {got.bytes:,} bytes of the dice, "
-            f"{got.changed:,} voices of earlier calls changed in pitch and {got.let_go:,} let go, in {got.steps:,} "
-            "instructions"), True
+    return (f"{where}: the disc's code and the model agree over {got.calls:,} calls, {got.notes:,} of them a "
+            f"sequence's note, and {got.blanks:,} blanks, {got.keyed:,} voices keyed, {got.taken:,} of them taken from "
+            f"a voice not yet let go, {got.off:,} keyed off, {got.none:,} calls answered with none, {got.rolled:,} "
+            f"rolls of {got.bytes:,} bytes of the dice, {got.changed:,} voices of earlier calls changed in pitch and "
+            f"{got.let_go:,} let go, in {got.steps:,} instructions"), True
 
 
-def reached(disc, exe, code, ran, listed):
+def reached(disc, exe, code, off, ran, listed):
     """a disc's line on what its runs reached of the routines the model
-    stands for, and the lines of the instructions they did not"""
+    stands for, the library's key-off of a sequence's voices among them,
+    and the lines of the instructions they did not"""
     lines, total, run_ = [], 0, 0
-    for name in MODELLED:
-        start = getattr(code, name)
+    for name, start in [(name, getattr(code, name)) for name in MODELLED] + [("off", off)]:
         body = range(start, end(exe, start) + 8, 4)
         unrun = [addr for addr in body if addr not in ran]
         total, run_ = total + len(body), run_ + len(body) - len(unrun)
@@ -508,7 +592,7 @@ def reached(disc, exe, code, ran, listed):
         lines += [f"   {name} {start:#x}: " + ", ".join(f"{first:#x}" + (f" to {last:#x}" if last != first else "")
                                                    for first, last in zip(spans, ends))] if unrun else []
     left, right = code.volumes
-    return [f"{disc}: the runs reach {run_:,} of the {total:,} instructions of the {len(MODELLED)} routines the "
+    return [f"{disc}: the runs reach {run_:,} of the {total:,} instructions of the {len(MODELLED) + 1} routines the "
             f"model stands for; the game's start sets the main volume to {left} and {right}"] + lines * listed
 
 
@@ -530,7 +614,7 @@ def main(argv=None):
     for image in images:
         name, data = executable(Disc(image))
         try:
-            console, _, _, banks = opened(image, args.game)
+            console, _, _, banks, _ = opened(image, args.game)
             levels = sound.levels(data, game_setup(args.game)["level_short"])
             named = sorted({level.vh[:-3] for level in levels.values()})
         except RuntimeError as e:
@@ -559,7 +643,7 @@ def main(argv=None):
         else:
             ran = frozenset().union(*(got.ran for job, got in results.items()
                                       if job[0] == image and not isinstance(got, str)))
-            for line in reached(name, Image(executable(Disc(image))[1]), last.code, ran, args.unrun):
+            for line in reached(name, Image(executable(Disc(image))[1]), last.code, last.off, ran, args.unrun):
                 print(line)
     if failed:
         sys.exit(f"{failed} lines differ from the model or would not run")

@@ -14,10 +14,11 @@ from unittest import mock
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 
+import sequencer_verify  # noqa: E402
 import voice_verify  # noqa: E402
 from synthetic import (JR_RA, NOP, Assembly, addiu, addu, jal, lb, lbu, lh, lhu, lui, lw, named, or_,  # noqa: E402
                        ori, sb, sh, slti, sltiu, sw, word_at)
-from oddmap import sound, voice, voicecode  # noqa: E402
+from oddmap import sequencer, sound, voice, voicecode  # noqa: E402
 from oddmap.exe import Image  # noqa: E402
 from oddmap.fixed import FP  # noqa: E402
 from oddmap.sound import Effect  # noqa: E402
@@ -38,6 +39,7 @@ AT, V0, V1, A0, A1, A2, S0, T0 = 1, 2, 3, 4, 5, 6, 16, 8
 ZERO = 0
 TABLED = [Effect("First", 0, 3, 60, 100, -5, 5), Effect("Second", 0, 4, 61, 90, 0, 0),
           Effect("Third", 0, 5, 62, 80, 1, 1)]
+NOTES = [(0, 57, 100, 64), (1, 66, 90, 64), (5, 200, 127, 64)]
 ROW = "<3i3h2x"
 
 
@@ -485,9 +487,8 @@ class Verifier(unittest.TestCase):
     def test_the_steps_by_hand_run_every_line_of_the_law_but_its_refusals(self):
         law = {"build", "_signed", "clamp", "thirds", "balance", "tones", "body", "half", "_whole", "_raised", "pitch",
                "repitch", "bend", "sides", "_row", "asked", "own", "effect", "effect_at", "effect_sides", "effect_camera",
-               "play",
-               "play_sides", "keyed", "key_on", "allot", "change", "_off", "key_off", "key_off_note", "stop", "blank",
-               "byte", "roll"}
+               "play", "play_sides", "keyed", "key_on", "key_on_note", "_key_on", "allot", "change", "_off", "key_off",
+               "key_off_note", "key_off_kind", "stop", "blank", "byte", "roll"}
         lines = set()
         for node in ast.walk(ast.parse(Path(voice.__file__).read_text())):
             if isinstance(node, ast.FunctionDef) and node.name in law:
@@ -518,16 +519,18 @@ class Verifier(unittest.TestCase):
                 ("effect_camera", "keyed"): 47, ("effect_camera", -1): 6, ("effect_camera", 0): 3,
                 ("key_off", -1): 30, ("key_off", 0): 322}
         for game, apart in (
-                ("AO", {("word", None): 16, ("blank", None): 3931, ("change", None): 268, ("key_on", "keyed"): 349,
-                        ("key_on", -1): 53, ("key_on", 0): 134, ("play", "keyed"): 1077, ("play", -1): 370,
-                        ("play", 0): 32, ("play_sides", "keyed"): 126, ("play_sides", -1): 139,
+                ("AO", {("word", None): 16, ("blank", None): 4123, ("change", None): 268, ("key_on", "keyed"): 349,
+                        ("key_on", -1): 53, ("key_on", 0): 134, ("play", "keyed"): 1084, ("play", -1): 369,
+                        ("play", 0): 32, ("play_sides", "keyed"): 127, ("play_sides", -1): 138,
                         ("play_sides", 0): 43, ("stop", None): 348, ("key_off_note", "keyed"): 4,
-                        ("key_off_note", 0): 8}),
-                ("AE", {("word", None): 143, ("blank", None): 4160, ("change", None): 556, ("key_on", "keyed"): 364,
-                        ("key_on", -1): 22, ("key_on", 0): 164, ("play", "keyed"): 1196, ("play", -1): 383,
+                        ("key_off_note", 0): 9, ("key_on_note", "keyed"): 80, ("key_on_note", -1): 49,
+                        ("key_on_note", 0): 1, ("key_off_kind", None): 5}),
+                ("AE", {("word", None): 143, ("blank", None): 4352, ("change", None): 556, ("key_on", "keyed"): 364,
+                        ("key_on", -1): 22, ("key_on", 0): 164, ("play", "keyed"): 1204, ("play", -1): 381,
                         ("play", 0): 45, ("play_sides", "keyed"): 119, ("play_sides", -1): 140,
                         ("play_sides", 0): 56, ("stand", None): 21120, ("stop", None): 354,
-                        ("key_off_note", "keyed"): 7, ("key_off_note", 0): 11})):
+                        ("key_off_note", "keyed"): 7, ("key_off_note", 0): 12, ("key_on_note", "keyed"): 87,
+                        ("key_on_note", -1): 39, ("key_on_note", 0): 22, ("key_off_kind", None): 17})):
             made, rows, steps = hand(game)
             answers = collections.Counter((step[0], "keyed" if got and got > 0 else got)
                                           for step, got in zip(steps, taking(made, rows, steps)))
@@ -537,13 +540,13 @@ class Verifier(unittest.TestCase):
         """a game's check of a bank, or with none of the steps by hand, over a double of its console"""
         banks = {"MONK": (b"", MONK), "ONE": (b"", voice.by_hand(game)[0])}
         double, rows = Double(voice.World(game, DICE, 0, ABOUT), lie), TABLED if bank else hand(game)[1]
-        with mock.patch.object(voice_verify, "opened", return_value=(double, rows, DICE, banks)) as opened:
+        with mock.patch.object(voice_verify, "opened", return_value=(double, rows, DICE, banks, NOTES)) as opened:
             got = voice_verify.check(("a disc", game, bank, 3))
         opened.assert_called_once_with("a disc", game)
         return got
 
     def test_a_check_takes_its_games_steps_on_its_games_model(self):
-        for game, by_hand, swept in (("AO", (3493, 3931), (701, 230)), ("AE", (3959, 4160), (720, 232))):
+        for game, by_hand, swept in (("AO", (3635, 4123), (713, 239)), ("AE", (4131, 4352), (732, 241))):
             got = self.checked(game, "")
             self.assertEqual((got.calls, got.blanks), by_hand, game)
             got = self.checked(game, "ONE")
@@ -561,10 +564,11 @@ class Verifier(unittest.TestCase):
                   ("effect_camera", 4, 0, 0)]
         steps += [("blank", [0] * VOICES)] * 17
         steps += [("key_on", 1, 0, 57, 24, 24), ("stop", None), ("blank", [0] * VOICES), ("key_on", 1, 0, 57, 0, 0),
-                  ("key_off", 30)]
+                  ("key_off", 30), ("key_on_note", 3, 1, 0, 57, 100, 64, 127, 127, 127),
+                  ("key_on_note", 3, 1, 0, 57, 0, 64, 127, 127, 127), ("key_off_kind", 3)]
         got = taken(steps=steps)
-        self.assertEqual(got._asdict(), dict(calls=11, blanks=19, keyed=4, taken=2, off=3, none=2, rolled=4, bytes=5,
-                                             changed=1, let_go=2, steps=0, ran=frozenset()))
+        self.assertEqual(got._asdict(), dict(calls=14, notes=2, blanks=19, keyed=5, taken=2, off=4, none=2, rolled=4,
+                                             bytes=5, changed=1, let_go=2, steps=0, ran=frozenset()))
 
     def test_a_run_names_the_first_word_the_disc_and_the_model_differ_on(self):
         for lie, said in (("answer", "by hand, step 1, key_on .*: what the call answers: the disc's 6, the model's 7"),
@@ -575,6 +579,7 @@ class Verifier(unittest.TestCase):
                           ("bank", "voice 1's bank"), ("program", "voice 1's program"), ("note", "voice 1's note"),
                           ("slot", "voice 1's slot"), ("pan", "voice 1's pan: the disc's 65, the model's 64"),
                           ("kind", "voice 1's kind: the disc's 32, the model's 33"),
+                          ("velocity", "step 1, key_on .*: voice 1's velocity: the disc's 1, the model's 0"),
                           ("left", "voice 1's left"), ("right", "voice 1's right"),
                           ("pitch", "voice 1's pitch"), ("body", "voice 1's body"), ("adsr1", "voice 1's adsr1"),
                           ("adsr2", "voice 1's adsr2"), ("changed", "voice 1's changed"),
@@ -712,6 +717,56 @@ class Verifier(unittest.TestCase):
         console.m.w16(code.pitches - 2, 0x4321)
         self.assertEqual(console.around()[-1], 0x4321)
 
+    def test_a_note_is_keyed_over_its_sequences_record_laid_where_the_table_of_sequences_names_it(self):
+        for game, size, places in (("AO", 172, (18, 78, 116)), ("AE", 176, (23, 96, 88))):
+            image, code = executable(game)
+            console, made = voice_verify.Console(game, image, code, ROW, AWAY + 0x7000, code.silence), {}
+            with mock.patch.object(console, "call", side_effect=lambda routine, *args, **kept: made.setdefault(
+                    routine, (args, kept)) and 7):
+                self.assertEqual((console.key_on_note(0x105, 1, 2, 60, 100, 70, 90, 127, 40),
+                                  console.key_off_kind(0x105)), (7, None))
+            self.assertEqual(made, {code.key_on: ((0x105, 1, 2, 60), dict(stack=(100, 70))),
+                                    code.silence: ((0x105,), {})}, game)
+            slot = voice_verify.SCORES + voice_verify.SLOTTED * 5
+            record, (channel, volumes, sides) = slot + size, places
+            self.assertEqual((console.m.r32(AWAY + 0x7000 + 4 * 5), console.m.r8(record + channel)), (slot, 1), game)
+            self.assertEqual([console.m.r16(record + volumes + 2 * held) for held in range(16)],
+                             [voice_verify.ASIDE, 90] + [voice_verify.ASIDE] * 14, game)
+            self.assertEqual((console.m.r16(record + sides), console.m.r16(record + sides + 2)), (127, 40), game)
+
+    def test_a_sequences_record_is_laid_where_the_sequencers_check_reads_it(self):
+        for game, (size, channel, volumes, sides) in voice_verify.NOTED.items():
+            layout = sequencer_verify.LAYOUTS[game]
+            self.assertEqual((size, channel, volumes, sides, sides + 2),
+                             (layout.size, *(layout.record[name][0] for name in ("channel", "volume", "left", "right"))))
+
+    def test_a_banks_run_keys_each_note_three_times_under_kinds_volumes_velocities_and_pans_drawn(self):
+        steps = list(voice_verify.noted(NOTES, 3, 1))
+        self.assertEqual(steps, list(voice_verify.noted(NOTES, 3, 1)))
+        self.assertNotEqual(steps, list(voice_verify.noted(NOTES, 4, 1)))
+        keyed = [step for step in steps if step[0] == "key_on_note"]
+        self.assertEqual([step[2:5] for step in keyed], [(1, 0, 57)] * 3 + [(1, 1, 66)] * 3 + [(1, 5, 200)] * 3)
+        self.assertEqual(({step[1] & 0xFF for step in keyed} <= {0, 1, 5, 15}, {step[1] >> 8 for step in keyed} <= {0, 1},
+                          {step[7] for step in keyed} <= {127, 100, 64, 1, 0}), (True, True, True))
+        for place, step in enumerate(steps):
+            if step[0] in ("key_off_note", "key_off_kind"):
+                before = next(held for held in reversed(steps[:place]) if held[0] == "key_on_note")
+                self.assertEqual(step[1:], before[1:2] if step[0] == "key_off_kind" else before[1:5])
+        self.assertEqual([step[0] for step in steps if step[0] != "key_on_note"].count("blank"), 9)
+        self.assertEqual({sum(not level for level in step[1]) for step in steps if step[0] == "blank"}, {8})
+
+    def test_the_notes_are_those_the_sequencer_keys_of_each_sequence_the_census_names_once_each(self):
+        gun = sequencer.chunk(sequencer.notes(2, program=4) + sequencer.notes(1, program=4))
+        other, music = (sequencer.chunk(sequencer.notes(1, channel=1, program=program)) for program in (9, 11))
+        levels = {short: types.SimpleNamespace(short=short, bsq=f"{short}.BSQ") for short in ("A", "B", "C")}
+        archives = {short: types.SimpleNamespace(files={f"{short}.BSQ"}, read=lambda name: name) for short in "AB"}
+        chunks = {"A.BSQ": {"GUN.SEQ": gun, "MUSIC.SEQ": music}, "B.BSQ": {"GUN.SEQ": gun, "OHM.SEQ": other}}
+        with mock.patch.object(voice_verify.sound, "sequences", return_value=(0, [])), \
+                mock.patch.object(voice_verify.sound, "levels", return_value=levels), \
+                mock.patch.object(voice_verify.sound, "chunks", side_effect=lambda bsq, names: chunks[bsq]):
+            got = voice_verify.notes_of("AO", b"", {"sequence_row": None, "level_short": None}, archives)
+        self.assertEqual(got, [(4, 48, 100, 64), (4, 49, 100, 64), (9, 48, 100, 64)])
+
     def test_a_disc_runs_the_banks_its_archives_hold_and_a_bank_on_no_disc_is_missed(self):
         asked = ["ONE", "TWO", "BOTH", ""]
         self.assertEqual(voice_verify.spread(asked, [{"ONE", "BOTH", "MONK"}, {"TWO", "BOTH", "MONK"}]),
@@ -721,12 +776,12 @@ class Verifier(unittest.TestCase):
         self.assertEqual(voice_verify.spread([""], [set()]), ([[""]], []))
 
     def test_a_runs_line_says_what_it_covered_or_the_first_thing_that_differed(self):
-        got = voice_verify.Tally(1200, 300, 900, 40, 33, 7, 60, 75, 8, 5, 123456, frozenset())
+        got = voice_verify.Tally(1200, 50, 300, 900, 40, 33, 7, 60, 75, 8, 5, 123456, frozenset())
         self.assertEqual(voice_verify.report("SLUS_000.00", "F1SNDFX", got), (
-            "SLUS_000.00 F1SNDFX: the disc's code and the model agree over 1,200 calls and 300 blanks, 900 voices "
-            "keyed, 40 of them taken from a voice not yet let go, 33 keyed off, 7 calls answered with none, 60 rolls "
-            "of 75 bytes of the dice, 8 voices of earlier calls changed in pitch and 5 let go, in 123,456 "
-            "instructions", True))
+            "SLUS_000.00 F1SNDFX: the disc's code and the model agree over 1,200 calls, 50 of them a sequence's note, "
+            "and 300 blanks, 900 voices keyed, 40 of them taken from a voice not yet let go, 33 keyed off, 7 calls "
+            "answered with none, 60 rolls of 75 bytes of the dice, 8 voices of earlier calls changed in pitch and 5 "
+            "let go, in 123,456 instructions", True))
         self.assertEqual(voice_verify.report("SLUS_000.00", "", got)[0][:60],
                          "SLUS_000.00, by hand over a bank made up: the disc's code an")
         self.assertEqual(voice_verify.report("SLUS_000.00", "F1SNDFX", "step 3: voice 0's left"),
@@ -736,15 +791,18 @@ class Verifier(unittest.TestCase):
         image, code = executable()
         ran = frozenset(range(LOAD, LOAD + 0x4000, 4)) - {code.mono + 8, code.mono + 12, code.mono + 24, code.flush,
                                                           code.main + 4}
-        total = sum(voice_verify.end(image, getattr(code, name)) + 8 - getattr(code, name)
-                    for name in voice_verify.MODELLED) // 4
-        lines = voice_verify.reached("SLUS_000.00", image, code, ran, True)
+        off = code.silence
+        ran -= {off}
+        total = sum(voice_verify.end(image, start) + 8 - start
+                    for start in [getattr(code, name) for name in voice_verify.MODELLED] + [off]) // 4
+        lines = voice_verify.reached("SLUS_000.00", image, code, off, ran, True)
         self.assertEqual(lines, [
-            f"SLUS_000.00: the runs reach {total - 5} of the {total} instructions of the 24 routines the model stands "
+            f"SLUS_000.00: the runs reach {total - 6} of the {total} instructions of the 25 routines the model stands "
             "for; the game's start sets the main volume to 127 and 100",
             f"   mono {code.mono:#x}: {code.mono + 8:#x} to {code.mono + 12:#x}, {code.mono + 24:#x}",
-            f"   flush {code.flush:#x}: {code.flush:#x}", f"   main {code.main:#x}: {code.main + 4:#x}"])
-        self.assertEqual(voice_verify.reached("SLUS_000.00", image, code, ran, False), lines[:1])
+            f"   flush {code.flush:#x}: {code.flush:#x}", f"   main {code.main:#x}: {code.main + 4:#x}",
+            f"   off {off:#x}: {off:#x}"])
+        self.assertEqual(voice_verify.reached("SLUS_000.00", image, code, off, ran, False), lines[:1])
 
     def refused(self, *argv):
         """what the tool says of arguments it will not take"""

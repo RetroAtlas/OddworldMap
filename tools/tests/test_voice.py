@@ -140,6 +140,15 @@ class Law(unittest.TestCase):
         self.assertEqual([voice.sides("AO", 41, 64, BANK, 2, FLY._replace(pan=200), mono) for mono in (0, 1)],
                          [(1000, 1707), (1000, 1000)])
 
+    def test_a_notes_side_is_taken_through_one_of_its_sequences_two_volumes_and_squared_in_both_builds(self):
+        self.assertEqual([voice.sides("AO", 24, 64, BANK, 2, FLY, two=two) for two in
+                          ((127, 127), (127, 60), (60, 127), (0, 13), (200, 64))],
+                         [(585, 585), (585, 130), (130, 585), (0, 6), (1450, 148)])
+        self.assertEqual([voice.sides("AE", 24, 64, BANK, 2, FLY, two=two) for two in ((127, 127), (127, 60))],
+                         [(585, 585), (585, 130)])
+        self.assertEqual((voice.sides("AO", 24, 64, BANK, 2, FLY, 1, (127, 60)),
+                          voice.sides("AO", 24, 32, BANK, 2, FLY, 0, (127, 60))), ((585, 585), (585, 33)))
+
     def test_a_side_past_what_a_bank_of_full_volumes_gives_comes_round(self):
         loud = voice.made_up({0: (255, 64, 1, [dict(volume=255)])}, (16,), volume=255)
         self.assertEqual(voice.sides("AO", 255, 64, loud, 0, loud.tones[0][0]), (2332, 2332))
@@ -307,12 +316,12 @@ class Library(unittest.TestCase):
         self.assertEqual([made.key_on(0, 2, note, 24, 24) for note in (57, 60, 54)], [0b11, 0b100, 0b1000])
         first, second = made.voices[:2]
         self.assertEqual([getattr(first, name) for name in voice.RECORD + KEPT],
-                         [True, SOUNDING, 1, 3, 0, 2, 57, 0, 64, 0x21, 585, 585, 861, 1, 0x80FF, 0xDFE0])
+                         [True, SOUNDING, 1, 3, 0, 2, 57, 0, 64, 0x21, 0, 585, 585, 861, 1, 0x80FF, 0xDFE0])
         self.assertEqual([getattr(second, name) for name in voice.RECORD + KEPT],
-                         [True, SOUNDING, 7, 2, 0, 2, 57, 1, 64, 0x21, 148, 38, 3469, 2, 0x1111, 0x2222])
+                         [True, SOUNDING, 7, 2, 0, 2, 57, 1, 64, 0x21, 0, 148, 38, 3469, 2, 0x1111, 0x2222])
         self.assertEqual((made.on, made.off, made.reverb), (0b1111, 0, 0b1001))
         self.assertEqual([getattr(made.voices[4], name) for name in voice.RECORD + KEPT + ("changed",)],
-                         [False, 0, 0, VOICES + 4, 0, 0, 0, None, 64, -1, 0, 0, 0, None, 0, 0, set()])
+                         [False, 0, 0, VOICES + 4, 0, 0, 0, None, 64, -1, 0, 0, 0, 0, None, 0, 0, set()])
 
     def test_a_library_whose_mono_word_is_one_keys_both_sides_of_a_voice_alike(self):
         made = world()
@@ -500,6 +509,55 @@ class Library(unittest.TestCase):
         self.assertEqual((made.on, made.off), (0b1000, 0b111))
         self.assertEqual((made.key_off_note(0x21, 0, 2, 57), made.off), (2, 0b111))
         self.assertEqual(made.key_off_note(0xFFFF, 0, 0, 0), VOICES - 4)
+
+    def test_a_sequences_note_is_keyed_at_its_velocity_times_its_channels_volume_under_the_sequences_kind(self):
+        made = world()
+        self.assertEqual(made.key_on_note(3, 0, 2, 57, 100, 64, 127, 127, 127), 0b11)
+        self.assertEqual([(held.kind, held.velocity, held.pan) + words(made, index)
+                          for index, held in enumerate(made.voices[:2])],
+                         [(3, 100, 64, 10157, 10157, 861), (3, 100, 64, 2578, 665, 3469)])
+        for channel, side in ((100, 6179), (1, 0), (0, 0), (200, 25037), (0xFFF0, 60473)):
+            made = world()
+            self.assertEqual((made.key_on_note(0x10105, 0, 2, 57, 100, 64, channel, 127, 127), words(made, 0)[:2],
+                              made.voices[0].kind), (0b11, (side, side), 0x105), channel)
+
+    def test_a_notes_velocity_pan_and_volumes_are_read_as_halves_and_a_byte_and_none_keys_it_off(self):
+        made = world()
+        self.assertEqual(made.key_on_note(3, 0, 2, 57, 0x10164, 0x114, 64, 0x1007F, 300), 0b11)
+        self.assertEqual((words(made, 0), made.voices[0].pan, made.voices[0].velocity), ((32545, 18300, 861), 20, 356))
+        self.assertEqual([made.key_on_note(3, 0, 2, 57, velocity, 64, 127, 127, 127) for velocity in (0, 0x10000)],
+                         [2, 2])
+        self.assertEqual((made.on, made.off), (0, 0b11))
+
+    def test_a_note_is_refused_a_bank_or_a_program_as_an_effect_is_and_a_slot_past_the_table_of_sequences(self):
+        made = world()
+        self.assertEqual([made.key_on_note(3, number, program, 57, 100, 64, 127, 127, 127)
+                          for number, program in ((1, 2), (0, 3), (0x10000, 2), (0x100, 2), (0x8000, 2), (0, 0x102),
+                                                  (0, 0x10002))], [-1, 0, 0b11, -1, -1, -1, 0b1100])
+        with self.assertRaisesRegex(ValueError, "a note of a sequence in slot 16, where the console reads past its "
+                                                "table of 16"):
+            made.key_on_note(16, 0, 2, 57, 100, 64, 127, 127, 127)
+
+    def test_a_voice_keeps_the_velocity_of_the_last_note_that_keyed_it_and_an_effect_leaves_it(self):
+        made = world()
+        made.key_on_note(3, 0, 2, 57, 100, 64, 127, 127, 127)
+        for held in made.voices[:2]:
+            held.on, held.level = False, 0
+        self.assertEqual(made.key_on(0, 2, 57, 24, 24), 0b11)
+        self.assertEqual([(held.kind, held.velocity) for held in made.voices[:2]], [(0x21, 100), (0x21, 100)])
+
+    def test_a_key_off_of_a_sequences_voices_keys_off_every_voice_of_its_kind_by_its_low_sixteen_bits(self):
+        made = world()
+        made.key_on_note(3, 0, 2, 57, 100, 64, 127, 127, 127)
+        made.key_on_note(0x103, 0, 5, 60, 100, 64, 127, 127, 127)
+        made.key_on(0, 2, 54, 24, 24)
+        self.assertEqual([held.kind for held in made.voices[:5]], [3, 3, 0x103, 0x21, -1])
+        self.assertIsNone(made.key_off_kind(0x203))
+        self.assertEqual(made.off, 0)
+        made.key_off_kind(0x10003)
+        self.assertEqual((made.on, made.off), (0b1100, 0b11))
+        made.key_off_kind(0x21)
+        self.assertEqual(made.off, 0b1011)
 
     def test_the_games_stop_keys_off_by_its_place_each_of_the_24_voices_its_mask_sets(self):
         made = world()
@@ -733,6 +791,23 @@ class Exoddus(unittest.TestCase):
         self.assertEqual((handed["left"], handed["right"], handed["pitch"]), (29688, 29688, 724))
         self.assertEqual((handed["adsr1"], handed["adsr2"], words(made, 0)[:2]), (0x80FF, 0xDFE0, (62456, 62456)))
         self.assertEqual(other.blank([0] * VOICES).voices[0]["left"], 40629)
+
+    def test_a_notes_sides_are_squared_and_its_volume_read_signed(self):
+        made = exoddus()
+        self.assertEqual(made.key_on_note(3, 0, 2, 57, 100, 64, 127, 127, 60), 0b11)
+        self.assertEqual((words(made, 0), words(made, 1)), ((10157, 2266, 861), (2578, 148, 3469)))
+        for channel, side, other in ((200, 33101, 40629), (255, 63935, 513)):
+            made, plain = exoddus(), world()
+            for held in (made, plain):
+                held.key_on_note(3, 0, 2, 57, 127, 64, channel, 127, 127)
+            self.assertEqual((words(made, 0)[:2], words(plain, 0)[:2]), ((side, side), (other, other)), channel)
+
+    def test_a_key_off_of_a_sequences_voices_passes_over_a_reserved_voice(self):
+        made = exoddus()
+        made.key_on_note(3, 0, 2, 57, 100, 64, 127, 127, 127)
+        made.reserved = 0b1
+        made.key_off_kind(3)
+        self.assertEqual(made.off, 0b10)
 
 
 if __name__ == "__main__":
