@@ -459,7 +459,11 @@ test("soundmix: a press plays each sound of the catalogue in every bank that key
   // a tone panned off the middle, which no shipped tone is, keeps its two sides apart in a press
   const row = INDEXES.AO.sounds.RedTick;
   const [tone] = tones(row, BANKS.AO.E1SNDFX);
-  const bank = { tones: [{ ...tone, pan: 30 }], keys: { [`${row.program}/${row.note}`]: [0] } };
+  const bank = {
+    bank: "E1SNDFX",
+    tones: [{ ...tone, pan: 30 }],
+    keys: { [`${row.program}/${row.note}`]: [0] },
+  };
   const calls = [{ routine: "plain", effect: "RedTick", volume: 35, pitch: 0 }];
   const [voice] = voices(pressed(calls, rolls([0])), INDEXES.AO, bank);
   assert.ok(voice.left > voice.right);
@@ -467,6 +471,12 @@ test("soundmix: a press plays each sound of the catalogue in every bank that key
   assert.deepEqual(pressVoices({ sounds: INDEXES.AO, bank, calls }, rolls([0])).voices, [
     { file, pitch, adsr1, adsr2, off: null, rate: 1, left, right, wet: reverb },
   ]);
+  // a call whose effect the index carries nowhere voices nothing, whatever the bank's file keys
+  const uncarried = {
+    ...INDEXES.AO,
+    sounds: { ...INDEXES.AO.sounds, RedTick: { ...row, in: [] } },
+  };
+  assert.deepEqual(pressVoices({ sounds: uncarried, bank, calls }, rolls([0])).voices, []);
 });
 
 test("soundmix: a sound the catalogue says the game makes as it makes another presses as that one does, in every bank both are voiced in", () => {

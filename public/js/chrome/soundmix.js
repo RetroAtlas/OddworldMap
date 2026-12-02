@@ -190,11 +190,13 @@ const TICK = HERTZ / LOGIC_FPS; // the frames the SPU gives a tick of the engine
 // what a press of a card's sound plays in the bank it is voiced in, by the bank's file: its bus's
 // level, and the pass's own voices of what it asks, at full scale as the camera's own screen hears
 // them, each to be drawn at its own pitch and played at a rate of one, a held or re-keyed call's
-// keyed off at its frames and a call made some frames into its moment started that many in
+// keyed off at its frames, a call made some frames into its moment started that many in, and none of
+// a call whose effect the index does not carry in the bank
 export function pressVoices({ sounds, bank, calls }, rnd) {
   return {
     level: PREVIEW_GAIN,
     voices: pressed(calls, rnd).flatMap((asked, n) => {
+      if (!sounds.sounds[asked.effect]?.in?.includes(bank.bank)) return [];
       const { hold, rekey, tick } = calls[n];
       const keyed = Number.isInteger(hold) ? hold : rekey;
       const off = keyed === undefined ? null : keyed * TICK;
