@@ -333,7 +333,7 @@ test("a card seen while the map holds an edit voices its sounds by the levels as
 
 test("on a release a card's Sounds say none plays, and ask for no sound", async ({ page }) => {
   const asked = [];
-  page.on("request", (r) => /sounds/.test(r.url()) && asked.push(r.url()));
+  page.on("request", (r) => /\/sounds[_/]/.test(r.url()) && asked.push(r.url()));
   await card(page, "UXB", {
     folds: { sounds: true },
     at: { game: "AO", level: "R1", path: 15 },

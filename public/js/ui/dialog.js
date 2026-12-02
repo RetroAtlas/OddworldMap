@@ -55,8 +55,12 @@ export function trapDialogKeys(isOpen, panel, close) {
     "keydown",
     (e) => {
       if (!isOpen()) return;
+      // Escape in a filled search box clears it, as a search box does, and closes nothing
       if (e.key === "Escape") {
-        close();
+        if (e.target.matches?.('input[type="search"]') && e.target.value) {
+          e.target.value = "";
+          e.target.dispatchEvent(new Event("input", { bubbles: true }));
+        } else close();
         e.preventDefault();
       } else if (e.key === "Tab") {
         const items = [...panel.querySelectorAll("button, input, a[href], summary")].filter(

@@ -128,6 +128,7 @@ function build(groups, sounds, held, quiet) {
     for (const sound of listed) {
       const row = document.createElement("div");
       row.className = "sl-sound";
+      row.dataset.entry = sound.entry;
       const own = sound.notes.length ? noted(sound.notes.join(" · ")) : null;
       const ones = sound.request ? [sound, ...sound.also] : [];
       const unfiled = ones.every((one) => held.has(one.request.bank))

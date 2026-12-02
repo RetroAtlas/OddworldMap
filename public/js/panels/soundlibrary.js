@@ -1,28 +1,38 @@
 // A game's library of sounds, a fold a maker, opened by the "soundlibrary-open" window event.
 
-import { $ } from "../ui/dom.js";
+import { $, narrowMQ } from "../ui/dom.js";
 import { loadSoundCards } from "../data/data.js";
+import { matchSounds } from "../data/soundsearch.js";
 import { state } from "../data/state.js";
 import {
   ABE,
+  UNMATCHED,
   UNPLAYED,
+  cardsOf,
   libraryOf,
   makerSummary,
   soundCardsIn,
   unlisted,
 } from "../model/soundcards.js";
 import { closeDialog, openDialog, swapDialog, trapDialogKeys } from "../ui/dialog.js";
+import { parseQuery, queryTerms } from "../ui/searchquery.js";
 import { hushIn, hushSounds, putBack, shownLists, soundList } from "./soundlist.js";
 
 const overlay = $("soundLibraryOverlay"),
   panel = $("soundLibrary"),
   title = $("soundLibraryTitle"),
+  tools = $("soundLibraryTools"),
+  filter = $("soundLibraryFilter"),
+  none = $("soundLibraryNone"),
   body = $("soundLibraryBody"),
   closeBtn = $("soundLibraryClose");
 
 let openedBy = null, // where focus returns on close
   shown = null, // the game on the library and the folds standing open, for a re-render
-  moved = false; // the visitor has scrolled the list since the library opened
+  moved = false, // the visitor has scrolled the list since the library opened
+  folds = new Map(),
+  kept = null,
+  before = null;
 
 // a game's dataset, the one in hand where it is that game's, a release among them
 const datasetOf = (game) =>
@@ -43,8 +53,12 @@ function render() {
   const G = datasetOf(game);
   title.textContent = `Sounds of ${fullName(G)}`;
   body.innerHTML = "";
-  if (G.release) return body.append(line(UNPLAYED.released));
-  if (typeof AudioContext !== "function") return body.append(line(UNPLAYED.mute));
+  folds = new Map();
+  const unplayed = G.release
+    ? UNPLAYED.released
+    : typeof AudioContext !== "function" && UNPLAYED.mute;
+  tools.hidden = !!unplayed;
+  if (unplayed) return body.append(line(unplayed));
   const [lvl, path] = G === state.data ? [state.lvl, state.path] : [null, null];
   for (const { heading, makers } of libraryOf(game)) {
     if (heading) {
@@ -58,27 +72,68 @@ function render() {
       fold.className = "fold soundfold lib-maker";
       fold.dataset.maker = one.maker;
       const summary = document.createElement("summary");
-      summary.textContent = makerSummary(one);
       fold.append(summary);
       const fill = () => {
         if (!fold.querySelector(".sl-list"))
-          fold.append(soundList(G, [one.maker], lvl, path, "list", place));
+          fold.append(
+            soundList(G, [one.maker], lvl, path, "list", () => {
+              rows(fold);
+              place();
+            }),
+          );
       };
       fold.open = open.has(one.maker);
       if (fold.open) fill();
       fold.ontoggle = () => (fold.open ? fill() : hushIn(fold));
+      folds.set(one.maker, { fold, summary, one, fill });
       body.append(fold);
     }
   }
+  narrow();
+}
+
+// the folds as the filter keeps them, each put back as it stood once the filter clears
+function narrow() {
+  const groups = parseQuery(filter.value);
+  if (groups.length && !before)
+    before = new Set([...folds.values()].filter((f) => f.fold.open).map((f) => f.one.maker));
+  kept = groups.length
+    ? new Set(matchSounds(shown.game, groups, queryTerms(groups)).map((s) => s.entry))
+    : null;
+  for (const { fold, summary, one, fill } of folds.values()) {
+    const mine =
+      kept && cardsOf(shown.game, one.maker).filter((e) => kept.has(`${one.maker} ${e.id}`));
+    summary.textContent = makerSummary(one, kept && mine.length);
+    fold.hidden = !!kept && !mine.length;
+    if (kept && mine.length) fold.open = true;
+    else if (!kept && before) fold.open = before.has(one.maker);
+    if (fold.open) fill();
+    rows(fold);
+  }
+  if (!kept) before = null;
+  if (body.querySelector('.sl-play[aria-pressed="true"]')?.closest("[hidden]")) hushSounds();
+  for (const head of body.querySelectorAll(".lib-head")) {
+    let next = head.nextElementSibling,
+      any = false;
+    for (; next && !next.matches(".lib-head"); next = next.nextElementSibling) any ||= !next.hidden;
+    head.hidden = !any;
+  }
+  none.textContent = kept && !kept.size ? UNMATCHED : "";
+}
+
+// a fold's sounds as the filter keeps them, a group hidden where it keeps none of them
+function rows(fold) {
+  for (const row of fold.querySelectorAll(".sl-sound"))
+    row.hidden = !!kept && !kept.has(row.dataset.entry);
+  for (const group of fold.querySelectorAll(".sl-group"))
+    group.hidden = !group.querySelector(".sl-sound:not([hidden])");
 }
 
 // the maker the library is opened at at the top of its list, again as each list above it fills,
 // until the visitor scrolls
 function place() {
   if (moved || !shown) return;
-  body.querySelector(`.lib-maker[data-maker="${CSS.escape(shown.at)}"]`)?.scrollIntoView({
-    block: "start",
-  });
+  folds.get(shown.at)?.fold.scrollIntoView({ block: "start" });
 }
 
 function show() {
@@ -93,17 +148,21 @@ function open({ game = state.data?.id, maker = null, from = null, opener = null 
   if (!state.data || !datasetOf(game)) return;
   openedBy = opener ?? document.activeElement;
   shown = { game, at: maker ?? ABE, open: new Set([ABE, maker].filter(Boolean)) };
+  filter.value = "";
+  before = null;
   if (soundCardsIn()) show();
   else {
     title.textContent = "";
     body.innerHTML = "";
+    folds = new Map();
     loadSoundCards().then((got) => {
       if (shown?.game === game) got ? show() : body.append(line(unlisted("list")));
     });
   }
   if (from) swapDialog(from, overlay, close);
   else openDialog(overlay, close);
-  closeBtn.focus();
+  // focusing a text box would pop the keyboard over the list on touch screens
+  (narrowMQ.matches || tools.hidden ? closeBtn : filter).focus();
 }
 
 function close() {
@@ -123,8 +182,7 @@ export function initSoundLibrary() {
       held = body.contains(document.activeElement) ? document.activeElement : null;
     const sound = held?.dataset.sound,
       maker = held?.closest(".lib-maker")?.dataset.maker;
-    const folds = [...body.querySelectorAll(".lib-maker")];
-    shown.open = new Set(folds.filter((f) => f.open).map((f) => f.dataset.maker));
+    shown.open = new Set([...folds.values()].filter((f) => f.fold.open).map((f) => f.one.maker));
     const lists = shownLists(body);
     render();
     putBack(body, lists);
@@ -133,14 +191,12 @@ export function initSoundLibrary() {
     const again =
       (sound &&
         [...body.querySelectorAll("[data-sound]")].find((b) => b.dataset.sound === sound)) ||
-      (maker &&
-        [...body.querySelectorAll(".lib-maker")]
-          .find((f) => f.dataset.maker === maker)
-          ?.querySelector("summary"));
+      (maker && folds.get(maker)?.summary);
     (again || closeBtn).focus();
   });
   for (const kind of ["wheel", "touchmove", "keydown", "pointerdown"])
     body.addEventListener(kind, () => (moved = true), { passive: true });
+  filter.oninput = () => shown && folds.size && narrow();
   closeBtn.onclick = close;
   overlay.onclick = (e) => {
     if (e.target === overlay) close();

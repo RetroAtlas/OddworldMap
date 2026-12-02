@@ -400,6 +400,7 @@ test("soundcards: a sound every bank where its type stands is silent in is offer
         sounds: [
           {
             key: "AO Box tock",
+            entry: "Box tock",
             label: "As it ticks",
             as: null,
             title: "Tock",

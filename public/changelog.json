@@ -3,6 +3,12 @@
   {
    "date": "2026-12-03",
    "tag": "improved",
+   "title": "Filter the list of every sound",
+   "detail": "A box at the head of the list of a game's sounds narrows it as the search box does: \"zap\" leaves what zaps, from the switches and the electric walls to the Shrykull, each opened at those sounds alone, and \"slig, slog\" what either makes and what the game names after them. Escape clears the box, and clearing it puts the list back as it was."
+  },
+  {
+   "date": "2026-12-03",
+   "tag": "improved",
    "title": "From an object's sounds to every sound of its game",
    "detail": "The foot of an encyclopedia card's Sounds opens the list of every sound the cards play in the card's place, at that kind's own sounds with Abe's open beside them, or for a kind that only makes something else, as an Oddysee Slig spawner its bullets, at what it makes. The back button closes the list with the view where it was."
   },

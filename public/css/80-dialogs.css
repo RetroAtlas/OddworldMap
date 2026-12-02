@@ -452,9 +452,25 @@ kbd {
 #soundLibrary {
   --dialog-w: 520px;
 }
+#soundLibraryTools {
+  padding: 9px 18px;
+  border-bottom: 1px solid var(--line);
+}
+#soundLibraryTools[hidden] {
+  display: none;
+}
+#soundLibraryNone:not(:empty) {
+  margin-top: 6px;
+  color: var(--dim);
+  font-size: 12px;
+}
 .lib-head {
   margin-top: 14px;
   padding-left: 0;
+}
+.lib-head[hidden],
+.sl-sound[hidden] {
+  display: none;
 }
 /* a list of sounds: a group's name over its sounds and any silence they share, each a toggle
    with its notes after, wrapping, or its label where none plays, and whether more are to come */

@@ -177,7 +177,7 @@ test("a fold of the library whose index did not load says to open the list again
 
 test("on a release the library says none plays, and asks for no sound", async ({ page }) => {
   const asked = [];
-  page.on("request", (r) => /sounds/.test(r.url()) && asked.push(r.url()));
+  page.on("request", (r) => /\/sounds[_/]/.test(r.url()) && asked.push(r.url()));
   await library(page, {
     hash: "/#AO/R1/15/9781/786/1.00/jp",
     at: { game: "AO", level: "R1", path: 15 },
@@ -185,6 +185,7 @@ test("on a release the library says none plays, and asks for no sound", async ({
   await expect(page.locator("#soundLibraryBody")).toHaveText(
     "Sounds play on the release the map is built on.",
   );
+  await expect(page.locator("#soundLibraryFilter")).toBeHidden();
   expect(asked).toEqual([]);
 });
 
@@ -305,4 +306,77 @@ test("on a release a card's Sounds offer no link to the library", async ({ page 
   });
   await expect(page.locator(".tc-sounds > summary")).toHaveText("Sounds · none on Japan");
   await expect(page.locator(".tc-library")).toBeHidden();
+});
+
+const fold = (page, maker) => page.locator(`.lib-maker[data-maker="${maker}"]`);
+
+test("the library opens with the keyboard in its filter", async ({ page }) => {
+  await library(page);
+  await expect(page.locator("#soundLibraryFilter")).toBeFocused();
+});
+
+test("a filter hides the makers it keeps none of, and in a maker it keeps some of the sounds it does not", async ({
+  page,
+}) => {
+  await library(page);
+  await page.locator("#soundLibraryFilter").fill("picks");
+  await expect(fold(page, "AbeStart").locator("summary")).toHaveText(/^Abe · 1 of \d+$/);
+  await expect(fold(page, "AbeStart").locator(".sl-sound:not([hidden])")).toHaveCount(1);
+  await expect(fold(page, "Mine")).toBeHidden();
+  await expect(page.locator(".lib-head:not([hidden])")).toHaveCount(0);
+});
+
+test("a filter opens a fold it keeps a sound of, its other sounds hidden as its list fills", async ({
+  page,
+}) => {
+  await library(page);
+  await page.locator("#soundLibraryFilter").fill("ticks down");
+  await expect(fold(page, "TimedMine")).toHaveJSProperty("open", true);
+  await expect(
+    fold(page, "TimedMine").locator(".sl-sound:not([hidden]) [data-sound]"),
+  ).toBeVisible();
+  await expect(fold(page, "TimedMine").locator(".sl-sound:not([hidden])")).toHaveCount(1);
+});
+
+test("a filter that hides a sound cuts it", async ({ page }) => {
+  await library(page);
+  await page.locator(`[data-sound="${PICKS_UP}"]`).click();
+  await expect.poll(async () => (await preview(page)).sounding, POLL).toBe(1);
+  await page.locator("#soundLibraryFilter").fill("zzz");
+  await expect.poll(async () => (await preview(page)).sounding, POLL).toBe(0);
+});
+
+test("a filter that keeps no sound says so", async ({ page }) => {
+  await library(page);
+  await page.locator("#soundLibraryFilter").fill("nothing of the kind");
+  await expect(page.locator("#soundLibraryNone")).toHaveText("No sound by that name.");
+  await expect(page.locator(".lib-maker:not([hidden])")).toHaveCount(0);
+});
+
+test("Escape in a filled filter clears it and closes nothing", async ({ page }) => {
+  await library(page);
+  await page.locator("#soundLibraryFilter").fill("picks");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#soundLibraryFilter")).toHaveValue("");
+  await expect(page.locator("#soundLibraryOverlay")).toHaveClass(/open/);
+});
+
+test("Escape clearing the filter puts the folds back as they stood", async ({ page }) => {
+  await library(page);
+  await page.locator("#soundLibraryFilter").fill("ticks down");
+  await expect(fold(page, "TimedMine")).toHaveJSProperty("open", true);
+  await page.keyboard.press("Escape");
+  await expect(fold(page, "TimedMine")).toHaveJSProperty("open", false);
+  await expect(fold(page, "AbeStart")).toBeVisible();
+  await expect(fold(page, "AbeStart")).toHaveJSProperty("open", true);
+});
+
+test("the library opens again with its filter empty", async ({ page }) => {
+  await library(page);
+  await page.locator("#soundLibraryFilter").fill("picks");
+  await page.locator("#soundLibraryClose").click();
+  await page.locator("#settingsBtn").click();
+  await page.locator("#sLibrary").click();
+  await expect(page.locator("#soundLibraryFilter")).toHaveValue("");
+  await expect(fold(page, "Mine")).toBeVisible();
 });

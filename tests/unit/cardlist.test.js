@@ -149,6 +149,8 @@ test("soundcards: a game's library lists Abe first, then the types the map place
   assert.deepEqual(libraryOf("AE"), [], "a game the catalogue holds nothing of");
   assert.equal(makerSummary(maker("AbeStart", "Abe", 28, 13)), "Abe · 28, 13 on the way");
   assert.equal(makerSummary(maker("bullet", "Bullets", 4)), "Bullets · 4");
+  assert.equal(makerSummary(maker("AbeStart", "Abe", 28, 13), 3), "Abe · 3 of 28", "filtered");
+  assert.equal(makerSummary(maker("AbeStart", "Abe", 28, 13), 0), "Abe · 0 of 28");
   assert.equal(UNPLACED, "Not placed on the map");
   setSoundCards(CARDS);
   for (const game of ["AO", "AE"]) {

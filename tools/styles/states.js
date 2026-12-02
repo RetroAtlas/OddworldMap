@@ -252,6 +252,13 @@ export const states = [
     stands: ["#soundLibrary .lib-head", '.lib-maker[open] .sl-play[aria-pressed="true"]'],
   },
   {
+    name: "the sound library filtered to nothing",
+    screen: WIDE,
+    hash: "#AO/E1/1",
+    steps: [click("#settingsBtn"), click("#sLibrary"), (p) => p.fill("#soundLibraryFilter", "zzz")],
+    stands: "#soundLibraryNone:not(:empty)",
+  },
+  {
     name: "a phone's sound library",
     screen: PHONE,
     hash: "#AO/E1/1",

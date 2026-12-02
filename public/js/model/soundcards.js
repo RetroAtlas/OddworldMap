@@ -275,9 +275,12 @@ export function libraryOf(game) {
 export const libraryAt = (game, type) =>
   makersOf(game, type).find((maker) => cardsOf(game, maker).length) ?? null;
 
-// a maker's fold in a library: its name and how many sounds it lists, and how many are on their way
-export const makerSummary = ({ name, count, later }) =>
-  `${name} · ${count}${later ? `, ${later} on the way` : ""}`;
+// a maker's fold in a library: its name and how many sounds it lists, and how many are on their way,
+// or how many of them a filter keeps
+export const makerSummary = ({ name, count, later }, kept = null) =>
+  kept === null
+    ? `${name} · ${count}${later ? `, ${later} on the way` : ""}`
+    : `${name} · ${kept} of ${count}`;
 
 const placeKey = (lvl, path) => (path.section ? `${lvl.short} ender` : lvl.short);
 
@@ -484,6 +487,9 @@ export const UNPLAYED = {
 // what a list says where its game's index did not load, by what it is a list of
 export const unlisted = (host) => `These sounds did not load. Open the ${host} again to try again.`;
 
+// what a library says where its filter keeps no sound
+export const UNMATCHED = "No sound by that name.";
+
 // what an offline line adds where the device keeps no sound
 export const KEEP = "“Keep the map on this device” in Settings keeps the sounds you play.";
 
@@ -498,7 +504,7 @@ const silentIn = (place) => `silent in ${place}, as in the game`;
 
 // the game's word for each effect of a sound's calls, once: a main table's row by its word alone,
 // none for a row the game leaves unnamed
-const wordsOf = (calls) =>
+export const wordsOf = (calls) =>
   [
     ...new Set(
       calls
@@ -535,6 +541,7 @@ export function cardList(game, type, offer) {
         ];
         return {
           key: unplayed ? `${game} ${type} ${id}` : `${game} ${type} ${id} ${bank}`,
+          entry: `${type} ${id}`,
           label,
           as: as && `(as in ${as})`,
           title,
