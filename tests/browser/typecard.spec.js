@@ -102,6 +102,8 @@ test("a card's Sounds stand closed, and once opened stay open across a reload", 
 test("Tab reaches a card's Sounds from its close button", async ({ page }) => {
   await card(page, "UXB");
   await expect(page.locator("#typeCardClose")).toBeFocused();
+  // the Sounds join the card as the catalogue lands, which may be after the card opens
+  await expect(page.locator(".tc-sounds > summary")).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(page.locator(".tc-sounds > summary")).toBeFocused();
 });
