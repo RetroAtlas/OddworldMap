@@ -26,7 +26,10 @@ const word = (v) => typeof v === "string" && v !== "";
 const record = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 const some = (v, each) => Array.isArray(v) && v.length > 0 && v.every(each);
 const ID = /^[a-z]+(-[a-z]+)*$/;
-const MILESTONE = /^M[1-9]$/;
+// what a pending entry waits for: the milestone that brings it, or what the census or the emit is yet
+// to read, a number the census leaves computed, a word or row read out of a table, a pitch rolled
+// about one its object rolls as it is made, or a pitch read before its table
+const WAITS = /^(M[1-9]|computed|table|made|offtable)$/;
 const PLACE = /^[A-Z0-9]{2}( ender)?$/;
 const LEVEL = /^[A-Z0-9]{2}$/;
 
@@ -52,9 +55,9 @@ function among(v, before) {
   return !!of && ids.length === 2 && Number.isInteger(parted) && ends(before?.at(-1));
 }
 
-// the effects a call may key: its own, or those the dice pick it among
+// the effects a call may key: its own, those the dice pick it among, or none for a call that waits
 export const effectsOf = ({ effect }) =>
-  typeof effect === "string" ? [effect] : (effect.roll ?? effect.of);
+  effect === undefined ? [] : typeof effect === "string" ? [effect] : (effect.roll ?? effect.of);
 
 // the most frames a hold or an interval runs: a voice that goes round, keyed off at the last of them,
 // dies away within the minute a press follows it at the longest release a bank ships
@@ -147,6 +150,14 @@ function sanitizeCall(c) {
   };
 }
 
+// a call an entry waits on, by its row and routine alone, with the word it is handed where it names one
+const waits = (c) =>
+  record(c) &&
+  Object.keys(c).every((k) => ["call", "routine", "word"].includes(k)) &&
+  [c.call, c.routine].every(word) &&
+  CLASS.test(c.routine) &&
+  (c.word === undefined || byte(c.word));
+
 // a field's value a record is to hold, or one of several; a set of them, every one to be held; and
 // a record's condition, one set or any of several
 const holding = (v) => Number.isInteger(v) || some(v, Number.isInteger);
@@ -163,13 +174,16 @@ function sanitizeEntry(e) {
   if (alike !== undefined && !(typeof alike === "string" && ID.test(alike) && alike !== id))
     return null;
   if (!word(label) || !word(group) || (map !== undefined && typeof map !== "boolean")) return null;
-  if (pending !== undefined && !(typeof pending === "string" && MILESTONE.test(pending)))
-    return null;
+  if (pending !== undefined && !(typeof pending === "string" && WAITS.test(pending))) return null;
   if ((pending && map) || (levels && except) || (made !== undefined && !condition(made)))
     return null;
   if ([levels, except].some((v) => v !== undefined && !some(v, (k) => PLACE.test(k)))) return null;
   if (!Array.isArray(calls)) return null;
-  const kept = calls.map(sanitizeCall);
+  const kept = calls.map((c) =>
+    pending && waits(c)
+      ? { call: c.call, routine: c.routine, ...(c.word !== undefined && { word: c.word }) }
+      : sanitizeCall(c),
+  );
   if (kept.includes(null) || (!kept.length && !pending)) return null;
   // a field that names an effect is one the entry's records are held to
   for (const { named } of kept.filter((one) => one.named))

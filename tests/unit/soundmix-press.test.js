@@ -162,8 +162,10 @@ function pressLines(cards) {
   const lines = [];
   for (const [game, types] of Object.entries(cards))
     for (const [type, { sounds: entries }] of Object.entries(types))
-      for (const entry of entries) {
-        const { id } = entry;
+      for (const whole of entries) {
+        const { id } = whole;
+        // a call waited on by its row alone presses as nothing
+        const entry = { ...whole, calls: whole.calls.filter((call) => call.effect !== undefined) };
         const sounds = INDEXES[game];
         const banks = new Set(
           entry.calls.flatMap(effectsOf).flatMap((effect) => sounds.sounds[effect]?.in ?? []),

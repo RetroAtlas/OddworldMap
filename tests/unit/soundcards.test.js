@@ -18,7 +18,7 @@ import {
 import { isDemoPath } from "../../public/js/model/demo.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
 import { CARDS, CENSUS, INDEXES, data, holds, json } from "./soundfiles.js";
-import { fits, plays } from "./soundrows.js";
+import { fits, oneOf, plays } from "./soundrows.js";
 
 // every entry of the shipped catalogue, with its game and type
 const ENTRIES = Object.entries(CARDS).flatMap(([game, types]) =>
@@ -119,6 +119,17 @@ test("soundcards.json: every call of an entry is the census's row it names, ever
       const [at, offset] = call.call.split("@");
       const row = CENSUS[game].calls.find((r) => r.function === at && r.at === Number(offset));
       assert.ok(row, `${where}: no row ${call.call}`);
+      if (call.effect === undefined) {
+        assert.ok(
+          entry.pending &&
+            call.routine === row.routine &&
+            row.owners.some((owner) => owner.startsWith(`${type}: `)) &&
+            (call.word === undefined ||
+              oneOf(row.word).some((v) => v === call.word || typeof v === "string")),
+          `${where}: waits on ${call.call}`,
+        );
+        continue;
+      }
       assert.ok(
         fits({ ...call, object: type, game }, row, CENSUS[game].effects, true),
         `${where}: ${call.call}`,
@@ -176,8 +187,12 @@ test("soundcards.json: every value a census row an entry names lists, as its obj
   for (const game of ["AO", "AE"]) {
     const rows = new Map(CENSUS[game].calls.map((r) => [`${r.function}@${r.at}`, r]));
     const made = new Map();
+    const waiting = new Map();
     for (const { entry } of ENTRIES.filter((e) => e.game === game))
-      for (const call of entry.calls) made.set(call.call, [...(made.get(call.call) ?? []), call]);
+      for (const call of entry.calls) {
+        const held = call.effect === undefined ? waiting : made;
+        held.set(call.call, [...(held.get(call.call) ?? []), call]);
+      }
     const excused = new Set();
     for (const [key, calls] of made) {
       const row = rows.get(key);
@@ -188,6 +203,10 @@ test("soundcards.json: every value a census row an entry names lists, as its obj
           if (calls.some((c) => (f === "effect" ? effectsOf(c).includes(v) : plays(v, c[f]))))
             continue;
           const why = OUT[game][`${key} ${f} ${v}`];
+          // a value the file gives no reason waits with a pending entry that names its row, but a word
+          // other than the one the entry names
+          const waits = (c) => f !== "word" || c.word === undefined || c.word === v;
+          if (why === undefined && (waiting.get(key) ?? []).some(waits)) continue;
           assert.ok(
             UNPLAYED_VALUES.includes(why),
             `${game} ${key}: its ${f} ${v} played by no entry`,
@@ -200,6 +219,42 @@ test("soundcards.json: every value a census row an entry names lists, as its obj
       Object.keys(OUT[game]).filter((k) => k.includes(" ")),
       [...excused].sort(),
       `${game}: out, a value some entry plays or no row lists`,
+    );
+  }
+});
+
+// what each reason a pending entry gives shows in the census's rows of the calls it names: a sequence
+// player, or a class's word the model plays as a sequence, which tools/tests holds; a number left
+// computed or worked out of what its object holds as it moves; a row read out of a table, or a word
+// its routine is handed by a caller reading it out of one;
+// a pitch rolled between ends its object holds as it is made; and a pitch keyed, the console reading
+// it before its pitch table, which no file the site ships holds
+const SEQUENCED = ["seq", "seqsides", "seqvolume"];
+const values = (row) =>
+  ["effect", "word", "volume", "pitch", "row", "left", "right"].flatMap((f) => oneOf(row[f]));
+const made = (v) => typeof v === "string" && /^s16\(roll\([^)]*arg0/.test(v);
+const SHOWN = {
+  M6: (call, row, game) =>
+    SEQUENCED.includes(row.routine) || Object.hasOwn(CENSUS[game].classes, row.routine),
+  computed: (call, row) =>
+    values(row).some((v) => typeof v === "string" && /computed|\[/.test(v) && !made(v)),
+  table: (call, row) =>
+    values(row).some((v) => typeof v === "string" && v.includes("overlay")) ||
+    oneOf(row.word).some((v) => typeof v === "string" && v.includes("arg1")),
+  made: (call, row) => oneOf(row.pitch).some(made),
+  offtable: (call, row) => row.routine === "pitched",
+};
+
+test("soundcards.json: a pending entry waits for what the census writes of a call it names", () => {
+  for (const { game, type, entry } of ENTRIES.filter(({ entry }) => entry.pending)) {
+    // an entry waiting on M5 or naming no call by its row alone holds nothing yet
+    if (entry.pending === "M5" || entry.calls.every((call) => call.effect !== undefined)) continue;
+    const rows = new Map(CENSUS[game].calls.map((r) => [`${r.function}@${r.at}`, r]));
+    const shown = SHOWN[entry.pending];
+    assert.ok(shown, `${game} ${type} ${entry.id}: waits for ${entry.pending}`);
+    assert.ok(
+      entry.calls.some((call) => shown(call, rows.get(call.call), game)),
+      `${game} ${type} ${entry.id}: no call of it shows ${entry.pending}`,
     );
   }
 });

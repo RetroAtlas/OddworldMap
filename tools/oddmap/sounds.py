@@ -55,9 +55,11 @@ def stands(game_key, site=SITE):
 
 
 def effects_of(call):
-    """the sounds a call of an entry may key: its effect, or those the dice
-    pick it among"""
-    effect = call["effect"]
+    """the sounds a call of an entry may key: its effect, those the dice pick
+    it among, or none for a call an entry waits on by its row alone"""
+    effect = call.get("effect")
+    if effect is None:
+        return []
     return [effect] if isinstance(effect, str) else effect.get("roll") or effect["of"]
 
 

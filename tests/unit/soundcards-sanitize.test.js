@@ -353,3 +353,35 @@ test("soundcards: the sanitizer keeps a call of a class's routine whole, its wor
   ])
     assert.deepEqual(sanitizeSoundCards(one(call)), kept(ENTRY), why);
 });
+
+test("soundcards: the sanitizer keeps a pending entry's wait, the milestone that brings it or what the census or the emit is yet to read, with the calls it waits on by their rows alone, or drops the entry", () => {
+  const waiting = {
+    id: "waiting",
+    label: "Waiting",
+    group: "Ticking",
+    pending: "computed",
+    calls: [
+      { call: "f@8", routine: "voice" },
+      { call: "f@9", routine: "seq" },
+      { call: "f@8", routine: "voice", word: 16 },
+    ],
+  };
+  const waits = ["M6", "computed", "table", "made", "offtable"];
+  const whole = kept(
+    ENTRY,
+    ...waits.map((pending, n) => ({ ...waiting, id: `wait-${"abcde"[n]}`, pending })),
+  );
+  assert.deepEqual(sanitizeSoundCards(whole), whole);
+  for (const [bad, why] of [
+    [{ ...waiting, pending: "later" }, "a wait by no word the catalogue knows"],
+    [{ ...waiting, pending: undefined }, "calls by their rows alone in an entry that plays"],
+    [{ ...waiting, calls: [{ call: "f@8", routine: "voice", word: 300 }] }, "a word past a byte"],
+    [
+      { ...waiting, calls: [{ call: "f@8", routine: "voice", volume: 3 }] },
+      "more than a row and a word",
+    ],
+    [{ ...waiting, calls: [{ call: "f@8" }] }, "no routine"],
+    [{ ...waiting, calls: [{ call: "f@8", routine: "Voice" }] }, "a routine by no short name"],
+  ])
+    assert.deepEqual(sanitizeSoundCards(kept(bad, ENTRY)), kept(ENTRY), why);
+});
