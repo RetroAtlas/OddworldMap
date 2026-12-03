@@ -6,6 +6,7 @@ import "../../public/js/engine/motion.js"; // the cycles' statements
 import {
   KEEP,
   LOADING,
+  STORE,
   UNPLAYED,
   cardsOf,
   effectsOf,
@@ -829,4 +830,5 @@ test("soundcards: a card's summary counts the type's sounds in the game in hand,
   assert.equal(unlisted("search"), "These sounds did not load. Search again to try again.");
   assert.equal(LOADING, "Loading sounds…");
   assert.equal(KEEP, "“Keep the map on this device” in Settings keeps the sounds you play.");
+  assert.equal(STORE, "Downloading the game in Settings keeps all its sounds.");
 });

@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 import { DEFAULT_CATS, POLL, seedView, settle, settleArtwork, trackErrors } from "./helpers.js";
+import { camFiles } from "../../public/js/model/model.js";
+import { soundFiles } from "../../public/js/model/soundkeep.js";
 
 const pub = (name) => readFileSync(new URL(`../../public/${name}`, import.meta.url), "utf8");
 const CACHE_NAME = /^const CACHE_NAME = "([^"]+)";$/m.exec(pub("sw.js"))[1];
@@ -222,4 +224,205 @@ test("with the setting switched off, a sound file the worker still answers for i
   }, HUM);
   expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   expect(await kept(page)).toEqual([]);
+});
+
+// every file of Oddysee's sound the lister names, its index's banks' files and their bodies
+const AO_SOUND = (() => {
+  const index = JSON.parse(pub("sounds_ao.json"));
+  const banks = Object.entries(index.banks).map(([bank, file]) => [bank, JSON.parse(pub(file))]);
+  return soundFiles(index, Object.fromEntries(banks));
+})();
+
+test("a game's download stores its sounds beside its artwork", async ({ page }) => {
+  await keeping(page);
+  // the artwork stored already, as files of no bytes, so the download fetches the sounds alone
+  const art = [...camFiles(JSON.parse(pub("map_data_ao.json"))), ...SHEETS];
+  await page.evaluate(
+    async ({ name, files }) => {
+      const cache = await caches.open(name);
+      await Promise.all(
+        files.map((f) => cache.put(new URL(f, location.href).href, new Response(""))),
+      );
+    },
+    { name: CACHE_NAME, files: art },
+  );
+  await page.click("#settingsBtn");
+  const row = page.locator(".ofl-row", { hasText: "Abe's Oddysee" });
+  // the sound left, its banks' files at the typical size of a sound file, is under a megabyte
+  await expect(row.locator(".ofl-stat")).toHaveText(/% stored, under 1 MB left$/);
+  await row.locator(".ofl-go").click();
+  await expect(row.locator(".ofl-stat")).toHaveText("Stored on this device");
+  expect(await kept(page)).toEqual(expect.arrayContaining(AO_SOUND));
+});
+
+// the bucket the worker keeps the page's own files in, by its own name for it
+const SHELL = /^const SHELL = "([^"]+)";$/m.exec(pub("sw.js"))[1];
+const ART = [...camFiles(JSON.parse(pub("map_data_ao.json"))), ...SHEETS];
+const BANKS = Object.values(JSON.parse(pub("sounds_ao.json")).banks);
+
+// files stored in a bucket as files of no bytes, so a download fetches the rest alone
+const seed = (page, name, files) =>
+  page.evaluate(
+    async ({ name, files }) => {
+      const cache = await caches.open(name);
+      await Promise.all(
+        files.map((f) => cache.put(new URL(f, location.href).href, new Response(""))),
+      );
+    },
+    { name, files },
+  );
+const ofl = (page) => page.locator(".ofl-row", { hasText: "Abe's Oddysee" });
+
+test("switching the setting on keeps both games' sound indexes and the sounds' catalogue, though the page's record of what it fetched was full", async ({
+  page,
+}) => {
+  await page.addInitScript(() => performance.setResourceTimingBufferSize(0));
+  await page.goto("/#AO/R1/15/9781/786/1.00");
+  await settle(page, VIEW);
+  await page.evaluate(async () => {
+    await (await import(new URL("js/data/data.js", location.href).href)).loadSounds("AO");
+  });
+  await page.click("#settingsBtn");
+  await page.check("#sCacheMap");
+  await page.click("#settingsClose");
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  const indexes = () =>
+    page.evaluate(async (name) => {
+      if (!(await caches.has(name))) return [];
+      const keys = await (await caches.open(name)).keys();
+      return keys.map((k) => new URL(k.url).pathname.slice(1)).filter((f) => /^sound/.test(f));
+    }, SHELL);
+  await expect
+    .poll(async () => (await indexes()).sort(), POLL)
+    .toEqual(["soundcards.json", "sounds_ae.json", "sounds_ao.json"]);
+});
+
+test("what a row says is left counts the files it misses wherever they stand in its list", async ({
+  page,
+}) => {
+  await keeping(page);
+  await seed(page, CACHE_NAME, ART.slice(200));
+  await seed(page, SOUNDS, AO_SOUND);
+  await page.click("#settingsBtn");
+  await expect(ofl(page).locator(".ofl-stat")).toHaveText(/% stored, about [1-9]\d* MB left$/);
+});
+
+test("a row counts the bodies the banks' files the device keeps name", async ({ page }) => {
+  await page.goto("/#AO/R1/15/9781/786/1.00");
+  await settle(page, VIEW);
+  // kept before the setting is on, so the rows' first listing of the game's sound reads them
+  await seed(page, CACHE_NAME, ART);
+  await page.evaluate(
+    async ({ name, files }) => {
+      const cache = await caches.open(name);
+      for (const f of files) await cache.put(new URL(f, location.href).href, await fetch(f));
+    },
+    { name: SOUNDS, files: BANKS },
+  );
+  await page.click("#settingsBtn");
+  await page.check("#sCacheMap");
+  await expect(ofl(page).locator(".ofl-stat")).toHaveText(/^\d+% stored, /);
+});
+
+test("a release's row lists none of the base's sounds", async ({ page }) => {
+  await page.goto("/#AO/R1/15/2470/180/3.00/jp");
+  await settle(page, VIEW);
+  await page.click("#settingsBtn");
+  await page.check("#sCacheMap");
+  await page.click("#settingsClose");
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  const files = await page.evaluate(async () => {
+    const u = (m) => new URL("js/" + m, location.href).href;
+    const { state } = await import(u("data/state.js"));
+    const { camFiles } = await import(u("model/model.js"));
+    const { loadSprites } = await import(u("data/data.js"));
+    const { releaseSprites } = await import(u("data/release.js"));
+    const set = releaseSprites(await loadSprites("AO"), state.data);
+    return [...camFiles(state.data), ...Object.values(set.sheets)];
+  });
+  await seed(page, CACHE_NAME, files);
+  await page.click("#settingsBtn");
+  const row = page.locator(".ofl-row", { hasText: "AO —" });
+  await expect(row.locator(".ofl-stat")).toHaveText("Stored on this device");
+});
+
+test("a download whose sounds cannot be listed stores its artwork all the same and says so", async ({
+  page,
+  context,
+}) => {
+  await context.route(`**/${BANKS[0]}`, (route) => route.fulfill({ status: 503, body: "" }));
+  await keeping(page);
+  await seed(
+    page,
+    CACHE_NAME,
+    ART.filter((f) => f !== CAMERA),
+  );
+  await page.click("#settingsBtn");
+  await ofl(page).locator(".ofl-go").click();
+  await expect(ofl(page).locator(".ofl-stat")).toHaveText(
+    "The sounds could not be listed: press Download to try again",
+  );
+  const stored = await page.evaluate(
+    async ({ name, file }) =>
+      !!(await (await caches.open(name)).match(new URL(file, location.href).href)),
+    { name: CACHE_NAME, file: CAMERA },
+  );
+  expect(stored).toBe(true);
+});
+
+test("a download after a deploy renamed the banks' files stores the files the new index names", async ({
+  page,
+  context,
+}) => {
+  const index = JSON.parse(pub("sounds_ao.json"));
+  const name = (file) => file.replace(/\.[0-9a-f]{12}\.json$/, ".000000000001.json");
+  const renamed = {
+    ...index,
+    banks: Object.fromEntries(Object.entries(index.banks).map(([b, f]) => [b, name(f)])),
+  };
+  const was = Object.fromEntries(Object.values(index.banks).map((f) => [name(f), f]));
+  let deployed = false;
+  await context.route("**/sounds_ao.json", (route) =>
+    deployed ? route.fulfill({ json: renamed }) : route.continue(),
+  );
+  await context.route("**/sounds/ao/banks/*.json", (route) => {
+    const file = new URL(route.request().url()).pathname.slice(1);
+    if (was[file]) return route.fulfill({ body: pub(was[file]), contentType: "application/json" });
+    return deployed ? route.fulfill({ status: 404, body: "" }) : route.continue();
+  });
+  await keeping(page);
+  await seed(page, CACHE_NAME, ART);
+  await page.click("#settingsBtn");
+  await expect(ofl(page).locator(".ofl-stat")).toHaveText(/% stored/);
+  deployed = true;
+  await ofl(page).locator(".ofl-go").click();
+  await expect(ofl(page).locator(".ofl-stat")).toHaveText("Stored on this device");
+  expect(await kept(page)).toEqual(expect.arrayContaining(Object.values(renamed.banks)));
+});
+
+test("the worker's sound bucket, past its cap, lets go of the files it stored first", async ({
+  page,
+}) => {
+  const MAX = Number(/^const MAX_SOUNDS = (\d+);/m.exec(pub("sw.js"))[1]);
+  const SLACK = Number(/^const TRIM_SLACK = (\d+);/m.exec(pub("sw.js"))[1]);
+  await keeping(page);
+  const old = Array.from(
+    { length: MAX + SLACK },
+    (_, n) => `sounds/ao/${String(n).padStart(12, "0")}.vb`,
+  );
+  // stored one after another, so the first stand oldest
+  await page.evaluate(
+    async ({ name, files }) => {
+      const cache = await caches.open(name);
+      for (const f of files) await cache.put(new URL(f, location.href).href, new Response(""));
+    },
+    { name: SOUNDS, files: old },
+  );
+  await page.evaluate(async (file) => {
+    await (await fetch(file)).blob();
+  }, HUM);
+  await expect.poll(async () => (await kept(page)).length, POLL).toBe(MAX);
+  const held = await kept(page);
+  expect(held).toContain(HUM);
+  expect(held).not.toContain(old[0]);
 });

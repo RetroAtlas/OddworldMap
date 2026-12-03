@@ -495,6 +495,9 @@ export const UNMATCHED = "No sound by that name.";
 // what an offline line adds where the device keeps no sound
 export const KEEP = "“Keep the map on this device” in Settings keeps the sounds you play.";
 
+// what an offline line adds where the device keeps sounds
+export const STORE = "Downloading the game in Settings keeps all its sounds.";
+
 // what a list says while its files are coming
 export const LOADING = "Loading sounds…";
 

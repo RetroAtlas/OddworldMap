@@ -23,7 +23,7 @@ One grid cell = one in-game camera: the viewer lays the games' camera screens ou
 - **Edit objects**: a sandbox on your device for reshaping a path's objects, with undo and what the disc shipped beside every change; edited data says so wherever it shows, and no edit ever travels in a link.
 - **Exports**: a whole path or the current view as an image, with the overlays and route that are on, and any path as the JSON the [AliveTeam level editor](https://github.com/AliveTeam/qt-editor) imports.
 - **Links to everything**: the address always reflects the view, an object has a link of its own that centres and marks it, and an embed mode fits the map into an iframe on a wiki or forum.
-- **Offline**: opt in and the map keeps itself and every screen you visit on the device, or a whole game's artwork in one download, so it opens with no connection.
+- **Offline**: opt in and the map keeps itself and every screen you visit on the device, or a whole game's artwork and sound in one download, so it opens and plays with no connection.
 - **Keyboard and screen reader**: the map, its panels and its toggles work from the keyboard, with the shortcut list in the app; arriving somewhere is spoken, and the map is named rather than left an anonymous picture. On a phone, drag pans, pinch zooms and the panels open as bottom sheets.
 - **What's new**: a dated feed of the map's updates, in the app, marking what you have not seen yet.
 

@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-03",
+   "tag": "improved",
+   "title": "A game's download keeps its sounds",
+   "detail": "With \"Keep the map on this device\" on, a game's download in Settings now stores every sound the encyclopedia cards play beside its artwork, under a megabyte more, so they all play with no connection. A game stored before counts as not quite complete until its sounds are in."
+  },
+  {
+   "date": "2026-12-03",
    "tag": "new",
    "title": "Sounds in search",
    "detail": "The search box finds sounds as well as objects and places: \"picks up\", \"ticks down\" or \"shrykull\" lists what the game does as it makes one, in a Sounds group under the objects it finds, each with a ▶ that plays it right there, as the level you are looking at has it. Clicking a sound opens the encyclopedia card of what makes it at that sound, or, for what the map places nowhere and for the other game's sounds, that game's list of every sound the cards play, once the game has loaded."

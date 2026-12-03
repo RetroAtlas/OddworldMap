@@ -1,12 +1,28 @@
 // Offline storage, the page's half of sw.js: warming the app shell when the
-// setting goes on, and the Settings panel that stores a whole game's artwork in
-// one go, so a place you have never opened still opens with no connection.
+// setting goes on, and the Settings panel that stores a whole game's artwork and
+// sounds in one go, so a place you have never opened still opens with no connection.
 
-import { CAM_FILE_BYTES, MASK_FILE_BYTES, PATCH_FILE_BYTES, SHEET_FILE_BYTES } from "../config.js";
-import { GAME_FILES, GAME_IDS, gamesReleased, loadSprites } from "../data/data.js";
+import {
+  CAM_FILE_BYTES,
+  MASK_FILE_BYTES,
+  PATCH_FILE_BYTES,
+  SHEET_FILE_BYTES,
+  SOUND_FILE_BYTES,
+} from "../config.js";
+import {
+  GAME_FILES,
+  GAME_IDS,
+  SOUND_FILES,
+  gamesReleased,
+  loadBank,
+  loadSounds,
+  loadSprites,
+  soundsHeld,
+} from "../data/data.js";
 import { hasAnyStoredEdits } from "../data/edits.js";
 import { $ } from "../ui/dom.js";
 import { camFiles } from "../model/model.js";
+import { soundFiles } from "../model/soundkeep.js";
 import { releaseSprites } from "../data/release.js";
 import { displayLabel, getSettings } from "../data/settings.js";
 import { MARKER_CACHE, markerReady, workerRegistered } from "./settingsdialog.js";
@@ -19,14 +35,18 @@ const PROGRESS_MS = 120; // redraw pace while files land
 
 const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 const bytesOf = (url) =>
-  /\/sprites\//.test(url)
-    ? SHEET_FILE_BYTES
-    : /_fg\d+(\.[0-9a-f]{12})?\.png$/.test(url)
-      ? MASK_FILE_BYTES
-      : /_\d+_\d+\.[0-9a-f]{12}\.png$/.test(url)
-        ? PATCH_FILE_BYTES
-        : CAM_FILE_BYTES;
+  /\/sounds\//.test(url)
+    ? SOUND_FILE_BYTES
+    : /\/sprites\//.test(url)
+      ? SHEET_FILE_BYTES
+      : /_fg\d+(\.[0-9a-f]{12})?\.png$/.test(url)
+        ? MASK_FILE_BYTES
+        : /_\d+_\d+\.[0-9a-f]{12}\.png$/.test(url)
+          ? PATCH_FILE_BYTES
+          : CAM_FILE_BYTES;
 const estimateMB = (urls) => Math.round(urls.reduce((n, u) => n + bytesOf(u), 0) / 1e6);
+// what a row has left to store, a remainder of no whole megabyte said to be under one
+const left = (urls) => (estimateMB(urls) ? `about ${estimateMB(urls)} MB left` : "under 1 MB left");
 
 // the worker only answers fetches on a page it controls, so nothing is worth
 // downloading until it has one. A first registration's claim() can land after
@@ -61,6 +81,8 @@ async function warmShell() {
     "index.html",
     ...Object.values(GAME_FILES),
     ...GAME_IDS.map((id) => `sprites_${id.toLowerCase()}.json`),
+    ...Object.values(SOUND_FILES),
+    "soundcards.json",
     "releases.json",
     ...state.games
       .filter((G) => G.release)
@@ -77,15 +99,16 @@ async function warmShell() {
   for (const url of urls) fetch(url).catch(() => {});
 }
 
-// what the artwork cache holds right now. Every "cams-" bucket but the marker
-// is artwork: the worker deletes a stale one the moment it activates, so the
-// union is the honest answer at any instant.
+// what the artwork and sound caches hold right now. Every "cams-" bucket but the
+// marker is artwork, and every "sounds-" bucket sound: the worker deletes a stale
+// one the moment it activates, so the union is the honest answer at any instant.
 async function storedUrls() {
   const out = new Set();
   if (!("caches" in window)) return out;
   try {
     for (const name of await caches.keys()) {
-      if (!name.startsWith("cams-") || name === MARKER_CACHE) continue;
+      const kept = name.startsWith("cams-") || name.startsWith("sounds-");
+      if (!kept || name === MARKER_CACHE) continue;
       const cache = await caches.open(name);
       for (const req of await cache.keys()) out.add(req.url);
     }
@@ -105,10 +128,12 @@ const idle = (row) => !row.running && !row.queued;
 const pending = (row) => idle(row) && !complete(row);
 const allUrls = () => [...rows.values()].flatMap((row) => row.urls);
 
-// a game's files as the release in hand draws them: its screens and masks,
-// and its sheets once the sidecar is in, a release's own over the base's
+// a game's files as the release in hand draws them: its screens and masks, its
+// sounds where the release plays them once their files are listed, and its sheets
+// once the sidecar is in, a release's own over the base's
 function listFiles(row) {
   row.urls = camFiles(row.G).map((f) => new URL(f, location.href).href);
+  if (!row.G.release) row.urls.push(...row.sounds);
   if (!row.sprites) return;
   const set = row.G.release ? releaseSprites(row.sprites, row.G) : row.sprites;
   for (const f of Object.values(set.sheets)) {
@@ -122,7 +147,7 @@ function retarget(row, G) {
   row.G = G;
   row.name = displayLabel(G.id, G.game, true);
   row.nameEl.textContent = row.name;
-  row.bar.setAttribute("aria-label", `${row.name} artwork stored`);
+  row.bar.setAttribute("aria-label", `${row.name} artwork and sounds stored`);
   listFiles(row);
 }
 
@@ -153,7 +178,7 @@ function buildRows() {
     bar.setAttribute("role", "progressbar");
     bar.setAttribute("aria-valuemin", "0");
     bar.setAttribute("aria-valuemax", "100");
-    bar.setAttribute("aria-label", `${name.textContent} artwork stored`);
+    bar.setAttribute("aria-label", `${name.textContent} artwork and sounds stored`);
     const fill = document.createElement("i");
     bar.append(fill);
     el.append(name, btn, stat, bar);
@@ -165,6 +190,8 @@ function buildRows() {
       nameEl: name,
       urls: [],
       sprites: null,
+      sounds: [],
+      left: [],
       stat,
       btn,
       bar,
@@ -185,7 +212,8 @@ function buildRows() {
 }
 
 // the sprite sheets are artwork too, listed once a game is on screen: that
-// game asks at the painter's priority, the others behind its cams
+// game asks at the painter's priority, the others behind its cams. Its sounds
+// are listed beside them, off its index and every bank's file it names
 function askSheets() {
   if (!state.data) return;
   for (const row of rows.values()) {
@@ -197,7 +225,42 @@ function askSheets() {
       listFiles(row);
       refresh();
     });
+    listSounds(row).then((listed) => listed && refresh());
   }
+}
+
+// a bank's file as the device keeps it, or none
+async function keptBank(file) {
+  try {
+    const hit = await caches.match(new URL(file, location.href).href);
+    return hit ? await hit.json() : null;
+  } catch {
+    return null;
+  }
+}
+
+// a game's sound files: its banks' files and the bodies of those the device keeps, or of every one
+// where they are asked for, which stores them, by the index the loads end on where a deploy moved it
+// under them; none where the index or a file asked did not load
+async function listSounds(row, ask = false) {
+  let index = await loadSounds(row.id);
+  for (let tries = 0; index && tries < 2; tries++) {
+    const names = Object.keys(index.banks);
+    const files = await Promise.all(
+      names.map((bank) => (ask ? loadBank(index, bank) : keptBank(index.banks[bank]))),
+    );
+    const now = soundsHeld(row.id);
+    if (now && now !== index) {
+      index = now;
+      continue;
+    }
+    if (ask && files.some((file) => !file)) return false;
+    const banks = Object.fromEntries(names.map((bank, n) => [bank, files[n]]));
+    row.sounds = soundFiles(index, banks).map((f) => new URL(f, location.href).href);
+    listFiles(row);
+    return true;
+  }
+  return false;
 }
 
 function render() {
@@ -214,8 +277,7 @@ function render() {
     else if (row.running) row.stat.textContent = `Storing… ${pct(row.done)}%`;
     else if (row.error) row.stat.textContent = row.error;
     else if (complete(row)) row.stat.textContent = "Stored on this device";
-    else if (row.stored)
-      row.stat.textContent = `${pct(row.stored)}% stored, about ${estimateMB(row.urls.slice(row.stored))} MB left`;
+    else if (row.stored) row.stat.textContent = `${pct(row.stored)}% stored, ${left(row.left)}`;
     else row.stat.textContent = `about ${estimateMB(row.urls)} MB`;
   }
   const both = $("oflBoth");
@@ -237,8 +299,10 @@ function scheduleRender() {
 async function refresh() {
   if (!rows.size) return;
   const have = await storedUrls();
-  for (const row of rows.values())
-    row.stored = row.urls.reduce((n, url) => n + (have.has(url) ? 1 : 0), 0);
+  for (const row of rows.values()) {
+    row.left = row.urls.filter((url) => !have.has(url));
+    row.stored = row.urls.length - row.left.length;
+  }
   render();
 }
 
@@ -281,7 +345,7 @@ async function pump() {
     toast(
       complete(row)
         ? `${row.name} is stored on this device`
-        : `${row.name}: some screens could not be stored`,
+        : `${row.name}: some screens or sounds could not be stored`,
     );
   pump();
 }
@@ -309,6 +373,8 @@ async function download(row) {
     row.error = "The sprite sheets could not be listed: reload the page and try again";
     return true;
   }
+  // the artwork is stored whatever the sound's listing comes to, the row saying where it failed
+  const listed = !!row.G.release || (await listSounds(row, true));
   listFiles(row);
   const have = await storedUrls();
   const todo = row.urls.filter((url) => !have.has(url));
@@ -329,6 +395,11 @@ async function download(row) {
     }
   };
   await Promise.all(Array.from({ length: CONCURRENCY }, fetcher));
+  if (!listed)
+    row.error =
+      navigator.onLine === false
+        ? "The sounds could not be listed: try again once you're back online"
+        : "The sounds could not be listed: press Download to try again";
   return row.abort.signal.aborted;
 }
 

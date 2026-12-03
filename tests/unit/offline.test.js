@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { CAM_FILE_BYTES, MASK_FILE_BYTES, SHEET_FILE_BYTES } from "../../public/js/config.js";
 import { camFiles } from "../../public/js/model/model.js";
+import { soundFiles } from "../../public/js/model/soundkeep.js";
 import { materializeRelease } from "../../public/js/data/release.js";
 
 const read = (name) => readFileSync(new URL(`../../public/${name}`, import.meta.url), "utf8");
@@ -178,4 +179,48 @@ test("the worker keeps the sound bucket over a camera stamp, and turning the cac
     "utf8",
   );
   assert.match(settings, /\["cams-", "shell-", "sounds-"\]\.some/);
+});
+
+test("a game's sound files are each bank's file its index names and every body those name, each once", () => {
+  const index = { banks: { A: "banks/A.json", B: "banks/B.json", C: "banks/C.json" } };
+  const banks = {
+    A: { tones: [{ file: "a.vb" }, { file: "b.vb" }, { file: "a.vb" }] },
+    B: { tones: [{ file: "b.vb" }, { file: "c.vb" }] },
+  };
+  assert.deepEqual(soundFiles(index, banks), [
+    "banks/A.json",
+    "a.vb",
+    "b.vb",
+    "banks/B.json",
+    "c.vb",
+    "banks/C.json",
+  ]);
+});
+
+// both games' sound files as the lister names them off the committed indexes and banks' files
+const SOUND = Object.fromEntries(
+  ["ao", "ae"].map((game) => {
+    const index = load(`sounds_${game}.json`);
+    const banks = Object.entries(index.banks).map(([bank, file]) => [bank, load(file)]);
+    return [game, soundFiles(index, Object.fromEntries(banks))];
+  }),
+);
+
+test("every sound file the lister names is on the site, and every file of a game's sound is listed", () => {
+  for (const [game, files] of Object.entries(SOUND)) {
+    for (const f of files) assert.ok(existsSync(new URL(`../../public/${f}`, import.meta.url)), f);
+    const index = load(`sounds_${game}.json`);
+    const bodies = Object.values(index.banks).flatMap((f) => load(f).tones.map((t) => t.file));
+    assert.deepEqual(new Set(files), new Set([...Object.values(index.banks), ...bodies]), game);
+  }
+});
+
+test("both games' sound fits the worker's sound cap, which its comment quotes, and the bucket is trimmed by it", () => {
+  const src = read("sw.js");
+  const cap = Number(/^const MAX_SOUNDS = (\d+);/m.exec(src)[1]);
+  const count = SOUND.ao.length + SOUND.ae.length;
+  assert.ok(count < cap, `${count} sound files under ${cap}`);
+  assert.equal(Number(/complete sound \((\d+) files\)/.exec(src)[1]), count);
+  assert.match(src, /trim\(cache, MAX_SOUNDS\)/);
+  assert.match(src, /^async function trim\(cache, max = MAX_ENTRIES\) \{$/m, "the art by its own");
 });

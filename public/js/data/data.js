@@ -272,15 +272,16 @@ function bankFile(game, bank, file) {
 export function loadBank(sounds, bank) {
   const file = sounds.banks[bank];
   if (typeof file !== "string") return Promise.resolve(null);
-  return bankFile(sounds.game, bank, file).then(
-    (held) =>
-      held ??
-      refreshSounds(sounds).then((fresh) => {
-        const other = fresh?.banks[bank];
-        return typeof other === "string" && other !== file
-          ? bankFile(sounds.game, bank, other)
-          : null;
-      }),
+  // offline a file that did not come is no sign of a newer index, so the one held is kept
+  return bankFile(sounds.game, bank, file).then((held) =>
+    held || globalThis.navigator?.onLine === false
+      ? held
+      : refreshSounds(sounds).then((fresh) => {
+          const other = fresh?.banks[bank];
+          return typeof other === "string" && other !== file
+            ? bankFile(sounds.game, bank, other)
+            : null;
+        }),
   );
 }
 

@@ -50,7 +50,7 @@ Held across them all:
 - **The sounds a record plays as a sequence** (`SND_SEQ_PlaySeq_4CA960`): the Slog's scratch and panting, the Bat's squeak, the Paramites' panting (127), the chant, the doves, on the sequencer of [111](item-111-every-sound-on-demand.md) in the effects' pool of 24, their notes keyed on the effects' bus with each side squared in both games.
 - **A pass's budget**: under a millisecond a frame on the busiest Exoddus path with the CPU slowed four times, and the cost measured on a phone, the effects' voices alone and beside the music's.
 - **What it shares** with [97](item-097-draw-the-shipped-ahead-sprites.md), which draws what the sheets carry ahead of their brains, and with [110](item-110-switches-come-alive.md), whose switches are to bring their own sounds, is settled as it is planned.
-- **Offline and releases**: the sound files are kept offline from the fourth milestone of [111](item-111-every-sound-on-demand.md), and until then a visit offline is silent; a release in hand is silent, the music too, a release's sound being an item of its own.
+- **Offline and releases**: the sound files are kept offline since the fourth milestone of [111](item-111-every-sound-on-demand.md); a release in hand is silent, the music too, a release's sound being an item of its own.
 
 ## Shipped
 

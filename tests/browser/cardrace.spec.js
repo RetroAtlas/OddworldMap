@@ -7,7 +7,8 @@ import { settle } from "./helpers.js";
 const ZONE = { game: "AO", level: "E1", path: 1 };
 const RED_TICK = "AO UXB red E1SNDFX";
 const UNKEPT = "“Keep the map on this device” in Settings keeps the sounds you play.";
-const KEPT = "This sound isn't on this device yet. It plays once you're back online.";
+const KEPT =
+  "This sound isn't on this device yet. It plays once you're back online. Downloading the game in Settings keeps all its sounds.";
 
 const sound = (page, key) => page.locator(`[data-sound="${key}"]`);
 const line = (page) => page.locator(".sl-why");

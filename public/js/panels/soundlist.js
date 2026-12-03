@@ -7,6 +7,7 @@ import { getSettings } from "../data/settings.js";
 import {
   KEEP,
   LOADING,
+  STORE,
   UNPLAYED,
   cardList,
   cardLists,
@@ -32,8 +33,8 @@ function shown(button) {
 
 const mark = () => document.querySelectorAll(".sl-play").forEach(shown);
 
-// an offline line, with how to keep sounds where the device keeps none
-const unkept = (line) => (getSettings().cacheMap ? line : `${line} ${KEEP}`);
+// an offline line, with how to keep sounds, or all of a game's where the device keeps some
+const unkept = (line) => `${line} ${getSettings().cacheMap ? STORE : KEEP}`;
 
 // a failure's line, or the map's having been updated where a file came of another format
 const failing = (game, line) => (soundsOutdated(game) ? UNPLAYED.updated : line);
@@ -131,9 +132,11 @@ function build(groups, sounds, held, quiet, id) {
       row.dataset.entry = sound.entry;
       const own = sound.notes.length ? noted(sound.notes.join(" · "), id) : null;
       const ones = sound.request ? [sound, ...sound.also] : [];
-      const unfiled = ones.every((one) => held.has(one.request.bank))
-        ? null
-        : noted(failing(sounds.game, UNPLAYED.unfiled), id);
+      // offline, the list says once what the device keeps none of
+      const unfiled =
+        ones.every((one) => held.has(one.request.bank)) || navigator.onLine === false
+          ? null
+          : noted(failing(sounds.game, UNPLAYED.unfiled), id);
       unfiled?.classList.add("sl-unfiled");
       for (const one of ones) {
         const banked = one.request.bank;
@@ -198,22 +201,28 @@ export function soundList(G, makers, lvl, path, { host = "card", filled = null }
   list.dataset.key = `${key} ${G.release?.name ?? ""}`;
   const fill = ({ sounds, offers, held }) => {
     why.textContent = "";
+    for (const group of list.querySelectorAll(".sl-group")) group.remove();
     const lists = cardLists(makers.map((maker, n) => cardList(G.id, maker, offers[n])));
     why.before(...build(lists, sounds, held, quiet.id, id));
     filled?.(list);
   };
+  // offline, asked for again once the connection is back
+  const wait = (line) => {
+    why.textContent = unkept(line);
+    for (const other of stalled.keys()) if (!other.isConnected) stalled.delete(other);
+    stalled.set(list, () => ask(true));
+  };
   // an asking begun offline that fails with the connection back is asked again
   const ask = (began = navigator.onLine === false) =>
     listed(G, makers, lvl, path).then((got) => {
+      const offline = navigator.onLine === false;
       if (got) {
         if (got.whole) keep(key, got);
         fill(got);
+        if (!got.whole && offline) wait(UNPLAYED.unheld);
       } else if (soundsOutdated(G.id)) why.textContent = UNPLAYED.updated;
-      else if (navigator.onLine === false) {
-        why.textContent = unkept(UNPLAYED.away);
-        for (const other of stalled.keys()) if (!other.isConnected) stalled.delete(other);
-        stalled.set(list, () => ask(true));
-      } else if (began) ask();
+      else if (offline) wait(UNPLAYED.away);
+      else if (began) ask();
       else why.textContent = unlisted(host);
     });
   if (G.release) why.textContent = UNPLAYED.released;

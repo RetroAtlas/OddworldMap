@@ -34,6 +34,9 @@ const ENABLED = "cams-on";
 // release, which the page can ask for outright; a cap under that would evict
 // the download's own head
 const MAX_ENTRIES = 10000; // ≈400 MB
+// has to clear both games' complete sound (189 files); a body is never retired by name, so this
+// is all that bounds what a run of deploys leaves behind
+const MAX_SOUNDS = 1000; // ≈7 MB
 const TRIM_SLACK = 50; // hysteresis so trim doesn't scan keys() on every put
 
 self.addEventListener("install", () => self.skipWaiting());
@@ -78,10 +81,10 @@ function isShellRequest(request) {
   );
 }
 
-async function trim(cache) {
+async function trim(cache, max = MAX_ENTRIES) {
   const keys = await cache.keys(); // insertion order: oldest first
-  if (keys.length <= MAX_ENTRIES + TRIM_SLACK) return;
-  for (const key of keys.slice(0, keys.length - MAX_ENTRIES)) await cache.delete(key);
+  if (keys.length <= max + TRIM_SLACK) return;
+  for (const key of keys.slice(0, keys.length - max)) await cache.delete(key);
 }
 
 async function retireSheets(cache, request) {
@@ -131,6 +134,7 @@ async function soundResponse(event) {
     try {
       await cache.put(event.request, response.clone());
       event.waitUntil(retireBanks(cache, event.request).catch(() => {}));
+      event.waitUntil(trim(cache, MAX_SOUNDS).catch(() => {}));
     } catch {
       /* the response still counts even if it can't be stored */
     }
