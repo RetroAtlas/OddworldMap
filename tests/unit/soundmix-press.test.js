@@ -297,8 +297,8 @@ test("soundmix: a press is heard through its game's preset at the depth the leve
   }
 });
 
-test("soundmix: a card's sound is heard at a share of none of the reverb, as shipped", () => {
-  assert.equal(REVERB_GAIN, 0);
+test("soundmix: a card's sound is heard at the game's own share of the reverb, as shipped", () => {
+  assert.equal(REVERB_GAIN, 1);
 });
 
 test("soundmix: a press is heard through its reverb at the shipped share, in every bank of both games", () => {

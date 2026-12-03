@@ -265,6 +265,14 @@ test("on Exoddus a key wakes a kept setting's sound, and the UXBs' ticks start v
   expect(errors).toEqual([]);
 });
 
+test("the map sends its voices to no reverb", async ({ page }) => {
+  await atHint(page);
+  await woken(page);
+  expect(await page.evaluate(() => window.__audio.reverbCounts())).toEqual({
+    effects: { made: 0, share: 0, live: 0 },
+  });
+});
+
 for (const [where, link, place] of [
   ["an embed", EMBED, HINT],
   ["a release other than the one the map is built on", EUROPE, HINT],
