@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { matchSounds, soundCandidates } from "../../public/js/data/soundsearch.js";
+import { matchSounds, soundCandidates, soundHits } from "../../public/js/data/soundsearch.js";
 import { UNMATCHED, setSoundCards } from "../../public/js/model/soundcards.js";
 import { parseQuery, queryTerms } from "../../public/js/ui/searchquery.js";
 import { CARDS } from "./soundfiles.js";
@@ -73,5 +73,43 @@ test("soundsearch: an apostrophe typed curly, as a phone's punctuation types it,
   });
   for (const query of ["sleeper's", "sleeper’s", "sleeper‘s"])
     assert.deepEqual(ask("AE", query), ["Slig snores"], query);
+  setSoundCards(null);
+});
+
+test("soundsearch: search's hits are the sounds of the games it reaches that a query matches, none on its way, those answering it best first and of those the game in hand's", () => {
+  const later = {
+    id: "later",
+    label: "As it is pulled again",
+    group: "Clicking",
+    pending: "M5",
+    calls: [],
+  };
+  setSoundCards({
+    AO: { Lever: { sounds: [entry("pulled", "As it is pulled", "Clicking", "LeverPull"), later] } },
+    AE: {
+      Lever: {
+        sounds: [
+          entry("pulled", "As it is pulled", "Clicking", "LeverPull"),
+          entry("yanked", "Pulled", "Clicking", "LeverPull"),
+        ],
+      },
+    },
+  });
+  const hits = (games, query, current) =>
+    soundHits(games, parseQuery(query), queryTerms(parseQuery(query)), current).map(
+      (s) => `${s.game} ${s.entry}`,
+    );
+  assert.deepEqual(hits(["AO", "AE"], "pulled", "AO"), [
+    "AE Lever yanked",
+    "AO Lever pulled",
+    "AE Lever pulled",
+  ]);
+  assert.deepEqual(hits(["AO", "AE"], "pulled", "AE"), [
+    "AE Lever yanked",
+    "AE Lever pulled",
+    "AO Lever pulled",
+  ]);
+  assert.deepEqual(hits(["AO"], "pulled", "AO"), ["AO Lever pulled"], "the games it reaches alone");
+  assert.deepEqual(hits(["AO"], "again", "AO"), [], "none on its way");
   setSoundCards(null);
 });

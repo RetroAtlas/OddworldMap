@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-03",
+   "tag": "new",
+   "title": "Sounds in search",
+   "detail": "The search box finds sounds as well as objects and places: \"picks up\", \"ticks down\" or \"shrykull\" lists what the game does as it makes one, in a Sounds group under the objects it finds, each with a ▶ that plays it right there, as the level you are looking at has it. Clicking a sound opens the encyclopedia card of what makes it at that sound, or, for what the map places nowhere and for the other game's sounds, that game's list of every sound the cards play, once the game has loaded."
+  },
+  {
+   "date": "2026-12-03",
    "tag": "improved",
    "title": "Filter the list of every sound",
    "detail": "A box at the head of the list of a game's sounds narrows it as the search box does: \"zap\" leaves what zaps, from the switches and the electric walls to the Shrykull, each opened at those sounds alone, and \"slig, slog\" what either makes and what the game names after them. Escape clears the box, and clearing it puts the list back as it was."

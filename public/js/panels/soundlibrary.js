@@ -1,6 +1,6 @@
 // A game's library of sounds, a fold a maker, opened by the "soundlibrary-open" window event.
 
-import { $, narrowMQ } from "../ui/dom.js";
+import { $, narrowMQ, searchInput } from "../ui/dom.js";
 import { loadSoundCards } from "../data/data.js";
 import { matchSounds } from "../data/soundsearch.js";
 import { state } from "../data/state.js";
@@ -14,7 +14,7 @@ import {
   soundCardsIn,
   unlisted,
 } from "../model/soundcards.js";
-import { closeDialog, openDialog, swapDialog, trapDialogKeys } from "../ui/dialog.js";
+import { closeDialog, openDialog, refocus, swapDialog, trapDialogKeys } from "../ui/dialog.js";
 import { parseQuery, queryTerms } from "../ui/searchquery.js";
 import { hushIn, hushSounds, putBack, shownLists, soundList } from "./soundlist.js";
 
@@ -76,10 +76,7 @@ function render() {
       const fill = () => {
         if (!fold.querySelector(".sl-list"))
           fold.append(
-            soundList(G, [one.maker], lvl, path, "list", () => {
-              rows(fold);
-              place();
-            }),
+            soundList(G, [one.maker], lvl, path, { host: "list", filled: () => filled(fold) }),
           );
       };
       fold.open = open.has(one.maker);
@@ -121,6 +118,23 @@ function narrow() {
   none.textContent = kept && !kept.size ? UNMATCHED : "";
 }
 
+// a fold's list filled: its sounds as the filter keeps them, the maker opened at placed again and the
+// keyboard on the sound asked for
+function filled(fold) {
+  rows(fold);
+  place();
+  if (shown?.sound) focusSound();
+}
+
+// the keyboard on the sound the library was opened at, once its button stands
+function focusSound() {
+  const at = body.querySelector(`.sl-sound[data-entry="${CSS.escape(shown.sound)}"] [data-sound]`);
+  at?.focus();
+  if (!at || document.activeElement !== at) return;
+  at.scrollIntoView({ block: "nearest" });
+  shown.sound = null;
+}
+
 // a fold's sounds as the filter keeps them, a group hidden where it keeps none of them
 function rows(fold) {
   for (const row of fold.querySelectorAll(".sl-sound"))
@@ -143,11 +157,18 @@ function show() {
   place();
 }
 
-// opened at a maker beside Abe's fold, in the place of a dialog it is opened from where it names one
-function open({ game = state.data?.id, maker = null, from = null, opener = null } = {}) {
+// opened at a maker beside Abe's fold, and at one of its sounds where one is named, in the place of
+// a dialog it is opened from where it names one
+function open({
+  game = state.data?.id,
+  maker = null,
+  sound = null,
+  from = null,
+  opener = null,
+} = {}) {
   if (!state.data || !datasetOf(game)) return;
   openedBy = opener ?? document.activeElement;
-  shown = { game, at: maker ?? ABE, open: new Set([ABE, maker].filter(Boolean)) };
+  shown = { game, at: maker ?? ABE, open: new Set([ABE, maker].filter(Boolean)), sound };
   filter.value = "";
   before = null;
   if (soundCardsIn()) show();
@@ -163,13 +184,14 @@ function open({ game = state.data?.id, maker = null, from = null, opener = null 
   else openDialog(overlay, close);
   // focusing a text box would pop the keyboard over the list on touch screens
   (narrowMQ.matches || tools.hidden ? closeBtn : filter).focus();
+  if (sound) focusSound();
 }
 
 function close() {
   shown = null;
   hushSounds();
   closeDialog(overlay);
-  if (openedBy?.isConnected && openedBy.offsetParent) openedBy.focus();
+  refocus(openedBy, searchInput);
   openedBy = null;
 }
 

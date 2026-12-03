@@ -858,6 +858,23 @@ test("soundcards: from every path of both games a card lists a row for each of i
         }
 });
 
+test("soundcards: a sound voiced alone is voiced as its card voices it among the rest, from no level and from each level's first path of both games", () => {
+  for (const [game, types] of Object.entries(CARDS))
+    for (const [type, { sounds: entries, stands }] of Object.entries(types))
+      for (const [lvl, path] of [[null, null], ...data[game].levels.map((l) => [l, l.paths[0]])]) {
+        const voiced = (some) =>
+          cardSounds(some, INDEXES[game], data[game].levels, type, lvl, path, stands);
+        const whole = voiced(entries);
+        entries.forEach((entry, n) =>
+          assert.deepEqual(
+            voiced([entry]),
+            [whole[n]],
+            `${game} ${type} ${entry.id} ${lvl?.short}`,
+          ),
+        );
+      }
+});
+
 // a body's decoded samples, and the most two runs correlate, one shifted against the other by up to
 // so many samples, over what they share where that is half the shorter: the emit's verdict on two
 // bodies reached another way than its sums

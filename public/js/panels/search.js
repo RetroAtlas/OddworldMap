@@ -5,21 +5,27 @@ import { fieldEntries } from "../model/fields.js";
 import { objectMessages } from "../model/messages.js";
 import { parseQuery, queryTerms, matchesQuery, rankFor } from "../ui/searchquery.js";
 import { matchPlaces } from "../data/placesearch.js";
-import { pendingGames, releaseGames } from "../data/data.js";
+import { soundHits } from "../data/soundsearch.js";
+import { GAME_IDS, loadGame, loadSoundCards, pendingGames, releaseGames } from "../data/data.js";
 import { searchClear, searchInput, searchResults, scopeBar, typingIn } from "../ui/dom.js";
 import { CLOSE_SVG } from "../ui/icons.js";
 import { pathVisible } from "../data/pathvisible.js";
 import { state } from "../data/state.js";
 import { fieldPrefsFor, getSettings } from "../data/settings.js";
-import { jumpToPlace, jumpToTlv } from "../navigation/navigate.js";
+import { addGame, jumpToPlace, jumpToTlv } from "../navigation/navigate.js";
 import { pathIn } from "../model/model.js";
 import { isAdded, isEdited } from "../data/edits.js";
 import { releaseNote } from "../data/release.js";
 import { ADDED_NOTE, EDITED_NOTE } from "../config.js";
+import { LOADING, soundCardsIn, unlisted } from "../model/soundcards.js";
+import { hushStray, soundPress } from "./soundlist.js";
 
 const HIT_CAP = 1500,
   GROUP_MAX = 8;
 let searchTimer = null;
+let cataloguing = false; // a query waiting on the sounds' catalogue to land
+let waiting = null; // the sound's hit a click waits on its game's dataset to open, with what it says
+const naming = new Set(); // each sound's press of the results, to be named again from a new place
 let searchScope = "all"; // all | game | level | path (relative to the current selection)
 
 // one cache per representation and dataset: the blob varies only with the raw
@@ -163,13 +169,88 @@ function placeButton(c, terms) {
   return b;
 }
 
-function renderGroup(label, rows, make) {
+// the types a dataset places, whose sounds' hits open their cards
+const placedCache = new WeakMap();
+function placedIn(G) {
+  let types = placedCache.get(G);
+  if (!types)
+    placedCache.set(
+      G,
+      (types = new Set(G.levels.flatMap((L) => L.paths.flatMap((P) => P.tlvs.map((t) => t.name))))),
+    );
+  return types;
+}
+
+// a sound's hit opens its type's card of the game in hand at the sound, or else its game's library at
+// its maker, once that game's dataset has landed; its press plays it from where its game stands
+function soundRow(s, terms) {
+  const row = document.createElement("div");
+  row.className = "sh-sound";
+  const b = document.createElement("button");
+  b.className = "rowbtn hit";
+  b.dataset.opens = `${s.game} ${s.entry}`;
+  b.innerHTML =
+    `<span class="loc">${s.game} · ${highlight(s.name, terms)}</span> ${highlight(s.label, terms)}` +
+    ` <span class="ex">${highlight(s.group, terms)}</span>`;
+  b.onclick = () => openHit(s, b);
+  row.append(b);
+  const G = s.game === state.data.id ? state.data : state.games.find((g) => g.id === s.game);
+  if (G && !G.release && typeof AudioContext === "function") {
+    const at = () => (G === state.data ? [state.lvl, state.path] : [null, null]);
+    const { press, named } = soundPress(G, s.maker, s.entry, at, searchResults);
+    naming.add(named);
+    row.append(press);
+  }
+  return row;
+}
+
+// a sound's hit opened, or where its game's dataset is still coming, said to wait for it and opened
+// once it lands
+function openHit(s, b) {
+  const G = state.games.find((g) => g.id === s.game);
+  if (G) {
+    waiting = null;
+    const card = s.game === state.data.id && placedIn(state.data).has(s.maker);
+    const detail = card
+      ? { type: s.maker, sound: s.entry, opener: b }
+      : { game: s.game, maker: s.maker, sound: s.entry, opener: b };
+    return window.dispatchEvent(
+      new CustomEvent(card ? "typecard-open" : "soundlibrary-open", { detail }),
+    );
+  }
+  const hit = (waiting = {
+    line: `${s.game} is still loading; this sound opens as soon as it lands.`,
+  });
+  soundLine(hit.line);
+  releaseGames();
+  loadGame(s.game).then((got) => {
+    if (waiting !== hit) return;
+    if (!got) {
+      waiting = { line: `${s.game} did not load. Reload the page to try again.` };
+      return soundLine(waiting.line);
+    }
+    waiting = null;
+    soundLine("");
+    addGame(got);
+    openHit(s, b);
+  });
+}
+
+// the Sounds group's one line, which a press's failure and a hit waiting on its game say
+function soundLine(text) {
+  const why = searchResults.querySelector(".sh-why");
+  if (why) why.textContent = text;
+}
+
+// a group's heading over its first rows, the rest behind a button, `shown` called as they are brought
+function renderGroup(label, rows, make, line = null, shown = null) {
   const head = document.createElement("div");
   head.className = "listhead shead";
   head.innerHTML = `<span>${label}</span><span>${rows.length}</span>`;
   searchResults.appendChild(head);
+  if (line) searchResults.appendChild(line);
   rows.slice(0, GROUP_MAX).forEach((r) => searchResults.appendChild(make(r)));
-  if (rows.length <= GROUP_MAX) return;
+  if (rows.length <= GROUP_MAX) return head;
   const rest = rows.slice(GROUP_MAX);
   const btn = document.createElement("button");
   btn.className = "showmore";
@@ -177,11 +258,28 @@ function renderGroup(label, rows, make) {
   btn.onclick = () => {
     rest.forEach((r) => searchResults.insertBefore(make(r), btn));
     btn.remove();
+    shown?.();
   };
   searchResults.appendChild(btn);
+  return head;
 }
 
 function runSearch(q) {
+  naming.clear();
+  drawResults(q);
+  renameSounds();
+}
+
+// the Sounds group's line, saying what a hit waiting on its game says while it waits
+function groupLine(text = waiting?.line ?? "") {
+  const why = document.createElement("div");
+  why.className = "sl-why sh-why";
+  why.setAttribute("role", "status");
+  why.textContent = text;
+  return why;
+}
+
+function drawResults(q) {
   searchResults.innerHTML = "";
   q = q.trim();
   if (q.length < 2) {
@@ -223,6 +321,22 @@ function runSearch(q) {
     places.push(c);
   }
 
+  // a query run before the catalogue lands is run again as it does, for the sounds it brings
+  if (!soundCardsIn() && !cataloguing) {
+    cataloguing = true;
+    loadSoundCards().then((got) => {
+      cataloguing = false;
+      if (!got) soundLine(unlisted("search"));
+      else if (state.path && searchInput.value.trim().length >= 2) runSearch(searchInput.value);
+    });
+  }
+  const sounds = soundHits(
+    searchScope === "all" ? GAME_IDS : [state.data.id],
+    orGroups,
+    terms,
+    state.data.id,
+  );
+
   // group by context: current path, then current level, then per game
   const groups = [];
   const byKey = {};
@@ -251,9 +365,9 @@ function runSearch(q) {
   const perGame = state.games
     .map((G) => `${G.id} ${hits.filter((h) => h.G === G).length}`)
     .join(" · ");
-  // the Places heading carries its own count, so this one stays about objects,
-  // and has to say so where places are the only thing on screen
-  const none = places.length ? "no object hits" : "no hits";
+  // the Places and Sounds headings carry their own counts, so this one stays about objects,
+  // and has to say so where places or sounds are the only thing on screen or sounds may yet come
+  const none = places.length || sounds.length || !soundCardsIn() ? "no object hits" : "no hits";
   const summary = hits.length
     ? `${hits.length}${hits.length >= HIT_CAP ? "+" : ""} hit${hits.length === 1 ? "" : "s"}` +
       (searchScope === "all" ? ` — ${perGame}` : ` in ${scopeLabel()}`)
@@ -281,6 +395,22 @@ function runSearch(q) {
     more.appendChild(widen);
   }
   searchResults.appendChild(more);
+
+  if (sounds.length) {
+    const row = (s) => soundRow(s, terms);
+    const head = renderGroup("Sounds", sounds, row, groupLine(), renameSounds);
+    // what stands over the sounds says that they are there, with a way down to them
+    if (places.length || hits.length) {
+      const jump = document.createElement("button");
+      jump.className = "showmore";
+      jump.textContent = `${sounds.length} sound${sounds.length === 1 ? "" : "s"} below`;
+      jump.onclick = () => {
+        head.scrollIntoView({ block: "start" });
+        searchResults.querySelector(".sh-sound .hit").focus({ preventScroll: true });
+      };
+      searchResults.prepend(jump);
+    }
+  } else if (!soundCardsIn()) searchResults.appendChild(groupLine(LOADING));
 }
 
 // keyboard: "/" focuses search, Esc clears, arrows walk results, Enter jumps
@@ -323,6 +453,8 @@ function onKey(e) {
     e.preventDefault();
     setActiveHit(activeHit - 1);
   } else if (e.key === "Enter") {
+    // the hit opens what holds the keyboard next, which the key's own press is not to reach
+    e.preventDefault();
     const hits = visibleHits();
     (hits[activeHit] || hits[0])?.click();
   } else {
@@ -330,8 +462,21 @@ function onKey(e) {
   }
 }
 
+// each sound's press of the results named from where its game stands, for rows just drawn, a new place
+// or a connection come back, and a press none of them is the press of any more let go
+function renameSounds() {
+  Promise.all([...naming].map((named) => named())).then(() => hushStray(searchResults));
+}
+
 export function initSearch() {
-  window.addEventListener("selection-changed", updateScopeBar);
+  window.addEventListener("selection-changed", () => {
+    updateScopeBar();
+    renameSounds();
+  });
+  window.addEventListener("online", () => {
+    if (!waiting) soundLine("");
+    renameSounds();
+  });
 
   searchInput.addEventListener("input", () => {
     searchClear.hidden = !searchInput.value;

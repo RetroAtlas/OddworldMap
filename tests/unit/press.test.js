@@ -369,3 +369,31 @@ test("press: a list's press of what it holds stops it, and one no player hears h
   });
   assert.equal(list.answer({ id, state: "ended" }), null, "an answer to a request let go");
 });
+
+test("press: a list holds a sound whose request is still to come in the place of what it held, sending no stop, takes its request as its press, and lets it go where it is waited for again", () => {
+  const sent = [];
+  const list = pressList((detail) => (sent.push(detail), true));
+  list.press("A", { calls: [] });
+  const { id } = list.held();
+  const coming = list.wait("B", "kept");
+  assert.deepEqual(coming, { id: id + 1, key: "B", kept: "kept", coming: true });
+  assert.equal(list.held(), coming);
+  assert.deepEqual(
+    sent,
+    [{ id, calls: [] }],
+    "what sounds is left to the request that takes its place",
+  );
+  assert.equal(list.press("B", { calls: [1] }, "kept"), "pressed", "its request, no second press");
+  assert.deepEqual(list.held(), { id: id + 2, key: "B", kept: "kept" });
+  assert.deepEqual(sent[1], { id: id + 2, calls: [1] });
+  assert.equal(list.wait("B"), null, "a sound in hand waited for is let go");
+  assert.equal(list.held(), null);
+  assert.deepEqual(sent[2], { stop: true });
+  assert.ok(list.wait("C"));
+  assert.equal(list.wait("C"), null, "and so is one still to come");
+  assert.equal(list.held(), null);
+  assert.deepEqual(sent.slice(3), [{ stop: true }]);
+  const other = (list.wait("C"), list.wait("D"));
+  assert.equal(list.held(), other, "another's wait takes the place of one still to come");
+  assert.equal(sent.length, 4);
+});

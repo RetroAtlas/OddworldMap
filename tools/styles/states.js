@@ -107,12 +107,17 @@ const at = (p) => {
 };
 const hover = (p) => p.mouse.move(at(p).x, at(p).y);
 const select = (p) => p.mouse.click(at(p).x, at(p).y);
+// search's hits with each sound's press named, which a sound's row asks the index for as it shows
+const listed = async (p) => {
+  await p.waitForSelector("#searchResults .hit");
+  await p.waitForFunction(() => !document.querySelector("#searchResults .sl-press:empty"));
+};
 // the panels and the hits that carry a path's edit or release marks, then the tip over an object
 const marks = async (p) => {
   await p.keyboard.press("l");
   await p.click("#placeBtn");
   await p.fill("#searchInput", "door");
-  await p.waitForSelector("#searchResults .hit");
+  await listed(p);
   await hover(p);
 };
 const marked = (mark) => ["#camPanel", "#searchResults", "#tip"].map((on) => `${on} .${mark}`);
@@ -162,8 +167,47 @@ export const states = [
     name: "search hits",
     screen: WIDE,
     hash: MI,
-    steps: [(p) => p.fill("#searchInput", "door"), click("#scopeBar button:nth-child(2)")],
+    steps: [(p) => p.fill("#searchInput", "door"), click("#scopeBar button:nth-child(2)"), listed],
     stands: ["#searchResults .hit", "#searchResults .widen"],
+  },
+  {
+    name: "search's sounds",
+    screen: WIDE,
+    hash: "#AO/E1/1",
+    steps: [
+      stall("sounds/ao/*.vb"),
+      (p) => p.fill("#searchInput", "picks up"),
+      listed,
+      click(".sh-sound .sl-play"),
+    ],
+    stands: ['.sh-sound .sl-play[aria-pressed="true"]'],
+  },
+  {
+    name: "a phone's search sounds",
+    screen: PHONE,
+    hash: "#AO/E1/1",
+    steps: [
+      stall("sounds/ao/*.vb"),
+      click("#menuBtn"),
+      (p) => p.fill("#searchInput", "picks up"),
+      listed,
+      click(".sh-sound .sl-play"),
+    ],
+    stands: ['.sh-sound .sl-play[aria-pressed="true"]'],
+  },
+  {
+    name: "search's sound that plays nowhere",
+    screen: WIDE,
+    hash: "#AO/E1/1",
+    steps: [(p) => p.fill("#searchInput", "draws its sling"), listed],
+    stands: [".sh-sound .sl-note"],
+  },
+  {
+    name: "search's sounds that did not load",
+    screen: WIDE,
+    hash: "#AO/E1/1",
+    steps: [garbled("sounds_ao.json"), (p) => p.fill("#searchInput", "picks up")],
+    stands: ["#searchResults .sh-why:not(:empty)"],
   },
   {
     name: "empty panels",

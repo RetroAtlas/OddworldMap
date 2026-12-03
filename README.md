@@ -17,7 +17,7 @@ One grid cell = one in-game camera: the viewer lays the games' camera screens ou
 - **A list for every screen**, grouped by category, and a numbers panel counting the types you pick from one screen up to the whole game.
 - **Follow the way through**: click a door, a well or any other way out to land where it leads, across levels too; connection arrows draw a path's whole circulation, and switch wiring draws what each lever actually does.
 - **Where you are**: the level and path named at every step, with the nickname players gave the place and a note where something about it is odd, and a shuffle to a random screen of either game.
-- **Search across both games**: object names and decoded values, the text on the signs, and the places themselves, down to a single screen.
+- **Search across both games**: object names and decoded values, the text on the signs, the places themselves, down to a single screen, and the sounds the cards play, each playable from its row.
 - **Ruler and route planner**: measure in the games' own units, or plot a route that rides doors and wells onto the paths beyond and travels in the link.
 - **World graph**: the whole game as one diagram, every path a box and every way between two of them a line; click a box to travel there, or save it as SVG or PNG.
 - **Edit objects**: a sandbox on your device for reshaping a path's objects, with undo and what the disc shipped beside every change; edited data says so wherever it shows, and no edit ever travels in a link.

@@ -15,7 +15,7 @@ import { foldOpen, keepFold } from "../data/settings.js";
 import { fieldHelp, unitNote } from "../model/fields.js";
 import { cardsOf, libraryAt, makersOf, soundCardsIn, soundsSummary } from "../model/soundcards.js";
 import { typeProse } from "../model/typeinfo.js";
-import { closeDialog, openDialog, trapDialogKeys } from "../ui/dialog.js";
+import { closeDialog, openDialog, refocus, trapDialogKeys } from "../ui/dialog.js";
 import { hushSounds, putBack, shownLists, soundList } from "./soundlist.js";
 
 const overlay = $("typeCardOverlay"),
@@ -27,7 +27,9 @@ const overlay = $("typeCardOverlay"),
 const GAME_SHORT = { AO: "Oddysee", AE: "Exoddus" };
 
 let openedBy = null, // where focus returns on close
-  shown = null; // the type on the card, for a re-render
+  shown = null, // the type on the card, for a re-render
+  asked = null, // the sound the card was opened at, its Sounds open for that showing until toggled
+  landing = false; // the keyboard to go to that sound as its list first fills
 
 // a game's union of field names for a type, from the data itself
 const fieldsCache = new WeakMap(); // dataset -> Map(type -> Set(field))
@@ -106,13 +108,26 @@ function render(name) {
     foot.hidden = !!G.release;
     foot.onclick = () => library(G.id, libraryAt(G.id, name));
     fold.append(foot);
-    const fill = () => {
-      if (!fold.querySelector(".sl-list")) foot.before(soundList(G, makers, state.lvl, state.path));
+    const filled = () => {
+      if (!landing) return;
+      landing = false;
+      soundButton(asked)?.focus();
     };
-    fold.open = foldOpen("sounds");
+    const fill = () => {
+      if (!fold.querySelector(".sl-list"))
+        foot.before(soundList(G, makers, state.lvl, state.path, { filled }));
+    };
+    // a sound asked for opens the fold for this showing alone, rebuilds among it, its own opening's
+    // toggle not the visitor's
+    let seeded = !!asked && !foldOpen("sounds");
+    fold.open = foldOpen("sounds") || !!asked;
     if (fold.open) fill();
     fold.ontoggle = () => {
-      keepFold("sounds", fold.open);
+      if (seeded) seeded = false;
+      else {
+        asked = null;
+        keepFold("sounds", fold.open);
+      }
       if (fold.open) fill();
       else hushSounds();
     };
@@ -179,20 +194,32 @@ function render(name) {
   body.append(find);
 }
 
-function open(name) {
+// a sound's button on the card, by its maker and entry
+const soundButton = (entry) =>
+  body.querySelector(`.sl-sound[data-entry="${CSS.escape(entry)}"] [data-sound]`);
+
+// opened at a sound where one is named, the keyboard on its button once its list fills
+function open(name, sound = null, opener = null) {
   if (!state.data) return;
-  openedBy = document.activeElement;
+  openedBy = opener ?? document.activeElement;
   shown = name;
+  asked = sound;
+  landing = !!sound;
   render(name);
   openDialog(overlay, close);
   body.scrollTop = 0;
-  closeBtn.focus();
+  const button = sound && soundButton(sound);
+  if (button) landing = false;
+  const at = button || (sound && body.querySelector(".tc-sounds > summary"));
+  (at || closeBtn).focus();
+  at?.scrollIntoView({ block: "nearest" });
 }
 
 // the game's library in the card's place, at a maker's fold, its close returning where the card's would
 function library(game, maker) {
   const opener = openedBy;
-  shown = openedBy = null;
+  shown = openedBy = asked = null;
+  landing = false;
   hushSounds();
   window.dispatchEvent(
     new CustomEvent("soundlibrary-open", { detail: { game, maker, from: overlay, opener } }),
@@ -200,16 +227,18 @@ function library(game, maker) {
 }
 
 function close() {
-  shown = null;
+  shown = asked = null;
+  landing = false;
   hushSounds();
   closeDialog(overlay);
-  // the opener may be gone or hidden by now (its surface re-rendered or closed)
-  if (openedBy?.isConnected && openedBy.offsetParent) openedBy.focus();
+  refocus(openedBy, searchInput);
   openedBy = null;
 }
 
 export function initTypeCard() {
-  window.addEventListener("typecard-open", (e) => open(e.detail.type));
+  window.addEventListener("typecard-open", (e) =>
+    open(e.detail.type, e.detail.sound, e.detail.opener),
+  );
   // the counts are per game, so a dataset landing behind the boot one changes
   // what an open card is claiming. The rebuild empties the scroller, so where the
   // reader had got to, the lists of sounds as they stood, and the keyboard if it

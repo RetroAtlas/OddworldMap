@@ -817,6 +817,7 @@ test("soundcards: a card's summary counts the type's sounds in the game in hand,
     mute: "This browser plays no sound.",
     offline: "This sound isn't on this device yet. It plays once you're back online.",
     away: "These sounds aren't on this device yet. They list once you're back online.",
+    unheld: "These sounds aren't on this device yet. They play once you're back online.",
     unloaded: "This sound did not load. Press it again to try again.",
     unfiled: "This sound did not load. Press it to try again.",
     undrawable: "This sound cannot be played.",
@@ -825,6 +826,7 @@ test("soundcards: a card's summary counts the type's sounds in the game in hand,
   });
   assert.equal(unlisted("card"), "These sounds did not load. Open the card again to try again.");
   assert.equal(unlisted("list"), "These sounds did not load. Open the list again to try again.");
+  assert.equal(unlisted("search"), "These sounds did not load. Search again to try again.");
   assert.equal(LOADING, "Loading sounds…");
   assert.equal(KEEP, "“Keep the map on this device” in Settings keeps the sounds you play.");
 });

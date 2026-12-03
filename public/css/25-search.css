@@ -57,6 +57,66 @@
   color: var(--dim);
   overflow-wrap: anywhere;
 }
+/* a sound's hit with the press that plays it in place, a note under both where none can: the press
+   keeps its place before it is named and takes the whole strip beside its hit */
+.sh-sound {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: 2px;
+}
+.sh-sound > .hit {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+.sh-sound .sl-press {
+  display: contents;
+}
+.sh-sound .sl-press:empty {
+  display: block;
+  flex: none;
+  width: 26px;
+  min-height: 20px;
+}
+.sh-sound .sl-play {
+  flex: none;
+  width: 26px;
+  min-height: 20px;
+  padding: 0;
+  background: none;
+  border-color: transparent;
+  text-align: center;
+}
+.sh-sound .sl-play::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 26px;
+}
+.sh-sound .sl-glyph {
+  margin-right: 0;
+}
+/* a touch screen's hover stays on what was last tapped */
+@media (hover: none) {
+  .sh-sound .sl-play:not([aria-pressed="true"]):hover {
+    border-color: transparent;
+  }
+}
+.sh-sound .sl-note {
+  flex-basis: 100%;
+  margin: 0 8px 4px;
+}
+/* the Sounds group's one line, under its heading */
+#searchResults .sh-why {
+  margin: 0 8px 6px;
+}
+#searchResults .sh-why:empty {
+  display: none;
+}
 #searchResults .more {
   color: var(--dim);
   font-size: 11px;

@@ -21,7 +21,7 @@ import { pressList, ready } from "../ui/audio.js";
 const landed = new Map(); // a list's files once they are in, by its game, type and place, so it stands at once
 const stalled = new Map(); // each list whose files failed with no connection, to its asking of them again
 let presses = null;
-let named = 0; // the headings and notes given an id, which their buttons point at
+let named = 0; // the lists made, each naming its headings and notes, which its buttons point at
 
 // a button as the request in hand leaves it: pressed, its glyph a stop, or not
 function shown(button) {
@@ -77,10 +77,10 @@ export function hushIn(part) {
   if (part.querySelector('.sl-play[aria-pressed="true"]')) hushSounds();
 }
 
-function noted(text) {
+function noted(text, id) {
   const note = document.createElement("span");
   note.className = "sl-note";
-  note.id = `sl-note-${++named}`;
+  note.id = id("note");
   note.textContent = text;
   return note;
 }
@@ -112,34 +112,35 @@ function button({ key, label, named, as, title }, request, described) {
 // a button for each other recording of it, each press asking of the index and the file of the bank
 // its sound is voiced in, a sound with no
 // note described by the list's quiet element
-function build(groups, sounds, held, quiet) {
+function build(groups, sounds, held, quiet, id) {
   return groups.map(({ name, note, sounds: listed }) => {
     const group = document.createElement("div");
     group.className = "sl-group";
     group.setAttribute("role", "group");
     const head = document.createElement("div");
     head.className = "sl-ghead";
-    head.id = `sl-group-${++named}`;
+    head.id = id("group");
     head.textContent = name;
     group.setAttribute("aria-labelledby", head.id);
     group.append(head);
-    const shared = note && noted(note);
+    const shared = note && noted(note, id);
     if (shared) group.append(shared);
     for (const sound of listed) {
       const row = document.createElement("div");
       row.className = "sl-sound";
       row.dataset.entry = sound.entry;
-      const own = sound.notes.length ? noted(sound.notes.join(" · ")) : null;
+      const own = sound.notes.length ? noted(sound.notes.join(" · "), id) : null;
       const ones = sound.request ? [sound, ...sound.also] : [];
       const unfiled = ones.every((one) => held.has(one.request.bank))
         ? null
-        : noted(failing(sounds.game, UNPLAYED.unfiled));
+        : noted(failing(sounds.game, UNPLAYED.unfiled), id);
       unfiled?.classList.add("sl-unfiled");
       for (const one of ones) {
         const banked = one.request.bank;
         const described = [own, held.has(banked) ? null : unfiled, shared].filter(Boolean);
         const request = { sounds, ...one.request, named: banked, bank: held.get(banked) };
-        row.append(button(one, request, described.length ? described.map((n) => n.id) : [quiet]));
+        const by = described.length ? described.map((n) => n.id) : [quiet];
+        row.append(button(one, request, by));
       }
       if (!sound.request) {
         const unplayed = document.createElement("span");
@@ -177,7 +178,7 @@ async function listed(G, makers, lvl, path) {
 }
 
 // the sounds of makers as a card offers them from a place or none, filled once their files are in
-export function soundList(G, makers, lvl, path, host = "card", filled = null) {
+export function soundList(G, makers, lvl, path, { host = "card", filled = null } = {}) {
   const list = document.createElement("div");
   list.className = "sl-list";
   list.dataset.game = G.id;
@@ -186,15 +187,19 @@ export function soundList(G, makers, lvl, path, host = "card", filled = null) {
   why.setAttribute("role", "status");
   // what a button with no note is described by, so its title is its hover's alone
   const quiet = document.createElement("span");
-  quiet.id = `sl-quiet-${++named}`;
+  // a list's ids its own, whatever order the lists beside it fill in
+  const at = ++named;
+  let given = 0;
+  const id = (kind) => `sl-${at}-${kind}-${++given}`;
+  quiet.id = `sl-${at}-quiet`;
   quiet.hidden = true;
   list.append(why, quiet);
   const key = `${G.id} ${makers.join(",")} ${lvl?.short} ${path?.id}`;
   list.dataset.key = `${key} ${G.release?.name ?? ""}`;
   const fill = ({ sounds, offers, held }) => {
     why.textContent = "";
-    const lists = makers.map((maker, n) => cardList(G.id, maker, offers[n]));
-    why.before(...build(cardLists(lists), sounds, held, quiet.id));
+    const lists = cardLists(makers.map((maker, n) => cardList(G.id, maker, offers[n])));
+    why.before(...build(lists, sounds, held, quiet.id, id));
     filled?.(list);
   };
   // an asking begun offline that fails with the connection back is asked again
@@ -230,6 +235,99 @@ export function putBack(part, lists) {
     const kept = lists.get(fresh.dataset.key);
     if (kept && kept !== fresh) fresh.replaceWith(kept);
   }
+}
+
+// one sound of a maker's as a card lists it from a place, by the index, voiced alone
+const listingOf = (G, maker, entry, sounds, lvl, path) =>
+  cardList(
+    G.id,
+    maker,
+    cardSounds(
+      cardsOf(G.id, maker).filter(({ id }) => `${maker} ${id}` === entry),
+      sounds,
+      pristineLevels(G),
+      maker,
+      lvl,
+      path,
+      standsOf(G.id, maker),
+    ),
+  )
+    .flatMap((group) => group.sounds)
+    .find((sound) => sound.entry === entry);
+
+// what keeps a sound from being named where its game's index did not come
+const listless = (G) =>
+  soundsOutdated(G.id)
+    ? UNPLAYED.updated
+    : navigator.onLine === false
+      ? unkept(UNPLAYED.unheld)
+      : unlisted("search");
+
+// one sound's press as search offers it beside its hit: a glyph named for the level it plays as in
+// from where its game stands, `at` giving that place, resolved again as it is pressed, or the note of
+// a sound no level's sounds hold; what keeps it from playing is said on the line `holder` holds
+export function soundPress(G, maker, entry, at, holder) {
+  const press = document.createElement("span");
+  press.className = "sl-press";
+  const made = document.createElement("button");
+  made.type = "button";
+  made.className = "sl-play";
+  const glyph = document.createElement("span");
+  glyph.className = "sl-glyph";
+  glyph.setAttribute("aria-hidden", "true");
+  made.append(glyph);
+  // the sound from where its game stands now, the button named for it
+  const now = (sounds) => {
+    const sound = listingOf(G, maker, entry, sounds, ...at());
+    if (!sound.request) {
+      const note = document.createElement("span");
+      note.className = "sl-note";
+      note.textContent = sound.notes.join(" · ");
+      press.replaceChildren(note);
+      return null;
+    }
+    made.dataset.sound = sound.key;
+    const play = sound.as ? `Play ${sound.as.slice(1, -1)}` : "Play";
+    made.title = [play, sound.title].join(" · ");
+    made.setAttribute("aria-label", sound.as ? `${sound.label} ${sound.as}` : sound.label);
+    shown(made);
+    if (made.parentNode !== press) press.replaceChildren(made);
+    return sound;
+  };
+  const named = () =>
+    loadSounds(G.id).then((sounds) => (sounds ? now(sounds) : say(holder, listless(G))));
+  made.onclick = async () => {
+    ready();
+    say(holder, "");
+    // in hand while its files come, so a second press lets it go and another's takes its place
+    const mine = presses.wait(made.dataset.sound, holder);
+    mark();
+    if (!mine) return;
+    const sounds = await loadSounds(G.id);
+    const sound = sounds && now(sounds);
+    const bank = sound ? await loadBank(sounds, sound.request.bank) : null;
+    if (presses.held() !== mine) return;
+    if (!bank) {
+      hushSounds();
+      if (!sounds) return say(holder, listless(G));
+      if (!sound) return;
+      const why = navigator.onLine === false ? unkept(UNPLAYED.offline) : UNPLAYED.unfiled;
+      return say(holder, failing(G.id, why));
+    }
+    const request = { sounds, ...sound.request, named: sound.request.bank, bank };
+    const asked = presses.press(sound.key, request, holder);
+    mark();
+    if (asked === "unheard") say(holder, UNPLAYED.mute);
+  };
+  return { press, named };
+}
+
+// a press a part holds that none of its buttons is the press of any more, let go
+export function hushStray(part) {
+  const held = presses?.held();
+  if (held?.kept !== part) return;
+  for (const made of part.querySelectorAll(".sl-play")) if (made.dataset.sound === held.key) return;
+  hushSounds();
 }
 
 // a list's files kept for its place, and those kept by an index no longer its game's let go

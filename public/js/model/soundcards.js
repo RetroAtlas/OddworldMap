@@ -477,6 +477,7 @@ export const UNPLAYED = {
   mute: "This browser plays no sound.",
   offline: "This sound isn't on this device yet. It plays once you're back online.",
   away: "These sounds aren't on this device yet. They list once you're back online.",
+  unheld: "These sounds aren't on this device yet. They play once you're back online.",
   unloaded: "This sound did not load. Press it again to try again.",
   unfiled: "This sound did not load. Press it to try again.",
   undrawable: "This sound cannot be played.",
@@ -484,8 +485,9 @@ export const UNPLAYED = {
   released: "Sounds play on the release the map is built on.",
 };
 
-// what a list says where its game's index did not load, by what it is a list of
-export const unlisted = (host) => `These sounds did not load. Open the ${host} again to try again.`;
+// what a list says where its game's index did not load, by what holds it: a card, the list or search
+export const unlisted = (host) =>
+  `These sounds did not load. ${host === "search" ? "Search" : `Open the ${host}`} again to try again.`;
 
 // what a library says where its filter keeps no sound
 export const UNMATCHED = "No sound by that name.";

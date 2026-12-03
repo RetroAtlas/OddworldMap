@@ -33,6 +33,17 @@ export function swapDialog(from, to, close) {
   if (dialogClose) dialogClose = close;
 }
 
+// the keyboard back on what opened a dialog where it still stands in view, or where it has left the
+// page on what now stands for it by the mark it carries, else on the stand-in for a marked one
+export function refocus(opener, standIn = null) {
+  const mark = opener?.dataset?.opens;
+  const now = opener?.isConnected
+    ? opener
+    : mark && document.querySelector(`[data-opens="${CSS.escape(mark)}"]`);
+  if (now?.offsetParent) now.focus();
+  else if (mark) standIn?.focus();
+}
+
 export function closeDialog(overlay) {
   overlay.classList.remove("open");
   if (!dialogClose) return;

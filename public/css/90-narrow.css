@@ -49,6 +49,31 @@
   .sl-play {
     min-height: 44px;
   }
+  .sh-sound {
+    align-items: center;
+  }
+  .sh-sound > .hit {
+    align-self: stretch;
+  }
+  .sh-sound .sl-play,
+  .sh-sound .sl-play::after,
+  .sh-sound .sl-press:empty {
+    width: 44px;
+  }
+  .sh-sound .sl-play,
+  .sh-sound .sl-press:empty {
+    min-height: 44px;
+  }
+  .sh-sound .sl-play,
+  .sh-sound .sl-play:hover,
+  .sh-sound .sl-play[aria-pressed="true"] {
+    border-color: transparent;
+  }
+  .sh-sound .sl-play[aria-pressed="true"] .sl-glyph {
+    outline: 1px solid var(--accent);
+    outline-offset: 6px;
+    border-radius: 3px;
+  }
   .overlay {
     padding: 10px;
     align-items: end;

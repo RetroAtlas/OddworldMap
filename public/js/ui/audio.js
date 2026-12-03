@@ -181,7 +181,8 @@ export function armAudio(wanted, { level, hertz }) {
 
 let asked = 0; // the requests made on the page, by the last one's id
 
-// what a list asks of a player, send saying whether one heard it, and the answers it takes
+// what a list asks of a player, send saying whether one heard it, the sound it holds ahead of a request
+// a file is still to bring, and the answers it takes
 export function pressList(send) {
   let held = null;
   function stop() {
@@ -192,8 +193,15 @@ export function pressList(send) {
   return {
     held: () => held,
     stop,
-    press(key, request, kept = null) {
+    wait(key, kept = null) {
       if (held?.key === key) {
+        stop();
+        return null;
+      }
+      return (held = { id: ++asked, key, kept, coming: true });
+    },
+    press(key, request, kept = null) {
+      if (held?.key === key && !held.coming) {
         stop();
         return "stopped";
       }
