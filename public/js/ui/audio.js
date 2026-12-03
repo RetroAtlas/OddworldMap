@@ -217,6 +217,7 @@ export function mixer(context, { level = 1 } = {}) {
 
 let page = null; // the page's mixer, from the gesture that makes its context
 let armed = null;
+let added = null; // the worklets the page's context runs, added as it is made and again after a failure
 
 // the page's mixer while its context runs, else none: no voice starts on a context at rest
 export const audio = () => (page?.context.state === "running" ? page : null);
@@ -228,14 +229,29 @@ export const reverbCounts = () => page?.sending() ?? {};
 export const playedOn = (name) => page?.played(name) ?? null;
 export const ducked = () => page?.ducked() ?? false;
 
-// the page's mixer once its context runs, the context made, once, and set running: a gesture's own
-// handler calls it ahead of anything it awaits, and none answers where the browser plays no sound
+// whether the worklets the page is armed with are in its context, added once it is made and asked
+// again at the next ask after an add that failed
+export function worklets() {
+  if (!page || !armed.worklets.length) return Promise.resolve(false);
+  added ??= Promise.resolve()
+    .then(() => Promise.all(armed.worklets.map((url) => page.context.audioWorklet.addModule(url))))
+    .then(
+      () => true,
+      () => ((added = null), false),
+    );
+  return added;
+}
+
+// the page's mixer once its context runs, the context made, once, its worklets added as it is and
+// waited on by none, and set running: a gesture's own handler calls it ahead of anything it awaits,
+// and none answers where the browser plays no sound
 export function ready() {
   try {
     page ??= mixer(new AudioContext({ sampleRate: armed.hertz }), { level: armed.level });
   } catch {
     return Promise.resolve(null);
   }
+  worklets();
   if (page.context.state === "running") return Promise.resolve(page);
   return page.context.resume().then(audio, () => null);
 }
@@ -254,8 +270,8 @@ function shown() {
 }
 
 // wired in the capture phase, so ahead of whatever stops a key and is wired after this call
-export function armAudio(wanted, { level, hertz }) {
-  armed = { wanted, level, hertz };
+export function armAudio(wanted, { level, hertz, worklets = [] }) {
+  armed = { wanted, level, hertz, worklets };
   for (const type of GESTURES)
     window.addEventListener(type, gesture, { capture: true, passive: true });
   document.addEventListener("visibilitychange", shown);
@@ -267,8 +283,8 @@ let asked = 0; // the requests made on the page, by the last one's id
 // a file is still to bring, and the answers it takes
 export function pressList(send) {
   let held = null;
+  // whatever is in hand let go, and whatever it left ringing with it
   function stop() {
-    if (!held) return;
     held = null;
     send({ stop: true });
   }
@@ -302,25 +318,36 @@ export function pressList(send) {
 }
 
 const later = () => new Promise((go) => setTimeout(go));
+const after = (ms) => new Promise((go) => setTimeout(go, ms));
 
-// a list's player, over the page's mixer, each voice's bytes and its buffer drawn of them, what a
-// request plays, the audio session and the turn waited ahead of each voice's draw
+// a list's player, over the page's mixer and whether its worklets are in, each voice's bytes and its
+// buffer drawn of them, what a request plays, the reverb made of what it is heard through, the audio
+// session, the turn waited ahead of each voice's draw and a wait of milliseconds: the most a press
+// waits for its reverb past its own draws, and how long a reverb rings on past a press's voices
 export function pressPlayer({
   ready,
+  worklets = () => Promise.resolve(false),
   bodies,
   drawn,
   voicesOf,
+  reverb = null,
   session,
   online,
   said,
   turn = later,
+  wait = after,
+  bound = 0,
+  tail = 0,
 }) {
   let current = 0;
   let voices = null;
   let ducking = null;
+  let sent = null; // the mixer a request's reverb stands on and the key it stands under there
+  let ringing = null; // the tail a press's reverb rings on with past its voices
   let was = null; // the session's type before a press set it, while one is in hand
 
-  // so that a press plays through a phone's silent switch, from the first request to the last
+  // so that a press plays through a phone's silent switch, from the first request to the last and
+  // through the tail the last leaves ringing
   function hearable(on) {
     if (!session || on === (was !== null)) return;
     const to = on ? "playback" : was;
@@ -347,7 +374,24 @@ export function pressPlayer({
   function rest() {
     ducking?.duck(false);
     ducking = null;
-    hearable(false);
+    if (!ringing) hearable(false);
+  }
+
+  // a reverb's tail cut, nothing sounding once let go
+  function quiet() {
+    sent?.mix.bus(PREVIEW).send(0);
+    sent = null;
+    ringing = null;
+  }
+
+  // the session kept through the tail a press's reverb rings on with, until it has rung out
+  function ringOut() {
+    const held = (ringing = {});
+    wait(tail).then(() => {
+      if (ringing !== held) return;
+      ringing = null;
+      if (!current) hearable(false);
+    });
   }
 
   function fail(id, why) {
@@ -358,13 +402,28 @@ export function pressPlayer({
     said(id, "failed", why);
   }
 
-  // the context woken ahead of any wait, while the gesture that made the request still stands
+  // the context woken ahead of any wait, while the gesture that made the request still stands, and the
+  // reverb sent to once the worklets are in, ahead of the bodies' wait and the draws, so that its
+  // network runs by the time the voices start or the press plays dry
   async function sound(id, request) {
     const woken = ready();
     const asking = voicesOf(request);
     const landing = asking.voices.map((voice) => bodies(voice));
     const mix = await woken;
     if (!mix) return fail(id, "mute");
+    const bus = mix.bus(PREVIEW);
+    bus.level(asking.level);
+    const through = reverb && asking.reverb;
+    const fed = asking.voices.some((voice) => voice.wet);
+    let waited = false;
+    const hearing =
+      fed &&
+      through &&
+      worklets().then((armed) => {
+        if (!armed || waited || id !== current) return false;
+        sent = { mix, key: through.key };
+        return bus.send(through.share, through.key, (context) => reverb(context, through));
+      });
     const buffers = [];
     for (const [n, voice] of asking.voices.entries()) {
       const bytes = await landing[n];
@@ -377,8 +436,17 @@ export function pressPlayer({
         return fail(id, "undrawable");
       }
     }
-    const bus = mix.bus(PREVIEW);
-    bus.level(asking.level);
+    // a press that sends its reverb no voice makes none and leaves its bank's own to ring
+    const wet = hearing
+      ? await Promise.race([hearing, wait(bound).then(() => false)])
+      : through && sent?.key === through.key;
+    waited = true;
+    if (id !== current) return;
+    if (!wet) {
+      bus.send(0);
+      sent = null;
+      ringing = null;
+    }
     // every voice pinned to one time, so that a callback falling among their starts parts none, and
     // a voice's start counted in frames at its body's rate from there
     const at = (mix.context?.currentTime ?? 0) + LEAD;
@@ -399,13 +467,14 @@ export function pressPlayer({
     if (id !== current) return;
     voices = null;
     letGo();
+    if (wet) ringOut();
     rest();
   }
 
   // a request takes the place of whatever was in hand, the session and the duck standing as they are
   function heard(detail) {
     letGo();
-    if (detail.stop) return rest();
+    if (detail.stop) return (quiet(), rest());
     const id = (current = detail.id);
     hearable(true);
     sound(id, detail).catch(() => fail(id, "unloaded"));
@@ -413,6 +482,7 @@ export function pressPlayer({
 
   function hush() {
     letGo();
+    quiet();
     rest();
   }
 

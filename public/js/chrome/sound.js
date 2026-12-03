@@ -1,10 +1,11 @@
 // The live map heard: a pass a frame, the files a path sounds from, each body kept as the promise of
 // its buffer, and the setting's line.
 
-import { SOUND_GAIN } from "../config.js";
+import { REVERB_GAIN, SOUND_GAIN } from "../config.js";
 import { loadBank, loadBytes, loadSounds, refreshSounds, soundsOutdated } from "../data/data.js";
 import { getSettings } from "../data/settings.js";
 import { LAYOUT, state } from "../data/state.js";
+import { MODULE } from "../engine/reverb.js";
 import { HERTZ, decode } from "../engine/spu.js";
 import { bankOf, soundless } from "../model/soundcards.js";
 import { stepped } from "../painter/spritepaint.js";
@@ -214,7 +215,7 @@ function sync() {
 
 export function initSound() {
   passed = newMemo();
-  armAudio(wanted, { level: SOUND_GAIN, hertz: HERTZ });
+  armAudio(wanted, { level: SOUND_GAIN, hertz: HERTZ, worklets: REVERB_GAIN > 0 ? [MODULE] : [] });
   window.addEventListener("frame-due", pass);
   window.addEventListener("clock-changed", clocked);
   window.addEventListener("selection-changed", sync);

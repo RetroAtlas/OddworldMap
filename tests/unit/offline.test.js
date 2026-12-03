@@ -170,6 +170,16 @@ test("the worker reads each sound file as its game's and a bank's file as its ba
   for (const f of allReleaseFiles()) assert.equal(rule.exec(`/${f}`), null, f);
 });
 
+// the reverb's worklet, which a context fetches apart from the page's own imports, is to be served by
+// the worker's rule for the page's modules, so that a map kept on the device keeps it too
+test("the worker serves the reverb's worklet by its rule for the page's own modules", () => {
+  const src = read("sw.js");
+  const shell = new RegExp(/^ +\/(.+)\/\.test\(url\.pathname\) \|\|$/m.exec(src)[1]);
+  const sound = new RegExp(/^const SOUND_FILE =\s*\/(.+)\/;$/m.exec(src)[1]);
+  assert.ok(shell.test("/js/engine/reverb.js"));
+  assert.equal(sound.exec("/js/engine/reverb.js"), null);
+});
+
 // turning the setting off is to leave nothing the worker stored
 test("the worker keeps the sound bucket over a camera stamp, and turning the cache off sweeps it", () => {
   const src = read("sw.js");

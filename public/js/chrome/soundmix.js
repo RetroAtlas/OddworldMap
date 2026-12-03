@@ -1,6 +1,6 @@
 // The listener a view elects, the zoom's gain, a page's silences and a pass over a paint's records.
 
-import { LOGIC_FPS, PREVIEW_GAIN, SOUND_GRID, SPRITE_ZOOM } from "../config.js";
+import { LOGIC_FPS, PREVIEW_GAIN, REVERB_GAIN, SOUND_GRID, SPRITE_ZOOM } from "../config.js";
 import { SOUNDS } from "../engine/brains.js";
 import { audible, heardAs } from "../engine/hearing.js";
 import { resolveSounds } from "../engine/motion.js";
@@ -198,18 +198,26 @@ export function pressed(calls, rnd) {
 
 const TICK = HERTZ / LOGIC_FPS; // the frames the SPU gives a tick of the engine's
 
-// the reverb a press in a bank is heard through: the game's preset at the depth the levels that load
-// the bank name, and the gain of the main volume its voices carry; none where the index carries no
-// preset or those levels name no one depth
-export function pressReverb(sounds, bank) {
+// the reverb a press in a bank is heard through at a share of it: the game's preset at the depth
+// the levels that load the bank name, the gain of the main volume its voices carry, and the game
+// and bank it is kept under; none at a share of none, where the index carries no preset or where
+// those levels name no one depth
+export function pressReverb(sounds, bank, share = REVERB_GAIN) {
   const named = Object.values(sounds.levels)
     .flatMap((level) => (level ? [level, level.ender] : []))
     .filter((held) => held && held.bank === bank);
   const words = new Set(named.map((held) => held.reverb));
-  if (!sounds.reverb || words.size !== 1) return null;
+  if (!(share > 0) || !sounds.reverb || words.size !== 1) return null;
   const volume = depth([...words][0]);
   const { registers, start } = sounds.reverb;
-  return { registers, start, volumes: [volume, volume], main: gain(main(sounds.volume)) };
+  return {
+    key: `${sounds.game}/${bank}`,
+    registers,
+    start,
+    volumes: [volume, volume],
+    main: gain(main(sounds.volume)),
+    share,
+  };
 }
 
 // what a press of a card's sound plays in the bank it is voiced in, by the bank's file: its bus's

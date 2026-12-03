@@ -415,6 +415,7 @@ const mixer = () => {
     cut: (...args) => asked.push([name, "cut", ...args]),
     level: (...args) => asked.push([name, "level", ...args]),
     play: (voice) => asked.push([name, "play", voice]),
+    send: (...args) => asked.push([name, "send", ...args]),
   });
   return { asked, bus };
 };

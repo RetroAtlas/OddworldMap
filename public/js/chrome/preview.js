@@ -2,8 +2,10 @@
 // its own pitch with its envelope from its body's bytes, hearing the list's window events and
 // answering them.
 
+import { REVERB_WAIT_MS } from "../config.js";
+import { DORMANT, PROCESSOR } from "../engine/reverb.js";
 import { HERTZ } from "../engine/spu.js";
-import { buffer, pressPlayer, ready } from "../ui/audio.js";
+import { buffer, pressPlayer, ready, worklets } from "../ui/audio.js";
 import { bytesFor } from "./sound.js";
 import { pressFrames, pressVoices } from "./soundmix.js";
 
@@ -28,11 +30,30 @@ function drawn(voice, bytes) {
   return buffer(samples, HERTZ);
 }
 
+// the network a press is heard through, as the context's worklet runs it at the SPU's own rate, or
+// none in a context of another rate or one whose worklet holds no network
+export function network(context, { registers, start, volumes, main }) {
+  if (context.sampleRate !== HERTZ) return null;
+  try {
+    return new AudioWorkletNode(context, PROCESSOR, {
+      outputChannelCount: [2],
+      channelCount: 2,
+      channelCountMode: "explicit",
+      channelInterpretation: "speakers",
+      processorOptions: { registers, start, volumes, main },
+    });
+  } catch {
+    return null;
+  }
+}
+
 export function initPreview() {
   const player = pressPlayer({
     ready,
+    worklets,
     bodies,
     drawn,
+    reverb: network,
     voicesOf: (request) => pressVoices(request, rnd),
     session: navigator.audioSession ?? null,
     online: () => navigator.onLine !== false,
@@ -40,6 +61,8 @@ export function initPreview() {
       const detail = { id, state, why: why && older ? "updated" : why };
       window.dispatchEvent(new CustomEvent("preview-state", { detail }));
     },
+    bound: REVERB_WAIT_MS,
+    tail: (1000 * DORMANT) / HERTZ,
   });
   window.addEventListener("sound-preview", (e) => {
     e.preventDefault();
