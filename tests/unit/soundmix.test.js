@@ -202,6 +202,7 @@ test("soundmix: the zoom is the effects' gain, whole from the art's own size up 
 const PLAYING = {
   embedded: false,
   release: false,
+  unheard: false,
   failed: false,
   outdated: false,
   graph: false,
@@ -214,6 +215,7 @@ const PLAYING = {
 const LASTING = [
   [{ embedded: true }, "Not played in an embedded map."],
   [{ release: true }, "Only the release the map is built on plays sound."],
+  [{ unheard: true }, "This browser plays no sound."],
 ];
 const PASSING = [
   [
@@ -235,7 +237,7 @@ test("soundmix: a page that plays its sounds is given no reason for silence, dow
   for (const zoom of [SPRITE_ZOOM, 0.43, 4]) assert.equal(silence({ ...PLAYING, zoom }), null);
 });
 
-test("soundmix: an embed and a release are silent, each saying why", () => {
+test("soundmix: an embed, a release and a browser with no sound are silent, each saying why", () => {
   for (const [stop, line] of LASTING) assert.equal(silence({ ...PLAYING, ...stop }), line);
 });
 

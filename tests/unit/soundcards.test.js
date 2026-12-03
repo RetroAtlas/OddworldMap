@@ -57,6 +57,7 @@ const stating = (game, type, call) => ({
 const PLAYING = {
   embedded: false,
   release: false,
+  unheard: false,
   failed: false,
   graph: false,
   edit: false,
@@ -68,6 +69,7 @@ const PLAYING = {
 const LASTING = [
   [{ embedded: true }, "Not played in an embedded map."],
   [{ release: true }, "Only the release the map is built on plays sound."],
+  [{ unheard: true }, "This browser plays no sound."],
 ];
 const PASSING = [
   { failed: true },
@@ -79,7 +81,7 @@ const PASSING = [
   { zoom: 0.1199 },
 ];
 
-test("soundcards: an embed and a release ask for none of a dataset's sound, each saying why, and what stills a page as it stands asks all the same", () => {
+test("soundcards: an embed, a release and a browser with no sound ask for none of a dataset's sound, each saying why, and what stills a page as it stands asks all the same", () => {
   assert.equal(soundless(PLAYING), null);
   for (const [stop, line] of LASTING) assert.equal(soundless({ ...PLAYING, ...stop }), line);
   assert.equal(soundless({ ...PLAYING, embedded: true, release: true }), LASTING[0][1]);

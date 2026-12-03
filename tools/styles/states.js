@@ -459,6 +459,29 @@ export const states = [
     steps: click("#settingsBtn"),
     stands: "#soundWhy:not([hidden])",
   },
+  {
+    name: "the speaker on",
+    screen: WIDE,
+    hash: MI,
+    settings: { sound: true },
+    stands: '#soundBtn[aria-pressed="true"]',
+  },
+  {
+    name: "the speaker turned off",
+    screen: WIDE,
+    hash: MI,
+    settings: { sound: true },
+    steps: click("#soundBtn"),
+    stands: '#soundBtn[aria-pressed="false"]',
+  },
+  {
+    name: "a phone's speaker on",
+    screen: PHONE,
+    hash: MI,
+    settings: { sound: true },
+    stands: '#soundBtn[aria-pressed="true"]',
+  },
+  { name: "a browser with no sound", screen: WIDE, hash: MI, audio: false, stands: "#menuBtn" },
 ];
 
 /** Open a state's page at a tree: seeded, settled with both games in, aimed at a door, the mode armed. */
@@ -469,6 +492,11 @@ export async function open(page, { base, modules }, state) {
   if (state.worker === false)
     await page.addInitScript(() => {
       delete Navigator.prototype.serviceWorker;
+    });
+  // a browser with no Web Audio, where the page offers no speaker
+  if (state.audio === false)
+    await page.addInitScript(() => {
+      delete window.AudioContext;
     });
   await page.addInitScript(
     ({ show, settings, edits }) => {

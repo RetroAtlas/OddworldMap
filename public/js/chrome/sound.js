@@ -1,5 +1,5 @@
 // The live map heard: a pass a frame, the files a path sounds from, each body kept as the promise of
-// its buffer, and the setting's line.
+// its buffer, the setting's line and the speaker that switches it from the map.
 
 import { REVERB_GAIN, SOUND_GAIN } from "../config.js";
 import { loadBank, loadBytes, loadSounds, refreshSounds, soundsOutdated } from "../data/data.js";
@@ -11,9 +11,11 @@ import { bankOf, soundless } from "../model/soundcards.js";
 import { stepped } from "../painter/spritepaint.js";
 import { armAudio, audio, ready } from "../ui/audio.js";
 import { $, cv, embedded } from "../ui/dom.js";
+import { SPEAKER_SVG } from "../ui/icons.js";
 import { asking, bodyBuffer, newMemo, onGrid, quietPass, silence, soundPass } from "./soundmix.js";
 
 const line = $("soundWhy");
+const speaker = $("soundBtn");
 let passed; // what the passes have heard, kept for the page's life
 const indexes = {}; // a game's index: null while it is coming, false once it failed
 const banks = new Map(); // a bank's file to what the map plays of it: null while coming, false once failed
@@ -56,6 +58,7 @@ function page() {
   return {
     embedded,
     release: !!G.release,
+    unheard: typeof AudioContext !== "function",
     failed:
       sounds === false ||
       (!!sounds &&
@@ -185,7 +188,10 @@ function retry() {
   sync();
 }
 
+const pressed = () => speaker.setAttribute("aria-pressed", String(getSettings().sound));
+
 function turned() {
+  pressed();
   if (!getSettings().sound) {
     still();
     say();
@@ -224,4 +230,10 @@ export function initSound() {
   window.addEventListener("settings-opened", say);
   window.addEventListener("settings-changed", (e) => (e.detail.key === "sound" ? turned() : say()));
   window.addEventListener("online", retry);
+  speaker.innerHTML = SPEAKER_SVG;
+  speaker.hidden = typeof AudioContext !== "function";
+  // the row's own switch, so the setting is kept, marked and announced as from the row, and the
+  // context woken, inside the press
+  speaker.onclick = () => $("sSound").click();
+  pressed();
 }

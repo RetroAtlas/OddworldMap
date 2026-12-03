@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-03",
+   "tag": "new",
+   "title": "Sound on and off from the map",
+   "detail": "A speaker under the menu button turns the map's sound effects on and off without a trip to Settings, showing waves while they are on and a slash while they are off. It is the same switch as \"Sound effects on the map\" in Settings, so each follows the other, and an encyclopedia card still plays its sounds on a press either way."
+  },
+  {
+   "date": "2026-12-03",
    "tag": "improved",
    "title": "The sounds you play ring on in their level's reverb",
    "detail": "Each sound you play from an encyclopedia card, from the list of every sound or from search now rings on in the reverb the game gives the level it is voiced in, at that level's depth, from the light echo of Rupture Farms and the Brewery Ender to the deep one of Necrum Mines and the SoulStorm Brewery. The game sends most of these sounds to it, but few of the Stock Yards', Paramonia's and Scrabania's, which stay dry as the game's banks have them. A browser without audio worklets, or one that runs its audio at another rate than the game's, plays the sounds dry."

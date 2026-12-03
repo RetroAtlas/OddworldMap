@@ -195,6 +195,17 @@ test("with the setting off, a path whose hint fly hums asks for no sound file", 
   expect(await audioState(page)).toBe("none");
 });
 
+test("in a browser with no sound, the setting on, a path whose hint fly hums asks for no sound file", async ({
+  page,
+}) => {
+  await page.addInitScript(() => delete window.AudioContext);
+  const asked = soundFiles(page);
+  await atHint(page);
+  await page.mouse.click(...ASIDE);
+  await ticksOn(page, 10);
+  expect(asked).toEqual([]);
+});
+
 test("with the setting on, a path asks once for its game's index, its bank's file and the bodies the bank plays of what its records ask for, though selected again while one is coming", async ({
   page,
 }) => {
@@ -566,6 +577,7 @@ test("a tab hidden and shown where no context was made makes none, and is no err
 const STATES = [
   { state: "an embed", link: EMBED, line: "Not played in an embedded map." },
   { state: "a release", link: EUROPE, line: "Only the release the map is built on plays sound." },
+  { state: "a browser with no sound", unheard: true, line: "This browser plays no sound." },
   {
     state: "the world graph",
     key: "v",
@@ -592,8 +604,9 @@ const STATES = [
   },
   { state: "a view zoomed far out", link: hintLink("0.10"), line: "Silent this far zoomed out." },
 ];
-for (const { state, link = hintLink(), place = HINT, kept, key, stands, line } of STATES)
+for (const { state, link = hintLink(), place = HINT, kept, unheard, key, stands, line } of STATES)
   test(`the setting's row says why nothing sounds in ${state}`, async ({ page }) => {
+    if (unheard) await page.addInitScript(() => delete window.AudioContext);
     await opened(page, link, place, kept);
     if (key) await page.keyboard.press(key);
     if (stands) await page.waitForSelector(stands);

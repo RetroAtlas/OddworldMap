@@ -39,6 +39,27 @@
 #menuBtn {
   left: 10px;
 }
+/* under it, a column of the buttons for what the map sounds: the column is the
+   positioned box, so a button that joins it stands under the last */
+#soundCol {
+  position: absolute;
+  top: 52px;
+  left: 10px;
+  z-index: var(--z-map-chrome);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#soundCol .iconbtn {
+  position: static;
+}
+#soundBtn[hidden] {
+  display: none;
+}
+#soundBtn[aria-pressed="true"] .slash,
+#soundBtn[aria-pressed="false"] .waves {
+  display: none;
+}
 #scrim {
   display: none;
 }

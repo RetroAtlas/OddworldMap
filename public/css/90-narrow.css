@@ -83,6 +83,7 @@
     max-height: 85vh;
   }
   body.menu-open #chipRow,
+  body.menu-open #soundCol,
   body.menu-open #placePanel {
     display: none;
   }
@@ -91,9 +92,9 @@
   #graphPngBtn {
     display: none;
   }
-  /* prose needs the width more than the anchoring does */
+  /* prose needs the width more than the anchoring does: all there is beside the
+     column under the menu button */
   #placePanel {
-    left: 10px;
     right: 10px;
     width: auto;
     max-width: none;

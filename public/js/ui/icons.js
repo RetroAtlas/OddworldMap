@@ -17,6 +17,13 @@ export const CLOSE_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentCo
   <line x1="18" y1="6" x2="6" y2="18" />
 </svg>`;
 
+// Speaker — the sound effects button, its waves shown while on and its slash while off.
+export const SPEAKER_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+  <path class="waves" d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" />
+  <line class="slash" x1="3" y1="3" x2="21" y2="21" />
+</svg>`;
+
 // Gear — the settings button.
 export const GEAR_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <circle cx="12" cy="12" r="3" />

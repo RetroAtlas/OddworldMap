@@ -16,6 +16,7 @@ export const bankOf = (sounds, lvl, path) => {
 export function soundless(page) {
   if (page.embedded) return "Not played in an embedded map.";
   if (page.release) return "Only the release the map is built on plays sound.";
+  if (page.unheard) return UNPLAYED.mute;
   return null;
 }
 

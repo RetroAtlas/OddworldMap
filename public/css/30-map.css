@@ -42,6 +42,7 @@ body.page-zoomed #cv {
   display: none; /* the flex display would otherwise defeat the hidden attribute */
 }
 body.graph #chipRow,
+body.graph #soundCol,
 body.graph #minimap,
 body.graph #tip,
 body.graph #hud,
