@@ -122,11 +122,59 @@ const together = (s, row) =>
 const UNPITCHED = ["plain", "camera", "sided"];
 // the routines a brain's statement can be made through
 export const ROUTINES = ["plain", "camera", "pitched"];
+// where each game's object keeps a record's field a class's routine is handed, as made, on the discs
+export const FIELDS = {
+  AO: { voice_pitch: "h[arg0+0x11c]" },
+  AE: { voice_pitch: "h[arg0+0x13c]" },
+};
+// the pitches each game's object picks among as it is made, where it holds the pick, in the order a
+// byte of the dice names them: each Slig constructor's 45 * (the byte's remainder by five, less two)
+export const MADE = {
+  AO: { "h[arg0+0x108]": [-90, -45, 0, 45, 90] },
+  AE: { "h[arg0+0x11e]": [-90, -45, 0, 45, 90], "h[arg0+0x15c]": [-90, -45, 0, 45, 90] },
+};
+// whether a row's value is one the object holds, which a statement takes as the object's own
+const ownOf = (held) => oneOf(held).some((v) => typeof v === "string" && v.includes("arg0"));
+// whether a statement of a class's routine is a row's call by its word, all else it is handed and its dice
+function classed(s, row, untold) {
+  if (!says(row.word, s.word) && (Array.isArray(s.word) || !ownOf(row.word))) return false;
+  const given = s.given ?? {};
+  const field = s.pitch?.field;
+  const made =
+    s.pitch?.of !== undefined &&
+    oneOf(row.pitch).some((v) => isDeepStrictEqual(MADE[s.game]?.[v], s.pitch.of));
+  const byte = s.pitch?.of !== undefined && picks(row.pitch, s.pitch);
+  const takes = (what) =>
+    what in row ? says(row[what], given[what] ?? 0) : given[what] === undefined;
+  if (!takes("volume")) return false;
+  const pitch = field
+    ? oneOf(row.pitch).includes(FIELDS[s.game]?.[field])
+    : s.pitch?.of
+      ? made || byte
+      : takes("pitch");
+  if (!pitch) return false;
+  if (row.joint) {
+    const of = (what) => (what === "word" ? s.word : (given[what] ?? 0));
+    if (!row.joint.values.some((values) => row.joint.of.every((what, k) => of(what) === values[k])))
+      return false;
+  }
+  const rolled = [s.word, given.volume, given.pitch].filter(Array.isArray);
+  const order = ordered([...(s.before ?? []), ...rolled, ...(byte ? ["byte"] : [])]);
+  const orders = "dice" in row ? row.dice : [[]];
+  if (orders === null) return untold && !order.length;
+  return orders.some((taken) => isDeepStrictEqual(taken, order));
+}
+// the dice's order a statement takes them in: its rolls by their ends and each byte it reads
+const ordered = (dice) =>
+  dice.flatMap((d) =>
+    Array.isArray(d) ? [roll(d)] : d === "byte" || d?.of ? ["byte"] : ROLL.test(d) ? [d] : [],
+  );
 // whether a statement is a row's call in everything it says, a number the row's own, or worked out of
 // what the statement says its loads hold, or else as made; a row whose dice the census cannot tell
 // holds none, or where `untold` one that takes no dice
 export function fits(s, row, effects, untold = false) {
   if (!row.owners.some((owner) => owner.split(": ")[0] === s.object)) return false;
+  if (s.word !== undefined) return row.routine === s.routine && classed(s, row, untold);
   if (row.routine !== s.routine || !named(s, row)) return false;
   const has = (what) =>
     says(row[what], s[what]) ||
@@ -153,9 +201,7 @@ export function fits(s, row, effects, untold = false) {
     ...(byte ? ["byte"] : []),
     ...(pitched ? [s.pitch] : []),
   ];
-  const order = dice.flatMap((d) =>
-    Array.isArray(d) ? [roll(d)] : d === "byte" || d?.of ? ["byte"] : ROLL.test(d) ? [d] : [],
-  );
+  const order = ordered(dice);
   const orders = "dice" in row ? row.dice : [[]];
   if (orders === null) return untold && !order.length;
   return orders.some((taken) => isDeepStrictEqual(taken, order));

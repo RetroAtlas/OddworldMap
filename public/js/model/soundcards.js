@@ -78,22 +78,51 @@ const loads = (v) =>
   Object.keys(v).length > 0 &&
   Object.entries(v).every(([load, n]) => LOAD.test(load) && Number.isInteger(n));
 
+// the routines that call for an effect of the main table; any other is a class's, by its table's
+// short name
+const MAIN = ["plain", "pitched", "sided", "camera"];
+const CLASS = /^[a-z][a-z0-9]*$/;
+const byte = (v) => Number.isInteger(v) && v >= 0 && v < 256;
+// what a class's routine is handed and reads of the game beside its word, each where it is not none
+const GIVEN = {
+  volume: given,
+  pitch: given,
+  hero: (v) => v === true,
+  controlled: (v) => v === true,
+  invisible: (v) => v === true,
+  speed: (v) => Array.isArray(v) && v.length === 2 && v.every(Number.isInteger),
+  steps: (v) => Number.isInteger(v) && v > 0,
+};
+const handed = (v) =>
+  record(v) &&
+  Object.keys(v).length > 0 &&
+  Object.entries(v).every(([key, held]) => GIVEN[key]?.(held));
+// a pitch the record a card is opened from holds in a field, else one a placed record holds
+const fielded = (v) =>
+  record(v) && Object.keys(v).length === 2 && word(v.field) && Number.isInteger(v.else);
+
 // a call as a brain states one, naming the census's row it is, with a held voice's time, the frame of
 // its moment it is made on and what the fields its numbers are worked out of hold: or null
 function sanitizeCall(c) {
   if (!c || typeof c !== "object") return null;
   const { call, routine, effect, picked, named, before, volume, left, right, pitch } = c;
-  const { hold, rekey, every, tick, reads } = c;
+  const { hold, rekey, every, tick, reads, word: said, given: also } = c;
   if (before !== undefined && !(Array.isArray(before) && before.every(taken))) return null;
   const one = typeof effect === "string";
   if (![call, routine].every(word) || !(one ? soundId(effect) : among(effect, before))) return null;
   if (picked !== undefined && !(picked === true && one)) return null;
   if (named !== undefined && !(word(named) && one)) return null;
-  const sided = routine === "sided";
+  // a class's routine is handed a word, or a roll of words, and plays its rows through a player
+  const classed = !MAIN.includes(routine);
+  const words = byte(said) || (ends(said) && said.every(byte));
+  if (classed ? !(CLASS.test(routine) && words) : said !== undefined) return null;
+  if (also !== undefined && !(classed && handed(also))) return null;
+  const sided = routine === "sided" || (classed && left !== undefined);
   if (sided ? volume !== undefined || ![left, right].every(Number.isInteger) : !given(volume))
     return null;
   if (!sided && (left !== undefined || right !== undefined)) return null;
-  if (pitch !== undefined && !given(pitch) && !pick(pitch)) return null;
+  if (pitch !== undefined && !given(pitch) && !pick(pitch) && !(classed && fielded(pitch)))
+    return null;
   if ((hold !== undefined && !holds(hold)) || (rekey !== undefined && !span(rekey))) return null;
   if (every !== undefined && !(span(every) && rekey !== undefined && every >= rekey)) return null;
   if (hold !== undefined && rekey !== undefined) return null;
@@ -102,6 +131,8 @@ function sanitizeCall(c) {
   return {
     call,
     routine,
+    ...(classed && { word: said }),
+    ...(also && { given: also }),
     effect,
     ...(picked && { picked }),
     ...(named && { named }),
@@ -422,6 +453,8 @@ export function cardSounds(entries, sounds, levels, type, lvl, path, stand = nul
       also: [],
     };
     if (entry.pending) return { ...none, unplayed: "later" };
+    if (entry.calls.flatMap(effectsOf).some((effect) => !sounds.sounds[effect]))
+      return { ...none, unplayed: "updated" };
     const places = placesOf(levels, sounds, type, entry, stand);
     const here = places.find((p) => p.key === key) ?? null;
     const held = (p) => heldIn(entry, p.key);
@@ -590,7 +623,14 @@ export function cardList(game, type, offer) {
           label,
           as: as && `(as in ${as})`,
           title,
-          notes: (unplayed === "nowhere" ? [NOWHERE] : unplayed ? [] : heard).filter(Boolean),
+          notes: (unplayed === "nowhere"
+            ? [NOWHERE]
+            : unplayed === "updated"
+              ? [UNPLAYED.updated]
+              : unplayed
+                ? []
+                : heard
+          ).filter(Boolean),
           request: unplayed ? null : { bank, calls },
           also: also.map((other) => ({
             key: `${game} ${type} ${id} ${other.bank}`,

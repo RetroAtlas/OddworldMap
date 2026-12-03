@@ -7,7 +7,7 @@ import { armFieldData } from "../../public/js/model/fields.js";
 import { setMessages } from "../../public/js/model/messages.js";
 import { soundId } from "../../public/js/model/soundid.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
-import { ROUTINES, fits, oneOf } from "./soundrows.js";
+import { FIELDS, ROUTINES, fits, oneOf } from "./soundrows.js";
 
 // every sound a brain or a cycle states, held to the table of the game's own calls for one
 
@@ -489,6 +489,122 @@ test("soundcalls: a call fits a row whose effect the dice pick by the rows the t
     { ...roars, effect: "LoudFire" },
     "a row that names its effect by its word",
   );
+});
+
+test("soundcalls: a call of a class's routine fits a row by its word, all else it is handed and the dice its caller takes before it, a word or a pitch the object holds read off it", () => {
+  const row = {
+    owners: ["Mudokon: update"],
+    routine: "voice",
+    word: [3, 8],
+    volume: 0,
+    pitch: 0,
+    object: "arg0",
+    dice: null,
+  };
+  const s = {
+    game: "AO",
+    object: "Mudokon",
+    routine: "voice",
+    word: 3,
+    effect: "voice/3",
+    volume: 127,
+    pitch: 0,
+  };
+  const is = (statement, held, why) => assert.ok(fits(statement, held, {}, true), why);
+  const not = (statement, held, why) => assert.ok(!fits(statement, held, {}, true), why);
+  is(s, row, "a word the row lists");
+  is({ ...s, word: 8, effect: "voice/8" }, row, "another it lists");
+  not({ ...s, word: 4 }, row, "a word it lists not");
+  not({ ...s, routine: "move" }, row, "another class's routine");
+  not({ ...s, object: "Slig" }, row, "another object");
+  not({ ...s, word: undefined, routine: "plain", effect: "Hum" }, row, "a main table's call");
+  not({ ...s, given: { volume: 80 } }, row, "a volume handed that the row hands not");
+  is({ ...s, given: { volume: 80 } }, { ...row, volume: [0, 80] }, "one it hands");
+  not({ ...s, given: { pitch: 300 } }, row, "a pitch handed that the row hands not");
+  const moves = { ...row, routine: "sligmove", word: 6, volume: undefined, pitch: undefined };
+  delete moves.volume;
+  delete moves.pitch;
+  is({ ...s, routine: "sligmove", word: 6 }, moves, "a routine handed neither");
+  not(
+    { ...s, routine: "sligmove", word: 6, given: { volume: 10 } },
+    moves,
+    "a volume it takes not",
+  );
+  const own = { ...row, word: "bu[arg0+0x128]" };
+  is({ ...s, word: 5 }, own, "a word the object holds");
+  not({ ...s, word: [3, 4] }, own, "a roll of words where the object holds one");
+  not({ ...s, word: [3, 4] }, { ...own, dice: [["roll(3, 4)"]] }, "though its caller rolls so");
+  not({ ...s, word: 5 }, { ...row, word: "w[0x8007e3f8]" }, "a word the object holds not");
+  const rolled = { ...row, word: "roll(13, 14)", dice: [["roll(13, 14)"]] };
+  is({ ...s, word: [13, 14] }, rolled, "a roll of words its caller takes");
+  not({ ...s, word: 13 }, rolled, "one word where its caller rolls them");
+  const answer = { ...row, pitch: "h[arg0+0x11c]" };
+  const field = { ...s, pitch: { field: "voice_pitch", else: 222 } };
+  is(field, answer, "a pitch a record's field holds, where its object keeps the field");
+  not({ ...field, game: "AE" }, answer, "where the other game's keeps it not");
+  not({ ...field, pitch: { field: "pitch", else: 0 } }, answer, "another field");
+  not(field, row, "a field where the row hands a number");
+  const speech = { ...row, routine: "sligspeak", word: 10, pitch: "h[arg0+0x108]" };
+  const voices = { of: [-90, -45, 0, 45, 90] };
+  const made = { ...s, routine: "sligspeak", word: 10, effect: "sligspeak/10", pitch: voices };
+  is(made, speech, "a pitch picked as its object is made, which the object holds");
+  not({ ...made, pitch: { of: [-90, -45, 0, 45, 91] } }, speech, "voices its maker picks not");
+  not({ ...made, pitch: { of: [90, 45, 0, -45, -90] } }, speech, "or in another order");
+  not({ ...made, game: "AE" }, speech, "where the other game's object holds no pick");
+  not(made, { ...speech, pitch: 0 }, "picked where the row hands a number");
+  const bytewise = { ...speech, pitch: "((byte + -128) << 1)", dice: [["byte"]] };
+  not(made, bytewise, "picked as made where its caller picks by a byte");
+  not(made, { ...speech, pitch: "w[0x8007e3f8]", dice: [[]] }, "or reads it off no object");
+  const doubled = Array.from({ length: 256 }, (_, b) => (b - 128) * 2);
+  const picked = { ...row, pitch: "((byte + -128) << 1)", dice: [["roll(0, 127)", "byte"]] };
+  const pick = { ...s, before: [[0, 127]], pitch: { of: doubled } };
+  is(pick, picked, "a pitch its caller picks by a byte, in its order among the dice");
+  not({ ...pick, before: [] }, picked, "the roll before it left out");
+  not({ ...pick, pitch: { of: doubled.slice(1) } }, picked, "values the byte names not");
+  const gasps = {
+    ...row,
+    routine: "move",
+    word: 6,
+    volume: [50, 80, 100],
+    pitch: [-200, 0],
+    joint: {
+      of: ["volume", "pitch"],
+      values: [
+        [50, -200],
+        [80, 0],
+        [100, -200],
+      ],
+    },
+  };
+  const gasp = { ...s, routine: "move", word: 6, effect: "move/2" };
+  is({ ...gasp, given: { volume: 50, pitch: -200 } }, gasps, "what the row hands together");
+  not({ ...gasp, given: { volume: 50 } }, gasps, "one way's volume with another's pitch");
+  const scrab = {
+    ...row,
+    routine: "scrab",
+    word: 6,
+    volume: "roll(40, 50)",
+    pitch: 32767,
+    dice: [["roll(40, 50)"]],
+  };
+  const stamp = { ...s, routine: "scrab", word: 6, effect: "scrab/6" };
+  is({ ...stamp, given: { volume: [40, 50], pitch: 32767 } }, scrab, "a roll its caller hands");
+  not({ ...stamp, given: { volume: 40, pitch: 32767 } }, scrab, "a number where it rolls");
+  not(
+    { ...stamp, given: { volume: [40, 50], pitch: 32767 } },
+    { ...scrab, dice: null },
+    "a roll where the census cannot tell the caller's dice",
+  );
+  for (const g of GAMES)
+    assert.ok(
+      calls[g].calls.some(
+        (r) =>
+          r.routine === "voice" &&
+          r.owners.includes("Mudokon: under update") &&
+          oneOf(r.pitch).includes(FIELDS[g].voice_pitch),
+      ),
+      `${g}: a Mudokon answers at its voice pitch, read where the census reads it`,
+    );
 });
 
 test("soundcalls: every sound a shipped record states is a call of its object's, in code its path loads", () => {

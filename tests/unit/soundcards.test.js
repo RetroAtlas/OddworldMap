@@ -356,6 +356,83 @@ test("soundcards: the sanitizer keeps an effect the dice pick among several, one
     assert.deepEqual(sanitizeSoundCards(one(calls, more ?? {})), kept(ENTRY), why);
 });
 
+test("soundcards: the sanitizer keeps a call of a class's routine whole, its word, what else it is handed, the row its routine plays and a pitch a record's field holds, or drops the entry", () => {
+  const spoken = {
+    call: "f@8",
+    routine: "voice",
+    word: 3,
+    effect: "voice/3",
+    volume: 127,
+    pitch: 0,
+  };
+  const walked = {
+    ...spoken,
+    routine: "move",
+    word: 1,
+    effect: { roll: ["move/10", "move/11", "move/12"] },
+    volume: [54, 58],
+    pitch: [0, 1],
+  };
+  const sided = { call: "f@9", routine: "slog", word: 2, effect: "slog/2", left: 90, right: 90 };
+  const handed = {
+    ...spoken,
+    word: [13, 14],
+    effect: { roll: ["voice/13", "voice/14"] },
+    given: { volume: [20, 50], pitch: -300, hero: true, controlled: true, invisible: true },
+  };
+  const flown = { ...sided, routine: "sligmove", given: { speed: [3, 4], steps: 13 } };
+  const answered = { ...spoken, pitch: { field: "voice_pitch", else: 222 } };
+  const made = { ...spoken, routine: "sligspeak", pitch: { of: [-90, -45, 0, 45, 90] } };
+  const plain = { ...spoken, routine: "move", word: 9, effect: "AbeGenericMovement", volume: 35 };
+  const entry = (id, calls) => ({ ...ENTRY, id, label: id, calls });
+  const whole = {
+    AO: {
+      UXB: {
+        sounds: [entry("spoken", [spoken, walked, sided, handed, flown, answered, made, plain])],
+      },
+    },
+  };
+  assert.deepEqual(sanitizeSoundCards(whole), whole);
+  const one = (call) => kept(entry("one", [call]), ENTRY);
+  for (const [call, why] of [
+    [{ ...spoken, word: undefined }, "a class's routine handed no word"],
+    [{ ...spoken, word: 256 }, "a word past a byte"],
+    [{ ...spoken, word: -1 }, "a word under none"],
+    [{ ...spoken, word: "3" }, "a word no number"],
+    [{ ...spoken, word: [3] }, "a roll of one end"],
+    [{ ...spoken, word: [3, 300] }, "a roll past a byte"],
+    [{ ...spoken, routine: "Voice" }, "a routine no class's short name"],
+    [{ ...spoken, routine: "plain", effect: "Hum" }, "a main table's call handed a word"],
+    [{ ...spoken, given: {} }, "nothing given"],
+    [{ ...spoken, given: { scale: 1 } }, "a scale, which a card always takes whole"],
+    [{ ...spoken, given: { hero: false } }, "the hero said as not"],
+    [{ ...spoken, given: { volume: "loud" } }, "a volume no number or roll"],
+    [{ ...spoken, given: { speed: [3] } }, "a speed of one part"],
+    [{ ...spoken, given: { steps: 0 } }, "steps of none"],
+    [
+      { ...spoken, routine: "plain", word: undefined, given: { hero: true } },
+      "a main table's call given",
+    ],
+    [{ ...sided, volume: 90 }, "two sides and a volume"],
+    [{ ...sided, left: undefined }, "one side"],
+    [{ ...answered, pitch: { field: "voice_pitch" } }, "a field with no default"],
+    [{ ...answered, pitch: { field: "voice_pitch", else: "222" } }, "a default no number"],
+    [{ ...answered, pitch: { field: 3, else: 222 } }, "a field no word"],
+    [{ ...answered, pitch: { field: "voice_pitch", else: 222, by: 1 } }, "a field with more"],
+    [
+      {
+        call: "f@8",
+        routine: "plain",
+        effect: "Hum",
+        volume: 0,
+        pitch: { field: "voice_pitch", else: 0 },
+      },
+      "a main table's call at a record's field",
+    ],
+  ])
+    assert.deepEqual(sanitizeSoundCards(one(call)), kept(ENTRY), why);
+});
+
 test("soundcards.json: the sanitizer keeps it whole, it names the types its game places or the makers that stand where they do or in every level but some, and every type a brain or a cycle sounds has its sounds there", () => {
   assert.deepEqual(sanitizeSoundCards(CARDS), CARDS);
   const placed = (game, type) =>

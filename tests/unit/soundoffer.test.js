@@ -6,6 +6,7 @@ import { decode } from "../../public/js/engine/spu.js";
 import { keyed, tones } from "../../public/js/engine/voice.js";
 import {
   ON_THE_WAY,
+  UNPLAYED,
   bankOf,
   cardList,
   cardSounds,
@@ -873,6 +874,32 @@ test("soundcards: a sound voiced alone is voiced as its card voices it among the
           ),
         );
       }
+});
+
+test("soundcards: a sound with a call whose effect the index carries nothing of is said to want the page reloaded, an index older than the catalogue, with no button", () => {
+  const sounds = {
+    levels: { AA: { bank: "BA" } },
+    unbuilt: {},
+    sounds: { Tick: { in: ["BA"], silent: [], recordings: [["BA"]] } },
+  };
+  const world = [{ short: "AA", name: "Level A", paths: [{ id: 1, tlvs: [{ name: "Box" }] }] }];
+  const entries = [
+    { id: "ticks", label: "As it ticks", group: "Ticking", calls: [CALL] },
+    {
+      id: "tocks",
+      label: "As it tocks",
+      group: "Ticking",
+      calls: [CALL, { ...CALL, effect: "Tock" }],
+    },
+  ];
+  const offer = cardSounds(entries, sounds, world, "Box", world[0], world[0].paths[0]);
+  assert.deepEqual(
+    offer.map((sound) => sound.unplayed),
+    [null, "updated"],
+  );
+  const [{ sounds: rows }] = cardList("AO", "Box", offer);
+  assert.deepEqual(rows[1].notes, [UNPLAYED.updated]);
+  assert.equal(rows[1].request, null);
 });
 
 // a body's decoded samples, and the most two runs correlate, one shifted against the other by up to
