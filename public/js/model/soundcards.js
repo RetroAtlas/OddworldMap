@@ -364,6 +364,29 @@ function keys(entry, sounds, bank) {
   return held.includes(null) ? null : held.includes(true);
 }
 
+const BYTES = Array.from({ length: 256 }, (_, b) => b);
+
+// how many of the dice's bytes land a call's pick on an effect given, or null where its roll takes two
+function landing(call, on) {
+  const { effect } = call;
+  const ids = effect.roll ?? effect.of;
+  if (effect.parted === undefined) return BYTES.filter((b) => on(ids[b % ids.length])).length;
+  const [low, high] = call.before.at(-1);
+  const span = Math.abs(high - low);
+  if (span >= 256) return null;
+  const rolled = (b) => Math.min(low, high) + (b % (span + 1));
+  return BYTES.filter((b) => on(ids[rolled(b) < effect.parted ? 0 : 1])).length;
+}
+
+// where every call of a sound can land on an effect a bank keys nothing of, the bytes that do for one
+function hush(entry, sounds, bank) {
+  const silent = (effect) => !!sounds.sounds[effect]?.silent.includes(bank);
+  if (!entry.calls.every((call) => effectsOf(call).some(silent))) return null;
+  const [one, ...rest] = entry.calls;
+  const bytes = rest.length ? null : landing(one, silent);
+  return bytes === 0 ? null : { bytes };
+}
+
 // the place where most of a sound's records stand among some, the first of those as many
 const most = (places) => places.reduce((best, p) => (p.count > best.count ? p : best));
 
@@ -395,6 +418,7 @@ export function cardSounds(entries, sounds, levels, type, lvl, path, stand = nul
       bank: null,
       as: null,
       silent: null,
+      hushed: null,
       also: [],
     };
     if (entry.pending) return { ...none, unplayed: "later" };
@@ -418,6 +442,7 @@ export function cardSounds(entries, sounds, levels, type, lvl, path, stand = nul
     // a place other than the one in view is the visitor's own level only from its ender's part
     const named = (p) => (p.key === lvl?.short ? `the rest of ${lvl.name}` : p.name);
     const silent = here && at !== here && keys(entry, sounds, here.bank) === false;
+    const hushed = hush(entry, sounds, at.bank);
     return {
       id,
       label,
@@ -428,6 +453,7 @@ export function cardSounds(entries, sounds, levels, type, lvl, path, stand = nul
       bank: at.bank,
       as: at === here ? null : named(at),
       silent: silent ? here.name : null,
+      hushed: hushed && { ...hushed, in: at === here ? here.name : named(at) },
       also: [...recorded.values()]
         .map(most)
         .map((p) => ({ bank: p.bank, name: named(p), calls: held(p) })),
@@ -508,6 +534,17 @@ export const soundsSummary = (count, game, release = null) =>
 
 const silentIn = (place) => `silent in ${place}, as in the game`;
 
+const COUNTED = ["", "one", "two", "three", "four", "five", "six", "seven", "eight"];
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+
+// how often the dice leave a sound silent where it is voiced, a share of their bytes said where small
+function hushedIn({ in: place, bytes }) {
+  const of = bytes === null ? 0 : 256 / gcd(bytes, 256);
+  if (!COUNTED[of]) return `now and then silent in ${place}, as in the game`;
+  const n = (bytes * of) / 256;
+  return `silent in ${place} ${COUNTED[n]} ${n === 1 ? "time" : "times"} in ${COUNTED[of]}, as in the game`;
+}
+
 // the game's word for each effect of a sound's calls, once: a main table's row by its word alone,
 // none for a row the game leaves unnamed
 export const wordsOf = (calls) =>
@@ -536,12 +573,14 @@ export function cardList(game, type, offer) {
     return {
       name,
       note: shared ? silentIn(sounds[0].silent) : null,
-      sounds: sounds.map(({ id, label, as, silent, map, alike, calls, bank, also, unplayed }) => {
+      sounds: sounds.map((sound) => {
+        const { id, label, as, silent, hushed, map, alike, calls, bank, also, unplayed } = sound;
         const title = wordsOf(calls);
         const like = alike && offer.find((other) => other.id === alike)?.label;
         const heard = [
           map && "heard on the map",
           !shared && silent && silentIn(silent),
+          hushed && hushedIn(hushed),
           ...holdsOf(calls),
           like && `sounds as “${like}” does`,
         ];

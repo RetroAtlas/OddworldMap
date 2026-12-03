@@ -333,6 +333,109 @@ test("soundcards: a silence every sound of a group shares is said once under its
   assert.deepEqual([both.as, both.title], [null, "Tick, Tock"]);
 });
 
+test("soundcards: a sound the dice now and then leave wholly silent where it is voiced says so, how often where it is one call whose pick a byte makes at a share of a small count, and another recording's button says nothing of it", () => {
+  const roar = (short, id, called = "As the Shrykull roars") => {
+    const { lvl, path } = short ? place("AO", short, id) : { lvl: null, path: null };
+    const { sounds, stands } = CARDS.AO.shrykull;
+    const offer = cardSounds(sounds, INDEXES.AO, data.AO.levels, "shrykull", lvl, path, stands);
+    return cardList("AO", "shrykull", offer)
+      .flatMap((group) => group.sounds)
+      .find(({ label }) => label === called);
+  };
+  const half = "silent in Monsaic Lines one time in two, as in the game";
+  assert.deepEqual(roar("L1", 3).notes, [half]);
+  assert.deepEqual(roar("L1", 3, "As the Shrykull roars over a kill").notes, [
+    half,
+    "sounds as “As the Shrykull roars” does",
+  ]);
+  assert.deepEqual([roar(null).as, roar(null).notes], ["(as in Monsaic Lines)", [half]]);
+  const away = roar("R2", 1);
+  assert.deepEqual(
+    [away.notes, away.also.map(({ label }) => label)],
+    [[], ["Also as in Monsaic Lines"]],
+  );
+  const row = (keyed) => ({ in: keyed ? ["BA"] : [], silent: keyed ? [] : ["BA"], recordings: [] });
+  const keyed = [..."ABCDEFGHIJKLMNO"].map((id) => [id, row(true)]);
+  const sounds = {
+    levels: { AA: { bank: "BA" } },
+    unbuilt: {},
+    sounds: { ...Object.fromEntries(keyed), Q: row(false), R: row(false), S: row(false) },
+  };
+  const world = [{ short: "AA", name: "Level A", paths: [{ id: 1, tlvs: [{ name: "Box" }] }] }];
+  const notes = (...calls) => {
+    const entry = { id: "it", label: "As it sounds", group: "Sounding", calls };
+    const offer = cardSounds([entry], sounds, world, "Box", world[0], world[0].paths[0]);
+    return cardList("AO", "Box", offer)[0].sounds[0].notes;
+  };
+  const call = (effect, more) => ({ ...CALL, effect, ...more });
+  const said = (share) => [`silent in Level A ${share}, as in the game`];
+  const often = ["now and then silent in Level A, as in the game"];
+  assert.deepEqual(notes(call({ of: ["A", "Q"] })), said("one time in two"));
+  assert.deepEqual(notes(call({ roll: ["Q", "A", "R", "B"] })), said("one time in two"));
+  assert.deepEqual(notes(call({ of: ["A", "B", "C", "Q"] })), said("one time in four"));
+  assert.deepEqual(notes(call({ roll: ["Q", "R", "A", "S"] })), said("three times in four"));
+  assert.deepEqual(notes(call({ of: [..."ABCDEFG", "Q"] })), said("one time in eight"));
+  assert.deepEqual(notes(call({ of: [..."ABCDEFGHIJKLMNO", "Q"] })), often, "one in sixteen");
+  assert.deepEqual(notes(call({ of: ["A", "B", "Q"] })), often, "a share of no small count");
+  assert.deepEqual(notes(call({ of: [..."QRSABC"] })), often, "three silent of six, first");
+  const parted = (before, at = 1, of = ["A", "Q"]) =>
+    call({ of, parted: at }, { before: [before] });
+  assert.deepEqual(notes(parted([0, 1])), said("one time in two"), "the roll before it parting");
+  assert.deepEqual(notes(parted([1, 0])), said("one time in two"), "its ends either way round");
+  assert.deepEqual(notes(parted([0, 255], 128)), said("one time in two"), "a roll of one byte");
+  assert.deepEqual(notes(parted([0, 256], 128)), often, "a roll of two bytes");
+  assert.deepEqual(notes(parted([0, 511], 256)), often);
+  assert.deepEqual(
+    notes(
+      call(
+        { of: ["A", "Q"], parted: 1 },
+        {
+          before: [
+            [0, 10],
+            [0, 1],
+          ],
+        },
+      ),
+    ),
+    said("one time in two"),
+    "the last of two rolls before it parting",
+  );
+  assert.deepEqual(
+    notes(parted([1, 3], 1, ["Q", "A"])),
+    [],
+    "a roll never reaching the silent one",
+  );
+  assert.deepEqual(notes(call({ of: ["A", "Q"] }), call("R")), often, "of several calls");
+  assert.deepEqual(notes(call({ of: ["A", "Q"] }), call({ roll: ["B", "R"] })), often);
+  assert.deepEqual(notes(call({ of: ["A", "Q"] }), call("B")), [], "a call that always sounds");
+  assert.deepEqual(notes(call({ of: ["A", "B"] })), [], "no pick lands on a silent one");
+  const ender = { id: 2, section: "Level A Ender", tlvs: [{ name: "Box" }] };
+  const split = [{ ...world[0], paths: [...world[0].paths, ender] }];
+  const parts = {
+    levels: { AA: { bank: "BA", ender: { bank: "BE" } } },
+    unbuilt: {},
+    sounds: {
+      A: { in: ["BA"], silent: ["BE"], recordings: [] },
+      Q: { in: [], silent: ["BA", "BE"], recordings: [] },
+    },
+  };
+  const entry = {
+    id: "it",
+    label: "As it sounds",
+    group: "Sounding",
+    calls: [call({ of: ["A", "Q"] })],
+  };
+  const [group] = cardList("AO", "Box", cardSounds([entry], parts, split, "Box", split[0], ender));
+  assert.deepEqual(
+    [group.note, group.sounds[0].notes],
+    [
+      "silent in Level A Ender, as in the game",
+      ["silent in the rest of Level A one time in two, as in the game"],
+    ],
+    "voiced in the rest of the level from its ender",
+  );
+});
+
 test("soundcards: a card says how long the game holds a sound and how long the card does, the longest of its calls', how often the game keys one again and that the card plays one start, and another recording's press asks for its own place's hold", () => {
   const listed = (calls, also = []) =>
     cardList("AO", "Box", [

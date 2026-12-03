@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-03",
+   "tag": "improved",
+   "title": "A card says when a sound falls silent now and then",
+   "detail": "Where the game picks one of several takes of a sound and the level it is voiced in holds only some of them, its encyclopedia card now says how often it falls silent there, as it does in the game: in Monsaic Lines, whose sounds hold one of the Shrykull's two roars, Oddysee's Shrykull roars only one time in two."
+  },
+  {
+   "date": "2026-12-03",
    "tag": "new",
    "title": "Sound on and off from the map",
    "detail": "A speaker under the menu button turns the map's sound effects on and off without a trip to Settings, showing waves while they are on and a slash while they are off. It is the same switch as \"Sound effects on the map\" in Settings, so each follows the other, and an encyclopedia card still plays its sounds on a press either way."
