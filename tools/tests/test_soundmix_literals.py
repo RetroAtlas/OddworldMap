@@ -1,5 +1,5 @@
-"""The numbers tests/unit/soundmix.test.js and tests/unit/soundmix-pass.test.js hold of the two models, the hint
-fly's with them: stdlib only, no disc."""
+"""The numbers tests/unit/soundmix.test.js, tests/unit/soundmix-pass.test.js and tests/unit/soundmix-press.test.js
+hold of the two models, the hint fly's with them: stdlib only, no disc."""
 import collections
 import functools
 import itertools
@@ -24,7 +24,7 @@ PAST = 4410                         # the frames past a press's end its voice is
 
 
 class PortLiterals(Literals):
-    """the numbers the two tests hold of the models are the models', over the indexes, banks' files and bodies
+    """the numbers the three tests hold of the models are the models', over the indexes, banks' files and bodies
     the viewer ships and over the tones the second makes up"""
     # each call the test makes over what the site ships, as written, and how often: one more is a run to make here
     VOICED = {"voices(heard, SOUNDS, BANKS.AO.E1SNDFX)": 2, "voices(heard, SOUNDS, BANKS.AO.MLSNDFX)": 1,
@@ -302,29 +302,29 @@ class PortLiterals(Literals):
         return lines
 
     def test_the_digest_the_test_holds_a_press_of_every_sound_of_the_catalogue_to_is_its_games_models(self):
-        self.stands(self.mix, 'assert.equal(createHash("sha1").update(lines.join("\\n")).digest("hex"), PRESSED);')
-        self.stands(self.mix, "const calls = entry.calls.map(heldThrough(game, entry, bank)); ")
-        self.stands(self.mix, "const voiced = started.map((v) => [v.file, v.pitch, v.adsr1, v.adsr2, v.off, "
+        self.stands(self.press, 'assert.equal(createHash("sha1").update(lines.join("\\n")).digest("hex"), PRESSED);')
+        self.stands(self.press, "const calls = entry.calls.map(heldThrough(game, entry, bank)); ")
+        self.stands(self.press, "const voiced = started.map((v) => [v.file, v.pitch, v.adsr1, v.adsr2, v.off, "
                     "...drawnOf(v), v.left, v.right, v.wet, ...(v.start ? [v.start] : [])]); "
                     "assert.ok(voiced.every((v) => v[5] !== null), `${game} ${type} ${id} ${bank}: a voice that "
                     "never ends`); lines.push(JSON.stringify([game, type, id, bank, dice, asked, voiced]));")
-        self.stands(self.mix, ".filter((path) => !isDemoPath(path) && bankOf(INDEXES[game], lvl, path) === bank) "
+        self.stands(self.press, ".filter((path) => !isDemoPath(path) && bankOf(INDEXES[game], lvl, path) === bank) "
                     ".map((path) => (path.section ? `${lvl.short} ender` : lvl.short)));")
-        self.stands(self.mix, "const values = new Set(keys.filter((key) => Object.hasOwn(hold, key)).map((key) => "
+        self.stands(self.press, "const values = new Set(keys.filter((key) => Object.hasOwn(hold, key)).map((key) => "
                     "hold[key])); assert.equal(values.size, 1, `${game} ${entry.id} ${bank}`);")
-        self.stands(self.mix, f'const PRESSED = "{digest(self.presses())}";')
+        self.stands(self.press, f'const PRESSED = "{digest(self.presses())}";')
 
     def test_the_frames_the_test_has_a_held_press_drawn_for_are_the_models_and_its_key_offs_and_start_the_games(self):
-        hold, rekey = (int(n) for n in self.one(self.mix, r'const held = \{routine: "plain", effect: "HintFly", '
+        hold, rekey = (int(n) for n in self.one(self.press, r'const held = \{routine: "plain", effect: "HintFly", '
                                                 r"volume: 30, pitch: 0, hold: (\d+)\}; .*?rekey: (\d+)\}\]\}"))
-        tick = int(self.one(self.mix, r"calls: \[\{\.\.\.held, hold: undefined, tick: (\d+)\}\]"))
-        offs = self.table(self.mix, "assert.deepEqual([voice.off, rekeyed.off, plain.off, voice.rate, plain.start, "
+        tick = int(self.one(self.press, r"calls: \[\{\.\.\.held, hold: undefined, tick: (\d+)\}\]"))
+        offs = self.table(self.press, "assert.deepEqual([voice.off, rekeyed.off, plain.off, voice.rate, plain.start, "
                           "voice.start ?? null], ", ");", 6)
         self.assertEqual(offs, [self.off({"hold": hold}), self.off({"rekey": rekey}), self.off({}), 1,
                                 *self.start({"tick": tick}), None])
-        off, frames = (int(n) for n in self.one(self.mix, r"pressFrames\(\{\.\.\.looped, off: (\d+)\}, round\)"
+        off, frames = (int(n) for n in self.one(self.press, r"pressFrames\(\{\.\.\.looped, off: (\d+)\}, round\)"
                                                           r"\.length, (\d+)\);"))
-        self.stands(self.mix, "const round = new Uint8Array([0, 6, ...new Array(14).fill(0), 0, 3, "
+        self.stands(self.press, "const round = new Uint8Array([0, 6, ...new Array(14).fill(0), 0, 3, "
                     "...new Array(14).fill(0)]); const looped = {...voice, pitch: 0x1000, off: null};")
         word, = (tone["adsr2"] for tone in self.tables.effects[self.WORD][1][self.BANK])
         body = bytes([0, 6] + [0] * 14 + [0, 3] + [0] * 14)
@@ -333,7 +333,7 @@ class PortLiterals(Literals):
 
     def test_the_presses_the_test_holds_by_their_numbers_are_lines_of_its_digest(self):
         made = self.presses()
-        held = self.table(self.mix, "const PRESSES = ", ";", self.PRESSES)
+        held = self.table(self.press, "const PRESSES = ", ";", self.PRESSES)
         for press in held:
             self.assertIn(js(press), made, press[:4])
             for file, pitch, adsr1, adsr2, off, frames, sha, *_ in press[6]:
