@@ -239,6 +239,71 @@ test("soundmix: a press plays each sound of the catalogue in every bank that key
   assert.deepEqual(pressVoices({ sounds: uncarried, bank, calls }, rolls([0])).voices, []);
 });
 
+// the output volume a press in each of a game's banks is heard through the reverb at
+const DEPTHS = {
+  AO: {
+    D1SNDFX: 0x1020,
+    D2ENDER: 0x172e,
+    D2SNDFX: 0x172e,
+    E1SNDFX: 0x1020,
+    E2SNDFX: 0x172e,
+    F1SNDFX: 0x1020,
+    F2ENDER: 0x172e,
+    F2SNDFX: 0x172e,
+    MLSNDFX: 0x172e,
+    RFENDER: 0x1020,
+    RFSNDFX: 0x1020,
+  },
+  AE: {
+    BAENDER: 0x1830,
+    BARRACKS: 0x1830,
+    BONEWERK: 0x2040,
+    BRENDER: 0x1020,
+    BREWERY: 0x2040,
+    BWENDER: 0x2040,
+    FEECO: 0x2040,
+    FEENDER: 0x2040,
+    MINES: 0x2040,
+    NECRUM: 0x1830,
+    PARVAULT: 0x2040,
+    PVENDER: 0x2040,
+    SCRVAULT: 0x2040,
+    SVENDER: 0x2040,
+  },
+};
+const MAINS = { AO: 0x3fff / 0x4000, AE: 0x3264 / 0x4000 };
+
+test("soundmix: a press is heard through its game's preset at the depth the levels that load its bank name, under the main volume its voices carry", () => {
+  for (const [game, sounds] of Object.entries(INDEXES)) {
+    const heardAt = Object.fromEntries(
+      Object.entries(BANKS[game]).map(([bank, file]) => {
+        const { reverb } = pressVoices({ sounds, bank: file, calls: [] }, rolls([0]));
+        assert.deepEqual(
+          [reverb.registers, reverb.start, reverb.main],
+          [sounds.reverb.registers, sounds.reverb.start, MAINS[game]],
+          bank,
+        );
+        assert.equal(reverb.volumes[0], reverb.volumes[1], bank);
+        return [bank, reverb.volumes[0]];
+      }),
+    );
+    assert.deepEqual(heardAt, DEPTHS[game], game);
+  }
+});
+
+test("soundmix: a press is heard through no reverb where the index carries no preset or the levels that load its bank name no one depth", () => {
+  const sounds = INDEXES.AO,
+    bank = BANKS.AO.E1SNDFX;
+  const through = (index, file = bank) =>
+    pressVoices({ sounds: index, bank: file, calls: [] }, rolls([0])).reverb;
+  assert.equal(through({ ...sounds, reverb: undefined }), null);
+  const { tones: kept, keys } = bank;
+  assert.equal(through(sounds, { tones: kept, keys }), null, "a bank's file of no bank");
+  const levels = { ...sounds.levels, R1: { ...sounds.levels.R1, bank: "E1SNDFX", reverb: 23 } };
+  assert.equal(through({ ...sounds, levels }), null, "two depths for one bank");
+  assert.notEqual(through(sounds), null);
+});
+
 test("soundmix: a sound the catalogue says the game makes as it makes another presses as that one does, in every bank both are voiced in", () => {
   const banksOf = (game, entry) =>
     new Set(

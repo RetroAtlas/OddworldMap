@@ -314,10 +314,11 @@ test("model.js never reaches state.js", () => {
   assert.deepEqual(trail, [], `model.js reaches state.js: ${trail.join(" -> ")}`);
 });
 
-// the SPU's port loads alone, in a worker or a worklet as well as the page
-test("engine/spu.js imports nothing", () => {
+// the SPU's ports load alone, in a worker or a worklet as well as the page
+test("engine/spu.js and engine/reverb.js import nothing", () => {
   const deps = importGraph();
-  assert.deepEqual(deps.get(byName([...deps.keys()]).get("spu.js")), []);
+  for (const name of ["spu.js", "reverb.js"])
+    assert.deepEqual(deps.get(byName([...deps.keys()]).get(name)), [], name);
 });
 
 // the Wayback Machine declares these above the first line of every module it serves

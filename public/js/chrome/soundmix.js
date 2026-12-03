@@ -5,8 +5,19 @@ import { SOUNDS } from "../engine/brains.js";
 import { audible, heardAs } from "../engine/hearing.js";
 import { resolveSounds } from "../engine/motion.js";
 import { randomRange, sound } from "../engine/patrolkit.js";
+import { depth } from "../engine/reverb.js";
 import { HERTZ, QUIET, grid, heard, lasting, newEnvelope, run } from "../engine/spu.js";
-import { allot, blank, keyed, keyedSides, pool, sounded, tones } from "../engine/voice.js";
+import {
+  allot,
+  blank,
+  gain,
+  keyed,
+  keyedSides,
+  main,
+  pool,
+  sounded,
+  tones,
+} from "../engine/voice.js";
 import { drawX, drawY, worldX, worldY } from "../model/geometry.js";
 import { cellAt } from "../model/model.js";
 import { UNPLAYED, soundless } from "../model/soundcards.js";
@@ -187,14 +198,29 @@ export function pressed(calls, rnd) {
 
 const TICK = HERTZ / LOGIC_FPS; // the frames the SPU gives a tick of the engine's
 
+// the reverb a press in a bank is heard through: the game's preset at the depth the levels that load
+// the bank name, and the gain of the main volume its voices carry; none where the index carries no
+// preset or those levels name no one depth
+export function pressReverb(sounds, bank) {
+  const named = Object.values(sounds.levels)
+    .flatMap((level) => (level ? [level, level.ender] : []))
+    .filter((held) => held && held.bank === bank);
+  const words = new Set(named.map((held) => held.reverb));
+  if (!sounds.reverb || words.size !== 1) return null;
+  const volume = depth([...words][0]);
+  const { registers, start } = sounds.reverb;
+  return { registers, start, volumes: [volume, volume], main: gain(main(sounds.volume)) };
+}
+
 // what a press of a card's sound plays in the bank it is voiced in, by the bank's file: its bus's
-// level, and the pass's own voices of what it asks, at full scale as the camera's own screen hears
-// them, each to be drawn at its own pitch and played at a rate of one, a held or re-keyed call's
-// keyed off at its frames, a call made some frames into its moment started that many in, and none of
-// a call whose effect the index does not carry in the bank
+// level, the reverb it is heard through, and the pass's own voices of what it asks, at full scale
+// as the camera's own screen hears them, each to be drawn at its own pitch and played at a rate of
+// one, a held or re-keyed call's keyed off at its frames, a call made some frames into its moment
+// started that many in, and none of a call whose effect the index does not carry in the bank
 export function pressVoices({ sounds, bank, calls }, rnd) {
   return {
     level: PREVIEW_GAIN,
+    reverb: pressReverb(sounds, bank?.bank),
     voices: pressed(calls, rnd).flatMap((asked, n) => {
       if (!sounds.sounds[asked.effect]?.in?.includes(bank.bank)) return [];
       const { hold, rekey, tick } = calls[n];

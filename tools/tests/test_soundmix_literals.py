@@ -13,6 +13,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).res
 
 import hintfly_trace  # noqa: E402
 import lcd_trace  # noqa: E402
+import reverb_trace  # noqa: E402
 import voice_trace  # noqa: E402
 from literals import Literals, digest, heard_to_end, js, lasting, tones  # noqa: E402
 from oddmap import sounds, spu, voice  # noqa: E402
@@ -339,6 +340,18 @@ class PortLiterals(Literals):
             for file, pitch, adsr1, adsr2, off, frames, sha, *_ in press[6]:
                 heard = spu.heard(self.games[press[0]].bodies[file], pitch, adsr1, adsr2, frames + PAST, 0, off)
                 self.assertEqual((spu.digest(heard[:frames]), any(heard[frames:])), (sha, False), press[:4])
+
+    def test_the_reverb_the_test_has_a_press_heard_through_is_its_bank_s_depth_and_its_game_s_main_volume(self):
+        text = self.one(self.press, r"const DEPTHS = (\{.*?\}\}); ")
+        held = json.loads(re.sub(r"\b0x[0-9a-f]+\b", lambda word: str(int(word[0], 16)),
+                                 re.sub(r"(\w+):", r'"\1":', text)))
+        mains = {}
+        for game in ("AO", "AE"):
+            doc = reverb_trace.index(game)
+            self.assertEqual(held[game], {bank: voice.depth(word) for bank, word in reverb_trace.depths(doc).items()
+                                          if bank in doc["banks"]}, game)
+            mains[game] = f"0x{voice.main(doc['volume']):x} / 0x4000"
+        self.stands(self.press, f"const MAINS = {{AO: {mains['AO']}, AE: {mains['AE']}}};")
 
     def test_the_ticks_the_test_has_a_pass_hear_of_an_lcd_screen_are_the_lcd_screens_models(self):
         made = self.table(self.mix, "for (const [g, short, id, at, name, ticks, last] of ",
