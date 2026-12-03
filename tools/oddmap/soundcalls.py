@@ -196,6 +196,18 @@ def orders(made, events, site):
     raise RuntimeError(f"no path of the routine at {made.start:#x} reaches {site:#x}")
 
 
+def tables(linked, handing):
+    """(the routines that play a sound, found from a game's linked code, and
+    {a class's short name: its table as the discs hold it}, for the classes
+    `handing` names)"""
+    fmt = linked.game["effect_row"]
+    known = sound.load_effects(linked.key, linked.game)
+    found = code(linked.exe, sound.table(linked.executables[0], known["SoundEffect"], fmt), fmt, linked.key,
+                 sound.sequences(linked.executables[0], linked.game["sequence_row"]))
+    players = {routine for routine, (name, _handed) in found.routines.items() if name in ("mono", "stereo")}
+    return found, sound.classes(linked.units, players, found.table, fmt, {short: known[short] for short in handing})
+
+
 class Census:
     """the calls for a sound in a game's linked code, `handing` saying what
     each class's routine is handed by its table's short name and `held` the
@@ -204,13 +216,8 @@ class Census:
         self.linked, self.fmt = linked, linked.game["effect_row"]
         self.handing = HANDED[linked.key] if handing is None else handing
         self.held = held or {}
-        known = sound.load_effects(linked.key, linked.game)
-        self.code = code(linked.exe, sound.table(linked.executables[0], known["SoundEffect"], self.fmt), self.fmt,
-                         linked.key, sound.sequences(linked.executables[0], linked.game["sequence_row"]))
+        self.code, self.tables = tables(linked, self.handing)
         self.words = collections.Counter(row.name for row in self.code.rows)
-        players = {routine for routine, (name, _handed) in self.code.routines.items() if name in ("mono", "stereo")}
-        self.tables = sound.classes(linked.units, players, self.code.table, self.fmt,
-                                    {short: known[short] for short in self.handing})
         self.classes = {}
         for short, table in self.tables.items():
             for (name, entry), k in sorted(table.routines.items()):

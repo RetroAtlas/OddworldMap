@@ -19,7 +19,7 @@ import json
 import math
 import re
 
-from oddmap import published, records, reverbcode, sound, spu, voice, voicecode
+from oddmap import objects, published, records, reverbcode, sound, soundcalls, spu, voice, voicecode
 from oddmap.exe import Image, executable, one
 from oddmap.paths import HERE, SITE
 
@@ -30,6 +30,7 @@ NAMED = 12                          # the hexadecimal characters of a body's nam
 NOTES = 128                         # the notes a row may name
 WHOLE = 127                         # a volume or a pan at its most, and the volume that lowers nothing
 WIDE = 256                          # the span of pitch from which a roll takes two bytes of the dice
+CLASS = re.compile(r"([a-z][a-z0-9]*)/(0|[1-9][0-9]*)")  # a class's row by its table's short name and its place
 ONE = 0.85                          # the least two bodies' samples correlate at to be one recording
 SPREAD = 4                          # the samples summed into one where two bodies are compared
 LAG = 75                            # the sums one body may be shifted against another by
@@ -73,18 +74,35 @@ def asking(cards):
     return dict(sorted(out.items()))
 
 
-def row_of(rows, sid):
-    """the row of the main table a sound's id names: by its word, and by its
-    place where rows share the word"""
+def row_of(rows, sid, classes=None):
+    """the row a sound's id names: of the main table by its word, and by its
+    place where rows share the word; or of a class's table, as the discs
+    hold it, by the table's short name and its place, refused past its
+    length"""
+    table = CLASS.fullmatch(sid)
+    if table:
+        short, place = table.group(1), int(table.group(2))
+        if short not in (classes or {}):
+            raise SystemExit(f"sound: {sid} is no row of a table the discs hold")
+        try:
+            return sound.class_row(classes, short, place)
+        except RuntimeError as refused:
+            raise SystemExit(f"sound: {sid} is past its table: {refused}") from None
     named = re.fullmatch(r"([A-Za-z][A-Za-z0-9_]*)(?:#(0|[1-9][0-9]*))?", sid)
     if not named:
-        raise SystemExit(f"sound: {sid} is no row of the main table, the one table the emit reads")
+        raise SystemExit(f"sound: {sid} is no row of the main table or of a class's")
     word, place = named.groups()
     held = [row for at, row in enumerate(rows) if row.name == word and (place is None or at == int(place))]
     if len(held) != 1 or (sum(row.name == word for row in rows) > 1) != (place is not None):
         raise SystemExit(f"sound: {sid} is not the id of one row of the main table, its place given where rows "
                          "share its word and only there")
     return held[0]
+
+
+def class_tables(game_key, discs):
+    """{a class's short name: its table as the discs hold it, at its
+    length}, found in the game's linked code where the census finds it"""
+    return soundcalls.tables(objects.Linked.read(discs, game_key), soundcalls.HANDED[game_key])[1]
 
 
 def census(game_key, game):
@@ -492,13 +510,16 @@ def write_sounds(game_key, game, discs, out, site=SITE):
     which whatever neither they nor an overlay beside them names goes first.
     What ships is read off the site's own catalogue, which records stand
     where off its own map data, wherever the sound is written, and which a
-    path's factories build off the census of the game's calls."""
+    path's factories build off the census of the game's calls; the rows of
+    the classes' tables are read off the discs' linked code, and only where
+    the catalogue asks for one."""
     asks = asking(catalogue(game_key, site))
     try:
         read = read_sound(game_key, game, discs, {PLAYED})
+        classes = class_tables(game_key, discs) if any(CLASS.fullmatch(sid) for sid in asks) else {}
     except (RuntimeError, ValueError) as refused:
         raise SystemExit(f"sound: {refused}") from None
-    effects = {sid: (row_of(read.tables[PLAYED], sid), held) for sid, held in asks.items()}
+    effects = {sid: (row_of(read.tables[PLAYED], sid, classes), held) for sid, held in asks.items()}
     data = json.loads((site / game["data_file"]).read_text())
     doc, texts, files = index(game_key, game, effects, read.banks, read.levels, read.volume, read.preset, data,
                               census(game_key, game), stands(game_key, site))

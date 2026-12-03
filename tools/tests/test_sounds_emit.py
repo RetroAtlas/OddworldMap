@@ -18,7 +18,7 @@ import build_map  # noqa: E402
 from madeup import BANK, BARE, GAME, HUM, ONCE, ONE, PRESET, TWO, census, mapped, name, placed  # noqa: E402
 from oddmap import sounds, voice  # noqa: E402
 from oddmap.paths import SITE  # noqa: E402
-from oddmap.sound import Level  # noqa: E402
+from oddmap.sound import Class, Level  # noqa: E402
 
 
 class Lvl:
@@ -212,6 +212,7 @@ class Writing(unittest.TestCase):
                        {"AA": {"bank": "LOUD", "reverb": 23}, "BB": None, "DD": {"bank": "LOUD", "reverb": 16}}, 100,
                        PRESET)
     MAP = placed(("AA", [["Lamp"]]), ("BB", [["Fly"]]), ("DD", [[], ["Fly"]]))
+    CLASSES = {"voice": Class([HI._replace(name="Hello")], set(), {})}
 
     @staticmethod
     def entry(sid, **more):
@@ -219,10 +220,12 @@ class Writing(unittest.TestCase):
 
     def write(self, out, cards=None, read=None, data=None, stood=None):
         cards = {"Fly": [self.entry("Hi")], "Lamp": [self.entry("Once")]} if cards is None else cards
-        asked, said = [], io.StringIO()
+        asked, said, self.linked = [], io.StringIO(), []
         with tempfile.TemporaryDirectory() as site, \
                 mock.patch.object(sounds, "read_sound", side_effect=lambda *args: asked.append(args) or
                                   (read or self.READ)), \
+                mock.patch.object(sounds, "class_tables", side_effect=lambda *args: self.linked.append(args) or
+                                  self.CLASSES), \
                 mock.patch.object(sounds, "census", return_value=census(data or self.MAP)), \
                 mock.patch.dict(voice.BUILDS, {"ZZ": voice.BUILDS["AO"]}), contextlib.redirect_stdout(said):
             (Path(site) / "map_data_zz.json").write_text(json.dumps(data or self.MAP))
@@ -346,10 +349,21 @@ class Writing(unittest.TestCase):
             self.write(out, {"Fly": [self.entry("Hum#2")]}, twice)
             self.assertEqual(json.loads((out / "sounds_zz.json").read_text())["sounds"]["Hum#2"]["note"], 60)
             for sid, read in (("Ho", None), ("Hum", twice), ("Hum#0", None), ("Hum#1", twice), ("Hum#9", twice),
-                              ("spoken/0", None), ("seq/BELL", None), ("note/hum", None)):
+                              ("spoken/0", None), ("voice/1", None), ("seq/BELL", None), ("note/hum", None)):
                 with self.subTest(sid=sid), self.assertRaises(SystemExit) as caught:
                     self.write(out, {"Fly": [self.entry(sid)]}, read)
                 self.assertIn(f"sound: {sid} is", str(caught.exception))
+
+    def test_a_class_s_row_is_read_off_the_discs_only_where_the_catalogue_asks_for_one_and_carried_as_any_other(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            self.write(out)
+            hi = json.loads((out / "sounds_zz.json").read_text())["sounds"]["Hi"]
+            self.assertEqual(self.linked, [])
+            self.write(out, {"Fly": [self.entry("voice/0")], "Lamp": [self.entry("Once")]})
+            self.assertEqual(self.linked, [("ZZ", ["one", "two"])])
+            self.assertEqual(json.loads((out / "sounds_zz.json").read_text())["sounds"], {
+                "Once": json.loads((out / "sounds_zz.json").read_text())["sounds"]["Once"], "voice/0": hi})
 
     def test_what_the_reading_of_the_discs_refuses_is_refused_with_why_and_nothing_is_written(self):
         for refusal in (RuntimeError("0 candidates for the voices' levels, expected one"),
@@ -361,6 +375,14 @@ class Writing(unittest.TestCase):
                     sounds.write_sounds("ZZ", GAME, ["one"], Path(tmp))
                 self.assertEqual(list(Path(tmp).iterdir()), [])
                 self.assertEqual(str(caught.exception), f"sound: {refusal}")
+        refusal = RuntimeError("the table of voice at EXE 0x80089944 is not the one at D1.OVL 0x800d22a4")
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(sounds, "catalogue", return_value={"Lamp": [self.entry("voice/0")]}), \
+                    mock.patch.object(sounds, "read_sound", return_value=self.READ), \
+                    mock.patch.object(sounds, "class_tables", side_effect=refusal), \
+                    self.assertRaises(SystemExit) as caught:
+                sounds.write_sounds("ZZ", GAME, ["one"], Path(tmp))
+            self.assertEqual((list(Path(tmp).iterdir()), str(caught.exception)), ([], f"sound: {refusal}"))
 
 
 class Switch(unittest.TestCase):

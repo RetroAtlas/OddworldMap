@@ -19,7 +19,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).res
 from madeup import (BANK, BARE, FLY, GAME, HUM, LOW, ONCE, ONE, PRESET, THREE, TWO, banked, body,  # noqa: E402
                     census, mapped, name, placed, programmed, toned, toned_bank)
 from oddmap import games, published, sound, sounds, spu, voice  # noqa: E402
-from oddmap.paths import SITE  # noqa: E402
+from oddmap.paths import HERE, SITE  # noqa: E402
 
 
 class Keyed(unittest.TestCase):
@@ -600,16 +600,33 @@ class Catalogue(unittest.TestCase):
         for sid in ("Hum", "Once#1", "Hum#1", "Hum#3", "Ho"):
             with self.subTest(sid=sid), self.assertRaisesRegex(SystemExit, "is not the id of one row"):
                 sounds.row_of(rows, sid)
-        for sid in ("spoken/0", "seq/BELL", "note/hum", "2Hum", "Hum#x", "#2", "Hum#02", "Hum#", "Hum#²", "Hüm"):
+        for sid in ("seq/BELL", "note/hum", "2Hum", "Hum#x", "#2", "Hum#02", "Hum#", "Hum#²", "Hüm"):
             with self.subTest(sid=sid), self.assertRaisesRegex(SystemExit, f"{sid} is no row of the main table"):
                 sounds.row_of(rows, sid)
 
-    def test_each_sound_the_shipped_catalogue_asks_for_is_a_row_of_the_main_table_as_the_decomp_has_it(self):
+    def test_an_id_names_a_row_of_a_class_s_table_as_the_discs_hold_it_by_its_short_name_and_its_place(self):
+        rows, said = [HUM, ONCE], [HUM._replace(name="Hello"), ONCE._replace(name=None), HUM._replace(note=60)]
+        classes = {"voice": sound.Class(said, set(), {}), "slog": sound.Class([ONCE], set(), {})}
+        self.assertEqual([sounds.row_of(rows, f"voice/{k}", classes) for k in range(3)], said)
+        self.assertEqual((sounds.row_of(rows, "slog/0", classes), sounds.row_of(rows, "Once", classes)), (ONCE, ONCE))
+        with self.assertRaisesRegex(SystemExit, "voice/3 is past its table: no row 3 of voice, whose table holds 3"):
+            sounds.row_of(rows, "voice/3", classes)
+        for sid, held in (("spoken/0", classes), ("voice/0", None), ("voice/0", {})):
+            with self.subTest(sid=sid, held=held), self.assertRaisesRegex(SystemExit, f"{sid} is no row of a table"):
+                sounds.row_of(rows, sid, held)
+        for sid in ("voice/01", "Voice/1", "voice/-1", "voice/x", "voice/", "2voice/1", "voice/1/2"):
+            with self.subTest(sid=sid), self.assertRaisesRegex(SystemExit, "is no row of the main table or of a class"):
+                sounds.row_of(rows, sid, classes)
+
+    def test_each_sound_the_shipped_catalogue_asks_for_is_a_row_of_a_table_as_the_decomp_has_it(self):
         for game_key, game in games.GAMES.items():
-            known = sound.load_effects(game_key, game)["SoundEffect"]
+            known = sound.load_effects(game_key, game)
+            held = json.loads((HERE / "data" / game["sound_calls_file"]).read_text())["classes"]
+            classes = {short: sound.Class(known[short][:len(rows)], set(), {}) for short, rows in held.items()}
             for sid in sounds.asking(sounds.catalogue(game_key)):
                 with self.subTest(game=game_key, sid=sid):
-                    self.assertEqual(sounds.row_of(known, sid).name, sid.partition("#")[0])
+                    row = sounds.row_of(known["SoundEffect"], sid, classes)
+                    self.assertTrue(sounds.CLASS.fullmatch(sid) or row.name == sid.partition("#")[0])
 
 
 class Committed(unittest.TestCase):
