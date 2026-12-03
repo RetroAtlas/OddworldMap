@@ -1,11 +1,12 @@
 """A game's sound made up for the tests of its emit: three bodies, two banks,
-two rows, a game's levels, a map placed on them, a census of what its paths
-build, and the name a body is written under."""
+two rows, a preset of its reverb, a game's levels, a map placed on them, a
+census of what its paths build, and the name a body is written under."""
 
 import hashlib
 import json
 
 from oddmap import voice
+from oddmap.reverbcode import Preset
 from oddmap.sound import Effect
 
 
@@ -27,6 +28,8 @@ BARE = voice.made_up({9: (127, 64, 1, [dict()])}, (0,))._replace(bodies=[b"", ON
 FLY, LOW = BANK.tones[2][0], BANK.tones[2][1]
 HUM = Effect("Hum", 0, 2, 57, 50, -127, 127)
 ONCE = Effect("Once", 0, 5, 60, 127, 0, 0)
+# mode 2 of a library's table, a work area of 0x400 halves at the end of the SPU's memory, its words counting up
+PRESET = Preset(2, 0xFF00, tuple(range(1, 33)))
 GAME = {"levels": [(4, "AA", "First"), (9, "BB", "Second"), (2, "CC", "Third"), (7, "DD", "Fourth")],
         "level_short": {4: "AA", 9: "BB", 2: "CC", 7: "DD"}, "effect_row": "<3i3h2x", "sounds_dir": "sounds/zz",
         "sounds_file": "sounds_zz.json", "data_file": "map_data_zz.json"}

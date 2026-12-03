@@ -121,16 +121,56 @@ const records = (index) =>
     return ender ? [record, ender] : [record];
   });
 
-test("sounds: an index is its format, its game, the game's main volume, each level's bank, each bank's file, each sound's row and banks and the recordings it is keyed as, and the paths the console builds none of a type on", () => {
+// the reverb's 32 registers in the order the SPU has them, by the published description's names
+const REGISTERS = [
+  "dAPF1",
+  "dAPF2",
+  "vIIR",
+  "vCOMB1",
+  "vCOMB2",
+  "vCOMB3",
+  "vCOMB4",
+  "vWALL",
+  "vAPF1",
+  "vAPF2",
+  "mLSAME",
+  "mRSAME",
+  "mLCOMB1",
+  "mRCOMB1",
+  "mLCOMB2",
+  "mRCOMB2",
+  "dLSAME",
+  "dRSAME",
+  "mLDIFF",
+  "mRDIFF",
+  "mLCOMB3",
+  "mRCOMB3",
+  "mLCOMB4",
+  "mRCOMB4",
+  "dLDIFF",
+  "dRDIFF",
+  "mLAPF1",
+  "mRAPF1",
+  "mLAPF2",
+  "mRAPF2",
+  "vLIN",
+  "vRIN",
+];
+
+test("sounds: an index is its format, its game, the game's main volume, its reverb's preset, each level's bank, each bank's file, each sound's row and banks and the recordings it is keyed as, and the paths the console builds none of a type on", () => {
   for (const [game, index] of Object.entries(INDEXES)) {
     assert.deepEqual(
       Object.keys(index),
-      ["format", "game", "volume", "levels", "banks", "sounds", "unbuilt"],
+      ["format", "game", "volume", "reverb", "levels", "banks", "sounds", "unbuilt"],
       game,
     );
     assert.equal(index.format, 4);
     assert.equal(index.game, game.toUpperCase());
     assert.ok(whole(index.volume, 127), `${game} volume`);
+    assert.deepEqual(Object.keys(index.reverb), ["mode", "start", "registers"], game);
+    assert.ok(whole(index.reverb.mode, 9) && whole(index.reverb.start, 0xffff), `${game} reverb`);
+    assert.deepEqual(Object.keys(index.reverb.registers), REGISTERS, game);
+    for (const word of Object.values(index.reverb.registers)) assert.ok(whole(word, 0xffff), game);
     for (const own of Object.values(index.levels))
       if (own !== null)
         assert.deepEqual(
@@ -299,6 +339,24 @@ const askedUnder = (sound) => [...sound.in, ...sound.silent].sort();
 // the tones a sound keys in a bank, by the bank's file
 const keyedIn = (game, sound, bank) =>
   BANKS[game][bank].keys[`${sound.program}/${sound.note}`].map((n) => BANKS[game][bank].tones[n]);
+
+test("sounds: both games' reverb is Studio Large, mode 4 with its work area from 0xF204", () => {
+  const WORDS = [
+    0x00e3, 0x00a9, 0x6f60, 0x4fa8, 0xbce0, 0x4510, 0xbef0, 0xa680, 0x5680, 0x52c0, 0x0dfb, 0x0b58,
+    0x0d09, 0x0a3c, 0x0bd9, 0x0973, 0x0b59, 0x08da, 0x08d9, 0x05e9, 0x07ec, 0x04b0, 0x06ef, 0x03d2,
+    0x05ea, 0x031d, 0x031c, 0x0238, 0x0154, 0x00aa, 0x8000, 0x8000,
+  ];
+  for (const [game, index] of Object.entries(INDEXES))
+    assert.deepEqual(
+      index.reverb,
+      {
+        mode: 4,
+        start: 0xf204,
+        registers: Object.fromEntries(REGISTERS.map((n, k) => [n, WORDS[k]])),
+      },
+      game,
+    );
+});
 
 test("sounds: Oddysee's levels, its main volume, and the hint fly's row, its tone where a hint fly is placed and its two bodies", () => {
   const { volume, levels, sounds } = INDEXES.ao;

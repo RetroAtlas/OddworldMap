@@ -5,20 +5,21 @@ card offering ship, each for the banks under which a record that makes it
 stands, and of a bank only the tones their rows key and the bodies those play.
 
 The viewer voices an effect from the index and a bank's file alone. The index
-carries each sound's row, the banks whose file keys it and those it is silent
-in, the recordings the first hold, and the paths whose factories build none of
-a type that asks; a bank's file carries each tone a carried row keys there as
-its bank's whole record, with its body and whether that body goes round, and
-the tones each row's program and note key. Whatever the model of the voice
-reads is refused here, failing the emit, wherever it is not what a port of the
-law takes for granted."""
+carries the preset the game's reverb is set to, each sound's row, the banks
+whose file keys it and those it is silent in, the recordings the first hold,
+and the paths whose factories build none of a type that asks; a bank's file
+carries each tone a carried row keys there as its bank's whole record, with
+its body and whether that body goes round, and the tones each row's program
+and note key. Whatever the models of the voice and the reverb read is refused
+here, failing the emit, wherever it is not what a port of them takes for
+granted."""
 import collections
 import hashlib
 import json
 import math
 import re
 
-from oddmap import records, sound, spu, voice, voicecode
+from oddmap import published, records, reverbcode, sound, spu, voice, voicecode
 from oddmap.exe import Image, executable, one
 from oddmap.paths import HERE, SITE
 
@@ -33,7 +34,7 @@ ONE = 0.85                          # the least two bodies' samples correlate at
 SPREAD = 4                          # the samples summed into one where two bodies are compared
 LAG = 75                            # the sums one body may be shifted against another by
 
-Read = collections.namedtuple("Read", "tables banks levels volume")
+Read = collections.namedtuple("Read", "tables banks levels volume preset")
 
 
 def catalogue(game_key, site=SITE):
@@ -150,6 +151,34 @@ def keyed(game_key, row, bank):
         spu.decode(body)
         out.append((tone, body))
     return out
+
+
+def reverb(preset):
+    """the preset a game's start sets its reverb to, as the index carries it:
+    the mode of the library's table it is, its work area's start in eights of
+    bytes and its 32 registers by their published names, each the word the
+    SPU holds.
+
+    A port of the network takes for granted what the model reads with no
+    choice of its own, so a preset is refused where the model makes one: a
+    vIIR of -0x8000, whose writes the published description has negated and
+    which the model refuses, and a place the network reads or writes past a
+    whole ring of its work area from the buffer's, by an address or by a
+    filter's displacement back from its own, which the model takes round the
+    ring again where the description says only that an address is wrapped
+    within the area. What the model of the network refuses is refused with it."""
+    registers = dict(zip(published.REGISTERS.values(), preset.registers))
+    spu.Reverb(registers, preset.start)
+    size = (spu.MEMORY - 8 * preset.start) // 2
+    halves = {name: 4 * word for name, word in registers.items() if name[0] in "md"}
+    places = [half for name, half in halves.items() if not name.startswith("dAPF")]
+    places += [halves[f"m{side}APF{k}"] - halves[f"dAPF{k}"] for side in "LR" for k in (1, 2)]
+    for place in places:
+        if not -size <= place <= size:
+            raise ValueError(f"a place {place} halves from the buffer's, past a whole ring of a work area of {size}, "
+                             "which the model takes round again where the published description says only that an "
+                             "address is wrapped within the area")
+    return {"mode": preset.mode, "start": preset.start, "registers": registers}
 
 
 def bank_of(levels, short, path):
@@ -303,16 +332,16 @@ def unbuilt(data, calls, kinds):
     return {kind: out[kind] for kind in sorted(out)}
 
 
-def index(game_key, game, effects, banks, levels, volume, data, calls, stood=None):
+def index(game_key, game, effects, banks, levels, volume, preset, data, calls, stood=None):
     """(the index, {a bank's file: its text}, {a body's file: its bytes}).
 
     The index holds the game it is of, by its key, which is whose law voices
-    it; the game's main volume; its levels as they are read; each bank's file
-    by the bank; each sound by its id, its row with the banks under which a
-    record that makes it stands split into those whose file keys it and those
-    it is silent in, and the banks whose file keys it grouped by the
-    recordings they hold; and the paths whose factories build none of a type
-    that asks.
+    it; the game's main volume; the preset its reverb is set to; its levels as
+    they are read; each bank's file by the bank; each sound by its id, its row
+    with the banks under which a record that makes it stands split into those
+    whose file keys it and those it is silent in, and the banks whose file
+    keys it grouped by the recordings they hold; and the paths whose factories
+    build none of a type that asks.
     A bank's file holds each tone a carried row keys there once, its bank's
     whole record with its body's file and whether that body goes round, and
     by each row's program and note the tones it keys, in the order the
@@ -324,7 +353,12 @@ def index(game_key, game, effects, banks, levels, volume, data, calls, stood=Non
     ship nothing; one that keys
     nothing under any is silent in each. What a port takes for granted is not
     read of a sound."""
-    doc = {"format": FORMAT, "game": game_key, "volume": volume, "levels": levels, "banks": {}, "sounds": {}}
+    try:
+        held = reverb(preset)
+    except ValueError as refused:
+        raise SystemExit(f"sound: the reverb's preset: {refused}") from None
+    doc = {"format": FORMAT, "game": game_key, "volume": volume, "reverb": held, "levels": levels, "banks": {},
+           "sounds": {}}
     stood, placed = stood or {}, set().union(*standing(data, levels).values())
     paths = {(level["short"], path["id"]) for level in data["levels"] for path in level["paths"]}
     for kind, stand in sorted(stood.items()):
@@ -398,19 +432,22 @@ def read_sound(game_key, game, discs, tables):
     none for one with no record, and with them, under `ender`, those of the
     ender that shares the level's archive, or none where that has no
     record; the banks those name, each read from every copy of its level's
-    archive that holds it; and the main volume the game's start hands the
-    library. The discs' executables must agree, and so must every copy of a
-    bank."""
+    archive that holds it; the main volume the game's start hands the
+    library; and the preset its start sets the reverb to. The discs'
+    executables must agree, and so must every copy of a bank."""
     known = sound.load_effects(game_key, game)
     said = set()
     for disc in discs:
         data = executable(disc)[1]
         rows = {name: tuple(sound.table(data, known[name], game["effect_row"])) for name in sorted({PLAYED, *tables})}
-        code = voicecode.code(game_key, Image(data), rows[PLAYED], game["effect_row"])
+        exe = Image(data)
+        code = voicecode.code(game_key, exe, rows[PLAYED], game["effect_row"])
         if code.count != voice.VOICES:
             raise SystemExit(f"sound: the library is set up with {code.count} voices, not the model's {voice.VOICES}")
-        said.add((tuple(rows.items()), tuple(sorted(sound.levels(data, game["level_short"]).items())), code.volumes))
-    rows, by_id, (left, right) = one(said, "what the discs' executables hold of the game's sound")
+        preset = reverbcode.preset(exe, reverbcode.code(exe, code))
+        said.add((tuple(rows.items()), tuple(sorted(sound.levels(data, game["level_short"]).items())), code.volumes,
+                  preset))
+    rows, by_id, (left, right), preset = one(said, "what the discs' executables hold of the game's sound")
     if left != right:
         raise SystemExit(f"sound: a main volume of {left} and {right}, where the index has one for both sides")
     by_id, held = dict(by_id), [records.archives([disc], game) for disc in discs]
@@ -446,7 +483,7 @@ def read_sound(game_key, game, discs, tables):
         levels[short] = by_id.get(lid) and named(short, by_id[lid])
         for ender in enders:
             levels[short]["ender"] = by_id.get(ender) and named(short, by_id[ender])
-    return Read({name: list(held) for name, held in rows if name in tables}, banks, levels, left)
+    return Read({name: list(held) for name, held in rows if name in tables}, banks, levels, left, preset)
 
 
 def write_sounds(game_key, game, discs, out, site=SITE):
@@ -459,11 +496,11 @@ def write_sounds(game_key, game, discs, out, site=SITE):
     asks = asking(catalogue(game_key, site))
     try:
         read = read_sound(game_key, game, discs, {PLAYED})
-    except RuntimeError as refused:
+    except (RuntimeError, ValueError) as refused:
         raise SystemExit(f"sound: {refused}") from None
     effects = {sid: (row_of(read.tables[PLAYED], sid), held) for sid, held in asks.items()}
     data = json.loads((site / game["data_file"]).read_text())
-    doc, texts, files = index(game_key, game, effects, read.banks, read.levels, read.volume, data,
+    doc, texts, files = index(game_key, game, effects, read.banks, read.levels, read.volume, read.preset, data,
                               census(game_key, game), stands(game_key, site))
     folder = out / game["sounds_dir"]
     kept = set(files) | set(texts)

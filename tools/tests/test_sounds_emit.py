@@ -15,7 +15,7 @@ from unittest import mock
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 
 import build_map  # noqa: E402
-from madeup import BANK, BARE, GAME, HUM, ONCE, ONE, TWO, census, mapped, name, placed  # noqa: E402
+from madeup import BANK, BARE, GAME, HUM, ONCE, ONE, PRESET, TWO, census, mapped, name, placed  # noqa: E402
 from oddmap import sounds, voice  # noqa: E402
 from oddmap.paths import SITE  # noqa: E402
 from oddmap.sound import Level  # noqa: E402
@@ -43,10 +43,12 @@ class Reading(unittest.TestCase):
     ENDED = {**GAME, "level_short": {**GAME["level_short"], 11: "AA"}}
     SOFT = Level("AA", "SOFT.VH", "SOFT.VB", "AESEQ.BSQ", 5)
 
-    def read(self, tables=("Spoken",), discs=(1,), records=None, code=None, archives=None, rows=None, game=GAME):
+    def read(self, tables=("Spoken",), discs=(1,), records=None, code=None, archives=None, rows=None, game=GAME,
+             presets=None):
         """archives are a disc's by its number, or one set that every disc holds"""
         records = records or {disc: self.RECORDS for disc in discs}
         code = code or {disc: SimpleNamespace(count=24, volumes=(100, 100)) for disc in discs}
+        presets = presets or {disc: PRESET for disc in discs}
         rows = rows or {}
         if archives is None:
             archives = {"AA": Lvl(**bank_files("LOUD", BANK)), "BB": Lvl(), "CC": Lvl(**bank_files("MUTE", BARE)),
@@ -67,6 +69,10 @@ class Reading(unittest.TestCase):
                                   asked.append((which(data), shorts)) or records[data[0]]), \
                 mock.patch.object(sounds.voicecode, "code", side_effect=lambda game, exe, played, fmt:
                                   asked.append((game, which(exe.data), played, fmt)) or code[exe.data[0]]), \
+                mock.patch.object(sounds.reverbcode, "code", side_effect=lambda exe, voiced:
+                                  asked.append(("reverb", which(exe.data), voiced)) or ("found", exe.data[0])), \
+                mock.patch.object(sounds.reverbcode, "preset", side_effect=lambda exe, found:
+                                  asked.append(("preset", which(exe.data), found)) or presets[found[1]]), \
                 mock.patch.object(sounds.records, "archives", side_effect=lambda given, of:
                                   opened.append((given, of)) or archives[given[0]]):
             read = sounds.read_sound("ZZ", game, list(discs), list(tables))
@@ -156,7 +162,8 @@ class Reading(unittest.TestCase):
         disc_s, played = [HUM._replace(name="Hi", volume=99)], [ONCE._replace(volume=98)]
         read, asked = self.read(rows={(1, "Hi"): disc_s, (1, "Hum"): played})
         self.assertEqual(read.tables, {"Spoken": disc_s})
-        self.assertEqual([what for what in asked if len(what) == 3], [(1, "Hum", "<3i3h2x"), (1, "Hi", "<3i3h2x")])
+        self.assertEqual([what for what in asked if len(what) == 3 and what[0] not in ("reverb", "preset")],
+                         [(1, "Hum", "<3i3h2x"), (1, "Hi", "<3i3h2x")])
         self.assertEqual([what for what in asked if len(what) == 4], [("ZZ", 1, tuple(played), "<3i3h2x")])
         self.assertEqual([what for what in asked if len(what) == 2], [(1, GAME["level_short"])])
         self.assertEqual(self.read(tables=("SoundEffect",))[0].tables, {"SoundEffect": [HUM, ONCE]})
@@ -173,6 +180,16 @@ class Reading(unittest.TestCase):
         with self.assertRaises(SystemExit) as caught:
             self.read(code={1: SimpleNamespace(count=16, volumes=(100, 100))})
         self.assertIn("set up with 16 voices, not the model's 24", str(caught.exception))
+
+    def test_the_preset_is_the_one_the_start_sets_read_off_each_disc_s_executable_with_the_voice_s_code(self):
+        code = {disc: SimpleNamespace(count=24, volumes=(100, 100), disc=disc) for disc in (1, 2)}
+        read, asked = self.read(discs=(1, 2), code=code)
+        self.assertEqual(read.preset, PRESET)
+        self.assertEqual([what for what in asked if what[0] in ("reverb", "preset")],
+                         [("reverb", 1, code[1]), ("preset", 1, ("found", 1)), ("reverb", 2, code[2]),
+                          ("preset", 2, ("found", 2))])
+        with self.assertRaisesRegex(RuntimeError, "2 candidates for what the discs' executables hold"):
+            self.read(discs=(1, 2), presets={1: PRESET, 2: PRESET._replace(start=0xFE00)})
 
     def test_discs_whose_executables_differ_on_the_sound_are_refused(self):
         code = SimpleNamespace(count=24, volumes=(100, 100))
@@ -192,7 +209,8 @@ class Writing(unittest.TestCase):
     """what is written, the discs' reading answered by hand"""
     HI = HUM._replace(name="Hi", note=60)
     READ = sounds.Read({"SoundEffect": [HUM, ONCE, HI]}, {"LOUD": BANK, "MUTE": BARE},
-                       {"AA": {"bank": "LOUD", "reverb": 23}, "BB": None, "DD": {"bank": "LOUD", "reverb": 16}}, 100)
+                       {"AA": {"bank": "LOUD", "reverb": 23}, "BB": None, "DD": {"bank": "LOUD", "reverb": 16}}, 100,
+                       PRESET)
     MAP = placed(("AA", [["Lamp"]]), ("BB", [["Fly"]]), ("DD", [[], ["Fly"]]))
 
     @staticmethod
@@ -227,7 +245,8 @@ class Writing(unittest.TestCase):
             with mock.patch.dict(voice.BUILDS, {"ZZ": voice.BUILDS["AO"]}):
                 doc, texts, files = sounds.index("ZZ", GAME, {"Once": (ONCE, mapped("Lamp")),
                                                               "Hi": (self.HI, mapped("Fly"))},
-                                                 self.READ.banks, self.READ.levels, 100, self.MAP, census(self.MAP))
+                                                 self.READ.banks, self.READ.levels, 100, PRESET, self.MAP,
+                                                 census(self.MAP))
             self.assertEqual(self.held(out), {"sounds_zz.json": json.dumps(doc, indent=1).encode(), **files,
                                               **{file: text.encode() for file, text in texts.items()}})
             self.assertEqual(files, {name(ONE): ONE, name(TWO): TWO})
@@ -297,7 +316,7 @@ class Writing(unittest.TestCase):
 
     def test_a_run_that_writes_no_bank_leaves_no_folder_of_banks(self):
         quiet = HUM._replace(name="Quiet", program=3)
-        read = sounds.Read({"SoundEffect": [quiet]}, self.READ.banks, self.READ.levels, 100)
+        read = sounds.Read({"SoundEffect": [quiet]}, self.READ.banks, self.READ.levels, 100, PRESET)
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             self.write(out)
@@ -319,7 +338,7 @@ class Writing(unittest.TestCase):
 
     def test_a_sound_is_the_row_of_the_main_table_its_id_names_and_a_pending_entry_asks_for_none(self):
         twice = sounds.Read({"SoundEffect": [HUM, ONCE, HUM._replace(note=60)]}, self.READ.banks, self.READ.levels,
-                            100)
+                            100, PRESET)
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             self.write(out, {"Fly": [self.entry("Hi"), self.entry("Ho", pending="M5")]})
@@ -333,14 +352,15 @@ class Writing(unittest.TestCase):
                 self.assertIn(f"sound: {sid} is", str(caught.exception))
 
     def test_what_the_reading_of_the_discs_refuses_is_refused_with_why_and_nothing_is_written(self):
-        refusal = "0 candidates for the voices' levels, expected one"
-        with tempfile.TemporaryDirectory() as tmp:
-            with mock.patch.object(sounds, "catalogue", return_value={"Lamp": [self.entry("Once")]}), \
-                    mock.patch.object(sounds, "read_sound", side_effect=RuntimeError(refusal)), \
-                    self.assertRaises(SystemExit) as caught:
-                sounds.write_sounds("ZZ", GAME, ["one"], Path(tmp))
-            self.assertEqual(list(Path(tmp).iterdir()), [])
-        self.assertEqual(str(caught.exception), f"sound: {refusal}")
+        for refusal in (RuntimeError("0 candidates for the voices' levels, expected one"),
+                        ValueError("the work area of mode 4 starts at 0x10000, off the SPU's memory")):
+            with self.subTest(refusal=refusal), tempfile.TemporaryDirectory() as tmp:
+                with mock.patch.object(sounds, "catalogue", return_value={"Lamp": [self.entry("Once")]}), \
+                        mock.patch.object(sounds, "read_sound", side_effect=refusal), \
+                        self.assertRaises(SystemExit) as caught:
+                    sounds.write_sounds("ZZ", GAME, ["one"], Path(tmp))
+                self.assertEqual(list(Path(tmp).iterdir()), [])
+                self.assertEqual(str(caught.exception), f"sound: {refusal}")
 
 
 class Switch(unittest.TestCase):

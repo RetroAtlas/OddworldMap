@@ -16,9 +16,9 @@ from unittest import mock
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 
-from madeup import (BANK, BARE, FLY, GAME, HUM, LOW, ONCE, ONE, THREE, TWO, banked, body, census,  # noqa: E402
-                    mapped, name, placed, programmed, toned, toned_bank)
-from oddmap import games, sound, sounds, spu, voice  # noqa: E402
+from madeup import (BANK, BARE, FLY, GAME, HUM, LOW, ONCE, ONE, PRESET, THREE, TWO, banked, body,  # noqa: E402
+                    census, mapped, name, placed, programmed, toned, toned_bank)
+from oddmap import games, published, sound, sounds, spu, voice  # noqa: E402
 from oddmap.paths import SITE  # noqa: E402
 
 
@@ -152,7 +152,7 @@ class Carried(unittest.TestCase):
         made = Index.MAP
 
         def written(effects, banks):
-            return sounds.index("AO", GAME, effects, banks, Index.LEVELS, 100, made, census(made))
+            return sounds.index("AO", GAME, effects, banks, Index.LEVELS, 100, PRESET, made, census(made))
 
         self.assertEqual(sounds.FORMAT, 4)
         doc, texts, _ = written(Index.EFFECTS, {"LOUD": toned(BANK, 2, adsr2=0xDAEB), "MUTE": BARE})
@@ -169,6 +169,71 @@ class Carried(unittest.TestCase):
         with self.assertRaises(SystemExit) as caught:
             written({"Hum": (HUM, mapped("Fly"))}, {"LOUD": toned(BANK, 2, volume=200), "MUTE": BARE})
         self.assertIn("sound: Hum in LOUD: a tone of volume 200", str(caught.exception))
+
+
+class Reverb(unittest.TestCase):
+    """the preset a game's reverb is set to, as the index carries it, and what is refused of it"""
+    NAMES = list(published.REGISTERS.values())
+    LARGE = PRESET._replace(mode=4, start=(spu.MEMORY - published.STUDIO_LARGE.size) // 8,
+                            registers=published.STUDIO_LARGE.registers)
+
+    @classmethod
+    def worded(cls, preset=PRESET, **words):
+        """a preset with words of its registers changed, by name"""
+        registers = list(preset.registers)
+        for held, word in words.items():
+            registers[cls.NAMES.index(held)] = word
+        return preset._replace(registers=tuple(registers))
+
+    def refused(self, preset):
+        with self.assertRaises(ValueError) as caught:
+            sounds.reverb(preset)
+        return str(caught.exception)
+
+    def test_a_preset_is_its_mode_its_work_area_s_start_and_its_registers_by_their_published_names_in_order(self):
+        held = sounds.reverb(PRESET)
+        self.assertEqual((held["mode"], held["start"]), (2, 0xFF00))
+        self.assertEqual(list(held["registers"].items())[:3] + list(held["registers"].items())[-2:],
+                         [("dAPF1", 1), ("dAPF2", 2), ("vIIR", 3), ("vLIN", 31), ("vRIN", 32)])
+        self.assertEqual(held["registers"], dict(zip(self.NAMES, range(1, 33))))
+        self.assertEqual(sounds.reverb(self.LARGE)["registers"], dict(zip(spu.REVERB, published.STUDIO_LARGE.registers)))
+
+    def test_a_viir_of_minus_0x8000_is_refused_as_the_model_refuses_it_and_any_other_volume_there_is_not(self):
+        self.assertIn("a vIIR of -0x8000, whose writes the published description has negated",
+                      self.refused(self.worded(vIIR=0x8000)))
+        self.assertEqual(sounds.reverb(self.worded(vIIR=0x8001))["registers"]["vIIR"], 0x8001)
+        self.assertEqual(sounds.reverb(self.worded(vLIN=0x8000, vRIN=0x8000, vWALL=0x8000))["registers"]["vWALL"],
+                         0x8000)
+
+    def test_a_work_area_off_the_spu_s_memory_is_refused_as_the_model_refuses_it(self):
+        self.assertIn("a work area from 0x10000, off the SPU's memory", self.refused(PRESET._replace(start=0x10000)))
+
+    def test_a_place_the_network_reads_or_writes_past_a_whole_ring_from_the_buffer_s_is_refused(self):
+        # the made-up preset's work area holds 0x400 halves, four to an eighth of bytes
+        for held in [held for held in self.NAMES if held[0] == "m" or held[1:] in ("LSAME", "RSAME", "LDIFF", "RDIFF")]:
+            with self.subTest(register=held):
+                self.assertIn("a place 1028 halves from the buffer's, past a whole ring of a work area of 1024",
+                              self.refused(self.worded(**{held: 0x101})))
+                self.assertEqual(sounds.reverb(self.worded(**{held: 0x100}))["registers"][held], 0x100)
+        self.assertIn("a place -1028 halves from the buffer's", self.refused(self.worded(dAPF1=27 + 0x101)))
+        self.assertIn("a place -1028 halves from the buffer's", self.refused(self.worded(dAPF2=29 + 0x101)))
+        self.assertEqual(sounds.reverb(self.worded(dAPF1=27 + 0x100))["registers"]["dAPF1"], 0x11B)
+        self.assertEqual(sounds.reverb(self.worded(dAPF1=0x101, mLAPF1=0xFF, mRAPF1=0xFF))["registers"]["dAPF1"],
+                         0x101, "a displacement is no place of its own")
+        self.assertIn("a place 14324 halves from the buffer's, past a whole ring of a work area of 14320",
+                      self.refused(self.worded(self.LARGE, mLSAME=0xDFD)))
+        self.assertEqual(sounds.reverb(self.worded(self.LARGE, mLSAME=0xDFC))["registers"]["mLSAME"], 0xDFC)
+
+    def test_a_filter_of_the_right_side_alone_reaching_back_past_a_whole_ring_is_refused(self):
+        # the left's filter stands near the ring's end, so only the right's back from its own place passes it
+        self.assertIn("a place -1028 halves from the buffer's", self.refused(self.worded(mLAPF1=0xFF, dAPF1=28 + 0x101)))
+        self.assertIn("a place -1028 halves from the buffer's", self.refused(self.worded(mLAPF2=0xFF, dAPF2=30 + 0x101)))
+        self.assertEqual(sounds.reverb(self.worded(mLAPF1=0xFF, dAPF1=28 + 0x100))["registers"]["dAPF1"], 0x11C)
+
+    def test_the_index_refuses_a_preset_it_cannot_carry_with_why(self):
+        with self.assertRaises(SystemExit) as caught:
+            Index().made(preset=self.worded(vIIR=0x8000))
+        self.assertIn("sound: the reverb's preset: a vIIR of -0x8000", str(caught.exception))
 
 
 class Standing(unittest.TestCase):
@@ -271,20 +336,22 @@ class Index(unittest.TestCase):
     MAP = placed(("BB", [["Fly", "Lamp"], []]), ("AA", [["Fly", "Moth"]]), ("CC", [["Bell", "Fly"]]))
     EFFECTS = {"Hum": (HUM, mapped("Fly")), "Once": (ONCE, mapped("Lamp"))}
 
-    def made(self, effects=None, banks=None, data=None, levels=None, calls=None):
+    def made(self, effects=None, banks=None, data=None, levels=None, calls=None, preset=PRESET):
         data = data or self.MAP
         return sounds.index("AO", GAME, effects or self.EFFECTS, banks or {"LOUD": BANK, "MUTE": BARE},
-                            levels or self.LEVELS, 100, data, calls or census(data))
+                            levels or self.LEVELS, 100, preset, data, calls or census(data))
 
     def refused(self, *args):
         with self.assertRaises(SystemExit) as caught:
             self.made(*args)
         return str(caught.exception)
 
-    def test_it_holds_its_format_game_volume_levels_each_bank_s_file_each_sound_s_row_and_banks_and_what_is_unbuilt(self):
+    def test_it_holds_its_format_game_volume_reverb_levels_each_bank_s_file_each_sound_s_row_and_banks_and_what_is_unbuilt(
+            self):
         doc, texts, files = self.made()
-        self.assertEqual(list(doc), ["format", "game", "volume", "levels", "banks", "sounds", "unbuilt"])
+        self.assertEqual(list(doc), ["format", "game", "volume", "reverb", "levels", "banks", "sounds", "unbuilt"])
         self.assertEqual((doc["format"], doc["game"], doc["volume"]), (4, "AO", 100))
+        self.assertEqual(doc["reverb"], sounds.reverb(PRESET))
         self.assertEqual(list(doc["levels"].items()), [("BB", {"bank": "LOUD", "reverb": 23}), ("AA", None),
                                                       ("CC", {"bank": "MUTE", "reverb": 16})])
         self.assertEqual(list(doc["sounds"]), ["Hum", "Once"])
@@ -400,8 +467,8 @@ class Index(unittest.TestCase):
     def test_a_maker_s_sounds_are_asked_for_where_it_stands_and_the_paths_built_of_the_types_it_stands_by_held(self):
         effects = {"Hum": (HUM, [("Maker", {})]), "Once": (ONCE, [("Ring", {}), ("Bell", {})])}
         stood = {"Maker": {"from": ["Fly", "Bell"]}, "Ring": {"except": ["AA"]}}
-        doc, _, _ = sounds.index("AO", GAME, effects, {"LOUD": BANK, "MUTE": BARE}, self.LEVELS, 100, self.MAP,
-                                 census(self.MAP, never={("CC", 1, "Bell")}), stood)
+        doc, _, _ = sounds.index("AO", GAME, effects, {"LOUD": BANK, "MUTE": BARE}, self.LEVELS, 100, PRESET,
+                                 self.MAP, census(self.MAP, never={("CC", 1, "Bell")}), stood)
         self.assertEqual({word: held["in"] + held["silent"] for word, held in doc["sounds"].items()},
                          {"Hum": ["LOUD", "MUTE"], "Once": ["LOUD", "MUTE"]})
         self.assertEqual(doc["unbuilt"], {"Bell": {"CC": [1]}}, "the types a maker stands by, and none of one "
@@ -414,16 +481,16 @@ class Index(unittest.TestCase):
         effects = {"Hum": (HUM, [("Maker", {})])}
         for stand in ({"from": ["Fly", "Rock"]}, {"from": ["Rock"]}):
             with self.subTest(stand=stand), self.assertRaises(SystemExit) as caught:
-                sounds.index("AO", GAME, effects, {"LOUD": BANK, "MUTE": BARE}, self.LEVELS, 100, self.MAP,
+                sounds.index("AO", GAME, effects, {"LOUD": BANK, "MUTE": BARE}, self.LEVELS, 100, PRESET, self.MAP,
                              census(self.MAP), {"Maker": stand})
             self.assertIn("Maker is to ask for Hum where Rock stands, and the map's data places none",
                           str(caught.exception))
-        doc, _, _ = sounds.index("AO", GAME, effects, {"LOUD": BANK, "MUTE": BARE}, self.LEVELS, 100, self.MAP,
-                                 census(self.MAP), {"Maker": {"except": ["AA"]}})
+        doc, _, _ = sounds.index("AO", GAME, effects, {"LOUD": BANK, "MUTE": BARE}, self.LEVELS, 100, PRESET,
+                                 self.MAP, census(self.MAP), {"Maker": {"except": ["AA"]}})
         self.assertEqual(doc["sounds"]["Hum"]["in"] + doc["sounds"]["Hum"]["silent"], ["LOUD", "MUTE"],
                          "a maker no record of which is placed, standing everywhere but one place")
         with self.assertRaises(SystemExit) as caught:
-            sounds.index("AO", GAME, effects, {"LOUD": BANK, "MUTE": BARE}, self.LEVELS, 100, self.MAP,
+            sounds.index("AO", GAME, effects, {"LOUD": BANK, "MUTE": BARE}, self.LEVELS, 100, PRESET, self.MAP,
                          census(self.MAP), {"Maker": {"paths": {"AA": [1, 9]}}})
         self.assertIn("Maker stands on AA P9, and the map's data has no such path", str(caught.exception))
 
@@ -468,7 +535,7 @@ class Index(unittest.TestCase):
         doc, texts, files = self.made()
         data = placed(("CC", [["Fly", "Bell"]]), ("AA", [["Moth", "Fly"]]), ("BB", [[], ["Lamp", "Fly"]]))
         again = sounds.index("AO", GAME, {"Once": (ONCE, mapped("Lamp")), "Hum": (HUM, mapped("Fly"))},
-                             {"MUTE": BARE, "LOUD": BANK}, dict(self.LEVELS), 100, data, census(data))
+                             {"MUTE": BARE, "LOUD": BANK}, dict(self.LEVELS), 100, PRESET, data, census(data))
         self.assertEqual(json.dumps(again[0]), json.dumps(doc))
         self.assertEqual(again[1:], (texts, files))
 
@@ -566,6 +633,15 @@ class Committed(unittest.TestCase):
                 if words:
                     self.assertEqual(list(json.loads(side.read_text())["sounds"]), words,
                                      f"{side.name} is not of the catalogue's sounds: emit the sound again")
+
+    def test_each_game_s_reverb_is_the_published_studio_large_as_the_index_carries_a_preset(self):
+        large = Reverb.LARGE
+        for game_key, game in games.GAMES.items():
+            side = SITE / game["sounds_file"]
+            if side.exists():
+                with self.subTest(game=game_key):
+                    self.assertEqual(json.loads(side.read_text())["reverb"], sounds.reverb(large),
+                                     f"{side.name} carries no preset of Studio Large: emit the sound again")
 
     def test_a_sound_is_asked_for_under_exactly_the_banks_its_records_stand_under_as_its_entries_ask(self):
         for game_key, game in games.GAMES.items():
