@@ -609,6 +609,29 @@ test("soundcalls: a call of a class's routine fits a row by its word, all else i
     { ...scrab, dice: null },
     "a roll before the call of ends the row rolls once",
   );
+  const framed = { ...row, routine: "sligspeak", word: "((w[0x8007e3f8] & 1) + 13)" };
+  const cries = { ...s, routine: "sligspeak", effect: "sligspeak/14" };
+  is({ ...cries, word: 14, reads: { "w[0x8007e3f8]": 1 } }, framed, "a word its loads work out to");
+  not({ ...cries, word: 13, reads: { "w[0x8007e3f8]": 1 } }, framed, "one they work out to not");
+  not({ ...cries, word: 14 }, framed, "nothing said of its loads");
+  const voiced = { ...row, routine: "sligspeak", word: 3, pitch: "h[arg0+0x160]" };
+  const laugh = { ...s, routine: "sligspeak", word: 3, effect: "sligspeak/3" };
+  is(
+    { ...laugh, reads: { "h[arg0+0x160]": 0 } },
+    voiced,
+    "a pitch the object holds, as it holds it",
+  );
+  not({ ...laugh, reads: { "h[arg0+0x160]": 45 } }, voiced, "a pitch it holds not");
+  not({ ...s, word: 5, reads: { "bu[arg0+0x128]": 4 } }, own, "a word the object holds not");
+  const shifted = {
+    ...row,
+    routine: "sligspeak",
+    word: 3,
+    pitch: "((h[arg0+0x10] + h[arg0+0x12]) >> 1)",
+  };
+  const halved = { ...laugh, given: { pitch: -45 } };
+  is({ ...halved, reads: { "h[arg0+0x10]": -90, "h[arg0+0x12]": 0 } }, shifted, "its sign kept");
+  not({ ...halved, reads: { "h[arg0+0x10]": -90 } }, shifted, "a load it reads unsaid");
   is(
     { ...s, word: [13, 14] },
     { ...rolled, dice: null },

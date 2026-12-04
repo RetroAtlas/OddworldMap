@@ -71,7 +71,7 @@ const picks = (held, s) =>
 export const plays = (held, s) => s !== undefined && (says(held, s) || picks(held, s));
 
 // whether a statement's number is one the row works out of what its loads hold as the call is made
-const reckons = (held, s, reads) =>
+export const reckons = (held, s, reads) =>
   Number.isInteger(s) &&
   oneOf(held).some((v) => typeof v === "string" && worked(v, NaN, reads) === s);
 
@@ -160,7 +160,10 @@ export const MADE = {
 const ownOf = (held) => oneOf(held).some((v) => typeof v === "string" && v.includes("arg0"));
 // whether a statement of a class's routine is a row's call by its word, all else it is handed and its dice
 function classed(s, row, untold) {
-  if (!says(row.word, s.word) && (Array.isArray(s.word) || !ownOf(row.word))) return false;
+  const reads = s.reads ?? {};
+  const read = (held, v) => !!s.reads && reckons(held, v, reads);
+  const word = says(row.word, s.word) || read(row.word, s.word);
+  if (!word && (Array.isArray(s.word) || s.reads || !ownOf(row.word))) return false;
   const given = s.given ?? {};
   const field = s.pitch?.field;
   const made =
@@ -168,7 +171,9 @@ function classed(s, row, untold) {
     oneOf(row.pitch).some((v) => isDeepStrictEqual(MADE[s.game]?.[v], s.pitch.of));
   const byte = s.pitch?.of !== undefined && picks(row.pitch, s.pitch);
   const takes = (what) =>
-    what in row ? says(row[what], given[what] ?? 0) : given[what] === undefined;
+    what in row
+      ? says(row[what], given[what] ?? 0) || read(row[what], given[what] ?? 0)
+      : given[what] === undefined;
   if (!takes("volume")) return false;
   const pitch = field
     ? oneOf(row.pitch).includes(FIELDS[s.game]?.[field])
