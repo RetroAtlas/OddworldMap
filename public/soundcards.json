@@ -863,132 +863,19 @@
      ]
     },
     {
-     "id": "hops-into-a-bell",
-     "label": "As he hops into a bell",
-     "group": "Moving",
-     "levels": [
-      "F1",
-      "D1"
-     ],
-     "calls": [
-      {
-       "call": "13e3404db7b4@272",
-       "routine": "plain",
-       "effect": "RingBellHammer",
-       "volume": 0,
-       "pitch": 0
-      },
-      {
-       "call": "9b3fee3e350a@272",
-       "routine": "voice",
-       "word": 10,
-       "given": {
-        "pitch": [
-         -127,
-         127
-        ]
-       },
-       "effect": "voice/10",
-       "volume": 127,
-       "pitch": [
-        -127,
-        127
-       ]
-      },
-      {
-       "call": "9b3fee3e350a@292",
-       "routine": "move",
-       "word": 13,
-       "given": {
-        "pitch": 32767
-       },
-       "effect": "move/9",
-       "volume": 70,
-       "pitch": [
-        -1,
-        1
-       ]
-      },
-      {
-       "call": "c83a8013a4a1@1532",
-       "routine": "voice",
-       "word": 5,
-       "effect": "voice/5",
-       "volume": 127,
-       "pitch": 0,
-       "tick": 27
-      }
-     ]
-    },
-    {
-     "id": "leaps-into-a-bell",
-     "label": "As he leaps into a bell",
-     "group": "Moving",
-     "levels": [
-      "F1",
-      "D1"
-     ],
-     "calls": [
-      {
-       "call": "3459117e2e57@272",
-       "routine": "plain",
-       "effect": "RingBellHammer",
-       "volume": 0,
-       "pitch": 0
-      },
-      {
-       "call": "9b3fee3e350a@272",
-       "routine": "voice",
-       "word": 10,
-       "given": {
-        "pitch": [
-         -127,
-         127
-        ]
-       },
-       "effect": "voice/10",
-       "volume": 127,
-       "pitch": [
-        -127,
-        127
-       ]
-      },
-      {
-       "call": "9b3fee3e350a@292",
-       "routine": "move",
-       "word": 13,
-       "given": {
-        "pitch": 32767
-       },
-       "effect": "move/9",
-       "volume": 70,
-       "pitch": [
-        -1,
-        1
-       ]
-      },
-      {
-       "call": "c83a8013a4a1@1532",
-       "routine": "voice",
-       "word": 5,
-       "effect": "voice/5",
-       "volume": 127,
-       "pitch": 0,
-       "tick": 27
-      }
-     ]
-    },
-    {
      "id": "onto-the-elum",
      "label": "As he climbs onto the Elum",
      "group": "Moving",
-     "pending": "M5",
      "calls": [
       {
-       "call": "bb4e453b0b9c@200",
-       "routine": "plain",
-       "effect": "AbeGenericMovement",
-       "volume": 0,
+       "call": "bb4e453b0b9c@184",
+       "routine": "move",
+       "word": 17,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/20",
+       "volume": 60,
        "pitch": [
         -1,
         1
@@ -1004,24 +891,17 @@
         1
        ]
       }
+     ],
+     "levels": [
+      "F1",
+      "D1"
      ]
     },
     {
      "id": "off-the-elum",
      "label": "As he climbs off the Elum",
      "group": "Moving",
-     "pending": "M5",
      "calls": [
-      {
-       "call": "1e991a3fa0f0@236",
-       "routine": "plain",
-       "effect": "AbeGenericMovement",
-       "volume": 17,
-       "pitch": [
-        -1,
-        1
-       ]
-      },
       {
        "call": "1e991a3fa0f0@236",
        "routine": "plain",
@@ -1032,6 +912,10 @@
         1
        ]
       }
+     ],
+     "levels": [
+      "F1",
+      "D1"
      ]
     },
     {
@@ -1445,6 +1329,176 @@
      ]
     },
     {
+     "id": "reaches-for-the-elum",
+     "label": "As he reaches up to the Elum",
+     "group": "Moving",
+     "levels": [
+      "F1",
+      "D1"
+     ],
+     "calls": [
+      {
+       "call": "bb4e453b0b9c@200",
+       "routine": "plain",
+       "effect": "AbeGenericMovement",
+       "volume": 0,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "heaves-onto-the-elum",
+     "label": "As he heaves himself up the Elum",
+     "group": "Moving",
+     "levels": [
+      "F1",
+      "D1"
+     ],
+     "alike": "heaves-up",
+     "calls": [
+      {
+       "call": "bb4e453b0b9c@252",
+       "routine": "move",
+       "word": 16,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/19",
+       "volume": 60,
+       "pitch": [
+        -1,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "takes-his-seat",
+     "label": "As the Elum takes his weight",
+     "group": "Moving",
+     "levels": [
+      "F1",
+      "D1"
+     ],
+     "calls": [
+      {
+       "call": "bb4e453b0b9c@252",
+       "routine": "move",
+       "word": 18,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/21",
+       "volume": 60,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "settles-on-the-elum",
+     "label": "As he settles on the Elum",
+     "group": "Moving",
+     "levels": [
+      "F1",
+      "D1"
+     ],
+     "calls": [
+      {
+       "call": "bb4e453b0b9c@464",
+       "routine": "move",
+       "word": 19,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/22",
+       "volume": 50,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "swings-off-the-elum",
+     "label": "As he swings off the Elum",
+     "group": "Moving",
+     "levels": [
+      "F1",
+      "D1"
+     ],
+     "calls": [
+      {
+       "call": "1e991a3fa0f0@236",
+       "routine": "plain",
+       "effect": "AbeGenericMovement",
+       "volume": 17,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "heaves-off-the-elum",
+     "label": "As he heaves himself off the Elum",
+     "group": "Moving",
+     "levels": [
+      "F1",
+      "D1"
+     ],
+     "alike": "heaves-up",
+     "calls": [
+      {
+       "call": "1e991a3fa0f0@188",
+       "routine": "move",
+       "word": 16,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/19",
+       "volume": 60,
+       "pitch": [
+        -1,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "drops-off-the-elum",
+     "label": "As he drops off the Elum",
+     "group": "Moving",
+     "levels": [
+      "F1",
+      "D1"
+     ],
+     "alike": "takes-his-seat",
+     "calls": [
+      {
+       "call": "1e991a3fa0f0@188",
+       "routine": "move",
+       "word": 18,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/21",
+       "volume": 60,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
      "id": "knocked-back",
      "label": "As he is knocked back",
      "group": "Moving",
@@ -1578,6 +1632,122 @@
         -200,
         1
        ]
+      }
+     ]
+    },
+    {
+     "id": "hops-into-a-bell",
+     "label": "As he hops into a bell",
+     "group": "Moving",
+     "levels": [
+      "F1",
+      "D1"
+     ],
+     "calls": [
+      {
+       "call": "13e3404db7b4@272",
+       "routine": "plain",
+       "effect": "RingBellHammer",
+       "volume": 0,
+       "pitch": 0
+      },
+      {
+       "call": "9b3fee3e350a@272",
+       "routine": "voice",
+       "word": 10,
+       "given": {
+        "pitch": [
+         -127,
+         127
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        -127,
+        127
+       ]
+      },
+      {
+       "call": "9b3fee3e350a@292",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/9",
+       "volume": 70,
+       "pitch": [
+        -1,
+        1
+       ]
+      },
+      {
+       "call": "c83a8013a4a1@1532",
+       "routine": "voice",
+       "word": 5,
+       "effect": "voice/5",
+       "volume": 127,
+       "pitch": 0,
+       "tick": 27
+      }
+     ]
+    },
+    {
+     "id": "leaps-into-a-bell",
+     "label": "As he leaps into a bell",
+     "group": "Moving",
+     "levels": [
+      "F1",
+      "D1"
+     ],
+     "calls": [
+      {
+       "call": "3459117e2e57@272",
+       "routine": "plain",
+       "effect": "RingBellHammer",
+       "volume": 0,
+       "pitch": 0
+      },
+      {
+       "call": "9b3fee3e350a@272",
+       "routine": "voice",
+       "word": 10,
+       "given": {
+        "pitch": [
+         -127,
+         127
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        -127,
+        127
+       ]
+      },
+      {
+       "call": "9b3fee3e350a@292",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/9",
+       "volume": 70,
+       "pitch": [
+        -1,
+        1
+       ]
+      },
+      {
+       "call": "c83a8013a4a1@1532",
+       "routine": "voice",
+       "word": 5,
+       "effect": "voice/5",
+       "volume": 127,
+       "pitch": 0,
+       "tick": 27
       }
      ]
     },
@@ -9397,6 +9567,382 @@
      "calls": [
       {
        "call": "ecea0e6ebb44@216",
+       "routine": "seq"
+      }
+     ]
+    }
+   ]
+  },
+  "elum": {
+   "name": "Elum",
+   "stands": {
+    "from": [
+     "ElumStart"
+    ]
+   },
+   "sounds": [
+    {
+     "id": "walks",
+     "label": "As it walks",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "08f46a7f9d69@68",
+       "routine": "elum",
+       "word": 0,
+       "effect": {
+        "roll": [
+         "elum/0",
+         "elum/1",
+         "elum/2"
+        ]
+       },
+       "volume": [
+        54,
+        58
+       ],
+       "pitch": [
+        -700,
+        -573
+       ]
+      }
+     ]
+    },
+    {
+     "id": "runs",
+     "label": "As it runs",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "0e4b409a5dd8@424",
+       "routine": "elum",
+       "word": 1,
+       "effect": {
+        "roll": [
+         "elum/0",
+         "elum/1",
+         "elum/2"
+        ]
+       },
+       "volume": [
+        66,
+        70
+       ],
+       "pitch": [
+        -573,
+        -446
+       ]
+      }
+     ]
+    },
+    {
+     "id": "turns",
+     "label": "As it turns around",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "8ac31fc7b1bf@152",
+       "routine": "move",
+       "word": 8,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/6",
+       "volume": 60,
+       "pitch": [
+        -1,
+        1
+       ]
+      },
+      {
+       "call": "8ac31fc7b1bf@240",
+       "routine": "elum",
+       "word": 3,
+       "effect": "elum/4",
+       "volume": 0,
+       "pitch": -630
+      }
+     ]
+    },
+    {
+     "id": "stops",
+     "label": "As it stops walking",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "12f823a9cfa8@72",
+       "routine": "elum",
+       "word": 0,
+       "effect": {
+        "roll": [
+         "elum/0",
+         "elum/1",
+         "elum/2"
+        ]
+       },
+       "volume": [
+        54,
+        58
+       ],
+       "pitch": [
+        -700,
+        -573
+       ]
+      },
+      {
+       "call": "12f823a9cfa8@136",
+       "routine": "elum",
+       "word": 3,
+       "effect": "elum/4",
+       "volume": 0,
+       "pitch": -630
+      }
+     ]
+    },
+    {
+     "id": "skids-round",
+     "label": "As it skids from a run",
+     "group": "Moving",
+     "levels": [
+      "F1",
+      "D1"
+     ],
+     "calls": [
+      {
+       "call": "2bf6627cec82@56",
+       "routine": "elum",
+       "word": 5,
+       "effect": "move/4",
+       "volume": 52,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "lands",
+     "label": "As it lands from a jump",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "58233de0d380@332",
+       "routine": "elum",
+       "word": 4,
+       "effect": "elum/7",
+       "volume": 0,
+       "pitch": -600
+      }
+     ]
+    },
+    {
+     "id": "knocked-back",
+     "label": "As it is knocked back",
+     "group": "Moving",
+     "levels": [
+      "F1",
+      "D1"
+     ],
+     "calls": [
+      {
+       "call": "61caea9ca897@872",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "volume": 95,
+        "pitch": -200
+       },
+       "effect": "move/9",
+       "volume": 95,
+       "pitch": [
+        -200,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "skids-into-a-wall",
+     "label": "As it skids into a wall",
+     "group": "Moving",
+     "levels": [
+      "F1",
+      "D1"
+     ],
+     "calls": [
+      {
+       "call": "2bf6627cec82@56",
+       "routine": "elum",
+       "word": 5,
+       "effect": "move/4",
+       "volume": 52,
+       "pitch": [
+        -1,
+        1
+       ]
+      },
+      {
+       "call": "2bf6627cec82@384",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "volume": 95,
+        "pitch": -200
+       },
+       "effect": "move/9",
+       "volume": 95,
+       "pitch": [
+        -200,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "howls",
+     "label": "As it howls",
+     "group": "Calling",
+     "calls": [
+      {
+       "call": "ccd2110d0041@176",
+       "routine": "elum",
+       "word": 2,
+       "effect": "elum/3",
+       "left": 118,
+       "right": 118,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "howls-back",
+     "label": "As it howls back at Abe",
+     "group": "Calling",
+     "calls": [
+      {
+       "call": "1d46a2ebfb82@60",
+       "routine": "move",
+       "word": 20,
+       "given": {
+        "volume": 75
+       },
+       "effect": "move/23",
+       "volume": 75,
+       "pitch": [
+        0,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "grunts-back",
+     "label": "As it grunts back at Abe",
+     "group": "Calling",
+     "calls": [
+      {
+       "call": "da564dc16ede@60",
+       "routine": "move",
+       "word": 21,
+       "given": {
+        "volume": 75
+       },
+       "effect": "move/24",
+       "volume": 75,
+       "pitch": [
+        0,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "smells-something-sweet",
+     "label": "As it smells something sweet",
+     "group": "Feeding",
+     "calls": [
+      {
+       "call": "0db3a8fa02d6@240",
+       "routine": "elum",
+       "word": 6,
+       "effect": "elum/5",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "licks-something-sweet",
+     "label": "As it licks up something sweet",
+     "group": "Feeding",
+     "calls": [
+      {
+       "call": "e390567904d0@224",
+       "routine": "elum",
+       "word": 8,
+       "effect": {
+        "roll": [
+         "elum/8",
+         "elum/9",
+         "elum/10"
+        ]
+       },
+       "volume": 0,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "falls-to-its-death",
+     "label": "As it falls to its death",
+     "group": "Dying",
+     "alike": "howls",
+     "calls": [
+      {
+       "call": "36c419f74640@108",
+       "routine": "elum",
+       "word": 2,
+       "effect": "elum/3",
+       "left": 118,
+       "right": 118,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "is-killed",
+     "label": "As it is killed",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "dc1cf29f50bd@172",
+       "routine": "elum",
+       "word": 7,
+       "effect": "elum/6",
+       "volume": 0,
+       "pitch": -1700
+      },
+      {
+       "call": "dc1cf29f50bd@188",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 75,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "scratches",
+     "label": "As it scratches",
+     "group": "Waiting",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "7481f63ddaed@204",
        "routine": "seq"
       }
      ]

@@ -299,10 +299,16 @@ export const UNPLACED = "Not placed on the map";
 const ordered = (name) => name.replace(/^The /, "");
 
 // a game's library: Abe, then the types the map places under the sidebar's categories, each by name,
-// then the makers no record places, each maker with its name and how many of its sounds are listed
-// and on their way
+// a maker that stands by the records of one type with no card of its own under that type's, then the
+// makers no record places, each maker with its name and how many of its sounds are listed and on
+// their way
 export function libraryOf(game) {
   const types = Object.entries(cards?.[game] ?? {});
+  const by = ([type, held]) => {
+    const from = held.stands?.from;
+    if (!held.stands) return type;
+    return from?.length === 1 && !held.stands.paths && !cards[game][from[0]] ? from[0] : null;
+  };
   const maker = ([type, held]) => ({
     maker: type,
     name: held.name ?? type,
@@ -311,16 +317,16 @@ export function libraryOf(game) {
   });
   const sorted = (picked) =>
     picked.map(maker).sort((a, b) => ordered(a.name).localeCompare(ordered(b.name)));
-  const placed = types.filter(([type, held]) => type !== ABE && !held.stands);
+  const placed = types.filter((one) => one[0] !== ABE && by(one));
   return [
     { heading: null, makers: types.filter(([type]) => type === ABE).map(maker) },
     ...CATS.map((cat) => ({
       heading: cat.label,
-      makers: sorted(placed.filter(([type]) => catOf({ name: type }) === cat)),
+      makers: sorted(placed.filter((one) => catOf({ name: by(one) }) === cat)),
     })),
     {
       heading: UNPLACED,
-      makers: sorted(types.filter(([type, held]) => type !== ABE && held.stands)),
+      makers: sorted(types.filter((one) => one[0] !== ABE && !by(one))),
     },
   ].filter((group) => group.makers.length);
 }

@@ -216,7 +216,7 @@ function pressLines(cards) {
       }
   return lines;
 }
-const PRESSED = "158c185412c07bf4845e0006afca9f5c741f82af";
+const PRESSED = "ef746c5c7e4c0410cb67d1165bec5eb70f0040cc";
 // presses chosen for what they exercise, each told as a line above: the hum at either end of its
 // rolls, in a bank that plays the long body and in the one that plays the short, a tick sent to the
 // reverb and one kept dry, Exoddus's blip, which asks for its row's own volume, a fire held for its
@@ -370,6 +370,9 @@ test("soundmix: a sound the catalogue says the game makes as it makes another pr
     "AO AbeStart teeters 11",
     "AO AbeStart climbs-up 11",
     "AO AbeStart pushes-a-wall 11",
+    "AO AbeStart heaves-onto-the-elum 11",
+    "AO AbeStart heaves-off-the-elum 11",
+    "AO AbeStart drops-off-the-elum 2",
     "AO BirdPortal as-it-opens-to-let-abe-out 11",
     "AO Mudokon falls-dead 9",
     "AO Mudokon falls-dead-in-rupture-farms 11",
@@ -387,6 +390,7 @@ test("soundmix: a sound the catalogue says the game makes as it makes another pr
     "AO Slog raises-its-head 5",
     "AO bullet hits-from-behind 10",
     "AO shrykull roars-over 3",
+    "AO elum falls-to-its-death 2",
     "AE BirdPortal as-it-opens-to-let-abe-out 13",
     "AE shrykull roars-over 4",
   ]);

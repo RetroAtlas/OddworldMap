@@ -144,7 +144,7 @@ test("soundcards.json: the sanitizer keeps it whole, it names the types its game
       else if (type !== "AbeStart") assert.ok(!placed(game, type), `${game} ${type} is placed`);
     }
   for (const s of statements) assert.ok(CARDS[s.game]?.[s.object], `${s.game} ${s.object}`);
-  assert.equal(ENTRIES.length, 596);
+  assert.equal(ENTRIES.length, 619);
 });
 
 test("soundcards.json: every call of an entry is the census's row it names, every number that row's", () => {
@@ -400,6 +400,8 @@ const BY_LEVEL = {
   "AO Slig knocked-back": ["E1", "L1", "F1", "F2", "D1", "D2", "E2"],
   "AO Slig knocked-back-in-rupture-farms": ["R1", "R2"],
   "AO Slig hits-the-floor-knocked-back": ["R1", "R2"],
+  "AO elum skids-round": ["F1", "D1"],
+  "AO elum knocked-back": ["F1", "D1"],
   "AO knocked-back": ["E1", "L1", "F1", "F2", "F4", "D1", "D2", "D7", "E2"],
   "AO knocked-back-in-the-factory": ["R1", "R2", "R6"],
   "AO lands-knocked-back": ["R1", "R2", "R6"],
@@ -430,6 +432,15 @@ const BESIDE = {
   "AO gas-rests": ["DeathClock"],
   "AO killed-by-a-bat": ["Bat"],
   "AO stung-to-death": ["bee swarm"],
+  "AO reaches-for-the-elum": ["elum"],
+  "AO heaves-onto-the-elum": ["elum"],
+  "AO onto-the-elum": ["elum"],
+  "AO takes-his-seat": ["elum"],
+  "AO settles-on-the-elum": ["elum"],
+  "AO swings-off-the-elum": ["elum"],
+  "AO heaves-off-the-elum": ["elum"],
+  "AO drops-off-the-elum": ["elum"],
+  "AO off-the-elum": ["elum"],
   "AE picks-up": ["RockSack", "MeatSack", "BoneBag", "BoomMachine"],
   "AE throws": ["RockSack", "MeatSack", "BoneBag", "BoomMachine"],
   "AE into-a-well": ["LocalWell", "WellExpress"],
@@ -518,6 +529,7 @@ const PARTED = [
   ["AO", "Mudokon", ["knocked-back", "knocked-back-in-rupture-farms"]],
   ["AO", "Mudokon", ["falls-dead", "falls-dead-in-rupture-farms"]],
   ["AO", "Slig", ["knocked-back", "knocked-back-in-rupture-farms"]],
+  ["AO", "elum", ["knocked-back"]],
 ];
 
 test("soundcards.json: a moment the level parts by its knock names every place it is made in once between its entries, wherever its maker stands, or what it is made beside", () => {

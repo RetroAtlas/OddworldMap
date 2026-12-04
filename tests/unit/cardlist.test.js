@@ -112,7 +112,7 @@ test("soundcards: a card of several makers lists each one's groups in turn and e
 const sound = (id) => ({ id, label: `As ${id}`, group: "Sounding", calls: [CALL] });
 const later = (id) => ({ id, label: `As ${id}`, group: "Sounding", pending: "M5", calls: [] });
 
-test("soundcards: a game's library lists Abe first, then the types the map places by the sidebar's categories, each by name, then the makers no record places by name, an article aside, each with how many sounds it lists and how many are on their way", () => {
+test("soundcards: a game's library lists Abe first, then the types the map places by the sidebar's categories, each by name, a maker that stands by one type's records with no card of its own under that type's, then the makers no record places by name, an article aside, each with how many sounds it lists and how many are on their way", () => {
   setSoundCards({
     AO: {
       UXB: { sounds: [sound("ticks")] },
@@ -130,6 +130,7 @@ test("soundcards: a game's library lists Abe first, then the types the map place
       },
       "zz alarm": { name: "Alarms", stands: { from: ["Slig"] }, sounds: [sound("sounds")] },
       rock: { name: "Rocks", stands: { from: ["Slig"] }, sounds: [sound("lands")] },
+      elum: { name: "Elum", stands: { from: ["ElumStart"] }, sounds: [sound("walks")] },
       Mine: { sounds: [sound("flashes")] },
       Door: { sounds: [sound("opens")] },
     },
@@ -138,6 +139,7 @@ test("soundcards: a game's library lists Abe first, then the types the map place
   assert.deepEqual(libraryOf("AO"), [
     { heading: null, makers: [maker("AbeStart", "Abe", 2, 1)] },
     { heading: "Doors / Transitions", makers: [maker("Door", "Door", 1)] },
+    { heading: "Continue points", makers: [maker("elum", "Elum", 1)] },
     { heading: "Hazards", makers: [maker("Mine", "Mine", 1), maker("UXB", "UXB", 1)] },
     { heading: "Enemies / spawners", makers: [maker("Slig", "Slig", 2, 1)] },
     {
