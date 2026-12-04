@@ -796,6 +796,34 @@
        "pitch": -1200
       }
      ]
+    },
+    {
+     "id": "drops-a-grenade",
+     "label": "As it drops a grenade",
+     "group": "Dropping",
+     "calls": [
+      {
+       "call": "29360adda4c1@204",
+       "routine": "pitched",
+       "effect": "PickupItem",
+       "volume": 127,
+       "pitch": -900
+      }
+     ]
+    },
+    {
+     "id": "pops-with-none",
+     "label": "As it pops with no grenade to give",
+     "group": "Dropping",
+     "calls": [
+      {
+       "call": "29360adda4c1@104",
+       "routine": "pitched",
+       "effect": "ZPop",
+       "volume": 60,
+       "pitch": -1800
+      }
+     ]
     }
    ]
   },
