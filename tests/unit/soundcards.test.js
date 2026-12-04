@@ -53,6 +53,14 @@ const SPOKEN = {
     "voice/6": "Wait",
     "voice/12": "Goodbye",
     "voice/13": "Okay",
+    "sligspeak/0": "Hi",
+    "sligspeak/1": "Here boy",
+    "sligspeak/2": "Get him",
+    "sligspeak/3": "Stay",
+    "sligspeak/5": "Look out",
+    "sligspeak/8": "Freeze",
+    "sligspeak/9": "What",
+    "sligspeak/10": "Help",
   },
   AE: {
     "voice/3": "Hello",
@@ -136,7 +144,7 @@ test("soundcards.json: the sanitizer keeps it whole, it names the types its game
       else if (type !== "AbeStart") assert.ok(!placed(game, type), `${game} ${type} is placed`);
     }
   for (const s of statements) assert.ok(CARDS[s.game]?.[s.object], `${s.game} ${s.object}`);
-  assert.equal(ENTRIES.length, 525);
+  assert.equal(ENTRIES.length, 558);
 });
 
 test("soundcards.json: every call of an entry is the census's row it names, every number that row's", () => {
@@ -389,6 +397,9 @@ const BY_LEVEL = {
   "AO Mudokon falls-dead-in-rupture-farms": ["R1", "R2", "R6"],
   "AO Mudokon lands-knocked-back": ["R1", "R2", "R6"], // its motion makes it there alone
   "AO Mudokon hits-the-floor-dead": ["R1", "R2", "R6"],
+  "AO Slig knocked-back": ["E1", "L1", "F1", "F2", "D1", "D2", "E2"],
+  "AO Slig knocked-back-in-rupture-farms": ["R1", "R2"],
+  "AO Slig hits-the-floor-knocked-back": ["R1", "R2"],
   "AO knocked-back": ["E1", "L1", "F1", "F2", "F4", "D1", "D2", "D7", "E2"],
   "AO knocked-back-in-the-factory": ["R1", "R2", "R6"],
   "AO lands-knocked-back": ["R1", "R2", "R6"],
@@ -506,6 +517,7 @@ const PARTED = [
   ["AO", "AbeStart", ["mauled", "mauled-in-the-factory"], BEAST],
   ["AO", "Mudokon", ["knocked-back", "knocked-back-in-rupture-farms"]],
   ["AO", "Mudokon", ["falls-dead", "falls-dead-in-rupture-farms"]],
+  ["AO", "Slig", ["knocked-back", "knocked-back-in-rupture-farms"]],
 ];
 
 test("soundcards.json: a moment the level parts by its knock names every place it is made in once between its entries, wherever its maker stands, or what it is made beside", () => {
@@ -756,6 +768,11 @@ test("soundcards.json: labels, groups and makers' names read as plain words with
 const SAID_AT = {
   "AO Mudokon says-hello": ["0c407859eb77@208 3"],
   "AO Mudokon says-hello-back": ["0c407859eb77@2888 3"],
+  "AO Slig falls-to-its-death": ["63b7433834e3@84 10"],
+  "AO Slig cries-help": ["e4d3f290d589@1280 10"],
+  "AO Slig cries-help-taken-over": ["3efb4228850b@72 10"],
+  "AO Slig says-hi": ["e4d3f290d589@1004 0"],
+  "AO Slig says-hi-taken-over": ["3efb4228850b@320 0"],
   "AO MenuController hello": ["013501a1f9d2@44 3"],
   "AO MenuController page-hello": ["e18b4f4d0a64@1208 3"],
   "AO MenuController follow-me": ["e509b0b80888@388 4"],

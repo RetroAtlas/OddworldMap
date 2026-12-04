@@ -99,18 +99,18 @@
   }
  },
  "banks": {
-  "D1SNDFX": "sounds/ao/banks/D1SNDFX.146f05ebbe4b.json",
+  "D1SNDFX": "sounds/ao/banks/D1SNDFX.71ba29a5c721.json",
   "D2ENDER": "sounds/ao/banks/D2ENDER.59167bfc9dc3.json",
-  "D2SNDFX": "sounds/ao/banks/D2SNDFX.bc94d2ddc0e2.json",
-  "E1SNDFX": "sounds/ao/banks/E1SNDFX.6015905c4093.json",
-  "E2SNDFX": "sounds/ao/banks/E2SNDFX.2c1754321408.json",
-  "F1SNDFX": "sounds/ao/banks/F1SNDFX.538226aec310.json",
+  "D2SNDFX": "sounds/ao/banks/D2SNDFX.4d2b30ce76e6.json",
+  "E1SNDFX": "sounds/ao/banks/E1SNDFX.f50b8d830a1a.json",
+  "E2SNDFX": "sounds/ao/banks/E2SNDFX.38aec24dc532.json",
+  "F1SNDFX": "sounds/ao/banks/F1SNDFX.48398d5e8919.json",
   "F2ENDER": "sounds/ao/banks/F2ENDER.61ddf30e8e90.json",
-  "F2SNDFX": "sounds/ao/banks/F2SNDFX.57d6d6571d66.json",
-  "MLSNDFX": "sounds/ao/banks/MLSNDFX.b2bb2dc6f927.json",
+  "F2SNDFX": "sounds/ao/banks/F2SNDFX.cad2b959868a.json",
+  "MLSNDFX": "sounds/ao/banks/MLSNDFX.391c5b132414.json",
   "OPTSNDFX": "sounds/ao/banks/OPTSNDFX.6d8c10763f96.json",
   "RFENDER": "sounds/ao/banks/RFENDER.5c9803a15584.json",
-  "RFSNDFX": "sounds/ao/banks/RFSNDFX.25c1f3a5013d.json"
+  "RFSNDFX": "sounds/ao/banks/RFSNDFX.fa5b0ce3cf22.json"
  },
  "sounds": {
   "AbeDove": {
@@ -2992,6 +2992,548 @@
      "F2ENDER",
      "F2SNDFX",
      "MLSNDFX"
+    ]
+   ]
+  },
+  "sligmove/0": {
+   "block": 0,
+   "program": 1,
+   "note": 58,
+   "volume": 40,
+   "pitch_min": -256,
+   "pitch_max": -256,
+   "in": [
+    "D1SNDFX",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2SNDFX",
+     "MLSNDFX",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "sligmove/1": {
+   "block": 0,
+   "program": 1,
+   "note": 58,
+   "volume": 50,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2SNDFX",
+     "MLSNDFX",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "sligmove/2": {
+   "block": 0,
+   "program": 1,
+   "note": 59,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2SNDFX",
+     "MLSNDFX",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "sligmove/3": {
+   "block": 0,
+   "program": 1,
+   "note": 59,
+   "volume": 60,
+   "pitch_min": 127,
+   "pitch_max": 127,
+   "in": [
+    "D1SNDFX",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2SNDFX",
+     "MLSNDFX",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "sligmove/4": {
+   "block": 0,
+   "program": 1,
+   "note": 60,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "E1SNDFX",
+    "F1SNDFX",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "E1SNDFX",
+     "F1SNDFX",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "sligmove/5": {
+   "block": 0,
+   "program": 1,
+   "note": 61,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "E1SNDFX",
+    "F1SNDFX",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "E1SNDFX",
+     "F1SNDFX",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "sligspeak/0": {
+   "block": 0,
+   "program": 62,
+   "note": 60,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2SNDFX",
+     "MLSNDFX",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "sligspeak/1": {
+   "block": 0,
+   "program": 62,
+   "note": 62,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2SNDFX",
+     "MLSNDFX",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "sligspeak/10": {
+   "block": 0,
+   "program": 64,
+   "note": 63,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2SNDFX",
+     "MLSNDFX",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "sligspeak/11": {
+   "block": 0,
+   "program": 64,
+   "note": 39,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2SNDFX",
+     "MLSNDFX",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "sligspeak/2": {
+   "block": 0,
+   "program": 62,
+   "note": 61,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2SNDFX",
+     "MLSNDFX",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "sligspeak/3": {
+   "block": 0,
+   "program": 62,
+   "note": 63,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2SNDFX",
+     "MLSNDFX",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "sligspeak/4": {
+   "block": 0,
+   "program": 63,
+   "note": 60,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2SNDFX",
+     "MLSNDFX",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "sligspeak/5": {
+   "block": 0,
+   "program": 63,
+   "note": 37,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2SNDFX",
+     "MLSNDFX",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "sligspeak/6": {
+   "block": 0,
+   "program": 63,
+   "note": 61,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2SNDFX",
+     "MLSNDFX",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "sligspeak/7": {
+   "block": 0,
+   "program": 63,
+   "note": 38,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2SNDFX",
+     "MLSNDFX",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "sligspeak/8": {
+   "block": 0,
+   "program": 64,
+   "note": 61,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2SNDFX",
+     "MLSNDFX",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "sligspeak/9": {
+   "block": 0,
+   "program": 64,
+   "note": 62,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2SNDFX",
+     "MLSNDFX",
+     "RFSNDFX"
     ]
    ]
   },

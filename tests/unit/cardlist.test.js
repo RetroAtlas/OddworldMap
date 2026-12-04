@@ -6,10 +6,13 @@ import {
   cardList,
   cardLists,
   cardSounds,
+  cardsOf,
   libraryAt,
   libraryOf,
   makerSummary,
+  makersOf,
   setSoundCards,
+  standsOf,
   voiceOf,
 } from "../../public/js/model/soundcards.js";
 import { CARDS, INDEXES, data, place } from "./soundfiles.js";
@@ -583,4 +586,29 @@ test("soundcards: a note that a sound sounds as another does quotes the other's 
   };
   assert.deepEqual(notes("As it ticks"), ["sounds as “As it ticks” does"]);
   assert.deepEqual(notes("As it says “Tick”"), ["sounds as ‘As it says “Tick”’ does"]);
+});
+
+test("soundcards: no card heads two groups alike, its makers' groups beside its type's", () => {
+  setSoundCards(CARDS);
+  for (const [game, types] of Object.entries(CARDS))
+    for (const type of Object.keys(types)) {
+      const lists = makersOf(game, type).map((maker) =>
+        cardList(
+          game,
+          maker,
+          cardSounds(
+            cardsOf(game, maker),
+            INDEXES[game],
+            data[game].levels,
+            maker,
+            null,
+            null,
+            standsOf(game, maker),
+          ),
+        ),
+      );
+      const names = cardLists(lists).map((group) => group.name);
+      assert.equal(new Set(names).size, names.length, `${game} ${type}: ${names.join(", ")}`);
+    }
+  setSoundCards(null);
 });
