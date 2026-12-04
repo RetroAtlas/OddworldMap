@@ -848,3 +848,31 @@ test("soundcalls: a call no object owns fits a type that every unit linking it b
   );
   assert.ok(!madeBy({ game: "AE", object: "Fleech" }, nozzle), "one they build not");
 });
+
+test("soundcalls: a call of a class's routine fits a row that reads its word out of an overlay's table by the byte the table holds where its loads point", () => {
+  const row = {
+    owners: ["Slig: under update"],
+    routine: "sligspeak",
+    word: "bu[overlay + s16(hu[arg0+0x108])]",
+    volume: 0,
+    pitch: 0,
+  };
+  const s = {
+    game: "AE",
+    object: "Slig",
+    routine: "sligspeak",
+    effect: "sligspeak/8",
+    volume: 127,
+  };
+  const at = (motion) => ({ "hu[arg0+0x108]": motion });
+  assert.ok(fits({ ...s, word: 8, reads: at(30) }, row, {}), "the byte the table holds there");
+  assert.ok(
+    fits({ ...s, word: 1, effect: "sligspeak/1", reads: at(20) }, row, {}),
+    "the first byte",
+  );
+  assert.ok(fits({ ...s, word: 0, effect: "sligspeak/0", reads: at(21) }, row, {}), "the second");
+  assert.ok(!fits({ ...s, word: 8, reads: at(29) }, row, {}), "a byte it holds elsewhere");
+  assert.ok(!fits({ ...s, word: 8, reads: at(40) }, row, {}), "past the bytes read");
+  assert.ok(!fits({ ...s, word: 8 }, row, {}), "nothing said of where it is read");
+  assert.ok(!fits({ ...s, game: "AO", word: 8, reads: at(30) }, row, {}), "a game's table unread");
+});

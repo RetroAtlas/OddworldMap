@@ -729,6 +729,26 @@ class Census:
             "calls": calls,
         }
 
+    def overlaid(self, key, first, last):
+        """(a unit, the bytes it holds from `first` to `last` of the table of its own a call reads its word
+        out of) for each unit linking the call, whose word is the first thing it is handed"""
+        function, at = key.split("@")
+        for name, entry, site in self.places[function, int(at)]:
+            unit = self.linked.units[name]
+            found = []
+
+            def look(value):
+                if isinstance(value, tuple) and value:
+                    if value[0] == "tab" and unit.img.holds(value[2]):
+                        found.append(value[2])
+                    for part in value[1:]:
+                        look(part)
+            look(flow.argument(unit.flow(entry).calls[site][1], 0))
+            if not found:
+                raise RuntimeError(f"{key}: in {name} its word is read out of no table of the unit's")
+            img = unit.img
+            yield name, [img.data[img.offset(found[0] + k)] for k in range(first, last + 1)]
+
     def where(self, words):
         """(a row, the places its call lies at) for the rows of a table
         made that an object named owns, that name an effect or a sequence

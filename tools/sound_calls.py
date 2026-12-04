@@ -8,6 +8,7 @@ tools/data/sound_calls_ae.json.
     python3 tools/sound_calls.py --game AO --out /tmp/calls       # write there, to compare with the committed table
     python3 tools/sound_calls.py --game AE --where UXB RedTick    # where the calls of an object or an effect lie
     python3 tools/sound_calls.py --game AO --where voice          # where the calls of a class's routine lie
+    python3 tools/sound_calls.py --game AE --table ac25aec98bbc@520 20 31  # the bytes a call reads its word out of
 
 --disc defaults to $ODDWORLD_DISC_AO or $ODDWORLD_DISC_AE, the latter holding
 both of Exoddus's images. The routines that play an effect are found in the
@@ -56,6 +57,9 @@ def main(argv=None):
                     "(default $ODDWORLD_DISC_AO or $ODDWORLD_DISC_AE)")
     ap.add_argument("--out", type=Path, default=HERE / "data", help="the directory to write the table in "
                     "(default tools/data)")
+    ap.add_argument("--table", nargs=3, metavar=("CALL", "FIRST", "LAST"), help="print, in each unit linking a "
+                    "call whose word is read out of a table of the unit, the bytes it holds from FIRST to LAST, "
+                    "and write nothing")
     ap.add_argument("--where", nargs="+", metavar="WORD", help="print where the calls of these objects or "
                     "effects lie, and write nothing")
     args = ap.parse_args(argv)
@@ -71,6 +75,11 @@ def main(argv=None):
     except RuntimeError as e:
         sys.exit(f"{args.game}: {e}")
     calls = table["calls"]
+    if args.table:
+        call, first, last = args.table[0], int(args.table[1]), int(args.table[2])
+        for name, values in census.overlaid(call, first, last):
+            print(name, *values)
+        return
     if args.where:
         for row, places in census.where(args.where):
             print(", ".join(row["owners"]) or "no object", row["routine"],

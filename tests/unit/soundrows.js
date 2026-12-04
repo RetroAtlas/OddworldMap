@@ -75,6 +75,24 @@ export const reckons = (held, s, reads) =>
   Number.isInteger(s) &&
   oneOf(held).some((v) => typeof v === "string" && worked(v, NaN, reads) === s);
 
+// the bytes of an overlay's table a call reads its word out of, by the census's words for the load:
+// where it is read, the first byte's index and the bytes each overlay linking the call holds there
+export const OVERLAID = {
+  AE: {
+    "bu[overlay + s16(hu[arg0+0x108])]": {
+      index: "s16(hu[arg0+0x108])",
+      from: 20,
+      bytes: [1, 0, 8, 2, 3, 5, 6, 7, 10, 9, 8, 11],
+    },
+  },
+};
+// whether a statement's word is the byte a row reads out of an overlay's table at what its loads hold
+const looks = (held, s, game, reads) =>
+  oneOf(held).some((v) => {
+    const table = OVERLAID[game]?.[v];
+    return !!table && table.bytes[worked(table.index, NaN, reads) - table.from] === s;
+  });
+
 // each game's main table as the decomp's cache has it, by place: each row's id, its word and its
 // place after it where rows share the word, and the two ends of its own pitch
 const TABLES = Object.fromEntries(
@@ -156,13 +174,16 @@ export const MADE = {
   AO: { "h[arg0+0x108]": [-90, -45, 0, 45, 90] },
   AE: { "h[arg0+0x11e]": [-90, -45, 0, 45, 90], "h[arg0+0x15c]": [-90, -45, 0, 45, 90] },
 };
-// whether a row's value is one the object holds, which a statement takes as the object's own
-const ownOf = (held) => oneOf(held).some((v) => typeof v === "string" && v.includes("arg0"));
+// whether a row's value is one the object holds, which a statement takes as the object's own, and
+// not one an overlay's table holds at a place the object's value points to
+const ownOf = (held) =>
+  oneOf(held).some((v) => typeof v === "string" && v.includes("arg0") && !v.includes("overlay"));
 // whether a statement of a class's routine is a row's call by its word, all else it is handed and its dice
 function classed(s, row, untold) {
   const reads = s.reads ?? {};
   const read = (held, v) => !!s.reads && reckons(held, v, reads);
-  const word = says(row.word, s.word) || read(row.word, s.word);
+  const word =
+    says(row.word, s.word) || read(row.word, s.word) || looks(row.word, s.word, s.game, reads);
   if (!word && (Array.isArray(s.word) || s.reads || !ownOf(row.word))) return false;
   const given = s.given ?? {};
   const field = s.pitch?.field;
