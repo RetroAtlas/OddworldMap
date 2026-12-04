@@ -1,13 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { RED_TICK, ZONE, card, line, opened, sound } from "./cardhelpers.js";
 import { POLL, settle, trackErrors } from "./helpers.js";
 
-// the Free-Fire Zone, whose hint flies hum and whose UXBs tick through the Stock Yards' bank
-const ZONE = { game: "AO", level: "E1", path: 1 };
 const HUM = "/sounds/ao/e65f2a6fe42f.vb",
   RED = "/sounds/ao/c26623e8284f.vb";
 const CIRCLING = "AO HintFly circling E1SNDFX",
   SPELLING = "AO HintFly spelling E1SNDFX",
-  RED_TICK = "AO UXB red E1SNDFX",
   GREEN_TICK = "AO UXB green E1SNDFX";
 
 // a body of silence that keeps a voice sounding for the five seconds the hum's rate plays it in,
@@ -17,29 +15,6 @@ const LONG = Buffer.alloc(16 * BLOCKS);
 LONG[16 * (BLOCKS - 1) + 1] = 1;
 // a body of silence that goes round, which only a key-off ends
 const ROUND = Buffer.from([0, 6, ...Array(14).fill(0), 0, 3, ...Array(14).fill(0)]);
-
-// the card of a type opened where the page stands, the page's audio module in reach
-async function opened(page, type) {
-  await page.evaluate(async (type) => {
-    window.__audio = await import(new URL("js/ui/audio.js", location.href).href);
-    window.dispatchEvent(new CustomEvent("typecard-open", { detail: { type } }));
-  }, type);
-  await expect(page.locator("#typeCardOverlay")).toHaveClass(/open/);
-}
-
-// a visit with Sound effects on the map off and the folds it kept, at a place with a card open
-async function card(page, type, { folds = null, at = ZONE, hash = "/#AO/E1/1" } = {}) {
-  await page.addInitScript(
-    ({ folds }) => {
-      localStorage.setItem("owm:settings", JSON.stringify({ sound: false }));
-      if (folds) localStorage.setItem("owm:folds", JSON.stringify(folds));
-    },
-    { folds },
-  );
-  await page.goto(hash);
-  await settle(page, at);
-  await opened(page, type);
-}
 
 test("a card opened before the sounds' catalogue is in shows its Sounds as it lands", async ({
   page,
@@ -58,7 +33,6 @@ test("a card opened before the sounds' catalogue is in shows its Sounds as it la
   await expect(page.locator(".tc-sounds summary")).toHaveText("Sounds · 2 in Oddysee");
 });
 
-const sound = (page, key) => page.locator(`[data-sound="${key}"]`);
 const preview = (page) =>
   page.evaluate(
     () => window.__audio.voiceCounts().preview ?? { started: 0, cut: 0, ended: 0, sounding: 0 },
@@ -73,7 +47,6 @@ const hidden = (page, on) =>
       Object.defineProperty(document, key, { configurable: true, get: () => value });
     document.dispatchEvent(new Event("visibilitychange"));
   }, on);
-const line = (page) => page.locator(".sl-why");
 
 // the circling hum pressed on its card, its body one that holds its voice sounding
 async function humming(page) {
@@ -648,127 +621,6 @@ test("a press clears the line its sound's last failure left", async ({ page }) =
   await expect(line(page)).not.toBeEmpty();
   await page.route(`**${RED}`, (route) => new Promise(() => route));
   await sound(page, RED_TICK).click();
-  await expect(line(page)).toBeEmpty();
-});
-
-// what an offline line says with the device keeping no sound
-const UNKEPT = "“Keep the map on this device” in Settings keeps the sounds you play.";
-
-test("offline, a press of a sound not on the device says it plays once back online", async ({
-  page,
-  context,
-}) => {
-  await card(page, "UXB", { folds: { sounds: true } });
-  await expect(sound(page, RED_TICK)).toBeVisible();
-  await context.setOffline(true);
-  await sound(page, RED_TICK).click();
-  await expect(line(page)).toHaveText(
-    `This sound isn't on this device yet. It plays once you're back online. ${UNKEPT}`,
-  );
-});
-
-test("offline with the device keeping sounds, a press of one not on it says the game's download keeps them", async ({
-  page,
-  context,
-}) => {
-  await page.addInitScript(() => {
-    localStorage.setItem("owm:settings", JSON.stringify({ sound: false, cacheMap: true }));
-    localStorage.setItem("owm:folds", JSON.stringify({ sounds: true }));
-  });
-  await page.goto("/#AO/E1/1");
-  await settle(page, ZONE);
-  await opened(page, "UXB");
-  await expect(sound(page, RED_TICK)).toBeVisible();
-  await context.setOffline(true);
-  await sound(page, RED_TICK).click();
-  await expect(line(page)).toHaveText(
-    "This sound isn't on this device yet. It plays once you're back online. Downloading the game in Settings keeps all its sounds.",
-  );
-});
-
-test("offline with its game's index in hand and none of its banks' files, a card's Sounds say once that they are not on this device, opened again too", async ({
-  page,
-  context,
-}) => {
-  await page.addInitScript(() => {
-    localStorage.setItem("owm:settings", JSON.stringify({ sound: false, cacheMap: true }));
-    localStorage.setItem("owm:folds", JSON.stringify({ sounds: true }));
-  });
-  await page.goto("/#AO/E1/1");
-  await settle(page, ZONE);
-  await page.evaluate(async () => {
-    await (await import(new URL("js/data/data.js", location.href).href)).loadSounds("AO");
-  });
-  await expect
-    .poll(() =>
-      page.evaluate(
-        async () =>
-          (await import(new URL("js/data/state.js", location.href).href)).state.games.length,
-      ),
-    )
-    .toBe(2);
-  // offline, so nothing stores it again, and the device's copies of the index taken away
-  await context.setOffline(true);
-  await page.evaluate(async () => {
-    const url = new URL("sounds_ao.json", location.href).href;
-    for (const name of await caches.keys()) await (await caches.open(name)).delete(url);
-  });
-  await opened(page, "UXB");
-  await expect(line(page)).toHaveText(
-    "These sounds aren't on this device yet. They play once you're back online. Downloading the game in Settings keeps all its sounds.",
-  );
-  await expect(page.locator(".sl-unfiled")).toHaveCount(0);
-  await expect(sound(page, RED_TICK)).toBeVisible();
-  await page.keyboard.press("Escape");
-  await opened(page, "UXB");
-  await expect(line(page)).toHaveText(/^These sounds aren't on this device yet\. They play once/);
-  await expect(sound(page, RED_TICK)).toBeVisible();
-});
-
-test("back online, a card listed offline with none of its banks' files lists each of its sounds once", async ({
-  page,
-  context,
-}) => {
-  await page.addInitScript(() => {
-    localStorage.setItem("owm:settings", JSON.stringify({ sound: false }));
-    localStorage.setItem("owm:folds", JSON.stringify({ sounds: true }));
-  });
-  await page.goto("/#AO/E1/1");
-  await settle(page, ZONE);
-  await page.evaluate(async () => {
-    await (await import(new URL("js/data/data.js", location.href).href)).loadSounds("AO");
-  });
-  await context.setOffline(true);
-  await opened(page, "UXB");
-  await expect(line(page)).toHaveText(/^These sounds aren't on this device yet\. They play once/);
-  await context.setOffline(false);
-  await expect(line(page)).toHaveText("");
-  await expect(page.locator(".tc-sounds .sl-sound")).toHaveCount(2);
-});
-
-test("back online, a card that could not list its sounds lists them", async ({ page, context }) => {
-  await page.addInitScript(() =>
-    localStorage.setItem("owm:folds", JSON.stringify({ sounds: true })),
-  );
-  await page.goto("/#AO/E1/1");
-  await settle(page, ZONE);
-  await context.setOffline(true);
-  await opened(page, "UXB");
-  await expect(line(page)).toHaveText(
-    `These sounds aren't on this device yet. They list once you're back online. ${UNKEPT}`,
-  );
-  await context.setOffline(false);
-  await expect(sound(page, RED_TICK)).toBeVisible();
-  await expect(line(page)).toBeEmpty();
-});
-
-test("back online, a press's offline line clears", async ({ page, context }) => {
-  await card(page, "UXB", { folds: { sounds: true } });
-  await expect(sound(page, RED_TICK)).toBeVisible();
-  await context.setOffline(true);
-  await sound(page, RED_TICK).click();
-  await expect(line(page)).not.toBeEmpty();
-  await context.setOffline(false);
   await expect(line(page)).toBeEmpty();
 });
 
