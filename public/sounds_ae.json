@@ -107,21 +107,21 @@
   }
  },
  "banks": {
-  "BAENDER": "sounds/ae/banks/BAENDER.ffa52b1577ef.json",
-  "BARRACKS": "sounds/ae/banks/BARRACKS.77bb18041094.json",
-  "BONEWERK": "sounds/ae/banks/BONEWERK.fb8dd7d377fd.json",
-  "BRENDER": "sounds/ae/banks/BRENDER.ed4fb2a4b09b.json",
-  "BREWERY": "sounds/ae/banks/BREWERY.1444ccf786a6.json",
-  "BWENDER": "sounds/ae/banks/BWENDER.4222d02c8f7f.json",
-  "FEECO": "sounds/ae/banks/FEECO.9509a1edb441.json",
-  "FEENDER": "sounds/ae/banks/FEENDER.4ef333c3c2eb.json",
-  "MINES": "sounds/ae/banks/MINES.2005a726d8b8.json",
-  "NECRUM": "sounds/ae/banks/NECRUM.07f6037dd832.json",
+  "BAENDER": "sounds/ae/banks/BAENDER.232f99868ef3.json",
+  "BARRACKS": "sounds/ae/banks/BARRACKS.99c8e4bbf540.json",
+  "BONEWERK": "sounds/ae/banks/BONEWERK.4299a5b03927.json",
+  "BRENDER": "sounds/ae/banks/BRENDER.ab440c350a0b.json",
+  "BREWERY": "sounds/ae/banks/BREWERY.432d19b0a078.json",
+  "BWENDER": "sounds/ae/banks/BWENDER.54b7063939eb.json",
+  "FEECO": "sounds/ae/banks/FEECO.debf22e7eb2f.json",
+  "FEENDER": "sounds/ae/banks/FEENDER.174600a25aca.json",
+  "MINES": "sounds/ae/banks/MINES.9a814441e6b4.json",
+  "NECRUM": "sounds/ae/banks/NECRUM.028a9bee6592.json",
   "OPTION": "sounds/ae/banks/OPTION.0eebf65999d5.json",
   "PARVAULT": "sounds/ae/banks/PARVAULT.3ca0751d3a12.json",
   "PVENDER": "sounds/ae/banks/PVENDER.4c330968bc67.json",
   "SCRVAULT": "sounds/ae/banks/SCRVAULT.f07d643ffcaa.json",
-  "SVENDER": "sounds/ae/banks/SVENDER.26ad48c8d192.json"
+  "SVENDER": "sounds/ae/banks/SVENDER.6831536bbcbd.json"
  },
  "sounds": {
   "AbeDove": {
@@ -3596,6 +3596,416 @@
     ]
    ]
   },
+  "sligmove/0": {
+   "block": 0,
+   "program": 1,
+   "note": 58,
+   "volume": 40,
+   "pitch_min": -256,
+   "pitch_max": -256,
+   "in": [
+    "BAENDER",
+    "BARRACKS",
+    "BONEWERK",
+    "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "FEENDER",
+    "MINES",
+    "NECRUM",
+    "SVENDER"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BAENDER",
+     "BARRACKS",
+     "BONEWERK",
+     "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "FEENDER",
+     "MINES",
+     "NECRUM",
+     "SVENDER"
+    ]
+   ]
+  },
+  "sligmove/1": {
+   "block": 0,
+   "program": 1,
+   "note": 58,
+   "volume": 35,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BAENDER",
+    "BARRACKS",
+    "BONEWERK",
+    "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "FEENDER",
+    "MINES",
+    "NECRUM",
+    "SVENDER"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BAENDER",
+     "BARRACKS",
+     "BONEWERK",
+     "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "FEENDER",
+     "MINES",
+     "NECRUM",
+     "SVENDER"
+    ]
+   ]
+  },
+  "sligmove/12": {
+   "block": 0,
+   "program": 0,
+   "note": 66,
+   "volume": 50,
+   "pitch_min": -512,
+   "pitch_max": -384,
+   "in": [
+    "BARRACKS",
+    "BONEWERK",
+    "BRENDER",
+    "BREWERY",
+    "FEECO",
+    "FEENDER",
+    "MINES"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BARRACKS",
+     "BONEWERK",
+     "BRENDER",
+     "BREWERY",
+     "FEECO",
+     "FEENDER",
+     "MINES"
+    ]
+   ]
+  },
+  "sligmove/13": {
+   "block": 0,
+   "program": 0,
+   "note": 67,
+   "volume": 50,
+   "pitch_min": -512,
+   "pitch_max": -384,
+   "in": [
+    "BARRACKS",
+    "BONEWERK",
+    "BRENDER",
+    "BREWERY",
+    "FEECO",
+    "FEENDER",
+    "MINES"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BARRACKS",
+     "BONEWERK",
+     "BRENDER",
+     "BREWERY",
+     "FEECO",
+     "FEENDER",
+     "MINES"
+    ]
+   ]
+  },
+  "sligmove/14": {
+   "block": 0,
+   "program": 3,
+   "note": 36,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BAENDER",
+    "BARRACKS",
+    "BREWERY"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BAENDER",
+     "BARRACKS",
+     "BREWERY"
+    ]
+   ]
+  },
+  "sligmove/15": {
+   "block": 0,
+   "program": 3,
+   "note": 37,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BAENDER",
+    "BARRACKS",
+    "BREWERY"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BAENDER",
+     "BARRACKS",
+     "BREWERY"
+    ]
+   ]
+  },
+  "sligmove/16": {
+   "block": 0,
+   "program": 3,
+   "note": 38,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BAENDER",
+    "BARRACKS",
+    "BREWERY"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BAENDER",
+     "BARRACKS",
+     "BREWERY"
+    ]
+   ]
+  },
+  "sligmove/2": {
+   "block": 0,
+   "program": 1,
+   "note": 59,
+   "volume": 55,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BAENDER",
+    "BARRACKS",
+    "BONEWERK",
+    "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "FEENDER",
+    "MINES",
+    "NECRUM",
+    "SVENDER"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BAENDER",
+     "BARRACKS",
+     "BONEWERK",
+     "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "FEENDER",
+     "MINES",
+     "NECRUM",
+     "SVENDER"
+    ]
+   ]
+  },
+  "sligmove/3": {
+   "block": 0,
+   "program": 1,
+   "note": 59,
+   "volume": 55,
+   "pitch_min": 127,
+   "pitch_max": 127,
+   "in": [
+    "BAENDER",
+    "BARRACKS",
+    "BONEWERK",
+    "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "FEENDER",
+    "MINES",
+    "NECRUM",
+    "SVENDER"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BAENDER",
+     "BARRACKS",
+     "BONEWERK",
+     "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "FEENDER",
+     "MINES",
+     "NECRUM",
+     "SVENDER"
+    ]
+   ]
+  },
+  "sligmove/4": {
+   "block": 0,
+   "program": 1,
+   "note": 60,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BAENDER",
+    "BARRACKS",
+    "BONEWERK",
+    "BREWERY",
+    "MINES",
+    "NECRUM"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BAENDER",
+     "BARRACKS",
+     "BONEWERK",
+     "BREWERY",
+     "MINES",
+     "NECRUM"
+    ]
+   ]
+  },
+  "sligmove/5": {
+   "block": 0,
+   "program": 1,
+   "note": 61,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BAENDER",
+    "BARRACKS",
+    "BONEWERK",
+    "BREWERY",
+    "MINES",
+    "NECRUM"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BAENDER",
+     "BARRACKS",
+     "BONEWERK",
+     "BREWERY",
+     "MINES",
+     "NECRUM"
+    ]
+   ]
+  },
+  "sligmove/6": {
+   "block": 0,
+   "program": 1,
+   "note": 54,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BAENDER",
+    "BARRACKS",
+    "BONEWERK",
+    "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "FEENDER"
+   ],
+   "silent": [
+    "MINES",
+    "NECRUM",
+    "SVENDER"
+   ],
+   "recordings": [
+    [
+     "BAENDER",
+     "BARRACKS",
+     "BONEWERK",
+     "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "FEENDER"
+    ]
+   ]
+  },
+  "sligmove/7": {
+   "block": 0,
+   "program": 1,
+   "note": 55,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BAENDER",
+    "BARRACKS",
+    "BONEWERK",
+    "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "FEENDER"
+   ],
+   "silent": [
+    "MINES",
+    "NECRUM",
+    "SVENDER"
+   ],
+   "recordings": [
+    [
+     "BAENDER",
+     "BARRACKS",
+     "BONEWERK",
+     "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "FEENDER"
+    ]
+   ]
+  },
+  "sligmove/8": {
+   "block": 0,
+   "program": 2,
+   "note": 60,
+   "volume": 110,
+   "pitch_min": -1000,
+   "pitch_max": -950,
+   "in": [
+    "BARRACKS",
+    "BONEWERK",
+    "BRENDER",
+    "BREWERY",
+    "FEECO",
+    "FEENDER",
+    "MINES"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BARRACKS",
+     "BONEWERK",
+     "BRENDER",
+     "BREWERY",
+     "FEECO",
+     "FEENDER",
+     "MINES"
+    ]
+   ]
+  },
   "sligspeak/0": {
    "block": 0,
    "program": 25,
@@ -3604,12 +4014,34 @@
    "pitch_min": 0,
    "pitch_max": 0,
    "in": [
-    "OPTION"
+    "BAENDER",
+    "BARRACKS",
+    "BONEWERK",
+    "BRENDER",
+    "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "FEENDER",
+    "MINES",
+    "NECRUM",
+    "OPTION",
+    "SVENDER"
    ],
    "silent": [],
    "recordings": [
     [
-     "OPTION"
+     "BAENDER",
+     "BARRACKS",
+     "BONEWERK",
+     "BRENDER",
+     "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "FEENDER",
+     "MINES",
+     "NECRUM",
+     "OPTION",
+     "SVENDER"
     ]
    ]
   },
@@ -3621,12 +4053,197 @@
    "pitch_min": 0,
    "pitch_max": 0,
    "in": [
-    "OPTION"
+    "BAENDER",
+    "BARRACKS",
+    "BONEWERK",
+    "BRENDER",
+    "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "FEENDER",
+    "MINES",
+    "NECRUM",
+    "OPTION",
+    "SVENDER"
    ],
    "silent": [],
    "recordings": [
     [
-     "OPTION"
+     "BAENDER",
+     "BARRACKS",
+     "BONEWERK",
+     "BRENDER",
+     "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "FEENDER",
+     "MINES",
+     "NECRUM",
+     "OPTION",
+     "SVENDER"
+    ]
+   ]
+  },
+  "sligspeak/10": {
+   "block": 0,
+   "program": 25,
+   "note": 59,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BAENDER",
+    "BARRACKS",
+    "BONEWERK",
+    "BRENDER",
+    "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "FEENDER",
+    "MINES",
+    "NECRUM",
+    "SVENDER"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BAENDER",
+     "BARRACKS",
+     "BONEWERK",
+     "BRENDER",
+     "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "FEENDER",
+     "MINES",
+     "NECRUM",
+     "SVENDER"
+    ]
+   ]
+  },
+  "sligspeak/11": {
+   "block": 0,
+   "program": 25,
+   "note": 39,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BAENDER",
+    "BARRACKS",
+    "BONEWERK",
+    "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "FEENDER",
+    "MINES",
+    "NECRUM",
+    "SVENDER"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BAENDER",
+     "BARRACKS",
+     "BONEWERK",
+     "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "FEENDER",
+     "MINES",
+     "NECRUM",
+     "SVENDER"
+    ]
+   ]
+  },
+  "sligspeak/12": {
+   "block": 0,
+   "program": 25,
+   "note": 64,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BARRACKS",
+    "BONEWERK",
+    "BRENDER",
+    "BREWERY",
+    "FEECO",
+    "FEENDER",
+    "MINES"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BARRACKS",
+     "BONEWERK",
+     "BRENDER",
+     "BREWERY",
+     "FEECO",
+     "FEENDER",
+     "MINES"
+    ]
+   ]
+  },
+  "sligspeak/13": {
+   "block": 0,
+   "program": 25,
+   "note": 65,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BARRACKS",
+    "BONEWERK",
+    "BRENDER",
+    "BREWERY",
+    "FEECO",
+    "FEENDER",
+    "MINES"
+   ],
+   "silent": [
+    "BAENDER"
+   ],
+   "recordings": [
+    [
+     "BARRACKS",
+     "BONEWERK",
+     "BRENDER",
+     "BREWERY",
+     "FEECO",
+     "FEENDER",
+     "MINES"
+    ]
+   ]
+  },
+  "sligspeak/14": {
+   "block": 0,
+   "program": 25,
+   "note": 68,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BARRACKS",
+    "BONEWERK",
+    "BRENDER",
+    "BREWERY",
+    "FEECO",
+    "FEENDER",
+    "MINES"
+   ],
+   "silent": [
+    "BAENDER"
+   ],
+   "recordings": [
+    [
+     "BARRACKS",
+     "BONEWERK",
+     "BRENDER",
+     "BREWERY",
+     "FEECO",
+     "FEENDER",
+     "MINES"
     ]
    ]
   },
@@ -3638,12 +4255,34 @@
    "pitch_min": 0,
    "pitch_max": 0,
    "in": [
-    "OPTION"
+    "BAENDER",
+    "BARRACKS",
+    "BONEWERK",
+    "BRENDER",
+    "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "FEENDER",
+    "MINES",
+    "NECRUM",
+    "OPTION",
+    "SVENDER"
    ],
    "silent": [],
    "recordings": [
     [
-     "OPTION"
+     "BAENDER",
+     "BARRACKS",
+     "BONEWERK",
+     "BRENDER",
+     "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "FEENDER",
+     "MINES",
+     "NECRUM",
+     "OPTION",
+     "SVENDER"
     ]
    ]
   },
@@ -3655,12 +4294,34 @@
    "pitch_min": 0,
    "pitch_max": 0,
    "in": [
-    "OPTION"
+    "BAENDER",
+    "BARRACKS",
+    "BONEWERK",
+    "BRENDER",
+    "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "FEENDER",
+    "MINES",
+    "NECRUM",
+    "OPTION",
+    "SVENDER"
    ],
    "silent": [],
    "recordings": [
     [
-     "OPTION"
+     "BAENDER",
+     "BARRACKS",
+     "BONEWERK",
+     "BRENDER",
+     "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "FEENDER",
+     "MINES",
+     "NECRUM",
+     "OPTION",
+     "SVENDER"
     ]
    ]
   },
@@ -3672,12 +4333,34 @@
    "pitch_min": 0,
    "pitch_max": 0,
    "in": [
-    "OPTION"
+    "BAENDER",
+    "BARRACKS",
+    "BONEWERK",
+    "BRENDER",
+    "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "FEENDER",
+    "MINES",
+    "NECRUM",
+    "OPTION",
+    "SVENDER"
    ],
    "silent": [],
    "recordings": [
     [
-     "OPTION"
+     "BAENDER",
+     "BARRACKS",
+     "BONEWERK",
+     "BRENDER",
+     "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "FEENDER",
+     "MINES",
+     "NECRUM",
+     "OPTION",
+     "SVENDER"
     ]
    ]
   },
@@ -3689,12 +4372,34 @@
    "pitch_min": 0,
    "pitch_max": 0,
    "in": [
-    "OPTION"
+    "BAENDER",
+    "BARRACKS",
+    "BONEWERK",
+    "BRENDER",
+    "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "FEENDER",
+    "MINES",
+    "NECRUM",
+    "OPTION",
+    "SVENDER"
    ],
    "silent": [],
    "recordings": [
     [
-     "OPTION"
+     "BAENDER",
+     "BARRACKS",
+     "BONEWERK",
+     "BRENDER",
+     "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "FEENDER",
+     "MINES",
+     "NECRUM",
+     "OPTION",
+     "SVENDER"
     ]
    ]
   },
@@ -3706,12 +4411,34 @@
    "pitch_min": 0,
    "pitch_max": 0,
    "in": [
-    "OPTION"
+    "BAENDER",
+    "BARRACKS",
+    "BONEWERK",
+    "BRENDER",
+    "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "FEENDER",
+    "MINES",
+    "NECRUM",
+    "OPTION",
+    "SVENDER"
    ],
    "silent": [],
    "recordings": [
     [
-     "OPTION"
+     "BAENDER",
+     "BARRACKS",
+     "BONEWERK",
+     "BRENDER",
+     "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "FEENDER",
+     "MINES",
+     "NECRUM",
+     "OPTION",
+     "SVENDER"
     ]
    ]
   },
@@ -3723,12 +4450,71 @@
    "pitch_min": 0,
    "pitch_max": 0,
    "in": [
-    "OPTION"
+    "BAENDER",
+    "BARRACKS",
+    "BONEWERK",
+    "BRENDER",
+    "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "FEENDER",
+    "MINES",
+    "NECRUM",
+    "OPTION",
+    "SVENDER"
    ],
    "silent": [],
    "recordings": [
     [
-     "OPTION"
+     "BAENDER",
+     "BARRACKS",
+     "BONEWERK",
+     "BRENDER",
+     "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "FEENDER",
+     "MINES",
+     "NECRUM",
+     "OPTION",
+     "SVENDER"
+    ]
+   ]
+  },
+  "sligspeak/9": {
+   "block": 0,
+   "program": 25,
+   "note": 58,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BAENDER",
+    "BARRACKS",
+    "BONEWERK",
+    "BRENDER",
+    "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "FEENDER",
+    "MINES",
+    "NECRUM",
+    "SVENDER"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BAENDER",
+     "BARRACKS",
+     "BONEWERK",
+     "BRENDER",
+     "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "FEENDER",
+     "MINES",
+     "NECRUM",
+     "SVENDER"
     ]
    ]
   },

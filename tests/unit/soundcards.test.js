@@ -73,6 +73,7 @@ const SPOKEN = {
     "sligspeak/8": "Freeze",
     "sligspeak/9": "What",
     "sligspeak/10": "Help",
+    "sligspeak/12": "Got ya",
     "glukspeak/0": "Hey",
     "glukspeak/1": "Do it",
     "glukspeak/2": "Stay here",
@@ -156,7 +157,7 @@ test("soundcards.json: the sanitizer keeps it whole, it names the types its game
       else if (type !== "AbeStart") assert.ok(!placed(game, type), `${game} ${type} is placed`);
     }
   for (const s of statements) assert.ok(CARDS[s.game]?.[s.object], `${s.game} ${s.object}`);
-  assert.equal(ENTRIES.length, 738);
+  assert.equal(ENTRIES.length, 814);
 });
 
 test("soundcards.json: every call of an entry is the census's row it names, every number that row's", () => {
@@ -481,6 +482,28 @@ const BY_LEVEL = {
     "BM",
   ],
   "AE Mudokon knocked-forward-in-the-works": ["MI", "FD", "BA", "BW", "BR"],
+  "AE Slig knocked-back": ["MI", "FD", "BA", "BW", "BR"],
+  "AE Slig knocked-back-in-the-vaults": [
+    "NE",
+    "PV",
+    "SV",
+    "SV ender",
+    "FD ender",
+    "BA ender",
+    "BW ender",
+    "BM",
+  ],
+  "AE Slig killed-by-a-slog": ["MI", "FD", "BA", "BW", "BR"],
+  "AE Slig killed-by-a-slog-in-a-vault": [
+    "NE",
+    "PV",
+    "SV",
+    "SV ender",
+    "FD ender",
+    "BA ender",
+    "BW ender",
+    "BM",
+  ],
 };
 // the objects a sound Abe makes with one is made beside, by type and the field a record of it holds,
 // or the makers that give it him by where they stand
@@ -594,6 +617,7 @@ const KIND = {
   "AE Door opens-for-its-hubs": { door_type: 2 }, // Door.cpp:414
   "AE Glukkon as-it-appears-with-a-laugh": { spawn_switch_id: 153, spawn_type: [0, 1, 2] }, // Glukkon.cpp:2042, 1979
   "AE Paramite as-it-appears": { entrance_type: [2, 3, 4] }, // Paramite.cpp:152
+  "AE FlyingSlig says-freeze": { pre_chase_delay: 0 }, // FlyingSlig.cpp:2402
   "AO WellLocal leaves": { emit_leaves: 1 }, // Well.cpp:70
   "AO WellExpress leaves": { emit_leaves: 1 }, // Well.cpp:70
   "AE LocalWell leaves": { emit_leaves: 1 }, // Well.cpp:184
@@ -625,6 +649,8 @@ const PARTED = [
   ["AE", "AbeStart", ["slapped-to-death", "slapped-to-death-in-the-vaults"], ["Mudokon"]],
   ["AE", "Mudokon", ["knocked-back", "knocked-back-in-the-vaults"]],
   ["AE", "Mudokon", ["knocked-forward-in-the-works", "knocked-forward"]],
+  ["AE", "Slig", ["knocked-back", "knocked-back-in-the-vaults"]],
+  ["AE", "Slig", ["killed-by-a-slog", "killed-by-a-slog-in-a-vault"]],
 ];
 
 test("soundcards.json: a moment the level parts by its knock names every place it is made in once between its entries, wherever its maker stands, or what it is made beside", () => {
@@ -905,6 +931,21 @@ const SAID_AT = {
   "AE AbeStart says-hello-in-the-mines": ["5c5a2b779055@1564 3"],
   "AE AbeStart says-hello-happy": ["02c013e975b9@400 19"],
   "AE AbeStart says-hello-sad": ["02c013e975b9@400 20"],
+  "AE CrawlingSlig cries-help": ["0e1ec0e363b9@628 10"],
+  "AE FlyingSlig says-freeze": ["000a9fd02553@68 8"],
+  "AE FlyingSlig says-freeze-and-waits": ["02b8b6047f58@364 8"],
+  "AE FlyingSlig cries-help-panicking": ["02b8b6047f58@364 10"],
+  "AE FlyingSlig cries-help-taken-over": ["eaffc84417f3@28 10"],
+  "AE FlyingSlig says-hi-as-it-is-taken-over": ["02b8b6047f58@364 0"],
+  "AE FlyingSlig says-hi-taken-over": ["02b8b6047f58@364 0"],
+  "AE FlyingSlig says-here-boy": ["e49e3b2a9f74@692 1"],
+  "AE FlyingSlig says-here-boy-taken-over": ["02b8b6047f58@364 1"],
+  "AE CrawlingSlig cries-help-panicking": ["58422f6c544c@128 10"],
+  "AE Slig falls-to-its-death": ["8014bee635fc@84 10"],
+  "AE Slig cries-help": ["ac25aec98bbc@520 10"],
+  "AE Slig cries-help-taken-over": ["ee315a6ce01e@72 10"],
+  "AE Slig says-hi": ["ac25aec98bbc@520 0"],
+  "AE Slig says-hi-taken-over": ["ee315a6ce01e@320 0"],
 };
 
 test("soundcards.json: a sound that says words of the game's speech quotes them in its label, and quotes no others, two of a card that quote the same words each its own calls", () => {

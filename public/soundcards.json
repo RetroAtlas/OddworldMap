@@ -12378,6 +12378,315 @@
        "pitch": 2200
       }
      ]
+    },
+    {
+     "id": "cries-help",
+     "label": "As it cries “Help”",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "0e1ec0e363b9@628",
+       "routine": "sligspeak",
+       "word": 10,
+       "effect": "sligspeak/10",
+       "left": 127,
+       "right": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "hits-the-bottom-of-a-pit",
+     "label": "As it hits the bottom of a pit",
+     "group": "Dying",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "9ac56bd1bcef@1060",
+       "routine": "move",
+       "word": 15
+      },
+      {
+       "call": "9ac56bd1bcef@1176",
+       "routine": "sligspeak",
+       "word": 10
+      },
+      {
+       "call": "9ac56bd1bcef@1216",
+       "routine": "seqsides"
+      }
+     ]
+    },
+    {
+     "id": "crawls",
+     "label": "As it crawls",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "64b3064a2ff5@44",
+       "routine": "sligmove",
+       "word": [
+        14,
+        16
+       ],
+       "effect": {
+        "roll": [
+         "sligmove/14",
+         "sligmove/15",
+         "sligmove/16"
+        ]
+       },
+       "left": 60,
+       "right": 60,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "cries-out",
+     "label": "As it cries out",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "139d8d360348@376",
+       "routine": "sligspeak",
+       "word": [
+        13,
+        14
+       ],
+       "effect": {
+        "roll": [
+         "sligspeak/13",
+         "sligspeak/14"
+        ]
+       },
+       "left": 127,
+       "right": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "says-what",
+     "label": "As it says “What”",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "58422f6c544c@128",
+       "routine": "sligspeak",
+       "word": 9,
+       "effect": "sligspeak/9",
+       "left": 127,
+       "right": 127,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x1c0]": 9
+       }
+      }
+     ]
+    },
+    {
+     "id": "cries-help-panicking",
+     "label": "As it cries “Help”, panicking",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "58422f6c544c@128",
+       "routine": "sligspeak",
+       "word": 10,
+       "effect": "sligspeak/10",
+       "left": 127,
+       "right": 127,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x1c0]": 10
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-hi-taken-over",
+     "label": "As it says “Hi” once taken over",
+     "group": "Taken over",
+     "calls": [
+      {
+       "call": "58422f6c544c@128",
+       "routine": "sligspeak",
+       "word": 0,
+       "effect": "sligspeak/0",
+       "left": 127,
+       "right": 127,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x1c0]": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-here-boy-taken-over",
+     "label": "As it says “Here boy” once taken over",
+     "group": "Taken over",
+     "calls": [
+      {
+       "call": "58422f6c544c@128",
+       "routine": "sligspeak",
+       "word": 1,
+       "effect": "sligspeak/1",
+       "left": 127,
+       "right": 127,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x1c0]": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-get-him-taken-over",
+     "label": "As it says “Get him” once taken over",
+     "group": "Taken over",
+     "calls": [
+      {
+       "call": "58422f6c544c@128",
+       "routine": "sligspeak",
+       "word": 2,
+       "effect": "sligspeak/2",
+       "left": 115,
+       "right": 115,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x1c0]": 2
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-freeze-taken-over",
+     "label": "As it says “Freeze” once taken over",
+     "group": "Taken over",
+     "calls": [
+      {
+       "call": "58422f6c544c@128",
+       "routine": "sligspeak",
+       "word": 8,
+       "effect": "sligspeak/8",
+       "left": 127,
+       "right": 127,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x1c0]": 8
+       }
+      }
+     ]
+    },
+    {
+     "id": "scoffs-taken-over",
+     "label": "As it scoffs once taken over",
+     "group": "Taken over",
+     "calls": [
+      {
+       "call": "58422f6c544c@128",
+       "routine": "sligspeak",
+       "word": 5,
+       "effect": "sligspeak/5",
+       "left": 127,
+       "right": 127,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x1c0]": 5
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-look-out-taken-over",
+     "label": "As it says “Look out” once taken over",
+     "group": "Taken over",
+     "calls": [
+      {
+       "call": "58422f6c544c@128",
+       "routine": "sligspeak",
+       "word": 6,
+       "effect": "sligspeak/6",
+       "left": 127,
+       "right": 127,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x1c0]": 6
+       }
+      }
+     ]
+    },
+    {
+     "id": "scoffs-again-taken-over",
+     "label": "Its other scoff once taken over",
+     "group": "Taken over",
+     "calls": [
+      {
+       "call": "58422f6c544c@128",
+       "routine": "sligspeak",
+       "word": 7,
+       "effect": "sligspeak/7",
+       "left": 127,
+       "right": 127,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x1c0]": 7
+       }
+      }
+     ]
+    },
+    {
+     "id": "laughs-taken-over",
+     "label": "As it laughs once taken over",
+     "group": "Taken over",
+     "calls": [
+      {
+       "call": "58422f6c544c@128",
+       "routine": "sligspeak",
+       "word": 3,
+       "effect": "sligspeak/3",
+       "left": 120,
+       "right": 120,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x1c0]": 3
+       }
+      }
+     ]
+    },
+    {
+     "id": "snores-in",
+     "label": "As it snores in",
+     "group": "Sleeping",
+     "calls": [
+      {
+       "call": "5e918e56ae7c@88",
+       "routine": "sligmove",
+       "word": 4,
+       "effect": "sligmove/4",
+       "left": 60,
+       "right": 60,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "snores-out",
+     "label": "As it snores out",
+     "group": "Sleeping",
+     "calls": [
+      {
+       "call": "5e918e56ae7c@88",
+       "routine": "sligmove",
+       "word": 5,
+       "effect": "sligmove/5",
+       "left": 60,
+       "right": 60,
+       "pitch": 0
+      }
+     ]
     }
    ]
   },
@@ -12791,6 +13100,443 @@
        "pitch": 0
       }
      ]
+    },
+    {
+     "id": "says-freeze",
+     "label": "As it spots Abe and says “Freeze”",
+     "group": "Speaking",
+     "record": {
+      "pre_chase_delay": 0
+     },
+     "calls": [
+      {
+       "call": "000a9fd02553@68",
+       "routine": "sligspeak",
+       "word": 8,
+       "effect": "sligspeak/8",
+       "left": 127,
+       "right": 127,
+       "pitch": {
+        "of": [
+         -90,
+         -45,
+         0,
+         45,
+         90
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-here-boy",
+     "label": "As it says “Here boy”",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "e49e3b2a9f74@692",
+       "routine": "sligspeak",
+       "word": 1,
+       "effect": "sligspeak/1",
+       "left": 127,
+       "right": 127,
+       "pitch": {
+        "of": [
+         -90,
+         -45,
+         0,
+         45,
+         90
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "laughs",
+     "label": "As it laughs",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "02b8b6047f58@364",
+       "routine": "sligspeak",
+       "word": 3,
+       "effect": "sligspeak/3",
+       "left": 120,
+       "right": 120,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x17d]": 3,
+        "h[arg0+0x160]": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-freeze-and-waits",
+     "label": "As it says “Freeze” and waits",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "02b8b6047f58@364",
+       "routine": "sligspeak",
+       "word": 8,
+       "effect": "sligspeak/8",
+       "left": 127,
+       "right": 127,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x17d]": 8,
+        "h[arg0+0x160]": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-what",
+     "label": "As it says “What”",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "02b8b6047f58@364",
+       "routine": "sligspeak",
+       "word": 9,
+       "effect": "sligspeak/9",
+       "left": 127,
+       "right": 127,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x17d]": 9,
+        "h[arg0+0x160]": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "cries-help-panicking",
+     "label": "As it cries “Help”, panicking",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "02b8b6047f58@364",
+       "routine": "sligspeak",
+       "word": 10,
+       "effect": "sligspeak/10",
+       "left": 127,
+       "right": 127,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x17d]": 10,
+        "h[arg0+0x160]": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-got-ya",
+     "label": "As it says “Got ya” once Abe is dead",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "02b8b6047f58@364",
+       "routine": "sligspeak",
+       "word": 12,
+       "effect": "sligspeak/12",
+       "left": 127,
+       "right": 127,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x17d]": 12,
+        "h[arg0+0x160]": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "cries-help-taken-over",
+     "label": "As it cries “Help”, taken over",
+     "group": "Taken over",
+     "calls": [
+      {
+       "call": "eaffc84417f3@28",
+       "routine": "sligspeak",
+       "word": 10,
+       "effect": "sligspeak/10",
+       "left": 127,
+       "right": 127,
+       "pitch": {
+        "of": [
+         -90,
+         -45,
+         0,
+         45,
+         90
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-hi-as-it-is-taken-over",
+     "label": "As it says “Hi” as it is taken over",
+     "group": "Taken over",
+     "calls": [
+      {
+       "call": "02b8b6047f58@364",
+       "routine": "sligspeak",
+       "word": 0,
+       "given": {
+        "pitch": 511
+       },
+       "effect": "sligspeak/0",
+       "left": 127,
+       "right": 127,
+       "pitch": 511,
+       "reads": {
+        "bu[arg0+0x17d]": 0,
+        "h[arg0+0x160]": 511
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-hi-taken-over",
+     "label": "As it says “Hi” once taken over",
+     "group": "Taken over",
+     "calls": [
+      {
+       "call": "02b8b6047f58@364",
+       "routine": "sligspeak",
+       "word": 0,
+       "effect": "sligspeak/0",
+       "left": 127,
+       "right": 127,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x17d]": 0,
+        "h[arg0+0x160]": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-here-boy-taken-over",
+     "label": "As it says “Here boy” once taken over",
+     "group": "Taken over",
+     "calls": [
+      {
+       "call": "02b8b6047f58@364",
+       "routine": "sligspeak",
+       "word": 1,
+       "effect": "sligspeak/1",
+       "left": 127,
+       "right": 127,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x17d]": 1,
+        "h[arg0+0x160]": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-get-him-taken-over",
+     "label": "As it says “Get him” once taken over",
+     "group": "Taken over",
+     "calls": [
+      {
+       "call": "02b8b6047f58@364",
+       "routine": "sligspeak",
+       "word": 2,
+       "effect": "sligspeak/2",
+       "left": 115,
+       "right": 115,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x17d]": 2,
+        "h[arg0+0x160]": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "scoffs-taken-over",
+     "label": "As it scoffs once taken over",
+     "group": "Taken over",
+     "calls": [
+      {
+       "call": "02b8b6047f58@364",
+       "routine": "sligspeak",
+       "word": 5,
+       "effect": "sligspeak/5",
+       "left": 127,
+       "right": 127,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x17d]": 5,
+        "h[arg0+0x160]": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-look-out-taken-over",
+     "label": "As it says “Look out” once taken over",
+     "group": "Taken over",
+     "calls": [
+      {
+       "call": "02b8b6047f58@364",
+       "routine": "sligspeak",
+       "word": 6,
+       "effect": "sligspeak/6",
+       "left": 127,
+       "right": 127,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x17d]": 6,
+        "h[arg0+0x160]": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "scoffs-again-taken-over",
+     "label": "Its other scoff once taken over",
+     "group": "Taken over",
+     "calls": [
+      {
+       "call": "02b8b6047f58@364",
+       "routine": "sligspeak",
+       "word": 7,
+       "effect": "sligspeak/7",
+       "left": 127,
+       "right": 127,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x17d]": 7,
+        "h[arg0+0x160]": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "throws-a-grenade",
+     "label": "As it throws a grenade",
+     "group": "Fighting",
+     "calls": [
+      {
+       "call": "e49e3b2a9f74@492",
+       "routine": "sligmove",
+       "word": 8,
+       "before": [
+        [
+         50,
+         64
+        ]
+       ],
+       "effect": "sligmove/8",
+       "left": 110,
+       "right": 110,
+       "pitch": [
+        -1000,
+        -950
+       ]
+      }
+     ]
+    },
+    {
+     "id": "crashes",
+     "label": "As it crashes into a wall, crying out",
+     "group": "Flying",
+     "calls": [
+      {
+       "call": "5e31c76203b4@836",
+       "routine": "sligspeak",
+       "word": 13,
+       "given": {
+        "volume": 127,
+        "pitch": [
+         256,
+         512
+        ]
+       },
+       "effect": "sligspeak/13",
+       "left": 127,
+       "right": 127,
+       "pitch": [
+        256,
+        512
+       ],
+       "reads": {
+        "w[0x8007e3f8]": 0
+       }
+      },
+      {
+       "call": "5e31c76203b4@1032",
+       "routine": "sligmove",
+       "word": 13,
+       "effect": "sligmove/13",
+       "left": 50,
+       "right": 50,
+       "pitch": [
+        -512,
+        -384
+       ]
+      }
+     ]
+    },
+    {
+     "id": "crashes-other-take",
+     "label": "Its other crash into a wall, crying out",
+     "group": "Flying",
+     "calls": [
+      {
+       "call": "5e31c76203b4@836",
+       "routine": "sligspeak",
+       "word": 14,
+       "given": {
+        "volume": 127,
+        "pitch": [
+         256,
+         512
+        ]
+       },
+       "effect": "sligspeak/14",
+       "left": 127,
+       "right": 127,
+       "pitch": [
+        256,
+        512
+       ],
+       "reads": {
+        "w[0x8007e3f8]": 1
+       }
+      },
+      {
+       "call": "5e31c76203b4@1032",
+       "routine": "sligmove",
+       "word": 12,
+       "effect": "sligmove/12",
+       "left": 50,
+       "right": 50,
+       "pitch": [
+        -512,
+        -384
+       ]
+      }
+     ]
+    },
+    {
+     "id": "its-propeller",
+     "label": "As its propeller whirs",
+     "group": "Flying",
+     "pending": "computed",
+     "calls": [
+      {
+       "call": "dbf303598b4c@2356",
+       "routine": "sligmove"
+      }
+     ]
     }
    ]
   },
@@ -13088,7 +13834,6 @@
      "id": "as-it-zaps-and-laughs",
      "label": "As it zaps and laughs",
      "group": "Zapping",
-     "pending": "M5",
      "calls": [
       {
        "call": "628d20d5f5ae@592",
@@ -13103,6 +13848,105 @@
        "effect": "Zap2",
        "volume": 0,
        "pitch": 0
+      },
+      {
+       "call": "ec4d432544ad@144",
+       "routine": "sligspeak",
+       "word": 3,
+       "given": {
+        "volume": 100,
+        "pitch": 700
+       },
+       "effect": "sligspeak/3",
+       "left": 100,
+       "right": 100,
+       "pitch": 700
+      }
+     ]
+    },
+    {
+     "id": "says-hi",
+     "label": "As it says “Hi”",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "ec4d432544ad@144",
+       "routine": "sligspeak",
+       "word": 0,
+       "given": {
+        "volume": 100,
+        "pitch": 700
+       },
+       "effect": "sligspeak/0",
+       "left": 100,
+       "right": 100,
+       "pitch": 700
+      }
+     ]
+    },
+    {
+     "id": "says-what",
+     "label": "As it says “What”",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "ec4d432544ad@144",
+       "routine": "sligspeak",
+       "word": 9,
+       "given": {
+        "volume": 100,
+        "pitch": 700
+       },
+       "effect": "sligspeak/9",
+       "left": 100,
+       "right": 100,
+       "pitch": 700
+      }
+     ]
+    },
+    {
+     "id": "says-here-boy",
+     "label": "As it says “Here boy”",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "ec4d432544ad@144",
+       "routine": "sligspeak",
+       "word": 1,
+       "given": {
+        "volume": 100,
+        "pitch": 700
+       },
+       "effect": "sligspeak/1",
+       "left": 100,
+       "right": 100,
+       "pitch": 700,
+       "reads": {
+        "w[0x8007e3f8]": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-get-him",
+     "label": "As it says “Get him”",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "ec4d432544ad@144",
+       "routine": "sligspeak",
+       "word": 2,
+       "given": {
+        "volume": 100,
+        "pitch": 700
+       },
+       "effect": "sligspeak/2",
+       "left": 100,
+       "right": 100,
+       "pitch": 700,
+       "reads": {
+        "w[0x8007e3f8]": 2
+       }
       }
      ]
     }
@@ -15389,6 +16233,86 @@
      ]
     },
     {
+     "id": "says-hi",
+     "label": "As it says “Hi”",
+     "group": "Password",
+     "calls": [
+      {
+       "call": "d816effe05a6@252",
+       "routine": "sligspeak",
+       "word": 0,
+       "given": {
+        "volume": 127,
+        "pitch": -200
+       },
+       "effect": "sligspeak/0",
+       "left": 127,
+       "right": 127,
+       "pitch": -200
+      }
+     ]
+    },
+    {
+     "id": "scoffs-in-the-password",
+     "label": "As it scoffs in the password",
+     "group": "Password",
+     "calls": [
+      {
+       "call": "d816effe05a6@636",
+       "routine": "sligspeak",
+       "word": 5,
+       "given": {
+        "volume": 127,
+        "pitch": -100
+       },
+       "effect": "sligspeak/5",
+       "left": 127,
+       "right": 127,
+       "pitch": -100
+      }
+     ]
+    },
+    {
+     "id": "scoffs-again-in-the-password",
+     "label": "Its other scoff in the password",
+     "group": "Password",
+     "calls": [
+      {
+       "call": "d816effe05a6@636",
+       "routine": "sligspeak",
+       "word": 7,
+       "given": {
+        "volume": 127,
+        "pitch": -100
+       },
+       "effect": "sligspeak/7",
+       "left": 127,
+       "right": 127,
+       "pitch": -100
+      }
+     ]
+    },
+    {
+     "id": "laughs-in-the-password",
+     "label": "As it laughs in the password",
+     "group": "Password",
+     "calls": [
+      {
+       "call": "d816effe05a6@636",
+       "routine": "sligspeak",
+       "word": 3,
+       "given": {
+        "volume": 127,
+        "pitch": -100
+       },
+       "effect": "sligspeak/3",
+       "left": 127,
+       "right": 127,
+       "pitch": -100
+      }
+     ]
+    },
+    {
      "id": "when-the-password-is-right",
      "label": "When the password is right",
      "group": "Password",
@@ -15555,6 +16479,38 @@
      ]
     },
     {
+     "id": "reloads",
+     "label": "As it reloads its gun",
+     "group": "Fighting",
+     "calls": [
+      {
+       "call": "a53ca403bf26@48",
+       "routine": "sligmove",
+       "word": 6,
+       "effect": "sligmove/6",
+       "left": 60,
+       "right": 60,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "cocks-its-gun",
+     "label": "As it cocks its gun",
+     "group": "Fighting",
+     "calls": [
+      {
+       "call": "a53ca403bf26@48",
+       "routine": "sligmove",
+       "word": 7,
+       "effect": "sligmove/7",
+       "left": 60,
+       "right": 60,
+       "pitch": 0
+      }
+     ]
+    },
+    {
      "id": "when-it-is-killed",
      "label": "When it is killed",
      "group": "Dying",
@@ -15604,6 +16560,112 @@
      ]
     },
     {
+     "id": "falls-to-its-death",
+     "label": "As it falls to its death crying “Help”",
+     "group": "Dying",
+     "alike": "cries-help-taken-over",
+     "calls": [
+      {
+       "call": "8014bee635fc@84",
+       "routine": "sligspeak",
+       "word": 10,
+       "effect": "sligspeak/10",
+       "left": 127,
+       "right": 127,
+       "pitch": {
+        "of": [
+         -90,
+         -45,
+         0,
+         45,
+         90
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "killed-by-a-slog",
+     "label": "As a beast kills it",
+     "group": "Dying",
+     "levels": [
+      "MI",
+      "FD",
+      "BA",
+      "BW",
+      "BR"
+     ],
+     "calls": [
+      {
+       "call": "c7b7482c108a@32",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/2",
+       "volume": 67,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "killed-by-a-slog-in-a-vault",
+     "label": "As a beast kills it outside the works",
+     "group": "Dying",
+     "levels": [
+      "NE",
+      "PV",
+      "SV",
+      "SV ender",
+      "FD ender",
+      "BA ender",
+      "BW ender",
+      "BM"
+     ],
+     "calls": [
+      {
+       "call": "c7b7482c108a@32",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/9",
+       "volume": 70,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "hits-the-bottom-of-a-pit",
+     "label": "As it hits the bottom of a pit",
+     "group": "Dying",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "8014bee635fc@156",
+       "routine": "move",
+       "word": 15
+      },
+      {
+       "call": "8014bee635fc@272",
+       "routine": "sligspeak",
+       "word": 10
+      },
+      {
+       "call": "8014bee635fc@312",
+       "routine": "seqsides"
+      }
+     ]
+    },
+    {
      "id": "as-it-shoots",
      "label": "As it shoots",
      "group": "Shooting",
@@ -15621,6 +16683,38 @@
      ]
     },
     {
+     "id": "stops-shooting",
+     "label": "As it stops shooting",
+     "group": "Shooting",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "25970fcb8570@236",
+       "routine": "seq"
+      },
+      {
+       "call": "25970fcb8570@324",
+       "routine": "seq"
+      },
+      {
+       "call": "b519b4c109bb@156",
+       "routine": "seq"
+      },
+      {
+       "call": "b519b4c109bb@196",
+       "routine": "seq"
+      },
+      {
+       "call": "f3ffd79989d4@1796",
+       "routine": "seq"
+      },
+      {
+       "call": "f3ffd79989d4@1848",
+       "routine": "seq"
+      }
+     ]
+    },
+    {
      "id": "as-it-lands-from-a-fall",
      "label": "As it lands from a fall",
      "group": "Falling",
@@ -15632,15 +16726,649 @@
        "effect": "KillEffect",
        "volume": 80,
        "pitch": 0
+      },
+      {
+       "call": "87e8e4cf9fb9@40",
+       "routine": "seqsides"
+      }
+     ]
+    },
+    {
+     "id": "knocked-back",
+     "label": "As it is knocked back",
+     "group": "Falling",
+     "levels": [
+      "MI",
+      "FD",
+      "BA",
+      "BW",
+      "BR"
+     ],
+     "calls": [
+      {
+       "call": "d0b6927acf45@2216",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/2",
+       "volume": 67,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "knocked-back-in-the-vaults",
+     "label": "As it is knocked back outside the works",
+     "group": "Falling",
+     "levels": [
+      "NE",
+      "PV",
+      "SV",
+      "SV ender",
+      "FD ender",
+      "BA ender",
+      "BW ender",
+      "BM"
+     ],
+     "calls": [
+      {
+       "call": "d0b6927acf45@2216",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/9",
+       "volume": 70,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "hits-the-floor-knocked-back",
+     "label": "As it hits the floor, knocked back",
+     "group": "Falling",
+     "calls": [
+      {
+       "call": "30441cb79e71@88",
+       "routine": "move",
+       "word": 6,
+       "given": {
+        "volume": 80,
+        "pitch": -200
+       },
+       "effect": "move/2",
+       "volume": 80,
+       "pitch": [
+        -200,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "smashed",
+     "label": "As it is smashed to the floor",
+     "group": "Falling",
+     "calls": [
+      {
+       "call": "9e6af3f38fc3@328",
+       "routine": "move",
+       "word": 6,
+       "given": {
+        "volume": 80,
+        "pitch": -200
+       },
+       "effect": "move/2",
+       "volume": 80,
+       "pitch": [
+        -200,
+        1
+       ]
       }
      ]
     },
     {
      "id": "its-footsteps",
-     "label": "Its footsteps",
+     "label": "As it walks",
      "group": "Moving",
-     "pending": "M5",
-     "calls": []
+     "calls": [
+      {
+       "call": "2cf4b240c390@36",
+       "routine": "sligmove",
+       "word": 2,
+       "effect": "sligmove/2",
+       "left": 55,
+       "right": 55,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "runs",
+     "label": "As it runs",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "499df3e6bc49@424",
+       "routine": "sligmove",
+       "word": 3,
+       "effect": "sligmove/3",
+       "left": 55,
+       "right": 55,
+       "pitch": 127
+      }
+     ]
+    },
+    {
+     "id": "turns",
+     "label": "As it turns around",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "669dd64d416e@116",
+       "routine": "sligmove",
+       "word": 1,
+       "effect": "sligmove/1",
+       "left": 35,
+       "right": 35,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "gets-up",
+     "label": "As it gets up",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "4eca48352d88@164",
+       "routine": "sligmove",
+       "word": 0,
+       "effect": "sligmove/0",
+       "left": 40,
+       "right": 40,
+       "pitch": -256
+      },
+      {
+       "call": "4eca48352d88@188",
+       "routine": "sligmove",
+       "word": 2,
+       "effect": "sligmove/2",
+       "left": 55,
+       "right": 55,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "skids",
+     "label": "As a step ends its skid to a stop",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "f54080fffbba@412",
+       "routine": "move",
+       "word": 0,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/11",
+       "volume": 40,
+       "pitch": [
+        -127,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "lands",
+     "label": "As it lands",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "ae8e9e72096f@40",
+       "routine": "move",
+       "word": 6,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/2",
+       "volume": 67,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "snores-in",
+     "label": "As it snores in",
+     "group": "Sleeping",
+     "record": {
+      "start_state": 2
+     },
+     "calls": [
+      {
+       "call": "0d0b7f10d4af@116",
+       "routine": "sligmove",
+       "word": 4,
+       "effect": "sligmove/4",
+       "left": 60,
+       "right": 60,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "snores-out",
+     "label": "As it snores out",
+     "group": "Sleeping",
+     "record": {
+      "start_state": 2
+     },
+     "calls": [
+      {
+       "call": "0d0b7f10d4af@420",
+       "routine": "sligmove",
+       "word": 5,
+       "effect": "sligmove/5",
+       "left": 60,
+       "right": 60,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "says-what",
+     "label": "As it says “What”",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "fee8f8898fed@2532",
+       "routine": "sligspeak",
+       "word": 9,
+       "effect": "sligspeak/9",
+       "left": 127,
+       "right": 127,
+       "pitch": {
+        "of": [
+         -90,
+         -45,
+         0,
+         45,
+         90
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "splutters",
+     "label": "As it splutters",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "fee8f8898fed@2640",
+       "routine": "sligspeak",
+       "word": 11,
+       "effect": "sligspeak/11",
+       "left": 127,
+       "right": 127,
+       "pitch": {
+        "of": [
+         -90,
+         -45,
+         0,
+         45,
+         90
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-freeze",
+     "label": "As it spots Abe and says “Freeze”",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "ac25aec98bbc@520",
+       "routine": "sligspeak",
+       "word": 8,
+       "effect": "sligspeak/8",
+       "left": 127,
+       "right": 127,
+       "pitch": {
+        "of": [
+         -90,
+         -45,
+         0,
+         45,
+         90
+        ]
+       },
+       "reads": {
+        "hu[arg0+0x108]": 30
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-here-boy",
+     "label": "As it says “Here boy”",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "ac25aec98bbc@520",
+       "routine": "sligspeak",
+       "word": 1,
+       "effect": "sligspeak/1",
+       "left": 127,
+       "right": 127,
+       "pitch": {
+        "of": [
+         -90,
+         -45,
+         0,
+         45,
+         90
+        ]
+       },
+       "reads": {
+        "hu[arg0+0x108]": 20
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-hi",
+     "label": "As it says “Hi”",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "ac25aec98bbc@520",
+       "routine": "sligspeak",
+       "word": 0,
+       "effect": "sligspeak/0",
+       "left": 127,
+       "right": 127,
+       "pitch": {
+        "of": [
+         -90,
+         -45,
+         0,
+         45,
+         90
+        ]
+       },
+       "reads": {
+        "hu[arg0+0x108]": 21
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-get-him",
+     "label": "As it says “Get him”",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "ac25aec98bbc@520",
+       "routine": "sligspeak",
+       "word": 2,
+       "effect": "sligspeak/2",
+       "left": 115,
+       "right": 115,
+       "pitch": {
+        "of": [
+         -90,
+         -45,
+         0,
+         45,
+         90
+        ]
+       },
+       "reads": {
+        "hu[arg0+0x108]": 23
+       }
+      }
+     ]
+    },
+    {
+     "id": "laughs",
+     "label": "As it laughs",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "ac25aec98bbc@520",
+       "routine": "sligspeak",
+       "word": 3,
+       "effect": "sligspeak/3",
+       "left": 120,
+       "right": 120,
+       "pitch": {
+        "of": [
+         -90,
+         -45,
+         0,
+         45,
+         90
+        ]
+       },
+       "reads": {
+        "hu[arg0+0x108]": 24
+       }
+      }
+     ]
+    },
+    {
+     "id": "scoffs",
+     "label": "As it scoffs",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "ac25aec98bbc@520",
+       "routine": "sligspeak",
+       "word": 5,
+       "effect": "sligspeak/5",
+       "left": 127,
+       "right": 127,
+       "pitch": {
+        "of": [
+         -90,
+         -45,
+         0,
+         45,
+         90
+        ]
+       },
+       "reads": {
+        "hu[arg0+0x108]": 25
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-look-out",
+     "label": "As it says “Look out”",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "ac25aec98bbc@520",
+       "routine": "sligspeak",
+       "word": 6,
+       "effect": "sligspeak/6",
+       "left": 127,
+       "right": 127,
+       "pitch": {
+        "of": [
+         -90,
+         -45,
+         0,
+         45,
+         90
+        ]
+       },
+       "reads": {
+        "hu[arg0+0x108]": 26
+       }
+      }
+     ]
+    },
+    {
+     "id": "scoffs-again",
+     "label": "Its other scoff",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "ac25aec98bbc@520",
+       "routine": "sligspeak",
+       "word": 7,
+       "effect": "sligspeak/7",
+       "left": 127,
+       "right": 127,
+       "pitch": {
+        "of": [
+         -90,
+         -45,
+         0,
+         45,
+         90
+        ]
+       },
+       "reads": {
+        "hu[arg0+0x108]": 27
+       }
+      }
+     ]
+    },
+    {
+     "id": "cries-help",
+     "label": "As it cries “Help”",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "ac25aec98bbc@520",
+       "routine": "sligspeak",
+       "word": 10,
+       "effect": "sligspeak/10",
+       "left": 127,
+       "right": 127,
+       "pitch": {
+        "of": [
+         -90,
+         -45,
+         0,
+         45,
+         90
+        ]
+       },
+       "reads": {
+        "hu[arg0+0x108]": 28
+       }
+      }
+     ]
+    },
+    {
+     "id": "cries-help-taken-over",
+     "label": "As it cries “Help”, taken over",
+     "group": "Taken over",
+     "calls": [
+      {
+       "call": "ee315a6ce01e@72",
+       "routine": "sligspeak",
+       "word": 10,
+       "effect": "sligspeak/10",
+       "left": 127,
+       "right": 127,
+       "pitch": {
+        "of": [
+         -90,
+         -45,
+         0,
+         45,
+         90
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-hi-taken-over",
+     "label": "As it says “Hi” once taken over",
+     "group": "Taken over",
+     "calls": [
+      {
+       "call": "ee315a6ce01e@320",
+       "routine": "sligspeak",
+       "word": 0,
+       "before": [
+        "byte"
+       ],
+       "effect": "sligspeak/0",
+       "left": 127,
+       "right": 127,
+       "pitch": {
+        "of": [
+         -90,
+         -45,
+         0,
+         45,
+         90
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "laughs-taken-over",
+     "label": "As it laughs once taken over",
+     "group": "Taken over",
+     "calls": [
+      {
+       "call": "ee315a6ce01e@320",
+       "routine": "sligspeak",
+       "word": 3,
+       "before": [
+        "byte"
+       ],
+       "effect": "sligspeak/3",
+       "left": 120,
+       "right": 120,
+       "pitch": {
+        "of": [
+         -90,
+         -45,
+         0,
+         45,
+         90
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "its-tune-nearby",
+     "label": "Its tune, heard from nearby",
+     "group": "Nearby",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "854f307c83cb@476",
+       "routine": "seqsides"
+      }
+     ]
     }
    ]
   },
