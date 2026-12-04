@@ -608,7 +608,16 @@
      "label": "As it squeaks",
      "group": "Calling",
      "pending": "M6",
-     "calls": []
+     "calls": [
+      {
+       "call": "035d018c6b64@596",
+       "routine": "seq"
+      },
+      {
+       "call": "035d018c6b64@1644",
+       "routine": "seq"
+      }
+     ]
     }
    ]
   },
@@ -633,7 +642,12 @@
      "label": "Its song after the strike",
      "group": "Striking",
      "pending": "M6",
-     "calls": []
+     "calls": [
+      {
+       "call": "a50fff70a0aa@268",
+       "routine": "seq"
+      }
+     ]
     }
    ]
   },
@@ -919,6 +933,37 @@
        "effect": "DoorEffect",
        "volume": 90,
        "pitch": 0
+      },
+      {
+       "call": "7b943e27ffd6@96",
+       "routine": "seqsides"
+      }
+     ]
+    },
+    {
+     "id": "opens-for-its-hubs",
+     "label": "The tune as its hubs open it",
+     "group": "Opening",
+     "record": {
+      "start_state": 2
+     },
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "38579fbfe850@696",
+       "routine": "seqsides"
+      },
+      {
+       "call": "95c737e4e037@696",
+       "routine": "seqsides"
+      },
+      {
+       "call": "df9177c3c830@696",
+       "routine": "seqsides"
+      },
+      {
+       "call": "ecd68de7264a@696",
+       "routine": "seqsides"
       }
      ]
     }
@@ -964,7 +1009,20 @@
      "label": "As its flock coos",
      "group": "Doves",
      "pending": "M6",
-     "calls": []
+     "calls": [
+      {
+       "call": "46d3f745634b@540",
+       "routine": "seq"
+      },
+      {
+       "call": "50f193e72236@548",
+       "routine": "seq"
+      },
+      {
+       "call": "2558b36b7a0a@88",
+       "routine": "seq"
+      }
+     ]
     }
    ]
   },
@@ -1169,6 +1227,14 @@
        "effect": "MeatsawUp",
        "volume": 80,
        "pitch": -400
+      },
+      {
+       "call": "64e3a02a9919@1220",
+       "routine": "seqsides"
+      },
+      {
+       "call": "eba8e38a4a38@1220",
+       "routine": "seqsides"
       }
      ]
     }
@@ -1382,6 +1448,18 @@
          584
         ]
        }
+      }
+     ]
+    },
+    {
+     "id": "struck-down-by-the-shrykull",
+     "label": "As the Shrykull strikes it down",
+     "group": "Speaking",
+     "pending": "computed",
+     "calls": [
+      {
+       "call": "3bcbccddb53e@236",
+       "routine": "pitched"
       }
      ]
     }
@@ -2130,6 +2208,30 @@
        "effect": "IngameTransition",
        "volume": 50,
        "pitch": 0
+      },
+      {
+       "call": "5fa121ee477a@1140",
+       "routine": "seqsides"
+      },
+      {
+       "call": "5fa121ee477a@1168",
+       "routine": "seqsides"
+      },
+      {
+       "call": "5fa121ee477a@1212",
+       "routine": "seqsides"
+      },
+      {
+       "call": "5fa121ee477a@1468",
+       "routine": "seqsides"
+      },
+      {
+       "call": "5fa121ee477a@1496",
+       "routine": "seqsides"
+      },
+      {
+       "call": "5fa121ee477a@1540",
+       "routine": "seqsides"
       }
      ]
     }
@@ -2406,7 +2508,12 @@
      "label": "When the password is right",
      "group": "Password",
      "pending": "M6",
-     "calls": []
+     "calls": [
+      {
+       "call": "fa7a38bccc69@224",
+       "routine": "seqsides"
+      }
+     ]
     }
    ]
   },
@@ -3796,6 +3903,18 @@
        ]
       }
      ]
+    },
+    {
+     "id": "sticks-and-stones-bounce",
+     "label": "As its sticks and stones bounce",
+     "group": "Bursting",
+     "pending": "computed",
+     "calls": [
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera"
+      }
+     ]
     }
    ]
   },
@@ -4600,6 +4719,18 @@
        "hold": 300
       }
      ]
+    },
+    {
+     "id": "opens-on-a-secret",
+     "label": "The tune as it opens on a secret",
+     "group": "Portal",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "ff8937aa3bfa@68",
+       "routine": "seqsides"
+      }
+     ]
     }
    ]
   },
@@ -4835,6 +4966,45 @@
        "pitch": 0
       }
      ]
+    },
+    {
+     "id": "opens-for-its-hubs",
+     "label": "The tune as its hubs open it",
+     "group": "Opening",
+     "record": {
+      "door_type": 2
+     },
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "0a19216a06a9@384",
+       "routine": "seqsides"
+      },
+      {
+       "call": "3662081e6036@384",
+       "routine": "seqsides"
+      },
+      {
+       "call": "6080dfd55241@384",
+       "routine": "seqsides"
+      },
+      {
+       "call": "73a90990e192@384",
+       "routine": "seqsides"
+      },
+      {
+       "call": "8759bdf9da3f@384",
+       "routine": "seqsides"
+      },
+      {
+       "call": "f718f292214c@384",
+       "routine": "seqsides"
+      },
+      {
+       "call": "faf774e0c6ca@384",
+       "routine": "seqsides"
+      }
+     ]
     }
    ]
   },
@@ -4884,7 +5054,20 @@
      "label": "As its flock coos",
      "group": "Cooing",
      "pending": "M6",
-     "calls": []
+     "calls": [
+      {
+       "call": "471c9abc2a77@496",
+       "routine": "seq"
+      },
+      {
+       "call": "bf526f579bdf@476",
+       "routine": "seq"
+      },
+      {
+       "call": "31dbeed3fbab@84",
+       "routine": "seq"
+      }
+     ]
     }
    ]
   },
@@ -6891,7 +7074,12 @@
      "label": "When the password is right",
      "group": "Password",
      "pending": "M6",
-     "calls": []
+     "calls": [
+      {
+       "call": "d816effe05a6@224",
+       "routine": "seqsides"
+      }
+     ]
     }
    ]
   },
@@ -7668,7 +7856,7 @@
    "sounds": [
     {
      "id": "hits",
-     "label": "As a bullet hits",
+     "label": "As a bullet shot through the screen hits",
      "group": "Shots",
      "calls": [
       {
@@ -7710,8 +7898,54 @@
      "id": "ricochets",
      "label": "As a bullet ricochets",
      "group": "Shots",
-     "pending": "M5",
-     "calls": []
+     "calls": [
+      {
+       "call": "610f75f08d7c@4180",
+       "routine": "plain",
+       "effect": {
+        "roll": [
+         "Bullet1",
+         "Bullet2"
+        ]
+       },
+       "volume": 75,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "hits-across",
+     "label": "As a bullet shot across the screen hits",
+     "group": "Shots",
+     "calls": [
+      {
+       "call": "610f75f08d7c@4272",
+       "routine": "pitched",
+       "effect": "AirStream",
+       "volume": 90,
+       "pitch": 2000
+      },
+      {
+       "call": "610f75f08d7c@4312",
+       "routine": "pitched",
+       "effect": "MeatBounce",
+       "volume": 90,
+       "pitch": [
+        300,
+        700
+       ]
+      },
+      {
+       "call": "610f75f08d7c@4352",
+       "routine": "pitched",
+       "effect": "KillEffect",
+       "volume": 90,
+       "pitch": [
+        900,
+        1400
+       ]
+      }
+     ]
     }
    ]
   },
@@ -8089,6 +8323,18 @@
        "effect": "FlyingSpirit2",
        "volume": 0,
        "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "whirls-away",
+     "label": "As its spirits whirl away",
+     "group": "Spirits",
+     "pending": "computed",
+     "calls": [
+      {
+       "call": "49b571a7397d@384",
+       "routine": "pitched"
       }
      ]
     }

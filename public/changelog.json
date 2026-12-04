@@ -1,6 +1,12 @@
 {
  "entries": [
   {
+   "date": "2026-12-04",
+   "tag": "improved",
+   "title": "A bullet's ricochet and hit, and sounds still to come",
+   "detail": "Exoddus's bullets now ricochet on their encyclopedia card, the game picking one of its two takes, and a bullet shot across the screen hits as one shot into it does. And the cards of the doors, the doves, the bats, the bells, the falling items, the rolling ball, the security doors and the bird portals list under On the way the tunes and sequences they play, which come with the sequenced sounds, and the cards of Oddysee's background Glukkon and bursts and of Exoddus's slap lock whirlwind a sound each whose numbers the map is yet to work out."
+  },
+  {
    "date": "2026-12-03",
    "tag": "improved",
    "title": "A card says when a sound falls silent now and then",

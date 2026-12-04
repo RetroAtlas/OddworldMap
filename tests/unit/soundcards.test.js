@@ -109,7 +109,7 @@ test("soundcards.json: the sanitizer keeps it whole, it names the types its game
       else if (type !== "AbeStart") assert.ok(!placed(game, type), `${game} ${type} is placed`);
     }
   for (const s of statements) assert.ok(CARDS[s.game]?.[s.object], `${s.game} ${s.object}`);
-  assert.equal(ENTRIES.length, 415);
+  assert.equal(ENTRIES.length, 422);
 });
 
 test("soundcards.json: every call of an entry is the census's row it names, every number that row's", () => {
@@ -413,6 +413,8 @@ test("soundcards.json: a sound Abe makes with an object is made in the places wh
 // the moments a type's routine makes for its records of one kind alone, by a field the census does not
 // read, each by the record and the decomp's test of it
 const KIND = {
+  "AO Door opens-for-its-hubs": { start_state: 2 }, // Door.cpp:447
+  "AE Door opens-for-its-hubs": { door_type: 2 }, // Door.cpp:414
   "AE Glukkon as-it-appears-with-a-laugh": { spawn_switch_id: 153, spawn_type: [0, 1, 2] }, // Glukkon.cpp:2042, 1979
   "AE Paramite as-it-appears": { entrance_type: [2, 3, 4] }, // Paramite.cpp:152
   "AO WellLocal leaves": { emit_leaves: 1 }, // Well.cpp:70
