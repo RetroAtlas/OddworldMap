@@ -189,7 +189,7 @@ test("sounds: an index is its format, its game, the game's main volume, its reve
     assert.ok(Object.keys(index.sounds).length, `${game} sounds`);
     assert.deepEqual(Object.keys(index.sounds), Object.keys(index.sounds).sort(), game);
     for (const [id, sound] of Object.entries(index.sounds)) {
-      assert.equal(soundId(id)?.kind, "row", `${game} ${id}`);
+      assert.ok(["row", "table"].includes(soundId(id)?.kind), `${game} ${id}`);
       assert.deepEqual(Object.keys(sound), [...ROW, "in", "silent", "recordings"], id);
       assert.deepEqual(
         sound.recordings.flat().sort(),

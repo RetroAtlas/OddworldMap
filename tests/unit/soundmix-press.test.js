@@ -205,7 +205,7 @@ function pressLines(cards) {
       }
   return lines;
 }
-const PRESSED = "8d0baf3e385465405ff1674751350f313866ae73";
+const PRESSED = "0d699507ac62b157a1a50f8fcf1eef0b2cdb8edf";
 // presses chosen for what they exercise, each told as a line above: the hum at either end of its
 // rolls, in a bank that plays the long body and in the one that plays the short, a tick sent to the
 // reverb and one kept dry, Exoddus's blip, which asks for its row's own volume, a fire held for its
@@ -261,6 +261,7 @@ const DEPTHS = {
     F2ENDER: 0x172e,
     F2SNDFX: 0x172e,
     MLSNDFX: 0x172e,
+    OPTSNDFX: 0x1020,
     RFENDER: 0x1020,
     RFSNDFX: 0x1020,
   },
@@ -352,6 +353,12 @@ test("soundmix: a sound the catalogue says the game makes as it makes another pr
         alike.push(`${game} ${type} ${entry.id} ${both.length}`);
       }
   assert.deepEqual(alike, [
+    "AO AbeStart falls-to-his-death 11",
+    "AO AbeStart leaps 11",
+    "AO AbeStart lands 11",
+    "AO AbeStart teeters 11",
+    "AO AbeStart climbs-up 11",
+    "AO AbeStart pushes-a-wall 11",
     "AO BirdPortal as-it-opens-to-let-abe-out 11",
     "AO bullet hits-from-behind 10",
     "AO shrykull roars-over 3",

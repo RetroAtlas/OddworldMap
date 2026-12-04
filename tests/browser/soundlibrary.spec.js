@@ -401,3 +401,42 @@ test("the library opens again with its filter empty", async ({ page }) => {
   await expect(page.locator("#soundLibraryFilter")).toHaveValue("");
   await expect(fold(page, "Mine")).toBeVisible();
 });
+
+// the library with Abe's open fold scrolled some way under its summary
+async function scrolled(page) {
+  await library(page);
+  await expect(fold(page, "AbeStart").locator(".sl-sound").first()).toBeVisible();
+  await page.locator("#soundLibraryBody").evaluate((b) => (b.scrollTop = 900));
+  return page.locator('.lib-maker[data-maker="AbeStart"] > summary');
+}
+
+test("an open fold's summary stands at the library's top edge as its sounds scroll under it", async ({
+  page,
+}) => {
+  const head = await scrolled(page);
+  // read in one frame, as the dialog may still be moving in
+  const below = (summary) =>
+    summary.getBoundingClientRect().top - summary.closest(".dlg-body").getBoundingClientRect().top;
+  await expect.poll(() => head.evaluate(below)).toBe(0);
+});
+
+test("a sound the keyboard moves back to from under an open fold's summary scrolls clear of it", async ({
+  page,
+}) => {
+  const head = await scrolled(page);
+  const back = await head.evaluate((summary) => {
+    const bottom = summary.getBoundingClientRect().bottom;
+    const sounds = [...summary.parentElement.querySelectorAll("[data-sound]")];
+    const at = sounds.findIndex((s) => s.getBoundingClientRect().top >= bottom);
+    if (sounds[at - 1].getBoundingClientRect().top >= bottom) return null;
+    sounds[at].focus({ preventScroll: true });
+    return sounds[at - 1].dataset.sound;
+  });
+  expect(back, "the sound before the first in view lies under the summary").not.toBeNull();
+  await page.keyboard.press("Shift+Tab");
+  const sound = page.locator(`[data-sound="${back}"]`);
+  await expect(sound).toBeFocused();
+  const clear = (summary) =>
+    document.activeElement.getBoundingClientRect().top - summary.getBoundingClientRect().bottom;
+  await expect.poll(() => head.evaluate(clear)).toBeGreaterThanOrEqual(0);
+});

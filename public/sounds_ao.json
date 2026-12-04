@@ -99,17 +99,18 @@
   }
  },
  "banks": {
-  "D1SNDFX": "sounds/ao/banks/D1SNDFX.278241979c68.json",
-  "D2ENDER": "sounds/ao/banks/D2ENDER.488258e40490.json",
-  "D2SNDFX": "sounds/ao/banks/D2SNDFX.9f505460e123.json",
-  "E1SNDFX": "sounds/ao/banks/E1SNDFX.b440e58b9714.json",
-  "E2SNDFX": "sounds/ao/banks/E2SNDFX.f457e8c588ca.json",
-  "F1SNDFX": "sounds/ao/banks/F1SNDFX.2efd3aa0cdbc.json",
-  "F2ENDER": "sounds/ao/banks/F2ENDER.dac3de3bc5ba.json",
-  "F2SNDFX": "sounds/ao/banks/F2SNDFX.ab15b3b2896e.json",
-  "MLSNDFX": "sounds/ao/banks/MLSNDFX.344ef3227e42.json",
-  "RFENDER": "sounds/ao/banks/RFENDER.3a7e4f281916.json",
-  "RFSNDFX": "sounds/ao/banks/RFSNDFX.cba0ea781da7.json"
+  "D1SNDFX": "sounds/ao/banks/D1SNDFX.df340fba4db9.json",
+  "D2ENDER": "sounds/ao/banks/D2ENDER.59167bfc9dc3.json",
+  "D2SNDFX": "sounds/ao/banks/D2SNDFX.198fcf378696.json",
+  "E1SNDFX": "sounds/ao/banks/E1SNDFX.863d06a02bff.json",
+  "E2SNDFX": "sounds/ao/banks/E2SNDFX.2c1754321408.json",
+  "F1SNDFX": "sounds/ao/banks/F1SNDFX.8795ef2c334a.json",
+  "F2ENDER": "sounds/ao/banks/F2ENDER.61ddf30e8e90.json",
+  "F2SNDFX": "sounds/ao/banks/F2SNDFX.f6420b6b7a08.json",
+  "MLSNDFX": "sounds/ao/banks/MLSNDFX.6fb4d00d391f.json",
+  "OPTSNDFX": "sounds/ao/banks/OPTSNDFX.6d8c10763f96.json",
+  "RFENDER": "sounds/ao/banks/RFENDER.989d5f54dbf9.json",
+  "RFSNDFX": "sounds/ao/banks/RFSNDFX.7243e608db2a.json"
  },
  "sounds": {
   "AbeDove": {
@@ -148,6 +149,47 @@
     [
      "F2ENDER",
      "F2SNDFX"
+    ]
+   ]
+  },
+  "AbeGenericMovement": {
+   "block": 0,
+   "program": 11,
+   "note": 60,
+   "volume": 60,
+   "pitch_min": -1,
+   "pitch_max": 1,
+   "in": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2ENDER",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFENDER",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2ENDER",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "MLSNDFX"
+    ],
+    [
+     "F2ENDER",
+     "F2SNDFX"
+    ],
+    [
+     "RFENDER",
+     "RFSNDFX"
     ]
    ]
   },
@@ -617,9 +659,13 @@
     "E2SNDFX",
     "F2ENDER",
     "F2SNDFX",
+    "MLSNDFX",
+    "RFENDER",
     "RFSNDFX"
    ],
-   "silent": [],
+   "silent": [
+    "F1SNDFX"
+   ],
    "recordings": [
     [
      "D1SNDFX",
@@ -629,6 +675,8 @@
      "E2SNDFX",
      "F2ENDER",
      "F2SNDFX",
+     "MLSNDFX",
+     "RFENDER",
      "RFSNDFX"
     ]
    ]
@@ -754,6 +802,7 @@
     "E1SNDFX",
     "E2SNDFX",
     "F1SNDFX",
+    "F2ENDER",
     "F2SNDFX",
     "MLSNDFX",
     "RFSNDFX"
@@ -767,6 +816,7 @@
      "E1SNDFX",
      "E2SNDFX",
      "F1SNDFX",
+     "F2ENDER",
      "F2SNDFX",
      "MLSNDFX"
     ],
@@ -1475,6 +1525,7 @@
     "F2ENDER",
     "F2SNDFX",
     "MLSNDFX",
+    "OPTSNDFX",
     "RFENDER",
     "RFSNDFX"
    ],
@@ -1492,6 +1543,30 @@
      "MLSNDFX",
      "RFENDER",
      "RFSNDFX"
+    ],
+    [
+     "OPTSNDFX"
+    ]
+   ]
+  },
+  "MountingElum": {
+   "block": 0,
+   "program": 11,
+   "note": 63,
+   "volume": 60,
+   "pitch_min": -1,
+   "pitch_max": 1,
+   "in": [
+    "F1SNDFX",
+    "F2SNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "F1SNDFX"
+    ],
+    [
+     "F2SNDFX"
     ]
    ]
   },
@@ -1860,6 +1935,35 @@
    "silent": [],
    "recordings": [
     [
+     "F2SNDFX"
+    ]
+   ]
+  },
+  "SackHit": {
+   "block": 0,
+   "program": 9,
+   "note": 39,
+   "volume": 90,
+   "pitch_min": -1,
+   "pitch_max": 1,
+   "in": [
+    "D1SNDFX",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2ENDER",
+    "F2SNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2ENDER",
      "F2SNDFX"
     ]
    ]
@@ -2351,6 +2455,977 @@
      "F1SNDFX",
      "F2SNDFX",
      "MLSNDFX",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "move/10": {
+   "block": 0,
+   "program": 4,
+   "note": 36,
+   "volume": 50,
+   "pitch_min": -127,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2ENDER",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFENDER",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2ENDER",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2ENDER",
+     "F2SNDFX",
+     "MLSNDFX"
+    ],
+    [
+     "RFENDER",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "move/11": {
+   "block": 0,
+   "program": 4,
+   "note": 37,
+   "volume": 50,
+   "pitch_min": -127,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2ENDER",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFENDER",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2ENDER",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2ENDER",
+     "F2SNDFX",
+     "MLSNDFX"
+    ],
+    [
+     "RFENDER",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "move/12": {
+   "block": 0,
+   "program": 4,
+   "note": 38,
+   "volume": 50,
+   "pitch_min": -127,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2ENDER",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFENDER",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2ENDER",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2ENDER",
+     "F2SNDFX",
+     "MLSNDFX"
+    ],
+    [
+     "RFENDER",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "move/13": {
+   "block": 0,
+   "program": 4,
+   "note": 36,
+   "volume": 55,
+   "pitch_min": 0,
+   "pitch_max": 127,
+   "in": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2ENDER",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFENDER",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2ENDER",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2ENDER",
+     "F2SNDFX",
+     "MLSNDFX"
+    ],
+    [
+     "RFENDER",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "move/14": {
+   "block": 0,
+   "program": 4,
+   "note": 37,
+   "volume": 55,
+   "pitch_min": 0,
+   "pitch_max": 127,
+   "in": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2ENDER",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFENDER",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2ENDER",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2ENDER",
+     "F2SNDFX",
+     "MLSNDFX"
+    ],
+    [
+     "RFENDER",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "move/15": {
+   "block": 0,
+   "program": 4,
+   "note": 38,
+   "volume": 55,
+   "pitch_min": 0,
+   "pitch_max": 127,
+   "in": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2ENDER",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFENDER",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2ENDER",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2ENDER",
+     "F2SNDFX",
+     "MLSNDFX"
+    ],
+    [
+     "RFENDER",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "move/16": {
+   "block": 0,
+   "program": 4,
+   "note": 59,
+   "volume": 50,
+   "pitch_min": -1,
+   "pitch_max": 1,
+   "in": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2ENDER",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFENDER",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2ENDER",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2ENDER",
+     "F2SNDFX",
+     "MLSNDFX"
+    ],
+    [
+     "RFENDER",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "move/17": {
+   "block": 0,
+   "program": 4,
+   "note": 72,
+   "volume": 127,
+   "pitch_min": -1,
+   "pitch_max": 1,
+   "in": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2ENDER",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFENDER",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2ENDER",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2ENDER",
+     "F2SNDFX",
+     "MLSNDFX"
+    ],
+    [
+     "RFENDER",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "move/19": {
+   "block": 0,
+   "program": 11,
+   "note": 61,
+   "volume": 60,
+   "pitch_min": -1,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2ENDER",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFENDER",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2ENDER",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2ENDER",
+     "F2SNDFX",
+     "MLSNDFX",
+     "RFENDER",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "move/2": {
+   "block": 0,
+   "program": 3,
+   "note": 59,
+   "volume": 67,
+   "pitch_min": -1,
+   "pitch_max": 1,
+   "in": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2ENDER",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFENDER",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2ENDER",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2ENDER",
+     "F2SNDFX",
+     "MLSNDFX"
+    ],
+    [
+     "RFENDER",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "move/4": {
+   "block": 0,
+   "program": 3,
+   "note": 58,
+   "volume": 52,
+   "pitch_min": -1,
+   "pitch_max": 1,
+   "in": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2ENDER",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFENDER",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2ENDER",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2ENDER",
+     "F2SNDFX",
+     "MLSNDFX"
+    ],
+    [
+     "RFENDER",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "move/5": {
+   "block": 0,
+   "program": 3,
+   "note": 67,
+   "volume": 45,
+   "pitch_min": -1,
+   "pitch_max": 1,
+   "in": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2ENDER",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFENDER",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2ENDER",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2ENDER",
+     "F2SNDFX",
+     "MLSNDFX",
+     "RFENDER",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "move/6": {
+   "block": 0,
+   "program": 3,
+   "note": 57,
+   "volume": 60,
+   "pitch_min": -1,
+   "pitch_max": 1,
+   "in": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2ENDER",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFENDER",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2ENDER",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2ENDER",
+     "F2SNDFX",
+     "MLSNDFX"
+    ],
+    [
+     "RFENDER",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "move/9": {
+   "block": 0,
+   "program": 3,
+   "note": 72,
+   "volume": 70,
+   "pitch_min": -1,
+   "pitch_max": 1,
+   "in": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2ENDER",
+    "F2SNDFX",
+    "MLSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2ENDER",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2ENDER",
+     "F2SNDFX",
+     "MLSNDFX"
+    ]
+   ]
+  },
+  "voice/10": {
+   "block": 0,
+   "program": 61,
+   "note": 56,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2ENDER",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFENDER",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2ENDER",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2ENDER",
+     "F2SNDFX",
+     "MLSNDFX",
+     "RFENDER",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "voice/11": {
+   "block": 0,
+   "program": 61,
+   "note": 57,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "OPTSNDFX",
+    "RFENDER",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "OPTSNDFX",
+     "RFENDER",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "voice/12": {
+   "block": 0,
+   "program": 61,
+   "note": 58,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "OPTSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "OPTSNDFX"
+    ]
+   ]
+  },
+  "voice/13": {
+   "block": 0,
+   "program": 61,
+   "note": 59,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "OPTSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "OPTSNDFX"
+    ]
+   ]
+  },
+  "voice/15": {
+   "block": 0,
+   "program": 61,
+   "note": 61,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2ENDER",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFENDER",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2ENDER",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2ENDER",
+     "F2SNDFX",
+     "MLSNDFX",
+     "RFENDER",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "voice/17": {
+   "block": 0,
+   "program": 65,
+   "note": 60,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2ENDER",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFENDER",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2ENDER",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2ENDER",
+     "F2SNDFX",
+     "MLSNDFX",
+     "RFENDER",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "voice/18": {
+   "block": 0,
+   "program": 65,
+   "note": 64,
+   "volume": 80,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2ENDER",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFENDER",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2ENDER",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2ENDER",
+     "F2SNDFX",
+     "MLSNDFX",
+     "RFENDER",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "voice/3": {
+   "block": 0,
+   "program": 59,
+   "note": 60,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2ENDER",
+    "F2SNDFX",
+    "MLSNDFX",
+    "OPTSNDFX",
+    "RFENDER",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2ENDER",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2ENDER",
+     "F2SNDFX",
+     "MLSNDFX",
+     "OPTSNDFX",
+     "RFENDER",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "voice/4": {
+   "block": 0,
+   "program": 59,
+   "note": 61,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2ENDER",
+    "F2SNDFX",
+    "MLSNDFX",
+    "OPTSNDFX",
+    "RFENDER",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2ENDER",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2ENDER",
+     "F2SNDFX",
+     "MLSNDFX",
+     "OPTSNDFX",
+     "RFENDER",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "voice/5": {
+   "block": 0,
+   "program": 59,
+   "note": 62,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2ENDER",
+    "F2SNDFX",
+    "MLSNDFX",
+    "OPTSNDFX",
+    "RFENDER",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2ENDER",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2ENDER",
+     "F2SNDFX",
+     "MLSNDFX",
+     "OPTSNDFX",
+     "RFENDER",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "voice/6": {
+   "block": 0,
+   "program": 59,
+   "note": 63,
+   "volume": 110,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2ENDER",
+    "F2SNDFX",
+    "MLSNDFX",
+    "OPTSNDFX",
+    "RFENDER",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2ENDER",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2ENDER",
+     "F2SNDFX",
+     "MLSNDFX",
+     "OPTSNDFX",
+     "RFENDER",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "voice/7": {
+   "block": 0,
+   "program": 60,
+   "note": 61,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2ENDER",
+    "F2SNDFX",
+    "MLSNDFX",
+    "OPTSNDFX",
+    "RFENDER",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2ENDER",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2ENDER",
+     "F2SNDFX",
+     "MLSNDFX",
+     "OPTSNDFX",
+     "RFENDER",
+     "RFSNDFX"
+    ]
+   ]
+  },
+  "voice/8": {
+   "block": 0,
+   "program": 60,
+   "note": 63,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
+    "F2ENDER",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFENDER",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2ENDER",
+     "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
+     "F2ENDER",
+     "F2SNDFX",
+     "MLSNDFX",
+     "RFENDER",
      "RFSNDFX"
     ]
    ]

@@ -567,3 +567,20 @@ test("soundcards: a card says how long the game holds a sound and how long the c
   );
   assert.deepEqual(listed([{}]).notes, []);
 });
+
+test("soundcards: a note that a sound sounds as another does quotes the other's label, its speech's quotes turned single", () => {
+  const sounds = {
+    levels: { AA: { bank: "BA" } },
+    unbuilt: {},
+    sounds: { Tick: { in: ["BA"], silent: [], recordings: [["BA"]] } },
+  };
+  const world = [{ short: "AA", name: "Level A", paths: [{ id: 1, tlvs: [{ name: "Box" }] }] }];
+  const entry = (id, label, alike) => ({ id, label, group: "Ticking", alike, calls: [CALL] });
+  const notes = (first) => {
+    const entries = [entry("one", first), entry("two", "As it ticks again", "one")];
+    const offer = cardSounds(entries, sounds, world, "Box", world[0], world[0].paths[0]);
+    return cardList("AO", "Box", offer)[0].sounds[1].notes;
+  };
+  assert.deepEqual(notes("As it ticks"), ["sounds as “As it ticks” does"]);
+  assert.deepEqual(notes("As it says “Tick”"), ["sounds as ‘As it says “Tick”’ does"]);
+});

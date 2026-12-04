@@ -33,8 +33,35 @@ const OUT = json("tools/data/soundcards_out.json");
 const MAIN = ["plain", "pitched", "camera", "sided"];
 // why no entry names a row: a class table's row or a sequence in its moment, the movement routine
 // every walker shares, numbers for an object at half scale, a number the census leaves computed,
-// a call whose rolls the census cannot tell the dice of, and a sound no placed record sets
-const WHY = ["class", "sequence", "movement", "halfscale", "computed", "untold", "unset"];
+// a call whose rolls the census cannot tell the dice of, a call keyed at a pitch read before its
+// pitch table, and a sound no placed record sets
+const WHY = [
+  "class",
+  "sequence",
+  "movement",
+  "halfscale",
+  "computed",
+  "untold",
+  "offtable",
+  "unset",
+];
+// the words a row of a game's speech says, by the decomp's name for the row
+const SPOKEN = {
+  AO: {
+    "voice/3": "Hello",
+    "voice/4": "Follow me",
+    "voice/6": "Wait",
+    "voice/12": "Goodbye",
+    "voice/13": "Okay",
+  },
+  AE: {
+    "voice/3": "Hello",
+    "voice/4": "Follow me",
+    "voice/6": "Wait",
+    "voice/11": "Goodbye",
+    "voice/12": "Okay",
+  },
+};
 // why no entry plays a value a row it names lists: numbers made for an object at half scale, for a
 // record's field no placed record holds or for an object whose own routine never makes the call, and
 // a number the census leaves computed
@@ -109,7 +136,7 @@ test("soundcards.json: the sanitizer keeps it whole, it names the types its game
       else if (type !== "AbeStart") assert.ok(!placed(game, type), `${game} ${type} is placed`);
     }
   for (const s of statements) assert.ok(CARDS[s.game]?.[s.object], `${s.game} ${s.object}`);
-  assert.equal(ENTRIES.length, 424);
+  assert.equal(ENTRIES.length, 474);
 });
 
 test("soundcards.json: every call of an entry is the census's row it names, every number that row's", () => {
@@ -200,7 +227,9 @@ test("soundcards.json: every value a census row an entry names lists, as its obj
         const listed = row.constructed?.[f] ?? row[f];
         if (!Array.isArray(listed)) continue;
         for (const v of listed) {
-          if (calls.some((c) => (f === "effect" ? effectsOf(c).includes(v) : plays(v, c[f]))))
+          // a class's routine is handed its volume and pitch, and plays what it makes of them
+          const handed = (c) => (c.word === undefined ? c[f] : (c.given?.[f] ?? 0));
+          if (calls.some((c) => (f === "effect" ? effectsOf(c).includes(v) : plays(v, handed(c)))))
             continue;
           const why = OUT[game][`${key} ${f} ${v}`];
           // a value the file gives no reason waits with a pending entry that names its row, but a word
@@ -283,7 +312,8 @@ test("soundcards.json: an entry is marked as the map's where a brain or a cycle 
 // a label and a group are plain words, capitalized and closing on no stop, with no game's word in
 // them: no name of a type either game places, no effect's word of either census, and no word whose
 // letters join a capital in the game's way
-const PLAIN = /^[A-Z][A-Za-z' ]*[a-z]$/;
+// plain words, speech in curly quotes
+const PLAIN = /^[A-Z][A-Za-z' ,“”]*[a-z”]$/;
 const LABEL_MAX = 40;
 const GAME_WORDS = new Set(
   [
@@ -350,6 +380,19 @@ const holdsByPlace = (hold) => !!hold && typeof hold === "object" && !Object.has
 
 // the objects a sound Abe makes with one is made beside, by type and the field a record of it holds,
 // or the makers that give it him by where they stand
+// the places a sound of Abe's is made in where the model of his class's routine answers its word by
+// the level, his laugh in Rupture Farms' return and the Board Room
+const BY_LEVEL = {
+  "AO laughs": ["R1", "E1", "L1", "F1", "F2", "F4", "D1", "D2", "D7", "E2"],
+  "AO laughs-back-home": ["R2", "R6"],
+  "AO knocked-back": ["E1", "L1", "F1", "F2", "F4", "D1", "D2", "D7", "E2"],
+  "AO knocked-back-in-the-factory": ["R1", "R2", "R6"],
+  "AO lands-knocked-back": ["R1", "R2", "R6"],
+  "AO crushed": ["L1", "F2", "D1", "D2", "D7"],
+  "AO crushed-in-the-factory": ["R1", "R2"],
+  "AO mauled": ["E1", "F2", "F4", "D1", "D2", "D7", "E2"],
+  "AO mauled-in-the-factory": ["R2"],
+};
 const BESIDE = {
   "AO picks-up": ["RockSack", "MeatSack", "BoomMachine"],
   "AO throws": ["RockSack", "MeatSack", "BoomMachine"],
@@ -365,6 +408,11 @@ const BESIDE = {
   "AO gas-starts": ["DeathClock"],
   "AO gas-chokes": ["DeathClock"],
   "AO gas-last": ["DeathClock"],
+  "AO gas-knees": ["DeathClock"],
+  "AO gas-falls": ["DeathClock"],
+  "AO gas-rests": ["DeathClock"],
+  "AO killed-by-a-bat": ["Bat"],
+  "AO stung-to-death": ["bee swarm"],
   "AE picks-up": ["RockSack", "MeatSack", "BoneBag", "BoomMachine"],
   "AE throws": ["RockSack", "MeatSack", "BoneBag", "BoomMachine"],
   "AE into-a-well": ["LocalWell", "WellExpress"],
@@ -381,6 +429,9 @@ const BESIDE = {
   "AE gas-starts": ["GasCountdown"],
   "AE gas-chokes": ["GasCountdown"],
   "AE gas-last": ["GasCountdown"],
+  "AO says-oops-as-another-dies": ["Mudokon", "RingMudokon", "LiftMudokon"],
+  "AO hops-into-a-bell": ["BellHammer"],
+  "AO leaps-into-a-bell": ["BellHammer"],
 };
 
 test("soundcards.json: a sound Abe makes with an object is made in the places where the console builds one", () => {
@@ -388,8 +439,11 @@ test("soundcards.json: a sound Abe makes with an object is made in the places wh
   for (const [game, { AbeStart }] of Object.entries(CARDS))
     for (const entry of AbeStart?.sounds ?? []) {
       const beside = BESIDE[`${game} ${entry.id}`];
+      const levelled = BY_LEVEL[`${game} ${entry.id}`];
+      if (levelled) assert.deepEqual(entry.levels, levelled, `${game} ${entry.id}`);
       if (!beside) {
-        assert.equal(entry.levels, undefined, `${game} ${entry.id} is made with no object`);
+        if (!levelled)
+          assert.equal(entry.levels, undefined, `${game} ${entry.id} is made with no object`);
         continue;
       }
       const keys = new Set(
@@ -427,6 +481,27 @@ test("soundcards.json: a moment its routine makes for one kind of its type's rec
   for (const [key, record] of Object.entries(KIND)) {
     const [game, type, id] = key.split(" ");
     assert.deepEqual(CARDS[game][type].sounds.find((e) => e.id === id).record, record, key);
+  }
+});
+
+// each moment the level parts into entries by the knock it gives: its entries, and the types it is
+// made beside where it is not made wherever its maker stands; between them they name every such place
+const BEAST = ["Slog", "Scrab", "Paramite"];
+const PARTED = [
+  ["AO", "AbeStart", ["knocked-back", "knocked-back-in-the-factory"]],
+  ["AO", "AbeStart", ["crushed", "crushed-in-the-factory"], ["FallingItem"]],
+  ["AO", "AbeStart", ["mauled", "mauled-in-the-factory"], BEAST],
+];
+
+test("soundcards.json: a moment the level parts by its knock names every place it is made in once between its entries, wherever its maker stands, or what it is made beside", () => {
+  for (const [game, type, ids, beside] of PARTED) {
+    const keys = (t) =>
+      placesOf(data[game].levels, INDEXES[game], t, null, CARDS[game][t]?.stands).map((p) => p.key);
+    const near = beside && new Set(beside.flatMap(keys));
+    const due = keys(type).filter((k) => !near || near.has(k));
+    const named = ids.flatMap((id) => CARDS[game][type].sounds.find((e) => e.id === id).levels);
+    assert.equal(new Set(named).size, named.length, `${game} ${type} ${ids}: a place named twice`);
+    for (const k of due) assert.ok(named.includes(k), `${game} ${type} ${ids}: ${k} named by none`);
   }
 });
 
@@ -476,7 +551,12 @@ test("soundcards.json: a maker's sounds are made where the records that give the
 
 test("soundcards.json: an entry that plays names each call once a frame, its moment one of the game's", () => {
   for (const { game, type, entry } of ENTRIES.filter((one) => !one.entry.pending)) {
-    const made = entry.calls.map(({ call, tick = 0 }) => `${call} ${tick}`);
+    // the calls of the players one call of a class's routine makes are that one call's
+    const made = entry.calls
+      .map(
+        ({ call, tick = 0, word, effect }) => `${call} ${tick} ${JSON.stringify([word, effect])}`,
+      )
+      .filter((key, n, keys) => key !== keys[n - 1] || key.includes("[null,"));
     assert.equal(new Set(made).size, made.length, `${game} ${type} ${entry.id}`);
   }
 });
@@ -501,22 +581,30 @@ test("soundcards.json: a bell rung strikes as many times as its ring sets its co
 // the row of Abe's voice table he cries as he is knocked back, which his deaths cry too
 const OUCH = { AO: 10, AE: 9 };
 
-test("soundcards.json: a moment of Abe's whose routine cries his ouch, a row of his voice table, waits on the milestone that plays such rows", () => {
-  const waiting = [];
+test("soundcards.json: a moment of Abe's made with a main table's call in a routine that cries his ouch, a row of his voice table, states the cry", () => {
+  const crying = [];
   for (const [game, { AbeStart }] of Object.entries(CARDS))
     for (const entry of AbeStart?.sounds ?? []) {
-      const made = new Set(entry.calls.map(({ call }) => call.split("@")[0]));
+      const main = entry.calls.filter((call) => call.word === undefined);
+      const made = new Set(main.map(({ call }) => call.split("@")[0]));
       const cries = CENSUS[game].calls.some(
         (row) =>
           made.has(row.function) &&
           row.routine === "voice" &&
           [row.word].flat().includes(OUCH[game]),
       );
-      if (!cries) continue;
-      assert.equal(entry.pending, "M5", `${game} ${entry.id}`);
-      waiting.push(`${game} ${entry.id}`);
+      if (!cries || entry.pending) continue;
+      const cry = entry.calls.find((call) => call.routine === "voice" && call.word === OUCH[game]);
+      assert.ok(cry, `${game} ${entry.id}`);
+      crying.push(`${game} ${entry.id}`);
     }
-  assert.deepEqual(waiting, ["AO crushed", "AO mauled", "AO shot", "AE shot"]);
+  assert.deepEqual(crying, [
+    "AO shot",
+    "AO crushed",
+    "AO crushed-in-the-factory",
+    "AO mauled",
+    "AO mauled-in-the-factory",
+  ]);
 });
 
 test("soundcards.json: a falling item's scraps of meat bounce in the levels where it falls as meat", () => {
@@ -574,6 +662,30 @@ test("soundcards.json: a hum the game keys again runs as long as its object's an
         }
 });
 
+// the frames each word Abe says on a timer comes after its moment, as the game sets the timer, by the
+// call his update says it with and the entry (Oddysee's Abe.cpp:1785 and :2226)
+const TIMED = {
+  "AO c83a8013a4a1@1532": {
+    "knocked-back": 27,
+    "knocked-back-in-the-factory": 27,
+    "hops-into-a-bell": 27,
+    "leaps-into-a-bell": 27,
+    farts: 15,
+  },
+};
+
+test("soundcards.json: a word Abe says on a timer comes as many frames after its moment as the game's timer counts", () => {
+  for (const [said, ticks] of Object.entries(TIMED)) {
+    const [game, call] = said.split(" ");
+    const timed = ENTRIES.filter((e) => e.game === game && !e.entry.pending).flatMap(
+      ({ type, entry }) =>
+        entry.calls.filter((c) => c.call === call).map((c) => [`${type} ${entry.id}`, c.tick]),
+    );
+    const due = Object.entries(ticks).map(([id, frames]) => [`AbeStart ${id}`, frames]);
+    assert.deepEqual(Object.fromEntries(timed), Object.fromEntries(due), said);
+  }
+});
+
 test("soundcards.json: a pitch a record's field holds defaults to the value the most of the records the console builds of its type hold", () => {
   for (const { game, type, entry } of ENTRIES)
     for (const call of entry.calls.filter((one) => one.pitch?.field)) {
@@ -604,6 +716,11 @@ test("soundcards.json: labels, groups and makers' names read as plain words with
         for (const words of [label, group]) {
           const where = `${game} ${type} "${words}"`;
           assert.match(words, PLAIN, where);
+          assert.match(
+            words.replace(/“[^“”]+”/g, "speech"),
+            /^[^“”]*$/,
+            `${where}: quotes unpaired`,
+          );
           assert.ok(!/ {2}/.test(words), `${where}: a double space`);
           for (const one of words.split(" "))
             assert.ok(
@@ -617,6 +734,37 @@ test("soundcards.json: labels, groups and makers' names read as plain words with
         assert.equal(new Set(held).size, held.length, `${game} ${type} ${key}s`);
       }
     }
+});
+
+// the calls, each with its word, of every entry of a card that quotes the same words as another of
+// the card, so that two such entries' calls swapped fail
+const SAID_AT = {
+  "AO MenuController hello": ["013501a1f9d2@44 3"],
+  "AO MenuController page-hello": ["e18b4f4d0a64@1208 3"],
+  "AO MenuController follow-me": ["e509b0b80888@388 4"],
+  "AO MenuController page-follow-me": ["e18b4f4d0a64@1040 4"],
+};
+
+test("soundcards.json: a sound that says words of the game's speech quotes them in its label, and quotes no others, two of a card that quote the same words each its own calls", () => {
+  const alike = new Map();
+  for (const { game, type, entry } of ENTRIES.filter(({ entry }) => !entry.pending)) {
+    const said = entry.calls.flatMap(effectsOf).flatMap((effect) => SPOKEN[game][effect] ?? []);
+    const quoted = [...entry.label.matchAll(/“([^“”]+)”/g)].map((match) => match[1]);
+    assert.deepEqual(new Set(quoted), new Set(said), `${game} ${type} "${entry.label}"`);
+    const words = `${game} ${type} ${[...new Set(quoted)].sort()}`;
+    if (quoted.length)
+      alike.set(words, [...(alike.get(words) ?? []), `${game} ${type} ${entry.id}`]);
+  }
+  const pinned = [...alike.values()].filter((keys) => keys.length > 1).flat();
+  assert.deepEqual(pinned.sort(), Object.keys(SAID_AT).sort());
+  for (const { game, type, entry } of ENTRIES) {
+    const key = `${game} ${type} ${entry.id}`;
+    if (!SAID_AT[key]) continue;
+    const at = entry.calls.map(
+      ({ call, word }) => call + (word === undefined ? "" : ` ${JSON.stringify(word)}`),
+    );
+    assert.deepEqual(at, SAID_AT[key], key);
+  }
 });
 
 test("soundcards: a card's summary counts the type's sounds in the game in hand, or says none plays on a release, and its lines say why nothing plays and that its files are coming", () => {

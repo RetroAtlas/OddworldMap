@@ -449,8 +449,19 @@ kbd {
 .soundfold > summary:hover {
   color: var(--accent);
 }
+/* a library's open fold keeps its summary in view as its sounds scroll under it, at the body's edge
+   above its top padding */
+.lib-maker[open] > summary {
+  position: sticky;
+  top: -14px;
+  background: var(--panel);
+}
 #soundLibrary {
   --dialog-w: 520px;
+}
+/* the stuck summary's height, so a sound the keyboard reaches scrolls clear of it */
+#soundLibraryBody {
+  scroll-padding-top: 34px;
 }
 #soundLibraryTools {
   padding: 9px 18px;

@@ -621,6 +621,9 @@ const voicedIn = ({ by }, name, host) =>
       ? `in the voice of the ${name} the card was opened from`
       : `in this ${name}'s voice`;
 
+// a label quoted in a note, its own quotes turned single where it quotes speech
+const quoted = (label) => (label.includes("“") ? `‘${label}’` : `“${label}”`);
+
 const COUNTED = ["", "one", "two", "three", "four", "five", "six", "seven", "eight"];
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 
@@ -675,7 +678,7 @@ export function cardList(game, type, offer, host = "card") {
           hushed && hushedIn(hushed),
           !voiced && voiceOf(sound),
           ...holdsOf(calls),
-          like && `sounds as “${like}” does`,
+          like && `sounds as ${quoted(like)} does`,
         ];
         const at = (held) => `${game} ${type} ${id} ${held}${voice ? ` ${voice.pitch}` : ""}`;
         return {
