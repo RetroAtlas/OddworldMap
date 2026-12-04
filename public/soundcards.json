@@ -10069,43 +10069,6 @@
      ]
     },
     {
-     "id": "touches-a-hand-stone",
-     "label": "As he touches a hand stone",
-     "group": "Stones",
-     "levels": [
-      "MI",
-      "NE",
-      "PV",
-      "PV ender",
-      "SV",
-      "FD",
-      "FD ender",
-      "BA",
-      "BA ender",
-      "BW",
-      "BW ender",
-      "BR",
-      "BM"
-     ],
-     "pending": "M5",
-     "calls": [
-      {
-       "call": "9859531530a4@236",
-       "routine": "plain",
-       "effect": "IngameTransition",
-       "volume": 90,
-       "pitch": 0
-      },
-      {
-       "call": "9859531530a4@348",
-       "routine": "pitched",
-       "effect": "HandstoneTransition",
-       "volume": 127,
-       "pitch": -300
-      }
-     ]
-    },
-    {
      "id": "leaves-a-stone",
      "label": "As a stone's vision lets him go",
      "group": "Stones",
@@ -10131,6 +10094,43 @@
        "effect": "IngameTransition",
        "volume": 90,
        "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "touches-a-hand-stone",
+     "label": "As he touches a hand stone",
+     "group": "Stones",
+     "levels": [
+      "MI",
+      "NE",
+      "PV",
+      "PV ender",
+      "SV",
+      "FD",
+      "FD ender",
+      "BA",
+      "BA ender",
+      "BW",
+      "BW ender",
+      "BR",
+      "BM"
+     ],
+     "pending": "offtable",
+     "calls": [
+      {
+       "call": "9859531530a4@236",
+       "routine": "plain",
+       "effect": "IngameTransition",
+       "volume": 90,
+       "pitch": 0
+      },
+      {
+       "call": "9859531530a4@348",
+       "routine": "pitched",
+       "effect": "HandstoneTransition",
+       "volume": 127,
+       "pitch": -300
       }
      ]
     },
@@ -10187,6 +10187,61 @@
        "effect": "BrewMachineUseMid",
        "volume": 0,
        "pitch": 0
+      },
+      {
+       "call": "374d1ed954e6@116",
+       "routine": "pitched",
+       "effect": "BrewMachineUseEnd",
+       "volume": 0,
+       "pitch": 384,
+       "reads": {
+        "hu[arg0+0x11c]": 12
+       },
+       "tick": 12
+      },
+      {
+       "call": "374d1ed954e6@116",
+       "routine": "pitched",
+       "effect": "BrewMachineUseEnd",
+       "volume": 0,
+       "pitch": 576,
+       "reads": {
+        "hu[arg0+0x11c]": 18
+       },
+       "tick": 18
+      },
+      {
+       "call": "374d1ed954e6@116",
+       "routine": "pitched",
+       "effect": "BrewMachineUseEnd",
+       "volume": 0,
+       "pitch": 768,
+       "reads": {
+        "hu[arg0+0x11c]": 24
+       },
+       "tick": 24
+      },
+      {
+       "call": "374d1ed954e6@116",
+       "routine": "pitched",
+       "effect": "BrewMachineUseEnd",
+       "volume": 0,
+       "pitch": 960,
+       "reads": {
+        "hu[arg0+0x11c]": 30
+       },
+       "tick": 30
+      },
+      {
+       "call": "374d1ed954e6@116",
+       "routine": "pitched",
+       "effect": "BrewMachineUseEnd",
+       "volume": 0,
+       "pitch": 1152,
+       "reads": {
+        "hu[arg0+0x11c]": 36
+       },
+       "tick": 36
       }
      ]
     },
@@ -10305,25 +10360,49 @@
      ]
     },
     {
-     "id": "crushed",
-     "label": "As a falling rock crushes him",
-     "group": "Dying",
-     "pending": "M5",
-     "calls": []
-    },
-    {
-     "id": "mauled",
-     "label": "As a beast mauls him",
-     "group": "Dying",
-     "pending": "M5",
-     "calls": []
-    },
-    {
      "id": "shot",
      "label": "As a bullet hits him",
      "group": "Dying",
-     "pending": "M5",
      "calls": [
+      {
+       "call": "8351ce23fee2@1904",
+       "routine": "move",
+       "word": 14,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/17",
+       "volume": 127,
+       "pitch": [
+        -1,
+        1
+       ]
+      },
+      {
+       "call": "8351ce23fee2@1924",
+       "routine": "voice",
+       "word": 9,
+       "given": {
+        "volume": 127
+       },
+       "effect": "voice/9",
+       "volume": 127,
+       "pitch": 0
+      },
+      {
+       "call": "8351ce23fee2@1944",
+       "routine": "move",
+       "word": 7,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/16",
+       "volume": 50,
+       "pitch": [
+        -1,
+        1
+       ]
+      },
       {
        "call": "8351ce23fee2@1964",
        "routine": "pitched",
@@ -10345,28 +10424,1632 @@
      "label": "As he dies from a long fall",
      "group": "Dying",
      "pending": "M6",
-     "calls": []
+     "calls": [
+      {
+       "call": "001e7d76deb5@68",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 85,
+       "pitch": 0
+      },
+      {
+       "call": "001e7d76deb5@88",
+       "routine": "seqsides"
+      }
+     ]
     },
     {
-     "id": "footsteps",
-     "label": "His footsteps",
+     "id": "falls-to-his-death",
+     "label": "As he falls to his death",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "b5db711f34ec@172",
+       "routine": "voice",
+       "word": 15,
+       "effect": "voice/15",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "screams-shot",
+     "label": "As he screams, shot down",
+     "group": "Dying",
+     "alike": "falls-to-his-death",
+     "calls": [
+      {
+       "call": "c6c85b9fd0dd@312",
+       "routine": "voice",
+       "word": 15,
+       "effect": "voice/15",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "says-oops",
+     "label": "As he says “Oops” at an electric wall",
+     "group": "Dying",
+     "levels": [
+      "MI",
+      "SV",
+      "SV ender",
+      "FD",
+      "BA",
+      "BA ender",
+      "BW",
+      "BR"
+     ],
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "30de72a23014@3616",
+       "routine": "voice",
+       "word": 14
+      }
+     ]
+    },
+    {
+     "id": "zapped",
+     "label": "As a zap kills him",
+     "group": "Dying",
+     "levels": [
+      "NE",
+      "FD",
+      "BA ender",
+      "BR"
+     ],
+     "calls": [
+      {
+       "call": "30de72a23014@444",
+       "routine": "voice",
+       "word": 9,
+       "effect": "voice/9",
+       "volume": 127,
+       "pitch": 0
+      },
+      {
+       "call": "30de72a23014@464",
+       "routine": "move",
+       "word": 7,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/16",
+       "volume": 50,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "gas-knees",
+     "label": "As his knees hit the floor in gas",
+     "group": "Dying",
+     "levels": [
+      "FD ender",
+      "BA ender",
+      "BW",
+      "BM"
+     ],
+     "calls": [
+      {
+       "call": "c7281781829c@184",
+       "routine": "move",
+       "word": 6,
+       "given": {
+        "volume": 80
+       },
+       "effect": "move/2",
+       "volume": 80,
+       "pitch": [
+        0,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "gas-falls",
+     "label": "As he falls flat in gas",
+     "group": "Dying",
+     "levels": [
+      "FD ender",
+      "BA ender",
+      "BW",
+      "BM"
+     ],
+     "calls": [
+      {
+       "call": "c7281781829c@184",
+       "routine": "move",
+       "word": 6,
+       "given": {
+        "volume": 100,
+        "pitch": -200
+       },
+       "effect": "move/2",
+       "volume": 100,
+       "pitch": [
+        -200,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "gas-rests",
+     "label": "As he comes to rest in gas",
+     "group": "Dying",
+     "levels": [
+      "FD ender",
+      "BA ender",
+      "BW",
+      "BM"
+     ],
+     "calls": [
+      {
+       "call": "c7281781829c@184",
+       "routine": "move",
+       "word": 6,
+       "given": {
+        "volume": 50,
+        "pitch": -200
+       },
+       "effect": "move/2",
+       "volume": 50,
+       "pitch": [
+        -200,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "dies-knocked-back",
+     "label": "As a knock kills him",
+     "group": "Dying",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "fc0ca41cf458@152",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 85,
+       "pitch": 0
+      },
+      {
+       "call": "fc0ca41cf458@172",
+       "routine": "seqsides"
+      },
+      {
+       "call": "fc0ca41cf458@212",
+       "routine": "move",
+       "word": 6,
+       "given": {
+        "volume": 80,
+        "pitch": -200
+       },
+       "effect": "move/2",
+       "volume": 80,
+       "pitch": [
+        -200,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "killed-by-a-fleech",
+     "label": "As a bite kills him",
+     "group": "Dying",
+     "levels": [
+      "BR"
+     ],
+     "calls": [
+      {
+       "call": "30de72a23014@760",
+       "routine": "voice",
+       "word": 16,
+       "given": {
+        "pitch": 1000
+       },
+       "effect": "voice/16",
+       "volume": 80,
+       "pitch": 1000
+      },
+      {
+       "call": "c33b8e1924c5@320",
+       "routine": "voice",
+       "word": 9,
+       "given": {
+        "pitch": [
+         -127,
+         127
+        ]
+       },
+       "effect": "voice/9",
+       "volume": 127,
+       "pitch": [
+        -127,
+        127
+       ]
+      },
+      {
+       "call": "c33b8e1924c5@340",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/2",
+       "volume": 67,
+       "pitch": [
+        -1,
+        1
+       ]
+      },
+      {
+       "call": "30de72a23014@1540",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 127,
+       "pitch": 0
+      },
+      {
+       "call": "30de72a23014@1560",
+       "routine": "plain",
+       "effect": "FallingItemHit",
+       "volume": 90,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "killed-by-a-fleech-in-the-vaults",
+     "label": "As a bite kills him outside the works",
+     "group": "Dying",
+     "levels": [
+      "NE",
+      "PV",
+      "PV ender",
+      "SV",
+      "SV ender"
+     ],
+     "calls": [
+      {
+       "call": "30de72a23014@760",
+       "routine": "voice",
+       "word": 16,
+       "given": {
+        "pitch": 1000
+       },
+       "effect": "voice/16",
+       "volume": 80,
+       "pitch": 1000
+      },
+      {
+       "call": "c33b8e1924c5@320",
+       "routine": "voice",
+       "word": 9,
+       "given": {
+        "pitch": [
+         -127,
+         127
+        ]
+       },
+       "effect": "voice/9",
+       "volume": 127,
+       "pitch": [
+        -127,
+        127
+       ]
+      },
+      {
+       "call": "c33b8e1924c5@340",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/9",
+       "volume": 70,
+       "pitch": [
+        -1,
+        1
+       ]
+      },
+      {
+       "call": "30de72a23014@1540",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 127,
+       "pitch": 0
+      },
+      {
+       "call": "30de72a23014@1560",
+       "routine": "plain",
+       "effect": "FallingItemHit",
+       "volume": 90,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "slapped-to-death",
+     "label": "As a slap kills him",
+     "group": "Dying",
+     "levels": [
+      "MI",
+      "FD",
+      "BA",
+      "BW",
+      "BR"
+     ],
+     "calls": [
+      {
+       "call": "c33b8e1924c5@320",
+       "routine": "voice",
+       "word": 9,
+       "given": {
+        "pitch": [
+         -127,
+         127
+        ]
+       },
+       "effect": "voice/9",
+       "volume": 127,
+       "pitch": [
+        -127,
+        127
+       ]
+      },
+      {
+       "call": "c33b8e1924c5@340",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/2",
+       "volume": 67,
+       "pitch": [
+        -1,
+        1
+       ]
+      },
+      {
+       "call": "30de72a23014@4192",
+       "routine": "voice",
+       "word": 9,
+       "given": {
+        "pitch": 1000
+       },
+       "effect": "voice/9",
+       "volume": 127,
+       "pitch": 1000
+      },
+      {
+       "call": "30de72a23014@4212",
+       "routine": "move",
+       "word": 7,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/16",
+       "volume": 50,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "slapped-to-death-in-the-vaults",
+     "label": "As a slap kills him outside the works",
+     "group": "Dying",
+     "levels": [
+      "NE",
+      "PV",
+      "SV",
+      "SV ender",
+      "FD ender",
+      "BA ender",
+      "BW ender",
+      "BM"
+     ],
+     "calls": [
+      {
+       "call": "c33b8e1924c5@320",
+       "routine": "voice",
+       "word": 9,
+       "given": {
+        "pitch": [
+         -127,
+         127
+        ]
+       },
+       "effect": "voice/9",
+       "volume": 127,
+       "pitch": [
+        -127,
+        127
+       ]
+      },
+      {
+       "call": "c33b8e1924c5@340",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/9",
+       "volume": 70,
+       "pitch": [
+        -1,
+        1
+       ]
+      },
+      {
+       "call": "30de72a23014@4192",
+       "routine": "voice",
+       "word": 9,
+       "given": {
+        "pitch": 1000
+       },
+       "effect": "voice/9",
+       "volume": 127,
+       "pitch": 1000
+      },
+      {
+       "call": "30de72a23014@4212",
+       "routine": "move",
+       "word": 7,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/16",
+       "volume": 50,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "crushed",
+     "label": "As a falling rock crushes him",
+     "group": "Dying",
+     "levels": [
+      "FD",
+      "BW"
+     ],
+     "calls": [
+      {
+       "call": "c33b8e1924c5@320",
+       "routine": "voice",
+       "word": 9,
+       "given": {
+        "pitch": [
+         -127,
+         127
+        ]
+       },
+       "effect": "voice/9",
+       "volume": 127,
+       "pitch": [
+        -127,
+        127
+       ]
+      },
+      {
+       "call": "c33b8e1924c5@340",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/2",
+       "volume": 67,
+       "pitch": [
+        -1,
+        1
+       ]
+      },
+      {
+       "call": "30de72a23014@2224",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "crushed-in-a-vault",
+     "label": "As a rock crushes him outside the works",
+     "group": "Dying",
+     "levels": [
+      "PV",
+      "FD ender"
+     ],
+     "calls": [
+      {
+       "call": "c33b8e1924c5@320",
+       "routine": "voice",
+       "word": 9,
+       "given": {
+        "pitch": [
+         -127,
+         127
+        ]
+       },
+       "effect": "voice/9",
+       "volume": 127,
+       "pitch": [
+        -127,
+        127
+       ]
+      },
+      {
+       "call": "c33b8e1924c5@340",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/9",
+       "volume": 70,
+       "pitch": [
+        -1,
+        1
+       ]
+      },
+      {
+       "call": "30de72a23014@2224",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "mauled",
+     "label": "As a beast mauls him",
+     "group": "Dying",
+     "levels": [
+      "MI",
+      "FD",
+      "BW",
+      "BR"
+     ],
+     "calls": [
+      {
+       "call": "c33b8e1924c5@320",
+       "routine": "voice",
+       "word": 9,
+       "given": {
+        "pitch": [
+         -127,
+         127
+        ]
+       },
+       "effect": "voice/9",
+       "volume": 127,
+       "pitch": [
+        -127,
+        127
+       ]
+      },
+      {
+       "call": "c33b8e1924c5@340",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/2",
+       "volume": 67,
+       "pitch": [
+        -1,
+        1
+       ]
+      },
+      {
+       "call": "30de72a23014@2984",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 127,
+       "pitch": 0
+      },
+      {
+       "call": "30de72a23014@2984",
+       "routine": "plain",
+       "effect": "FallingItemHit",
+       "volume": 90,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "mauled-in-a-vault",
+     "label": "As a beast mauls him outside the works",
+     "group": "Dying",
+     "levels": [
+      "PV",
+      "PV ender",
+      "SV",
+      "SV ender",
+      "BW ender"
+     ],
+     "calls": [
+      {
+       "call": "c33b8e1924c5@320",
+       "routine": "voice",
+       "word": 9,
+       "given": {
+        "pitch": [
+         -127,
+         127
+        ]
+       },
+       "effect": "voice/9",
+       "volume": 127,
+       "pitch": [
+        -127,
+        127
+       ]
+      },
+      {
+       "call": "c33b8e1924c5@340",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/9",
+       "volume": 70,
+       "pitch": [
+        -1,
+        1
+       ]
+      },
+      {
+       "call": "30de72a23014@2984",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 127,
+       "pitch": 0
+      },
+      {
+       "call": "30de72a23014@2984",
+       "routine": "plain",
+       "effect": "FallingItemHit",
+       "volume": 90,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "hits-the-bottom-of-a-pit",
+     "label": "As he hits the bottom of a pit",
+     "group": "Dying",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "5bbc001ccdba@200",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 85,
+       "pitch": 0
+      },
+      {
+       "call": "5bbc001ccdba@160",
+       "routine": "seqsides"
+      }
+     ]
+    },
+    {
+     "id": "bitten-by-a-fleech",
+     "label": "As he is bitten",
+     "group": "Dying",
+     "pending": "computed",
+     "calls": [
+      {
+       "call": "30de72a23014@940",
+       "routine": "voice"
+      }
+     ]
+    },
+    {
+     "id": "walks",
+     "label": "As he walks",
      "group": "Moving",
-     "pending": "M5",
-     "calls": []
+     "calls": [
+      {
+       "call": "2ec8a8ad1fde@76",
+       "routine": "move",
+       "word": 1,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": {
+        "roll": [
+         "move/10",
+         "move/11",
+         "move/12"
+        ]
+       },
+       "volume": [
+        54,
+        58
+       ],
+       "pitch": [
+        -127,
+        0
+       ]
+      }
+     ]
     },
     {
-     "id": "speaks",
-     "label": "As he speaks",
+     "id": "runs",
+     "label": "As he runs",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "3571311432a5@588",
+       "routine": "move",
+       "word": 2,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": {
+        "roll": [
+         "move/13",
+         "move/14",
+         "move/15"
+        ]
+       },
+       "volume": [
+        66,
+        70
+       ],
+       "pitch": [
+        0,
+        127
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sneaks",
+     "label": "As he sneaks",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "4e8c9a1d6d59@40",
+       "routine": "move",
+       "word": 3,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/5",
+       "volume": 45,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "skids-to-a-stop",
+     "label": "As a step ends his skid to a stop",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "a1c445db1647@520",
+       "routine": "move",
+       "word": 0,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/11",
+       "volume": 40,
+       "pitch": [
+        -127,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "skids-round",
+     "label": "As he skids from a run",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "3571311432a5@804",
+       "routine": "move",
+       "word": 4,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/4",
+       "volume": 52,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "turns",
+     "label": "As he turns around",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "3baca41feeb7@324",
+       "routine": "move",
+       "word": 9,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "AbeGenericMovement",
+       "volume": 35,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "leaps",
+     "label": "As he leaps from a run",
+     "group": "Moving",
+     "alike": "turns",
+     "calls": [
+      {
+       "call": "722dcc303e65@200",
+       "routine": "move",
+       "word": 11,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "AbeGenericMovement",
+       "volume": 35,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "lands-from-a-leap",
+     "label": "As he lands from a running leap",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "60186e6d625b@76",
+       "routine": "move",
+       "word": 6,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/2",
+       "volume": 67,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "lands-after-a-fall",
+     "label": "As he lands after a fall",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "a7719738990a@120",
+       "routine": "move",
+       "word": 5,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/2",
+       "volume": 0,
+       "pitch": [
+        -1,
+        1
+       ]
+      },
+      {
+       "call": "a7719738990a@120",
+       "routine": "move",
+       "word": 5,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "voice/16",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "lands",
+     "label": "As he lands from a jump",
+     "group": "Moving",
+     "alike": "lands-from-a-leap",
+     "calls": [
+      {
+       "call": "d979bb5426c6@392",
+       "routine": "move",
+       "word": 6,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/2",
+       "volume": 67,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "rolls",
+     "label": "As he rolls",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "46cd07e0a9e5@720",
+       "routine": "move",
+       "word": 8,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/6",
+       "volume": 60,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "catches-a-ledge",
+     "label": "As he catches hold of a ledge",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "bdcd793abeb4@1096",
+       "routine": "move",
+       "word": 1,
+       "given": {
+        "pitch": 127
+       },
+       "effect": {
+        "roll": [
+         "move/10",
+         "move/11",
+         "move/12"
+        ]
+       },
+       "volume": [
+        54,
+        58
+       ],
+       "pitch": [
+        127,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "teeters",
+     "label": "As he teeters on a ledge",
+     "group": "Moving",
+     "alike": "catches-a-ledge",
+     "calls": [
+      {
+       "call": "97f09fd78316@84",
+       "routine": "move",
+       "word": 1,
+       "given": {
+        "pitch": 127
+       },
+       "effect": {
+        "roll": [
+         "move/10",
+         "move/11",
+         "move/12"
+        ]
+       },
+       "volume": [
+        54,
+        58
+       ],
+       "pitch": [
+        127,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "grunts-teetering",
+     "label": "As he grunts, teetering on a ledge",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "97f09fd78316@136",
+       "routine": "voice",
+       "word": 16,
+       "given": {
+        "volume": 45,
+        "pitch": -200
+       },
+       "effect": "voice/16",
+       "volume": 45,
+       "pitch": -200
+      }
+     ]
+    },
+    {
+     "id": "heaves-up",
+     "label": "As he heaves himself up a ledge",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "93e497e3cf44@44",
+       "routine": "move",
+       "word": 10,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/19",
+       "volume": 60,
+       "pitch": [
+        -1,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "climbs-up",
+     "label": "As he climbs up onto a ledge",
+     "group": "Moving",
+     "alike": "turns",
+     "calls": [
+      {
+       "call": "93e497e3cf44@80",
+       "routine": "move",
+       "word": 11,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "AbeGenericMovement",
+       "volume": 35,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pushes-a-wall",
+     "label": "As he pushes against a wall",
+     "group": "Moving",
+     "alike": "heaves-up",
+     "calls": [
+      {
+       "call": "5f533f741d29@116",
+       "routine": "move",
+       "word": 10,
+       "before": [
+        "byte"
+       ],
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/19",
+       "volume": 60,
+       "pitch": [
+        -1,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "knocked-back",
+     "label": "As he is knocked back",
+     "group": "Moving",
+     "levels": [
+      "MI",
+      "FD",
+      "BA",
+      "BW",
+      "BR"
+     ],
+     "calls": [
+      {
+       "call": "c33b8e1924c5@320",
+       "routine": "voice",
+       "word": 9,
+       "given": {
+        "pitch": [
+         -127,
+         127
+        ]
+       },
+       "effect": "voice/9",
+       "volume": 127,
+       "pitch": [
+        -127,
+        127
+       ]
+      },
+      {
+       "call": "c33b8e1924c5@340",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/2",
+       "volume": 67,
+       "pitch": [
+        -1,
+        1
+       ]
+      },
+      {
+       "call": "5c5a2b779055@1564",
+       "routine": "voice",
+       "word": 5,
+       "effect": "voice/5",
+       "volume": 127,
+       "pitch": 0,
+       "tick": 27
+      }
+     ]
+    },
+    {
+     "id": "knocked-back-in-the-vaults",
+     "label": "As he is knocked back outside the works",
+     "group": "Moving",
+     "levels": [
+      "NE",
+      "PV",
+      "PV ender",
+      "SV",
+      "SV ender",
+      "FD ender",
+      "BA ender",
+      "BW ender",
+      "BM"
+     ],
+     "calls": [
+      {
+       "call": "c33b8e1924c5@320",
+       "routine": "voice",
+       "word": 9,
+       "given": {
+        "pitch": [
+         -127,
+         127
+        ]
+       },
+       "effect": "voice/9",
+       "volume": 127,
+       "pitch": [
+        -127,
+        127
+       ]
+      },
+      {
+       "call": "c33b8e1924c5@340",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/9",
+       "volume": 70,
+       "pitch": [
+        -1,
+        1
+       ]
+      },
+      {
+       "call": "5c5a2b779055@1564",
+       "routine": "voice",
+       "word": 5,
+       "effect": "voice/5",
+       "volume": 127,
+       "pitch": 0,
+       "tick": 27
+      }
+     ]
+    },
+    {
+     "id": "lands-knocked-back",
+     "label": "As he lands, knocked back",
+     "group": "Moving",
+     "levels": [
+      "MI",
+      "FD",
+      "BA",
+      "BW",
+      "BR"
+     ],
+     "calls": [
+      {
+       "call": "fc0ca41cf458@396",
+       "routine": "move",
+       "word": 6,
+       "given": {
+        "volume": 80,
+        "pitch": -200
+       },
+       "effect": "move/2",
+       "volume": 80,
+       "pitch": [
+        -200,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "says-hello",
+     "label": "As he says “Hello”, the tally even",
      "group": "Speaking",
-     "pending": "M5",
-     "calls": []
+     "calls": [
+      {
+       "call": "02c013e975b9@400",
+       "routine": "voice",
+       "word": 3,
+       "effect": "voice/3",
+       "volume": 115,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "says-follow-me",
+     "label": "As he says “Follow me”",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "02c013e975b9@180",
+       "routine": "voice",
+       "word": 4,
+       "effect": "voice/4",
+       "volume": 110,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "says-wait",
+     "label": "As he says “Wait”",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "02c013e975b9@244",
+       "routine": "voice",
+       "word": 6,
+       "effect": "voice/6",
+       "volume": 90,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "says-work",
+     "label": "As he says “Work”",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "02c013e975b9@1640",
+       "routine": "voice",
+       "word": 25,
+       "effect": "voice/25",
+       "volume": 115,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "calls-to-all",
+     "label": "As he calls out to everyone",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "02c013e975b9@656",
+       "routine": "voice",
+       "word": 17,
+       "effect": "voice/17",
+       "volume": 90,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "speaks-angrily",
+     "label": "As he speaks angrily",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "02c013e975b9@1336",
+       "routine": "voice",
+       "word": 5,
+       "effect": "voice/5",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "says-stop-it",
+     "label": "As he says “Stop it”",
+     "group": "Speaking",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "02c013e975b9@1424",
+       "routine": "voice",
+       "word": 26
+      },
+      {
+       "call": "1384b84bdc28@704",
+       "routine": "voice",
+       "word": 26
+      }
+     ]
+    },
+    {
+     "id": "says-sorry",
+     "label": "As he says “Sorry”",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "67a60798bcf9@244",
+       "routine": "voice",
+       "word": 27,
+       "effect": "voice/27",
+       "volume": 115,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "farts",
+     "label": "As he farts",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "52cca3b7863e@1064",
+       "routine": "voice",
+       "word": 7,
+       "effect": "voice/7",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "giggles",
+     "label": "As he giggles",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "5f3189797d04@192",
+       "routine": "voice",
+       "word": 8,
+       "effect": "voice/8",
+       "volume": 100,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "giggles-as-a-foe-dies",
+     "label": "As he giggles as a foe dies",
+     "group": "Speaking",
+     "levels": [
+      "MI",
+      "NE",
+      "SV ender",
+      "FD",
+      "FD ender",
+      "BA",
+      "BA ender",
+      "BW",
+      "BW ender",
+      "BR",
+      "BM"
+     ],
+     "calls": [
+      {
+       "call": "5c5a2b779055@1564",
+       "routine": "voice",
+       "word": 8,
+       "effect": "voice/8",
+       "volume": 100,
+       "pitch": 0,
+       "tick": 22
+      }
+     ]
+    },
+    {
+     "id": "says-hello-happy",
+     "label": "As he says “Hi”, more saved than lost",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "02c013e975b9@400",
+       "routine": "voice",
+       "word": 19,
+       "effect": "voice/19",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "says-hello-sad",
+     "label": "As he says “Hi”, more lost than saved",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "02c013e975b9@400",
+       "routine": "voice",
+       "word": 20,
+       "effect": "voice/20",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "says-hello-in-the-mines",
+     "label": "As he says “Hello” on reaching the Mines",
+     "group": "Speaking",
+     "levels": [
+      "MI"
+     ],
+     "calls": [
+      {
+       "call": "5c5a2b779055@1564",
+       "routine": "voice",
+       "word": 3,
+       "effect": "voice/3",
+       "volume": 115,
+       "pitch": 0,
+       "tick": 35
+      }
+     ]
+    },
+    {
+     "id": "sighs-at-the-sick",
+     "label": "As he sighs, first seeing the sick",
+     "group": "Speaking",
+     "levels": [
+      "MI",
+      "NE",
+      "BR"
+     ],
+     "calls": [
+      {
+       "call": "5c5a2b779055@1564",
+       "routine": "voice",
+       "word": 28,
+       "given": {
+        "volume": 80
+       },
+       "effect": "voice/28",
+       "volume": 80,
+       "pitch": 0,
+       "tick": 10
+      }
+     ]
+    },
+    {
+     "id": "sighs-sorry-alone",
+     "label": "As he sighs, sorry with no one there",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "02c013e975b9@1640",
+       "routine": "voice",
+       "word": 28,
+       "effect": "voice/28",
+       "volume": 90,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "says-oops-as-another-dies",
+     "label": "As he says “Oops” as another dies",
+     "group": "Speaking",
+     "pending": "M6",
+     "levels": [
+      "MI",
+      "NE",
+      "PV",
+      "PV ender",
+      "SV",
+      "SV ender",
+      "FD",
+      "FD ender",
+      "BA",
+      "BA ender",
+      "BW",
+      "BW ender",
+      "BR",
+      "BM"
+     ],
+     "calls": [
+      {
+       "call": "5c5a2b779055@1564",
+       "routine": "voice",
+       "word": 14
+      }
+     ]
     },
     {
      "id": "chants",
      "label": "As he chants",
      "group": "Chanting",
      "pending": "M6",
-     "calls": []
+     "calls": [
+      {
+       "call": "02c013e975b9@104",
+       "routine": "seq"
+      },
+      {
+       "call": "52cca3b7863e@140",
+       "routine": "seq"
+      },
+      {
+       "call": "fcc963ab4a17@124",
+       "routine": "seq"
+      }
+     ]
+    },
+    {
+     "id": "saves-mudokons",
+     "label": "The tune as he saves the others",
+     "group": "Chanting",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "ee8f297a718a@140",
+       "routine": "seqsides"
+      }
+     ]
     }
    ]
   },
@@ -10556,7 +12239,6 @@
      "id": "as-it-is-hit",
      "label": "As it is hit",
      "group": "Swinging",
-     "pending": "M5",
      "calls": [
       {
        "call": "530249b88aea@708",
@@ -10567,15 +12249,22 @@
         -1,
         1
        ]
+      },
+      {
+       "call": "530249b88aea@728",
+       "routine": "move",
+       "word": 7,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/16",
+       "volume": 50,
+       "pitch": [
+        -1,
+        1
+       ]
       }
      ]
-    },
-    {
-     "id": "as-it-lands",
-     "label": "As it lands",
-     "group": "Swinging",
-     "pending": "M5",
-     "calls": []
     }
    ]
   },
@@ -11936,7 +13625,6 @@
      "id": "as-it-is-hit",
      "label": "As it is hit",
      "group": "Swinging",
-     "pending": "M5",
      "calls": [
       {
        "call": "7eea070fd0b9@652",
@@ -11947,15 +13635,22 @@
         -1,
         1
        ]
+      },
+      {
+       "call": "7eea070fd0b9@672",
+       "routine": "move",
+       "word": 7,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/16",
+       "volume": 50,
+       "pitch": [
+        -1,
+        1
+       ]
       }
      ]
-    },
-    {
-     "id": "as-it-lands",
-     "label": "As it lands",
-     "group": "Swinging",
-     "pending": "M5",
-     "calls": []
     }
    ]
   },
@@ -12126,6 +13821,19 @@
        "effect": "Zap2",
        "volume": 45,
        "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "abe-says-oops",
+     "label": "As Abe says “Oops” as it spots him",
+     "group": "Beam",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "2b89eab36686@748",
+       "routine": "voice",
+       "word": 14
       }
      ]
     }
@@ -12596,7 +14304,6 @@
      "id": "as-it-is-hit",
      "label": "As it is hit",
      "group": "Swinging",
-     "pending": "M5",
      "calls": [
       {
        "call": "50e9c452cd12@684",
@@ -12607,15 +14314,22 @@
         -1,
         1
        ]
+      },
+      {
+       "call": "50e9c452cd12@704",
+       "routine": "move",
+       "word": 7,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/16",
+       "volume": 50,
+       "pitch": [
+        -1,
+        1
+       ]
       }
      ]
-    },
-    {
-     "id": "as-it-lands",
-     "label": "As it lands",
-     "group": "Swinging",
-     "pending": "M5",
-     "calls": []
     }
    ]
   },
@@ -13807,8 +15521,21 @@
      "id": "drifts",
      "label": "As the evil fart drifts and blows up",
      "group": "Drifting",
-     "pending": "M5",
-     "calls": []
+     "pending": "computed",
+     "calls": [
+      {
+       "call": "ce0bff2bf90c@788",
+       "routine": "voice"
+      },
+      {
+       "call": "ce0bff2bf90c@1608",
+       "routine": "voice"
+      },
+      {
+       "call": "ce0bff2bf90c@1756",
+       "routine": "voice"
+      }
+     ]
     }
    ]
   },
@@ -14185,6 +15912,456 @@
        "effect": "ZPop",
        "volume": 0,
        "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
+  "MainMenuController": {
+   "sounds": [
+    {
+     "id": "abe-hello",
+     "label": "As Abe says “Hello”",
+     "group": "Abe's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1336",
+       "routine": "voice",
+       "word": 3,
+       "effect": "voice/3",
+       "volume": 115,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "abe-follow-me",
+     "label": "As Abe says “Follow me”",
+     "group": "Abe's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1336",
+       "routine": "voice",
+       "word": 4,
+       "effect": "voice/4",
+       "volume": 110,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "abe-wait",
+     "label": "As Abe says “Wait”",
+     "group": "Abe's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1336",
+       "routine": "voice",
+       "word": 6,
+       "effect": "voice/6",
+       "volume": 90,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "abe-work",
+     "label": "As Abe says “Work”",
+     "group": "Abe's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1336",
+       "routine": "voice",
+       "word": 25,
+       "effect": "voice/25",
+       "volume": 115,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "abe-angry",
+     "label": "As Abe speaks angrily",
+     "group": "Abe's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1336",
+       "routine": "voice",
+       "word": 5,
+       "effect": "voice/5",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "abe-all",
+     "label": "As Abe calls out to everyone",
+     "group": "Abe's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1336",
+       "routine": "voice",
+       "word": 17,
+       "effect": "voice/17",
+       "volume": 90,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "abe-sorry",
+     "label": "As Abe says “Sorry”",
+     "group": "Abe's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1336",
+       "routine": "voice",
+       "word": 27,
+       "effect": "voice/27",
+       "volume": 115,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "abe-goodbye",
+     "label": "As Abe says “Goodbye”",
+     "group": "Abe's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1336",
+       "routine": "voice",
+       "word": 11,
+       "effect": "voice/11",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "abe-okay",
+     "label": "As Abe says “Okay”",
+     "group": "Abe's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1336",
+       "routine": "voice",
+       "word": 12,
+       "effect": "voice/12",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "abe-stop-it",
+     "label": "As Abe says “Stop it”",
+     "group": "Abe's words",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "b07111f51f14@1336",
+       "routine": "voice",
+       "word": 26
+      }
+     ]
+    },
+    {
+     "id": "moves",
+     "label": "As the cursor moves to another choice",
+     "group": "Choosing",
+     "calls": [
+      {
+       "call": "2a302aec1812@1196",
+       "routine": "pitched",
+       "effect": "MenuNavigation",
+       "volume": 35,
+       "pitch": 400
+      }
+     ]
+    },
+    {
+     "id": "guard-hi",
+     "label": "As a guard says “Hi”",
+     "group": "A guard's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1388",
+       "routine": "sligspeak",
+       "word": 0,
+       "effect": "sligspeak/0",
+       "left": 127,
+       "right": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "guard-here-boy",
+     "label": "As a guard says “Here boy”",
+     "group": "A guard's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1388",
+       "routine": "sligspeak",
+       "word": 1,
+       "effect": "sligspeak/1",
+       "left": 127,
+       "right": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "guard-freeze",
+     "label": "As a guard says “Freeze”",
+     "group": "A guard's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1388",
+       "routine": "sligspeak",
+       "word": 8,
+       "effect": "sligspeak/8",
+       "left": 127,
+       "right": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "guard-get-him",
+     "label": "As a guard says “Get him”",
+     "group": "A guard's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1388",
+       "routine": "sligspeak",
+       "word": 2,
+       "effect": "sligspeak/2",
+       "left": 115,
+       "right": 115,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "guard-scoffs",
+     "label": "As a guard scoffs",
+     "group": "A guard's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1388",
+       "routine": "sligspeak",
+       "word": 5,
+       "effect": "sligspeak/5",
+       "left": 127,
+       "right": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "guard-scoffs-again",
+     "label": "A guard's other scoff",
+     "group": "A guard's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1388",
+       "routine": "sligspeak",
+       "word": 7,
+       "effect": "sligspeak/7",
+       "left": 127,
+       "right": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "guard-look-out",
+     "label": "As a guard says “Look out”",
+     "group": "A guard's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1388",
+       "routine": "sligspeak",
+       "word": 6,
+       "effect": "sligspeak/6",
+       "left": 127,
+       "right": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "guard-laughs",
+     "label": "As a guard laughs",
+     "group": "A guard's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1388",
+       "routine": "sligspeak",
+       "word": 3,
+       "effect": "sligspeak/3",
+       "left": 120,
+       "right": 120,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "boss-hey",
+     "label": "As a boss says “Hey”",
+     "group": "A boss's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1440",
+       "routine": "glukspeak",
+       "word": 0,
+       "effect": "glukspeak/0",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "boss-commere",
+     "label": "As a boss says “Commere”",
+     "group": "A boss's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1440",
+       "routine": "glukspeak",
+       "word": 3,
+       "effect": "glukspeak/3",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "boss-stay-here",
+     "label": "As a boss says “Stay here”",
+     "group": "A boss's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1440",
+       "routine": "glukspeak",
+       "word": 2,
+       "effect": "glukspeak/2",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "boss-do-it",
+     "label": "As a boss says “Do it”",
+     "group": "A boss's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1440",
+       "routine": "glukspeak",
+       "word": 1,
+       "effect": "glukspeak/1",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "boss-kill-em",
+     "label": "As a boss says “Kill 'em”",
+     "group": "A boss's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1440",
+       "routine": "glukspeak",
+       "word": 8,
+       "effect": "glukspeak/8",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "boss-all",
+     "label": "As a boss calls out to everyone",
+     "group": "A boss's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1440",
+       "routine": "glukspeak",
+       "word": 4,
+       "effect": "glukspeak/4",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "boss-help",
+     "label": "As a boss says “Help”",
+     "group": "A boss's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1440",
+       "routine": "glukspeak",
+       "word": 6,
+       "effect": "glukspeak/6",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "boss-laughs",
+     "label": "As a boss laughs",
+     "group": "A boss's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1440",
+       "routine": "glukspeak",
+       "word": 7,
+       "effect": "glukspeak/7",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "scrab-words",
+     "label": "As a horned beast speaks",
+     "group": "A horned beast's words",
+     "pending": "table",
+     "calls": [
+      {
+       "call": "b07111f51f14@1036",
+       "routine": "stereo"
+      }
+     ]
+    },
+    {
+     "id": "paramite-words",
+     "label": "As a spider beast speaks",
+     "group": "A spider beast's words",
+     "pending": "table",
+     "calls": [
+      {
+       "call": "b07111f51f14@1524",
+       "routine": "stereo"
+      }
+     ]
+    },
+    {
+     "id": "paramite-all",
+     "label": "As a spider beast calls to the others",
+     "group": "A spider beast's words",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "b07111f51f14@988",
+       "routine": "seqsides"
       }
      ]
     }

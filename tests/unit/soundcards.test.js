@@ -31,20 +31,11 @@ const ENTRIES = Object.entries(CARDS).flatMap(([game, types]) =>
 const OUT = json("tools/data/soundcards_out.json");
 // the routines a main table's row is called through, the players' own calls keying none
 const MAIN = ["plain", "pitched", "camera", "sided"];
-// why no entry names a row: a class table's row or a sequence in its moment, the movement routine
-// every walker shares, numbers for an object at half scale, a number the census leaves computed,
-// a call whose rolls the census cannot tell the dice of, a call keyed at a pitch read before its
-// pitch table, and a sound no placed record sets
-const WHY = [
-  "class",
-  "sequence",
-  "movement",
-  "halfscale",
-  "computed",
-  "untold",
-  "offtable",
-  "unset",
-];
+// why no entry names a row: a sequence in its moment, the movement routine every walker shares,
+// numbers for an object at half scale, a number the census leaves computed, a call whose rolls the
+// census cannot tell the dice of, a call keyed at a pitch read before its pitch table, and a sound
+// no placed record sets
+const WHY = ["sequence", "movement", "halfscale", "computed", "untold", "offtable", "unset"];
 // the words a row of a game's speech says, by the decomp's name for the row
 const SPOKEN = {
   AO: {
@@ -68,6 +59,27 @@ const SPOKEN = {
     "voice/6": "Wait",
     "voice/11": "Goodbye",
     "voice/12": "Okay",
+    "voice/14": "Oops",
+    "voice/19": "Hi",
+    "voice/20": "Hi",
+    "voice/25": "Work",
+    "voice/26": "Stop it",
+    "voice/27": "Sorry",
+    "sligspeak/0": "Hi",
+    "sligspeak/1": "Here boy",
+    "sligspeak/2": "Get him",
+    "sligspeak/4": "Stay",
+    "sligspeak/6": "Look out",
+    "sligspeak/8": "Freeze",
+    "sligspeak/9": "What",
+    "sligspeak/10": "Help",
+    "glukspeak/0": "Hey",
+    "glukspeak/1": "Do it",
+    "glukspeak/2": "Stay here",
+    "glukspeak/3": "Commere",
+    "glukspeak/6": "Help",
+    "glukspeak/8": "Kill 'em",
+    "glukspeak/11": "What",
   },
 };
 // why no entry plays a value a row it names lists: numbers made for an object at half scale, for a
@@ -144,7 +156,7 @@ test("soundcards.json: the sanitizer keeps it whole, it names the types its game
       else if (type !== "AbeStart") assert.ok(!placed(game, type), `${game} ${type} is placed`);
     }
   for (const s of statements) assert.ok(CARDS[s.game]?.[s.object], `${s.game} ${s.object}`);
-  assert.equal(ENTRIES.length, 619);
+  assert.equal(ENTRIES.length, 699);
 });
 
 test("soundcards.json: every call of an entry is the census's row it names, every number that row's", () => {
@@ -409,6 +421,37 @@ const BY_LEVEL = {
   "AO crushed-in-the-factory": ["R1", "R2"],
   "AO mauled": ["E1", "F2", "F4", "D1", "D2", "D7", "E2"],
   "AO mauled-in-the-factory": ["R2"],
+  "AE knocked-back": ["MI", "FD", "BA", "BW", "BR"],
+  "AE knocked-back-in-the-vaults": [
+    "NE",
+    "PV",
+    "PV ender",
+    "SV",
+    "SV ender",
+    "FD ender",
+    "BA ender",
+    "BW ender",
+    "BM",
+  ],
+  "AE lands-knocked-back": ["MI", "FD", "BA", "BW", "BR"],
+  "AE crushed": ["FD", "BW"],
+  "AE crushed-in-a-vault": ["PV", "FD ender"],
+  "AE mauled": ["MI", "FD", "BW", "BR"],
+  "AE mauled-in-a-vault": ["PV", "PV ender", "SV", "SV ender", "BW ender"],
+  "AE says-hello-in-the-mines": ["MI"],
+  "AE killed-by-a-fleech": ["BR"],
+  "AE killed-by-a-fleech-in-the-vaults": ["NE", "PV", "PV ender", "SV", "SV ender"],
+  "AE slapped-to-death": ["MI", "FD", "BA", "BW", "BR"],
+  "AE slapped-to-death-in-the-vaults": [
+    "NE",
+    "PV",
+    "SV",
+    "SV ender",
+    "FD ender",
+    "BA ender",
+    "BW ender",
+    "BM",
+  ],
 };
 // the objects a sound Abe makes with one is made beside, by type and the field a record of it holds,
 // or the makers that give it him by where they stand
@@ -457,9 +500,24 @@ const BESIDE = {
   "AE gas-starts": ["GasCountdown"],
   "AE gas-chokes": ["GasCountdown"],
   "AE gas-last": ["GasCountdown"],
+  "AE gas-knees": ["GasCountdown"],
+  "AE gas-falls": ["GasCountdown"],
+  "AE gas-rests": ["GasCountdown"],
+  "AE says-oops": ["ElectricWall"],
+  "AE says-oops-as-another-dies": ["Mudokon", "Paramite", "Scrab", "ScrabSpawner"],
+  "AE giggles-as-a-foe-dies": [
+    "Slig",
+    "SligSpawner",
+    "CrawlingSlig",
+    "FlyingSlig",
+    "FlyingSligSpawner",
+    "Glukkon",
+  ],
   "AO says-oops-as-another-dies": ["Mudokon", "RingMudokon", "LiftMudokon"],
+  "AE zapped": ["Greeter"],
   "AO hops-into-a-bell": ["BellHammer"],
   "AO leaps-into-a-bell": ["BellHammer"],
+  "AE sighs-at-the-sick": [["Mudokon", { emotion: 4 }]],
 };
 
 test("soundcards.json: a sound Abe makes with an object is made in the places where the console builds one, and one a level decides in the levels it is made in", () => {
@@ -530,6 +588,11 @@ const PARTED = [
   ["AO", "Mudokon", ["falls-dead", "falls-dead-in-rupture-farms"]],
   ["AO", "Slig", ["knocked-back", "knocked-back-in-rupture-farms"]],
   ["AO", "elum", ["knocked-back"]],
+  ["AE", "AbeStart", ["knocked-back", "knocked-back-in-the-vaults"]],
+  ["AE", "AbeStart", ["crushed", "crushed-in-a-vault"], ["FallingItem"]],
+  ["AE", "AbeStart", ["mauled", "mauled-in-a-vault"], BEAST],
+  ["AE", "AbeStart", ["killed-by-a-fleech", "killed-by-a-fleech-in-the-vaults"], ["Fleech"]],
+  ["AE", "AbeStart", ["slapped-to-death", "slapped-to-death-in-the-vaults"], ["Mudokon"]],
 ];
 
 test("soundcards.json: a moment the level parts by its knock names every place it is made in once between its entries, wherever its maker stands, or what it is made beside", () => {
@@ -643,6 +706,13 @@ test("soundcards.json: a moment of Abe's made with a main table's call in a rout
     "AO crushed-in-the-factory",
     "AO mauled",
     "AO mauled-in-the-factory",
+    "AE shot",
+    "AE killed-by-a-fleech",
+    "AE killed-by-a-fleech-in-the-vaults",
+    "AE crushed",
+    "AE crushed-in-a-vault",
+    "AE mauled",
+    "AE mauled-in-a-vault",
   ]);
 });
 
@@ -701,8 +771,9 @@ test("soundcards.json: a hum the game keys again runs as long as its object's an
         }
 });
 
-// the frames each word Abe says on a timer comes after its moment, as the game sets the timer, by the
-// call his update says it with and the entry (Oddysee's Abe.cpp:1785 and :2226)
+// the frames each word Abe says on a timer comes after its moment, as the game sets the timer, a timer
+// it rolls at the roll's low end, by the call his update says it with and the entry (Oddysee's
+// Abe.cpp:1785 and :2226, Exoddus's Abe.cpp:1706, :1816 and :1860 and Mudokon.cpp:5461)
 const TIMED = {
   "AO c83a8013a4a1@1532": {
     "knocked-back": 27,
@@ -710,6 +781,13 @@ const TIMED = {
     "hops-into-a-bell": 27,
     "leaps-into-a-bell": 27,
     farts: 15,
+  },
+  "AE 5c5a2b779055@1564": {
+    "knocked-back": 27,
+    "knocked-back-in-the-vaults": 27,
+    "says-hello-in-the-mines": 35,
+    "sighs-at-the-sick": 10,
+    "giggles-as-a-foe-dies": 22,
   },
 };
 
@@ -791,6 +869,10 @@ const SAID_AT = {
   "AO MenuController page-follow-me": ["e18b4f4d0a64@1040 4"],
   "AO RingMudokon says-okay-to-the-password": ["814ef93d9866@640 13"],
   "AO RingMudokon says-okay-to-the-song": ["ecea0e6ebb44@980 13"],
+  "AE AbeStart says-hello": ["02c013e975b9@400 3"],
+  "AE AbeStart says-hello-in-the-mines": ["5c5a2b779055@1564 3"],
+  "AE AbeStart says-hello-happy": ["02c013e975b9@400 19"],
+  "AE AbeStart says-hello-sad": ["02c013e975b9@400 20"],
 };
 
 test("soundcards.json: a sound that says words of the game's speech quotes them in its label, and quotes no others, two of a card that quote the same words each its own calls", () => {

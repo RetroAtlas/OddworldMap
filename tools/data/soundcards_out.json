@@ -1,6 +1,5 @@
 {
  "AE": {
-  "001e7d76deb5@68": "sequence",
   "0778b61e4ae3@368": "4608fce702bb@368",
   "0778b61e4ae3@392": "4608fce702bb@392",
   "0778b61e4ae3@424": "4608fce702bb@424",
@@ -28,15 +27,11 @@
   "169d6300a59b@1008 right 15": "unset",
   "21f9cffdba53@64": "fd5d22a461f6@720",
   "25970fcb8570@88 volume 85": "halfscale",
+  "2a302aec1812@1432": "2a302aec1812@1196",
   "2f430549a956@984": "2f430549a956@172",
-  "30de72a23014@1540": "class",
-  "30de72a23014@1560": "class",
-  "30de72a23014@2224": "class",
-  "30de72a23014@2984": "class",
   "3547f14e75a7@780": "3547f14e75a7@240",
   "3662081e6036@808": "f718f292214c@808",
   "3662081e6036@832": "f718f292214c@832",
-  "374d1ed954e6@116": "computed",
   "3bf62601c814@364": "halfscale",
   "3bf62601c814@396": "d0b6927acf45@2496",
   "3bf62601c814@416": "halfscale",
@@ -47,7 +42,6 @@
   "5403e2023972@140": "7a05fafeb304@424",
   "57d2fabb048a@276 pitch 720": "halfscale",
   "57d2fabb048a@276 volume 35": "halfscale",
-  "5bbc001ccdba@200": "sequence",
   "5dbb6d90d398@332 pitch 1100": "halfscale",
   "6058ac2ae43c@1088": "unset",
   "6058ac2ae43c@1164 effect SwitchUnknownTrigger": "unset",
@@ -123,7 +117,6 @@
   "ef6f32aa2ada@384": "ef6f32aa2ada@252",
   "faf774e0c6ca@808": "f718f292214c@808",
   "faf774e0c6ca@832": "f718f292214c@832",
-  "fc0ca41cf458@152": "sequence",
   "fce98031cdbd@364 pitch 1100": "halfscale"
  },
  "AO": {

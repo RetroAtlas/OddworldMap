@@ -216,7 +216,7 @@ function pressLines(cards) {
       }
   return lines;
 }
-const PRESSED = "ef746c5c7e4c0410cb67d1165bec5eb70f0040cc";
+const PRESSED = "6c07f188f774bbff2b690874a079881df543b93c";
 // presses chosen for what they exercise, each told as a line above: the hum at either end of its
 // rolls, in a bank that plays the long body and in the one that plays the short, a tick sent to the
 // reverb and one kept dry, Exoddus's blip, which asks for its row's own volume, a fire held for its
@@ -287,6 +287,7 @@ const DEPTHS = {
     FEENDER: 0x2040,
     MINES: 0x2040,
     NECRUM: 0x1830,
+    OPTION: 0x1020,
     PARVAULT: 0x2040,
     PVENDER: 0x2040,
     SCRVAULT: 0x2040,
@@ -391,6 +392,12 @@ test("soundmix: a sound the catalogue says the game makes as it makes another pr
     "AO bullet hits-from-behind 10",
     "AO shrykull roars-over 3",
     "AO elum falls-to-its-death 2",
+    "AE AbeStart screams-shot 14",
+    "AE AbeStart leaps 14",
+    "AE AbeStart lands 14",
+    "AE AbeStart teeters 14",
+    "AE AbeStart climbs-up 14",
+    "AE AbeStart pushes-a-wall 0",
     "AE BirdPortal as-it-opens-to-let-abe-out 13",
     "AE shrykull roars-over 4",
   ]);
