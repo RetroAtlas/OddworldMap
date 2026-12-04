@@ -33,3 +33,15 @@ export async function card(page, type, { folds = null, at = ZONE, hash = "/#AO/E
 
 export const sound = (page, key) => page.locator(`[data-sound="${key}"]`);
 export const line = (page) => page.locator(".sl-why");
+
+// the circling hum taking a hint fly's message as its pitch, the default 7, which no record holds
+export async function voiced(page) {
+  await page.route("**/soundcards.json", async (route) => {
+    const response = await route.fetch();
+    const cards = await response.json();
+    const [circling] = cards.AO.HintFly.sounds;
+    const pitch = { field: "message_id", else: 7 };
+    circling.calls = circling.calls.map((call) => ({ ...call, routine: "voice", word: 3, pitch }));
+    await route.fulfill({ response, json: cards });
+  });
+}

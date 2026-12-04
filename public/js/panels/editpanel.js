@@ -322,7 +322,7 @@ function render() {
     `<button type="button" class="linkbtn ep-type">${esc(t.name)}</button> <span class="e">${esc(where)}</span>` +
     (note ? ` <span class="e edited">${esc(note)}</span>` : "");
   title.querySelector(".ep-type").onclick = () =>
-    window.dispatchEvent(new CustomEvent("typecard-open", { detail: { type: t.name } }));
+    window.dispatchEvent(new CustomEvent("typecard-open", { detail: { type: t.name, record: t } }));
   body.innerHTML = "";
   actions(t);
   // a ghost's sections read but take nothing: its one action is the restore

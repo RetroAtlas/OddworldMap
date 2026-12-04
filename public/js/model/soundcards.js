@@ -185,6 +185,9 @@ function sanitizeEntry(e) {
       : sanitizeCall(c),
   );
   if (kept.includes(null) || (!kept.length && !pending)) return null;
+  // the calls that take a record's field take one field, with one default
+  const fields = kept.filter((one) => one.pitch?.field).map(({ pitch }) => JSON.stringify(pitch));
+  if (new Set(fields).size > 1) return null;
   // a field that names an effect is one the entry's records are held to
   for (const { named } of kept.filter((one) => one.named))
     if (![made ?? null].flat().every((set) => set && Object.hasOwn(set, named))) return null;
@@ -387,6 +390,17 @@ function* standing(levels, sounds, type, entry, stand) {
     }
 }
 
+// the pitch a sound's calls take of a record's field: the opener's record's, else their default
+const voicing = (calls, record) => {
+  const { field, else: common } = calls.find((call) => call.pitch?.field)?.pitch ?? {};
+  if (!field) return null;
+  const own = record?.fields?.[field];
+  return Number.isInteger(own) ? { by: "record", pitch: own } : { by: "default", pitch: common };
+};
+
+const voiced = (calls, voice) =>
+  calls.map((call) => (call.pitch?.field ? { ...call, pitch: voice.pitch } : call));
+
 // an entry's calls as a place holds them: a hold of each place its number there, none where it
 // names no number for the place, and a median stroke its number, each saying what it is of
 export const heldIn = (entry, key) =>
@@ -448,8 +462,9 @@ const recording = (entry, sounds, bank) =>
 // keys none of it, and each other recording its places' banks hold as where most of those stand;
 // never in a bank the index says nothing of for one of its calls, so that a sound no bank they stand
 // under keys is unplayed: on no level's sounds where every one is silent in it, and else on its way,
-// as one a milestone is to bring is; with no level of its game in view, where most of them stand
-export function cardSounds(entries, sounds, levels, type, lvl, path, stand = null) {
+// as one a milestone is to bring is; with no level of its game in view, where most of them stand; a
+// pitch a record's field holds the record's it is opened from, else the default its calls state
+export function cardSounds(entries, sounds, levels, type, lvl, path, stand = null, record = null) {
   const key = lvl ? placeKey(lvl, path) : null;
   return entries.map((entry) => {
     const { id, label, group, map = false, alike = null, calls } = entry;
@@ -464,6 +479,7 @@ export function cardSounds(entries, sounds, levels, type, lvl, path, stand = nul
       as: null,
       silent: null,
       hushed: null,
+      voice: null,
       also: [],
     };
     if (entry.pending) return { ...none, unplayed: "later" };
@@ -471,7 +487,8 @@ export function cardSounds(entries, sounds, levels, type, lvl, path, stand = nul
       return { ...none, unplayed: "updated" };
     const places = placesOf(levels, sounds, type, entry, stand);
     const here = places.find((p) => p.key === key) ?? null;
-    const held = (p) => heldIn(entry, p.key);
+    const voice = voicing(entry.calls, record);
+    const held = (p) => (voice ? voiced(heldIn(entry, p.key), voice) : heldIn(entry, p.key));
     const heard = places.filter(
       (p) => keys(entry, sounds, p.bank) && held(p).every((call) => call.hold !== null),
     );
@@ -501,6 +518,7 @@ export function cardSounds(entries, sounds, levels, type, lvl, path, stand = nul
       as: at === here ? null : named(at),
       silent: silent ? here.name : null,
       hushed: hushed && { ...hushed, in: at === here ? here.name : named(at) },
+      voice,
       also: [...recorded.values()]
         .map(most)
         .map((p) => ({ bank: p.bank, name: named(p), calls: held(p) })),
@@ -508,6 +526,20 @@ export function cardSounds(entries, sounds, levels, type, lvl, path, stand = nul
     };
   });
 }
+
+// what a record holds of each field the makers' sounds take a pitch from, which voices their list
+export const voiceOf = (game, makers, record) =>
+  [
+    ...new Set(
+      makers.flatMap((maker) =>
+        cardsOf(game, maker).flatMap((entry) =>
+          entry.calls.flatMap((call) => (call.pitch?.field ? [call.pitch.field] : [])),
+        ),
+      ),
+    ),
+  ]
+    .map((field) => record?.fields?.[field] ?? "")
+    .join(",");
 
 // the banks whose files an offer's buttons play from, its sounds' and each other recording's, once,
 // and none of a sound it has no button for
@@ -581,6 +613,14 @@ export const soundsSummary = (count, game, release = null) =>
 
 const silentIn = (place) => `silent in ${place}, as in the game`;
 
+// whose voice a sound takes a record's field in, the record's named for the list that shows it
+const voicedIn = ({ by }, name, host) =>
+  by !== "record"
+    ? `in the commonest ${name} voice`
+    : host === "list"
+      ? `in the voice of the ${name} the card was opened from`
+      : `in this ${name}'s voice`;
+
 const COUNTED = ["", "one", "two", "three", "four", "five", "six", "seven", "eight"];
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 
@@ -605,11 +645,12 @@ export const wordsOf = (calls) =>
     ),
   ].join(", ");
 
-// what a card lists of what it offers, group by group and the sounds on their way last: each sound's
-// button by its key, its label, the level it is voiced as in, the game's words for its effects and
-// the notes beside it, the request a press of it makes, none for a sound unplayed, and a button for
-// each other recording; a silence every sound of a group shares is said once, under its heading
-export function cardList(game, type, offer) {
+// what a card or the list `host` names lists of what it offers, group by group and the sounds on
+// their way last: each sound's button by its key, its label, the level it is voiced as in, the game's
+// words for its effects, whose voice it takes and the notes beside it, the request a press of it
+// makes, none for a sound unplayed, and a button for each other recording; a silence or a voice every
+// sound of a group shares is said once, under its heading
+export function cardList(game, type, offer, host = "card") {
   const groups = new Map();
   const later = offer.filter((sound) => sound.unplayed === "later");
   for (const sound of offer.filter((s) => s.unplayed !== "later"))
@@ -617,26 +658,33 @@ export function cardList(game, type, offer) {
   if (later.length) groups.set(ON_THE_WAY, later);
   return [...groups].map(([name, sounds]) => {
     const shared = sounds.every((s) => s.silent && s.silent === sounds[0].silent);
+    const voiceOf = (sound) => sound.voice && voicedIn(sound.voice, nameOf(game, type), host);
+    const voiced = sounds.every((s) => s.voice && voiceOf(s) === voiceOf(sounds[0]));
+    const said = [shared && silentIn(sounds[0].silent), voiced && voiceOf(sounds[0])];
     return {
       name,
-      note: shared ? silentIn(sounds[0].silent) : null,
+      note: said.filter(Boolean).join(" · ") || null,
       sounds: sounds.map((sound) => {
         const { id, label, as, silent, hushed, map, alike, calls, bank, also, unplayed } = sound;
+        const { voice } = sound;
         const title = wordsOf(calls);
         const like = alike && offer.find((other) => other.id === alike)?.label;
         const heard = [
           map && "heard on the map",
           !shared && silent && silentIn(silent),
           hushed && hushedIn(hushed),
+          !voiced && voiceOf(sound),
           ...holdsOf(calls),
           like && `sounds as “${like}” does`,
         ];
+        const at = (held) => `${game} ${type} ${id} ${held}${voice ? ` ${voice.pitch}` : ""}`;
         return {
-          key: unplayed ? `${game} ${type} ${id}` : `${game} ${type} ${id} ${bank}`,
+          key: unplayed ? `${game} ${type} ${id}` : at(bank),
           entry: `${type} ${id}`,
           label,
           as: as && `(as in ${as})`,
           title,
+          voiced: (!unplayed && voiceOf(sound)) || null,
           notes: (unplayed === "nowhere"
             ? [NOWHERE]
             : unplayed === "updated"
@@ -647,7 +695,7 @@ export function cardList(game, type, offer) {
           ).filter(Boolean),
           request: unplayed ? null : { bank, calls },
           also: also.map((other) => ({
-            key: `${game} ${type} ${id} ${other.bank}`,
+            key: at(other.bank),
             label: `Also as in ${other.name}`,
             named: `${label}, also as in ${other.name}`,
             title,

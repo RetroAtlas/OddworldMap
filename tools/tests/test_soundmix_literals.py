@@ -195,17 +195,18 @@ class PortLiterals(Literals):
             [spanned(v) for v in [call.get("volume")] if ranged(v)] + \
             ([([0], [len(among["of"]) - 1])] if "of" in among and "parted" not in among else []) + \
             [spanned(v) for v in [pitch] if ranged(v)] + \
-            ([([0], [len(pitch["of"]) - 1])] if isinstance(pitch, dict) else [])
+            ([([0], [len(pitch["of"]) - 1])] if isinstance(pitch, dict) and "of" in pitch else [])
 
     @classmethod
     def pressed(cls, calls, dice):
         """[(the effect, the volume, the pitch or None, the sides or None)] a press asks of an entry's calls on
         dice of its own, each volume rolled where it is a roll and then its pitch as the player settles it, or the
-        one of its values the next byte names, a call at two sides with its sides"""
+        one of its values the next byte names, a call at two sides, a class's routine's among them, with its
+        sides"""
         dice = itertools.cycle(dice)
         out = []
         for call in calls:
-            sided = call["routine"] == "sided"
+            sided = "left" in call
             volume, pitch, effect = 0 if sided else call["volume"], call.get("pitch", 0), call["effect"]
             among = effect if isinstance(effect, dict) else {}
             came = cls.rolled(*call["before"][-1], dice) if "parted" in among else None
@@ -251,11 +252,14 @@ class PortLiterals(Literals):
 
     @classmethod
     def held_through(cls, game, bank):
-        """a call's hold as a press in a bank holds it: a hold of each place the one number it names for the places
-        played through the bank, and a median stroke its number"""
+        """a call as a press in a bank holds it: a hold of each place the one number it names for the places played
+        through the bank, a median stroke its number, and a pitch a record's field holds at the default a card
+        opened from no record voices it at"""
         keys = cls.places(game)[bank]
 
         def held(call):
+            if isinstance(call.get("pitch"), dict) and "field" in call["pitch"]:
+                call = {**call, "pitch": call["pitch"]["else"]}
             hold = call.get("hold")
             if not isinstance(hold, dict):
                 return call

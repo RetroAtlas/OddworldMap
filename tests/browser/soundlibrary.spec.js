@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { POLL, settle } from "./helpers.js";
+import { voiced } from "./cardhelpers.js";
 
 // the Free-Fire Zone, where Abe picks things up as the Stock Yards' bank voices it
 const ZONE = { game: "AO", level: "E1", path: 1 };
@@ -216,6 +217,26 @@ test("a card's link opens the library in the card's place at the card's maker, A
   await expect(page.locator("#typeCardOverlay")).not.toHaveClass(/open/);
   await expect(page.locator('.lib-maker[data-maker="UXB"]')).toHaveJSProperty("open", true);
   await expect(page.locator('.lib-maker[data-maker="AbeStart"]')).toHaveJSProperty("open", true);
+});
+
+test("a card's link opens the library voicing the card's maker as the record the card was opened from", async ({
+  page,
+}) => {
+  await voiced(page);
+  await page.addInitScript(() => {
+    localStorage.setItem("owm:settings", JSON.stringify({ sound: false }));
+    localStorage.setItem("owm:folds", JSON.stringify({ sounds: true }));
+  });
+  await page.goto("/#AO/E1/1/5464/174/1.00");
+  await settle(page, ZONE);
+  await page.keyboard.press("l");
+  await page.locator('#camPanel .rowtool[aria-label="About HintFly"]').first().click();
+  await page.locator(".tc-library").click();
+  await expect(page.locator("#soundLibraryOverlay")).toHaveClass(/open/);
+  // the Free-Fire Zone's two hint flies show messages 5 and 13
+  await expect(
+    page.locator('.lib-maker[data-maker="HintFly"] [data-sound^="AO HintFly circling E1SNDFX "]'),
+  ).toHaveAttribute("data-sound", /E1SNDFX (5|13)$/);
 });
 
 test("a card's link lands the library at the card's kind, in view once the lists above it fill", async ({

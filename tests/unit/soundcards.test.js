@@ -574,6 +574,29 @@ test("soundcards.json: a hum the game keys again runs as long as its object's an
         }
 });
 
+test("soundcards.json: a pitch a record's field holds defaults to the value the most of the records the console builds of its type hold", () => {
+  for (const { game, type, entry } of ENTRIES)
+    for (const call of entry.calls.filter((one) => one.pitch?.field)) {
+      const { field, else: common } = call.pitch;
+      const counts = new Map();
+      for (const lvl of data[game].levels)
+        for (const path of lvl.paths.filter((p) => !isDemoPath(p)))
+          for (const t of path.tlvs)
+            if (
+              t.name === type &&
+              Number.isInteger(t.fields?.[field]) &&
+              !INDEXES[game].unbuilt[type]?.[lvl.short]?.includes(path.id)
+            )
+              counts.set(t.fields[field], (counts.get(t.fields[field]) ?? 0) + 1);
+      const most = Math.max(...counts.values());
+      assert.equal(
+        counts.get(common),
+        most,
+        `${game} ${type} "${entry.label}": ${field} ${common}`,
+      );
+    }
+});
+
 test("soundcards.json: labels, groups and makers' names read as plain words with no game's word, a type's labels and ids each its own", () => {
   for (const [game, types] of Object.entries(CARDS))
     for (const [type, { name, sounds }] of Object.entries(types)) {

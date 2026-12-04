@@ -10,6 +10,7 @@ import {
   libraryOf,
   makerSummary,
   setSoundCards,
+  voiceOf,
 } from "../../public/js/model/soundcards.js";
 import { CARDS, INDEXES, data, place } from "./soundfiles.js";
 
@@ -434,6 +435,97 @@ test("soundcards: a sound the dice now and then leave wholly silent where it is 
     ],
     "voiced in the rest of the level from its ender",
   );
+});
+
+test("soundcards: a sound whose calls take a pitch of a record's field is voiced as the record its card is opened from holds it, from none or one holding no such field at the default its calls state, its line saying whose voice it is and its keys the voice's", () => {
+  const row = { in: ["BA", "BB"], silent: [], recordings: [["BA"], ["BB"]] };
+  const hum = { in: ["BA", "BB"], silent: [], recordings: [["BA", "BB"]] };
+  const sounds = {
+    levels: { AA: { bank: "BA" }, BB: { bank: "BB" } },
+    unbuilt: {},
+    sounds: { "voice/3": row, Tick: hum },
+  };
+  const level = (short) => ({
+    short,
+    name: `Level ${short[0]}`,
+    paths: [{ id: 1, tlvs: [{ name: "Mudokon", fields: {} }] }],
+  });
+  const world = [level("AA"), level("BB")];
+  const field = { field: "voice_pitch", else: 222 };
+  const hello = {
+    call: "f@8",
+    routine: "voice",
+    word: 3,
+    effect: "voice/3",
+    volume: 127,
+    pitch: field,
+  };
+  const entries = [
+    { id: "hello", label: "As it says hello", group: "Speaking", calls: [hello, CALL] },
+    { id: "tick", label: "As it ticks", group: "Ticking", calls: [CALL] },
+  ];
+  const listed = (record, host, among = entries) =>
+    cardList(
+      "AO",
+      "Mudokon",
+      cardSounds(among, sounds, world, "Mudokon", world[0], world[0].paths[0], null, record),
+      host,
+    ).map(({ name, note, sounds: rows }) => [
+      name,
+      note,
+      rows.map(({ key, notes, request, also }) => [
+        key,
+        notes,
+        request.calls.map((call) => call.pitch),
+        also.map((other) => [other.key, other.request.calls.map((call) => call.pitch)]),
+      ]),
+    ]);
+  const voiced = (pitch, note) => [
+    [
+      "Speaking",
+      note,
+      [
+        [
+          `AO Mudokon hello BA ${pitch}`,
+          [],
+          [pitch, 0],
+          [[`AO Mudokon hello BB ${pitch}`, [pitch, 0]]],
+        ],
+      ],
+    ],
+    ["Ticking", null, [["AO Mudokon tick BA", [], [0], []]]],
+  ];
+  const record = (held) => ({ name: "Mudokon", fields: { voice_pitch: held } });
+  assert.deepEqual(listed(record(300)), voiced(300, "in this Mudokon's voice"));
+  assert.deepEqual(listed(record(0)), voiced(0, "in this Mudokon's voice"), "a record at 0");
+  const common = voiced(222, "in the commonest Mudokon voice");
+  assert.deepEqual(listed(null), common, "a card opened from no record");
+  assert.deepEqual(
+    listed({ name: "Mudokon", fields: { job: 2 } }),
+    common,
+    "one with no such field",
+  );
+  assert.deepEqual(listed(record(null)), common, "one whose field holds nothing");
+  assert.deepEqual(
+    listed(record(300), "list"),
+    voiced(300, "in the voice of the Mudokon the card was opened from"),
+    "a list a card opened",
+  );
+  const grunt = { id: "grunt", label: "As it grunts", group: "Speaking", calls: [CALL] };
+  const [speaking] = listed(record(300), "card", [entries[0], grunt]);
+  assert.deepEqual(
+    [speaking[1], speaking[2].map(([, notes]) => notes)],
+    [null, [["in this Mudokon's voice"], []]],
+    "a voice some sounds of a group take, said beside each",
+  );
+  assert.equal(listed({ fields: { voice_pitch: -1000 } })[0][2][0][0], "AO Mudokon hello BA -1000");
+  setSoundCards({ AO: { Mudokon: { sounds: entries }, Slig: { sounds: [entries[1]] } } });
+  assert.equal(voiceOf("AO", ["Mudokon"], record(300)), "300");
+  assert.equal(voiceOf("AO", ["Mudokon"], record(0)), "0", "a record at 0");
+  assert.equal(voiceOf("AO", ["Slig", "Mudokon"], record(300)), "300");
+  assert.equal(voiceOf("AO", ["Mudokon"], null), "", "no record");
+  assert.equal(voiceOf("AO", ["Slig"], record(300)), "", "makers whose sounds take no field");
+  setSoundCards(null);
 });
 
 test("soundcards: a card says how long the game holds a sound and how long the card does, the longest of its calls', how often the game keys one again and that the card plays one start, and another recording's press asks for its own place's hold", () => {

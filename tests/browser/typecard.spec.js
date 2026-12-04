@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { RED_TICK, ZONE, card, line, opened, sound } from "./cardhelpers.js";
-import { POLL, settle, trackErrors } from "./helpers.js";
+import { RED_TICK, ZONE, card, line, opened, sound, voiced } from "./cardhelpers.js";
+import { aimAt, armEditing, attach } from "./edithelpers.js";
+import { POLL, settle, settleAny, trackErrors } from "./helpers.js";
 
 const HUM = "/sounds/ao/e65f2a6fe42f.vb",
   RED = "/sounds/ao/c26623e8284f.vb";
@@ -512,6 +513,62 @@ test("a card lists the sounds of a maker that stands where its records do after 
   await expect(page.locator(".sl-group").last().locator(".sl-unplayed")).toHaveText(
     "As it is to come",
   );
+});
+
+// the screen in view listed, and the card of the hint fly it holds opened from its row
+async function fromRow(page) {
+  await page.keyboard.press("l");
+  await page.locator('#camPanel .rowtool[aria-label="About HintFly"]').first().click();
+  await expect(page.locator("#typeCardOverlay")).toHaveClass(/open/);
+}
+
+// the circling hum's button, voiced as a hint fly's record or the default; the Free-Fire Zone's two
+// hint flies show messages 5 and 13
+const circling = (page) => page.locator('[data-sound^="AO HintFly circling E1SNDFX "]');
+const RECORDED = /E1SNDFX (5|13)$/;
+
+test("a card opened from a screen list's row voices a sound of a record's field in that record's voice", async ({
+  page,
+}) => {
+  await voiced(page);
+  await page.addInitScript(() => {
+    localStorage.setItem("owm:settings", JSON.stringify({ sound: false }));
+    localStorage.setItem("owm:folds", JSON.stringify({ sounds: true }));
+  });
+  await page.goto("/#AO/E1/1/5464/174/1.00");
+  await settle(page, ZONE);
+  await fromRow(page);
+  await expect(circling(page)).toHaveAttribute("data-sound", RECORDED);
+});
+
+test("a card's list kept for a place stands for no other record there", async ({ page }) => {
+  await voiced(page);
+  await card(page, "HintFly", { folds: { sounds: true }, hash: "/#AO/E1/1/5464/174/1.00" });
+  await expect(circling(page)).toHaveAttribute("data-sound", /E1SNDFX 7$/);
+  await page.keyboard.press("Escape");
+  await fromRow(page);
+  await expect(circling(page)).toHaveAttribute("data-sound", RECORDED);
+});
+
+test("the edit panel's type opens its card in the voice of the object it edits", async ({
+  page,
+}) => {
+  await voiced(page);
+  await armEditing(page);
+  await page.addInitScript(() =>
+    localStorage.setItem("owm:folds", JSON.stringify({ sounds: true })),
+  );
+  await page.goto("/#AO/E1/1");
+  await settleAny(page);
+  await attach(page);
+  await page.keyboard.press("e");
+  await page.waitForFunction(() => window.__st.edit === true);
+  const fly = await aimAt(page, "HintFly");
+  await page.mouse.click(fly.x, fly.y);
+  await expect(page.locator("#editPanel")).toBeVisible();
+  await page.locator("#editPanel .ep-type").click();
+  await expect(page.locator("#typeCardOverlay")).toHaveClass(/open/);
+  await expect(circling(page)).toHaveAttribute("data-sound", RECORDED);
 });
 
 test("a sound on no level's sounds is listed by its label and its note, with no button", async ({

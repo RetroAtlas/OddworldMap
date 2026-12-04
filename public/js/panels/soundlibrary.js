@@ -76,7 +76,11 @@ function render() {
       const fill = () => {
         if (!fold.querySelector(".sl-list"))
           fold.append(
-            soundList(G, [one.maker], lvl, path, { host: "list", filled: () => filled(fold) }),
+            soundList(G, [one.maker], lvl, path, {
+              host: "list",
+              filled: () => filled(fold),
+              record: one.maker === shown.at ? shown.record : null,
+            }),
           );
       };
       fold.open = open.has(one.maker);
@@ -165,10 +169,12 @@ function open({
   sound = null,
   from = null,
   opener = null,
+  record = null,
 } = {}) {
   if (!state.data || !datasetOf(game)) return;
   openedBy = opener ?? document.activeElement;
-  shown = { game, at: maker ?? ABE, open: new Set([ABE, maker].filter(Boolean)), sound };
+  const at = maker ?? ABE;
+  shown = { game, at, open: new Set([ABE, maker].filter(Boolean)), sound, record };
   filter.value = "";
   before = null;
   if (soundCardsIn()) show();

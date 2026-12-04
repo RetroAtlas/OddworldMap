@@ -173,7 +173,9 @@ function list(cam, focus) {
       info.title = `About ${t.name}`;
       info.setAttribute("aria-label", info.title);
       info.onclick = () =>
-        window.dispatchEvent(new CustomEvent("typecard-open", { detail: { type: t.name } }));
+        window.dispatchEvent(
+          new CustomEvent("typecard-open", { detail: { type: t.name, record: t } }),
+        );
       wrap.append(info);
       body.appendChild(wrap);
       // the whole rotation, outside the row so a board with a pool doesn't

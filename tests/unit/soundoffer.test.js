@@ -405,6 +405,7 @@ test("soundcards: a sound every bank where its type stands is silent in is offer
             label: "As it ticks",
             as: null,
             title: "Tock",
+            voiced: null,
             notes: ["Called for, but no level's sounds hold it"],
             request: null,
             also: [],

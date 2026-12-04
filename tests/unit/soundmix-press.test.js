@@ -140,15 +140,17 @@ const BANKS = Object.fromEntries(
 // at the low end of its rolls and, where it rolls, at the high, a line each: its game, type, id and
 // bank, the dice, the volume and the pitch each call asks, and the body, rate, sides and send of each
 // voice
-// a call's hold as a press in a bank holds it: a hold of each place the one number it names for the
-// places played through the bank, and a median stroke its number
+// a call as a press in a bank holds it: a hold of each place the one number it names for the places
+// played through the bank, a median stroke its number, and a pitch a record's field holds at the
+// default a card opened from no record voices it at
 function heldThrough(game, entry, bank) {
   const keys = data[game].levels.flatMap((lvl) =>
     lvl.paths
       .filter((path) => !isDemoPath(path) && bankOf(INDEXES[game], lvl, path) === bank)
       .map((path) => (path.section ? `${lvl.short} ender` : lvl.short)),
   );
-  return (call) => {
+  return (made) => {
+    const call = made.pitch?.field ? { ...made, pitch: made.pitch.else } : made;
     const { hold } = call;
     if (hold === undefined || Number.isInteger(hold)) return call;
     if (Object.hasOwn(hold, "stroke")) return { ...call, hold: hold.stroke };
@@ -397,11 +399,17 @@ test("soundmix: a press keys a held call's voices off at its hold and a re-keyed
     assert.notEqual(lasting(round, 0x1000, adsr1, adsr2, 1500 * 1470), null, `${adsr1} ${adsr2}`);
 });
 
-test("soundmix: a press of a call at two sides plays what the player at two sides keys, and a pitch picked by a byte the value the byte names after the volume's roll", () => {
+test("soundmix: a press of a call at two sides plays what the player at two sides keys, a class's routine's among them, and a pitch picked by a byte the value the byte names after the volume's roll", () => {
   const bank = BANKS.AO.E1SNDFX;
   const sided = [{ routine: "sided", effect: "RedTick", left: 90, right: 15, pitch: 0 }];
   assert.deepEqual(pressed(sided, rolls([0])), [
     { effect: "RedTick", tick: 0, volume: 0, pitch: null, sides: [90, 15] },
+  ]);
+  const growl = { routine: "slog", word: 2, effect: "slog/2", left: 90, right: 15, pitch: -4 };
+  const speech = { routine: "voice", word: 3, effect: "voice/3", volume: 127, pitch: 300 };
+  assert.deepEqual(pressed([growl, speech], rolls([0])), [
+    { effect: "slog/2", tick: 0, volume: 0, pitch: -4, sides: [90, 15] },
+    { effect: "voice/3", tick: 0, volume: 127, pitch: 300 },
   ]);
   const [voice] = voices(pressed(sided, rolls([0])), INDEXES.AO, bank);
   const [want] = keyedSides(INDEXES.AO, "RedTick", bank, 90, 15);
@@ -427,4 +435,13 @@ test("soundmix: a press of a call at two sides plays what the player at two side
     ].map((dice) => pressed(said, rolls(dice)).map((c) => [c.volume, c.pitch])),
     [[[115, 456]], [[127, 584]], [[110, 200]]],
   );
+});
+
+test("soundmix: a press of a sound at a record's field takes the default a card opened from no record voices it at", () => {
+  const hum = { call: "f@8", routine: "voice", word: 3, effect: "HintFly", volume: 127 };
+  const pitch = { field: "voice_pitch", else: 222 };
+  const entry = { id: "hums", label: "As it hums", group: "Humming", calls: [{ ...hum, pitch }] };
+  const lines = pressLines({ AO: { HintFly: { sounds: [entry] } } }).map(JSON.parse);
+  assert.ok(lines.length);
+  for (const line of lines) assert.deepEqual(line[5], [[127, 222]], line[3]);
 });

@@ -407,7 +407,12 @@ export function pressPlayer({
   // network runs by the time the voices start or the press plays dry
   async function sound(id, request) {
     const woken = ready();
-    const asking = voicesOf(request);
+    let asking;
+    try {
+      asking = voicesOf(request);
+    } catch {
+      return fail(id, "undrawable");
+    }
     const landing = asking.voices.map((voice) => bodies(voice));
     const mix = await woken;
     if (!mix) return fail(id, "mute");

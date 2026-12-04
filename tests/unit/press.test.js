@@ -561,7 +561,7 @@ test("press: a request whose sound cannot be told fails and lets go of all it he
   await flush();
   assert.deepEqual(
     W.w.said.map(({ state, why }) => [state, why]),
-    [["failed", "unloaded"]],
+    [["failed", "undrawable"]],
   );
   assert.equal(W.player.inHand(), 0);
   assert.equal(W.list.held(), null);

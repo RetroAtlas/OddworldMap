@@ -352,6 +352,12 @@ test("soundcards: the sanitizer keeps a call of a class's routine whole, its wor
     ],
   ])
     assert.deepEqual(sanitizeSoundCards(one(call)), kept(ENTRY), why);
+  const other = { ...answered, call: "f@9", pitch: { field: "voice_pitch", else: 0 } };
+  assert.deepEqual(
+    sanitizeSoundCards(kept(entry("two", [answered, other]), ENTRY)),
+    kept(ENTRY),
+    "two calls at a record's field, each at a default of its own",
+  );
 });
 
 test("soundcards: the sanitizer keeps a pending entry's wait, the milestone that brings it or what the census or the emit is yet to read, with the calls it waits on by their rows alone, or drops the entry", () => {

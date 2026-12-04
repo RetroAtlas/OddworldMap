@@ -16,6 +16,7 @@ import {
   offerBanks,
   standsOf,
   unlisted,
+  voiceOf,
 } from "../model/soundcards.js";
 import { pressList, ready } from "../ui/audio.js";
 
@@ -160,7 +161,7 @@ function build(groups, sounds, held, quiet, id) {
 }
 
 // what a list offers of each maker and the banks' files that came, or null where the index failed
-async function listed(G, makers, lvl, path) {
+async function listed(G, makers, lvl, path, record) {
   const sounds = await loadSounds(G.id);
   if (!sounds) return null;
   const offers = makers.map((maker) =>
@@ -172,6 +173,7 @@ async function listed(G, makers, lvl, path) {
       lvl,
       path,
       standsOf(G.id, maker),
+      record,
     ),
   );
   const named = offerBanks(offers.flat());
@@ -180,8 +182,15 @@ async function listed(G, makers, lvl, path) {
   return { sounds, offers, held, whole: held.size === named.length };
 }
 
-// the sounds of makers as a card offers them from a place or none, filled once their files are in
-export function soundList(G, makers, lvl, path, { host = "card", filled = null } = {}) {
+// the sounds of makers as a card offers them from a place or none, in the voice of the record it is
+// opened from or none, filled once their files are in
+export function soundList(
+  G,
+  makers,
+  lvl,
+  path,
+  { host = "card", filled = null, record = null } = {},
+) {
   const list = document.createElement("div");
   list.className = "sl-list";
   list.dataset.game = G.id;
@@ -197,12 +206,12 @@ export function soundList(G, makers, lvl, path, { host = "card", filled = null }
   quiet.id = `sl-${at}-quiet`;
   quiet.hidden = true;
   list.append(why, quiet);
-  const key = `${G.id} ${makers.join(",")} ${lvl?.short} ${path?.id}`;
+  const key = `${G.id} ${makers.join(",")} ${lvl?.short} ${path?.id} ${voiceOf(G.id, makers, record)}`;
   list.dataset.key = `${key} ${G.release?.name ?? ""}`;
   const fill = ({ sounds, offers, held }) => {
     why.textContent = "";
     for (const group of list.querySelectorAll(".sl-group")) group.remove();
-    const lists = cardLists(makers.map((maker, n) => cardList(G.id, maker, offers[n])));
+    const lists = cardLists(makers.map((maker, n) => cardList(G.id, maker, offers[n], host)));
     why.before(...build(lists, sounds, held, quiet.id, id));
     filled?.(list);
   };
@@ -214,7 +223,7 @@ export function soundList(G, makers, lvl, path, { host = "card", filled = null }
   };
   // an asking begun offline that fails with the connection back is asked again
   const ask = (began = navigator.onLine === false) =>
-    listed(G, makers, lvl, path).then((got) => {
+    listed(G, makers, lvl, path, record).then((got) => {
       const offline = navigator.onLine === false;
       if (got) {
         if (got.whole) keep(key, got);
@@ -297,7 +306,7 @@ export function soundPress(G, maker, entry, at, holder) {
     }
     made.dataset.sound = sound.key;
     const play = sound.as ? `Play ${sound.as.slice(1, -1)}` : "Play";
-    made.title = [play, sound.title].join(" · ");
+    made.title = [play, sound.title, sound.voiced].filter(Boolean).join(" · ");
     made.setAttribute("aria-label", sound.as ? `${sound.label} ${sound.as}` : sound.label);
     shown(made);
     if (made.parentNode !== press) press.replaceChildren(made);
