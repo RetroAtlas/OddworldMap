@@ -7,7 +7,7 @@ import { armFieldData } from "../../public/js/model/fields.js";
 import { setMessages } from "../../public/js/model/messages.js";
 import { soundId } from "../../public/js/model/soundid.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
-import { FIELDS, ROUTINES, fits, oneOf } from "./soundrows.js";
+import { FIELDS, ROUTINES, fits, makes as madeBy, oneOf } from "./soundrows.js";
 
 // every sound a brain or a cycle states, held to the table of the game's own calls for one
 
@@ -809,4 +809,19 @@ test("soundcalls: no module but the kit reaches the engine's player", () => {
     const took = takes(readFileSync(new URL(f, dir), "utf8"));
     assert.ok(!took.includes("play") && !took.includes("*"), f);
   }
+});
+
+test("soundcalls: a call no object owns fits a type that every unit linking it builds", () => {
+  const row = { owners: [], linked: ["S1.OVL"], routine: "voice", word: 12, volume: 0, pitch: 0 };
+  const s = { game: "AO", routine: "voice", word: 12, effect: "voice/12", volume: 127, pitch: 0 };
+  assert.ok(fits({ ...s, object: "MenuController" }, row, {}), "a type its unit builds");
+  assert.ok(!fits({ ...s, object: "Slig" }, row, {}), "one it builds not");
+  const wider = { ...row, linked: ["S1.OVL", "EXE"] };
+  assert.ok(!fits({ ...s, object: "MenuController" }, wider, {}), "linked where none is built");
+  const nozzle = { ...row, linked: ["BA.OVL", "BB.OVL", "BD.OVL"], function: "1a5df9266587" };
+  assert.ok(
+    madeBy({ game: "AE", object: "BoomMachine" }, nozzle),
+    "a type its paths' factories build",
+  );
+  assert.ok(!madeBy({ game: "AE", object: "Fleech" }, nozzle), "one they build not");
 });

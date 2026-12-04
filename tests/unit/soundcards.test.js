@@ -18,7 +18,7 @@ import {
 import { isDemoPath } from "../../public/js/model/demo.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
 import { CARDS, CENSUS, INDEXES, data, holds, json } from "./soundfiles.js";
-import { fits, oneOf, plays } from "./soundrows.js";
+import { fits, makes, oneOf, plays } from "./soundrows.js";
 
 // every entry of the shipped catalogue, with its game and type
 const ENTRIES = Object.entries(CARDS).flatMap(([game, types]) =>
@@ -123,7 +123,7 @@ test("soundcards.json: every call of an entry is the census's row it names, ever
         assert.ok(
           entry.pending &&
             call.routine === row.routine &&
-            row.owners.some((owner) => owner.startsWith(`${type}: `)) &&
+            makes({ game, object: type }, row) &&
             (call.word === undefined ||
               oneOf(row.word).some((v) => v === call.word || typeof v === "string")),
           `${where}: waits on ${call.call}`,

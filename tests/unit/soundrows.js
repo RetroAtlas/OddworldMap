@@ -118,6 +118,29 @@ const together = (s, row) =>
     ),
   );
 
+// the types each unit of a game's code builds, as the census of its calls has them, a unit of classes
+// building what the factories loaded with it on a path build
+const BUILDS = Object.fromEntries(
+  ["AO", "AE"].map((game) => {
+    const file = new URL(
+      `../../tools/data/sound_calls_${game.toLowerCase()}.json`,
+      import.meta.url,
+    );
+    const { builds, paths } = JSON.parse(readFileSync(file, "utf8"));
+    const units = Object.fromEntries(Object.entries(builds).map(([u, made]) => [u, new Set(made)]));
+    for (const level of Object.values(paths))
+      for (const { classes, factories } of Object.values(level))
+        for (const type of builds[factories] ?? []) (units[classes] ??= new Set()).add(type);
+    return [game, units];
+  }),
+);
+// whether a statement's object makes a row's call: one of its owners, or for a call no object owns,
+// a type every unit linking the call builds
+export const makes = (s, row) =>
+  row.owners.length
+    ? row.owners.some((owner) => owner.split(": ")[0] === s.object)
+    : row.linked.length > 0 && row.linked.every((unit) => BUILDS[s.game]?.[unit]?.has(s.object));
+
 // the calls that hand the player no pitch, which is then the effect's own row's
 const UNPITCHED = ["plain", "camera", "sided"];
 // the routines a brain's statement can be made through
@@ -182,7 +205,7 @@ const ordered = (dice) =>
 // holds none, or where `untold` one that rolls only what the row makes among its own arguments, and
 // each of those once
 export function fits(s, row, effects, untold = false) {
-  if (!row.owners.some((owner) => owner.split(": ")[0] === s.object)) return false;
+  if (!makes(s, row)) return false;
   if (s.word !== undefined) return row.routine === s.routine && classed(s, row, untold);
   if (row.routine !== s.routine || !named(s, row)) return false;
   const has = (what) =>
