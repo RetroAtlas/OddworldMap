@@ -3258,11 +3258,1806 @@
      ]
     },
     {
+     "id": "falls-to-its-death",
+     "label": "As it falls to its death",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "10f497016165@60",
+       "routine": "voice",
+       "word": 17,
+       "effect": "voice/17",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "cries-hurt",
+     "label": "As it cries out, hurt",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "c8cb1817fd5b@1220",
+       "routine": "voice",
+       "word": 10,
+       "before": [
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "volume": 127
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": {
+        "of": [
+         -256,
+         -254,
+         -252,
+         -250,
+         -248,
+         -246,
+         -244,
+         -242,
+         -240,
+         -238,
+         -236,
+         -234,
+         -232,
+         -230,
+         -228,
+         -226,
+         -224,
+         -222,
+         -220,
+         -218,
+         -216,
+         -214,
+         -212,
+         -210,
+         -208,
+         -206,
+         -204,
+         -202,
+         -200,
+         -198,
+         -196,
+         -194,
+         -192,
+         -190,
+         -188,
+         -186,
+         -184,
+         -182,
+         -180,
+         -178,
+         -176,
+         -174,
+         -172,
+         -170,
+         -168,
+         -166,
+         -164,
+         -162,
+         -160,
+         -158,
+         -156,
+         -154,
+         -152,
+         -150,
+         -148,
+         -146,
+         -144,
+         -142,
+         -140,
+         -138,
+         -136,
+         -134,
+         -132,
+         -130,
+         -128,
+         -126,
+         -124,
+         -122,
+         -120,
+         -118,
+         -116,
+         -114,
+         -112,
+         -110,
+         -108,
+         -106,
+         -104,
+         -102,
+         -100,
+         -98,
+         -96,
+         -94,
+         -92,
+         -90,
+         -88,
+         -86,
+         -84,
+         -82,
+         -80,
+         -78,
+         -76,
+         -74,
+         -72,
+         -70,
+         -68,
+         -66,
+         -64,
+         -62,
+         -60,
+         -58,
+         -56,
+         -54,
+         -52,
+         -50,
+         -48,
+         -46,
+         -44,
+         -42,
+         -40,
+         -38,
+         -36,
+         -34,
+         -32,
+         -30,
+         -28,
+         -26,
+         -24,
+         -22,
+         -20,
+         -18,
+         -16,
+         -14,
+         -12,
+         -10,
+         -8,
+         -6,
+         -4,
+         -2,
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12,
+         14,
+         16,
+         18,
+         20,
+         22,
+         24,
+         26,
+         28,
+         30,
+         32,
+         34,
+         36,
+         38,
+         40,
+         42,
+         44,
+         46,
+         48,
+         50,
+         52,
+         54,
+         56,
+         58,
+         60,
+         62,
+         64,
+         66,
+         68,
+         70,
+         72,
+         74,
+         76,
+         78,
+         80,
+         82,
+         84,
+         86,
+         88,
+         90,
+         92,
+         94,
+         96,
+         98,
+         100,
+         102,
+         104,
+         106,
+         108,
+         110,
+         112,
+         114,
+         116,
+         118,
+         120,
+         122,
+         124,
+         126,
+         128,
+         130,
+         132,
+         134,
+         136,
+         138,
+         140,
+         142,
+         144,
+         146,
+         148,
+         150,
+         152,
+         154,
+         156,
+         158,
+         160,
+         162,
+         164,
+         166,
+         168,
+         170,
+         172,
+         174,
+         176,
+         178,
+         180,
+         182,
+         184,
+         186,
+         188,
+         190,
+         192,
+         194,
+         196,
+         198,
+         200,
+         202,
+         204,
+         206,
+         208,
+         210,
+         212,
+         214,
+         216,
+         218,
+         220,
+         222,
+         224,
+         226,
+         228,
+         230,
+         232,
+         234,
+         236,
+         238,
+         240,
+         242,
+         244,
+         246,
+         248,
+         250,
+         252,
+         254
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "struggles-hurt",
+     "label": "As it struggles, hurt",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "c8cb1817fd5b@1220",
+       "routine": "voice",
+       "word": 18,
+       "before": [
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "volume": 127
+       },
+       "effect": "voice/18",
+       "volume": 127,
+       "pitch": {
+        "of": [
+         -256,
+         -254,
+         -252,
+         -250,
+         -248,
+         -246,
+         -244,
+         -242,
+         -240,
+         -238,
+         -236,
+         -234,
+         -232,
+         -230,
+         -228,
+         -226,
+         -224,
+         -222,
+         -220,
+         -218,
+         -216,
+         -214,
+         -212,
+         -210,
+         -208,
+         -206,
+         -204,
+         -202,
+         -200,
+         -198,
+         -196,
+         -194,
+         -192,
+         -190,
+         -188,
+         -186,
+         -184,
+         -182,
+         -180,
+         -178,
+         -176,
+         -174,
+         -172,
+         -170,
+         -168,
+         -166,
+         -164,
+         -162,
+         -160,
+         -158,
+         -156,
+         -154,
+         -152,
+         -150,
+         -148,
+         -146,
+         -144,
+         -142,
+         -140,
+         -138,
+         -136,
+         -134,
+         -132,
+         -130,
+         -128,
+         -126,
+         -124,
+         -122,
+         -120,
+         -118,
+         -116,
+         -114,
+         -112,
+         -110,
+         -108,
+         -106,
+         -104,
+         -102,
+         -100,
+         -98,
+         -96,
+         -94,
+         -92,
+         -90,
+         -88,
+         -86,
+         -84,
+         -82,
+         -80,
+         -78,
+         -76,
+         -74,
+         -72,
+         -70,
+         -68,
+         -66,
+         -64,
+         -62,
+         -60,
+         -58,
+         -56,
+         -54,
+         -52,
+         -50,
+         -48,
+         -46,
+         -44,
+         -42,
+         -40,
+         -38,
+         -36,
+         -34,
+         -32,
+         -30,
+         -28,
+         -26,
+         -24,
+         -22,
+         -20,
+         -18,
+         -16,
+         -14,
+         -12,
+         -10,
+         -8,
+         -6,
+         -4,
+         -2,
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12,
+         14,
+         16,
+         18,
+         20,
+         22,
+         24,
+         26,
+         28,
+         30,
+         32,
+         34,
+         36,
+         38,
+         40,
+         42,
+         44,
+         46,
+         48,
+         50,
+         52,
+         54,
+         56,
+         58,
+         60,
+         62,
+         64,
+         66,
+         68,
+         70,
+         72,
+         74,
+         76,
+         78,
+         80,
+         82,
+         84,
+         86,
+         88,
+         90,
+         92,
+         94,
+         96,
+         98,
+         100,
+         102,
+         104,
+         106,
+         108,
+         110,
+         112,
+         114,
+         116,
+         118,
+         120,
+         122,
+         124,
+         126,
+         128,
+         130,
+         132,
+         134,
+         136,
+         138,
+         140,
+         142,
+         144,
+         146,
+         148,
+         150,
+         152,
+         154,
+         156,
+         158,
+         160,
+         162,
+         164,
+         166,
+         168,
+         170,
+         172,
+         174,
+         176,
+         178,
+         180,
+         182,
+         184,
+         186,
+         188,
+         190,
+         192,
+         194,
+         196,
+         198,
+         200,
+         202,
+         204,
+         206,
+         208,
+         210,
+         212,
+         214,
+         216,
+         218,
+         220,
+         222,
+         224,
+         226,
+         228,
+         230,
+         232,
+         234,
+         236,
+         238,
+         240,
+         242,
+         244,
+         246,
+         248,
+         250,
+         252,
+         254
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "falls-dead",
+     "label": "As it falls dead",
+     "group": "Dying",
+     "levels": [
+      "E1",
+      "L1",
+      "F2",
+      "D2"
+     ],
+     "alike": "knocked-back",
+     "calls": [
+      {
+       "call": "acc7587bbd6b@40",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/9",
+       "volume": 70,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "falls-dead-in-rupture-farms",
+     "label": "As it falls dead in the factory",
+     "group": "Dying",
+     "levels": [
+      "R1",
+      "R2",
+      "R6"
+     ],
+     "alike": "lands",
+     "calls": [
+      {
+       "call": "acc7587bbd6b@40",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/2",
+       "volume": 67,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "hits-the-floor-dead",
+     "label": "As it hits the floor, dead",
+     "group": "Dying",
+     "levels": [
+      "R1",
+      "R2",
+      "R6"
+     ],
+     "alike": "lands-knocked-back",
+     "calls": [
+      {
+       "call": "acc7587bbd6b@124",
+       "routine": "move",
+       "word": 6,
+       "given": {
+        "volume": 80,
+        "pitch": -200
+       },
+       "effect": "move/2",
+       "volume": 80,
+       "pitch": [
+        -200,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "screams-at-an-electric-wall",
+     "label": "As it screams at an electric wall",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "c8cb1817fd5b@684",
+       "routine": "voice",
+       "word": 17,
+       "effect": "voice/17",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "crushed",
+     "label": "As a falling rock crushes it",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "c8cb1817fd5b@684",
+       "routine": "voice",
+       "word": 10,
+       "given": {
+        "pitch": [
+         -127,
+         127
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        -127,
+        127
+       ]
+      }
+     ]
+    },
+    {
+     "id": "stung-to-death",
+     "label": "As a swarm stings it to death",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "c8cb1817fd5b@852",
+       "routine": "voice",
+       "word": 10,
+       "given": {
+        "pitch": 1000
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": 1000
+      },
+      {
+       "call": "c8cb1817fd5b@872",
+       "routine": "move",
+       "word": 7,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/16",
+       "volume": 50,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "cries-stung",
+     "label": "As it cries out, stung",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "c8cb1817fd5b@1060",
+       "routine": "voice",
+       "word": 10,
+       "before": [
+        [
+         0,
+         127
+        ]
+       ],
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": {
+        "of": [
+         -256,
+         -254,
+         -252,
+         -250,
+         -248,
+         -246,
+         -244,
+         -242,
+         -240,
+         -238,
+         -236,
+         -234,
+         -232,
+         -230,
+         -228,
+         -226,
+         -224,
+         -222,
+         -220,
+         -218,
+         -216,
+         -214,
+         -212,
+         -210,
+         -208,
+         -206,
+         -204,
+         -202,
+         -200,
+         -198,
+         -196,
+         -194,
+         -192,
+         -190,
+         -188,
+         -186,
+         -184,
+         -182,
+         -180,
+         -178,
+         -176,
+         -174,
+         -172,
+         -170,
+         -168,
+         -166,
+         -164,
+         -162,
+         -160,
+         -158,
+         -156,
+         -154,
+         -152,
+         -150,
+         -148,
+         -146,
+         -144,
+         -142,
+         -140,
+         -138,
+         -136,
+         -134,
+         -132,
+         -130,
+         -128,
+         -126,
+         -124,
+         -122,
+         -120,
+         -118,
+         -116,
+         -114,
+         -112,
+         -110,
+         -108,
+         -106,
+         -104,
+         -102,
+         -100,
+         -98,
+         -96,
+         -94,
+         -92,
+         -90,
+         -88,
+         -86,
+         -84,
+         -82,
+         -80,
+         -78,
+         -76,
+         -74,
+         -72,
+         -70,
+         -68,
+         -66,
+         -64,
+         -62,
+         -60,
+         -58,
+         -56,
+         -54,
+         -52,
+         -50,
+         -48,
+         -46,
+         -44,
+         -42,
+         -40,
+         -38,
+         -36,
+         -34,
+         -32,
+         -30,
+         -28,
+         -26,
+         -24,
+         -22,
+         -20,
+         -18,
+         -16,
+         -14,
+         -12,
+         -10,
+         -8,
+         -6,
+         -4,
+         -2,
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12,
+         14,
+         16,
+         18,
+         20,
+         22,
+         24,
+         26,
+         28,
+         30,
+         32,
+         34,
+         36,
+         38,
+         40,
+         42,
+         44,
+         46,
+         48,
+         50,
+         52,
+         54,
+         56,
+         58,
+         60,
+         62,
+         64,
+         66,
+         68,
+         70,
+         72,
+         74,
+         76,
+         78,
+         80,
+         82,
+         84,
+         86,
+         88,
+         90,
+         92,
+         94,
+         96,
+         98,
+         100,
+         102,
+         104,
+         106,
+         108,
+         110,
+         112,
+         114,
+         116,
+         118,
+         120,
+         122,
+         124,
+         126,
+         128,
+         130,
+         132,
+         134,
+         136,
+         138,
+         140,
+         142,
+         144,
+         146,
+         148,
+         150,
+         152,
+         154,
+         156,
+         158,
+         160,
+         162,
+         164,
+         166,
+         168,
+         170,
+         172,
+         174,
+         176,
+         178,
+         180,
+         182,
+         184,
+         186,
+         188,
+         190,
+         192,
+         194,
+         196,
+         198,
+         200,
+         202,
+         204,
+         206,
+         208,
+         210,
+         212,
+         214,
+         216,
+         218,
+         220,
+         222,
+         224,
+         226,
+         228,
+         230,
+         232,
+         234,
+         236,
+         238,
+         240,
+         242,
+         244,
+         246,
+         248,
+         250,
+         252,
+         254
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "struggles-stung",
+     "label": "As it struggles, stung",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "c8cb1817fd5b@1060",
+       "routine": "voice",
+       "word": 18,
+       "before": [
+        [
+         0,
+         127
+        ]
+       ],
+       "effect": "voice/18",
+       "volume": 80,
+       "pitch": {
+        "of": [
+         -256,
+         -254,
+         -252,
+         -250,
+         -248,
+         -246,
+         -244,
+         -242,
+         -240,
+         -238,
+         -236,
+         -234,
+         -232,
+         -230,
+         -228,
+         -226,
+         -224,
+         -222,
+         -220,
+         -218,
+         -216,
+         -214,
+         -212,
+         -210,
+         -208,
+         -206,
+         -204,
+         -202,
+         -200,
+         -198,
+         -196,
+         -194,
+         -192,
+         -190,
+         -188,
+         -186,
+         -184,
+         -182,
+         -180,
+         -178,
+         -176,
+         -174,
+         -172,
+         -170,
+         -168,
+         -166,
+         -164,
+         -162,
+         -160,
+         -158,
+         -156,
+         -154,
+         -152,
+         -150,
+         -148,
+         -146,
+         -144,
+         -142,
+         -140,
+         -138,
+         -136,
+         -134,
+         -132,
+         -130,
+         -128,
+         -126,
+         -124,
+         -122,
+         -120,
+         -118,
+         -116,
+         -114,
+         -112,
+         -110,
+         -108,
+         -106,
+         -104,
+         -102,
+         -100,
+         -98,
+         -96,
+         -94,
+         -92,
+         -90,
+         -88,
+         -86,
+         -84,
+         -82,
+         -80,
+         -78,
+         -76,
+         -74,
+         -72,
+         -70,
+         -68,
+         -66,
+         -64,
+         -62,
+         -60,
+         -58,
+         -56,
+         -54,
+         -52,
+         -50,
+         -48,
+         -46,
+         -44,
+         -42,
+         -40,
+         -38,
+         -36,
+         -34,
+         -32,
+         -30,
+         -28,
+         -26,
+         -24,
+         -22,
+         -20,
+         -18,
+         -16,
+         -14,
+         -12,
+         -10,
+         -8,
+         -6,
+         -4,
+         -2,
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12,
+         14,
+         16,
+         18,
+         20,
+         22,
+         24,
+         26,
+         28,
+         30,
+         32,
+         34,
+         36,
+         38,
+         40,
+         42,
+         44,
+         46,
+         48,
+         50,
+         52,
+         54,
+         56,
+         58,
+         60,
+         62,
+         64,
+         66,
+         68,
+         70,
+         72,
+         74,
+         76,
+         78,
+         80,
+         82,
+         84,
+         86,
+         88,
+         90,
+         92,
+         94,
+         96,
+         98,
+         100,
+         102,
+         104,
+         106,
+         108,
+         110,
+         112,
+         114,
+         116,
+         118,
+         120,
+         122,
+         124,
+         126,
+         128,
+         130,
+         132,
+         134,
+         136,
+         138,
+         140,
+         142,
+         144,
+         146,
+         148,
+         150,
+         152,
+         154,
+         156,
+         158,
+         160,
+         162,
+         164,
+         166,
+         168,
+         170,
+         172,
+         174,
+         176,
+         178,
+         180,
+         182,
+         184,
+         186,
+         188,
+         190,
+         192,
+         194,
+         196,
+         198,
+         200,
+         202,
+         204,
+         206,
+         208,
+         210,
+         212,
+         214,
+         216,
+         218,
+         220,
+         222,
+         224,
+         226,
+         228,
+         230,
+         232,
+         234,
+         236,
+         238,
+         240,
+         242,
+         244,
+         246,
+         248,
+         250,
+         252,
+         254
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "hits-the-bottom-of-a-pit",
+     "label": "As it hits the bottom of a pit",
+     "group": "Dying",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "10f497016165@124",
+       "routine": "seqsides"
+      },
+      {
+       "call": "10f497016165@168",
+       "routine": "move",
+       "word": 15
+      }
+     ]
+    },
+    {
      "id": "its-footsteps",
-     "label": "Its footsteps",
+     "label": "As it walks",
      "group": "Moving",
-     "pending": "M5",
-     "calls": []
+     "calls": [
+      {
+       "call": "593ba60eb389@236",
+       "routine": "move",
+       "word": 1,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": {
+        "roll": [
+         "move/10",
+         "move/11",
+         "move/12"
+        ]
+       },
+       "volume": [
+        54,
+        58
+       ],
+       "pitch": [
+        -127,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "runs",
+     "label": "As it runs",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "52a7ef64f103@216",
+       "routine": "move",
+       "word": 2,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": {
+        "roll": [
+         "move/13",
+         "move/14",
+         "move/15"
+        ]
+       },
+       "volume": [
+        66,
+        70
+       ],
+       "pitch": [
+        0,
+        127
+       ]
+      }
+     ]
+    },
+    {
+     "id": "skids",
+     "label": "As it skids from a run",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "52a7ef64f103@348",
+       "routine": "move",
+       "word": 4,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/4",
+       "volume": 52,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sneaks",
+     "label": "As it sneaks",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "d95cb85b2ed4@168",
+       "routine": "move",
+       "word": 3,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/5",
+       "volume": 45,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "turns",
+     "label": "As it turns around",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "9f6d62c71f5f@40",
+       "routine": "move",
+       "word": 9,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "AbeGenericMovement",
+       "volume": 35,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "leaps",
+     "label": "As it leaps from a run",
+     "group": "Moving",
+     "alike": "turns",
+     "calls": [
+      {
+       "call": "e41f8ce69fde@84",
+       "routine": "move",
+       "word": 11,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "AbeGenericMovement",
+       "volume": 35,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "lands",
+     "label": "As it lands from a jump",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "65d6edac7808@64",
+       "routine": "move",
+       "word": 6,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/2",
+       "volume": 67,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "lands-after-a-fall",
+     "label": "As it lands after a fall",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "65d6edac7808@64",
+       "routine": "move",
+       "word": 5,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/2",
+       "volume": 0,
+       "pitch": [
+        -1,
+        1
+       ]
+      },
+      {
+       "call": "65d6edac7808@64",
+       "routine": "move",
+       "word": 5,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "voice/18",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "knocked-back",
+     "label": "As it is knocked back",
+     "group": "Moving",
+     "levels": [
+      "E1",
+      "L1",
+      "F2",
+      "D2"
+     ],
+     "calls": [
+      {
+       "call": "b661a025aa0d@28",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/9",
+       "volume": 70,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "knocked-back-in-rupture-farms",
+     "label": "As it is knocked back in the factory",
+     "group": "Moving",
+     "levels": [
+      "R1",
+      "R2",
+      "R6"
+     ],
+     "alike": "lands",
+     "calls": [
+      {
+       "call": "b661a025aa0d@28",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/2",
+       "volume": 67,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "lands-knocked-back",
+     "label": "As it lands, knocked back",
+     "group": "Moving",
+     "levels": [
+      "R1",
+      "R2",
+      "R6"
+     ],
+     "calls": [
+      {
+       "call": "6f2a0d853312@116",
+       "routine": "move",
+       "word": 6,
+       "given": {
+        "volume": 80,
+        "pitch": -200
+       },
+       "effect": "move/2",
+       "volume": 80,
+       "pitch": [
+        -200,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "is-saved",
+     "label": "The tune as it is saved",
+     "group": "Saved",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "198c34772fab@316",
+       "routine": "seqsides"
+      }
+     ]
+    },
+    {
+     "id": "says-hello",
+     "label": "As it says “Hello” to Abe",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "0c407859eb77@208",
+       "routine": "voice",
+       "word": 3,
+       "effect": "voice/3",
+       "volume": 127,
+       "pitch": {
+        "field": "voice_pitch",
+        "else": 222
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-hello-back",
+     "label": "As it says “Hello” back",
+     "group": "Speaking",
+     "alike": "says-hello",
+     "calls": [
+      {
+       "call": "0c407859eb77@2888",
+       "routine": "voice",
+       "word": 3,
+       "effect": "voice/3",
+       "volume": 127,
+       "pitch": {
+        "field": "voice_pitch",
+        "else": 222
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-okay",
+     "label": "As it says “Okay”",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "0c407859eb77@2828",
+       "routine": "voice",
+       "word": 13,
+       "effect": "voice/13",
+       "volume": 127,
+       "pitch": {
+        "field": "voice_pitch",
+        "else": 222
+       }
+      }
+     ]
+    },
+    {
+     "id": "refuses",
+     "label": "As it refuses",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "0c407859eb77@2776",
+       "routine": "voice",
+       "word": 14,
+       "effect": "voice/14",
+       "volume": 127,
+       "pitch": {
+        "field": "voice_pitch",
+        "else": 222
+       }
+      }
+     ]
+    },
+    {
+     "id": "laughs-at-abe",
+     "label": "As it laughs at Abe knocked down",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "0c407859eb77@2456",
+       "routine": "voice",
+       "word": 8,
+       "effect": "voice/8",
+       "volume": 127,
+       "pitch": {
+        "field": "voice_pitch",
+        "else": 222
+       }
+      }
+     ]
+    },
+    {
+     "id": "laughs-at-a-fart",
+     "label": "As it laughs at a fart",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "0c407859eb77@3072",
+       "routine": "voice",
+       "word": 11,
+       "effect": "voice/11",
+       "volume": 127,
+       "pitch": {
+        "field": "voice_pitch",
+        "else": 222
+       }
+      }
+     ]
+    },
+    {
+     "id": "shrugs",
+     "label": "As it shrugs at Abe's anger",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "0c407859eb77@3072",
+       "routine": "voice",
+       "word": 15,
+       "effect": "voice/15",
+       "volume": 127,
+       "pitch": {
+        "field": "voice_pitch",
+        "else": 222
+       }
+      }
+     ]
+    },
+    {
+     "id": "speaks-angrily",
+     "label": "As it speaks angrily, told to wait",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "0c407859eb77@3072",
+       "routine": "voice",
+       "word": 5,
+       "effect": "voice/5",
+       "volume": 127,
+       "pitch": {
+        "field": "voice_pitch",
+        "else": 222
+       }
+      }
+     ]
+    },
+    {
+     "id": "farts",
+     "label": "As it farts at Abe's laugh",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "0c407859eb77@3132",
+       "routine": "voice",
+       "word": 7,
+       "effect": "voice/7",
+       "volume": 127,
+       "pitch": {
+        "field": "voice_pitch",
+        "else": 222
+       }
+      }
+     ]
+    },
+    {
+     "id": "whistles-back",
+     "label": "As it whistles back",
+     "group": "Speaking",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "0c407859eb77@3412",
+       "routine": "seq"
+      },
+      {
+       "call": "0c407859eb77@3468",
+       "routine": "seq"
+      }
+     ]
+    },
+    {
+     "id": "chants",
+     "label": "As it chants",
+     "group": "Speaking",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "21f73566366d@392",
+       "routine": "seqsides"
+      },
+      {
+       "call": "53503ac28051@292",
+       "routine": "seqsides"
+      },
+      {
+       "call": "626278b2b0e2@512",
+       "routine": "seq"
+      }
+     ]
     }
    ]
   },
@@ -4060,35 +5855,6 @@
      ]
     },
     {
-     "id": "as-it-asks-for-the-password",
-     "label": "As it asks for the password",
-     "group": "Appearing",
-     "calls": [
-      {
-       "call": "41fa09c0bb19@180",
-       "routine": "pitched",
-       "effect": "PossessEffect#21",
-       "volume": 0,
-       "pitch": -600
-      }
-     ]
-    },
-    {
-     "id": "as-it-says-it-is-fine",
-     "label": "As it says it is fine",
-     "group": "Appearing",
-     "pending": "M5",
-     "calls": [
-      {
-       "call": "41fa09c0bb19@1352",
-       "routine": "pitched",
-       "effect": "PossessEffect#21",
-       "volume": 0,
-       "pitch": -600
-      }
-     ]
-    },
-    {
      "id": "as-it-fires-its-sling",
      "label": "As it fires its sling",
      "group": "Fighting",
@@ -4113,6 +5879,24 @@
        "effect": "SlingshotExtend",
        "volume": 0,
        "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "gets-angry",
+     "label": "As it gets angry",
+     "group": "Fighting",
+     "calls": [
+      {
+       "call": "456109b91537@672",
+       "routine": "voice",
+       "word": 5,
+       "given": {
+        "pitch": 300
+       },
+       "effect": "voice/5",
+       "volume": 127,
+       "pitch": 300
       }
      ]
     },
@@ -4145,16 +5929,68 @@
      ]
     },
     {
-     "id": "its-doves-fly-off",
-     "label": "Its doves fly off",
-     "group": "Vanishing",
+     "id": "farts-the-code",
+     "label": "As it farts in the code it gives",
+     "group": "Singing",
      "calls": [
       {
-       "call": "41fa09c0bb19@2056",
-       "routine": "plain",
-       "effect": "Dove",
-       "volume": 0,
-       "pitch": 0
+       "call": "6237a37cbc75@240",
+       "routine": "voice",
+       "word": 7,
+       "given": {
+        "pitch": 300
+       },
+       "effect": "voice/7",
+       "volume": 127,
+       "pitch": 300
+      }
+     ]
+    },
+    {
+     "id": "says-okay",
+     "label": "As it says “Okay” to the code",
+     "group": "Singing",
+     "calls": [
+      {
+       "call": "6237a37cbc75@1092",
+       "routine": "voice",
+       "word": 13,
+       "given": {
+        "pitch": 300
+       },
+       "effect": "voice/13",
+       "volume": 127,
+       "pitch": 300
+      }
+     ]
+    },
+    {
+     "id": "refuses",
+     "label": "As it refuses a wrong code",
+     "group": "Singing",
+     "calls": [
+      {
+       "call": "6237a37cbc75@1092",
+       "routine": "voice",
+       "word": 14,
+       "given": {
+        "pitch": 300
+       },
+       "effect": "voice/14",
+       "volume": 127,
+       "pitch": 300
+      }
+     ]
+    },
+    {
+     "id": "whistles-the-code",
+     "label": "As it whistles the code",
+     "group": "Singing",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "6237a37cbc75@212",
+       "routine": "seq"
       }
      ]
     }
@@ -5694,6 +7530,321 @@
      "calls": [
       {
        "call": "e18b4f4d0a64@644",
+       "routine": "seq"
+      }
+     ]
+    }
+   ]
+  },
+  "RingMudokon": {
+   "sounds": [
+    {
+     "id": "says-hello",
+     "label": "As it says “Hello”",
+     "group": "Speaking",
+     "record": {
+      "give_ring_without_password": 0
+     },
+     "calls": [
+      {
+       "call": "88fa2cf00930@176",
+       "routine": "voice",
+       "word": 3,
+       "given": {
+        "pitch": 300
+       },
+       "effect": "voice/3",
+       "volume": 127,
+       "pitch": 300
+      }
+     ]
+    },
+    {
+     "id": "asks-for-the-password",
+     "label": "As it asks for the password",
+     "group": "Speaking",
+     "record": {
+      "give_password": 1,
+      "give_ring_without_password": 0
+     },
+     "calls": [
+      {
+       "call": "814ef93d9866@88",
+       "routine": "voice",
+       "word": 9,
+       "given": {
+        "pitch": 300
+       },
+       "effect": "voice/9",
+       "volume": 127,
+       "pitch": 300
+      }
+     ]
+    },
+    {
+     "id": "says-okay-to-the-password",
+     "label": "As it says “Okay” to the password",
+     "group": "Speaking",
+     "record": {
+      "give_password": 1,
+      "give_ring_without_password": 0
+     },
+     "calls": [
+      {
+       "call": "814ef93d9866@640",
+       "routine": "voice",
+       "word": 13,
+       "given": {
+        "pitch": 300
+       },
+       "effect": "voice/13",
+       "volume": 127,
+       "pitch": 300
+      }
+     ]
+    },
+    {
+     "id": "laughs-at-a-wrong-password",
+     "label": "As it laughs at a wrong password",
+     "group": "Speaking",
+     "record": {
+      "give_password": 1,
+      "give_ring_without_password": 0
+     },
+     "calls": [
+      {
+       "call": "814ef93d9866@720",
+       "routine": "voice",
+       "word": 8,
+       "before": [
+        "byte"
+       ],
+       "given": {
+        "pitch": 300
+       },
+       "effect": "voice/8",
+       "volume": 127,
+       "pitch": 300
+      }
+     ]
+    },
+    {
+     "id": "refuses-a-wrong-password",
+     "label": "As it refuses a wrong password",
+     "group": "Speaking",
+     "record": {
+      "give_password": 1,
+      "give_ring_without_password": 0
+     },
+     "calls": [
+      {
+       "call": "814ef93d9866@720",
+       "routine": "voice",
+       "word": 14,
+       "before": [
+        "byte"
+       ],
+       "given": {
+        "pitch": 300
+       },
+       "effect": "voice/14",
+       "volume": 127,
+       "pitch": 300
+      }
+     ]
+    },
+    {
+     "id": "farts-in-its-song",
+     "label": "As it farts in its song",
+     "group": "Singing",
+     "record": {
+      "give_password": 0,
+      "give_ring_without_password": 0
+     },
+     "calls": [
+      {
+       "call": "ecea0e6ebb44@264",
+       "routine": "voice",
+       "word": 7,
+       "given": {
+        "pitch": 300
+       },
+       "effect": "voice/7",
+       "volume": 127,
+       "pitch": 300
+      }
+     ]
+    },
+    {
+     "id": "says-okay-to-the-song",
+     "label": "As it says “Okay” to its song sung back",
+     "group": "Singing",
+     "record": {
+      "give_password": 0,
+      "give_ring_without_password": 0
+     },
+     "calls": [
+      {
+       "call": "ecea0e6ebb44@980",
+       "routine": "voice",
+       "word": 13,
+       "given": {
+        "pitch": 300
+       },
+       "effect": "voice/13",
+       "volume": 127,
+       "pitch": 300
+      }
+     ]
+    },
+    {
+     "id": "refuses-the-song",
+     "label": "As it refuses its song sung wrong",
+     "group": "Singing",
+     "record": {
+      "give_password": 0,
+      "give_ring_without_password": 0
+     },
+     "calls": [
+      {
+       "call": "ecea0e6ebb44@1008",
+       "routine": "voice",
+       "word": 14,
+       "given": {
+        "pitch": 300
+       },
+       "effect": "voice/14",
+       "volume": 127,
+       "pitch": 300
+      }
+     ]
+    },
+    {
+     "id": "whistles-its-song",
+     "label": "As it whistles its song",
+     "group": "Singing",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "ecea0e6ebb44@216",
+       "routine": "seq"
+      }
+     ]
+    }
+   ]
+  },
+  "LiftMudokon": {
+   "sounds": [
+    {
+     "id": "walks",
+     "label": "As it walks",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "593ba60eb389@236",
+       "routine": "move",
+       "word": 1,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": {
+        "roll": [
+         "move/10",
+         "move/11",
+         "move/12"
+        ]
+       },
+       "volume": [
+        54,
+        58
+       ],
+       "pitch": [
+        -127,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "says-hello",
+     "label": "As it says “Hello”",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "88fa2cf00930@176",
+       "routine": "voice",
+       "word": 3,
+       "given": {
+        "pitch": 300
+       },
+       "effect": "voice/3",
+       "volume": 127,
+       "pitch": 300
+      }
+     ]
+    },
+    {
+     "id": "farts-in-its-song",
+     "label": "As it farts in its song",
+     "group": "Singing",
+     "calls": [
+      {
+       "call": "ecea0e6ebb44@264",
+       "routine": "voice",
+       "word": 7,
+       "given": {
+        "pitch": 300
+       },
+       "effect": "voice/7",
+       "volume": 127,
+       "pitch": 300
+      }
+     ]
+    },
+    {
+     "id": "says-okay-to-the-song",
+     "label": "As it says “Okay” to its song sung back",
+     "group": "Singing",
+     "calls": [
+      {
+       "call": "ecea0e6ebb44@980",
+       "routine": "voice",
+       "word": 13,
+       "given": {
+        "pitch": 300
+       },
+       "effect": "voice/13",
+       "volume": 127,
+       "pitch": 300
+      }
+     ]
+    },
+    {
+     "id": "refuses-the-song",
+     "label": "As it refuses its song sung wrong",
+     "group": "Singing",
+     "calls": [
+      {
+       "call": "ecea0e6ebb44@1008",
+       "routine": "voice",
+       "word": 14,
+       "given": {
+        "pitch": 300
+       },
+       "effect": "voice/14",
+       "volume": 127,
+       "pitch": 300
+      }
+     ]
+    },
+    {
+     "id": "whistles-its-song",
+     "label": "As it whistles its song",
+     "group": "Singing",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "ecea0e6ebb44@216",
        "routine": "seq"
       }
      ]

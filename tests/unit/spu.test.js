@@ -214,7 +214,7 @@ const named = ["ao", "ae"].flatMap((game) => {
   const banks = Object.values(opened(`sounds_${game}.json`).banks).map(opened);
   return [...new Set(banks.flatMap((bank) => bank.tones.map((tone) => tone.file)))].sort();
 });
-const SHIPPED = "7b1353bde7e6ecd7126439f48e1d51a2861fcf97";
+const SHIPPED = "faf6e0b06b1644dcccc2a0c940c24cb6b7109802";
 
 test("spu: every body the site ships decodes to the model's samples and is drawn onto the model's grid, as a digest of a line a body", () => {
   const lines = named.map((file) => {

@@ -136,7 +136,7 @@ test("soundcards.json: the sanitizer keeps it whole, it names the types its game
       else if (type !== "AbeStart") assert.ok(!placed(game, type), `${game} ${type} is placed`);
     }
   for (const s of statements) assert.ok(CARDS[s.game]?.[s.object], `${s.game} ${s.object}`);
-  assert.equal(ENTRIES.length, 474);
+  assert.equal(ENTRIES.length, 525);
 });
 
 test("soundcards.json: every call of an entry is the census's row it names, every number that row's", () => {
@@ -378,13 +378,17 @@ test("soundcards.json: a drill is held for the median stroke of the drills a car
 
 const holdsByPlace = (hold) => !!hold && typeof hold === "object" && !Object.hasOwn(hold, "stroke");
 
-// the objects a sound Abe makes with one is made beside, by type and the field a record of it holds,
-// or the makers that give it him by where they stand
-// the places a sound of Abe's is made in where the model of his class's routine answers its word by
-// the level, his laugh in Rupture Farms' return and the Board Room
+// the places a sound is made in where the level decides it, Abe's by its id and a creature's by its
+// type and id
 const BY_LEVEL = {
-  "AO laughs": ["R1", "E1", "L1", "F1", "F2", "F4", "D1", "D2", "D7", "E2"],
+  "AO laughs": ["R1", "E1", "L1", "F1", "F2", "F4", "D1", "D2", "D7", "E2"], // his routine's word by the level
   "AO laughs-back-home": ["R2", "R6"],
+  "AO Mudokon knocked-back": ["E1", "L1", "F2", "D2"],
+  "AO Mudokon knocked-back-in-rupture-farms": ["R1", "R2", "R6"],
+  "AO Mudokon falls-dead": ["E1", "L1", "F2", "D2"],
+  "AO Mudokon falls-dead-in-rupture-farms": ["R1", "R2", "R6"],
+  "AO Mudokon lands-knocked-back": ["R1", "R2", "R6"], // its motion makes it there alone
+  "AO Mudokon hits-the-floor-dead": ["R1", "R2", "R6"],
   "AO knocked-back": ["E1", "L1", "F1", "F2", "F4", "D1", "D2", "D7", "E2"],
   "AO knocked-back-in-the-factory": ["R1", "R2", "R6"],
   "AO lands-knocked-back": ["R1", "R2", "R6"],
@@ -393,6 +397,8 @@ const BY_LEVEL = {
   "AO mauled": ["E1", "F2", "F4", "D1", "D2", "D7", "E2"],
   "AO mauled-in-the-factory": ["R2"],
 };
+// the objects a sound Abe makes with one is made beside, by type and the field a record of it holds,
+// or the makers that give it him by where they stand
 const BESIDE = {
   "AO picks-up": ["RockSack", "MeatSack", "BoomMachine"],
   "AO throws": ["RockSack", "MeatSack", "BoomMachine"],
@@ -434,34 +440,41 @@ const BESIDE = {
   "AO leaps-into-a-bell": ["BellHammer"],
 };
 
-test("soundcards.json: a sound Abe makes with an object is made in the places where the console builds one", () => {
+test("soundcards.json: a sound Abe makes with an object is made in the places where the console builds one, and one a level decides in the levels it is made in", () => {
   const made = [];
-  for (const [game, { AbeStart }] of Object.entries(CARDS))
-    for (const entry of AbeStart?.sounds ?? []) {
-      const beside = BESIDE[`${game} ${entry.id}`];
-      const levelled = BY_LEVEL[`${game} ${entry.id}`];
-      if (levelled) assert.deepEqual(entry.levels, levelled, `${game} ${entry.id}`);
-      if (!beside) {
-        if (!levelled)
-          assert.equal(entry.levels, undefined, `${game} ${entry.id} is made with no object`);
-        continue;
+  const levelledIn = [];
+  for (const [game, types] of Object.entries(CARDS))
+    for (const [type, { sounds }] of Object.entries(types))
+      for (const entry of sounds) {
+        const key = type === "AbeStart" ? `${game} ${entry.id}` : `${game} ${type} ${entry.id}`;
+        const beside = BESIDE[key];
+        const levelled = BY_LEVEL[key];
+        if (levelled) {
+          assert.deepEqual(entry.levels, levelled, key);
+          levelledIn.push(key);
+        }
+        if (!beside) {
+          if (!levelled && type === "AbeStart")
+            assert.equal(entry.levels, undefined, `${key} is made with no object`);
+          continue;
+        }
+        const keys = new Set(
+          beside.flatMap((one) => {
+            const [type, record] = [one].flat();
+            const maker = CARDS[game][type];
+            const places = maker?.stands
+              ? maker.sounds.flatMap((made) =>
+                  placesOf(data[game].levels, INDEXES[game], type, made, maker.stands),
+                )
+              : placesOf(data[game].levels, INDEXES[game], type, record && { record });
+            return places.map((p) => p.key);
+          }),
+        );
+        assert.deepEqual(new Set(entry.levels), keys, key);
+        made.push(key);
       }
-      const keys = new Set(
-        beside.flatMap((one) => {
-          const [type, record] = [one].flat();
-          const maker = CARDS[game][type];
-          const places = maker?.stands
-            ? maker.sounds.flatMap((made) =>
-                placesOf(data[game].levels, INDEXES[game], type, made, maker.stands),
-              )
-            : placesOf(data[game].levels, INDEXES[game], type, record && { record });
-          return places.map((p) => p.key);
-        }),
-      );
-      assert.deepEqual(new Set(entry.levels), keys, `${game} ${entry.id}`);
-      made.push(`${game} ${entry.id}`);
-    }
   assert.deepEqual(made.sort(), Object.keys(BESIDE).sort());
+  assert.deepEqual(levelledIn.sort(), Object.keys(BY_LEVEL).sort());
 });
 
 // the moments a type's routine makes for its records of one kind alone, by a field the census does not
@@ -491,6 +504,8 @@ const PARTED = [
   ["AO", "AbeStart", ["knocked-back", "knocked-back-in-the-factory"]],
   ["AO", "AbeStart", ["crushed", "crushed-in-the-factory"], ["FallingItem"]],
   ["AO", "AbeStart", ["mauled", "mauled-in-the-factory"], BEAST],
+  ["AO", "Mudokon", ["knocked-back", "knocked-back-in-rupture-farms"]],
+  ["AO", "Mudokon", ["falls-dead", "falls-dead-in-rupture-farms"]],
 ];
 
 test("soundcards.json: a moment the level parts by its knock names every place it is made in once between its entries, wherever its maker stands, or what it is made beside", () => {
@@ -739,10 +754,14 @@ test("soundcards.json: labels, groups and makers' names read as plain words with
 // the calls, each with its word, of every entry of a card that quotes the same words as another of
 // the card, so that two such entries' calls swapped fail
 const SAID_AT = {
+  "AO Mudokon says-hello": ["0c407859eb77@208 3"],
+  "AO Mudokon says-hello-back": ["0c407859eb77@2888 3"],
   "AO MenuController hello": ["013501a1f9d2@44 3"],
   "AO MenuController page-hello": ["e18b4f4d0a64@1208 3"],
   "AO MenuController follow-me": ["e509b0b80888@388 4"],
   "AO MenuController page-follow-me": ["e18b4f4d0a64@1040 4"],
+  "AO RingMudokon says-okay-to-the-password": ["814ef93d9866@640 13"],
+  "AO RingMudokon says-okay-to-the-song": ["ecea0e6ebb44@980 13"],
 };
 
 test("soundcards.json: a sound that says words of the game's speech quotes them in its label, and quotes no others, two of a card that quote the same words each its own calls", () => {
