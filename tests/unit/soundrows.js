@@ -155,15 +155,23 @@ function classed(s, row, untold) {
   if (!pitch) return false;
   if (row.joint) {
     const of = (what) => (what === "word" ? s.word : (given[what] ?? 0));
-    if (!row.joint.values.some((values) => row.joint.of.every((what, k) => of(what) === values[k])))
+    if (
+      !row.joint.values.some((values) => row.joint.of.every((what, k) => says(values[k], of(what))))
+    )
       return false;
   }
   const rolled = [s.word, given.volume, given.pitch].filter(Array.isArray);
   const order = ordered([...(s.before ?? []), ...rolled, ...(byte ? ["byte"] : [])]);
   const orders = "dice" in row ? row.dice : [[]];
-  if (orders === null) return untold && !order.length;
+  if (orders === null) return untold && own(order, [row.word, row.volume, row.pitch]);
   return orders.some((taken) => isDeepStrictEqual(taken, order));
 }
+// whether every roll a statement takes is one its row makes among its own arguments, each of the
+// row's taken once
+const own = (order, made) => {
+  const rolls = made.flatMap(oneOf).filter((v) => typeof v === "string");
+  return order.every((taken) => rolls.includes(taken) && !!rolls.splice(rolls.indexOf(taken), 1));
+};
 // the dice's order a statement takes them in: its rolls by their ends and each byte it reads
 const ordered = (dice) =>
   dice.flatMap((d) =>
@@ -171,7 +179,8 @@ const ordered = (dice) =>
   );
 // whether a statement is a row's call in everything it says, a number the row's own, or worked out of
 // what the statement says its loads hold, or else as made; a row whose dice the census cannot tell
-// holds none, or where `untold` one that takes no dice
+// holds none, or where `untold` one that rolls only what the row makes among its own arguments, and
+// each of those once
 export function fits(s, row, effects, untold = false) {
   if (!row.owners.some((owner) => owner.split(": ")[0] === s.object)) return false;
   if (s.word !== undefined) return row.routine === s.routine && classed(s, row, untold);
@@ -203,6 +212,6 @@ export function fits(s, row, effects, untold = false) {
   ];
   const order = ordered(dice);
   const orders = "dice" in row ? row.dice : [[]];
-  if (orders === null) return untold && !order.length;
+  if (orders === null) return untold && own(order, [row.effect, row.volume, row.pitch]);
   return orders.some((taken) => isDeepStrictEqual(taken, order));
 }

@@ -438,6 +438,10 @@ test("soundcalls: a call fits a row whose effect the dice pick by the rows the t
     "the effect's roll after the volume's",
   );
   not({ ...flies, pitch: 0 }, flap, "a pitch not the rows' own");
+  assert.ok(
+    fits(flies, { ...flap, dice: null }, OWN, true),
+    "its rows and volume rolled among its own arguments, where the census cannot tell the dice",
+  );
   const bite = {
     owners: ["Scrab: under update"],
     routine: "plain",
@@ -590,10 +594,25 @@ test("soundcalls: a call of a class's routine fits a row by its word, all else i
   const stamp = { ...s, routine: "scrab", word: 6, effect: "scrab/6" };
   is({ ...stamp, given: { volume: [40, 50], pitch: 32767 } }, scrab, "a roll its caller hands");
   not({ ...stamp, given: { volume: 40, pitch: 32767 } }, scrab, "a number where it rolls");
-  not(
+  is(
     { ...stamp, given: { volume: [40, 50], pitch: 32767 } },
     { ...scrab, dice: null },
-    "a roll where the census cannot tell the caller's dice",
+    "a roll the row makes among its arguments, where the census cannot tell the caller's dice",
+  );
+  not(
+    { ...stamp, before: [[0, 100]], given: { volume: [40, 50], pitch: 32767 } },
+    { ...scrab, dice: null },
+    "a roll before the call, where it cannot tell them",
+  );
+  not(
+    { ...stamp, before: [[40, 50]], given: { volume: [40, 50], pitch: 32767 } },
+    { ...scrab, dice: null },
+    "a roll before the call of ends the row rolls once",
+  );
+  is(
+    { ...s, word: [13, 14] },
+    { ...rolled, dice: null },
+    "a roll of words the row makes, where it cannot tell them",
   );
   for (const g of GAMES)
     assert.ok(
