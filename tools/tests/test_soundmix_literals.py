@@ -192,7 +192,7 @@ class PortLiterals(Literals):
         among = effect if isinstance(effect, dict) else {}
         return ([spanned(call["before"][-1])] if "parted" in among else []) + \
             ([([0], [len(among["roll"]) - 1])] if "roll" in among else []) + \
-            [spanned(v) for v in [call.get("volume")] if ranged(v)] + \
+            [spanned(v) for v in [call.get("volume", call.get("left"))] if ranged(v)] + \
             ([([0], [len(among["of"]) - 1])] if "of" in among and "parted" not in among else []) + \
             [spanned(v) for v in [pitch] if ranged(v)] + \
             ([([0], [len(pitch["of"]) - 1])] if isinstance(pitch, dict) and "of" in pitch else [])
@@ -202,12 +202,14 @@ class PortLiterals(Literals):
         """[(the effect, the volume, the pitch or None, the sides or None)] a press asks of an entry's calls on
         dice of its own, each volume rolled where it is a roll and then its pitch as the player settles it, or the
         one of its values the next byte names, a call at two sides, a class's routine's among them, with its
-        sides"""
+        sides, rolled once for both where they are a roll"""
         dice = itertools.cycle(dice)
         out = []
         for call in calls:
             sided = "left" in call
-            volume, pitch, effect = 0 if sided else call["volume"], call.get("pitch", 0), call["effect"]
+            rolled = sided and isinstance(call["left"], list)
+            volume = (call["left"] if rolled else 0) if sided else call["volume"]
+            pitch, effect = call.get("pitch", 0), call["effect"]
             among = effect if isinstance(effect, dict) else {}
             came = cls.rolled(*call["before"][-1], dice) if "parted" in among else None
             if "roll" in among:
@@ -220,7 +222,8 @@ class PortLiterals(Literals):
             else:
                 low, high = pitch if isinstance(pitch, list) else (pitch, pitch)
                 to = cls.rolled(low, high, dice) if low or high else None
-            out.append((effect, loud, to, [call["left"], call["right"]] if sided else None))
+            out.append((effect, 0 if sided else loud, to,
+                        ([loud, loud] if rolled else [call["left"], call["right"]]) if sided else None))
         return out
 
     @staticmethod

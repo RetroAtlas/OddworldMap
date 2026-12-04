@@ -115,13 +115,19 @@ function sanitizeCall(c) {
   if (![call, routine].every(word) || !(one ? soundId(effect) : among(effect, before))) return null;
   if (picked !== undefined && !(picked === true && one)) return null;
   if (named !== undefined && !(word(named) && one)) return null;
-  // a class's routine is handed a word, or a roll of words, and plays its rows through a player
+  // a class's routine is handed a word, or a roll of words, and plays its rows through a player, at
+  // two sides that are one roll where its volume is rolled
   const classed = !MAIN.includes(routine);
   const words = byte(said) || (ends(said) && said.every(byte));
   if (classed ? !(CLASS.test(routine) && words) : said !== undefined) return null;
   if (also !== undefined && !(classed && handed(also))) return null;
   const sided = routine === "sided" || (classed && left !== undefined);
-  if (sided ? volume !== undefined || ![left, right].every(Number.isInteger) : !given(volume))
+  const both = classed && ends(left) && ends(right) && left.every((v, k) => v === right[k]);
+  if (
+    sided
+      ? volume !== undefined || !([left, right].every(Number.isInteger) || both)
+      : !given(volume)
+  )
     return null;
   if (!sided && (left !== undefined || right !== undefined)) return null;
   if (pitch !== undefined && !given(pitch) && !pick(pitch) && !(classed && fielded(pitch)))

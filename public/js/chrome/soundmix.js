@@ -175,7 +175,7 @@ export function asking(sounds, game, bank, types, held = null) {
 // its effect where the dice pick it, the roll that parts two and the engine's roll between rows ahead
 // of the volume's and a byte after it, its volume rolled where it is a roll, then its pitch as the
 // player settles it, or the one of its values a byte names, a call at two sides, a class's routine's
-// at the player at two sides among them, with its two sides
+// at the player at two sides among them, with its two sides, rolled once for both where they are a roll
 export function pressed(calls, rnd) {
   const st = { tick: 0, seed: 0, sounds: [] };
   for (const call of calls) {
@@ -183,17 +183,17 @@ export function pressed(calls, rnd) {
     const came = effect.parted === undefined ? null : randomRange(st, rnd, ...call.before.at(-1));
     const rolled = effect.roll?.[randomRange(st, rnd, 0, effect.roll.length - 1)];
     const sided = left !== undefined;
-    const volume = sided ? 0 : call.volume;
+    const volume = sided ? (Array.isArray(left) ? left : 0) : call.volume;
     const loud = Array.isArray(volume) ? randomRange(st, rnd, ...volume) : volume;
     const named = !effect.of
       ? (rolled ?? effect)
       : came === null
         ? effect.of[rnd() % effect.of.length]
         : effect.of[came < effect.parted ? 0 : 1];
-    sound(st, rnd, { effect: named, volume: loud, pitch: pitch?.of ? 0 : pitch });
+    sound(st, rnd, { effect: named, volume: sided ? 0 : loud, pitch: pitch?.of ? 0 : pitch });
     const asked = st.sounds.at(-1);
     if (pitch?.of) asked.pitch = pitch.of[rnd() % pitch.of.length];
-    if (sided) asked.sides = [left, right];
+    if (sided) asked.sides = Array.isArray(left) ? [loud, loud] : [left, right];
   }
   return st.sounds;
 }

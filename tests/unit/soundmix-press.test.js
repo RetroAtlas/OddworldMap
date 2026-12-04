@@ -73,6 +73,17 @@ test("soundmix: a press picks an effect the dice pick among several, by the engi
   );
 });
 
+test("soundmix: a press rolls a class's call's two sides once where they are one roll, as the routine keys the volume it is handed at both", () => {
+  const step = { routine: "scrab", word: 6, effect: "scrab/6", left: [40, 50], right: [40, 50] };
+  const dice =
+    (...bytes) =>
+    () =>
+      bytes.shift();
+  assert.deepEqual(pressed([{ ...step, pitch: 0 }], dice(7)), [
+    { effect: "scrab/6", tick: 0, volume: 0, pitch: null, sides: [47, 47] },
+  ]);
+});
+
 // dice that answer a press's rolls in turn, round and round
 const rolls = (dice) => {
   let n = 0;
@@ -92,10 +103,10 @@ const spanned = ([a, b]) => {
 };
 const ranged = (v) => Array.isArray(v) && v[0] !== v[1];
 const picks = (values) => [[0], [values.length - 1]];
-const ends = ({ effect, before, volume, pitch }) => [
+const ends = ({ effect, before, volume, left, pitch }) => [
   ...(effect.parted === undefined ? [] : [spanned(before.at(-1))]),
   ...(effect.roll ? [picks(effect.roll)] : []),
-  ...[volume].filter(ranged).map(spanned),
+  ...[volume ?? left].filter(ranged).map(spanned),
   ...(effect.of && effect.parted === undefined ? [picks(effect.of)] : []),
   ...[pitch].filter(ranged).map(spanned),
   ...(pitch?.of ? [picks(pitch.of)] : []),

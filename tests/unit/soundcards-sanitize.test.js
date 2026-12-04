@@ -302,6 +302,15 @@ test("soundcards: the sanitizer keeps a call of a class's routine whole, its wor
     given: { volume: [20, 50], pitch: -300, hero: true, controlled: true, invisible: true },
   };
   const flown = { ...sided, routine: "sligmove", given: { speed: [3, 4], steps: 13 } };
+  const stepped = {
+    ...sided,
+    routine: "scrab",
+    word: 6,
+    effect: "scrab/6",
+    given: { volume: [40, 50] },
+    left: [40, 50],
+    right: [40, 50],
+  };
   const answered = { ...spoken, pitch: { field: "voice_pitch", else: 222 } };
   const made = { ...spoken, routine: "sligspeak", pitch: { of: [-90, -45, 0, 45, 90] } };
   const plain = { ...spoken, routine: "move", word: 9, effect: "AbeGenericMovement", volume: 35 };
@@ -309,7 +318,9 @@ test("soundcards: the sanitizer keeps a call of a class's routine whole, its wor
   const whole = {
     AO: {
       UXB: {
-        sounds: [entry("spoken", [spoken, walked, sided, handed, flown, answered, made, plain])],
+        sounds: [
+          entry("spoken", [spoken, walked, sided, handed, flown, answered, made, plain, stepped]),
+        ],
       },
     },
   };
@@ -335,6 +346,12 @@ test("soundcards: the sanitizer keeps a call of a class's routine whole, its wor
       "a main table's call given",
     ],
     [{ ...sided, volume: 90 }, "two sides and a volume"],
+    [{ ...stepped, right: [40, 49] }, "two sides rolled apart"],
+    [{ ...stepped, left: 40 }, "one side rolled and one not"],
+    [
+      { call: "s@4", routine: "sided", effect: "Door", left: [40, 50], right: [40, 50], pitch: 0 },
+      "a main table's two sides rolled",
+    ],
     [{ ...sided, left: undefined }, "one side"],
     [{ ...answered, pitch: { field: "voice_pitch" } }, "a field with no default"],
     [{ ...answered, pitch: { field: "voice_pitch", else: "222" } }, "a default no number"],
