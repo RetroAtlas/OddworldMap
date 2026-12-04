@@ -359,7 +359,7 @@ const swept = (sounds) =>
     }),
   );
 const LAW = {
-  AO: "14f3bb5b005a6541ccc40285122d98ea51d0b137",
+  AO: "9d6376d03033d0aa81a55b3062ef22bfa4bcb0ea",
   AE: "60ac6102ceb731cfee40cc108a86142879215a71",
 };
 // pairs chosen for what they exercise, each told as above, or none where the row keys nothing: a hum

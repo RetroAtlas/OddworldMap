@@ -216,7 +216,7 @@ function pressLines(cards) {
       }
   return lines;
 }
-const PRESSED = "9f826e2c20f60018ca6f8869936a47b71c26acd1";
+const PRESSED = "158c185412c07bf4845e0006afca9f5c741f82af";
 // presses chosen for what they exercise, each told as a line above: the hum at either end of its
 // rolls, in a bank that plays the long body and in the one that plays the short, a tick sent to the
 // reverb and one kept dry, Exoddus's blip, which asks for its row's own volume, a fire held for its
@@ -377,10 +377,14 @@ test("soundmix: a sound the catalogue says the game makes as it makes another pr
     "AO Mudokon leaps 11",
     "AO Mudokon knocked-back-in-rupture-farms 11",
     "AO Mudokon says-hello-back 12",
+    "AO Paramite turns 2",
     "AO Slig falls-to-its-death 8",
     "AO Slig knocked-back-in-rupture-farms 11",
     "AO Slig hits-the-floor-knocked-back 11",
     "AO Slig cries-help-taken-over 8",
+    "AO Slog growls-over-its-food 5",
+    "AO Slog barks-angrily 5",
+    "AO Slog raises-its-head 5",
     "AO bullet hits-from-behind 10",
     "AO shrykull roars-over 3",
     "AE BirdPortal as-it-opens-to-let-abe-out 13",
