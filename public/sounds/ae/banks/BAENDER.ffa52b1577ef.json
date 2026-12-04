@@ -1,7 +1,7 @@
 {
  "format": 4,
  "game": "AE",
- "bank": "SVENDER",
+ "bank": "BAENDER",
  "tones": [
   {
    "priority": 127,
@@ -23,7 +23,7 @@
    "adsr1": 33023,
    "adsr2": 52907,
    "program": 0,
-   "body": 9,
+   "body": 8,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -88,6 +88,34 @@
    "repeat": false
   },
   {
+   "priority": 127,
+   "mode": 4,
+   "volume": 100,
+   "pan": 64,
+   "centre": 73,
+   "shift": 0,
+   "key_min": 73,
+   "key_max": 73,
+   "vibrato_width": 0,
+   "vibrato_time": 0,
+   "portamento_width": 0,
+   "portamento_time": 0,
+   "bend_min": 127,
+   "bend_max": 127,
+   "reserved1": 177,
+   "reserved2": 178,
+   "adsr1": 33023,
+   "adsr2": 24574,
+   "program": 0,
+   "body": 5,
+   "reserved3": 192,
+   "reserved4": 193,
+   "reserved5": 194,
+   "reserved6": 195,
+   "file": "sounds/ae/2af77889bef7.vb",
+   "repeat": false
+  },
+  {
    "priority": 126,
    "mode": 4,
    "volume": 127,
@@ -116,6 +144,34 @@
    "repeat": false
   },
   {
+   "priority": 125,
+   "mode": 4,
+   "volume": 127,
+   "pan": 64,
+   "centre": 63,
+   "shift": 0,
+   "key_min": 51,
+   "key_max": 51,
+   "vibrato_width": 0,
+   "vibrato_time": 0,
+   "portamento_width": 0,
+   "portamento_time": 0,
+   "bend_min": 127,
+   "bend_max": 127,
+   "reserved1": 177,
+   "reserved2": 178,
+   "adsr1": 33023,
+   "adsr2": 24542,
+   "program": 1,
+   "body": 125,
+   "reserved3": 192,
+   "reserved4": 193,
+   "reserved5": 194,
+   "reserved6": 195,
+   "file": "sounds/ae/8d58ab205d36.vb",
+   "repeat": false
+  },
+  {
    "priority": 127,
    "mode": 4,
    "volume": 127,
@@ -133,9 +189,9 @@
    "reserved1": 177,
    "reserved2": 178,
    "adsr1": 33023,
-   "adsr2": 24518,
+   "adsr2": 24523,
    "program": 1,
-   "body": 137,
+   "body": 126,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -163,7 +219,7 @@
    "adsr1": 33023,
    "adsr2": 57318,
    "program": 1,
-   "body": 126,
+   "body": 14,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -191,7 +247,7 @@
    "adsr1": 33023,
    "adsr2": 24574,
    "program": 2,
-   "body": 16,
+   "body": 19,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -219,7 +275,7 @@
    "adsr1": 33023,
    "adsr2": 24574,
    "program": 2,
-   "body": 16,
+   "body": 19,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -247,7 +303,7 @@
    "adsr1": 33023,
    "adsr2": 24573,
    "program": 2,
-   "body": 17,
+   "body": 20,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -259,8 +315,8 @@
    "priority": 127,
    "mode": 4,
    "volume": 127,
-   "pan": 74,
-   "centre": 45,
+   "pan": 44,
+   "centre": 50,
    "shift": 0,
    "key_min": 38,
    "key_max": 38,
@@ -273,9 +329,9 @@
    "reserved1": 177,
    "reserved2": 178,
    "adsr1": 33023,
-   "adsr2": 24542,
+   "adsr2": 24574,
    "program": 2,
-   "body": 139,
+   "body": 21,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -301,9 +357,9 @@
    "reserved1": 177,
    "reserved2": 178,
    "adsr1": 33023,
-   "adsr2": 24542,
+   "adsr2": 24574,
    "program": 2,
-   "body": 17,
+   "body": 20,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -331,7 +387,7 @@
    "adsr1": 33023,
    "adsr2": 24518,
    "program": 2,
-   "body": 138,
+   "body": 22,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -387,7 +443,7 @@
    "adsr1": 33023,
    "adsr2": 57323,
    "program": 2,
-   "body": 12,
+   "body": 15,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -415,7 +471,7 @@
    "adsr1": 33023,
    "adsr2": 57323,
    "program": 2,
-   "body": 13,
+   "body": 16,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -443,7 +499,7 @@
    "adsr1": 33023,
    "adsr2": 57323,
    "program": 2,
-   "body": 14,
+   "body": 17,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -471,12 +527,12 @@
    "adsr1": 33023,
    "adsr2": 57342,
    "program": 3,
-   "body": 23,
+   "body": 28,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ae/40002ad3c72c.vb",
+   "file": "sounds/ae/0a27dfe8f5fe.vb",
    "repeat": false
   },
   {
@@ -499,12 +555,12 @@
    "adsr1": 42495,
    "adsr2": 57342,
    "program": 3,
-   "body": 23,
+   "body": 28,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ae/40002ad3c72c.vb",
+   "file": "sounds/ae/0a27dfe8f5fe.vb",
    "repeat": false
   },
   {
@@ -527,12 +583,12 @@
    "adsr1": 43775,
    "adsr2": 57342,
    "program": 3,
-   "body": 23,
+   "body": 28,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ae/40002ad3c72c.vb",
+   "file": "sounds/ae/0a27dfe8f5fe.vb",
    "repeat": false
   },
   {
@@ -555,12 +611,12 @@
    "adsr1": 33023,
    "adsr2": 24574,
    "program": 3,
-   "body": 22,
+   "body": 27,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ae/3bcc19ad7674.vb",
+   "file": "sounds/ae/3fbcddf5753f.vb",
    "repeat": false
   },
   {
@@ -583,12 +639,12 @@
    "adsr1": 33023,
    "adsr2": 24574,
    "program": 3,
-   "body": 19,
+   "body": 24,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ae/8f87116483f3.vb",
+   "file": "sounds/ae/c9b0d8849aa5.vb",
    "repeat": false
   },
   {
@@ -611,12 +667,12 @@
    "adsr1": 33023,
    "adsr2": 24542,
    "program": 3,
-   "body": 18,
+   "body": 23,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ae/639f089990be.vb",
+   "file": "sounds/ae/97c54c4c034f.vb",
    "repeat": false
   },
   {
@@ -639,12 +695,12 @@
    "adsr1": 33023,
    "adsr2": 24518,
    "program": 3,
-   "body": 25,
+   "body": 30,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ae/fe0703b0ae7f.vb",
+   "file": "sounds/ae/1191b141ccdc.vb",
    "repeat": false
   },
   {
@@ -667,12 +723,12 @@
    "adsr1": 33023,
    "adsr2": 57342,
    "program": 3,
-   "body": 24,
+   "body": 29,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ae/08a37aeea2da.vb",
+   "file": "sounds/ae/af541027c579.vb",
    "repeat": false
   },
   {
@@ -693,9 +749,9 @@
    "reserved1": 177,
    "reserved2": 178,
    "adsr1": 33023,
-   "adsr2": 24518,
+   "adsr2": 57318,
    "program": 3,
-   "body": 135,
+   "body": 104,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -721,9 +777,9 @@
    "reserved1": 177,
    "reserved2": 178,
    "adsr1": 33023,
-   "adsr2": 24518,
+   "adsr2": 57318,
    "program": 3,
-   "body": 136,
+   "body": 105,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -751,7 +807,7 @@
    "adsr1": 33023,
    "adsr2": 24574,
    "program": 3,
-   "body": 20,
+   "body": 25,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -779,12 +835,12 @@
    "adsr1": 33023,
    "adsr2": 57342,
    "program": 3,
-   "body": 21,
+   "body": 26,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ae/d315f0f3cbb9.vb",
+   "file": "sounds/ae/8566a2ddbeeb.vb",
    "repeat": false
   },
   {
@@ -807,7 +863,7 @@
    "adsr1": 33023,
    "adsr2": 57342,
    "program": 3,
-   "body": 10,
+   "body": 11,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -835,12 +891,12 @@
    "adsr1": 44287,
    "adsr2": 57342,
    "program": 3,
-   "body": 21,
+   "body": 26,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ae/d315f0f3cbb9.vb",
+   "file": "sounds/ae/8566a2ddbeeb.vb",
    "repeat": false
   },
   {
@@ -863,7 +919,7 @@
    "adsr1": 33023,
    "adsr2": 57323,
    "program": 4,
-   "body": 33,
+   "body": 32,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -947,96 +1003,12 @@
    "adsr1": 33023,
    "adsr2": 24550,
    "program": 5,
-   "body": 34,
+   "body": 33,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
    "file": "sounds/ae/20eb5b074dc1.vb",
-   "repeat": false
-  },
-  {
-   "priority": 127,
-   "mode": 4,
-   "volume": 127,
-   "pan": 64,
-   "centre": 87,
-   "shift": 4,
-   "key_min": 59,
-   "key_max": 59,
-   "vibrato_width": 0,
-   "vibrato_time": 0,
-   "portamento_width": 0,
-   "portamento_time": 0,
-   "bend_min": 127,
-   "bend_max": 127,
-   "reserved1": 177,
-   "reserved2": 178,
-   "adsr1": 33023,
-   "adsr2": 24518,
-   "program": 5,
-   "body": 35,
-   "reserved3": 192,
-   "reserved4": 193,
-   "reserved5": 194,
-   "reserved6": 195,
-   "file": "sounds/ae/168700c29ab5.vb",
-   "repeat": false
-  },
-  {
-   "priority": 126,
-   "mode": 4,
-   "volume": 127,
-   "pan": 64,
-   "centre": 48,
-   "shift": 0,
-   "key_min": 36,
-   "key_max": 36,
-   "vibrato_width": 0,
-   "vibrato_time": 0,
-   "portamento_width": 0,
-   "portamento_time": 0,
-   "bend_min": 127,
-   "bend_max": 127,
-   "reserved1": 177,
-   "reserved2": 178,
-   "adsr1": 33023,
-   "adsr2": 57327,
-   "program": 6,
-   "body": 100,
-   "reserved3": 192,
-   "reserved4": 193,
-   "reserved5": 194,
-   "reserved6": 195,
-   "file": "sounds/ae/3c85eb286469.vb",
-   "repeat": false
-  },
-  {
-   "priority": 99,
-   "mode": 4,
-   "volume": 127,
-   "pan": 64,
-   "centre": 61,
-   "shift": 0,
-   "key_min": 37,
-   "key_max": 37,
-   "vibrato_width": 0,
-   "vibrato_time": 0,
-   "portamento_width": 0,
-   "portamento_time": 0,
-   "bend_min": 127,
-   "bend_max": 127,
-   "reserved1": 177,
-   "reserved2": 178,
-   "adsr1": 33023,
-   "adsr2": 57325,
-   "program": 6,
-   "body": 102,
-   "reserved3": 192,
-   "reserved4": 193,
-   "reserved5": 194,
-   "reserved6": 195,
-   "file": "sounds/ae/769aaffc9d78.vb",
    "repeat": false
   },
   {
@@ -1059,7 +1031,7 @@
    "adsr1": 33023,
    "adsr2": 24518,
    "program": 7,
-   "body": 36,
+   "body": 152,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -1087,7 +1059,7 @@
    "adsr1": 33023,
    "adsr2": 57318,
    "program": 9,
-   "body": 41,
+   "body": 35,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -1113,9 +1085,9 @@
    "reserved1": 177,
    "reserved2": 178,
    "adsr1": 33023,
-   "adsr2": 57318,
+   "adsr2": 24518,
    "program": 9,
-   "body": 41,
+   "body": 35,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -1143,7 +1115,7 @@
    "adsr1": 33023,
    "adsr2": 57318,
    "program": 9,
-   "body": 44,
+   "body": 37,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -1171,7 +1143,7 @@
    "adsr1": 45311,
    "adsr2": 57318,
    "program": 9,
-   "body": 45,
+   "body": 38,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -1199,7 +1171,7 @@
    "adsr1": 33023,
    "adsr2": 57318,
    "program": 9,
-   "body": 42,
+   "body": 36,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -1227,7 +1199,7 @@
    "adsr1": 33023,
    "adsr2": 57318,
    "program": 9,
-   "body": 46,
+   "body": 39,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -1255,7 +1227,7 @@
    "adsr1": 33023,
    "adsr2": 57319,
    "program": 10,
-   "body": 56,
+   "body": 49,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -1283,7 +1255,7 @@
    "adsr1": 33023,
    "adsr2": 57319,
    "program": 10,
-   "body": 56,
+   "body": 49,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -1311,7 +1283,7 @@
    "adsr1": 33023,
    "adsr2": 24555,
    "program": 10,
-   "body": 9,
+   "body": 8,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -1324,10 +1296,10 @@
    "mode": 4,
    "volume": 127,
    "pan": 64,
-   "centre": 71,
+   "centre": 84,
    "shift": 0,
-   "key_min": 59,
-   "key_max": 59,
+   "key_min": 48,
+   "key_max": 48,
    "vibrato_width": 0,
    "vibrato_time": 0,
    "portamento_width": 0,
@@ -1337,14 +1309,98 @@
    "reserved1": 177,
    "reserved2": 178,
    "adsr1": 33023,
-   "adsr2": 24518,
+   "adsr2": 57318,
    "program": 10,
-   "body": 53,
+   "body": 42,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ae/6c86034a4733.vb",
+   "file": "sounds/ae/0c11a8dbeaa4.vb",
+   "repeat": false
+  },
+  {
+   "priority": 127,
+   "mode": 4,
+   "volume": 127,
+   "pan": 64,
+   "centre": 84,
+   "shift": 0,
+   "key_min": 60,
+   "key_max": 60,
+   "vibrato_width": 0,
+   "vibrato_time": 0,
+   "portamento_width": 0,
+   "portamento_time": 0,
+   "bend_min": 127,
+   "bend_max": 127,
+   "reserved1": 177,
+   "reserved2": 178,
+   "adsr1": 33023,
+   "adsr2": 24574,
+   "program": 10,
+   "body": 41,
+   "reserved3": 192,
+   "reserved4": 193,
+   "reserved5": 194,
+   "reserved6": 195,
+   "file": "sounds/ae/bb459b64cf98.vb",
+   "repeat": false
+  },
+  {
+   "priority": 127,
+   "mode": 4,
+   "volume": 127,
+   "pan": 64,
+   "centre": 72,
+   "shift": 106,
+   "key_min": 61,
+   "key_max": 61,
+   "vibrato_width": 0,
+   "vibrato_time": 0,
+   "portamento_width": 0,
+   "portamento_time": 0,
+   "bend_min": 127,
+   "bend_max": 127,
+   "reserved1": 177,
+   "reserved2": 178,
+   "adsr1": 33023,
+   "adsr2": 24559,
+   "program": 10,
+   "body": 40,
+   "reserved3": 192,
+   "reserved4": 193,
+   "reserved5": 194,
+   "reserved6": 195,
+   "file": "sounds/ae/617e4d83830b.vb",
+   "repeat": false
+  },
+  {
+   "priority": 127,
+   "mode": 4,
+   "volume": 127,
+   "pan": 64,
+   "centre": 93,
+   "shift": 0,
+   "key_min": 63,
+   "key_max": 63,
+   "vibrato_width": 0,
+   "vibrato_time": 0,
+   "portamento_width": 0,
+   "portamento_time": 0,
+   "bend_min": 127,
+   "bend_max": 127,
+   "reserved1": 177,
+   "reserved2": 178,
+   "adsr1": 33023,
+   "adsr2": 57318,
+   "program": 10,
+   "body": 44,
+   "reserved3": 192,
+   "reserved4": 193,
+   "reserved5": 194,
+   "reserved6": 195,
+   "file": "sounds/ae/41d6f62cfe43.vb",
    "repeat": false
   },
   {
@@ -1367,12 +1423,40 @@
    "adsr1": 33023,
    "adsr2": 57318,
    "program": 10,
-   "body": 52,
+   "body": 45,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
    "file": "sounds/ae/343f2d245534.vb",
+   "repeat": false
+  },
+  {
+   "priority": 127,
+   "mode": 4,
+   "volume": 127,
+   "pan": 64,
+   "centre": 89,
+   "shift": 0,
+   "key_min": 65,
+   "key_max": 65,
+   "vibrato_width": 0,
+   "vibrato_time": 0,
+   "portamento_width": 0,
+   "portamento_time": 0,
+   "bend_min": 127,
+   "bend_max": 127,
+   "reserved1": 177,
+   "reserved2": 178,
+   "adsr1": 33023,
+   "adsr2": 24518,
+   "program": 10,
+   "body": 47,
+   "reserved3": 192,
+   "reserved4": 193,
+   "reserved5": 194,
+   "reserved6": 195,
+   "file": "sounds/ae/2aa8bd6b4dba.vb",
    "repeat": false
   },
   {
@@ -1395,7 +1479,7 @@
    "adsr1": 33023,
    "adsr2": 24518,
    "program": 10,
-   "body": 55,
+   "body": 48,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -1406,113 +1490,29 @@
   {
    "priority": 127,
    "mode": 4,
-   "volume": 110,
-   "pan": 0,
-   "centre": 72,
-   "shift": 90,
-   "key_min": 36,
-   "key_max": 60,
-   "vibrato_width": 0,
-   "vibrato_time": 0,
-   "portamento_width": 0,
-   "portamento_time": 0,
-   "bend_min": 0,
-   "bend_max": 0,
-   "reserved1": 177,
-   "reserved2": 178,
-   "adsr1": 33023,
-   "adsr2": 57327,
-   "program": 18,
-   "body": 56,
-   "reserved3": 192,
-   "reserved4": 193,
-   "reserved5": 194,
-   "reserved6": 195,
-   "file": "sounds/ae/f7754b25f7c8.vb",
-   "repeat": false
-  },
-  {
-   "priority": 127,
-   "mode": 4,
-   "volume": 110,
-   "pan": 127,
-   "centre": 72,
-   "shift": 97,
-   "key_min": 36,
-   "key_max": 60,
-   "vibrato_width": 0,
-   "vibrato_time": 0,
-   "portamento_width": 0,
-   "portamento_time": 0,
-   "bend_min": 0,
-   "bend_max": 0,
-   "reserved1": 177,
-   "reserved2": 178,
-   "adsr1": 33023,
-   "adsr2": 57327,
-   "program": 18,
-   "body": 56,
-   "reserved3": 192,
-   "reserved4": 193,
-   "reserved5": 194,
-   "reserved6": 195,
-   "file": "sounds/ae/f7754b25f7c8.vb",
-   "repeat": false
-  },
-  {
-   "priority": 2,
-   "mode": 4,
    "volume": 127,
-   "pan": 0,
-   "centre": 72,
-   "shift": 0,
-   "key_min": 36,
-   "key_max": 36,
-   "vibrato_width": 0,
-   "vibrato_time": 0,
-   "portamento_width": 0,
-   "portamento_time": 0,
-   "bend_min": 12,
-   "bend_max": 12,
-   "reserved1": 177,
-   "reserved2": 178,
-   "adsr1": 33023,
-   "adsr2": 57342,
-   "program": 19,
-   "body": 101,
-   "reserved3": 192,
-   "reserved4": 193,
-   "reserved5": 194,
-   "reserved6": 195,
-   "file": "sounds/ae/bc0c3fe32b3e.vb",
-   "repeat": false
-  },
-  {
-   "priority": 2,
-   "mode": 4,
-   "volume": 127,
-   "pan": 127,
-   "centre": 96,
-   "shift": 0,
+   "pan": 64,
+   "centre": 90,
+   "shift": 57,
    "key_min": 60,
    "key_max": 60,
    "vibrato_width": 0,
    "vibrato_time": 0,
    "portamento_width": 0,
    "portamento_time": 0,
-   "bend_min": 12,
-   "bend_max": 12,
+   "bend_min": 127,
+   "bend_max": 127,
    "reserved1": 177,
    "reserved2": 178,
    "adsr1": 33023,
-   "adsr2": 57342,
-   "program": 19,
-   "body": 101,
+   "adsr2": 24518,
+   "program": 18,
+   "body": 163,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
-   "file": "sounds/ae/bc0c3fe32b3e.vb",
+   "file": "sounds/ae/c4cdb4fe14ca.vb",
    "repeat": false
   },
   {
@@ -1535,7 +1535,7 @@
    "adsr1": 33023,
    "adsr2": 24542,
    "program": 23,
-   "body": 78,
+   "body": 87,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -1563,7 +1563,7 @@
    "adsr1": 33023,
    "adsr2": 24542,
    "program": 23,
-   "body": 90,
+   "body": 99,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -1591,7 +1591,7 @@
    "adsr1": 33023,
    "adsr2": 24542,
    "program": 23,
-   "body": 91,
+   "body": 100,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -1619,12 +1619,40 @@
    "adsr1": 33023,
    "adsr2": 24542,
    "program": 23,
-   "body": 86,
+   "body": 95,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
    "file": "sounds/ae/aec609da18b7.vb",
+   "repeat": false
+  },
+  {
+   "priority": 127,
+   "mode": 4,
+   "volume": 127,
+   "pan": 64,
+   "centre": 98,
+   "shift": 57,
+   "key_min": 68,
+   "key_max": 68,
+   "vibrato_width": 0,
+   "vibrato_time": 0,
+   "portamento_width": 0,
+   "portamento_time": 0,
+   "bend_min": 127,
+   "bend_max": 127,
+   "reserved1": 177,
+   "reserved2": 178,
+   "adsr1": 33023,
+   "adsr2": 24542,
+   "program": 23,
+   "body": 88,
+   "reserved3": 192,
+   "reserved4": 193,
+   "reserved5": 194,
+   "reserved6": 195,
+   "file": "sounds/ae/52d9f3a0e930.vb",
    "repeat": false
   },
   {
@@ -1647,7 +1675,7 @@
    "adsr1": 33023,
    "adsr2": 24542,
    "program": 23,
-   "body": 80,
+   "body": 89,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -1675,12 +1703,68 @@
    "adsr1": 33023,
    "adsr2": 24542,
    "program": 23,
-   "body": 81,
+   "body": 90,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
    "file": "sounds/ae/4fd139f2f3a2.vb",
+   "repeat": false
+  },
+  {
+   "priority": 127,
+   "mode": 4,
+   "volume": 127,
+   "pan": 64,
+   "centre": 102,
+   "shift": 57,
+   "key_min": 72,
+   "key_max": 72,
+   "vibrato_width": 0,
+   "vibrato_time": 0,
+   "portamento_width": 0,
+   "portamento_time": 0,
+   "bend_min": 127,
+   "bend_max": 127,
+   "reserved1": 177,
+   "reserved2": 178,
+   "adsr1": 33023,
+   "adsr2": 24542,
+   "program": 23,
+   "body": 91,
+   "reserved3": 192,
+   "reserved4": 193,
+   "reserved5": 194,
+   "reserved6": 195,
+   "file": "sounds/ae/4d94120d2377.vb",
+   "repeat": false
+  },
+  {
+   "priority": 127,
+   "mode": 4,
+   "volume": 127,
+   "pan": 64,
+   "centre": 103,
+   "shift": 57,
+   "key_min": 73,
+   "key_max": 73,
+   "vibrato_width": 0,
+   "vibrato_time": 0,
+   "portamento_width": 0,
+   "portamento_time": 0,
+   "bend_min": 127,
+   "bend_max": 127,
+   "reserved1": 177,
+   "reserved2": 178,
+   "adsr1": 33023,
+   "adsr2": 24542,
+   "program": 23,
+   "body": 92,
+   "reserved3": 192,
+   "reserved4": 193,
+   "reserved5": 194,
+   "reserved6": 195,
+   "file": "sounds/ae/04318d820a35.vb",
    "repeat": false
   },
   {
@@ -1703,12 +1787,96 @@
    "adsr1": 33023,
    "adsr2": 24542,
    "program": 24,
-   "body": 68,
+   "body": 65,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
    "reserved6": 195,
    "file": "sounds/ae/1e1025bf40c6.vb",
+   "repeat": false
+  },
+  {
+   "priority": 127,
+   "mode": 4,
+   "volume": 127,
+   "pan": 64,
+   "centre": 86,
+   "shift": 57,
+   "key_min": 57,
+   "key_max": 57,
+   "vibrato_width": 0,
+   "vibrato_time": 0,
+   "portamento_width": 0,
+   "portamento_time": 0,
+   "bend_min": 127,
+   "bend_max": 127,
+   "reserved1": 177,
+   "reserved2": 178,
+   "adsr1": 33023,
+   "adsr2": 24542,
+   "program": 24,
+   "body": 66,
+   "reserved3": 192,
+   "reserved4": 193,
+   "reserved5": 194,
+   "reserved6": 195,
+   "file": "sounds/ae/64b12ef4aa52.vb",
+   "repeat": false
+  },
+  {
+   "priority": 127,
+   "mode": 4,
+   "volume": 127,
+   "pan": 64,
+   "centre": 87,
+   "shift": 57,
+   "key_min": 58,
+   "key_max": 58,
+   "vibrato_width": 0,
+   "vibrato_time": 0,
+   "portamento_width": 0,
+   "portamento_time": 0,
+   "bend_min": 127,
+   "bend_max": 127,
+   "reserved1": 177,
+   "reserved2": 178,
+   "adsr1": 33023,
+   "adsr2": 24542,
+   "program": 24,
+   "body": 64,
+   "reserved3": 192,
+   "reserved4": 193,
+   "reserved5": 194,
+   "reserved6": 195,
+   "file": "sounds/ae/8376b0cf1331.vb",
+   "repeat": false
+  },
+  {
+   "priority": 127,
+   "mode": 4,
+   "volume": 127,
+   "pan": 64,
+   "centre": 91,
+   "shift": 57,
+   "key_min": 59,
+   "key_max": 59,
+   "vibrato_width": 0,
+   "vibrato_time": 0,
+   "portamento_width": 0,
+   "portamento_time": 0,
+   "bend_min": 127,
+   "bend_max": 127,
+   "reserved1": 177,
+   "reserved2": 178,
+   "adsr1": 33023,
+   "adsr2": 24542,
+   "program": 24,
+   "body": 67,
+   "reserved3": 192,
+   "reserved4": 193,
+   "reserved5": 194,
+   "reserved6": 195,
+   "file": "sounds/ae/64cd71443d1c.vb",
    "repeat": false
   },
   {
@@ -1731,7 +1899,7 @@
    "adsr1": 33023,
    "adsr2": 24542,
    "program": 24,
-   "body": 61,
+   "body": 58,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -1759,7 +1927,7 @@
    "adsr1": 33023,
    "adsr2": 24542,
    "program": 24,
-   "body": 63,
+   "body": 60,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -1787,7 +1955,7 @@
    "adsr1": 33023,
    "adsr2": 24542,
    "program": 24,
-   "body": 62,
+   "body": 59,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -1815,7 +1983,7 @@
    "adsr1": 33023,
    "adsr2": 24542,
    "program": 24,
-   "body": 64,
+   "body": 61,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -1843,7 +2011,7 @@
    "adsr1": 33023,
    "adsr2": 24542,
    "program": 24,
-   "body": 72,
+   "body": 81,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -1871,7 +2039,7 @@
    "adsr1": 33023,
    "adsr2": 24542,
    "program": 24,
-   "body": 71,
+   "body": 80,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -1899,7 +2067,7 @@
    "adsr1": 33023,
    "adsr2": 24519,
    "program": 24,
-   "body": 65,
+   "body": 62,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -1927,7 +2095,7 @@
    "adsr1": 33023,
    "adsr2": 24542,
    "program": 24,
-   "body": 66,
+   "body": 63,
    "reserved3": 192,
    "reserved4": 193,
    "reserved5": 194,
@@ -1946,141 +2114,143 @@
   "0/67": [
    2
   ],
-  "0/74": [
+  "0/73": [
    3
   ],
-  "1/53": [
+  "0/74": [
    4
   ],
-  "1/57": [
+  "1/51": [
    5
   ],
-  "2/36": [
-   6,
+  "1/53": [
+   6
+  ],
+  "1/57": [
    7
   ],
-  "2/37": [
-   8
-  ],
-  "2/38": [
+  "2/36": [
+   8,
    9
   ],
-  "2/39": [
+  "2/37": [
    10
   ],
-  "2/49": [
+  "2/38": [
    11
   ],
+  "2/39": [
+   12
+  ],
+  "2/49": [
+   13
+  ],
   "2/60": [
-   12,
-   13,
    14,
-   15
-  ],
-  "3/36": [
-   16
-  ],
-  "3/37": [
+   15,
+   16,
    17
   ],
-  "3/38": [
+  "3/36": [
    18
   ],
-  "3/57": [
+  "3/37": [
    19
   ],
-  "3/58": [
+  "3/38": [
    20
   ],
-  "3/59": [
+  "3/57": [
    21
   ],
-  "3/60": [
+  "3/58": [
    22
   ],
-  "3/61": [
+  "3/59": [
    23
   ],
-  "3/62": [
+  "3/60": [
    24
   ],
-  "3/63": [
+  "3/61": [
    25
   ],
-  "3/67": [
+  "3/62": [
    26
   ],
-  "3/72": [
+  "3/63": [
    27
   ],
-  "3/73": [
-   28,
+  "3/67": [
+   28
+  ],
+  "3/72": [
    29
   ],
-  "4/58": [
+  "3/73": [
    30,
    31
   ],
-  "4/65": [
-   32
-  ],
-  "5/58": [
+  "4/58": [
+   32,
    33
   ],
-  "5/59": [
+  "4/65": [
    34
   ],
-  "6/36": [
+  "5/58": [
    35
   ],
-  "6/37": [
+  "7/64": [
    36
   ],
-  "7/64": [
+  "9/36": [
    37
   ],
-  "9/36": [
+  "9/37": [
    38
   ],
-  "9/37": [
+  "9/57": [
    39
   ],
-  "9/57": [
+  "9/58": [
    40
   ],
-  "9/58": [
+  "9/60": [
    41
   ],
-  "9/60": [
+  "9/62": [
    42
   ],
-  "9/62": [
-   43
-  ],
   "10/35": [
-   44,
-   45
+   43,
+   44
   ],
   "10/36": [
+   45
+  ],
+  "10/48": [
    46
   ],
-  "10/59": [
+  "10/60": [
    47
   ],
-  "10/64": [
+  "10/61": [
    48
   ],
-  "10/66": [
+  "10/63": [
    49
   ],
-  "18/60": [
-   50,
+  "10/64": [
+   50
+  ],
+  "10/65": [
    51
   ],
-  "19/36": [
+  "10/66": [
    52
   ],
-  "19/60": [
+  "18/60": [
    53
   ],
   "23/60": [
@@ -2095,38 +2265,56 @@
   "23/66": [
    57
   ],
-  "23/69": [
+  "23/68": [
    58
   ],
-  "23/70": [
+  "23/69": [
    59
   ],
-  "24/56": [
+  "23/70": [
    60
   ],
-  "24/60": [
+  "23/72": [
    61
   ],
-  "24/61": [
+  "23/73": [
    62
   ],
-  "24/62": [
+  "24/56": [
    63
   ],
-  "24/63": [
+  "24/57": [
    64
   ],
-  "24/64": [
+  "24/58": [
    65
   ],
-  "24/65": [
+  "24/59": [
    66
   ],
-  "24/66": [
+  "24/60": [
    67
   ],
-  "24/67": [
+  "24/61": [
    68
+  ],
+  "24/62": [
+   69
+  ],
+  "24/63": [
+   70
+  ],
+  "24/64": [
+   71
+  ],
+  "24/65": [
+   72
+  ],
+  "24/66": [
+   73
+  ],
+  "24/67": [
+   74
   ]
  }
 }

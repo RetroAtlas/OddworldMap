@@ -216,7 +216,7 @@ function pressLines(cards) {
       }
   return lines;
 }
-const PRESSED = "6c07f188f774bbff2b690874a079881df543b93c";
+const PRESSED = "e59b631b3576aa088b6d9ae567ad155c800958e9";
 // presses chosen for what they exercise, each told as a line above: the hum at either end of its
 // rolls, in a bank that plays the long body and in the one that plays the short, a tick sent to the
 // reverb and one kept dry, Exoddus's blip, which asks for its row's own volume, a fire held for its
@@ -399,6 +399,7 @@ test("soundmix: a sound the catalogue says the game makes as it makes another pr
     "AE AbeStart climbs-up 14",
     "AE AbeStart pushes-a-wall 0",
     "AE BirdPortal as-it-opens-to-let-abe-out 13",
+    "AE Mudokon leaps 14",
     "AE shrykull roars-over 4",
   ]);
 });

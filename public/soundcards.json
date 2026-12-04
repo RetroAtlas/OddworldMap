@@ -13964,6 +13964,27 @@
      ]
     },
     {
+     "id": "sighs-at-work",
+     "label": "As it sighs at its work, sad",
+     "group": "Working",
+     "record": {
+      "emotion": 2
+     },
+     "calls": [
+      {
+       "call": "c41b2b4505d4@596",
+       "routine": "voice",
+       "word": 28,
+       "effect": "voice/28",
+       "volume": 90,
+       "pitch": {
+        "field": "voice_pitch",
+        "else": 0
+       }
+      }
+     ]
+    },
+    {
      "id": "when-it-is-killed",
      "label": "When it is killed",
      "group": "Dying",
@@ -13999,6 +14020,40 @@
      ]
     },
     {
+     "id": "killed-by-a-rock-or-a-beast",
+     "label": "As a rock, a cart or a beast kills it",
+     "group": "Dying",
+     "levels": [
+      "MI",
+      "PV",
+      "PV ender",
+      "SV",
+      "SV ender",
+      "FD",
+      "FD ender",
+      "BW"
+     ],
+     "calls": [
+      {
+       "call": "8e675f85e92c@1532",
+       "routine": "voice",
+       "word": 9,
+       "given": {
+        "pitch": [
+         -127,
+         127
+        ]
+       },
+       "effect": "voice/9",
+       "volume": 127,
+       "pitch": [
+        -127,
+        127
+       ]
+      }
+     ]
+    },
+    {
      "id": "its-death-smoke",
      "label": "Its death smoke",
      "group": "Dying",
@@ -14009,6 +14064,760 @@
        "effect": "Vaporize",
        "volume": 25,
        "pitch": 2200
+      }
+     ]
+    },
+    {
+     "id": "falls-to-its-death",
+     "label": "As it falls to its death",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "9d2ecce0fff8@60",
+       "routine": "voice",
+       "word": 15,
+       "effect": "voice/15",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "killed-by-a-fleech",
+     "label": "As a bite kills it",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "8e675f85e92c@2328",
+       "routine": "voice",
+       "word": 16,
+       "given": {
+        "pitch": 1000
+       },
+       "effect": "voice/16",
+       "volume": 80,
+       "pitch": 1000
+      }
+     ]
+    },
+    {
+     "id": "slapped-to-death",
+     "label": "As a slap kills it",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "24b5aa63c010@92",
+       "routine": "voice",
+       "word": 9,
+       "given": {
+        "pitch": 1000
+       },
+       "effect": "voice/9",
+       "volume": 127,
+       "pitch": 1000
+      },
+      {
+       "call": "24b5aa63c010@112",
+       "routine": "move",
+       "word": 7,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/16",
+       "volume": 50,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "stung",
+     "label": "As a swarm stings it",
+     "group": "Dying",
+     "pending": "computed",
+     "calls": [
+      {
+       "call": "14ed27a0a574@316",
+       "routine": "voice"
+      }
+     ]
+    },
+    {
+     "id": "hits-the-bottom-of-a-pit",
+     "label": "As it hits the bottom of a pit",
+     "group": "Dying",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "9d2ecce0fff8@124",
+       "routine": "seqsides"
+      },
+      {
+       "call": "9d2ecce0fff8@168",
+       "routine": "move",
+       "word": 15
+      }
+     ]
+    },
+    {
+     "id": "walks",
+     "label": "As it walks",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "9241a8853e49@148",
+       "routine": "move",
+       "word": 1,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": {
+        "roll": [
+         "move/10",
+         "move/11",
+         "move/12"
+        ]
+       },
+       "volume": [
+        54,
+        58
+       ],
+       "pitch": [
+        -127,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "runs",
+     "label": "As it runs",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "31a2ab24c90a@232",
+       "routine": "move",
+       "word": 2,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": {
+        "roll": [
+         "move/13",
+         "move/14",
+         "move/15"
+        ]
+       },
+       "volume": [
+        66,
+        70
+       ],
+       "pitch": [
+        0,
+        127
+       ]
+      }
+     ]
+    },
+    {
+     "id": "skids",
+     "label": "As it skids from a run",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "31a2ab24c90a@368",
+       "routine": "move",
+       "word": 4,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/4",
+       "volume": 52,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sneaks",
+     "label": "As it sneaks",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "9e61d0c9da18@204",
+       "routine": "move",
+       "word": 3,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/5",
+       "volume": 45,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "turns",
+     "label": "As it turns around",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "1fc0b3935e35@92",
+       "routine": "move",
+       "word": 9,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "AbeGenericMovement",
+       "volume": 35,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "leaps",
+     "label": "As it leaps from a run",
+     "group": "Moving",
+     "alike": "turns",
+     "calls": [
+      {
+       "call": "a1331d94b3f5@64",
+       "routine": "move",
+       "word": 11,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "AbeGenericMovement",
+       "volume": 35,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "lands",
+     "label": "As it lands from a jump",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "2435f29cceac@40",
+       "routine": "move",
+       "word": 6,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/2",
+       "volume": 67,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "lands-after-a-fall",
+     "label": "As it lands after a fall",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "ebd43385fdaa@64",
+       "routine": "move",
+       "word": 5,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/2",
+       "volume": 0,
+       "pitch": [
+        -1,
+        1
+       ]
+      },
+      {
+       "call": "ebd43385fdaa@64",
+       "routine": "move",
+       "word": 5,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "voice/16",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "knocked-back",
+     "label": "As it is knocked back",
+     "group": "Moving",
+     "levels": [
+      "MI",
+      "FD",
+      "BA",
+      "BW",
+      "BR"
+     ],
+     "calls": [
+      {
+       "call": "733ac5621980@96",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/2",
+       "volume": 67,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "knocked-back-in-the-vaults",
+     "label": "As it is knocked back outside the works",
+     "group": "Moving",
+     "levels": [
+      "NE",
+      "PV",
+      "SV",
+      "SV ender",
+      "FD ender",
+      "BA ender",
+      "BW ender",
+      "BM"
+     ],
+     "calls": [
+      {
+       "call": "733ac5621980@96",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/9",
+       "volume": 70,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "lands-knocked-back",
+     "label": "As it lands, knocked back",
+     "group": "Moving",
+     "levels": [
+      "MI",
+      "FD",
+      "BA",
+      "BW",
+      "BR"
+     ],
+     "calls": [
+      {
+       "call": "3d324776a1b3@144",
+       "routine": "move",
+       "word": 6,
+       "given": {
+        "volume": 80,
+        "pitch": -200
+       },
+       "effect": "move/2",
+       "volume": 80,
+       "pitch": [
+        -200,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "knocked-forward",
+     "label": "As it is knocked forward",
+     "group": "Moving",
+     "levels": [
+      "NE",
+      "PV",
+      "SV",
+      "SV ender",
+      "FD ender",
+      "BA ender",
+      "BW ender",
+      "BM"
+     ],
+     "calls": [
+      {
+       "call": "de90c90c8f8a@64",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/9",
+       "volume": 70,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "knocked-forward-in-the-works",
+     "label": "As it is knocked forward and lands",
+     "group": "Moving",
+     "levels": [
+      "MI",
+      "FD",
+      "BA",
+      "BW",
+      "BR"
+     ],
+     "calls": [
+      {
+       "call": "de90c90c8f8a@64",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/2",
+       "volume": 67,
+       "pitch": [
+        -1,
+        1
+       ]
+      },
+      {
+       "call": "de90c90c8f8a@164",
+       "routine": "move",
+       "word": 6,
+       "given": {
+        "volume": 80,
+        "pitch": -200
+       },
+       "effect": "move/2",
+       "volume": 80,
+       "pitch": [
+        -200,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "cries-into-a-wall",
+     "label": "As it cries out, running into a wall",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "c41b2b4505d4@596",
+       "routine": "voice",
+       "word": 16,
+       "effect": "voice/16",
+       "volume": 80,
+       "pitch": {
+        "field": "voice_pitch",
+        "else": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "is-saved",
+     "label": "The tune as it is saved",
+     "group": "Saved",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "3773fd708458@332",
+       "routine": "seqsides"
+      }
+     ]
+    },
+    {
+     "id": "says-hello",
+     "label": "As it says “Hello”",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "c41b2b4505d4@596",
+       "routine": "voice",
+       "word": 3,
+       "effect": "voice/3",
+       "volume": 115,
+       "pitch": {
+        "field": "voice_pitch",
+        "else": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "greets-angrily",
+     "label": "As it greets Abe angrily",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "c41b2b4505d4@596",
+       "routine": "voice",
+       "word": 18,
+       "effect": "voice/18",
+       "volume": 127,
+       "pitch": {
+        "field": "voice_pitch",
+        "else": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "greets-sadly",
+     "label": "As it says “Hi” sadly",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "c41b2b4505d4@596",
+       "routine": "voice",
+       "word": 20,
+       "effect": "voice/20",
+       "volume": 127,
+       "pitch": {
+        "field": "voice_pitch",
+        "else": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "speaks-angrily",
+     "label": "As it speaks angrily",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "c41b2b4505d4@596",
+       "routine": "voice",
+       "word": 5,
+       "effect": "voice/5",
+       "volume": 127,
+       "pitch": {
+        "field": "voice_pitch",
+        "else": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-okay",
+     "label": "As it says “Okay”",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "c41b2b4505d4@596",
+       "routine": "voice",
+       "word": 12,
+       "effect": "voice/12",
+       "volume": 127,
+       "pitch": {
+        "field": "voice_pitch",
+        "else": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "refuses",
+     "label": "As it refuses",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "c41b2b4505d4@596",
+       "routine": "voice",
+       "word": 13,
+       "effect": "voice/13",
+       "volume": 127,
+       "pitch": {
+        "field": "voice_pitch",
+        "else": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "refuses-angrily",
+     "label": "As it refuses angrily",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "c41b2b4505d4@596",
+       "routine": "voice",
+       "word": 21,
+       "effect": "voice/21",
+       "volume": 127,
+       "pitch": {
+        "field": "voice_pitch",
+        "else": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "refuses-sadly",
+     "label": "As it refuses sadly",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "c41b2b4505d4@596",
+       "routine": "voice",
+       "word": 22,
+       "effect": "voice/22",
+       "volume": 127,
+       "pitch": {
+        "field": "voice_pitch",
+        "else": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "laughs",
+     "label": "As it laughs",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "c41b2b4505d4@596",
+       "routine": "voice",
+       "word": 10,
+       "effect": "voice/10",
+       "volume": 100,
+       "pitch": {
+        "field": "voice_pitch",
+        "else": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "giggles",
+     "label": "As it giggles",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "c41b2b4505d4@596",
+       "routine": "voice",
+       "word": 8,
+       "effect": "voice/8",
+       "volume": 100,
+       "pitch": {
+        "field": "voice_pitch",
+        "else": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "farts",
+     "label": "As it farts, sick, getting up",
+     "group": "Speaking",
+     "record": {
+      "emotion": 4
+     },
+     "calls": [
+      {
+       "call": "c41b2b4505d4@596",
+       "routine": "voice",
+       "word": 7,
+       "effect": "voice/7",
+       "volume": 127,
+       "pitch": {
+        "field": "voice_pitch",
+        "else": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "answers-sick",
+     "label": "As it answers, sick",
+     "group": "Speaking",
+     "record": {
+      "emotion": 4
+     },
+     "pending": "table",
+     "calls": [
+      {
+       "call": "c41b2b4505d4@200",
+       "routine": "voice"
+      },
+      {
+       "call": "c41b2b4505d4@456",
+       "routine": "voice"
+      },
+      {
+       "call": "c41b2b4505d4@596",
+       "routine": "voice",
+       "word": 28
+      }
+     ]
+    },
+    {
+     "id": "greets-wired",
+     "label": "As it greets Abe, happy or wired",
+     "group": "Speaking",
+     "record": {
+      "emotion": 3
+     },
+     "pending": "table",
+     "calls": [
+      {
+       "call": "c41b2b4505d4@596",
+       "routine": "voice",
+       "word": 19
+      }
+     ]
+    },
+    {
+     "id": "answers-a-fart",
+     "label": "As it answers a fart",
+     "group": "Speaking",
+     "pending": "table",
+     "calls": [
+      {
+       "call": "c41b2b4505d4@596",
+       "routine": "voice",
+       "word": 23
+      }
+     ]
+    },
+    {
+     "id": "chants",
+     "label": "As it chants",
+     "group": "Speaking",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "459c0f97f1a2@656",
+       "routine": "seq"
+      },
+      {
+       "call": "ef813defaee1@68",
+       "routine": "seqsides"
       }
      ]
     }
@@ -16362,6 +17171,43 @@
       {
        "call": "b07111f51f14@988",
        "routine": "seqsides"
+      }
+     ]
+    }
+   ]
+  },
+  "TorturedMudokon": {
+   "sounds": [
+    {
+     "id": "zapped",
+     "label": "As it is zapped",
+     "group": "Suffering",
+     "calls": [
+      {
+       "call": "2642205cc3b8@620",
+       "routine": "plain",
+       "effect": "ElectricZap",
+       "volume": 70,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "cries",
+     "label": "As it cries out",
+     "group": "Suffering",
+     "pending": "made",
+     "calls": [
+      {
+       "call": "2642205cc3b8@316",
+       "routine": "voice"
+      },
+      {
+       "call": "2642205cc3b8@744",
+       "routine": "voice"
       }
      ]
     }

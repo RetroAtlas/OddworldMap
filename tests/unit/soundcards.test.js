@@ -18,7 +18,7 @@ import {
 import { isDemoPath } from "../../public/js/model/demo.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
 import { CARDS, CENSUS, INDEXES, data, holds, json } from "./soundfiles.js";
-import { fits, makes, oneOf, plays } from "./soundrows.js";
+import { FIELDS, fits, makes, oneOf, plays } from "./soundrows.js";
 
 // every entry of the shipped catalogue, with its game and type
 const ENTRIES = Object.entries(CARDS).flatMap(([game, types]) =>
@@ -83,9 +83,9 @@ const SPOKEN = {
   },
 };
 // why no entry plays a value a row it names lists: numbers made for an object at half scale, for a
-// record's field no placed record holds or for an object whose own routine never makes the call, and
-// a number the census leaves computed
-const UNPLAYED_VALUES = ["halfscale", "unset", "unheard", "computed"];
+// record's field no placed record holds, for an object whose own routine never makes the call or for
+// an object off the camera's screen, and a number the census leaves computed
+const UNPLAYED_VALUES = ["halfscale", "unset", "unheard", "offscreen", "computed"];
 // every sound a brain or a cycle states
 const statements = Object.values(STATED).flatMap((held) => Object.values(held));
 // a card's call as a brain would state it
@@ -156,7 +156,7 @@ test("soundcards.json: the sanitizer keeps it whole, it names the types its game
       else if (type !== "AbeStart") assert.ok(!placed(game, type), `${game} ${type} is placed`);
     }
   for (const s of statements) assert.ok(CARDS[s.game]?.[s.object], `${s.game} ${s.object}`);
-  assert.equal(ENTRIES.length, 699);
+  assert.equal(ENTRIES.length, 738);
 });
 
 test("soundcards.json: every call of an entry is the census's row it names, every number that row's", () => {
@@ -247,8 +247,14 @@ test("soundcards.json: every value a census row an entry names lists, as its obj
         const listed = row.constructed?.[f] ?? row[f];
         if (!Array.isArray(listed)) continue;
         for (const v of listed) {
-          // a class's routine is handed its volume and pitch, and plays what it makes of them
-          const handed = (c) => (c.word === undefined ? c[f] : (c.given?.[f] ?? 0));
+          // a class's routine is handed its volume and pitch, a record's field where its object keeps it,
+          // and plays what it makes of them
+          const handed = (c) =>
+            c.word === undefined
+              ? c[f]
+              : f === "pitch" && c.pitch?.field
+                ? FIELDS[game][c.pitch.field]
+                : (c.given?.[f] ?? 0);
           if (calls.some((c) => (f === "effect" ? effectsOf(c).includes(v) : plays(v, handed(c)))))
             continue;
           const why = OUT[game][`${key} ${f} ${v}`];
@@ -452,6 +458,29 @@ const BY_LEVEL = {
     "BW ender",
     "BM",
   ],
+  "AE Mudokon knocked-back": ["MI", "FD", "BA", "BW", "BR"],
+  "AE Mudokon knocked-back-in-the-vaults": [
+    "NE",
+    "PV",
+    "SV",
+    "SV ender",
+    "FD ender",
+    "BA ender",
+    "BW ender",
+    "BM",
+  ],
+  "AE Mudokon lands-knocked-back": ["MI", "FD", "BA", "BW", "BR"],
+  "AE Mudokon knocked-forward": [
+    "NE",
+    "PV",
+    "SV",
+    "SV ender",
+    "FD ender",
+    "BA ender",
+    "BW ender",
+    "BM",
+  ],
+  "AE Mudokon knocked-forward-in-the-works": ["MI", "FD", "BA", "BW", "BR"],
 };
 // the objects a sound Abe makes with one is made beside, by type and the field a record of it holds,
 // or the makers that give it him by where they stand
@@ -518,6 +547,7 @@ const BESIDE = {
   "AO hops-into-a-bell": ["BellHammer"],
   "AO leaps-into-a-bell": ["BellHammer"],
   "AE sighs-at-the-sick": [["Mudokon", { emotion: 4 }]],
+  "AE Mudokon killed-by-a-rock-or-a-beast": ["FallingItem", "MineCar", "Paramite", "Scrab"],
 };
 
 test("soundcards.json: a sound Abe makes with an object is made in the places where the console builds one, and one a level decides in the levels it is made in", () => {
@@ -593,6 +623,8 @@ const PARTED = [
   ["AE", "AbeStart", ["mauled", "mauled-in-a-vault"], BEAST],
   ["AE", "AbeStart", ["killed-by-a-fleech", "killed-by-a-fleech-in-the-vaults"], ["Fleech"]],
   ["AE", "AbeStart", ["slapped-to-death", "slapped-to-death-in-the-vaults"], ["Mudokon"]],
+  ["AE", "Mudokon", ["knocked-back", "knocked-back-in-the-vaults"]],
+  ["AE", "Mudokon", ["knocked-forward-in-the-works", "knocked-forward"]],
 ];
 
 test("soundcards.json: a moment the level parts by its knock names every place it is made in once between its entries, wherever its maker stands, or what it is made beside", () => {
