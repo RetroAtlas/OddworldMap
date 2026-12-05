@@ -168,6 +168,21 @@ class Around(unittest.TestCase):
         self.assertEqual((off["around"], list(off)[:5]), ({"-80": 0x1234}, ["format", "game", "volume", "reverb",
                                                                            "around"]))
 
+    def test_a_pitch_a_call_hands_its_player_is_read_off_the_table_where_it_lands_and_the_index_carries_its_word(self):
+        made, edge = Index.MAP, toned(BANK, 5, centre=120)
+        call = {"call": "f@8", "routine": "pitched", "effect": "Once", "volume": 127, "pitch": -300}
+
+        def written(asks):
+            return sounds.index("AO", GAME, {"Once": (ONCE, asks)}, {"LOUD": edge, "MUTE": BARE}, Index.LEVELS, 100,
+                                PRESET, made, census(made), None, None, None, {-38: 0x1234})[0]
+        self.assertNotIn("around", written(mapped("Lamp")))
+        self.assertEqual(written([("Lamp", {"map": True, "calls": [call]})])["around"], {"-38": 0x1234})
+        with self.assertRaisesRegex(ValueError, "a pitch read -38 halves off its table"):
+            sounds.keyed("AO", ONCE, edge, {}, [-300])
+        self.assertEqual([[*sounds.handed(pitch)] for pitch in (None, 5, [3, -2], {"of": [1, 2]}, {"field": "x", "else": 9})],
+                         [[], [5], [-2, -1, 0, 1, 2, 3], [1, 2], [9]])
+        self.assertEqual((min(sounds.handed([0, 300])), max(sounds.handed([0, 300]))), (-300, 300))
+
     def test_the_words_about_the_table_are_the_half_words_either_side_of_it_in_the_executable(self):
         start, count = 0x80010000, voice.BEFORE + len(voice.PITCHES) + voice.AFTER
         exe = Image(struct.pack(f"<{count}H", *range(0x8000, 0x8000 + count)), start)

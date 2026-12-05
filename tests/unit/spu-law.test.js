@@ -362,8 +362,8 @@ const swept = (sounds) =>
 // an index's sounds that are rows, a sequence being none
 const rows = (sounds) => Object.entries(sounds.sounds).filter(([id]) => !id.startsWith("seq/"));
 const LAW = {
-  AO: "631b61aa8e7db9d0022c39dac72b69415ad42cc5",
-  AE: "f2e231e8e8282f5372281c437fb0a9447bfdf821",
+  AO: "6d61b3ca5f980e577fa3165679c924b1026df982",
+  AE: "95543aec59a493f0530384a170093db255187a19",
 };
 // pairs chosen for what they exercise, each told as above, or none where the row keys nothing: a hum
 // two octaves under its tone's centre and sent to the reverb, a bank that keys none of it, a tick of
@@ -421,8 +421,8 @@ const noted = (sounds) =>
     }),
   );
 const NOTED = {
-  AO: "5371c316ea3bfc38238fcae035d5f645970b15e9",
-  AE: "cf3ef6e8b235682705b48c319ce863a2c796a9eb",
+  AO: "0480a648539d828a2ef71f0cda98032c71655d89",
+  AE: "90a0ebb066c322f762b21c701f15b313c9df0c9a",
 };
 
 test("spu: every program and note a bank's file keys is keyed as a sequence's note by its own game's law, at five notes, a volume the key-on cuts to none and one it keeps in a byte among them, as a digest of a line a note", () => {

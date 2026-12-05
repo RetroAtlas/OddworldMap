@@ -367,7 +367,6 @@ const SHOWN = {
     values(row).some((v) => typeof v === "string" && v.includes("overlay")) ||
     oneOf(row.word).some((v) => typeof v === "string" && v.includes("arg1")),
   made: (call, row) => oneOf(row.pitch).some(made),
-  offtable: (call, row) => row.routine === "pitched",
 };
 
 test("soundcards.json: a pending entry waits for what the census writes of a call it names", () => {

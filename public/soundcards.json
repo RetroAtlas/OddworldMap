@@ -168,7 +168,6 @@
       "D2",
       "R2"
      ],
-     "pending": "offtable",
      "calls": [
       {
        "call": "45129e191143@184",
@@ -182,7 +181,8 @@
        "routine": "pitched",
        "effect": "HandstoneTransition",
        "volume": 127,
-       "pitch": -300
+       "pitch": -300,
+       "hold": 300
       }
      ]
     },
@@ -10688,7 +10688,6 @@
       "BR",
       "BM"
      ],
-     "pending": "offtable",
      "calls": [
       {
        "call": "9859531530a4@236",
@@ -10702,7 +10701,8 @@
        "routine": "pitched",
        "effect": "HandstoneTransition",
        "volume": 127,
-       "pitch": -300
+       "pitch": -300,
+       "hold": 300
       }
      ]
     },

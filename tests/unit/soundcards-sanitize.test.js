@@ -454,14 +454,15 @@ test("soundcards: the sanitizer keeps a pending entry's wait, the milestone that
       { call: "f@8", routine: "voice", word: 16 },
     ],
   };
-  const waits = ["M6", "computed", "table", "made", "offtable"];
+  const waits = ["M6", "computed", "table", "made"];
   const whole = kept(
     ENTRY,
-    ...waits.map((pending, n) => ({ ...waiting, id: `wait-${"abcde"[n]}`, pending })),
+    ...waits.map((pending, n) => ({ ...waiting, id: `wait-${"abcd"[n]}`, pending })),
   );
   assert.deepEqual(sanitizeSoundCards(whole), whole);
   for (const [bad, why] of [
     [{ ...waiting, pending: "later" }, "a wait by no word the catalogue knows"],
+    [{ ...waiting, pending: "offtable" }, "a pitch read before the table, which the emit carries"],
     [{ ...waiting, pending: undefined }, "calls by their rows alone in an entry that plays"],
     [{ ...waiting, calls: [{ call: "f@8", routine: "voice", word: 300 }] }, "a word past a byte"],
     [

@@ -199,11 +199,26 @@ def neighbours(exe, table):
     return held
 
 
-def keyed(game_key, row, bank, around=()):
+def handed(pitch):
+    """the pitches a call hands its player, as an entry states them: a
+    number, a roll's ends, which for a span of 256 or more reach as far under
+    the low end as above it, the values a byte picks among or a record's
+    field's default, none for a call that hands none"""
+    if pitch is None:
+        return []
+    if isinstance(pitch, int):
+        return [pitch]
+    if isinstance(pitch, list):
+        low, high = sorted(pitch)
+        return range(low - (high - low) if high - low >= WIDE else low, high + 1)
+    return pitch["of"] if "of" in pitch else [pitch["else"]]
+
+
+def keyed(game_key, row, bank, around=(), pitches=()):
     """[(a tone, the body its voice plays)] for the tones a row keys in a
     bank of a game's, in their order, as the model of the voice has them,
     a pitch read off the pitch table reading the executable's words around
-    it.
+    it, at the row's own pitches and at those its calls hand its player.
 
     A port of the law has the row, each tone's record and its body, and
     takes the rest for granted, so the rest is refused where it is
@@ -211,8 +226,9 @@ def keyed(game_key, row, bank, around=()):
     program or a note past the last; a bank or a program of less than the whole volume
     and a program panned off the centre; a tone of a volume or a pan past
     the most; a pitch that reads off the pitch table where the words around
-    it given hold none, at the row's note or anywhere its roll lands, which
-    for a span of 256 or more reaches as far under its low end as above it;
+    it given hold none, at the row's note or anywhere its roll or a pitch
+    its calls hand its player lands, a roll's span of 256 or more reaching
+    as far under its low end as above it;
     and a body that is no whole blocks or that the
     SPU's model refuses. Where a game's build reads a tone's priority, its
     centre and its shift signed, one of them past the most is refused too,
@@ -239,7 +255,7 @@ def keyed(game_key, row, bank, around=()):
             raise ValueError(f"a tone of priority {tone.priority}, centre {tone.centre} and shift {tone.shift}, of "
                              "which its game's build reads one past 127 as a number under none")
         voice.pitch(game_key, row.note, tone, around)
-        for pitch in range(lowest, high + 1):
+        for pitch in sorted({*range(lowest, high + 1), *pitches}):
             semitones, fine = voice.bend(pitch)
             voice.repitch(row.note + semitones, fine, tone, around)
         body = bank.bodies[voice.body(bank, tone)]
@@ -502,9 +518,11 @@ def index(game_key, game, effects, banks, levels, volume, preset, data, calls, s
                                           "repeat": spu.shape(body).repeat} for tone, body in toned]
     for word, (row, asks) in sorted(effects.items()):
         held, sounding = {"in": [], "silent": []}, []
+        pitches = {pitch for _kind, entry in asks for call in entry.get("calls", []) if word in effects_of(call)
+                   for pitch in handed(call.get("pitch"))}
         for name in asked(data, levels, calls, asks, stood):
             try:
-                toned = keyed(game_key, row, banks[name], reading)
+                toned = keyed(game_key, row, banks[name], reading, pitches)
             except ValueError as refused:
                 raise SystemExit(f"sound: {word} in {name}: {refused}") from None
             held["in" if toned else "silent"].append(name)

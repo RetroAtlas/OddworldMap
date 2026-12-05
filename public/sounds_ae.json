@@ -45,6 +45,7 @@
   "-99": 24575,
   "-83": 22529,
   "-51": 32782,
+  "-38": 191,
   "-35": 0,
   "-3": 0
  },
@@ -118,17 +119,17 @@
   "BAENDER": "sounds/ae/banks/BAENDER.9fcae54f78ec.json",
   "BARRACKS": "sounds/ae/banks/BARRACKS.21a0d2d21098.json",
   "BONEWERK": "sounds/ae/banks/BONEWERK.e811e28417cb.json",
-  "BRENDER": "sounds/ae/banks/BRENDER.12211b1c5561.json",
-  "BREWERY": "sounds/ae/banks/BREWERY.3d366f4c5cf2.json",
+  "BRENDER": "sounds/ae/banks/BRENDER.85dad8eaca8d.json",
+  "BREWERY": "sounds/ae/banks/BREWERY.2f5e857c35ed.json",
   "BWENDER": "sounds/ae/banks/BWENDER.619d6aa7a56d.json",
   "FEECO": "sounds/ae/banks/FEECO.e08f56887d5d.json",
   "FEENDER": "sounds/ae/banks/FEENDER.ea125fe44011.json",
-  "MINES": "sounds/ae/banks/MINES.e1292a216cbb.json",
-  "NECRUM": "sounds/ae/banks/NECRUM.9078084004e3.json",
+  "MINES": "sounds/ae/banks/MINES.2a363ebffdb1.json",
+  "NECRUM": "sounds/ae/banks/NECRUM.7d645663181b.json",
   "OPTION": "sounds/ae/banks/OPTION.99f936c441de.json",
-  "PARVAULT": "sounds/ae/banks/PARVAULT.d5fc579116f4.json",
-  "PVENDER": "sounds/ae/banks/PVENDER.228a68bec27b.json",
-  "SCRVAULT": "sounds/ae/banks/SCRVAULT.de06616fb42e.json",
+  "PARVAULT": "sounds/ae/banks/PARVAULT.7461497ad485.json",
+  "PVENDER": "sounds/ae/banks/PVENDER.1dc265449d55.json",
+  "SCRVAULT": "sounds/ae/banks/SCRVAULT.8930790a7765.json",
   "SVENDER": "sounds/ae/banks/SVENDER.fad5e209a181.json"
  },
  "sounds": {
@@ -1287,6 +1288,42 @@
      "BRENDER",
      "BREWERY",
      "MINES"
+    ]
+   ]
+  },
+  "HandstoneTransition": {
+   "block": 0,
+   "program": 6,
+   "note": 48,
+   "volume": 90,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BRENDER",
+    "BREWERY",
+    "MINES",
+    "NECRUM",
+    "PARVAULT",
+    "PVENDER",
+    "SCRVAULT"
+   ],
+   "silent": [
+    "BAENDER",
+    "BARRACKS",
+    "BONEWERK",
+    "BWENDER",
+    "FEECO",
+    "FEENDER"
+   ],
+   "recordings": [
+    [
+     "BRENDER",
+     "BREWERY",
+     "MINES",
+     "NECRUM",
+     "PARVAULT",
+     "PVENDER",
+     "SCRVAULT"
     ]
    ]
   },
