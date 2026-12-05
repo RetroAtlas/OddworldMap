@@ -1,6 +1,7 @@
 """The numbers tests/unit/soundmix.test.js, tests/unit/soundmix-pass.test.js, tests/unit/soundmix-press.test.js and
 tests/unit/soundmix-edges.test.js hold of the two models, the hint fly's with them: stdlib only, no disc."""
 import collections
+import concurrent.futures
 import functools
 import itertools
 import json
@@ -288,20 +289,12 @@ class PortLiterals(Literals):
         """the index the site ships for a game"""
         return json.loads((ROOT / "public" / voice_trace.GAMES[game]["sounds_file"]).read_text())
 
-    @staticmethod
-    @functools.lru_cache(maxsize=None)
-    def heard(file, pitch, adsr1, adsr2, off, frames):
-        """[how many frames a voice a press draws to its end or its cut is, by the model, and their digest]"""
-        drawn = spu.heard((ROOT / "public" / file).read_bytes(), pitch, adsr1, adsr2, frames, 0, off)
-        return [len(drawn), spu.digest(drawn)]
-
     @classmethod
     def voiced(cls, game, bank, asked, calls):
         """the voices a press of an entry's calls plays in a bank on one library, as the test writes them: a row's
         call's at full scale as the camera's own screen hears it, a held or re-keyed one's keyed off at its frames,
-        and a sequence's, each drawn by the model to its end or its cut, none keyed at a pitch of none or too slow
-        to fall silent within the press's minute and none of a call whose effect the index does not carry in the
-        bank"""
+        and a sequence's, none keyed at a pitch of none or too slow to fall silent within the press's minute and
+        none of a call whose effect the index does not carry in the bank"""
         tables, shipped = cls.games[game], cls.index(game)["sounds"]
         bodies = {tone["file"]: tables.bodies.get(tone["file"]) or (ROOT / "public" / tone["file"]).read_bytes()
                   for toned in tables.keys[bank].values() for tone in toned}
@@ -326,17 +319,18 @@ class PortLiterals(Literals):
                 rowed = "row" in play
                 if not pitch or frames is not None and start + frames > LONGEST:
                     continue
-                out.append([file, pitch, adsr1, adsr2, off, *cls.heard(file, pitch, adsr1, adsr2, off, frames),
+                out.append([file, pitch, adsr1, adsr2, off, ("voice", file, pitch, adsr1, adsr2, off, frames),
                             voice.gain(left) * over, voice.gain(right) * over, reverb, *([start] if start else []),
                             *([cut] if not rowed or cut is not None else [])])
         return out
 
     @classmethod
     @functools.lru_cache(maxsize=None)
-    def presses(cls):
-        """every press the test digests, a line each, as the test writes its lines"""
+    def pressings(cls):
+        """every press the test digests, the parts of its line with each voice's frames by what draws them, the
+        voices of the presses made in a pool of processes"""
         cards = json.loads((ROOT / "public" / "soundcards.json").read_text())
-        lines = []
+        heads, asks = [], []
         for game, kinds in cards.items():
             tables = cls.games[game]
             for kind, held in kinds.items():
@@ -352,13 +346,38 @@ class PortLiterals(Literals):
                         calls = [*map(cls.held_through(game, bank), entry["calls"])]
                         for dice in (low, high) if rolled else ([0],):
                             asked = cls.pressed(calls, dice)
-                            lines.append(js([game, kind, entry["id"], bank, dice,
-                                             [[sides or volume, pitch] for _, volume, pitch, sides in asked],
-                                             cls.voiced(game, bank, asked, calls)]))
-        return lines
+                            heads.append([game, kind, entry["id"], bank, dice,
+                                          [[sides or volume, pitch] for _, volume, pitch, sides in asked]])
+                            asks.append((game, bank, asked, calls))
+        with concurrent.futures.ProcessPoolExecutor(initializer=ready) as pool:
+            return [[*head, voiced] for head, voiced in zip(heads, pool.map(voicing, asks, chunksize=32))]
+
+    @classmethod
+    def schedules(cls):
+        """every press the test digests as its schedule alone, a line each, as the test writes its lines"""
+        return [js([*line[:6], [[*v[:5], *v[6:]] for v in line[6]]]) for line in cls.pressings()]
+
+    @classmethod
+    @functools.lru_cache(maxsize=None)
+    def presses(cls):
+        """every press the test digests, a line each, as the test writes its lines, each voice drawn by the
+        model in a pool of processes, the longest first"""
+        lines = cls.pressings()
+        voices = sorted({v[5] for line in lines for v in line[6]}, key=lambda v: (-(v[6] or 0), repr(v)))
+        with concurrent.futures.ProcessPoolExecutor() as pool:
+            drawn = dict(zip(voices, pool.map(pressing.drawn, voices)))
+        return [js([*line[:6], [[*v[:5], *drawn[v[5]], *v[6:]] for v in line[6]]]) for line in lines]
+
+    def test_the_digest_the_test_holds_the_schedule_of_every_press_to_is_its_games_models(self):
+        self.stands(self.press, 'const digest = (held) => createHash("sha1").update(held.join("\\n")).digest("hex"); '
+                    'assert.equal(digest(lines.map(scheduleOf)), SCHEDULED, "the schedules of the presses");')
+        self.stands(self.press, "const [game, type, id, bank, dice, asked, voiced] = JSON.parse(line); "
+                    "const schedule = voiced.map((v) => [...v.slice(0, 5), ...v.slice(7)]); "
+                    "return JSON.stringify([game, type, id, bank, dice, asked, schedule]);}")
+        self.stands(self.press, f'const SCHEDULED = "{digest(self.schedules())}";')
 
     def test_the_digest_the_test_holds_a_press_of_every_sound_of_the_catalogue_to_is_its_games_models(self):
-        self.stands(self.press, 'assert.equal(createHash("sha1").update(lines.join("\\n")).digest("hex"), PRESSED);')
+        self.stands(self.press, 'assert.equal(digest(lines), PRESSED, "the presses with each voice drawn");')
         self.stands(self.press, "const calls = entry.calls.map(heldThrough(game, entry, bank)); ")
         self.stands(self.press, "const voiced = started.map((v) => [v.file, v.pitch, v.adsr1, v.adsr2, v.off, "
                     "...drawnOf(v), v.left, v.right, v.wet, ...(v.start ? [v.start] : []), "
@@ -394,6 +413,30 @@ class PortLiterals(Literals):
         body = bytes([0, 6] + [0] * 14 + [0, 3] + [0] * 14)
         self.assertEqual(lasting(body, 0x1000, self.hum["adsr1"], word, off), frames)
         self.assertIsNone(lasting(body, 0x1000, self.hum["adsr1"], word))
+        self.assertEqual(pressing.lasting(body, 0x1000, self.hum["adsr1"], word, off), frames)
+        self.assertIsNone(pressing.lasting(body, 0x1000, self.hum["adsr1"], word))
+
+    def test_the_reference_counts_a_voice_s_frames_off_its_envelope_s_steps_as_the_walk_counts_them_one_by_one(self):
+        keys = self.games["AO"].keys["E1SNDFX"]
+        compared = 0
+        for file, adsr1, adsr2 in sorted({(tone["file"], tone["adsr1"], tone["adsr2"]) for held in keys.values()
+                                          for tone in held}):
+            body = (ROOT / "public" / file).read_bytes()
+            if spu.shape(body).repeat:
+                continue
+            for pitch in (0x800, 0x1000):
+                for off in (None, 0, 500):
+                    self.assertEqual(pressing.lasting(body, pitch, adsr1, adsr2, off),
+                                     lasting(body, pitch, adsr1, adsr2, off), (file, pitch, off))
+                    compared += 1
+        self.assertEqual(compared, 564)
+        # bodies and envelopes of its own at a count's edges: one falling silent as its body ends, and one keyed off
+        # past its body's end that falls silent between the two
+        for adsr1, adsr2, blocks, off in ((33023, 8128, 1, 17), (36416, 17947, 4, 301)):
+            body = b"".join(bytes([0, 1 if n == blocks - 1 else 0]) + bytes(range(1, 15)) for n in range(blocks))
+            self.assertEqual(pressing.lasting(body, 0x1000, adsr1, adsr2, off),
+                             lasting(body, 0x1000, adsr1, adsr2, off), (adsr1, adsr2))
+
 
     def test_the_presses_the_test_holds_by_their_numbers_are_lines_of_its_digest(self):
         made = self.presses()
@@ -557,6 +600,16 @@ class PortLiterals(Literals):
             self.assertEqual([held["rate"], *held["gains"], held["reverb"]], [rate, gain, gain, True], key)
             self.assertEqual([held[part] for part in ("file", "priority", "adsr1", "adsr2")],
                              [tone[part] for part in ("file", "priority", "adsr1", "adsr2")], key)
+
+
+def ready():
+    """a process of the pool, with the tables the class reads"""
+    PortLiterals.games = {key: voice_trace.committed(key) for key in ("AO", "AE")}
+
+
+def voicing(asked):
+    """the voices a press plays in a bank, as the class makes them, in a process of the pool"""
+    return PortLiterals.voiced(*asked)
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 
 import voice_trace  # noqa: E402
-from literals import lasting  # noqa: E402
+from literals import LONGEST  # noqa: E402
 from oddmap import sequencer, spu, voice  # noqa: E402
 from oddmap.sound import Effect  # noqa: E402
 
@@ -16,10 +16,45 @@ CHANNEL = 127                       # a channel's volume, which no sequence the 
 BLANKS = 2                          # the vertical blanks to a tick of the engine's
 BLANK = voice.HERTZ // (BLANKS * 30)    # the frames the SPU gives from one blank to the next
 MINUTE = 3600                       # the blanks a press follows a sequence through
+SITE = Path(__file__).resolve().parents[2] / "public"
 
 
 def s16(value):
     return (value & 0xFFFF) - 0x10000 if value & 0x8000 else value & 0xFFFF
+
+
+def lasting(data, pitch, adsr1, adsr2, off=None):
+    """the frames a voice of a body sounds at a pitch, keyed off at a frame or never: to its body's end or to
+    the first frame its level is none at after it has sounded, none for a voice that does neither within the
+    minute a voice is followed for; the frames as the literals' frame-by-frame walk counts them, read off the
+    steps the model's envelope runs"""
+    form = spu.shape(data)
+    end = None if form.repeat else spu.ends(spu.SAMPLES * (form.end + 1), pitch)
+    ticks = (LONGEST if end is None else end) - spu.QUIET
+    held, steps = spu.Envelope(adsr1, adsr2), []
+    keyed = None if off is None else max(0, off - spu.QUIET)
+    if keyed is not None and keyed < ticks:
+        steps += held.run(keyed)
+        held.key_off()
+        steps += [(keyed + done, level) for done, level in held.run(ticks - keyed)]
+    else:
+        steps += held.run(max(ticks, 0))
+    sounded = next((done for done, level in steps if level), None)
+    if sounded is not None:
+        silent = next((done for done, level in steps if done > sounded and not level), None)
+        if silent is not None:
+            return spu.QUIET - 1 + silent
+    return None if end is None else end
+
+
+def drawn(voiced):
+    """[the frames a voice of a press is drawn for by the model and their digest], for the frames its schedule
+    gives it, or none for a voice that never ends"""
+    _, file, pitch, adsr1, adsr2, off, frames = voiced
+    if frames is None:
+        return [None, None]
+    heard = spu.heard((SITE / file).read_bytes(), pitch, adsr1, adsr2, frames, 0, off)
+    return [len(heard), spu.digest(heard)]
 
 
 def level_of(held, frame):

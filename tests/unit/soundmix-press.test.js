@@ -259,6 +259,13 @@ function atOnce(spans) {
   edges.reduce((now, [, step]) => ((most = Math.max(most, now + step)), now + step), 0);
   return most;
 }
+// a line a press as its schedule alone, each voice without the frames drawn of it
+function scheduleOf(line) {
+  const [game, type, id, bank, dice, asked, voiced] = JSON.parse(line);
+  const schedule = voiced.map((v) => [...v.slice(0, 5), ...v.slice(7)]);
+  return JSON.stringify([game, type, id, bank, dice, asked, schedule]);
+}
+const SCHEDULED = "99a42281baf5deddbe806486183f213c46d70c66";
 const PRESSED = "c5736981bead1c9829d35f8abf54cda73c5ec2e9";
 // presses chosen for what they exercise, each told as a line above: the hum at either end of its
 // rolls, in a bank that plays the long body and in the one that plays the short, a tick sent to the
@@ -278,7 +285,9 @@ const PRESSES = [
 
 test("soundmix: a press plays each sound of the catalogue in every bank that keys it as the voice law has the call it rolls, its bus at the card's level, as a digest of a line a press", () => {
   const lines = pressLines(pub("soundcards.json"));
-  assert.equal(createHash("sha1").update(lines.join("\n")).digest("hex"), PRESSED);
+  const digest = (held) => createHash("sha1").update(held.join("\n")).digest("hex");
+  assert.equal(digest(lines.map(scheduleOf)), SCHEDULED, "the schedules of the presses");
+  assert.equal(digest(lines), PRESSED, "the presses with each voice drawn");
   for (const press of PRESSES) assert.ok(lines.includes(JSON.stringify(press)), press.join(" "));
   // a tone panned off the middle, which no shipped tone is, keeps its two sides apart in a press
   const row = INDEXES.AO.sounds.RedTick;
