@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { pressVoices } from "../../public/js/chrome/soundmix.js";
 import { RED_TICK, ZONE, card, line, opened, sound, voiced } from "./cardhelpers.js";
 import { aimAt, armEditing, attach } from "./edithelpers.js";
 import { POLL, settle, settleAny, trackErrors } from "./helpers.js";
@@ -7,7 +9,21 @@ const HUM = "/sounds/ao/e65f2a6fe42f.vb",
   RED = "/sounds/ao/c26623e8284f.vb";
 const CIRCLING = "AO HintFly circling E1SNDFX",
   SPELLING = "AO HintFly spelling E1SNDFX",
-  GREEN_TICK = "AO UXB green E1SNDFX";
+  GREEN_TICK = "AO UXB green E1SNDFX",
+  WHISTLE = "AO AbeStart whistles E1SNDFX";
+
+// the whistle's sequence's file and the voices a press plays of it in its bank, by the files the
+// site ships, read here and not of the page
+const WHISTLED = (() => {
+  const shipped = (file) => readFileSync(new URL(`../../public/${file}`, import.meta.url));
+  const sounds = JSON.parse(shipped("sounds_ao.json"));
+  const bank = JSON.parse(shipped(sounds.banks.E1SNDFX));
+  const cards = JSON.parse(shipped("soundcards.json"));
+  const { calls } = cards.AO.AbeStart.sounds.find(({ id }) => id === "whistles");
+  const { file } = sounds.sounds["seq/WHISTLE2"];
+  const held = new Map([file, ...bank.tones.map((tone) => tone.file)].map((f) => [f, shipped(f)]));
+  return { file, voices: pressVoices({ sounds, bank, calls }, () => 0, held).voices.length };
+})();
 
 // a body of silence that keeps a voice sounding for the five seconds the hum's rate plays it in,
 // its last block ending the voice
@@ -432,6 +448,28 @@ test("a held press sounds its stated hold and its release, and ends", async ({ p
     [...ROUND],
   );
   expect(played.frames).toBe(frames);
+});
+
+test("a press of a sequence asks for the sequence's file ahead of the bodies its notes key", async ({
+  page,
+}) => {
+  const asked = [];
+  page.on("request", (request) => {
+    const { pathname } = new URL(request.url());
+    if (/^\/sounds\/ao\/[0-9a-f]{12}\.(seq|vb)$/.test(pathname)) asked.push(pathname.slice(1));
+  });
+  await card(page, "AbeStart", { folds: { sounds: true } });
+  await sound(page, WHISTLE).click();
+  await expect.poll(() => asked.length, POLL).toBeGreaterThan(1);
+  expect(asked[0]).toBe(WHISTLED.file);
+});
+
+test("a press of a sequence starts each voice of its schedule on the preview bus", async ({
+  page,
+}) => {
+  await card(page, "AbeStart", { folds: { sounds: true } });
+  await sound(page, WHISTLE).click();
+  await expect.poll(async () => (await preview(page)).started, POLL).toBe(WHISTLED.voices);
 });
 
 test("a sound another level records apart has a button that plays that level's recording", async ({
