@@ -360,7 +360,7 @@ const swept = (sounds) =>
   );
 const LAW = {
   AO: "ae79de87fbac89d9a0bcefa82360f26828ee2e10",
-  AE: "6bcb0d18c47b75b52536355d9311c2ced5be0c46",
+  AE: "5e4234ea1cdfe182a56eaf468e43f90ba1c65d71",
 };
 // pairs chosen for what they exercise, each told as above, or none where the row keys nothing: a hum
 // two octaves under its tone's centre and sent to the reverb, a bank that keys none of it, a tick of

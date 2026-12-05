@@ -107,21 +107,21 @@
   }
  },
  "banks": {
-  "BAENDER": "sounds/ae/banks/BAENDER.232f99868ef3.json",
+  "BAENDER": "sounds/ae/banks/BAENDER.552f7718824b.json",
   "BARRACKS": "sounds/ae/banks/BARRACKS.99c8e4bbf540.json",
-  "BONEWERK": "sounds/ae/banks/BONEWERK.bd5d94b800e3.json",
+  "BONEWERK": "sounds/ae/banks/BONEWERK.0cb8b0cf38f9.json",
   "BRENDER": "sounds/ae/banks/BRENDER.ab440c350a0b.json",
-  "BREWERY": "sounds/ae/banks/BREWERY.52cc9ac7026d.json",
-  "BWENDER": "sounds/ae/banks/BWENDER.907697a3f932.json",
+  "BREWERY": "sounds/ae/banks/BREWERY.d7c517c7ad9a.json",
+  "BWENDER": "sounds/ae/banks/BWENDER.79de5d615a30.json",
   "FEECO": "sounds/ae/banks/FEECO.b123619e7506.json",
-  "FEENDER": "sounds/ae/banks/FEENDER.174600a25aca.json",
+  "FEENDER": "sounds/ae/banks/FEENDER.ce779a86cf43.json",
   "MINES": "sounds/ae/banks/MINES.5b60a48ec73b.json",
-  "NECRUM": "sounds/ae/banks/NECRUM.028a9bee6592.json",
+  "NECRUM": "sounds/ae/banks/NECRUM.b4e400298dcb.json",
   "OPTION": "sounds/ae/banks/OPTION.0eebf65999d5.json",
-  "PARVAULT": "sounds/ae/banks/PARVAULT.89350dfe95aa.json",
-  "PVENDER": "sounds/ae/banks/PVENDER.92b6374a3211.json",
-  "SCRVAULT": "sounds/ae/banks/SCRVAULT.9e0f9c512b8a.json",
-  "SVENDER": "sounds/ae/banks/SVENDER.627ff152ae51.json"
+  "PARVAULT": "sounds/ae/banks/PARVAULT.3e83ea75ed77.json",
+  "PVENDER": "sounds/ae/banks/PVENDER.1707b0a0c9a7.json",
+  "SCRVAULT": "sounds/ae/banks/SCRVAULT.375df0a87099.json",
+  "SVENDER": "sounds/ae/banks/SVENDER.f91441da3aa6.json"
  },
  "sounds": {
   "AbeDove": {
@@ -1133,6 +1133,23 @@
     ]
    ]
   },
+  "GlukkonSpawn": {
+   "block": 0,
+   "program": 9,
+   "note": 62,
+   "volume": 60,
+   "pitch_min": 3048,
+   "pitch_max": 3048,
+   "in": [
+    "BREWERY"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BREWERY"
+    ]
+   ]
+  },
   "GlukkonSwitchBleh": {
    "block": 0,
    "program": 25,
@@ -1141,16 +1158,24 @@
    "pitch_min": -1000,
    "pitch_max": -1000,
    "in": [
+    "BAENDER",
     "BARRACKS",
+    "BONEWERK",
     "BREWERY",
-    "FEECO"
+    "BWENDER",
+    "FEECO",
+    "FEENDER"
    ],
    "silent": [],
    "recordings": [
     [
+     "BAENDER",
      "BARRACKS",
+     "BONEWERK",
      "BREWERY",
-     "FEECO"
+     "BWENDER",
+     "FEECO",
+     "FEENDER"
     ]
    ]
   },
@@ -2859,6 +2884,436 @@
     ]
    ]
   },
+  "fleech/0": {
+   "block": 0,
+   "program": 6,
+   "note": 50,
+   "volume": 30,
+   "pitch_min": -127,
+   "pitch_max": 127,
+   "in": [
+    "NECRUM",
+    "PARVAULT",
+    "PVENDER",
+    "SCRVAULT",
+    "SVENDER"
+   ],
+   "silent": [
+    "BREWERY"
+   ],
+   "recordings": [
+    [
+     "NECRUM",
+     "PARVAULT",
+     "PVENDER",
+     "SCRVAULT",
+     "SVENDER"
+    ]
+   ]
+  },
+  "fleech/1": {
+   "block": 0,
+   "program": 6,
+   "note": 49,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "NECRUM",
+    "PARVAULT",
+    "PVENDER",
+    "SCRVAULT",
+    "SVENDER"
+   ],
+   "silent": [
+    "BREWERY"
+   ],
+   "recordings": [
+    [
+     "NECRUM",
+     "PARVAULT",
+     "PVENDER",
+     "SCRVAULT",
+     "SVENDER"
+    ]
+   ]
+  },
+  "fleech/10": {
+   "block": 0,
+   "program": 4,
+   "note": 65,
+   "volume": 80,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BREWERY",
+    "NECRUM",
+    "PARVAULT",
+    "PVENDER",
+    "SCRVAULT",
+    "SVENDER"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BREWERY",
+     "NECRUM",
+     "PARVAULT",
+     "PVENDER",
+     "SCRVAULT",
+     "SVENDER"
+    ]
+   ]
+  },
+  "fleech/11": {
+   "block": 0,
+   "program": 4,
+   "note": 65,
+   "volume": 55,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BREWERY",
+    "NECRUM",
+    "PARVAULT",
+    "PVENDER",
+    "SCRVAULT",
+    "SVENDER"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BREWERY",
+     "NECRUM",
+     "PARVAULT",
+     "PVENDER",
+     "SCRVAULT",
+     "SVENDER"
+    ]
+   ]
+  },
+  "fleech/12": {
+   "block": 0,
+   "program": 4,
+   "note": 65,
+   "volume": 85,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BREWERY",
+    "NECRUM",
+    "PARVAULT",
+    "PVENDER",
+    "SCRVAULT",
+    "SVENDER"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BREWERY",
+     "NECRUM",
+     "PARVAULT",
+     "PVENDER",
+     "SCRVAULT",
+     "SVENDER"
+    ]
+   ]
+  },
+  "fleech/13": {
+   "block": 0,
+   "program": 4,
+   "note": 65,
+   "volume": 100,
+   "pitch_min": 127,
+   "pitch_max": 127,
+   "in": [
+    "BREWERY",
+    "NECRUM",
+    "PARVAULT",
+    "PVENDER",
+    "SCRVAULT",
+    "SVENDER"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BREWERY",
+     "NECRUM",
+     "PARVAULT",
+     "PVENDER",
+     "SCRVAULT",
+     "SVENDER"
+    ]
+   ]
+  },
+  "fleech/14": {
+   "block": 0,
+   "program": 6,
+   "note": 61,
+   "volume": 70,
+   "pitch_min": -127,
+   "pitch_max": 127,
+   "in": [
+    "NECRUM",
+    "PARVAULT",
+    "PVENDER",
+    "SCRVAULT",
+    "SVENDER"
+   ],
+   "silent": [
+    "BREWERY"
+   ],
+   "recordings": [
+    [
+     "NECRUM",
+     "PARVAULT",
+     "PVENDER",
+     "SCRVAULT",
+     "SVENDER"
+    ]
+   ]
+  },
+  "fleech/15": {
+   "block": 0,
+   "program": 6,
+   "note": 62,
+   "volume": 70,
+   "pitch_min": -127,
+   "pitch_max": 127,
+   "in": [
+    "NECRUM",
+    "PARVAULT",
+    "PVENDER",
+    "SCRVAULT",
+    "SVENDER"
+   ],
+   "silent": [
+    "BREWERY"
+   ],
+   "recordings": [
+    [
+     "NECRUM",
+     "PARVAULT",
+     "PVENDER",
+     "SCRVAULT",
+     "SVENDER"
+    ]
+   ]
+  },
+  "fleech/16": {
+   "block": 0,
+   "program": 6,
+   "note": 63,
+   "volume": 70,
+   "pitch_min": -127,
+   "pitch_max": 127,
+   "in": [
+    "NECRUM",
+    "PARVAULT",
+    "PVENDER",
+    "SCRVAULT",
+    "SVENDER"
+   ],
+   "silent": [
+    "BREWERY"
+   ],
+   "recordings": [
+    [
+     "NECRUM",
+     "PARVAULT",
+     "PVENDER",
+     "SCRVAULT",
+     "SVENDER"
+    ]
+   ]
+  },
+  "fleech/2": {
+   "block": 0,
+   "program": 6,
+   "note": 54,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "NECRUM",
+    "PARVAULT",
+    "PVENDER",
+    "SCRVAULT",
+    "SVENDER"
+   ],
+   "silent": [
+    "BREWERY"
+   ],
+   "recordings": [
+    [
+     "NECRUM",
+     "PARVAULT",
+     "PVENDER",
+     "SCRVAULT",
+     "SVENDER"
+    ]
+   ]
+  },
+  "fleech/3": {
+   "block": 0,
+   "program": 1,
+   "note": 36,
+   "volume": 35,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "NECRUM",
+    "PARVAULT",
+    "PVENDER",
+    "SCRVAULT",
+    "SVENDER"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "NECRUM",
+     "PARVAULT",
+     "PVENDER",
+     "SCRVAULT",
+     "SVENDER"
+    ]
+   ]
+  },
+  "fleech/4": {
+   "block": 0,
+   "program": 1,
+   "note": 37,
+   "volume": 35,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "NECRUM",
+    "PARVAULT",
+    "PVENDER",
+    "SCRVAULT",
+    "SVENDER"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "NECRUM",
+     "PARVAULT",
+     "PVENDER",
+     "SCRVAULT",
+     "SVENDER"
+    ]
+   ]
+  },
+  "fleech/6": {
+   "block": 0,
+   "program": 6,
+   "note": 50,
+   "volume": 30,
+   "pitch_min": -127,
+   "pitch_max": 0,
+   "in": [
+    "NECRUM",
+    "PARVAULT",
+    "PVENDER",
+    "SCRVAULT",
+    "SVENDER"
+   ],
+   "silent": [
+    "BREWERY"
+   ],
+   "recordings": [
+    [
+     "NECRUM",
+     "PARVAULT",
+     "PVENDER",
+     "SCRVAULT",
+     "SVENDER"
+    ]
+   ]
+  },
+  "fleech/7": {
+   "block": 0,
+   "program": 6,
+   "note": 50,
+   "volume": 40,
+   "pitch_min": 500,
+   "pitch_max": 600,
+   "in": [
+    "NECRUM",
+    "PARVAULT",
+    "PVENDER",
+    "SCRVAULT",
+    "SVENDER"
+   ],
+   "silent": [
+    "BREWERY"
+   ],
+   "recordings": [
+    [
+     "NECRUM",
+     "PARVAULT",
+     "PVENDER",
+     "SCRVAULT",
+     "SVENDER"
+    ]
+   ]
+  },
+  "fleech/8": {
+   "block": 0,
+   "program": 6,
+   "note": 50,
+   "volume": 30,
+   "pitch_min": 300,
+   "pitch_max": 400,
+   "in": [
+    "NECRUM",
+    "PARVAULT",
+    "PVENDER",
+    "SCRVAULT",
+    "SVENDER"
+   ],
+   "silent": [
+    "BREWERY"
+   ],
+   "recordings": [
+    [
+     "NECRUM",
+     "PARVAULT",
+     "PVENDER",
+     "SCRVAULT",
+     "SVENDER"
+    ]
+   ]
+  },
+  "fleech/9": {
+   "block": 0,
+   "program": 3,
+   "note": 59,
+   "volume": 100,
+   "pitch_min": 256,
+   "pitch_max": 384,
+   "in": [
+    "BREWERY",
+    "NECRUM",
+    "PARVAULT",
+    "PVENDER",
+    "SCRVAULT",
+    "SVENDER"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BREWERY"
+    ],
+    [
+     "NECRUM",
+     "PARVAULT",
+     "PVENDER",
+     "SCRVAULT",
+     "SVENDER"
+    ]
+   ]
+  },
   "glukspeak/0": {
    "block": 0,
    "program": 8,
@@ -2867,11 +3322,21 @@
    "pitch_min": 0,
    "pitch_max": 0,
    "in": [
+    "BAENDER",
+    "BONEWERK",
+    "BREWERY",
+    "BWENDER",
+    "FEENDER",
     "OPTION"
    ],
    "silent": [],
    "recordings": [
     [
+     "BAENDER",
+     "BONEWERK",
+     "BREWERY",
+     "BWENDER",
+     "FEENDER",
      "OPTION"
     ]
    ]
@@ -2884,12 +3349,47 @@
    "pitch_min": 0,
    "pitch_max": 0,
    "in": [
+    "BAENDER",
+    "BONEWERK",
+    "BREWERY",
+    "BWENDER",
+    "FEENDER",
     "OPTION"
    ],
    "silent": [],
    "recordings": [
     [
+     "BAENDER",
+     "BONEWERK",
+     "BREWERY",
+     "BWENDER",
+     "FEENDER",
      "OPTION"
+    ]
+   ]
+  },
+  "glukspeak/11": {
+   "block": 0,
+   "program": 8,
+   "note": 62,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BAENDER",
+    "BONEWERK",
+    "BREWERY",
+    "BWENDER",
+    "FEENDER"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BAENDER",
+     "BONEWERK",
+     "BREWERY",
+     "BWENDER",
+     "FEENDER"
     ]
    ]
   },
@@ -2901,11 +3401,21 @@
    "pitch_min": 0,
    "pitch_max": 0,
    "in": [
+    "BAENDER",
+    "BONEWERK",
+    "BREWERY",
+    "BWENDER",
+    "FEENDER",
     "OPTION"
    ],
    "silent": [],
    "recordings": [
     [
+     "BAENDER",
+     "BONEWERK",
+     "BREWERY",
+     "BWENDER",
+     "FEENDER",
      "OPTION"
     ]
    ]
@@ -2918,11 +3428,21 @@
    "pitch_min": 0,
    "pitch_max": 0,
    "in": [
+    "BAENDER",
+    "BONEWERK",
+    "BREWERY",
+    "BWENDER",
+    "FEENDER",
     "OPTION"
    ],
    "silent": [],
    "recordings": [
     [
+     "BAENDER",
+     "BONEWERK",
+     "BREWERY",
+     "BWENDER",
+     "FEENDER",
      "OPTION"
     ]
    ]
@@ -2935,12 +3455,47 @@
    "pitch_min": 0,
    "pitch_max": 0,
    "in": [
+    "BAENDER",
+    "BONEWERK",
+    "BREWERY",
+    "BWENDER",
+    "FEENDER",
     "OPTION"
    ],
    "silent": [],
    "recordings": [
     [
+     "BAENDER",
+     "BONEWERK",
+     "BREWERY",
+     "BWENDER",
+     "FEENDER",
      "OPTION"
+    ]
+   ]
+  },
+  "glukspeak/5": {
+   "block": 0,
+   "program": 8,
+   "note": 70,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BAENDER",
+    "BONEWERK",
+    "BREWERY",
+    "BWENDER",
+    "FEENDER"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BAENDER",
+     "BONEWERK",
+     "BREWERY",
+     "BWENDER",
+     "FEENDER"
     ]
    ]
   },
@@ -2952,11 +3507,21 @@
    "pitch_min": 0,
    "pitch_max": 0,
    "in": [
+    "BAENDER",
+    "BONEWERK",
+    "BREWERY",
+    "BWENDER",
+    "FEENDER",
     "OPTION"
    ],
    "silent": [],
    "recordings": [
     [
+     "BAENDER",
+     "BONEWERK",
+     "BREWERY",
+     "BWENDER",
+     "FEENDER",
      "OPTION"
     ]
    ]
@@ -2969,11 +3534,21 @@
    "pitch_min": 0,
    "pitch_max": 0,
    "in": [
+    "BAENDER",
+    "BONEWERK",
+    "BREWERY",
+    "BWENDER",
+    "FEENDER",
     "OPTION"
    ],
    "silent": [],
    "recordings": [
     [
+     "BAENDER",
+     "BONEWERK",
+     "BREWERY",
+     "BWENDER",
+     "FEENDER",
      "OPTION"
     ]
    ]
@@ -2986,12 +3561,114 @@
    "pitch_min": 0,
    "pitch_max": 0,
    "in": [
+    "BAENDER",
+    "BONEWERK",
+    "BREWERY",
+    "BWENDER",
+    "FEENDER",
     "OPTION"
    ],
    "silent": [],
    "recordings": [
     [
+     "BAENDER",
+     "BONEWERK",
+     "BREWERY",
+     "BWENDER",
+     "FEENDER",
      "OPTION"
+    ]
+   ]
+  },
+  "glukspeak/9": {
+   "block": 0,
+   "program": 8,
+   "note": 60,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [],
+   "silent": [
+    "BAENDER",
+    "BONEWERK",
+    "BREWERY",
+    "BWENDER",
+    "FEENDER"
+   ],
+   "recordings": []
+  },
+  "glukstep/0": {
+   "block": 0,
+   "program": 8,
+   "note": 36,
+   "volume": 25,
+   "pitch_min": 1524,
+   "pitch_max": 1905,
+   "in": [
+    "BAENDER",
+    "BONEWERK",
+    "BREWERY",
+    "BWENDER",
+    "FEENDER"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BAENDER",
+     "BONEWERK",
+     "BREWERY",
+     "BWENDER",
+     "FEENDER"
+    ]
+   ]
+  },
+  "glukstep/1": {
+   "block": 0,
+   "program": 3,
+   "note": 59,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 254,
+   "in": [
+    "BAENDER",
+    "BONEWERK",
+    "BREWERY",
+    "BWENDER",
+    "FEENDER"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BAENDER",
+     "BONEWERK",
+     "BREWERY",
+     "BWENDER",
+     "FEENDER"
+    ]
+   ]
+  },
+  "glukstep/2": {
+   "block": 0,
+   "program": 3,
+   "note": 72,
+   "volume": 120,
+   "pitch_min": 0,
+   "pitch_max": 254,
+   "in": [
+    "BAENDER",
+    "BONEWERK",
+    "BREWERY",
+    "BWENDER",
+    "FEENDER"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BAENDER",
+     "BONEWERK",
+     "BREWERY",
+     "BWENDER",
+     "FEENDER"
     ]
    ]
   },

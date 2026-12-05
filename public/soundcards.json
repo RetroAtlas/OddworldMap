@@ -13686,7 +13686,6 @@
        2
       ]
      },
-     "pending": "M5",
      "calls": [
       {
        "call": "0b48769a7447@844",
@@ -13713,10 +13712,57 @@
     },
     {
      "id": "its-footsteps",
-     "label": "Its footsteps",
+     "label": "As it walks",
      "group": "Moving",
-     "pending": "M5",
-     "calls": []
+     "calls": [
+      {
+       "call": "b7aee1dfcd14@80",
+       "routine": "glukstep",
+       "word": 0,
+       "effect": "glukstep/0",
+       "left": 25,
+       "right": 25,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "lands",
+     "label": "As it lands",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "ba3f397b13d8@32",
+       "routine": "glukstep",
+       "word": 1,
+       "effect": "glukstep/1",
+       "left": 60,
+       "right": 60,
+       "pitch": [
+        0,
+        254
+       ]
+      }
+     ]
+    },
+    {
+     "id": "knocked-back",
+     "label": "As it is knocked back",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "06f2138de082@32",
+       "routine": "glukstep",
+       "word": 2,
+       "effect": "glukstep/2",
+       "left": 120,
+       "right": 120,
+       "pitch": [
+        0,
+        254
+       ]
+      }
+     ]
     },
     {
      "id": "as-abe-leaves-it",
@@ -13742,6 +13788,14 @@
        "routine": "plain",
        "effect": "KillEffect",
        "volume": 85,
+       "pitch": 0
+      },
+      {
+       "call": "dec0d0f7466b@96",
+       "routine": "glukspeak",
+       "word": 9,
+       "effect": "glukspeak/9",
+       "volume": 127,
        "pitch": 0
       }
      ]
@@ -13778,6 +13832,309 @@
        "effect": "Vaporize",
        "volume": 25,
        "pitch": 2200
+      }
+     ]
+    },
+    {
+     "id": "killed-by-a-slog",
+     "label": "As a beast kills it",
+     "group": "Dying",
+     "levels": [
+      "MI",
+      "FD",
+      "BA",
+      "BW",
+      "BR"
+     ],
+     "calls": [
+      {
+       "call": "5dc7b228e15d@1596",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/2",
+       "volume": 67,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "killed-by-a-slog-outside-the-works",
+     "label": "As a beast kills it outside the works",
+     "group": "Dying",
+     "levels": [
+      "FD ender",
+      "BA ender",
+      "BW ender"
+     ],
+     "calls": [
+      {
+       "call": "5dc7b228e15d@1596",
+       "routine": "move",
+       "word": 13,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "move/9",
+       "volume": 70,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "killed-by-an-electric-wall",
+     "label": "As an electric wall kills it",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "5dc7b228e15d@1744",
+       "routine": "glukspeak",
+       "word": 9,
+       "effect": "glukspeak/9",
+       "volume": 127,
+       "pitch": 0,
+       "reads": {
+        "h[arg0+0x1e0]": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "chuckles-getting-up",
+     "label": "As it chuckles, getting up",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "4bb89e2c2596@76",
+       "routine": "glukspeak",
+       "word": 5,
+       "effect": "glukspeak/5",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "cries-help-slapped",
+     "label": "As it cries “Help”, slapped",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "4e35bdeccf06@848",
+       "routine": "glukspeak",
+       "word": 6,
+       "before": [
+        "byte"
+       ],
+       "effect": "glukspeak/6",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "says-hey-slapped",
+     "label": "As it says “Hey”, slapped",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "5dc7b228e15d@1448",
+       "routine": "glukspeak",
+       "word": 0,
+       "before": [
+        "byte"
+       ],
+       "effect": "glukspeak/0",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "groans-slapped",
+     "label": "As it is slapped, saying nothing",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "5dc7b228e15d@1448",
+       "routine": "glukspeak",
+       "word": 9,
+       "before": [
+        "byte"
+       ],
+       "effect": "glukspeak/9",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "says-hey",
+     "label": "As it spots Abe and says “Hey”",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "47f241a1f6d6@224",
+       "routine": "glukspeak",
+       "word": 0,
+       "effect": "glukspeak/0",
+       "volume": 127,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x1ea]": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-heh",
+     "label": "As it chuckles",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "47f241a1f6d6@224",
+       "routine": "glukspeak",
+       "word": 5,
+       "effect": "glukspeak/5",
+       "volume": 127,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x1ea]": 5
+       }
+      }
+     ]
+    },
+    {
+     "id": "laughs",
+     "label": "As it laughs",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "47f241a1f6d6@224",
+       "routine": "glukspeak",
+       "word": 7,
+       "effect": "glukspeak/7",
+       "volume": 127,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x1ea]": 7
+       }
+      }
+     ]
+    },
+    {
+     "id": "cries-help-panicking",
+     "label": "As it cries “Help”, panicking",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "47f241a1f6d6@224",
+       "routine": "glukspeak",
+       "word": 6,
+       "effect": "glukspeak/6",
+       "volume": 127,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x1ea]": 6
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-commere-taken-over",
+     "label": "As it says “Commere” once taken over",
+     "group": "Taken over",
+     "calls": [
+      {
+       "call": "47f241a1f6d6@224",
+       "routine": "glukspeak",
+       "word": 3,
+       "effect": "glukspeak/3",
+       "volume": 127,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x1ea]": 3
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-stay-here-taken-over",
+     "label": "As it says “Stay here” once taken over",
+     "group": "Taken over",
+     "calls": [
+      {
+       "call": "47f241a1f6d6@224",
+       "routine": "glukspeak",
+       "word": 2,
+       "effect": "glukspeak/2",
+       "volume": 127,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x1ea]": 2
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-do-it-taken-over",
+     "label": "As it says “Do it” once taken over",
+     "group": "Taken over",
+     "calls": [
+      {
+       "call": "47f241a1f6d6@224",
+       "routine": "glukspeak",
+       "word": 1,
+       "effect": "glukspeak/1",
+       "volume": 127,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x1ea]": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "says-kill-em-taken-over",
+     "label": "As it says “Kill 'em” once taken over",
+     "group": "Taken over",
+     "calls": [
+      {
+       "call": "47f241a1f6d6@224",
+       "routine": "glukspeak",
+       "word": 8,
+       "effect": "glukspeak/8",
+       "volume": 127,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x1ea]": 8
+       }
+      }
+     ]
+    },
+    {
+     "id": "calls-out-to-all-taken-over",
+     "label": "As it calls out to all once taken over",
+     "group": "Taken over",
+     "calls": [
+      {
+       "call": "47f241a1f6d6@224",
+       "routine": "glukspeak",
+       "word": 4,
+       "effect": "glukspeak/4",
+       "volume": 127,
+       "pitch": 0,
+       "reads": {
+        "bu[arg0+0x1ea]": 4
+       }
       }
      ]
     }
@@ -19865,6 +20222,443 @@
      "calls": [
       {
        "call": "b07111f51f14@988",
+       "routine": "seqsides"
+      }
+     ]
+    }
+   ]
+  },
+  "Fleech": {
+   "sounds": [
+    {
+     "id": "lands",
+     "label": "As it lands",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "51066b4bf899@32",
+       "routine": "fleech",
+       "word": 9,
+       "effect": "fleech/9",
+       "left": 100,
+       "right": 100,
+       "pitch": [
+        256,
+        384
+       ]
+      }
+     ]
+    },
+    {
+     "id": "climbs",
+     "label": "As it climbs",
+     "group": "Moving",
+     "alike": "lands",
+     "calls": [
+      {
+       "call": "a74763581466@608",
+       "routine": "fleech",
+       "word": 9,
+       "effect": "fleech/9",
+       "left": 100,
+       "right": 100,
+       "pitch": [
+        256,
+        384
+       ]
+      }
+     ]
+    },
+    {
+     "id": "hoists-itself-up",
+     "label": "As its tongue hoists it up a ledge",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "fd9de7e0ce1d@296",
+       "routine": "fleech",
+       "word": 11,
+       "effect": "fleech/11",
+       "left": 55,
+       "right": 55,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "crawls",
+     "label": "As it crawls",
+     "group": "Moving",
+     "calls": [
+      {
+       "call": "0cba7c77b739@468",
+       "routine": "fleech",
+       "word": 14,
+       "effect": {
+        "roll": [
+         "fleech/14",
+         "fleech/15",
+         "fleech/16"
+        ]
+       },
+       "left": [
+        60,
+        80
+       ],
+       "right": [
+        60,
+        80
+       ],
+       "pitch": [
+        -127,
+        127
+       ]
+      }
+     ]
+    },
+    {
+     "id": "cries-on-patrol",
+     "label": "As it cries out on patrol",
+     "group": "Calling",
+     "calls": [
+      {
+       "call": "fcf06ee695b8@32",
+       "routine": "fleech",
+       "word": 0,
+       "effect": "fleech/0",
+       "left": 30,
+       "right": 30,
+       "pitch": [
+        -127,
+        127
+       ]
+      }
+     ]
+    },
+    {
+     "id": "shrieks",
+     "label": "As it shrieks in fright",
+     "group": "Calling",
+     "calls": [
+      {
+       "call": "00c5119017b9@452",
+       "routine": "fleech",
+       "word": 7,
+       "effect": "fleech/7",
+       "left": 40,
+       "right": 40,
+       "pitch": [
+        500,
+        600
+       ]
+      }
+     ]
+    },
+    {
+     "id": "licks-its-prey",
+     "label": "As it licks its prey",
+     "group": "Feeding",
+     "calls": [
+      {
+       "call": "fd9de7e0ce1d@720",
+       "routine": "fleech",
+       "word": 10,
+       "effect": "fleech/10",
+       "left": 80,
+       "right": 80,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "devours-its-prey",
+     "label": "As it devours its prey",
+     "group": "Feeding",
+     "calls": [
+      {
+       "call": "fd9de7e0ce1d@1032",
+       "routine": "fleech",
+       "word": 8,
+       "effect": "fleech/8",
+       "left": 30,
+       "right": 30,
+       "pitch": [
+        300,
+        400
+       ]
+      }
+     ]
+    },
+    {
+     "id": "digests",
+     "label": "As it digests",
+     "group": "Feeding",
+     "calls": [
+      {
+       "call": "9cfb21e97c11@48",
+       "routine": "fleech",
+       "word": 2,
+       "effect": "fleech/2",
+       "left": 127,
+       "right": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "burps",
+     "label": "As it burps",
+     "group": "Feeding",
+     "calls": [
+      {
+       "call": "9cfb21e97c11@112",
+       "routine": "fleech",
+       "word": 1,
+       "effect": "fleech/1",
+       "left": 127,
+       "right": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "snores-in",
+     "label": "As it snores in",
+     "group": "Sleeping",
+     "record": {
+      "asleep": 1,
+      "hanging": 0
+     },
+     "calls": [
+      {
+       "call": "4113bb2f8cfa@104",
+       "routine": "fleech",
+       "word": 3,
+       "effect": "fleech/3",
+       "left": 35,
+       "right": 35,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "snores-out",
+     "label": "As it snores out",
+     "group": "Sleeping",
+     "record": {
+      "asleep": 1,
+      "hanging": 0
+     },
+     "calls": [
+      {
+       "call": "4113bb2f8cfa@160",
+       "routine": "fleech",
+       "word": 4,
+       "effect": "fleech/4",
+       "left": 35,
+       "right": 35,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "snores-in-hanging",
+     "label": "As it snores in, hanging",
+     "group": "Sleeping",
+     "record": {
+      "hanging": 1
+     },
+     "alike": "snores-in",
+     "calls": [
+      {
+       "call": "d8acf6cf3339@92",
+       "routine": "fleech",
+       "word": 3,
+       "effect": "fleech/3",
+       "left": 35,
+       "right": 35,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "snores-out-hanging",
+     "label": "As it snores out, hanging",
+     "group": "Sleeping",
+     "record": {
+      "hanging": 1
+     },
+     "alike": "snores-out",
+     "calls": [
+      {
+       "call": "d8acf6cf3339@148",
+       "routine": "fleech",
+       "word": 4,
+       "effect": "fleech/4",
+       "left": 35,
+       "right": 35,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "wakes-up",
+     "label": "As it wakes up",
+     "group": "Sleeping",
+     "calls": [
+      {
+       "call": "62e4adf781aa@172",
+       "routine": "fleech",
+       "word": 6,
+       "effect": "fleech/6",
+       "left": 30,
+       "right": 30,
+       "pitch": [
+        -127,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "falls-to-its-death",
+     "label": "As it falls to its death",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "d72142afa115@128",
+       "routine": "fleech",
+       "word": 12,
+       "effect": "fleech/12",
+       "left": 85,
+       "right": 85,
+       "pitch": 0
+      },
+      {
+       "call": "d72142afa115@140",
+       "routine": "fleech",
+       "word": 7,
+       "effect": "fleech/7",
+       "left": 40,
+       "right": 40,
+       "pitch": [
+        500,
+        600
+       ]
+      }
+     ]
+    },
+    {
+     "id": "torn-apart",
+     "label": "As it is torn apart",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "a918a24a0221@224",
+       "routine": "fleech",
+       "word": 13,
+       "effect": "fleech/13",
+       "left": 100,
+       "right": 100,
+       "pitch": 127
+      }
+     ]
+    }
+   ]
+  },
+  "GlukkonSwitch": {
+   "sounds": [
+    {
+     "id": "says-hey",
+     "label": "As it says “Hey”",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "2ec4992b5b92@352",
+       "routine": "glukspeak",
+       "word": 0,
+       "given": {
+        "volume": 127,
+        "pitch": -200
+       },
+       "effect": "glukspeak/0",
+       "volume": 127,
+       "pitch": -200
+      }
+     ]
+    },
+    {
+     "id": "says-what",
+     "label": "As it says “What”",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "2ec4992b5b92@604",
+       "routine": "glukspeak",
+       "word": 11,
+       "given": {
+        "volume": 127,
+        "pitch": -200
+       },
+       "effect": "glukspeak/11",
+       "volume": 127,
+       "pitch": -200
+      }
+     ]
+    },
+    {
+     "id": "grunts-and-laughs",
+     "label": "As it grunts and laughs",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "2ec4992b5b92@892",
+       "routine": "pitched",
+       "effect": "GlukkonSwitchBleh",
+       "volume": 127,
+       "pitch": -700
+      },
+      {
+       "call": "2ec4992b5b92@912",
+       "routine": "glukspeak",
+       "word": 7,
+       "given": {
+        "volume": 127,
+        "pitch": -200
+       },
+       "effect": "glukspeak/7",
+       "volume": 127,
+       "pitch": -200
+      }
+     ]
+    },
+    {
+     "id": "chuckles",
+     "label": "As it chuckles",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "2ec4992b5b92@1004",
+       "routine": "glukspeak",
+       "word": 5,
+       "given": {
+        "volume": 127,
+        "pitch": -200
+       },
+       "effect": "glukspeak/5",
+       "volume": 127,
+       "pitch": -200
+      }
+     ]
+    },
+    {
+     "id": "takes-the-word",
+     "label": "The tune as it takes the word",
+     "group": "Speaking",
+     "pending": "M6",
+     "calls": [
+      {
+       "call": "2ec4992b5b92@288",
        "routine": "seqsides"
       }
      ]

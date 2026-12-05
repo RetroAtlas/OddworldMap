@@ -214,7 +214,7 @@ const named = ["ao", "ae"].flatMap((game) => {
   const banks = Object.values(opened(`sounds_${game}.json`).banks).map(opened);
   return [...new Set(banks.flatMap((bank) => bank.tones.map((tone) => tone.file)))].sort();
 });
-const SHIPPED = "85abec420e1aff0b88d08378de1f815e9fd6f21a";
+const SHIPPED = "c231c95fc361953b615520bd06fe634464690168";
 
 test("spu: every body the site ships decodes to the model's samples and is drawn onto the model's grid, as a digest of a line a body", () => {
   const lines = named.map((file) => {
@@ -548,7 +548,7 @@ const stepsOf = (levels) =>
 const [RUN, OFF] = [0x4000, 0x2000];
 const CARRIED = {
   AO: "5a83bacc728ed3719e87bc2adc71e67b1b93b405",
-  AE: "36c76875e0f709ee4e63e759c017c1718ad921be",
+  AE: "ee5ca3671c11f84049fc02b2c6be6b71e1f86b3c",
 };
 
 test("spu: every pair of envelope words the site ships stands at the model's level each frame, keyed off halfway, as a digest of a line a pair", () => {

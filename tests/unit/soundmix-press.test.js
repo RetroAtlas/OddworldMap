@@ -216,7 +216,7 @@ function pressLines(cards) {
       }
   return lines;
 }
-const PRESSED = "99242598d9f9fe5ca04b4a8c8a0b7191b283071c";
+const PRESSED = "6a3a51372cbd25a986193d5778b2c3e2b734c4e5";
 // presses chosen for what they exercise, each told as a line above: the hum at either end of its
 // rolls, in a bank that plays the long body and in the one that plays the short, a tick sent to the
 // reverb and one kept dry, Exoddus's blip, which asks for its row's own volume, a fire held for its
@@ -408,6 +408,9 @@ test("soundmix: a sound the catalogue says the game makes as it makes another pr
     "AE Slog growls-giving-chase 6",
     "AE Slog wakes-up 6",
     "AE shrykull roars-over 4",
+    "AE Fleech climbs 6",
+    "AE Fleech snores-in-hanging 5",
+    "AE Fleech snores-out-hanging 5",
   ]);
 });
 

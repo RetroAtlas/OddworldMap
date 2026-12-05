@@ -264,9 +264,7 @@ class Shipped(unittest.TestCase):
             tables = class_trace.tables(game_key)
             for kind, held in sorted(cards[game_key].items()):
                 for entry in held["sounds"]:
-                    # an entry naming no call by its row alone holds nothing yet
-                    if (entry.get("pending") != "M6" or any(c["routine"] in SEQUENCED for c in entry["calls"])
-                            or all("effect" in c for c in entry["calls"])):
+                    if entry.get("pending") != "M6" or any(c["routine"] in SEQUENCED for c in entry["calls"]):
                         continue
                     with self.subTest(game=game_key, kind=kind, entry=entry["id"]):
                         plays = [made for call in entry["calls"] if call["routine"] in tables[0]

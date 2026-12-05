@@ -157,7 +157,7 @@ test("soundcards.json: the sanitizer keeps it whole, it names the types its game
       else if (type !== "AbeStart") assert.ok(!placed(game, type), `${game} ${type} is placed`);
     }
   for (const s of statements) assert.ok(CARDS[s.game]?.[s.object], `${s.game} ${s.object}`);
-  assert.equal(ENTRIES.length, 860);
+  assert.equal(ENTRIES.length, 900);
 });
 
 test("soundcards.json: every call of an entry is the census's row it names, every number that row's", () => {
@@ -303,8 +303,6 @@ const SHOWN = {
 
 test("soundcards.json: a pending entry waits for what the census writes of a call it names", () => {
   for (const { game, type, entry } of ENTRIES.filter(({ entry }) => entry.pending)) {
-    // an entry waiting on M5 or naming no call by its row alone holds nothing yet
-    if (entry.pending === "M5" || entry.calls.every((call) => call.effect !== undefined)) continue;
     const rows = new Map(CENSUS[game].calls.map((r) => [`${r.function}@${r.at}`, r]));
     const shown = SHOWN[entry.pending];
     assert.ok(shown, `${game} ${type} ${entry.id}: waits for ${entry.pending}`);
@@ -504,6 +502,8 @@ const BY_LEVEL = {
     "BW ender",
     "BM",
   ],
+  "AE Glukkon killed-by-a-slog": ["MI", "FD", "BA", "BW", "BR"],
+  "AE Glukkon killed-by-a-slog-outside-the-works": ["FD ender", "BA ender", "BW ender"],
 };
 // the objects a sound Abe makes with one is made beside, by type and the field a record of it holds,
 // or the makers that give it him by where they stand
@@ -651,6 +651,7 @@ const PARTED = [
   ["AE", "Mudokon", ["knocked-forward-in-the-works", "knocked-forward"]],
   ["AE", "Slig", ["knocked-back", "knocked-back-in-the-vaults"]],
   ["AE", "Slig", ["killed-by-a-slog", "killed-by-a-slog-in-a-vault"]],
+  ["AE", "Glukkon", ["killed-by-a-slog", "killed-by-a-slog-outside-the-works"]],
 ];
 
 test("soundcards.json: a moment the level parts by its knock names every place it is made in once between its entries, wherever its maker stands, or what it is made beside", () => {
@@ -941,6 +942,10 @@ const SAID_AT = {
   "AE FlyingSlig says-here-boy": ["e49e3b2a9f74@692 1"],
   "AE FlyingSlig says-here-boy-taken-over": ["02b8b6047f58@364 1"],
   "AE CrawlingSlig cries-help-panicking": ["58422f6c544c@128 10"],
+  "AE Glukkon says-hey-slapped": ["5dc7b228e15d@1448 0"],
+  "AE Glukkon says-hey": ["47f241a1f6d6@224 0"],
+  "AE Glukkon cries-help-slapped": ["4e35bdeccf06@848 6"],
+  "AE Glukkon cries-help-panicking": ["47f241a1f6d6@224 6"],
   "AE Slig falls-to-its-death": ["8014bee635fc@84 10"],
   "AE Slig cries-help": ["ac25aec98bbc@520 10"],
   "AE Slig cries-help-taken-over": ["ee315a6ce01e@72 10"],
