@@ -5,7 +5,8 @@ every word it is handed, at each end of a roll and each value of what else
 it is handed, and at every place of the dice where the routine takes them,
 the rows it plays in their order, each with the ends of its volume or of its
 sides and of its pitch, an end the player is handed as the row's own being
-that end of the row's. Stdlib only, no disc."""
+that end of the row's, and a sequence it plays by its name, its times and
+its sides. Stdlib only, no disc."""
 
 import json
 import sys
@@ -91,7 +92,7 @@ def stated(call, rows, words):
 def played(made, rows, words, effects):
     """a call of the model's as a statement says one: its row by its id, the
     sides it keys at and its pitch's two ends, an end of the row's own read
-    off the row"""
+    off the row, and a sequence by its id at its sides, at no pitch"""
     if made.get("mono") or made.get("stereo"):
         sid = made.get("mono") or made.get("stereo")
         table, place = sid.split("/")
@@ -104,13 +105,15 @@ def played(made, rows, words, effects):
     if "plain" in made:
         own = effects[made["plain"]]
         return made["plain"], [made["volume"]], (own["pitch_min"], own["pitch_max"])
+    if "sequence" in made:
+        return f"seq/{made['sequence']}", [made["left"], made["right"]], (0, 0)
     return None
 
 
 def held_to(game_key, entry, tables, effects, held):
     """what the model makes of an entry's calls of a class's routine that
     its statement does not say: [why], none where every one is held"""
-    rows, dice, words = tables
+    rows, _dice, words, *_named = tables
     out = []
     for run in runs(entry["calls"]):
         first = run[0]
@@ -136,6 +139,9 @@ def held_to(game_key, entry, tables, effects, held):
                             out.append(f"{first['call']} word {word}: the routine makes {one}")
                             return out
                         sid, sides, ends = got
+                        if "sequence" in one and one["repeat"] != run[k].get("repeat"):
+                            out.append(f"{first['call']} word {word}: plays its sequence {one['repeat']} times, "
+                                       f"stated {run[k].get('repeat')}")
                         if pitch is not None and isinstance(first.get("pitch"), dict) and ends != (pitch, pitch):
                             out.append(f"{first['call']} word {word}: a pitch handed as {pitch} is played at {ends}")
                         if seen[k] is None:
@@ -189,6 +195,21 @@ class MadeUp(unittest.TestCase):
     @staticmethod
     def call(word, effect, **more):
         return {"call": "f@8", "routine": more.pop("routine", "voice"), "word": word, "effect": effect, **more}
+
+    def test_a_statement_of_the_sequence_a_word_plays_is_held_by_its_name_its_times_and_its_sides(self):
+        named = {19: ("WHISTLE1", 127), 20: ("WHISTLE2", 127), 23: ("OOPS", 110)}
+
+        def held(*calls):
+            return held_to("AO", {"calls": list(calls)}, (self.ROWS, self.DICE, self.WORDS, named), self.EFFECTS,
+                           lambda field: [0])
+        self.assertEqual(held(self.call(16, "seq/OOPS", repeat=1, left=110, right=110)), [])
+        self.assertEqual(held(self.call(1, "seq/WHISTLE2", repeat=1, left=127, right=127)), [])
+        for wrong in (self.call(16, "seq/WHISTLE1", repeat=1, left=110, right=110),
+                      self.call(16, "seq/OOPS", repeat=2, left=110, right=110),
+                      self.call(16, "seq/OOPS", repeat=1, left=85, right=85),
+                      self.call(16, "seq/OOPS", repeat=1, volume=110)):
+            with self.subTest(wrong=wrong):
+                self.assertNotEqual(held(wrong), [])
 
     def test_a_statement_of_what_the_model_plays_is_held_and_one_of_anything_else_is_not(self):
         self.assertEqual(self.held(self.call(4, "voice/4", volume=100, pitch=0)), [])

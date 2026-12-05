@@ -626,6 +626,7 @@
  },
  "sequences": {
   "GUN": {
+   "place": 10,
    "volume": 40,
    "files": [
     "D1SEQ.BSQ",
@@ -641,6 +642,7 @@
    ]
   },
   "OHM": {
+   "place": 11,
    "volume": 80,
    "files": [
     "D1SEQ.BSQ",
@@ -657,6 +659,7 @@
    ]
   },
   "MUDOHM": {
+   "place": 12,
    "volume": 80,
    "files": [
     "D1SEQ.BSQ",
@@ -671,6 +674,7 @@
    ]
   },
   "EBELL2": {
+   "place": 13,
    "volume": 127,
    "files": [
     "D1SEQ.BSQ",
@@ -682,6 +686,7 @@
    ]
   },
   "ESCRATCH": {
+   "place": 15,
    "volume": 45,
    "files": [
     "D1SEQ.BSQ",
@@ -692,6 +697,7 @@
    ]
   },
   "SSCRATCH": {
+   "place": 16,
    "volume": 55,
    "files": [
     "D1SEQ.BSQ",
@@ -706,6 +712,7 @@
    ]
   },
   "PANTING": {
+   "place": 17,
    "volume": 45,
    "files": [
     "D1SEQ.BSQ",
@@ -719,6 +726,7 @@
    ]
   },
   "BATSQUEK": {
+   "place": 18,
    "volume": 55,
    "files": [
     "D1SEQ.BSQ",
@@ -732,6 +740,7 @@
    ]
   },
   "WHISTLE1": {
+   "place": 19,
    "volume": 127,
    "files": [
     "D1SEQ.BSQ",
@@ -748,6 +757,7 @@
    ]
   },
   "WHISTLE2": {
+   "place": 20,
    "volume": 127,
    "files": [
     "D1SEQ.BSQ",
@@ -764,6 +774,7 @@
    ]
   },
   "SLIGBOMB": {
+   "place": 21,
    "volume": 127,
    "files": [
     "D1SEQ.BSQ",
@@ -779,6 +790,7 @@
    ]
   },
   "OOPS": {
+   "place": 23,
    "volume": 40,
    "files": [
     "D1SEQ.BSQ",
@@ -794,6 +806,7 @@
    ]
   },
   "PIGEONS": {
+   "place": 24,
    "volume": 40,
    "files": [
     "D1SEQ.BSQ",
@@ -809,6 +822,7 @@
    ]
   },
   "CHIPPER": {
+   "place": 25,
    "volume": 90,
    "files": [
     "R1SEQ.BSQ",
@@ -816,6 +830,7 @@
    ]
   },
   "PATROL": {
+   "place": 26,
    "volume": 60,
    "files": [
     "D1SEQ.BSQ",
@@ -831,6 +846,7 @@
    ]
   },
   "SLEEPING": {
+   "place": 27,
    "volume": 60,
    "files": [
     "D1SEQ.BSQ",
@@ -846,6 +862,7 @@
    ]
   },
   "ONCHAIN": {
+   "place": 28,
    "volume": 60,
    "files": [
     "D1SEQ.BSQ",
@@ -859,6 +876,7 @@
    ]
   },
   "SLOSLEEP": {
+   "place": 29,
    "volume": 60,
    "files": [
     "D1SEQ.BSQ",
@@ -872,6 +890,7 @@
    ]
   },
   "PARAPANT": {
+   "place": 30,
    "volume": 35,
    "files": [
     "F2SEQ.BSQ",
@@ -881,6 +900,7 @@
    ]
   },
   "GRINDER": {
+   "place": 31,
    "volume": 35,
    "files": [
     "R1SEQ.BSQ",
@@ -889,6 +909,7 @@
    ]
   },
   "POSITIV1": {
+   "place": 45,
    "volume": 60,
    "files": [
     "D1SEQ.BSQ",
@@ -904,6 +925,7 @@
    ]
   },
   "POSITIV9": {
+   "place": 46,
    "volume": 60,
    "files": [
     "D1SEQ.BSQ",

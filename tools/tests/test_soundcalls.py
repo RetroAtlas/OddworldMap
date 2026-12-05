@@ -205,8 +205,9 @@ class Tables(unittest.TestCase):
                         "Leaf": {"volume": 50, "pitch": [-2, -2]}, "Bat1": {"volume": 20, "pitch": [-127, 127]},
                         "Bat2": {"volume": 20, "pitch": [-127, 127]}, "Alarm": {"volume": 70, "pitch": [-900, -900]},
                         "HintFly": {"volume": 50, "pitch": [-127, 127]}, "LeverPull": {"volume": 60, "pitch": [0, 0]}},
-            "sequences": {"OHM": {"volume": 127, "files": ["R1SEQ.BSQ", "S1SEQ.BSQ"]},
-                          "GUN": {"volume": 40, "files": []}, "WHISTLE1": {"volume": 90, "files": ["R1SEQ.BSQ"]}},
+            "sequences": {"OHM": {"place": 0, "volume": 127, "files": ["R1SEQ.BSQ", "S1SEQ.BSQ"]},
+                          "GUN": {"place": 1, "volume": 40, "files": []},
+                          "WHISTLE1": {"place": 2, "volume": 90, "files": ["R1SEQ.BSQ"]}},
             "classes": {},
             "paths": {"D1": {"1": {"classes": "D1.OVL", "factories": "D1.OVL"}},
                       "F1": {"3": {"classes": "F1.OVL", "factories": "F1.OVL"}},
@@ -883,8 +884,10 @@ class Committed(unittest.TestCase):
                 row["sequence"] if isinstance(row["sequence"], list) else [row["sequence"]])
                 if isinstance(part, str) and re.fullmatch(r"[A-Z][A-Z0-9_]*", part)}
             self.assertEqual((set(table["sequences"]), len(named)), (named, count), key)
+            places = [held["place"] for held in table["sequences"].values()]
+            self.assertEqual(places, sorted(set(places)), key)
             for name, held in table["sequences"].items():
-                self.assertEqual(list(held), ["volume", "files"], f"{key} {name}")
+                self.assertEqual(list(held), ["place", "volume", "files"], f"{key} {name}")
                 self.assertTrue(0 < held["volume"] <= 127, f"{key} {name}")
                 self.assertEqual(held["files"], sorted(set(held["files"])), f"{key} {name}")
                 self.assertTrue(all(re.fullmatch(r"[A-Z0-9]+\.BSQ", file) for file in held["files"]), f"{key} {name}")

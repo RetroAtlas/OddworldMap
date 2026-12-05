@@ -215,6 +215,9 @@ class Trace(unittest.TestCase):
                          [{"plain": "Effect37", "volume": 35, "object": 0}])
         self.assertEqual(class_trace.trace("AO", "voice", Call(1), 0, held)["calls"],
                          [{"sequence": 20, "repeat": 1, "left": 127, "right": 127}])
+        named = (*held, {20: ("WHISTLE2", 127), 23: ("OOPS", 127)})
+        self.assertEqual(class_trace.trace("AO", "voice", Call(16), 0, named)["calls"],
+                         [{"sequence": "OOPS", "repeat": 1, "left": 110, "right": 110}])
         self.assertIsNone(class_trace.trace("AO", "slog", Call(17), 0, held)["calls"])
         self.assertEqual(class_trace.trace("AO", "move", Call(1), 4, held)["cursor"], 6)
         with self.assertRaisesRegex(SystemExit, "AO has no class 'fleech'"):
@@ -245,8 +248,14 @@ class Trace(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             class_trace.main(["AO", "slog", "2"])
         self.assertEqual([json.loads(out.getvalue())["calls"][0][end] for end in ("low", "high")], slog["pitch"])
-        rows, dice, words = class_trace.tables("AE")
+        rows, dice, words, sequences = class_trace.tables("AE")
         self.assertEqual({short: len(held) for short, held in rows.items()}["glukstep"], 3)
+        census = json.loads((class_trace.HERE / "data" / "sound_calls_ae.json").read_text())["sequences"]
+        self.assertEqual(sequences, {held["place"]: (name, held["volume"]) for name, held in census.items()})
+        name, volume = sequences[20]
+        self.assertEqual(class_trace.trace("AE", "paramite", Call(9), 0)["calls"],
+                         [{"sequence": name, "repeat": 1, "left": volume, "right": volume}],
+                         "a Paramite's call to the others at the volume the census's table gives its sequence")
         self.assertEqual((len(dice), len(set(dice)), words[32]), (256, 256, "AbeGenericMovement"))
         shipped = json.loads((class_trace.SITE / "sprites_ao.json").read_text())["dice"]
         walk = class_trace.trace("AO", "move", Call(1), 0)

@@ -682,6 +682,7 @@
  },
  "sequences": {
   "GUN": {
+   "place": 9,
    "volume": 40,
    "files": [
     "B2SEQ.BSQ",
@@ -701,6 +702,7 @@
    ]
   },
   "OHM": {
+   "place": 10,
    "volume": 80,
    "files": [
     "B2SEQ.BSQ",
@@ -721,6 +723,7 @@
    ]
   },
   "MUDOHM": {
+   "place": 11,
    "volume": 80,
    "files": [
     "B2SEQ.BSQ",
@@ -740,6 +743,7 @@
    ]
   },
   "SSCRATCH": {
+   "place": 12,
    "volume": 55,
    "files": [
     "B2SEQ.BSQ",
@@ -756,10 +760,12 @@
    ]
   },
   "PANTING": {
+   "place": 13,
    "volume": 45,
    "files": []
   },
   "SLIGBOMB": {
+   "place": 14,
    "volume": 127,
    "files": [
     "B2SEQ.BSQ",
@@ -779,6 +785,7 @@
    ]
   },
   "OOPS": {
+   "place": 16,
    "volume": 40,
    "files": [
     "B2SEQ.BSQ",
@@ -798,12 +805,14 @@
    ]
   },
   "PIGEONS": {
+   "place": 17,
    "volume": 40,
    "files": [
     "NESEQ.BSQ"
    ]
   },
   "STOPIT": {
+   "place": 18,
    "volume": 100,
    "files": [
     "B2SEQ.BSQ",
@@ -824,6 +833,7 @@
    ]
   },
   "WHEEL": {
+   "place": 19,
    "volume": 127,
    "files": [
     "B2SEQ.BSQ",
@@ -843,6 +853,7 @@
    ]
   },
   "PARALLYA": {
+   "place": 20,
    "volume": 127,
    "files": [
     "PESEQ.BSQ",
@@ -851,6 +862,7 @@
    ]
   },
   "PATROL": {
+   "place": 21,
    "volume": 60,
    "files": [
     "B2SEQ.BSQ",
@@ -867,6 +879,7 @@
    ]
   },
   "SLEEPING": {
+   "place": 22,
    "volume": 60,
    "files": [
     "B2SEQ.BSQ",
@@ -883,14 +896,17 @@
    ]
   },
   "ONCHAIN": {
+   "place": 23,
    "volume": 60,
    "files": []
   },
   "SLOSLEEP": {
+   "place": 24,
    "volume": 60,
    "files": []
   },
   "PARAPANT": {
+   "place": 25,
    "volume": 35,
    "files": [
     "PESEQ.BSQ",
@@ -898,6 +914,7 @@
    ]
   },
   "FLEECHES": {
+   "place": 26,
    "volume": 60,
    "files": [
     "NESEQ.BSQ",
@@ -908,6 +925,7 @@
    ]
   },
   "NEGATIV1": {
+   "place": 29,
    "volume": 60,
    "files": [
     "B2SEQ.BSQ",
@@ -927,6 +945,7 @@
    ]
   },
   "POSITIV1": {
+   "place": 31,
    "volume": 60,
    "files": [
     "B2SEQ.BSQ",
@@ -946,6 +965,7 @@
    ]
   },
   "POSITIV9": {
+   "place": 32,
    "volume": 60,
    "files": [
     "B2SEQ.BSQ",

@@ -688,8 +688,8 @@ class Census:
     def table(self):
         """the census as the table a run writes: the effects its calls name,
         each as its row of the disc's table has it; the sequences they name,
-        each with the volume the table of sequences gives it and the
-        sequence files its chunk lies in; each path's overlays as its record
+        each with its place in the table of sequences, the volume the table
+        gives it and the sequence files its chunk lies in; each path's overlays as its record
         names them; the records each overlay of factories builds an object
         for, of those some call belongs to; and the calls, each with the
         units it lies in"""
@@ -718,8 +718,8 @@ class Census:
         return {
             "effects": {self.word(place): {"volume": row.volume, "pitch": [row.pitch_min, row.pitch_max]}
                         for place, row in enumerate(self.code.rows) if self.word(place) in said},
-            "sequences": {name: {"volume": record.volume, "files": self.held.get(record.name, [])}
-                          for name, record in zip(self.code.sequences, records) if name in said},
+            "sequences": {name: {"place": place, "volume": record.volume, "files": self.held.get(record.name, [])}
+                          for place, (name, record) in enumerate(zip(self.code.sequences, records)) if name in said},
             "classes": {short: [{"volume": row.volume, "pitch": [row.pitch_min, row.pitch_max]}
                                 for row in self.tables[short].rows] for short in self.handing},
             "paths": {short: {str(path): {"classes": names[0], "factories": linked.factories[level, path][0].name}
