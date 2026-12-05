@@ -406,12 +406,13 @@ export function pressPlayer({
     said(id, "failed", why);
   }
 
-  // the context woken ahead of any wait, while the gesture that made the request still stands, its
-  // voices told at once or, where they wait on files, once those are in, none where one did not come,
-  // and the reverb sent to once the worklets are in, ahead of the bodies' wait and the draws, so that
-  // its network runs by the time the voices start or the press plays dry
+  // the context woken and its worklets asked for ahead of any wait, while the gesture that made the
+  // request still stands, its voices told at once or, where they wait on files, once those are in,
+  // none where one did not come, and the reverb sent to once the worklets are in, ahead of the bodies'
+  // wait and the draws, so that its network runs by the time the voices start or the press plays dry
   async function sound(id, request) {
     const woken = ready();
+    const arming = worklets();
     let asking;
     try {
       asking = voicesOf(request);
@@ -433,7 +434,7 @@ export function pressPlayer({
     const hearing =
       fed &&
       through &&
-      worklets().then((armed) => {
+      arming.then((armed) => {
         if (!armed || waited || id !== current) return false;
         sent = { mix, key: through.key };
         return bus.send(through.share, through.key, (context) => reverb(context, through));

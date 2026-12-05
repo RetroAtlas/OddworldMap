@@ -16,7 +16,7 @@ import lcd_trace  # noqa: E402
 import pressing  # noqa: E402
 import reverb_trace  # noqa: E402
 import voice_trace  # noqa: E402
-from literals import Literals, digest, js, lasting, tones  # noqa: E402
+from literals import LONGEST, Literals, digest, js, lasting, tones  # noqa: E402
 from oddmap import sequencer, sounds, spu, voice  # noqa: E402
 from oddmap.paths import ROOT  # noqa: E402
 
@@ -299,8 +299,9 @@ class PortLiterals(Literals):
     def voiced(cls, game, bank, asked, calls):
         """the voices a press of an entry's calls plays in a bank on one library, as the test writes them: a row's
         call's at full scale as the camera's own screen hears it, a held or re-keyed one's keyed off at its frames,
-        and a sequence's, each drawn by the model to its end or its cut, and none of a call whose effect the index
-        does not carry in the bank"""
+        and a sequence's, each drawn by the model to its end or its cut, none keyed at a pitch of none or too slow
+        to fall silent within the press's minute and none of a call whose effect the index does not carry in the
+        bank"""
         tables, shipped = cls.games[game], cls.index(game)["sounds"]
         bodies = {tone["file"]: tables.bodies.get(tone["file"]) or (ROOT / "public" / tone["file"]).read_bytes()
                   for toned in tables.keys[bank].values() for tone in toned}
@@ -323,6 +324,8 @@ class PortLiterals(Literals):
         for play, voices in zip(plays, pressing.press(game, plays, bodies)):
             for file, pitch, left, right, adsr1, adsr2, reverb, start, off, cut, frames in voices:
                 rowed = "row" in play
+                if not pitch or frames is not None and start + frames > LONGEST:
+                    continue
                 out.append([file, pitch, adsr1, adsr2, off, *cls.heard(file, pitch, adsr1, adsr2, off, frames),
                             voice.gain(left) * over, voice.gain(right) * over, reverb, *([start] if start else []),
                             *([cut] if not rowed or cut is not None else [])])
@@ -362,6 +365,7 @@ class PortLiterals(Literals):
                     "...(v.cut === undefined ? [] : [v.cut])]); const where = `${game} ${type} ${id} ${bank}`; "
                     "assert.ok(voiced.every((v) => v[5] !== null), `${where}: a voice that never ends`); "
                     "const spans = started.map((v, n) => [v.start ?? 0, (v.start ?? 0) + voiced[n][5]]); "
+                    "assert.ok(spans.every(([, end]) => end <= MINUTE), `${where}: a press past its minute`); "
                     "assert.ok(atOnce(spans) <= VOICES, `${where}: more voices at once than the library's`); "
                     "lines.push(JSON.stringify([game, type, id, bank, dice, asked, voiced]));")
         self.stands(self.press, f"const VOICES = {voice.VOICES};")
@@ -369,6 +373,9 @@ class PortLiterals(Literals):
                     ".map((path) => (path.section ? `${lvl.short} ender` : lvl.short)));")
         self.stands(self.press, "const values = new Set(keys.filter((key) => Object.hasOwn(hold, key)).map((key) => "
                     "hold[key])); assert.equal(values.size, 1, `${game} ${entry.id} ${bank}`);")
+        self.stands(self.press, "const MINUTE = 60 * HERTZ;")
+        self.assertEqual(60 * voice.HERTZ, pressing.MINUTE * pressing.BLANK)
+        self.assertEqual(60 * voice.HERTZ, LONGEST)
         self.stands(self.press, f'const PRESSED = "{digest(self.presses())}";')
 
     def test_the_frames_the_test_has_a_held_press_drawn_for_are_the_models_and_its_key_offs_and_start_the_games(self):

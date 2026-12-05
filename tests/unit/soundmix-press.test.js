@@ -235,12 +235,18 @@ function pressLines(cards) {
               `${where}: a voice that never ends`,
             );
             const spans = started.map((v, n) => [v.start ?? 0, (v.start ?? 0) + voiced[n][5]]);
+            assert.ok(
+              spans.every(([, end]) => end <= MINUTE),
+              `${where}: a press past its minute`,
+            );
             assert.ok(atOnce(spans) <= VOICES, `${where}: more voices at once than the library's`);
             lines.push(JSON.stringify([game, type, id, bank, dice, asked, voiced]));
           }
       }
   return lines;
 }
+// the frames of the minute a press follows a sequence through
+const MINUTE = 60 * HERTZ;
 const VOICES = 24; // the voices the library is set up with
 // the most of some spans of frames that stand at once, one that ends where another starts not with it
 function atOnce(spans) {
@@ -390,6 +396,7 @@ test("soundmix: a sound the catalogue says the game makes as it makes another pr
         calls: entry.calls.map(heldThrough(game, entry, bank)),
       },
       rolls([0]),
+      heldFor(INDEXES[game], bank),
     ).voices.map((v) => [...drawnOf(v), v.left, v.right, v.wet]);
   const alike = [];
   for (const [game, types] of Object.entries(pub("soundcards.json")))
@@ -668,7 +675,7 @@ test("soundmix: a press keys its calls' rows and its sequences' notes in one poo
   );
 });
 
-test("soundmix: a press asks a loader for the file of each sequence it plays in its bank, once, two sequences each its own, then for the bodies it keys there, its sequences' notes' and its rows', and plays nothing where one does not come, a press of no sequence told at once", async () => {
+test("soundmix: a press asks a loader for the file of each sequence it plays in its bank, once, two sequences each its own, then for the bodies it keys there, its sequences' notes' and its rows', and plays nothing where one does not come", async () => {
   const sounds = sequenced({
     "seq/LOOP": { file: "made/loop.seq", volume: 90, in: ["E1SNDFX"], silent: [], recordings: [] },
     "seq/NONE": { file: null, volume: 90, in: [], silent: ["E1SNDFX"], recordings: [] },
@@ -729,12 +736,18 @@ test("soundmix: a press asks a loader for the file of each sequence it plays in 
   }
   const { asks, load } = loader();
   const plain = [calls.at(-1)];
-  const told = pressTold({ sounds, bank, calls: plain }, () => 0, load);
+  const told = await pressTold({ sounds, bank, calls: plain }, () => 0, load);
+  const held = new Map(asks.map((file) => [file, files.get(file)]));
   assert.deepEqual(
     told,
-    pressVoices({ sounds, bank, calls: plain }, () => 0),
+    pressVoices({ sounds, bank, calls: plain }, () => 0, held),
   );
-  assert.deepEqual(asks, [], "a press of no sequence is told at once, asking for nothing");
+  const hummed = bank.keys[`${hum.program}/${hum.note}`].map((at) => bank.tones[at].file);
+  assert.deepEqual(
+    new Set(asks),
+    new Set(hummed),
+    "a press of no sequence asks for its rows' alone",
+  );
   const body = [...bodies][3];
   for (const [lacking, asked] of [
     ["made/tune.seq", 2],
@@ -767,14 +780,13 @@ test("soundmix: a press whose sequence's file did not come asks for the index ag
 });
 
 test("soundmix: a press whose body did not come asks for the index again and is told the map has been updated where the new index names another file for its bank, and nothing where it names the same or none comes", async () => {
-  const sounds = sequenced({});
+  const sounds = INDEXES.AO;
   const bank = BANKS.AO.E1SNDFX;
-  const calls = [{ routine: "seq", effect: "seq/TUNE", repeat: 1 }];
+  const calls = [{ routine: "plain", effect: "HintFly", volume: 50, pitch: 0 }];
   const renamed = {
     ...sounds,
     banks: { ...sounds.banks, E1SNDFX: "sounds/ao/banks/E1SNDFX.new.json" },
   };
-  const tune = Buffer.from(TUNES.tune, "hex");
   for (const [fresh, told] of [
     [renamed, { why: "updated" }],
     [sounds, null],
@@ -782,7 +794,7 @@ test("soundmix: a press whose body did not come asks for the index again and is 
   ]) {
     const asked = [];
     const refresh = (held) => (asked.push(held), Promise.resolve(fresh));
-    const load = (file) => Promise.resolve(file === "made/tune.seq" ? tune : null);
+    const load = () => Promise.resolve(null);
     assert.deepEqual(await pressTold({ sounds, bank, calls }, () => 0, load, refresh), told);
     assert.deepEqual(asked, [sounds]);
   }

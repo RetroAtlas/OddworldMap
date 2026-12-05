@@ -440,6 +440,23 @@ test("press: a press starts no voice until its reverb's worklets are in and its 
   );
 });
 
+test("press: a press asks for its reverb's worklets as it starts, ahead of the wait for its files", async () => {
+  const W = world({ arming: true });
+  W.list.press("L", { calls: ["a"], late: true });
+  await flush();
+  assert.equal(W.w.arms.length, 1, "asked with its voices yet to be told");
+  W.steps.tell();
+  W.steps.wake();
+  W.steps.landA();
+  await flush();
+  W.steps.turn();
+  await flush();
+  W.w.arms[0].settle(true);
+  await flush();
+  assert.deepEqual([W.w.arms.length, W.w.sends.at(-1).value], [1, 0.5]);
+  assert.deepEqual(W.w.errors, []);
+});
+
 test("press: a press whose reverb's worklets fail to come plays dry, and the next press asks for them again", async () => {
   const W = world({ arming: true });
   await drawnA(W);

@@ -1,8 +1,23 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { pressFrames, pressSequence, pressTold } from "../../public/js/chrome/soundmix.js";
+import { readFileSync } from "node:fs";
+import {
+  pressFrames,
+  pressSequence,
+  pressTold,
+  pressVoices,
+} from "../../public/js/chrome/soundmix.js";
+import { LOGIC_FPS } from "../../public/js/config.js";
+import { HERTZ, lasting, voice } from "../../public/js/engine/spu.js";
 import { FILES, INDEXES } from "./soundfiles.js";
+
+// a shipped body's bytes
+const bytesOf = (file) =>
+  new Uint8Array(readFileSync(new URL(`../../public/${file}`, import.meta.url)));
+// the frames of the minute a press follows a sequence through, and of a tick of the engine's
+const MINUTE = 60 * HERTZ;
+const TICK = HERTZ / LOGIC_FPS;
 
 // a bank made up for the rules of a press's pool that no shipped bank shows, a sequence a rule: the
 // bodies, [blocks, whether it goes round]; a plain tone and each tone's body and what sets it apart
@@ -150,4 +165,126 @@ test("soundmix: a press asks for the bodies of both laps of a sequence the emit 
     await pressTold({ sounds, bank, calls: [call] }, () => 0, load);
     assert.deepEqual(asks, ["made/laps.seq", ...bodies], `${repeat}`);
   }
+});
+
+test("soundmix: a press plays nothing of a voice keyed at a pitch of none, whose counter stands on its body's first samples, silent in every body the site ships, nor of a sequence's too slow to fall silent within the press's minute, though each holds its place in the press's pool", () => {
+  for (const game of ["AO", "AE"])
+    for (const bank of Object.values(FILES[game]))
+      for (const { file } of bank.tones)
+        assert.ok(
+          voice(bytesOf(file), 0, 8).every((frame) => frame === 0),
+          file,
+        );
+  // note 9 keys the second tone and the third five octaves and a semitone under their centre, at
+  // their thirteenth and twelfth sixteenths: the words three and four places before the table, none
+  // and 64, which is a pitch of 2, at which the third's long body and slow release outlast a minute
+  const sounds = {
+    ...INDEXES.AO,
+    around: { "-4": 64, "-3": 0 },
+    sounds: {
+      "seq/MADE": { file: "made.seq", volume: 127, in: ["E1SNDFX"], silent: [] },
+      Made: { ...INDEXES.AO.sounds.HintFly, program: 0, note: 9, in: ["E1SNDFX"], silent: [] },
+    },
+  };
+  const bank = {
+    ...FILES.AO.E1SNDFX,
+    tones: [
+      { ...MADE.plain, file: "made/short.vb" },
+      { ...MADE.plain, centre: 70, shift: 104, file: "made/short.vb" },
+      { ...MADE.plain, centre: 70, shift: 96, adsr2: 8158, file: "made/long.vb" },
+    ],
+    keys: { "0/60": [0], "0/9": [1], "1/9": [2] },
+  };
+  const tune = madeChunk([
+    [0, 0, "program", 0],
+    [0, 1, "program", 1],
+    [0, 0, "on", 9],
+    [1, 0, "on", 60],
+    [1, 1, "on", 9],
+    [3, 0, "off", 9],
+    [4, 0, "off", 60],
+    [4, 1, "off", 9],
+  ]);
+  const held = new Map([
+    ["made.seq", tune],
+    ["made/short.vb", madeBody(MADE.bodies.short)],
+    ["made/long.vb", madeBody(MADE.bodies.long)],
+  ]);
+  const schedule = pressSequence(sounds, bank, tune, { sides: [127, 127], repeat: 1 }, held);
+  const call = { routine: "seq", effect: "seq/MADE", repeat: 1 };
+  const { voices: played } = pressVoices({ sounds, bank, calls: [call] }, () => 0, held);
+  const timed = (v) => [v.file, v.pitch, v.start, v.off, v.cut];
+  assert.deepEqual(
+    schedule.map((v) => v.pitch),
+    [0, 0x1000, 2],
+  );
+  assert.ok(lasting(held.get("made/long.vb"), 2, 15, 8158, schedule[2].off) > MINUTE);
+  assert.deepEqual(played.map(timed), [timed(schedule[1])]);
+  const row = { routine: "plain", effect: "Made", volume: 127, pitch: 0 };
+  assert.deepEqual(pressVoices({ sounds, bank, calls: [row] }, () => 0).voices, []);
+});
+
+test("soundmix: a press plays a voice that falls silent by the end of its minute, counted from the press's start, and leaves out one started a tick later", () => {
+  const sounds = {
+    ...INDEXES.AO,
+    sounds: {
+      Made: { ...INDEXES.AO.sounds.HintFly, program: 0, note: 60, in: ["E1SNDFX"], silent: [] },
+    },
+  };
+  const bank = {
+    ...FILES.AO.E1SNDFX,
+    tones: [{ ...MADE.plain, file: "made/long.vb" }],
+    keys: { "0/60": [0] },
+  };
+  const held = new Map([["made/long.vb", madeBody(MADE.bodies.long)]]);
+  const ends = lasting(held.get("made/long.vb"), 0x1000, MADE.plain.adsr1, MADE.plain.adsr2, null);
+  const last = Math.floor((MINUTE - ends) / TICK);
+  const started = (tick) =>
+    pressVoices(
+      { sounds, bank, calls: [{ routine: "plain", effect: "Made", volume: 127, pitch: 0, tick }] },
+      () => 0,
+      held,
+    ).voices.map((v) => v.start);
+  assert.deepEqual(started(last), [last * TICK]);
+  assert.deepEqual(started(last + 1), []);
+});
+
+test("soundmix: a press plays a voice too slow to fall silent within its minute to the cut a later tone gives it there", () => {
+  const sounds = {
+    ...INDEXES.AO,
+    around: { "-4": 64 },
+    sounds: { "seq/MADE": { file: "made.seq", volume: 127, in: ["E1SNDFX"], silent: [] } },
+  };
+  // the slow tone of the lowest priority, then the pool filled and a tone more, which takes its place
+  const bank = {
+    ...FILES.AO.E1SNDFX,
+    tones: [
+      { ...MADE.plain, centre: 70, shift: 96, adsr2: 8158, file: "made/long.vb" },
+      { ...MADE.plain, priority: 40, file: "made/round.vb" },
+    ],
+    keys: { "1/9": [0], "0/60": Array(23).fill(1), "2/60": [1] },
+  };
+  const tune = madeChunk([
+    [0, 0, "program", 1],
+    [0, 1, "program", 0],
+    [0, 2, "program", 2],
+    [0, 0, "on", 9],
+    [1, 1, "on", 60],
+    [2, 2, "on", 60],
+    [3, 1, "off", 60],
+    [3, 2, "off", 60],
+  ]);
+  const held = new Map([
+    ["made.seq", tune],
+    ["made/long.vb", madeBody(MADE.bodies.long)],
+    ["made/round.vb", madeBody(MADE.bodies.round)],
+  ]);
+  const call = { routine: "seq", effect: "seq/MADE", repeat: 1 };
+  const [slow] = pressSequence(sounds, bank, tune, { sides: [127, 127], repeat: 1 }, held);
+  assert.ok(lasting(held.get("made/long.vb"), slow.pitch, 15, 8158, slow.off) > MINUTE);
+  const { voices: played } = pressVoices({ sounds, bank, calls: [call] }, () => 0, held);
+  assert.deepEqual(
+    played.filter((v) => v.pitch === 2).map((v) => [v.start, v.cut]),
+    [[0, TICK]],
+  );
 });

@@ -405,7 +405,9 @@ function keyedOff(held, place, at) {
 // a row's call's at full scale as the camera's own screen hears it, each to be drawn at its own pitch
 // and played at a rate of one, a held or re-keyed call's keyed off at its frames, a call made some
 // frames into its moment started that many in, and none of a call whose effect the index does not
-// carry in the bank
+// carry in the bank; a voice keyed at a pitch of none stands on its body's silent first samples and
+// plays nothing, and one too slow to fall silent within the press's minute plays nothing either, each
+// holding its place in the pool
 export function pressVoices({ sounds, bank, calls }, rnd, held = new Map()) {
   const plays = pressed(calls, rnd).flatMap((asked, n) => {
     if (!sounds.sounds[asked.effect]?.in?.includes(bank.bank)) return [];
@@ -424,17 +426,29 @@ export function pressVoices({ sounds, bank, calls }, rnd, held = new Map()) {
     level: PREVIEW_GAIN,
     reverb: pressReverb(sounds, bank?.bank),
     voices: pressSchedule(sounds, bank, plays, held).flatMap((voiced, n) =>
-      voiced.map((v) => {
-        const { file, pitch, adsr1, adsr2, off, cut } = v;
-        const start = v.at * BLANK;
-        const { left, right } = plays[n].voices ? v : sounded(v, sounds.volume);
-        const timed = plays[n].voices
-          ? { ...(start && { start }), ...(cut !== null && { cut }) }
-          : { cut, start };
-        return { file, pitch, adsr1, adsr2, off, ...timed, rate: 1, left, right, wet: v.reverb };
-      }),
+      voiced
+        .filter((v) => v.pitch !== 0 && !pastMinute(v, held.get(v.file)))
+        .map((v) => {
+          const { file, pitch, adsr1, adsr2, off, cut } = v;
+          const start = v.at * BLANK;
+          const { left, right } = plays[n].voices ? v : sounded(v, sounds.volume);
+          const timed = plays[n].voices
+            ? { ...(start && { start }), ...(cut !== null && { cut }) }
+            : { cut, start };
+          return { file, pitch, adsr1, adsr2, off, ...timed, rate: 1, left, right, wet: v.reverb };
+        }),
     ),
   };
+}
+
+// whether a voice of a press sounds past the minute a press follows a sequence through, by its
+// envelope, its body's end at its pitch or its cut, from the press's start: none for one whose body
+// the press does not hold or that never ends, which its draw refuses
+function pastMinute({ pitch, adsr1, adsr2, off, cut, at }, bytes) {
+  if (!bytes) return false;
+  const lasts = lasting(bytes, pitch, adsr1, adsr2, off);
+  const frames = lasts === null ? cut : cut === null ? lasts : Math.min(lasts, cut);
+  return frames !== null && at * BLANK + frames > MINUTE * BLANK;
 }
 
 // the files of the sequences a press plays in its bank, each once, with the laps of it its calls play
@@ -468,12 +482,11 @@ function bodyFilesOf({ sounds, bank, calls }, sequences) {
   return [...files];
 }
 
-// what a press plays, at once where it plays no sequence, and else a promise of it once the files of
-// the sequences it plays and of the bodies it keys in its bank are in, each asked of a loader, or of
-// none where one did not come, the index asked for again of its refresher where a sequence's did not
+// what a press plays, a promise of it once the files of the sequences it plays and of the bodies it
+// keys in its bank are in, each asked of a loader, or of none where one did not come, the index asked
+// for again of its refresher where a sequence's did not
 export function pressTold(request, rnd, load, refresh = null) {
-  const files = sequenceFiles(request);
-  return files.length ? loaded(request, rnd, load, refresh, files) : pressVoices(request, rnd);
+  return loaded(request, rnd, load, refresh, sequenceFiles(request));
 }
 
 async function loaded(request, rnd, load, refresh, files) {
