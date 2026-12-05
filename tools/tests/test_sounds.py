@@ -792,13 +792,18 @@ class Catalogue(unittest.TestCase):
             with self.subTest(sid=sid), self.assertRaisesRegex(SystemExit, "is no row of the main table or of a class"):
                 sounds.row_of(rows, sid, classes)
 
-    def test_each_sound_the_shipped_catalogue_asks_for_is_a_row_of_a_table_as_the_decomp_has_it(self):
+    def test_each_sound_the_shipped_catalogue_asks_for_is_a_row_of_a_table_as_the_decomp_has_it_or_a_sequence(self):
         for game_key, game in games.GAMES.items():
             known = sound.load_effects(game_key, game)
-            held = json.loads((HERE / "data" / game["sound_calls_file"]).read_text())["classes"]
-            classes = {short: sound.Class(known[short][:len(rows)], set(), {}) for short, rows in held.items()}
-            for sid in sounds.asking(sounds.catalogue(game_key)):
+            census = json.loads((HERE / "data" / game["sound_calls_file"]).read_text())
+            classes = {short: sound.Class(known[short][:len(rows)], set(), {}) for short, rows in census["classes"].items()}
+            asking = sounds.asking(sounds.catalogue(game_key))
+            for sid in asking:
                 with self.subTest(game=game_key, sid=sid):
+                    named = sounds.SEQUENCE.fullmatch(sid)
+                    if named:
+                        self.assertIn(named[1], census["sequences"])
+                        continue
                     row = sounds.row_of(known["SoundEffect"], sid, classes)
                     self.assertTrue(sounds.CLASS.fullmatch(sid) or row.name == sid.partition("#")[0])
 
@@ -853,7 +858,7 @@ class Committed(unittest.TestCase):
             self.assertEqual(doc["unbuilt"], sounds.unbuilt(data, calls, kinds),
                              f"{side.name} is not of the census's builds: emit the sound again")
 
-    def test_an_index_and_its_banks_files_are_as_the_emit_writes_them_and_name_each_body_for_bytes_the_spu_s_model_plays(self):
+    def test_an_index_and_its_banks_files_are_as_the_emit_writes_them_and_name_each_file_for_bytes_a_model_plays(self):
         for game_key, game in games.GAMES.items():
             side = SITE / game["sounds_file"]
             if not side.exists():
@@ -862,7 +867,15 @@ class Committed(unittest.TestCase):
             self.assertEqual(side.read_text(), json.dumps(doc, indent=1))
             self.assertEqual((doc.get("format"), doc.get("game")), (sounds.FORMAT, game_key),
                              f"{side.name} is of another format or game: emit the sound again")
-            self.assertEqual(sorted(sounds.named(doc, game["sounds_dir"])), sorted(doc["banks"].values()))
+            sequences = {held["file"] for sid, held in doc["sounds"].items()
+                         if sounds.SEQUENCE.fullmatch(sid) and held["file"]}
+            self.assertEqual(sorted(sounds.named(doc, game["sounds_dir"])),
+                             sorted({*doc["banks"].values(), *sequences}))
+            for file in sequences:
+                with self.subTest(file=file):
+                    held = (SITE / file).read_bytes()
+                    self.assertEqual(sounds.sequence_file(game, held), file)
+                    self.assertTrue(sounds.noted(game_key, held))
             bodies = set()
             for bank, file in doc["banks"].items():
                 with self.subTest(file=file):

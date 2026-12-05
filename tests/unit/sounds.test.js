@@ -253,6 +253,20 @@ test("sounds: an index is its format, its game, the game's main volume, its reve
   }
 });
 
+test("sounds: an index's sequence is one the table of sequences names, carries the volume the table gives it, and keys in no bank where no level's sequence file holds it, as the census reads the table", () => {
+  for (const [game, index] of Object.entries(INDEXES)) {
+    const census = new URL(`../../tools/data/sound_calls_${game}.json`, import.meta.url);
+    const { sequences } = JSON.parse(readFileSync(census, "utf8"));
+    for (const [id, sound] of Object.entries(index.sounds)) {
+      const { kind, name } = soundId(id);
+      if (kind !== "seq") continue;
+      assert.ok(Object.hasOwn(sequences, name), id);
+      assert.equal(sound.volume, sequences[name].volume, id);
+      if (!sequences[name].files.length) assert.deepEqual(sound.in, [], id);
+    }
+  }
+});
+
 test("sounds: a bank's file is its format, its game and bank, each tone a carried row keys there once as its bank's whole record with its body and whether that body goes round, and by each row's program and note the tones it keys", () => {
   for (const [game, banks] of Object.entries(BANKS))
     for (const [bank, held] of Object.entries(banks)) {

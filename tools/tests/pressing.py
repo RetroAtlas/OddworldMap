@@ -105,8 +105,8 @@ def keyed_off(held, place, at):
 class Library(voice.World):
     """the model's library for a press, keeping the places each key-on gives in the order it gives them, a row's
     pitch rolled to the one the press settles"""
-    def __init__(self, game):
-        super().__init__(game, ())
+    def __init__(self, game, around):
+        super().__init__(game, (), 0, around)
         self.given, self.to = [], None
 
     def allot(self, priority):
@@ -121,18 +121,19 @@ class Library(voice.World):
 ROWS, NOTES = 2, 1                  # the numbers a press opens a row's bank and a note's under
 
 
-def press(game, plays, bodies=None):
+def press(game, plays, bodies=None, around=()):
     """[[(a voice's file, pitch, sides, envelope words, reverb, start, key-off, cut, and the frames it is drawn
     for)] of each call] of a press in a bank, on one library of the model's, each call made at its blank: a row
     called through the game's player at its volume or its two sides and the pitch the press settles, its tones
     keyed there and keyed off at its hold, or a sequence started there at its volumes under a kind of its own,
     the order it is called in, each tone of each note a key-on of its own at the blank the sequencer keys it at,
     keyed off at its note's key-off or the sequence's; the sequences already playing ticked at a blank ahead of
-    the calls made at it. A call is a dict: a row's `row`, `tones`, `volume`, `pitch` and `sides`, its `at` and
-    `off_at` in blanks, or a sequence's `body`, `sides`, `repeat`, `hold`, `keys` and `at`, its notes keying
-    the tones `keys` lists for their program and note"""
+    the calls made at it, a pitch off the pitch table read at the words around it given. A call is a dict: a
+    row's `row`, `tones`, `volume`, `pitch` and `sides`, its `at` and `off_at` in blanks, or a sequence's `body`,
+    `sides`, `repeat`, `hold`, `keys` and `at`, its notes keying the tones `keys` lists for their program and
+    note"""
     bodies = bodies or {}
-    world = Library(game)
+    world = Library(game, around)
     empty = Effect("", 0, 0, 0, 0, 0, 0)
     world.open(voice_trace.bank(empty, ()))
     world.open(voice_trace.bank(empty, ()))
@@ -229,10 +230,11 @@ def press(game, plays, bodies=None):
     return out
 
 
-def pressed(game, keys, volume, body, sides, repeat, hold=None, bodies=None):
+def pressed(game, keys, volume, body, sides, repeat, hold=None, bodies=None, around=()):
     """[(a voice's file, pitch, sides, envelope words, reverb, start, key-off, cut, and the frames it is drawn
     for)] of a sequence's press in a bank whose tones by program and note are `keys`, its notes keyed in a
     library of the model's at the sequence's volumes with nothing else keyed in it, each tone of a note a key-on
-    of its own as the library's key-on gives each its voice in turn"""
+    of its own as the library's key-on gives each its voice in turn, a pitch off the pitch table read at the
+    words around it given"""
     played = {"at": 0, "body": body, "sides": sides, "repeat": repeat, "hold": hold, "keys": keys}
-    return press(game, [played], bodies)[0]
+    return press(game, [played], bodies, around)[0]

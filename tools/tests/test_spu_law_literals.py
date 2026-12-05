@@ -97,9 +97,11 @@ class PortLiterals(Literals):
                     "voice.adsr1, voice.adsr2, voice.reverb, voice.priority, "
                     "...Object.values(sounded(voice, sounds.volume))];")
         self.stands(self.law, "const under = (row) => [...row.in, ...row.silent].sort();")
-        self.stands(self.law, "const swept = (sounds) => Object.entries(sounds.sounds).flatMap(([effect, row]) => "
+        self.stands(self.law, "const swept = (sounds) => rows(sounds).flatMap(([effect, row]) => "
                     "under(row).map((bank) => {const voices = keyed(sounds, effect, BANKS[sounds.game][bank], 0); "
                     "return JSON.stringify([effect, bank, voices.map((v) => told(sounds, v))]);}));")
+        self.stands(self.law, 'const rows = (sounds) => Object.entries(sounds.sounds).filter(([id]) => '
+                    '!id.startsWith("seq/"));')
         self.stands(self.law, 'assert.equal(createHash("sha1").update(lines.join("\\n")).digest("hex"), '
                     "LAW[sounds.game]);")
         for key in self.games:
@@ -125,8 +127,9 @@ class PortLiterals(Literals):
     def test_a_note_the_test_keys_at_no_velocity_or_volume_keys_as_the_model_keys_it(self):
         self.stands(self.law, "const at = (velocity, channel, left) => keyedNote(AO, E1, {program, note, velocity, "
                     "pan: 64, channel, left, right: 127});")
+        self.stands(self.law, "const {program, note} = AO.sounds.HintFly;")
         tables = self.games["AO"]
-        program, note = map(int, next(iter(tables.keys[self.BANK])).split("/"))
+        program, note = tables.effects["HintFly"][0].program, tables.effects["HintFly"][0].note
         self.assertEqual(voice_trace.note(tables, self.BANK, program, note, 0, 64, 127, 127, 127), [])
         sides = [[(held["left"], held["right"]) for held in voice_trace.note(tables, self.BANK, program, note, 100,
                                                                              64, channel, left, 127)]

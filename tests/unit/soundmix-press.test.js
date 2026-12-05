@@ -265,8 +265,8 @@ function scheduleOf(line) {
   const schedule = voiced.map((v) => [...v.slice(0, 5), ...v.slice(7)]);
   return JSON.stringify([game, type, id, bank, dice, asked, schedule]);
 }
-const SCHEDULED = "99a42281baf5deddbe806486183f213c46d70c66";
-const PRESSED = "c5736981bead1c9829d35f8abf54cda73c5ec2e9";
+const SCHEDULED = "1daa141c8a55992945cb8d7e5c6b1a810eca75bc";
+const PRESSED = "e0ffd84f1fd05ea6733a82e17c6539a33d78f7bf";
 // presses chosen for what they exercise, each told as a line above: the hum at either end of its
 // rolls, in a bank that plays the long body and in the one that plays the short, a tick sent to the
 // reverb and one kept dry, Exoddus's blip, which asks for its row's own volume, a fire held for its
@@ -434,6 +434,7 @@ test("soundmix: a sound the catalogue says the game makes as it makes another pr
     "AO Mudokon leaps 11",
     "AO Mudokon knocked-back-in-rupture-farms 11",
     "AO Mudokon says-hello-back 12",
+    "AO Mudokon chants-again-crouched 5",
     "AO Paramite turns 2",
     "AO Slig falls-to-its-death 8",
     "AO Slig knocked-back-in-rupture-farms 11",

@@ -92,11 +92,12 @@ Tables = collections.namedtuple("Tables", "game volume effects bodies keys aroun
 def committed(game_key):
     """the tables the viewer ships for a game: its main volume, each sound's
     row with the tones its index and its banks' files have it key by bank,
-    none in a bank it is silent in, and the bodies those name, a sequence
-    being no row; each bank's tones by the program and note that key them,
-    as its file lists them; and the words of the executable's around the
-    pitch table its tones read, by place. The index and every bank's file are to say
-    they are the game's, and a file the bank its index names it for"""
+    none in a bank it is silent in, and every body its banks' files name, a
+    sequence being no row; each bank's tones by the program and note that
+    key them, as its file lists them; and the words of the executable's
+    around the pitch table its tones read, by place. The index and every
+    bank's file are to say they are the game's, and a file the bank its
+    index names it for"""
     doc = json.loads((SITE / GAMES[game_key]["sounds_file"]).read_text())
     if doc.get("format") != FORMAT:
         raise ValueError(f"the index the site ships for {game_key} is of format {doc.get('format')}, not {FORMAT}")
@@ -116,7 +117,7 @@ def committed(game_key):
         key = f"{row.program}/{row.note}"
         toned = {name: [banks[name]["tones"][at] for at in banks[name]["keys"][key]] for name in held["in"]}
         effects[word] = row, dict(sorted({**toned, **{name: [] for name in held["silent"]}}.items()))
-    files = dict.fromkeys(tone["file"] for _, banks in effects.values() for tones in banks.values() for tone in tones)
+    files = dict.fromkeys(tone["file"] for held in banks.values() for tone in held["tones"])
     keys = {name: {key: [held["tones"][at] for at in places] for key, places in held["keys"].items()}
             for name, held in banks.items()}
     around = {int(place): word for place, word in doc.get("around", {}).items()}

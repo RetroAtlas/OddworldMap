@@ -31,7 +31,7 @@ def runs(calls):
     call each: one census row, word and all else the routine is handed"""
     out = []
     for call in calls:
-        if call["routine"] in MAIN:
+        if call["routine"] in MAIN + SEQUENCED:
             continue
         key = (call["call"], json.dumps(call["word"]), json.dumps(call.get("given", {}), sort_keys=True))
         if out and out[-1][0] == key:
@@ -294,6 +294,26 @@ class Shipped(unittest.TestCase):
                                      call["word"], 0, 0, hero=False, controlled=False, level=lid, speed=(0, 0),
                                      steps=0, invisible=False), 0, tables)["calls"] or []]
                         self.assertTrue(any("sequence" in made for made in plays), plays)
+
+
+class Silent(unittest.TestCase):
+    """a call the out file holds as silent is one of a class's routine at words the model plays nothing for"""
+
+    def test_a_call_out_as_silent_hands_its_routine_words_it_plays_nothing_for(self):
+        out = json.loads((class_trace.HERE / "data" / "soundcards_out.json").read_text())
+        counted = {}
+        for game_key in ("AO", "AE"):
+            census = json.loads((class_trace.HERE / "data" / GAMES[game_key]["sound_calls_file"]).read_text())
+            rows = {f"{row['function']}@{row['at']}": row for row in census["calls"] if "function" in row}
+            tables, _effects = site_tables(game_key)
+            silent = [key for key, why in out[game_key].items() if why == "silent"]
+            counted[game_key] = len(silent)
+            for key in silent:
+                row = rows[key]
+                for word in span(row["word"]) if isinstance(row["word"], list) else [row["word"]]:
+                    made = class_trace.trace(game_key, row["routine"], Call(word), 0, tables)["calls"]
+                    self.assertEqual(made, [], f"{game_key} {key} word {word}")
+        self.assertEqual(counted["AO"], 3)
 
 
 if __name__ == "__main__":

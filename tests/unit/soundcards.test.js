@@ -27,11 +27,15 @@ const OUT = json("tools/data/soundcards_out.json");
 const MAIN = ["plain", "pitched", "camera", "sided"];
 // why no entry names a call of a type: it stops a sequence, which sounds nothing; what it plays rests
 // on memory no constructor sets; it starts the level's own music again, a sequence the census leaves
-// computed; or no placed record's fields choose it
+// computed; no placed record's fields choose it; it is made for its object on another screen than the
+// camera's, beside the call its routine makes on the camera's own; or it hands a class's routine a
+// word the routine plays nothing for
 const STOP = "stop";
 const UNDEFINED = "undefined";
 const MUSIC = "music";
 const UNSET = "unset";
+const OFFSCREEN = "offscreen";
+const SILENT = "silent";
 // why no entry names a main table's row: the movement routine every walker shares, and numbers for
 // an object at half scale
 const WHY = ["movement", "halfscale"];
@@ -51,6 +55,7 @@ const SPOKEN = {
     "sligspeak/8": "Freeze",
     "sligspeak/9": "What",
     "sligspeak/10": "Help",
+    "seq/OOPS": "Oops",
   },
   AE: {
     "voice/3": "Hello",
@@ -156,7 +161,7 @@ test("soundcards.json: the sanitizer keeps it whole, it names the types its game
       else if (type !== "AbeStart") assert.ok(!placed(game, type), `${game} ${type} is placed`);
     }
   for (const s of statements) assert.ok(CARDS[s.game]?.[s.object], `${s.game} ${s.object}`);
-  assert.equal(ENTRIES.length, 906);
+  assert.equal(ENTRIES.length, 937);
 });
 
 test("soundcards.json: every call of an entry is the census's row it names, every number that row's", () => {
@@ -230,6 +235,20 @@ test("soundcards.json: every census row a card's type owns, or no object owns in
       if (MAIN.includes(row.routine) && WHY.includes(why)) continue;
       if (row.routine === "seqstop" && why === STOP) continue;
       if (why === UNDEFINED || why === UNSET) continue;
+      if (why === SILENT && Object.hasOwn(CENSUS[game].classes, row.routine)) continue;
+      if (why === OFFSCREEN) {
+        const own = [...named.keys()].map((k) => rows.get(k));
+        assert.ok(
+          own.some(
+            (r) =>
+              r?.function === row.function &&
+              r.routine === row.routine &&
+              isDeepStrictEqual(r.sequence ?? r.effect, row.sequence ?? row.effect),
+          ),
+          `${where}: no call of the camera's own screen beside it`,
+        );
+        continue;
+      }
       if (why === MUSIC && row.routine === "seq" && !/^[A-Z]/.test(row.sequence)) continue;
       if (Object.hasOwn(CENSUS[game].classes, why)) {
         const made = callers(why);
@@ -413,6 +432,11 @@ const BY_LEVEL = {
   "AO Slig hits-the-floor-knocked-back": ["R1", "R2"],
   "AO elum skids-round": ["F1", "D1"],
   "AO elum knocked-back": ["F1", "D1"],
+  "AO Door as-it-opens-or-shuts-with-a-shot": ["R1", "R2"], // the shot its update adds there alone
+  "AO FallingItem its-grinders-distant-hum": ["R1", "R2"], // its update's meat there alone
+  "AO FallingItem its-grinders-hum": ["R1", "R2"],
+  "AO FallingItem as-it-smashes": ["R1", "R2"],
+  "AO FallingItem as-it-smashes-out-of-view": ["R1", "R2"],
   "AO knocked-back": ["E1", "L1", "F1", "F2", "F4", "D1", "D2", "D7", "E2"],
   "AO knocked-back-in-the-factory": ["R1", "R2", "R6"],
   "AO lands-knocked-back": ["R1", "R2", "R6"],
@@ -507,6 +531,7 @@ const BESIDE = {
   "AO into-a-well": ["WellLocal", "WellExpress"],
   "AO out-of-a-well": ["WellLocal", "WellExpress"],
   "AO touches-a-song-stone": ["BellSongStone"],
+  "AO says-oops": ["ElectricWall"],
   "AO leaves-a-stone": ["HandStone"],
   "AO touches-a-hand-stone": ["HandStone", "MovieStone"],
   "AO chant-finds": ["Slig", "SligSpawner", "ChimeLock"],
@@ -622,6 +647,50 @@ test("soundcards.json: a moment its routine makes for one kind of its type's rec
   for (const [key, record] of Object.entries(KIND)) {
     const [game, type, id] = key.split(" ");
     assert.deepEqual(CARDS[game][type].sounds.find((e) => e.id === id).record, record, key);
+  }
+});
+
+// what makes each maker no record places: the objects of the decomp whose code makes it, each by the
+// types whose records build that object
+const MADE_BY = {
+  AO: {
+    explosion: {
+      Grenade: ["BoomMachine"], // from its machine
+      BackgroundGlukkon: ["Glukkon"],
+      MovingBomb: ["MovingBomb"],
+      SecurityClaw: ["SecurityClaw"],
+      SecurityOrb: ["SecurityOrb"],
+    },
+    "base bomb": { Mine: ["Mine"], TimedMine: ["TimedMine"], UXB: ["UXB"] },
+  },
+};
+
+test("soundcards.json: a maker no record places stands by every type whose records build what makes it, and offers its sounds in every place one of them stands on a path that loads the code making them", () => {
+  for (const [game, makers] of Object.entries(MADE_BY)) {
+    const { paths, builds, calls } = CENSUS[game];
+    const linked = new Map(calls.map((r) => [`${r.function}@${r.at}`, r.linked]));
+    for (const [maker, objects] of Object.entries(makers)) {
+      const { stands, sounds } = CARDS[game][maker];
+      const from = [...new Set(Object.values(objects).flat())];
+      assert.deepEqual([...stands.from].sort(), from.sort(), `${game} ${maker}`);
+      for (const entry of sounds.filter((e) => !e.pending))
+        for (const lvl of data[game].levels)
+          for (const path of lvl.paths.filter((p) => !isDemoPath(p))) {
+            const key = path.section ? `${lvl.short} ender` : lvl.short;
+            const { classes, factories } = paths[lvl.short][path.id];
+            const stood = path.tlvs.some(
+              (t) => from.includes(t.name) && builds[factories].includes(t.name),
+            );
+            const loaded = entry.calls.every(({ call }) =>
+              ["EXE", classes].some((unit) => linked.get(call).includes(unit)),
+            );
+            const offered = entry.levels
+              ? entry.levels.includes(key)
+              : !entry.except?.includes(key);
+            if (stood && loaded)
+              assert.ok(offered, `${game} ${maker} ${entry.id} on ${lvl.short} P${path.id}`);
+          }
+    }
   }
 });
 
@@ -807,10 +876,18 @@ const SAID_AT = {
   "AO Mudokon says-hello": ["0c407859eb77@208 3"],
   "AO Mudokon says-hello-back": ["0c407859eb77@2888 3"],
   "AO Slig falls-to-its-death": ["63b7433834e3@84 10"],
+  "AO Slig hits-the-bottom-of-a-pit": [
+    "63b7433834e3@268 10",
+    "63b7433834e3@268 10",
+    "63b7433834e3@268 10",
+    "63b7433834e3@308",
+  ],
   "AO Slig cries-help": ["e4d3f290d589@1280 10"],
   "AO Slig cries-help-taken-over": ["3efb4228850b@72 10"],
   "AO Slig says-hi": ["e4d3f290d589@1004 0"],
   "AO Slig says-hi-taken-over": ["3efb4228850b@320 0"],
+  "AO AbeStart says-oops": ["0d06fc5d9f93@3064 16"],
+  "AO AbeStart says-oops-as-another-dies": ["c83a8013a4a1@1532 16"],
   "AO MenuController hello": ["013501a1f9d2@44 3"],
   "AO MenuController page-hello": ["e18b4f4d0a64@1208 3"],
   "AO MenuController follow-me": ["e509b0b80888@388 4"],

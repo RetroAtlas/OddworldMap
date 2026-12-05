@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
+import { open, play, still, tick } from "../../public/js/engine/sequencer.js";
 import { decode } from "../../public/js/engine/spu.js";
 import { keyed, tones } from "../../public/js/engine/voice.js";
 import {
@@ -814,11 +815,15 @@ function recounted(game, type, lvl, path) {
       }
     return places;
   };
-  // whether one of a sound's calls keys a tone in a bank
+  // whether one of a sound's calls keys a tone in a bank, a sequence where the index says it does
   const sounds = (entry, bank) =>
     entry.calls
       .flatMap(effectsOf)
-      .some((effect) => keyed(INDEXES[game], effect, FILES[game][bank], 0).length > 0);
+      .some((effect) =>
+        INDEXES[game].sounds[effect]?.file !== undefined
+          ? INDEXES[game].sounds[effect].in.includes(bank)
+          : keyed(INDEXES[game], effect, FILES[game][bank], 0).length > 0,
+      );
   return CARDS[game][type].sounds.map((entry) => {
     const places = entry.pending ? new Map() : placed(entry);
     const here = places.get(path.section ? `${lvl.short} ender` : lvl.short) ?? null;
@@ -929,16 +934,40 @@ function alike(a, b, lag = 300) {
 }
 const ONE = 0.85; // the least two bodies' samples correlate at to be one recording
 
-test("soundcards: a sound's recordings are the banks that key it, each with the first before it whose tones it keys at the same pitch with bodies the same or whose decoded samples correlate", () => {
+// the notes a sequence keys over its first two laps, by its program and note, in the order it first
+// keys each
+const notedOnce = new Map();
+function notesOf(game, file) {
+  if (!notedOnce.has(file)) {
+    const seq = open(
+      new Uint8Array(readFileSync(new URL(`../../public/${file}`, import.meta.url))),
+      game,
+    );
+    play(seq, 2);
+    const keys = new Map();
+    while (!still(seq))
+      for (const [call, program, note] of tick(seq))
+        if (call === "key_on") keys.set(`${program}/${note}`, { program, note });
+    notedOnce.set(file, [...keys.values()]);
+  }
+  return notedOnce.get(file);
+}
+
+test("soundcards: a sound's recordings are the banks that key it, each with the first before it whose tones it keys at the same pitch with bodies the same or whose decoded samples correlate, a sequence's note by note", () => {
   for (const [game, index] of Object.entries(INDEXES))
     for (const [id, sound] of Object.entries(index.sounds)) {
       const groups = [];
       for (const bank of sound.in) {
-        const held = tones(sound, FILES[game][bank]);
+        const held =
+          sound.file === undefined
+            ? tones(sound, FILES[game][bank])
+            : notesOf(game, sound.file).flatMap((n) => [...tones(n, FILES[game][bank]), null]);
         const one = (t, n) =>
-          t.centre === held[n].centre &&
-          t.shift === held[n].shift &&
-          (t.file === held[n].file || alike(samples(t.file), samples(held[n].file)) >= ONE);
+          t === null || held[n] === null
+            ? t === held[n]
+            : t.centre === held[n].centre &&
+              t.shift === held[n].shift &&
+              (t.file === held[n].file || alike(samples(t.file), samples(held[n].file)) >= ONE);
         const group = groups.find(([, first]) => first.length === held.length && first.every(one));
         if (group) group[0].push(bank);
         else groups.push([[bank], held]);

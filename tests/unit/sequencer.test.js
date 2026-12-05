@@ -65,7 +65,7 @@ const TIMINGS = [
 ];
 
 // how many sequences the site ships, and the digest of a line each of the runs the model makes of it
-const SHIPPED = { count: 0, digest: "da39a3ee5e6b4b0d3255bfef95601890afd80709" };
+const SHIPPED = { count: 21, digest: "8e8ae19fd26b034e9e937362594f59a598347409" };
 
 // the chunks made up for what no sequence of the discs reaches, as the model's runs by hand have them
 // prettier-ignore

@@ -260,6 +260,20 @@
      ]
     },
     {
+     "id": "chants",
+     "label": "As he chants",
+     "group": "Chanting",
+     "calls": [
+      {
+       "call": "f4b3c41482b2@88",
+       "routine": "seq",
+       "effect": "seq/OHM",
+       "repeat": 0,
+       "hold": 300
+      }
+     ]
+    },
+    {
      "id": "grabs-a-ring",
      "label": "As he grabs a ring to pull",
      "group": "Pulling",
@@ -417,25 +431,6 @@
        "effect": "KillEffect",
        "volume": 0,
        "pitch": 0
-      }
-     ]
-    },
-    {
-     "id": "long-drop",
-     "label": "As he lands at the foot of a long drop",
-     "group": "Dying",
-     "pending": "M6",
-     "calls": [
-      {
-       "call": "0bf861554640@60",
-       "routine": "plain",
-       "effect": "KillEffect",
-       "volume": 85,
-       "pitch": 0
-      },
-      {
-       "call": "0bf861554640@80",
-       "routine": "seqsides"
       }
      ]
     },
@@ -834,6 +829,65 @@
      ]
     },
     {
+     "id": "long-drop",
+     "label": "As he lands at the foot of a long drop",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "0bf861554640@60",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 85,
+       "pitch": 0
+      },
+      {
+       "call": "0bf861554640@80",
+       "routine": "seqsides",
+       "effect": "seq/GUN",
+       "repeat": 1,
+       "left": 95,
+       "right": 95
+      }
+     ]
+    },
+    {
+     "id": "hits-the-bottom-of-a-pit",
+     "label": "As he hits the bottom of a pit",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "4e2a6df88d0b@168",
+       "routine": "seqsides",
+       "effect": "seq/GUN",
+       "repeat": 1,
+       "left": 65,
+       "right": 65
+      }
+     ]
+    },
+    {
+     "id": "says-oops",
+     "label": "As he says “Oops” at an electric wall",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "0d06fc5d9f93@3064",
+       "routine": "voice",
+       "word": 16,
+       "effect": "seq/OOPS",
+       "repeat": 1,
+       "left": 110,
+       "right": 110
+      }
+     ],
+     "levels": [
+      "R1",
+      "E2",
+      "R2",
+      "R6"
+     ]
+    },
+    {
      "id": "stung",
      "label": "As a swarm stings him",
      "group": "Dying",
@@ -842,23 +896,6 @@
       {
        "call": "0d06fc5d9f93@1008",
        "routine": "voice"
-      }
-     ]
-    },
-    {
-     "id": "hits-the-bottom-of-a-pit",
-     "label": "As he hits the bottom of a pit",
-     "group": "Dying",
-     "pending": "M6",
-     "calls": [
-      {
-       "call": "4e2a6df88d0b@168",
-       "routine": "seqsides"
-      },
-      {
-       "call": "4e2a6df88d0b@204",
-       "routine": "move",
-       "word": 15
       }
      ]
     },
@@ -1752,64 +1789,6 @@
      ]
     },
     {
-     "id": "chants",
-     "label": "As he chants",
-     "group": "Chanting",
-     "pending": "M6",
-     "calls": [
-      {
-       "call": "653400acb242@136",
-       "routine": "seq"
-      },
-      {
-       "call": "868b4de80abb@56",
-       "routine": "seq"
-      },
-      {
-       "call": "f4b3c41482b2@88",
-       "routine": "seq"
-      }
-     ]
-    },
-    {
-     "id": "whistles",
-     "label": "As he whistles",
-     "group": "Speaking",
-     "pending": "M6",
-     "calls": [
-      {
-       "call": "f4b3c41482b2@680",
-       "routine": "voice",
-       "word": 1
-      },
-      {
-       "call": "f4b3c41482b2@796",
-       "routine": "voice",
-       "word": 2
-      },
-      {
-       "call": "43b7944c7474@556",
-       "routine": "voice",
-       "word": 2
-      },
-      {
-       "call": "43b7944c7474@652",
-       "routine": "voice",
-       "word": 1
-      },
-      {
-       "call": "fb77e86c2ee1@792",
-       "routine": "voice",
-       "word": 1
-      },
-      {
-       "call": "fb77e86c2ee1@792",
-       "routine": "voice",
-       "word": 2
-      }
-     ]
-    },
-    {
      "id": "says-hello",
      "label": "As he says “Hello”",
      "group": "Speaking",
@@ -1949,7 +1928,6 @@
      "id": "says-oops-as-another-dies",
      "label": "As he says “Oops” as another dies",
      "group": "Speaking",
-     "pending": "M6",
      "levels": [
       "R1",
       "E1",
@@ -1965,7 +1943,12 @@
       {
        "call": "c83a8013a4a1@1532",
        "routine": "voice",
-       "word": 16
+       "word": 16,
+       "effect": "seq/OOPS",
+       "repeat": 1,
+       "left": 110,
+       "right": 110,
+       "tick": 22
       }
      ]
     },
@@ -1985,20 +1968,34 @@
      ]
     },
     {
-     "id": "says-oops",
-     "label": "As he says “Oops”",
+     "id": "whistles",
+     "label": "As he whistles high",
      "group": "Speaking",
-     "pending": "M6",
      "calls": [
       {
-       "call": "0d06fc5d9f93@3064",
+       "call": "f4b3c41482b2@680",
        "routine": "voice",
-       "word": 16
-      },
+       "word": 1,
+       "effect": "seq/WHISTLE2",
+       "repeat": 1,
+       "left": 127,
+       "right": 127
+      }
+     ]
+    },
+    {
+     "id": "whistles-low",
+     "label": "As he whistles low",
+     "group": "Speaking",
+     "calls": [
       {
-       "call": "c83a8013a4a1@1532",
+       "call": "f4b3c41482b2@796",
        "routine": "voice",
-       "word": 16
+       "word": 2,
+       "effect": "seq/WHISTLE1",
+       "repeat": 1,
+       "left": 127,
+       "right": 127
       }
      ]
     }
@@ -2061,15 +2058,12 @@
      "id": "as-it-squeaks",
      "label": "As it squeaks",
      "group": "Calling",
-     "pending": "M6",
      "calls": [
       {
        "call": "035d018c6b64@596",
-       "routine": "seq"
-      },
-      {
-       "call": "035d018c6b64@1644",
-       "routine": "seq"
+       "routine": "seq",
+       "effect": "seq/BATSQUEK",
+       "repeat": 1
       }
      ]
     }
@@ -2095,11 +2089,70 @@
      "id": "its-song-after-the-strike",
      "label": "Its song after the strike",
      "group": "Striking",
-     "pending": "M6",
      "calls": [
       {
        "call": "a50fff70a0aa@268",
-       "routine": "seq"
+       "routine": "seq",
+       "effect": "seq/EBELL2",
+       "repeat": 1
+      }
+     ]
+    }
+   ]
+  },
+  "BellSongStone": {
+   "sounds": [
+    {
+     "id": "whistles-its-song",
+     "label": "As it whistles high in its song",
+     "group": "Singing",
+     "record": {
+      "type": 0
+     },
+     "calls": [
+      {
+       "call": "c6343e59e663@56",
+       "routine": "seqsides",
+       "effect": "seq/WHISTLE2",
+       "repeat": 1,
+       "left": 127,
+       "right": 127
+      }
+     ]
+    },
+    {
+     "id": "whistles-its-song-low",
+     "label": "As it whistles low in its song",
+     "group": "Singing",
+     "record": {
+      "type": 0
+     },
+     "calls": [
+      {
+       "call": "c6343e59e663@56",
+       "routine": "seqsides",
+       "effect": "seq/WHISTLE1",
+       "repeat": 1,
+       "left": 127,
+       "right": 127
+      }
+     ]
+    },
+    {
+     "id": "farts-in-its-song",
+     "label": "As it farts in its song",
+     "group": "Singing",
+     "record": {
+      "type": 0
+     },
+     "calls": [
+      {
+       "call": "c6343e59e663@80",
+       "routine": "voice",
+       "word": 7,
+       "effect": "voice/7",
+       "volume": 127,
+       "pitch": 0
       }
      ]
     }
@@ -2396,7 +2449,6 @@
      "id": "as-it-opens-or-shuts-with-a-shot",
      "label": "As it opens or shuts with a shot",
      "group": "Opening",
-     "pending": "M6",
      "levels": [
       "R1",
       "R2"
@@ -2418,7 +2470,11 @@
       },
       {
        "call": "7b943e27ffd6@96",
-       "routine": "seqsides"
+       "routine": "seqsides",
+       "effect": "seq/GUN",
+       "repeat": 1,
+       "left": 75,
+       "right": 75
       }
      ]
     },
@@ -2429,23 +2485,14 @@
      "record": {
       "start_state": 2
      },
-     "pending": "M6",
      "calls": [
       {
        "call": "38579fbfe850@696",
-       "routine": "seqsides"
-      },
-      {
-       "call": "95c737e4e037@696",
-       "routine": "seqsides"
-      },
-      {
-       "call": "df9177c3c830@696",
-       "routine": "seqsides"
-      },
-      {
-       "call": "ecd68de7264a@696",
-       "routine": "seqsides"
+       "routine": "seqsides",
+       "effect": "seq/POSITIV9",
+       "repeat": 1,
+       "left": 127,
+       "right": 127
       }
      ]
     }
@@ -2490,19 +2537,13 @@
      "id": "as-its-flock-coos",
      "label": "As its flock coos",
      "group": "Doves",
-     "pending": "M6",
      "calls": [
       {
-       "call": "46d3f745634b@540",
-       "routine": "seq"
-      },
-      {
-       "call": "50f193e72236@548",
-       "routine": "seq"
-      },
-      {
        "call": "2558b36b7a0a@88",
-       "routine": "seq"
+       "routine": "seq",
+       "effect": "seq/PIGEONS",
+       "repeat": 0,
+       "hold": 300
       }
      ]
     }
@@ -2683,7 +2724,6 @@
      "id": "as-it-smashes-out-of-view",
      "label": "As it smashes out of view",
      "group": "Falling",
-     "pending": "M6",
      "levels": [
       "R1",
       "R2"
@@ -2712,11 +2752,11 @@
       },
       {
        "call": "64e3a02a9919@1220",
-       "routine": "seqsides"
-      },
-      {
-       "call": "eba8e38a4a38@1220",
-       "routine": "seqsides"
+       "routine": "seqsides",
+       "effect": "seq/CHIPPER",
+       "repeat": 1,
+       "left": 65,
+       "right": 65
       }
      ]
     }
@@ -3057,6 +3097,28 @@
     }
    ]
   },
+  "LightEffect": {
+   "sounds": [
+    {
+     "id": "glows-for-a-creature",
+     "label": "As it lights up for a possessed creature",
+     "group": "Lighting up",
+     "record": {
+      "type": 3
+     },
+     "calls": [
+      {
+       "call": "226f759d0c30@548",
+       "routine": "seqsides",
+       "effect": "seq/POSITIV1",
+       "repeat": 1,
+       "left": 127,
+       "right": 127
+      }
+     ]
+    }
+   ]
+  },
   "LiftPoint": {
    "sounds": [
     {
@@ -3235,6 +3297,54 @@
        "pitch": 0
       }
      ]
+    },
+    {
+     "id": "nearby",
+     "label": "Grinding, from above or below",
+     "group": "From the next screen",
+     "calls": [
+      {
+       "call": "c6a4ff84034e@476",
+       "routine": "seqsides",
+       "effect": "seq/GRINDER",
+       "repeat": 0,
+       "left": 50,
+       "right": 50,
+       "hold": 300
+      }
+     ]
+    },
+    {
+     "id": "from-the-left",
+     "label": "Grinding, from the left",
+     "group": "From the next screen",
+     "calls": [
+      {
+       "call": "c6a4ff84034e@476",
+       "routine": "seqsides",
+       "effect": "seq/GRINDER",
+       "repeat": 0,
+       "left": 50,
+       "right": 15,
+       "hold": 300
+      }
+     ]
+    },
+    {
+     "id": "from-the-right",
+     "label": "Grinding, from the right",
+     "group": "From the next screen",
+     "calls": [
+      {
+       "call": "c6a4ff84034e@476",
+       "routine": "seqsides",
+       "effect": "seq/GRINDER",
+       "repeat": 0,
+       "left": 15,
+       "right": 50,
+       "hold": 300
+      }
+     ]
     }
    ]
   },
@@ -3292,12 +3402,15 @@
      "id": "abe-says-oops",
      "label": "As Abe says “Oops” as it spots him",
      "group": "Beam",
-     "pending": "M6",
      "calls": [
       {
        "call": "d42c3f0441de@828",
        "routine": "voice",
-       "word": 16
+       "word": 16,
+       "effect": "seq/OOPS",
+       "repeat": 1,
+       "left": 110,
+       "right": 110
       }
      ]
     }
@@ -4726,16 +4839,14 @@
      "id": "hits-the-bottom-of-a-pit",
      "label": "As it hits the bottom of a pit",
      "group": "Dying",
-     "pending": "M6",
      "calls": [
       {
        "call": "10f497016165@124",
-       "routine": "seqsides"
-      },
-      {
-       "call": "10f497016165@168",
-       "routine": "move",
-       "word": 15
+       "routine": "seqsides",
+       "effect": "seq/GUN",
+       "repeat": 1,
+       "left": 65,
+       "right": 65
       }
      ]
     },
@@ -5022,11 +5133,14 @@
      "id": "is-saved",
      "label": "The tune as it is saved",
      "group": "Saved",
-     "pending": "M6",
      "calls": [
       {
        "call": "198c34772fab@316",
-       "routine": "seqsides"
+       "routine": "seqsides",
+       "effect": "seq/POSITIV1",
+       "repeat": 1,
+       "left": 127,
+       "right": 127
       }
      ]
     },
@@ -5195,17 +5309,27 @@
     },
     {
      "id": "whistles-back",
-     "label": "As it whistles back",
+     "label": "As it whistles back high",
      "group": "Speaking",
-     "pending": "M6",
      "calls": [
       {
        "call": "0c407859eb77@3412",
-       "routine": "seq"
-      },
+       "routine": "seq",
+       "effect": "seq/WHISTLE2",
+       "repeat": 1
+      }
+     ]
+    },
+    {
+     "id": "whistles-back-low",
+     "label": "As it whistles back low",
+     "group": "Speaking",
+     "calls": [
       {
        "call": "0c407859eb77@3468",
-       "routine": "seq"
+       "routine": "seq",
+       "effect": "seq/WHISTLE1",
+       "repeat": 1
       }
      ]
     },
@@ -5213,19 +5337,44 @@
      "id": "chants",
      "label": "As it chants",
      "group": "Speaking",
-     "pending": "M6",
+     "calls": [
+      {
+       "call": "626278b2b0e2@512",
+       "routine": "seq",
+       "effect": "seq/MUDOHM",
+       "repeat": 0,
+       "hold": 300
+      }
+     ]
+    },
+    {
+     "id": "chants-again",
+     "label": "As its chant starts again",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "53503ac28051@292",
+       "routine": "seqsides",
+       "effect": "seq/MUDOHM",
+       "repeat": 1,
+       "left": 50,
+       "right": 50
+      }
+     ]
+    },
+    {
+     "id": "chants-again-crouched",
+     "label": "As its chant starts again, crouching",
+     "group": "Speaking",
+     "alike": "chants-again",
      "calls": [
       {
        "call": "21f73566366d@392",
-       "routine": "seqsides"
-      },
-      {
-       "call": "53503ac28051@292",
-       "routine": "seqsides"
-      },
-      {
-       "call": "626278b2b0e2@512",
-       "routine": "seq"
+       "routine": "seqsides",
+       "effect": "seq/MUDOHM",
+       "repeat": 1,
+       "left": 50,
+       "right": 50
       }
      ]
     }
@@ -5521,11 +5670,60 @@
      "id": "pants",
      "label": "As it pants",
      "group": "Calling",
-     "pending": "M6",
      "calls": [
       {
        "call": "2ebde6058088@104",
-       "routine": "seq"
+       "routine": "seq",
+       "effect": "seq/PARAPANT",
+       "repeat": 1
+      }
+     ]
+    },
+    {
+     "id": "nearby",
+     "label": "Panting, from above or below",
+     "group": "From the next screen",
+     "calls": [
+      {
+       "call": "c6a4ff84034e@476",
+       "routine": "seqsides",
+       "effect": "seq/PARAPANT",
+       "repeat": 0,
+       "left": 35,
+       "right": 35,
+       "hold": 300
+      }
+     ]
+    },
+    {
+     "id": "from-the-left",
+     "label": "Panting, from the left",
+     "group": "From the next screen",
+     "calls": [
+      {
+       "call": "c6a4ff84034e@476",
+       "routine": "seqsides",
+       "effect": "seq/PARAPANT",
+       "repeat": 0,
+       "left": 35,
+       "right": 10,
+       "hold": 300
+      }
+     ]
+    },
+    {
+     "id": "from-the-right",
+     "label": "Panting, from the right",
+     "group": "From the next screen",
+     "calls": [
+      {
+       "call": "c6a4ff84034e@476",
+       "routine": "seqsides",
+       "effect": "seq/PARAPANT",
+       "repeat": 0,
+       "left": 10,
+       "right": 35,
+       "hold": 300
       }
      ]
     }
@@ -5726,7 +5924,6 @@
      "id": "as-it-smashes",
      "label": "As it smashes",
      "group": "Rolling",
-     "pending": "M6",
      "calls": [
       {
        "call": "5fa121ee477a@1084",
@@ -5737,27 +5934,11 @@
       },
       {
        "call": "5fa121ee477a@1140",
-       "routine": "seqsides"
-      },
-      {
-       "call": "5fa121ee477a@1168",
-       "routine": "seqsides"
-      },
-      {
-       "call": "5fa121ee477a@1212",
-       "routine": "seqsides"
-      },
-      {
-       "call": "5fa121ee477a@1468",
-       "routine": "seqsides"
-      },
-      {
-       "call": "5fa121ee477a@1496",
-       "routine": "seqsides"
-      },
-      {
-       "call": "5fa121ee477a@1540",
-       "routine": "seqsides"
+       "routine": "seqsides",
+       "effect": "seq/SLIGBOMB",
+       "repeat": 1,
+       "left": 60,
+       "right": 60
       }
      ]
     }
@@ -6291,18 +6472,6 @@
      ]
     },
     {
-     "id": "when-the-password-is-right",
-     "label": "When the password is right",
-     "group": "Password",
-     "pending": "M6",
-     "calls": [
-      {
-       "call": "fa7a38bccc69@224",
-       "routine": "seqsides"
-      }
-     ]
-    },
-    {
      "id": "says-hi",
      "label": "As it says “Hi”",
      "group": "Password",
@@ -6356,6 +6525,21 @@
        "effect": "sligspeak/6",
        "volume": 127,
        "pitch": -100
+      }
+     ]
+    },
+    {
+     "id": "when-the-password-is-right",
+     "label": "When the password is right",
+     "group": "Password",
+     "calls": [
+      {
+       "call": "fa7a38bccc69@224",
+       "routine": "seqsides",
+       "effect": "seq/POSITIV1",
+       "repeat": 1,
+       "left": 127,
+       "right": 127
       }
      ]
     }
@@ -6474,27 +6658,12 @@
      "id": "stops-shooting",
      "label": "As it stops shooting",
      "group": "Fighting",
-     "pending": "M6",
      "calls": [
       {
        "call": "6469911b8c9e@220",
-       "routine": "seq"
-      },
-      {
-       "call": "6469911b8c9e@308",
-       "routine": "seq"
-      },
-      {
-       "call": "b209064a9f7b@60",
-       "routine": "seq"
-      },
-      {
-       "call": "b9bb4329bfe5@1728",
-       "routine": "seq"
-      },
-      {
-       "call": "b9bb4329bfe5@1780",
-       "routine": "seq"
+       "routine": "seq",
+       "effect": "seq/GUN",
+       "repeat": 1
       }
      ]
     },
@@ -6548,25 +6717,6 @@
      ]
     },
     {
-     "id": "as-it-lands-from-a-fall",
-     "label": "As it lands from a fall",
-     "group": "Dying",
-     "pending": "M6",
-     "calls": [
-      {
-       "call": "3ffd669c2d34@56",
-       "routine": "plain",
-       "effect": "KillEffect",
-       "volume": 80,
-       "pitch": 0
-      },
-      {
-       "call": "3ffd669c2d34@40",
-       "routine": "seqsides"
-      }
-     ]
-    },
-    {
      "id": "falls-to-its-death",
      "label": "As it falls to its death crying “Help”",
      "group": "Dying",
@@ -6591,24 +6741,112 @@
      ]
     },
     {
-     "id": "hits-the-bottom-of-a-pit",
-     "label": "As it hits the bottom of a pit",
+     "id": "as-it-lands-from-a-fall",
+     "label": "As it lands from a fall",
      "group": "Dying",
-     "pending": "M6",
      "calls": [
       {
-       "call": "63b7433834e3@156",
-       "routine": "move",
-       "word": 15
+       "call": "3ffd669c2d34@56",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 80,
+       "pitch": 0
+      },
+      {
+       "call": "3ffd669c2d34@40",
+       "routine": "seqsides",
+       "effect": "seq/GUN",
+       "repeat": 1,
+       "left": 65,
+       "right": 65
+      }
+     ]
+    },
+    {
+     "id": "hits-the-bottom-of-a-pit",
+     "label": "As it cries “Help” down a pit",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "63b7433834e3@268",
+       "routine": "sligspeak",
+       "word": 10,
+       "given": {
+        "volume": 90
+       },
+       "effect": "sligspeak/10",
+       "volume": 90,
+       "pitch": {
+        "of": [
+         -90,
+         -45,
+         0,
+         45,
+         90
+        ]
+       },
+       "reads": {
+        "w[arg0+0x10c]": 60,
+        "w[0x8008220c]": 15
+       },
+       "tick": 15
       },
       {
        "call": "63b7433834e3@268",
        "routine": "sligspeak",
-       "word": 10
+       "word": 10,
+       "given": {
+        "volume": 60
+       },
+       "effect": "sligspeak/10",
+       "volume": 60,
+       "pitch": {
+        "of": [
+         -90,
+         -45,
+         0,
+         45,
+         90
+        ]
+       },
+       "reads": {
+        "w[arg0+0x10c]": 60,
+        "w[0x8008220c]": 30
+       },
+       "tick": 30
+      },
+      {
+       "call": "63b7433834e3@268",
+       "routine": "sligspeak",
+       "word": 10,
+       "given": {
+        "volume": 30
+       },
+       "effect": "sligspeak/10",
+       "volume": 30,
+       "pitch": {
+        "of": [
+         -90,
+         -45,
+         0,
+         45,
+         90
+        ]
+       },
+       "reads": {
+        "w[arg0+0x10c]": 60,
+        "w[0x8008220c]": 45
+       },
+       "tick": 45
       },
       {
        "call": "63b7433834e3@308",
-       "routine": "seqsides"
+       "routine": "seqsides",
+       "effect": "seq/GUN",
+       "repeat": 1,
+       "left": 65,
+       "right": 65,
+       "tick": 54
       }
      ]
     },
@@ -7224,13 +7462,115 @@
     },
     {
      "id": "its-tune-nearby",
-     "label": "Its tune, heard from nearby",
-     "group": "Nearby",
-     "pending": "M6",
+     "label": "Patrolling, from above or below",
+     "group": "From the next screen",
      "calls": [
       {
        "call": "c6a4ff84034e@476",
-       "routine": "seqsides"
+       "routine": "seqsides",
+       "effect": "seq/PATROL",
+       "repeat": 0,
+       "left": 55,
+       "right": 55,
+       "hold": 300
+      }
+     ],
+     "record": {
+      "start_state": 1
+     }
+    },
+    {
+     "id": "its-tune-from-the-left",
+     "label": "Patrolling, from the left",
+     "group": "From the next screen",
+     "record": {
+      "start_state": 1
+     },
+     "calls": [
+      {
+       "call": "c6a4ff84034e@476",
+       "routine": "seqsides",
+       "effect": "seq/PATROL",
+       "repeat": 0,
+       "left": 55,
+       "right": 15,
+       "hold": 300
+      }
+     ]
+    },
+    {
+     "id": "its-tune-from-the-right",
+     "label": "Patrolling, from the right",
+     "group": "From the next screen",
+     "record": {
+      "start_state": 1
+     },
+     "calls": [
+      {
+       "call": "c6a4ff84034e@476",
+       "routine": "seqsides",
+       "effect": "seq/PATROL",
+       "repeat": 0,
+       "left": 15,
+       "right": 55,
+       "hold": 300
+      }
+     ]
+    },
+    {
+     "id": "its-sleep-nearby",
+     "label": "Asleep, from above or below",
+     "group": "From the next screen",
+     "record": {
+      "start_state": 2
+     },
+     "calls": [
+      {
+       "call": "c6a4ff84034e@476",
+       "routine": "seqsides",
+       "effect": "seq/SLEEPING",
+       "repeat": 0,
+       "left": 55,
+       "right": 55,
+       "hold": 300
+      }
+     ]
+    },
+    {
+     "id": "its-sleep-from-the-left",
+     "label": "Asleep, from the left",
+     "group": "From the next screen",
+     "record": {
+      "start_state": 2
+     },
+     "calls": [
+      {
+       "call": "c6a4ff84034e@476",
+       "routine": "seqsides",
+       "effect": "seq/SLEEPING",
+       "repeat": 0,
+       "left": 55,
+       "right": 15,
+       "hold": 300
+      }
+     ]
+    },
+    {
+     "id": "its-sleep-from-the-right",
+     "label": "Asleep, from the right",
+     "group": "From the next screen",
+     "record": {
+      "start_state": 2
+     },
+     "calls": [
+      {
+       "call": "c6a4ff84034e@476",
+       "routine": "seqsides",
+       "effect": "seq/SLEEPING",
+       "repeat": 0,
+       "left": 15,
+       "right": 55,
+       "hold": 300
       }
      ]
     }
@@ -7382,13 +7722,27 @@
     },
     {
      "id": "whistles-the-code",
-     "label": "As it whistles the code",
+     "label": "As it whistles high in the code",
      "group": "Singing",
-     "pending": "M6",
      "calls": [
       {
        "call": "6237a37cbc75@212",
-       "routine": "seq"
+       "routine": "seq",
+       "effect": "seq/WHISTLE2",
+       "repeat": 1
+      }
+     ]
+    },
+    {
+     "id": "whistles-the-code-low",
+     "label": "As it whistles low in the code",
+     "group": "Singing",
+     "calls": [
+      {
+       "call": "6237a37cbc75@212",
+       "routine": "seq",
+       "effect": "seq/WHISTLE1",
+       "repeat": 1
       }
      ]
     }
@@ -7682,11 +8036,12 @@
      "id": "pants",
      "label": "As it pants",
      "group": "Barking",
-     "pending": "M6",
      "calls": [
       {
        "call": "6f9b2a7375eb@164",
-       "routine": "seq"
+       "routine": "seq",
+       "effect": "seq/PANTING",
+       "repeat": 1
       }
      ]
     },
@@ -7748,11 +8103,126 @@
      "id": "scratches",
      "label": "As it scratches",
      "group": "Sleeping",
-     "pending": "M6",
      "calls": [
       {
        "call": "01a0b45ec6ce@36",
-       "routine": "seq"
+       "routine": "seq",
+       "effect": "seq/SSCRATCH",
+       "repeat": 1
+      }
+     ]
+    },
+    {
+     "id": "awake-nearby",
+     "label": "Awake, from above or below",
+     "group": "From the next screen",
+     "record": {
+      "asleep": 0
+     },
+     "calls": [
+      {
+       "call": "c6a4ff84034e@476",
+       "routine": "seqsides",
+       "effect": "seq/ONCHAIN",
+       "repeat": 0,
+       "left": 65,
+       "right": 65,
+       "hold": 300
+      }
+     ]
+    },
+    {
+     "id": "awake-from-the-left",
+     "label": "Awake, from the left",
+     "group": "From the next screen",
+     "record": {
+      "asleep": 0
+     },
+     "calls": [
+      {
+       "call": "c6a4ff84034e@476",
+       "routine": "seqsides",
+       "effect": "seq/ONCHAIN",
+       "repeat": 0,
+       "left": 65,
+       "right": 15,
+       "hold": 300
+      }
+     ]
+    },
+    {
+     "id": "awake-from-the-right",
+     "label": "Awake, from the right",
+     "group": "From the next screen",
+     "record": {
+      "asleep": 0
+     },
+     "calls": [
+      {
+       "call": "c6a4ff84034e@476",
+       "routine": "seqsides",
+       "effect": "seq/ONCHAIN",
+       "repeat": 0,
+       "left": 15,
+       "right": 65,
+       "hold": 300
+      }
+     ]
+    },
+    {
+     "id": "asleep-nearby",
+     "label": "Asleep, from above or below",
+     "group": "From the next screen",
+     "record": {
+      "asleep": 1
+     },
+     "calls": [
+      {
+       "call": "c6a4ff84034e@476",
+       "routine": "seqsides",
+       "effect": "seq/SLOSLEEP",
+       "repeat": 0,
+       "left": 50,
+       "right": 50,
+       "hold": 300
+      }
+     ]
+    },
+    {
+     "id": "asleep-from-the-left",
+     "label": "Asleep, from the left",
+     "group": "From the next screen",
+     "record": {
+      "asleep": 1
+     },
+     "calls": [
+      {
+       "call": "c6a4ff84034e@476",
+       "routine": "seqsides",
+       "effect": "seq/SLOSLEEP",
+       "repeat": 0,
+       "left": 50,
+       "right": 15,
+       "hold": 300
+      }
+     ]
+    },
+    {
+     "id": "asleep-from-the-right",
+     "label": "Asleep, from the right",
+     "group": "From the next screen",
+     "record": {
+      "asleep": 1
+     },
+     "calls": [
+      {
+       "call": "c6a4ff84034e@476",
+       "routine": "seqsides",
+       "effect": "seq/SLOSLEEP",
+       "repeat": 0,
+       "left": 15,
+       "right": 50,
+       "hold": 300
       }
      ]
     }
@@ -8367,6 +8837,31 @@
     }
    ]
   },
+  "base bomb": {
+   "name": "Bombs",
+   "stands": {
+    "from": [
+     "Mine",
+     "TimedMine",
+     "UXB"
+    ]
+   },
+   "sounds": [
+    {
+     "id": "goes-off",
+     "label": "As it goes off",
+     "group": "Exploding",
+     "calls": [
+      {
+       "call": "a6b6e0903c26@620",
+       "routine": "seq",
+       "effect": "seq/SLIGBOMB",
+       "repeat": 1
+      }
+     ]
+    }
+   ]
+  },
   "bee swarm": {
    "name": "Bee swarms",
    "stands": {
@@ -8684,6 +9179,38 @@
        "effect": "AbeDove",
        "volume": 0,
        "pitch": -127
+      }
+     ]
+    }
+   ]
+  },
+  "explosion": {
+   "name": "Explosions",
+   "stands": {
+    "from": [
+     "BoomMachine",
+     "Glukkon",
+     "MovingBomb",
+     "SecurityClaw",
+     "SecurityOrb"
+    ]
+   },
+   "sounds": [
+    {
+     "id": "goes-off",
+     "label": "As an explosion goes off",
+     "group": "Exploding",
+     "except": [
+      "L1",
+      "F1",
+      "F2"
+     ],
+     "calls": [
+      {
+       "call": "e3ba4a17306d@484",
+       "routine": "seq",
+       "effect": "seq/SLIGBOMB",
+       "repeat": 1
       }
      ]
     }
@@ -9228,19 +9755,33 @@
     },
     {
      "id": "page-whistles",
-     "label": "As Abe whistles",
+     "label": "As Abe whistles high",
      "group": "Abe's words",
-     "pending": "M6",
      "calls": [
       {
        "call": "e18b4f4d0a64@1544",
        "routine": "voice",
-       "word": 1
-      },
+       "word": 1,
+       "effect": "seq/WHISTLE2",
+       "repeat": 1,
+       "left": 127,
+       "right": 127
+      }
+     ]
+    },
+    {
+     "id": "page-whistles-low",
+     "label": "As Abe whistles low",
+     "group": "Abe's words",
+     "calls": [
       {
        "call": "e18b4f4d0a64@1628",
        "routine": "voice",
-       "word": 2
+       "word": 2,
+       "effect": "seq/WHISTLE1",
+       "repeat": 1,
+       "left": 127,
+       "right": 127
       }
      ]
     },
@@ -9248,11 +9789,13 @@
      "id": "page-chants",
      "label": "As Abe chants",
      "group": "Abe's words",
-     "pending": "M6",
      "calls": [
       {
        "call": "e18b4f4d0a64@644",
-       "routine": "seq"
+       "routine": "seq",
+       "effect": "seq/OHM",
+       "repeat": 0,
+       "hold": 300
       }
      ]
     }
@@ -9443,13 +9986,27 @@
     },
     {
      "id": "whistles-its-song",
-     "label": "As it whistles its song",
+     "label": "As it whistles high in its song",
      "group": "Singing",
-     "pending": "M6",
      "calls": [
       {
        "call": "ecea0e6ebb44@216",
-       "routine": "seq"
+       "routine": "seq",
+       "effect": "seq/WHISTLE2",
+       "repeat": 1
+      }
+     ]
+    },
+    {
+     "id": "whistles-its-song-low",
+     "label": "As it whistles low in its song",
+     "group": "Singing",
+     "calls": [
+      {
+       "call": "ecea0e6ebb44@216",
+       "routine": "seq",
+       "effect": "seq/WHISTLE1",
+       "repeat": 1
       }
      ]
     }
@@ -9561,13 +10118,27 @@
     },
     {
      "id": "whistles-its-song",
-     "label": "As it whistles its song",
+     "label": "As it whistles high in its song",
      "group": "Singing",
-     "pending": "M6",
      "calls": [
       {
        "call": "ecea0e6ebb44@216",
-       "routine": "seq"
+       "routine": "seq",
+       "effect": "seq/WHISTLE2",
+       "repeat": 1
+      }
+     ]
+    },
+    {
+     "id": "whistles-its-song-low",
+     "label": "As it whistles low in its song",
+     "group": "Singing",
+     "calls": [
+      {
+       "call": "ecea0e6ebb44@216",
+       "routine": "seq",
+       "effect": "seq/WHISTLE1",
+       "repeat": 1
       }
      ]
     }
@@ -9939,11 +10510,12 @@
      "id": "scratches",
      "label": "As it scratches",
      "group": "Waiting",
-     "pending": "M6",
      "calls": [
       {
        "call": "7481f63ddaed@204",
-       "routine": "seq"
+       "routine": "seq",
+       "effect": "seq/ESCRATCH",
+       "repeat": 1
       }
      ]
     }

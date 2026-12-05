@@ -130,6 +130,30 @@ test("soundcards.json: a hum the game keys again runs as long as its object's an
         }
 });
 
+// the frames a Slig falling into a pit falls for, its "Help" cried at each so many of them at twice
+// the frames left, and the frames short of the bottom its fall's sequence plays (Oddysee's
+// Slig.cpp:4677)
+const FALL = { frames: 60, every: 15, short: 6 };
+
+test("soundcards.json: a Slig falling into a pit cries “Help” each fifteen frames at twice the frames left of its fall, and its fall's sequence plays six frames short of the bottom", () => {
+  for (const [game, type] of [["AO", "Slig"]]) {
+    const where = `${game} ${type}`;
+    const { calls } = CARDS[game][type].sounds.find((e) => e.id === "hits-the-bottom-of-a-pit");
+    const cries = calls.filter((call) => call.routine === "sligspeak");
+    const ticks = Array.from(
+      { length: FALL.frames / FALL.every - 1 },
+      (_, n) => (n + 1) * FALL.every,
+    );
+    assert.deepEqual(
+      cries.map((call) => [call.tick, call.given.volume, Object.values(call.reads).slice(0, 2)]),
+      ticks.map((tick) => [tick, 2 * (FALL.frames - tick), [FALL.frames, tick]]),
+      where,
+    );
+    const [gun] = calls.filter((call) => call.effect === "seq/GUN");
+    assert.equal(gun.tick, FALL.frames - FALL.short, where);
+  }
+});
+
 // the frames each word Abe says on a timer comes after its moment, as the game sets the timer, a timer
 // it rolls at the roll's low end, by the call his update says it with and the entry (Oddysee's
 // Abe.cpp:1785 and :2226, Exoddus's Abe.cpp:1706, :1816 and :1860 and Mudokon.cpp:5461)
@@ -140,6 +164,7 @@ const TIMED = {
     "hops-into-a-bell": 27,
     "leaps-into-a-bell": 27,
     farts: 15,
+    "says-oops-as-another-dies": 22,
   },
   "AE 5c5a2b779055@1564": {
     "knocked-back": 27,

@@ -197,7 +197,8 @@ class Trace(unittest.TestCase):
                          [held["pitch"] for held in made])
         with self.assertRaisesRegex(ValueError, "a pitch read -112 halves off its table"):
             voice_trace.call(rowed._replace(around={}), "Low", "ONE", 50)
-        self.assertEqual(voice_trace.committed("AO").around, {})
+        shipped = json.loads((voice_trace.SITE / "sounds_ao.json").read_text())["around"]
+        self.assertEqual(voice_trace.committed("AO").around, {int(place): word for place, word in shipped.items()})
 
     def test_samples_are_told_by_their_count_their_digest_the_first_that_sounds_and_their_ends(self):
         self.assertEqual(voice_trace.told([0, 0, 5, -3, 7]), {

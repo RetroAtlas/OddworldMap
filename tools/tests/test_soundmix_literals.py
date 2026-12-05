@@ -314,7 +314,7 @@ class PortLiterals(Literals):
                           "tones": banks[bank], "volume": volume, "pitch": pitch, "sides": sides})
         over = voice.gain(voice.main(tables.volume))
         out = []
-        for play, voices in zip(plays, pressing.press(game, plays, bodies)):
+        for play, voices in zip(plays, pressing.press(game, plays, bodies, tables.around)):
             for file, pitch, left, right, adsr1, adsr2, reverb, start, off, cut, frames in voices:
                 rowed = "row" in play
                 if not pitch or frames is not None and start + frames > LONGEST:
@@ -429,14 +429,13 @@ class PortLiterals(Literals):
                     self.assertEqual(pressing.lasting(body, pitch, adsr1, adsr2, off),
                                      lasting(body, pitch, adsr1, adsr2, off), (file, pitch, off))
                     compared += 1
-        self.assertEqual(compared, 564)
+        self.assertEqual(compared, 636)
         # bodies and envelopes of its own at a count's edges: one falling silent as its body ends, and one keyed off
         # past its body's end that falls silent between the two
         for adsr1, adsr2, blocks, off in ((33023, 8128, 1, 17), (36416, 17947, 4, 301)):
             body = b"".join(bytes([0, 1 if n == blocks - 1 else 0]) + bytes(range(1, 15)) for n in range(blocks))
             self.assertEqual(pressing.lasting(body, 0x1000, adsr1, adsr2, off),
                              lasting(body, 0x1000, adsr1, adsr2, off), (adsr1, adsr2))
-
 
     def test_the_presses_the_test_holds_by_their_numbers_are_lines_of_its_digest(self):
         made = self.presses()

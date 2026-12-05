@@ -94,7 +94,7 @@ test("back online, a card listed offline with none of its banks' files lists eac
   await expect(line(page)).toHaveText(/^These sounds aren't on this device yet\. They play once/);
   await context.setOffline(false);
   await expect(line(page)).toHaveText("");
-  await expect(page.locator(".tc-sounds .sl-sound")).toHaveCount(2);
+  await expect(page.locator(".tc-sounds .sl-sound")).toHaveCount(3);
 });
 
 test("back online, a card that could not list its sounds lists them", async ({ page, context }) => {

@@ -649,7 +649,7 @@ test("soundcalls: a call of a class's routine fits a row by its word, all else i
     );
 });
 
-test("soundcalls: a call of a sequence's player fits a row by its sequence, the times it plays and its sides, one roll's ends its row works both out of among them, by one way's values together, a next screen's loop by its maker and the bomb's by either of the two its count takes in turn", () => {
+test("soundcalls: a call of a sequence's player fits a row by its sequence, the times it plays and its sides, one roll's ends its row works both out of among them, by one way's values together, a next screen's loop by its maker and the bomb's by either of the two its count takes in turn, and a row whose dice the census cannot tell where it rolls only its own", () => {
   const is = (statement, held, why) => assert.ok(fits(statement, held, {}), why);
   const not = (statement, held, why) => assert.ok(!fits(statement, held, {}), why);
   const scratch = { owners: ["Slog: update"], function: "f", at: 36, linked: ["EXE"] };
@@ -712,6 +712,10 @@ test("soundcalls: a call of a sequence's player fits a row by its sequence, the 
   is({ ...blast, effect: "seq/SLIGBOM2" }, bomb, "the other");
   not({ ...blast, effect: "seq/PATROL" }, bomb, "a sequence its count never names");
   not({ ...blast, game: "AE" }, bomb, "a turn the other game takes elsewhere");
+  const untold = (statement, held) => fits(statement, held, {}, true);
+  not(blast, { ...bomb, dice: null }, "a row whose dice the census cannot tell");
+  assert.ok(untold(blast, { ...bomb, dice: null }), "one it cannot tell, where none is rolled");
+  assert.ok(!untold(squeak, { ...wheel, dice: null }), "a roll none of its row's own arguments is");
 });
 
 test("soundcalls: the next screens' loops are one call of each game's that the Slig owns, started for types its map places, and its bomb's turn one the census leaves computed, one of the two a sequence the census names", () => {

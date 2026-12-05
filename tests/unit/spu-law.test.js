@@ -353,14 +353,16 @@ const under = (row) => [...row.in, ...row.silent].sort();
 // every sound an index carries in every bank it is asked for under, at its row's own volume, a line a
 // pair: the sound, the bank and the voices of the row's own call there, each told as above
 const swept = (sounds) =>
-  Object.entries(sounds.sounds).flatMap(([effect, row]) =>
+  rows(sounds).flatMap(([effect, row]) =>
     under(row).map((bank) => {
       const voices = keyed(sounds, effect, BANKS[sounds.game][bank], 0);
       return JSON.stringify([effect, bank, voices.map((v) => told(sounds, v))]);
     }),
   );
+// an index's sounds that are rows, a sequence being none
+const rows = (sounds) => Object.entries(sounds.sounds).filter(([id]) => !id.startsWith("seq/"));
 const LAW = {
-  AO: "ae79de87fbac89d9a0bcefa82360f26828ee2e10",
+  AO: "631b61aa8e7db9d0022c39dac72b69415ad42cc5",
   AE: "f2e231e8e8282f5372281c437fb0a9447bfdf821",
 };
 // pairs chosen for what they exercise, each told as above, or none where the row keys nothing: a hum
@@ -382,7 +384,7 @@ test("spu: every sound an index carries keys the model's voice in every bank it 
     const lines = swept(sounds);
     assert.equal(
       lines.length,
-      Object.values(sounds.sounds).reduce((n, row) => n + under(row).length, 0),
+      rows(sounds).reduce((n, [, row]) => n + under(row).length, 0),
     );
     assert.equal(createHash("sha1").update(lines.join("\n")).digest("hex"), LAW[sounds.game]);
   }
@@ -419,7 +421,7 @@ const noted = (sounds) =>
     }),
   );
 const NOTED = {
-  AO: "56bf325c628048589974fbdc39a1fe4b4c795375",
+  AO: "5371c316ea3bfc38238fcae035d5f645970b15e9",
   AE: "e969a31f5835ec17f49fc9ced718068499052d2f",
 };
 
@@ -432,7 +434,7 @@ test("spu: every program and note a bank's file keys is keyed as a sequence's no
 });
 
 test("spu: a sequence's note of no velocity keys nothing, and one at a channel's or a sequence's volume of none keys voices of no side there", () => {
-  const [program, note] = Object.keys(E1.keys)[0].split("/").map(Number);
+  const { program, note } = AO.sounds.HintFly;
   const at = (velocity, channel, left) =>
     keyedNote(AO, E1, { program, note, velocity, pan: 64, channel, left, right: 127 });
   assert.deepEqual(at(0, 127, 127), []);
