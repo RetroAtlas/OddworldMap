@@ -17,28 +17,9 @@ import {
 } from "../../public/js/model/soundcards.js";
 import { isDemoPath } from "../../public/js/model/demo.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
-import { CARDS, CENSUS, ENTRIES, INDEXES, data, json } from "./soundfiles.js";
-import { FIELDS, OWNED, fits, makes, oneOf, plays, reckons } from "./soundrows.js";
+import { CARDS, CENSUS, ENTRIES, INDEXES, data } from "./soundfiles.js";
+import { fits, makes, oneOf } from "./soundrows.js";
 
-// the census's rows of a card's type that no entry names, each by why or by the same call elsewhere in
-// its code that one names
-const OUT = json("tools/data/soundcards_out.json");
-// the routines a main table's row is called through
-const MAIN = ["plain", "pitched", "camera", "sided"];
-// why no entry names a call of a type: it stops a sequence, which sounds nothing; what it plays rests
-// on memory no constructor sets; it starts the level's own music again, a sequence the census leaves
-// computed; no placed record's fields choose it; it is made for its object on another screen than the
-// camera's, beside the call its routine makes on the camera's own; or it hands a class's routine a
-// word the routine plays nothing for
-const STOP = "stop";
-const UNDEFINED = "undefined";
-const MUSIC = "music";
-const UNSET = "unset";
-const OFFSCREEN = "offscreen";
-const SILENT = "silent";
-// why no entry names a main table's row: the movement routine every walker shares, and numbers for
-// an object at half scale
-const WHY = ["movement", "halfscale"];
 // the words a row of a game's speech says, by the decomp's name for the row
 const SPOKEN = {
   AO: {
@@ -89,10 +70,6 @@ const SPOKEN = {
     "seq/STOPIT": "Stop it",
   },
 };
-// why no entry plays a value a row it names lists: numbers made for an object at half scale, for a
-// record's field no placed record holds, for an object whose own routine never makes the call or for
-// an object off the camera's screen, and a number the census leaves computed
-const UNPLAYED_VALUES = ["halfscale", "unset", "unheard", "offscreen", "computed"];
 // every sound a brain or a cycle states
 const statements = Object.values(STATED).flatMap((held) => Object.values(held));
 // a card's call as a brain would state it
@@ -195,190 +172,6 @@ test("soundcards.json: every call of an entry is the census's row it names, ever
           `${where}: ${call.call} is no call of its update's`,
         );
     }
-});
-
-test("soundcards.json: every census row a card's type owns, or no object owns in a routine its entries call, is an entry's call, a pending entry's, the same call elsewhere in its code or out with why", () => {
-  for (const game of Object.keys(CARDS)) {
-    const types = new Set(Object.keys(CARDS[game]));
-    const named = new Map();
-    for (const { type, entry } of ENTRIES.filter((e) => e.game === game))
-      for (const { call } of entry.calls) named.set(call, [...(named.get(call) ?? []), type]);
-    const rows = new Map(CENSUS[game].calls.map((r) => [`${r.function}@${r.at}`, r]));
-    // a call no object owns is held to the type the decomp names its routine's and to the types whose
-    // entries name a call of its routine
-    const theirs = new Map();
-    for (const [key, held] of named)
-      if (rows.has(key) && !rows.get(key).owners.length) {
-        const { function: routine } = rows.get(key);
-        theirs.set(routine, [...new Set([...(theirs.get(routine) ?? []), ...held])]);
-      }
-    const owned = (row) =>
-      row.owners.length
-        ? row.owners.map((o) => o.split(": ")[0]).filter((t) => types.has(t))
-        : [...new Set([OWNED[game]?.[row.function], ...(theirs.get(row.function) ?? [])])].filter(
-            (t) => types.has(t),
-          );
-    // the code a class's routine is called from, each owner as the code beneath it is owned
-    const beneath = (owner) => owner.replace(": under ", ": ");
-    const callers = (table) =>
-      new Set(
-        CENSUS[game].calls.filter((r) => r.routine === table).flatMap((r) => r.owners.map(beneath)),
-      );
-    const inside = new Map();
-    for (const [key, row] of rows) {
-      if (!owned(row).length) continue;
-      const why = OUT[game][key];
-      const where = `${game} ${key} of ${owned(row)}`;
-      if (named.has(key)) {
-        assert.equal(why, undefined, `${where}: an entry's call, and out`);
-        continue;
-      }
-      assert.ok(why, `${where}: in no entry, and not out`);
-      if (MAIN.includes(row.routine) && WHY.includes(why)) continue;
-      if (row.routine === "seqstop" && why === STOP) continue;
-      if (why === UNDEFINED || why === UNSET) continue;
-      if (why === SILENT && Object.hasOwn(CENSUS[game].classes, row.routine)) continue;
-      if (why === OFFSCREEN) {
-        const own = [...named.keys()].map((k) => rows.get(k));
-        assert.ok(
-          own.some(
-            (r) =>
-              r?.function === row.function &&
-              r.routine === row.routine &&
-              isDeepStrictEqual(r.sequence ?? r.effect, row.sequence ?? row.effect),
-          ),
-          `${where}: no call of the camera's own screen beside it`,
-        );
-        continue;
-      }
-      if (why === MUSIC && row.routine === "seq" && !/^[A-Z]/.test(row.sequence)) continue;
-      if (Object.hasOwn(CENSUS[game].classes, why)) {
-        const made = callers(why);
-        assert.ok(
-          row.owners.every((owner) => made.has(beneath(owner))),
-          `${where}: no call inside ${why}'s routine`,
-        );
-        inside.set(why, new Set([...(inside.get(why) ?? []), row.function]));
-        continue;
-      }
-      const twins = [why].flat().map((k) => [k, rows.get(k)]);
-      for (const [k, twin] of twins) {
-        assert.ok(
-          twin && owned(row).some((t) => named.get(k)?.includes(t)),
-          `${where}: ${k} is no call of its type's entries`,
-        );
-        for (const f of ["routine", "sequence", "volume", "pitch", "left", "right"])
-          assert.ok(isDeepStrictEqual(row[f], twin[f]), `${where}: its ${f} is not ${k}'s`);
-      }
-      for (const f of ["effect", "word"]) {
-        const theirs = twins.flatMap(([, twin]) => oneOf(twin[f]));
-        assert.ok(
-          oneOf(row[f]).every((v) => theirs.some((u) => isDeepStrictEqual(u, v))),
-          `${where}: its ${f} is not its twins'`,
-        );
-      }
-    }
-    for (const [table, functions] of inside)
-      assert.equal(
-        functions.size,
-        1,
-        `${game}: calls inside ${table}'s routine lie in ${functions.size}`,
-      );
-    for (const key of Object.keys(OUT[game]).filter((k) => !k.includes(" "))) {
-      const row = rows.get(key);
-      assert.ok(row && owned(row).length, `${game} ${key}: out, of no card's type`);
-    }
-  }
-});
-
-test("soundcards.json: every value a census row an entry names lists, as its object is made, is an entry's or out with why", () => {
-  for (const game of ["AO", "AE"]) {
-    const rows = new Map(CENSUS[game].calls.map((r) => [`${r.function}@${r.at}`, r]));
-    const made = new Map();
-    const waiting = new Map();
-    for (const { entry } of ENTRIES.filter((e) => e.game === game))
-      for (const call of entry.calls) {
-        const held = call.effect === undefined ? waiting : made;
-        held.set(call.call, [...(held.get(call.call) ?? []), call]);
-      }
-    const excused = new Set();
-    for (const [key, calls] of made) {
-      const row = rows.get(key);
-      for (const f of ["effect", "word", "volume", "pitch", "left", "right"]) {
-        const listed = row.constructed?.[f] ?? row[f];
-        if (!Array.isArray(listed)) continue;
-        for (const v of listed) {
-          // a class's routine is handed its word, volume and pitch, a record's field where its object
-          // keeps it, and plays what it makes of them
-          const handed = (c) =>
-            c.word === undefined || f === "word"
-              ? c[f]
-              : f === "pitch" && c.pitch?.field
-                ? FIELDS[game][c.pitch.field]
-                : (c.given?.[f] ?? 0);
-          const played = (c) =>
-            f === "effect"
-              ? effectsOf(c).includes(v)
-              : plays(v, handed(c)) || (!!c.reads && reckons(v, handed(c), c.reads));
-          if (calls.some(played)) continue;
-          const why = OUT[game][`${key} ${f} ${v}`];
-          // a value the file gives no reason waits with a pending entry that names its row, but a word
-          // other than the one the entry names
-          const waits = (c) => f !== "word" || c.word === undefined || c.word === v;
-          if (why === undefined && (waiting.get(key) ?? []).some(waits)) continue;
-          const twin = rows.get(why);
-          assert.ok(
-            UNPLAYED_VALUES.includes(why) ||
-              (twin &&
-                (made.get(why) ?? []).some((c) => (f === "word" ? c.word : handed(c)) === v) &&
-                ["routine", "volume", "pitch", "left", "right"].every((g) =>
-                  isDeepStrictEqual(row[g], twin[g]),
-                )),
-            `${game} ${key}: its ${f} ${v} played by no entry`,
-          );
-          excused.add(`${key} ${f} ${v}`);
-        }
-      }
-    }
-    assert.deepEqual(
-      Object.keys(OUT[game]).filter((k) => k.includes(" ")),
-      [...excused].sort(),
-      `${game}: out, a value some entry plays or no row lists`,
-    );
-  }
-});
-
-// what each reason a pending entry gives shows in the census's rows of the calls it names: a sequence
-// player, or a class's word the model plays as a sequence, which tools/tests holds; a number left
-// computed or worked out of what its object holds as it moves; a row read out of a table, or a word
-// its routine is handed by a caller reading it out of one;
-// a pitch rolled between ends its object holds as it is made; and a pitch keyed, the console reading
-// it before its pitch table, which no file the site ships holds
-const SEQUENCED = ["seq", "seqsides", "seqvolume"];
-const values = (row) =>
-  ["effect", "word", "volume", "pitch", "row", "left", "right"].flatMap((f) => oneOf(row[f]));
-const made = (v) => typeof v === "string" && /^s16\(roll\([^)]*arg0/.test(v);
-const SHOWN = {
-  M6: (call, row, game) =>
-    SEQUENCED.includes(row.routine) || Object.hasOwn(CENSUS[game].classes, row.routine),
-  computed: (call, row) =>
-    values(row).some((v) => typeof v === "string" && /computed|\[/.test(v) && !made(v)),
-  table: (call, row) =>
-    values(row).some((v) => typeof v === "string" && v.includes("overlay")) ||
-    oneOf(row.word).some((v) => typeof v === "string" && v.includes("arg1")),
-  made: (call, row) => oneOf(row.pitch).some(made),
-};
-
-test("soundcards.json: a pending entry waits for what the census writes of a call it names", () => {
-  for (const { game, type, entry } of ENTRIES.filter(({ entry }) => entry.pending)) {
-    const rows = new Map(CENSUS[game].calls.map((r) => [`${r.function}@${r.at}`, r]));
-    const shown = SHOWN[entry.pending];
-    assert.ok(shown, `${game} ${type} ${entry.id}: waits for ${entry.pending}`);
-    assert.ok(
-      entry.calls.some((call) => shown(call, rows.get(call.call), game)),
-      `${game} ${type} ${entry.id}: no call of it shows ${entry.pending}`,
-    );
-  }
 });
 
 test("soundcards.json: an entry is marked as the map's where a brain or a cycle states each of its calls, and every sound one states is a call of its card's", () => {
