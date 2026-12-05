@@ -86,15 +86,16 @@ GRID = 4                            # the frames to a sample the viewer draws a 
 WHOLE = 127                         # a volume that lowers nothing
 NONE, ROLLED = (0, 0), (0, 1)       # the ends of a pitch a player changes no voice at, and ends it rolls between
 
-Tables = collections.namedtuple("Tables", "game volume effects bodies keys", defaults=({},))
+Tables = collections.namedtuple("Tables", "game volume effects bodies keys around", defaults=({}, {}))
 
 
 def committed(game_key):
     """the tables the viewer ships for a game: its main volume, each sound's
     row with the tones its index and its banks' files have it key by bank,
     none in a bank it is silent in, and the bodies those name, a sequence
-    being no row; and each bank's tones by the program and note that key
-    them, as its file lists them. The index and every bank's file are to say
+    being no row; each bank's tones by the program and note that key them,
+    as its file lists them; and the words of the executable's around the
+    pitch table its tones read, by place. The index and every bank's file are to say
     they are the game's, and a file the bank its index names it for"""
     doc = json.loads((SITE / GAMES[game_key]["sounds_file"]).read_text())
     if doc.get("format") != FORMAT:
@@ -118,7 +119,9 @@ def committed(game_key):
     files = dict.fromkeys(tone["file"] for _, banks in effects.values() for tones in banks.values() for tone in tones)
     keys = {name: {key: [held["tones"][at] for at in places] for key, places in held["keys"].items()}
             for name, held in banks.items()}
-    return Tables(game_key, doc["volume"], effects, {file: (SITE / file).read_bytes() for file in sorted(files)}, keys)
+    around = {int(place): word for place, word in doc.get("around", {}).items()}
+    return Tables(game_key, doc["volume"], effects, {file: (SITE / file).read_bytes() for file in sorted(files)}, keys,
+                  around)
 
 
 def bank(row, tones):
@@ -136,8 +139,8 @@ def bank(row, tones):
 class Rolled(voice.World):
     """the model's world for one call, whose pitch a brain of the map's has
     settled: the player's roll comes to that pitch"""
-    def __init__(self, game_key, to):
-        super().__init__(game_key, ())
+    def __init__(self, game_key, to, around=()):
+        super().__init__(game_key, (), 0, around)
         self.to = to
 
     def roll(self, low, high):
@@ -159,7 +162,7 @@ def call(tables, word, name, volume=0, to=None, finer=GRID, half=False, sides=No
     the player at two sides, and changed to a pitch, or to none, for an
     object drawn at half scale or not"""
     row, banks = tables.effects[word]
-    world = Rolled(tables.game, to)
+    world = Rolled(tables.game, to, tables.around)
     world.open(bank(row, ()))
     world.blocks = [world.open(bank(row, banks[name]))]
     scale, ends = voice.HALF if half else 0, NONE if to is None else ROLLED
@@ -179,7 +182,7 @@ def note(tables, name, program, key, velocity, pan, channel, left, right, finer=
     the tones its program and note key, in a library that sounds nothing else"""
     toned = tables.keys[name].get(f"{program}/{key}", [])
     row = Effect("", 0, program, key, 0, 0, 0)
-    world = voice.World(tables.game, ())
+    world = voice.World(tables.game, (), 0, tables.around)
     world.open(bank(row, ()))
     mask = world.key_on_note(0, world.open(bank(row, toned)), program, key, velocity, pan, channel, left, right)
     return [{"file": toned[keyed.slot]["file"], "pitch": keyed.pitch, "left": keyed.left, "right": keyed.right,

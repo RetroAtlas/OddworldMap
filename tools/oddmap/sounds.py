@@ -20,9 +20,10 @@ import hashlib
 import json
 import math
 import re
+import struct
 
 from oddmap import objects, published, records, reverbcode, sequencer, sound, soundcalls, spu, voice, voicecode
-from oddmap.exe import Image, executable, one
+from oddmap.exe import Image, executable, one, stored
 from oddmap.paths import HERE, SITE
 
 CATALOGUE = "soundcards.json"       # the site's file of the sounds each type's card offers
@@ -39,7 +40,8 @@ SPREAD = 4                          # the samples summed into one where two bodi
 LAG = 75                            # the sums one body may be shifted against another by
 LAPS = 2                            # the laps a sequence is played over for its notes, a lap's programs standing past it
 
-Read = collections.namedtuple("Read", "tables banks levels volume preset sequences chunks", defaults=({}, {}))
+Read = collections.namedtuple("Read", "tables banks levels volume preset sequences chunks around",
+                              defaults=({}, {}, {}))
 
 
 def catalogue(game_key, site=SITE):
@@ -169,18 +171,49 @@ def bank_file(game, name, text):
     return f"{game['sounds_dir']}/banks/{name}.{hashlib.sha1(text.encode()).hexdigest()[:NAMED]}.json"
 
 
-def keyed(game_key, row, bank):
+class Reading(dict):
+    """the words an executable holds about its pitch table by place, with
+    every place a pitch has read off the table"""
+    def __init__(self, words=()):
+        super().__init__(words)
+        self.read = set()
+
+    def __getitem__(self, place):
+        self.read.add(place)
+        return super().__getitem__(place)
+
+
+def neighbours(exe, table):
+    """the half-words an executable holds about its pitch table at an
+    address, by the place a pitch read off either end of the table reads,
+    each where no store its code makes by name writes it, or where each
+    that does writes the half-word it holds there; a place the library
+    writes a word of its own at as the game runs is left out"""
+    places = (*range(-voice.BEFORE, 0), *range(len(voice.PITCHES), len(voice.PITCHES) + voice.AFTER))
+    held = {place: struct.unpack_from("<H", exe.data, exe.offset(table + 2 * place))[0] for place in places}
+    low, high = table - 2 * voice.BEFORE, table + 2 * (len(voice.PITCHES) + voice.AFTER)
+    for _, addr, width, value in stored(exe, low, high):
+        for at in range(max(addr, low), min(addr + width, high)):
+            if value is None or (value >> 8 * (at - addr) & 0xFF) != exe.data[exe.offset(at)]:
+                held.pop((at - table) // 2, None)
+    return held
+
+
+def keyed(game_key, row, bank, around=()):
     """[(a tone, the body its voice plays)] for the tones a row keys in a
-    bank of a game's, in their order, as the model of the voice has them.
+    bank of a game's, in their order, as the model of the voice has them,
+    a pitch read off the pitch table reading the executable's words around
+    it.
 
     A port of the law has the row, each tone's record and its body, and
     takes the rest for granted, so the rest is refused where it is
     otherwise: a row of another block than the level's own bank's, or of a
     program or a note past the last; a bank or a program of less than the whole volume
     and a program panned off the centre; a tone of a volume or a pan past
-    the most; a pitch that reads off the pitch table, at the row's note or
-    anywhere its roll lands, which for a span of 256 or more reaches as far
-    under its low end as above it; and a body that is no whole blocks or that the
+    the most; a pitch that reads off the pitch table where the words around
+    it given hold none, at the row's note or anywhere its roll lands, which
+    for a span of 256 or more reaches as far under its low end as above it;
+    and a body that is no whole blocks or that the
     SPU's model refuses. Where a game's build reads a tone's priority, its
     centre and its shift signed, one of them past the most is refused too,
     so that no reading of a byte signed matters. What the model of the
@@ -205,10 +238,10 @@ def keyed(game_key, row, bank):
         if signed and max(tone.priority, tone.centre, tone.shift) > WHOLE:
             raise ValueError(f"a tone of priority {tone.priority}, centre {tone.centre} and shift {tone.shift}, of "
                              "which its game's build reads one past 127 as a number under none")
-        voice.pitch(game_key, row.note, tone)
+        voice.pitch(game_key, row.note, tone, around)
         for pitch in range(lowest, high + 1):
             semitones, fine = voice.bend(pitch)
-            voice.repitch(row.note + semitones, fine, tone)
+            voice.repitch(row.note + semitones, fine, tone, around)
         body = bank.bodies[voice.body(bank, tone)]
         if len(body) % spu.BLOCK:
             raise ValueError(f"a body of {len(body)} bytes, which is no whole blocks")
@@ -408,12 +441,14 @@ def unbuilt(data, calls, kinds):
 
 
 def index(game_key, game, effects, banks, levels, volume, preset, data, calls, stood=None, sequences=None,
-          chunks=None):
+          chunks=None, around=None):
     """(the index, {a bank's file: its text}, {a body's or a sequence's file:
     its bytes}).
 
     The index holds the game it is of, by its key, which is whose law voices
-    it; the game's main volume; the preset its reverb is set to; its levels as
+    it; the game's main volume; the preset its reverb is set to; the words of
+    the executable's around its pitch table that a tone it carries reads off
+    the table, by their places, where one does; its levels as
     they are read; each bank's file by the bank; each sound by its id, its row,
     or a sequence's file and the volume the table of sequences gives it, with
     the banks under which a record that makes it stands split into those whose
@@ -440,6 +475,7 @@ def index(game_key, game, effects, banks, levels, volume, preset, data, calls, s
         held = reverb(preset)
     except ValueError as refused:
         raise SystemExit(f"sound: the reverb's preset: {refused}") from None
+    reading = Reading(around or {})
     doc = {"format": FORMAT, "game": game_key, "volume": volume, "reverb": held, "levels": levels, "banks": {},
            "sounds": {}}
     stood, placed, sequences = stood or {}, set().union(*standing(data, levels).values()), sequences or {}
@@ -468,7 +504,7 @@ def index(game_key, game, effects, banks, levels, volume, preset, data, calls, s
         held, sounding = {"in": [], "silent": []}, []
         for name in asked(data, levels, calls, asks, stood):
             try:
-                toned = keyed(game_key, row, banks[name])
+                toned = keyed(game_key, row, banks[name], reading)
             except ValueError as refused:
                 raise SystemExit(f"sound: {word} in {name}: {refused}") from None
             held["in" if toned else "silent"].append(name)
@@ -495,7 +531,7 @@ def index(game_key, game, effects, banks, levels, volume, preset, data, calls, s
                 body = own
                 try:
                     notes = noted(game_key, own) if notes is None else notes
-                    toned = [keyed(game_key, sound.Effect(sid, 0, program, note, 0, 0, 0), banks[name])
+                    toned = [keyed(game_key, sound.Effect(sid, 0, program, note, 0, 0, 0), banks[name], reading)
                              for program, note in notes]
                 except ValueError as refused:
                     raise SystemExit(f"sound: {sid} in {name}: {refused}") from None
@@ -511,6 +547,10 @@ def index(game_key, game, effects, banks, levels, volume, preset, data, calls, s
             raise SystemExit(f"sound: two files would share the name {file}")
         doc["sounds"][sid] = {"file": file, "volume": record.volume, **held, "recordings": recordings(sounding)}
     doc["sounds"] = dict(sorted(doc["sounds"].items()))
+    if reading.read:
+        doc = {**{key: doc[key] for key in ("format", "game", "volume", "reverb")},
+               "around": {str(place): reading[place] for place in sorted(reading.read)},
+               **{key: value for key, value in doc.items() if key not in ("format", "game", "volume", "reverb")}}
     texts = {}
     for name in sorted(keys):
         tones, kept = [], {}
@@ -553,7 +593,8 @@ def read_sound(game_key, game, discs, tables, sequenced=False):
     ender that shares the level's archive, or none where that has no
     record; the banks those name, each read from every copy of its level's
     archive that holds it; the main volume the game's start hands the
-    library; the preset its start sets the reverb to; and where a sequence is
+    library; the preset its start sets the reverb to; the words it holds
+    around its pitch table, by place; and where a sequence is
     asked for, the records of the table of sequences, and by each place, a
     level or its ender's part, the chunks of the sequence file its record
     names, each by its name, read from every copy of the level's archive. The
@@ -571,8 +612,9 @@ def read_sound(game_key, game, discs, tables, sequenced=False):
         preset = reverbcode.preset(exe, reverbcode.code(exe, code))
         table = tuple(sound.sequences(data, game["sequence_row"])[1]) if sequenced else ()
         said.add((tuple(rows.items()), tuple(sorted(sound.levels(data, game["level_short"]).items())), code.volumes,
-                  preset, table))
-    rows, by_id, (left, right), preset, table = one(said, "what the discs' executables hold of the game's sound")
+                  preset, table, tuple(sorted(neighbours(exe, code.pitches).items()))))
+    rows, by_id, (left, right), preset, table, around = one(said, "what the discs' executables hold of the game's "
+                                                                  "sound")
     if left != right:
         raise SystemExit(f"sound: a main volume of {left} and {right}, where the index has one for both sides")
     by_id, held = dict(by_id), [records.archives([disc], game) for disc in discs]
@@ -623,7 +665,7 @@ def read_sound(game_key, game, discs, tables, sequenced=False):
                 if record:
                     filed(short, record, key)
     return Read({name: list(held) for name, held in rows if name in tables}, banks, levels, left, preset, list(table),
-                chunks)
+                chunks, dict(around))
 
 
 def write_sounds(game_key, game, discs, out, site=SITE):
@@ -648,7 +690,7 @@ def write_sounds(game_key, game, discs, out, site=SITE):
     sequences = {sid: (sequence_of(read.sequences, sid), asks[sid]) for sid in sorted(sequenced)}
     data = json.loads((site / game["data_file"]).read_text())
     doc, texts, files = index(game_key, game, effects, read.banks, read.levels, read.volume, read.preset, data,
-                              census(game_key, game), stands(game_key, site), sequences, read.chunks)
+                              census(game_key, game), stands(game_key, site), sequences, read.chunks, read.around)
     folder = out / game["sounds_dir"]
     kept = set(files) | set(texts)
     for overlay in sorted(out.glob(f"release_{game_key.lower()}_*.json")):

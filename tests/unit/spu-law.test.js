@@ -609,6 +609,44 @@ test("spu: a voice is keyed at its tone's pitch before it is changed, so a tone 
   assert.throws(() => keyed(made("AO", row), "Row", bank, 24), /off its table/);
 });
 
+// the words an index carries of the executable's around its pitch table, by the place a pitch read off
+// either end of the table reads, and the pitches four tones read there
+const AROUND = { "-112": 0x1234, "-16": 0x4321, 192: 0x2468, 207: 0x0f0f };
+const READ = [4, 537, 9320, 3855, 537];
+
+test("spu: a pitch read off the table is the word the index carries at its place, raised to its octave as a half of the table is, and refused where it carries none", () => {
+  const read = [
+    pitch("AO", 0, tone(127, 0), AROUND),
+    pitch("AO", 59, tone(120, 0), AROUND),
+    repitch(70, 127, tone(60, 129), AROUND),
+    repitch(70, 127, tone(60, 255), AROUND),
+    repitch(0, 0, tone(61, 0), AROUND),
+  ];
+  assert.deepEqual(read, READ);
+  assert.throws(() => pitch("AO", 0, tone(127, 0), { "-111": 1 }), /a pitch read -112 halves/);
+  assert.equal(pitch("AO", 60, tone(60, 0), AROUND), 4096, "a pitch on the table reads the table");
+  const low = { ...ROW, note: 0 };
+  const held = filed(low, [{ ...HUM, centre: 127 }]);
+  const carried = { ...made("AO", low), around: AROUND };
+  assert.equal(keyed(carried, "Row", held, 24)[0].pitch, READ[0]);
+  assert.equal(
+    keyed(carried, "Row", held, 24, 0)[0].pitch,
+    READ[0],
+    "changed to the pitch of none",
+  );
+  const note = {
+    program: low.program,
+    note: 0,
+    velocity: 100,
+    pan: 64,
+    channel: 127,
+    left: 127,
+    right: 127,
+  };
+  assert.equal(keyedNote(carried, held, note)[0].pitch, READ[0]);
+  assert.throws(() => keyedNote(made("AO", low), held, note), /off its table/);
+});
+
 test("spu: a browser plays a voice's grid at its pitch over the grid's own, each side by its gain and the main volume's", () => {
   const [volume, to, word, side, speed, part] = [
     22, -122, 966, 491, 0.943359375, 0.029966432601213455,

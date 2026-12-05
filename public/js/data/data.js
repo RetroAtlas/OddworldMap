@@ -213,7 +213,9 @@ export function loadSounds(id) {
   let p = soundData.get(id);
   if (!p) {
     p = loadJson(SOUND_FILES[id]).then((d) => {
-      const shaped = [d?.levels, d?.banks, d?.sounds, d?.unbuilt].every(whole);
+      const shaped =
+        [d?.levels, d?.banks, d?.sounds, d?.unbuilt].every(whole) &&
+        (d.around === undefined || whole(d.around));
       if (d?.format !== SOUND_FORMAT || d.game !== id || typeof d.volume !== "number" || !shaped) {
         moved(d, id);
         soundData.delete(id);

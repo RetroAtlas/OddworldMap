@@ -184,6 +184,21 @@ class Trace(unittest.TestCase):
         self.assertEqual(told("AO", 100, 64, 127, 127, 127, note=61), [])
         self.assertEqual(voice_trace.note(keyed, "ONE", 5, 60, 100, 64, 127, 127, 127, finer=2)[0]["rate"], 2.0)
 
+    def test_a_note_read_off_the_pitch_table_keys_at_the_word_the_index_carries_there_and_none_is_refused(self):
+        low = [tone("sounds/zz/a.vb", centre=127)]
+        keyed = voice_trace.Tables("AO", 100, {}, {}, {"ONE": {"5/0": low}}, {-112: 0x1234})
+        made = voice_trace.note(keyed, "ONE", 5, 0, 100, 64, 127, 127, 127)
+        self.assertEqual([held["pitch"] for held in made],
+                         [voice.pitch("AO", 0, voice_trace.bank(ROW, low).tones[5][0], {-112: 0x1234})])
+        with self.assertRaisesRegex(ValueError, "a pitch read -112 halves off its table"):
+            voice_trace.note(keyed._replace(around={}), "ONE", 5, 0, 100, 64, 127, 127, 127)
+        rowed = keyed._replace(effects={"Low": (ROW._replace(note=0), {"ONE": low})})
+        self.assertEqual([held["pitch"] for held in voice_trace.call(rowed, "Low", "ONE", 50)],
+                         [held["pitch"] for held in made])
+        with self.assertRaisesRegex(ValueError, "a pitch read -112 halves off its table"):
+            voice_trace.call(rowed._replace(around={}), "Low", "ONE", 50)
+        self.assertEqual(voice_trace.committed("AO").around, {})
+
     def test_samples_are_told_by_their_count_their_digest_the_first_that_sounds_and_their_ends(self):
         self.assertEqual(voice_trace.told([0, 0, 5, -3, 7]), {
             "count": 5, "digest": "3c2fe7db7e6bc10cc83c100f20c2e63614a67d33", "sounds": 2, "first": [5, -3, 7],
@@ -406,6 +421,8 @@ class Trace(unittest.TestCase):
             (Path(bare) / "sounds_ao.json").write_text(json.dumps({**index, "game": "AO", "sounds": {"seq/GUN": tune}}))
             self.assertEqual(voice_trace.committed("AO"), voice_trace.Tables("AO", 100, {}, {}),
                              "a sequence is no row")
+            (Path(bare) / "sounds_ao.json").write_text(json.dumps({**index, "game": "AO", "around": {"-112": 4660}}))
+            self.assertEqual(voice_trace.committed("AO").around, {-112: 4660}, "the words about the table by place")
 
 
 if __name__ == "__main__":

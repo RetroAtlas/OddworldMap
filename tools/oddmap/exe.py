@@ -105,6 +105,55 @@ def references(img, value):
     return out
 
 
+STORED = {40: 1, 41: 2, 42: 4, 43: 4, 46: 4}   # each store's operation and the bytes it may write
+SET = (9, 13)                                   # an `addiu` and an `ori`, which set a register of the zero one
+
+
+def stored(img, low, high):
+    """(site, address, bytes, value) of every store the code makes by name
+    into the bytes from low to high: a store through the register a `lui`
+    has set, within the instructions after it that leave that register be,
+    with what it writes, the zero register's none or the number an `addiu`
+    or an `ori` of the zero register set its register to in the
+    instructions just ahead of it with no jump or branch between, and else
+    none for a number the code makes as it runs"""
+    out = []
+    for at in range(img.head, len(img.data) - 3, 4):
+        w = struct.unpack_from("<I", img.data, at)[0]
+        if _op(w) != 15:
+            continue
+        for k in range(1, 12):
+            if at + 4 * k + 4 > len(img.data):
+                break
+            w2 = struct.unpack_from("<I", img.data, at + 4 * k)[0]
+            if _op(w2) in STORED and _rs(w2) == _rt(w):
+                addr = ((_imm(w) << 16) + _simm(w2)) & 0xFFFFFFFF
+                if addr < high and addr + STORED[_op(w2)] > low:
+                    out.append((img.addr(at + 4 * k), addr, STORED[_op(w2)], _value(img, at - 8, at + 4 * k, _rt(w2))))
+            if written(w2) == _rt(w):
+                break
+    return out
+
+
+def _value(img, start, site, register):
+    """the number a register holds at a site, as the instructions from
+    start set it: none for the zero register, the number an `addiu` or an
+    `ori` of the zero register set it to, or none where a jump or a branch
+    or another instruction leaves it unknown"""
+    if register == ZERO:
+        return 0
+    held = None
+    for at in range(max(start, img.head), site, 4):
+        w = struct.unpack_from("<I", img.data, at)[0]
+        if 1 <= _op(w) <= 7 or (_op(w) == 0 and w & 62 == 8):
+            held = None
+        elif _op(w) in SET and _rs(w) == ZERO and _rt(w) == register:
+            held = _simm(w) if _op(w) == 9 else _imm(w)
+        elif written(w) == register:
+            held = None
+    return held
+
+
 def function_start(img, addr):
     """where the function holding addr begins: past the jump and delay slot
     ending the one before it, and the padding after them"""

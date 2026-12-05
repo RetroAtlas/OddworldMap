@@ -50,11 +50,12 @@ export function balance(left, right) {
   return [right, 127 - Math.floor((left * 64) / right)];
 }
 
-// off the table the console reads what its executable holds there, which no index carries
-function half(place) {
-  if (!(place >= 0 && place < PITCHES.length))
-    throw new Error(`a pitch read ${place} halves off its table`);
-  return PITCHES[place];
+// off the table the console reads what its executable holds there, as an index carries it by place
+function half(place, around) {
+  if (place >= 0 && place < PITCHES.length) return PITCHES[place];
+  const word = around?.[place];
+  if (word === undefined) throw new Error(`a pitch read ${place} halves off its table`);
+  return word;
 }
 
 const whole = (steps) => Math.trunc(steps / 12);
@@ -66,20 +67,23 @@ function raised(word, steps) {
   return by > 0 ? (word << by) & 0xffff : word >> -by;
 }
 
-// the pitch a game keys a tone at
-export function pitch(game, note, tone) {
+// the pitch a game keys a tone at, off the table reading the executable's words around it
+export function pitch(game, note, tone, around = null) {
   const steps = signed(game, note) + MIDDLE - signed(game, tone.centre);
   const shift = signed(game, tone.shift);
   const sixteenths = Math.min(((shift < 0 ? shift + 7 : shift) >>> 3) & 0xffff, STEPS - 1);
-  return raised(half((steps - 12 * whole(steps)) * STEPS + sixteenths), steps);
+  return raised(half((steps - 12 * whole(steps)) * STEPS + sixteenths, around), steps);
 }
 
 // the pitch a voice of a tone is changed to: a note and 128ths of a semitone above it
-export function repitch(note, fine, tone) {
+export function repitch(note, fine, tone, around = null) {
   const sixteenths = ((fine & 0xffff) + tone.shift) >> 3;
   const carry = sixteenths >= STEPS ? 1 : 0;
   const steps = s16(note + MIDDLE - tone.centre + carry);
-  return raised(half((steps - 12 * whole(steps)) * STEPS + sixteenths - STEPS * carry), steps);
+  return raised(
+    half((steps - 12 * whole(steps)) * STEPS + sixteenths - STEPS * carry, around),
+    steps,
+  );
 }
 
 // [the semitones, the 128ths of one above them] of a pitch in 128ths of a semitone
@@ -144,14 +148,14 @@ export const askedSides = (left, right, half) =>
 
 // the voices a player of an index's game keys of a row in a bank, by the bank's file, at the volume
 // and the pan two sides come to and changed to a pitch, or none
-function voiced(game, row, bank, [loud, pan], to) {
+function voiced({ game, around }, row, bank, [loud, pan], to) {
   const [semitones, fine] = to === null ? [0, 0] : bend(s16(to));
   return tones(row, bank).map((tone) => {
     const [left, right] = sides(game, loud, pan, tone);
-    const struck = pitch(game, row.note, tone);
+    const struck = pitch(game, row.note, tone, around);
     return {
       file: tone.file,
-      pitch: to === null ? struck : repitch(row.note + semitones, fine, tone),
+      pitch: to === null ? struck : repitch(row.note + semitones, fine, tone, around),
       left,
       right,
       adsr1: tone.adsr1,
@@ -170,7 +174,7 @@ export function keyed(sounds, effect, bank, volume, to = null) {
   if (!Object.hasOwn(sounds.sounds, effect)) return [];
   const row = sounds.sounds[effect];
   const side = clamp(s16(volume & 0xffff ? volume : own(game, row)), least);
-  return voiced(game, row, bank, balance(side, side), to);
+  return voiced(sounds, row, bank, balance(side, side), to);
 }
 
 // the voices the player at two sides of an index's game keys of a sound in a bank, by the bank's
@@ -180,7 +184,7 @@ export function keyedSides(sounds, effect, bank, left, right, to = null) {
   build(game);
   if (!Object.hasOwn(sounds.sounds, effect)) return [];
   const held = balance(clamp(s16(left)), clamp(s16(right)));
-  return voiced(game, sounds.sounds[effect], bank, held, to);
+  return voiced(sounds, sounds.sounds[effect], bank, held, to);
 }
 
 // the voices the library's key-on of a sequence's note keys in a bank of an index's game, by the
@@ -195,7 +199,7 @@ export function keyedNote(sounds, bank, { program, note, velocity, pan, channel,
     const [l, r] = sides(game, volume, pan & 0xff, tone, two);
     return {
       file: tone.file,
-      pitch: pitch(game, note, tone),
+      pitch: pitch(game, note, tone, sounds.around),
       left: l,
       right: r,
       adsr1: tone.adsr1,

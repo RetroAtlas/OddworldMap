@@ -125,6 +125,8 @@ const records = (index) =>
   });
 
 // the reverb's 32 registers in the order the SPU has them, by the published description's names
+// how far off either end of the pitch table, of 192 halves, a pitch can be read
+const [BEFORE, AFTER] = [176, 16];
 const REGISTERS = [
   "dAPF1",
   "dAPF2",
@@ -160,13 +162,29 @@ const REGISTERS = [
   "vRIN",
 ];
 
-test("sounds: an index is its format, its game, the game's main volume, its reverb's preset, each level's bank, each bank's file, each sound's row, or a sequence's file and volume, its banks and the recordings it is keyed as, and the paths the console builds none of a type on", () => {
+test("sounds: an index is its format, its game, the game's main volume, its reverb's preset, the words about the pitch table its tones read off it, each level's bank, each bank's file, each sound's row, or a sequence's file and volume, its banks and the recordings it is keyed as, and the paths the console builds none of a type on", () => {
   for (const [game, index] of Object.entries(INDEXES)) {
     assert.deepEqual(
-      Object.keys(index),
+      Object.keys(index).filter((key) => key !== "around"),
       ["format", "game", "volume", "reverb", "levels", "banks", "sounds", "unbuilt"],
       game,
     );
+    if (index.around) {
+      assert.equal(Object.keys(index).indexOf("around"), 4, game);
+      const places = Object.keys(index.around).map(Number);
+      assert.ok(places.length > 0, game);
+      assert.deepEqual(
+        places,
+        [...places].sort((a, b) => a - b),
+        game,
+      );
+      for (const place of places)
+        assert.ok(
+          (place >= -BEFORE && place < 0) || (place >= 192 && place < 192 + AFTER),
+          `${game} ${place}`,
+        );
+      for (const word of Object.values(index.around)) assert.ok(whole(word, 0xffff), game);
+    }
     assert.equal(index.format, 5);
     assert.equal(index.game, game.toUpperCase());
     assert.ok(whole(index.volume, 127), `${game} volume`);

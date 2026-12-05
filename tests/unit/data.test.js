@@ -130,11 +130,12 @@ test("the games whose sound is asked for are the games the site holds an index o
   }
 });
 
-test("loadSounds asks for nothing of a game with no index, refuses one of another format, game or shape, and the next ask fetches again", async () => {
+test("loadSounds asks for nothing of a game with no index, refuses one of another format, game or shape, words about the pitch table among it, and the next ask fetches again", async () => {
   const shaped = {
     format: 5,
     game: "AO",
     volume: 127,
+    around: { "-112": 0x1234 },
     levels: {},
     banks: {},
     sounds: {},
@@ -155,6 +156,7 @@ test("loadSounds asks for nothing of a game with no index, refuses one of anothe
     { ...shaped, banks: null },
     { ...shaped, sounds: [] },
     { ...shaped, unbuilt: "x" },
+    { ...shaped, around: [] },
     shaped,
     { ...shaped, volume: 100 },
     { ...shaped, game: "AE", volume: 100 },
@@ -169,14 +171,14 @@ test("loadSounds asks for nothing of a game with no index, refuses one of anothe
     assert.equal(SOUND_FORMAT, 5);
     for (const id of ["XX", "constructor"]) assert.equal(await loadSounds(id), null);
     assert.deepEqual(fetched, []);
-    for (let i = 0; i < 14; i++) assert.equal(await loadSounds("AO"), null, `${i}`);
+    for (let i = 0; i < 15; i++) assert.equal(await loadSounds("AO"), null, `${i}`);
     const d = await loadSounds("AO");
     assert.deepEqual(d, shaped);
     assert.equal(await loadSounds("AO"), d);
-    assert.deepEqual(fetched, Array(15).fill("sounds_ao.json"));
+    assert.deepEqual(fetched, Array(16).fill("sounds_ao.json"));
     assert.equal(await loadSounds("AE"), null);
-    assert.deepEqual(await loadSounds("AE"), bodies[16]);
-    assert.deepEqual(fetched.slice(15), Array(2).fill("sounds_ae.json"));
+    assert.deepEqual(await loadSounds("AE"), bodies[17]);
+    assert.deepEqual(fetched.slice(16), Array(2).fill("sounds_ae.json"));
   } finally {
     globalThis.fetch = was;
   }

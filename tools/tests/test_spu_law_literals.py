@@ -26,6 +26,7 @@ class PortLiterals(Literals):
              'keyed(AE, "RedTick", MINES, volume)': 1, 'keyed(theirs, "RedTick", MINES, volume)': 1,
              'keyed(AE, "LCDScreen", MINES, 1)': 1, 'keyed(AO, "HintFly", E1, 50, 7)': 1,
              'keyed(sounds, "Row", bank, 0)': 1, 'keyed(sounds, "Row", bank, 0, 0)': 1,
+             'keyed(carried, "Row", held, 24)': 1, 'keyed(carried, "Row", held, 24, 0)': 1,
              # the port's silence and its refusals, which no model answers
              'keyed(AO, "HintFly", NOWHERE, 50, 7)': 1, 'keyed(AE, "RedTick", NOWHERE, 50, 7)': 1,
              'keyed(AO, effect, E1, 50, 7)': 1, 'keyed(AE, "HintFly", MINES, 50, 7)': 1,
@@ -33,9 +34,9 @@ class PortLiterals(Literals):
     NAMED = "E1"                    # the test's name for the file of the bank it asks most of
     MADE = 6                        # the calls it makes of a row of its own, a game's key in hand
     # how often the test asks each thing a model answers: once more is a run for a test here to make
-    ASKED = {"asked": 6, "askedSides": 2, "balance": 1, "bend": 1, "clamp": 2, "gain": 2, "keyed": 30,
-             "keyedNote": 3, "keyedSides": 6, "main": 1, "pitch": 8,
-             "rate": 1, "repitch": 9, "sides": 9, "sounded": 12, "thirds": 1}
+    ASKED = {"asked": 6, "askedSides": 2, "balance": 1, "bend": 1, "clamp": 2, "gain": 2, "keyed": 32,
+             "keyedNote": 5, "keyedSides": 6, "main": 1, "pitch": 12,
+             "rate": 1, "repitch": 12, "sides": 9, "sounded": 12, "thirds": 1}
 
     def toned(self, *given):
         """(a bank whole and centred, its one tone) for the tone the test makes of a centre, a shift, a volume
@@ -45,6 +46,26 @@ class PortLiterals(Literals):
         fields = dict(zip(("centre", "shift", "volume", "pan"), [*given, *map(int, own[len(given):])]))
         made = voice_trace.bank(self.row, [{**self.hum, **fields}])
         return made, made.tones[self.row.program][0]
+
+    def test_the_pitches_the_test_has_read_off_the_table_are_the_models_at_the_words_it_carries_there(self):
+        held = self.one(self.law, r"const AROUND = \{([^{}]*)\};")
+        around = {int(place): int(word, 0) for place, word in re.findall(r'"?(-?\d+)"?: (0x[0-9a-f]+|\d+)', held)}
+        _, low = self.toned(127, 0)
+        _, under = self.toned(120, 0)
+        _, wide = self.toned(60, 129)
+        _, wider = self.toned(60, 255)
+        _, edge = self.toned(61, 0)
+        read = [voice.pitch("AO", 0, low, around), voice.pitch("AO", 59, under, around),
+                voice.repitch(70, 127, wide, around), voice.repitch(70, 127, wider, around),
+                voice.repitch(0, 0, edge, around)]
+        self.stands(self.law, f"const READ = {json.dumps(read)};")
+        self.stands(self.law, "const read = [pitch(\"AO\", 0, tone(127, 0), AROUND), pitch(\"AO\", 59, tone(120, 0), "
+                    "AROUND), repitch(70, 127, tone(60, 129), AROUND), repitch(70, 127, tone(60, 255), AROUND), "
+                    "repitch(0, 0, tone(61, 0), AROUND)];")
+        with self.assertRaisesRegex(ValueError, "a pitch read -112 halves"):
+            voice.pitch("AO", 0, low, {-111: 1})
+        self.stands(self.law, 'assert.throws(() => pitch("AO", 0, tone(127, 0), {"-111": 1}), /a pitch read -112 '
+                    'halves/);')
 
     def test_the_calls_the_test_makes_are_the_ones_made_here(self):
         self.assertEqual(collections.Counter(re.findall(r"\bkeyed\(\w+, (?:[^()]|\(\w+\))*\)", self.law)), self.KEYED)

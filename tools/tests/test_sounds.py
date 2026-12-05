@@ -7,6 +7,7 @@ and the committed index. Stdlib only, no disc."""
 import hashlib
 import json
 import math
+import struct
 import sys
 import tempfile
 import unittest
@@ -19,6 +20,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).res
 from madeup import (BANK, BARE, FLY, GAME, HUM, LOW, ONCE, ONE, PRESET, THREE, TWO, banked, body,  # noqa: E402
                     census, mapped, name, placed, programmed, toned, toned_bank)
 from oddmap import games, published, sequencer, sound, sounds, spu, voice  # noqa: E402
+from oddmap.exe import Image  # noqa: E402
 from oddmap.paths import HERE, SITE  # noqa: E402
 
 
@@ -141,6 +143,56 @@ class Keyed(unittest.TestCase):
                     sounds.keyed(game, ONCE, BANK._replace(bodies=[b"", held, TWO, THREE]))
             played = BANK._replace(bodies=[b"", body(4, 3), TWO, THREE])
             self.assertEqual(sounds.keyed(game, ONCE, played)[0][1], body(4, 3))
+
+
+class Around(unittest.TestCase):
+    """a pitch read off the pitch table, at the word the executable holds there"""
+
+    def test_a_tone_read_off_the_table_keys_at_the_word_given_there_and_is_refused_where_none_is(self):
+        edge = toned(BANK, 5, centre=125)
+        with self.assertRaisesRegex(ValueError, "a pitch read -80 halves off its table"):
+            sounds.keyed("AO", ONCE, edge, {-79: 7})
+        reading = sounds.Reading({-80: 0x1234, -79: 7})
+        self.assertEqual(len(sounds.keyed("AO", ONCE, edge, reading)), 1)
+        self.assertEqual(reading.read, {-80})
+
+    def test_the_index_carries_by_place_the_words_its_tones_read_off_the_table_and_none_where_none_reads(self):
+        made = Index.MAP
+
+        def written(effects, banks, around):
+            return sounds.index("AO", GAME, effects, banks, Index.LEVELS, 100, PRESET, made, census(made), None, None,
+                                None, around)[0]
+        self.assertNotIn("around", written(Index.EFFECTS, {"LOUD": BANK, "MUTE": BARE}, {-80: 0x1234}))
+        off = written({"Once": (ONCE, mapped("Lamp"))}, {"LOUD": toned(BANK, 5, centre=125), "MUTE": BARE},
+                      {-80: 0x1234, -79: 7})
+        self.assertEqual((off["around"], list(off)[:5]), ({"-80": 0x1234}, ["format", "game", "volume", "reverb",
+                                                                           "around"]))
+
+    def test_the_words_about_the_table_are_the_half_words_either_side_of_it_in_the_executable(self):
+        start, count = 0x80010000, voice.BEFORE + len(voice.PITCHES) + voice.AFTER
+        exe = Image(struct.pack(f"<{count}H", *range(0x8000, 0x8000 + count)), start)
+        words = sounds.neighbours(exe, start + 2 * voice.BEFORE)
+        self.assertEqual(sorted(words), [*range(-voice.BEFORE, 0), *range(len(voice.PITCHES), len(voice.PITCHES) +
+                                                                          voice.AFTER)])
+        self.assertEqual((words[-voice.BEFORE], words[-1], words[len(voice.PITCHES)]),
+                         (0x8000, 0x8000 + voice.BEFORE - 1, 0x8000 + voice.BEFORE + len(voice.PITCHES)))
+
+    def test_a_place_the_code_writes_a_number_of_its_own_at_is_left_out_and_one_it_writes_the_word_held_at_kept(self):
+        start, count = 0x80010000, voice.BEFORE + len(voice.PITCHES) + voice.AFTER
+        table, held = start + 2 * voice.BEFORE, [0] * count
+        held[voice.BEFORE - 1] = 1
+        hi = (table + 0x8000) >> 16
+
+        def to(op, register, place, *between):
+            return [15 << 26 | 1 << 16 | hi, *between,
+                    op << 26 | 1 << 21 | register << 16 | (table + 2 * place - (hi << 16)) & 0xFFFF]
+        code = [*to(43, 3, -4), *to(43, 0, -8), 13 << 26 | 2 << 16 | 1, *to(41, 2, -1), 13 << 26 | 2 << 16 | 5,
+                *to(41, 2, -2), 13 << 26 | 2 << 16, *to(41, 2, -10, 4 << 26 | 2, 0), *to(40, 0, len(voice.PITCHES))]
+        exe = Image(struct.pack(f"<{count}H{len(code)}I", *held, *code), start)
+        words = sounds.neighbours(exe, table)
+        every = {*range(-voice.BEFORE, 0), *range(len(voice.PITCHES), len(voice.PITCHES) + voice.AFTER)}
+        self.assertEqual(every - set(words), {-4, -3, -2, -10})
+        self.assertEqual((words[-1], words[-8], words[len(voice.PITCHES)]), (1, 0, 0))
 
 
 class Carried(unittest.TestCase):

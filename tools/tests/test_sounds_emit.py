@@ -78,11 +78,12 @@ class Reading(unittest.TestCase):
         self.assertEqual(read.chunks, {"AA": {"TUNE.SEQ": b"TUNE.SEQ:a"}})
 
     def read(self, tables=("Spoken",), discs=(1,), records=None, code=None, archives=None, rows=None, game=GAME,
-             presets=None, sequenced=False, sequences=None):
+             presets=None, sequenced=False, sequences=None, around=None):
         """archives are a disc's by its number, or one set that every disc holds; a sequence file's chunks are
         its bytes by the name of the one sequence each holds"""
         records = records or {disc: self.RECORDS for disc in discs}
-        code = code or {disc: SimpleNamespace(count=24, volumes=(100, 100)) for disc in discs}
+        code = code or {disc: SimpleNamespace(count=24, volumes=(100, 100), pitches=0x8001F000) for disc in discs}
+        around = around or {disc: {-1: 0x1234} for disc in discs}
         presets = presets or {disc: PRESET for disc in discs}
         sequences = sequences or {disc: self.TABLE for disc in discs}
         rows = rows or {}
@@ -105,6 +106,8 @@ class Reading(unittest.TestCase):
                                   asked.append((which(data), shorts)) or records[data[0]]), \
                 mock.patch.object(sounds.voicecode, "code", side_effect=lambda game, exe, played, fmt:
                                   asked.append((game, which(exe.data), played, fmt)) or code[exe.data[0]]), \
+                mock.patch.object(sounds, "neighbours", side_effect=lambda exe, table:
+                                  asked.append(("neighbours", which(exe.data), table)) or around[exe.data[0]]), \
                 mock.patch.object(sounds.reverbcode, "code", side_effect=lambda exe, voiced:
                                   asked.append(("reverb", which(exe.data), voiced)) or ("found", exe.data[0])), \
                 mock.patch.object(sounds.reverbcode, "preset", side_effect=lambda exe, found:
@@ -124,6 +127,12 @@ class Reading(unittest.TestCase):
         with self.assertRaises(SystemExit) as caught:
             self.read(**given)
         return str(caught.exception)
+
+    def test_the_words_about_the_pitch_table_are_read_where_the_finder_puts_it_and_executables_apart_refused(self):
+        read, asked = self.read()
+        self.assertEqual((read.around, ("neighbours", 1, 0x8001F000) in asked), ({-1: 0x1234}, True))
+        with self.assertRaisesRegex(RuntimeError, "2 candidates for what the discs' executables hold"):
+            self.read(discs=(1, 2), around={1: {-1: 0x1234}, 2: {-1: 0x1235}})
 
     def test_a_level_is_listed_in_the_game_s_order_where_it_has_an_archive_with_none_for_one_of_no_record(self):
         read, _ = self.read()
@@ -202,7 +211,8 @@ class Reading(unittest.TestCase):
         disc_s, played = [HUM._replace(name="Hi", volume=99)], [ONCE._replace(volume=98)]
         read, asked = self.read(rows={(1, "Hi"): disc_s, (1, "Hum"): played})
         self.assertEqual(read.tables, {"Spoken": disc_s})
-        self.assertEqual([what for what in asked if len(what) == 3 and what[0] not in ("reverb", "preset")],
+        own = ("reverb", "preset", "neighbours")
+        self.assertEqual([what for what in asked if len(what) == 3 and what[0] not in own],
                          [(1, "Hum", "<3i3h2x"), (1, "Hi", "<3i3h2x")])
         self.assertEqual([what for what in asked if len(what) == 4], [("ZZ", 1, tuple(played), "<3i3h2x")])
         self.assertEqual([what for what in asked if len(what) == 2], [(1, GAME["level_short"])])
@@ -213,16 +223,17 @@ class Reading(unittest.TestCase):
         self.assertEqual(self.read()[0].volume, 100)
         for volumes in ((100, 127), (127, 100)):
             with self.subTest(volumes=volumes), self.assertRaises(SystemExit) as caught:
-                self.read(code={1: SimpleNamespace(count=24, volumes=volumes)})
+                self.read(code={1: SimpleNamespace(count=24, volumes=volumes, pitches=0x8001F000)})
             self.assertIn(f"a main volume of {volumes[0]} and {volumes[1]}", str(caught.exception))
 
     def test_a_library_set_up_with_other_voices_than_the_model_s_is_refused(self):
         with self.assertRaises(SystemExit) as caught:
-            self.read(code={1: SimpleNamespace(count=16, volumes=(100, 100))})
+            self.read(code={1: SimpleNamespace(count=16, volumes=(100, 100), pitches=0x8001F000)})
         self.assertIn("set up with 16 voices, not the model's 24", str(caught.exception))
 
     def test_the_preset_is_the_one_the_start_sets_read_off_each_disc_s_executable_with_the_voice_s_code(self):
-        code = {disc: SimpleNamespace(count=24, volumes=(100, 100), disc=disc) for disc in (1, 2)}
+        code = {disc: SimpleNamespace(count=24, volumes=(100, 100), pitches=0x8001F000, disc=disc)
+                for disc in (1, 2)}
         read, asked = self.read(discs=(1, 2), code=code)
         self.assertEqual(read.preset, PRESET)
         self.assertEqual([what for what in asked if what[0] in ("reverb", "preset")],
@@ -232,14 +243,15 @@ class Reading(unittest.TestCase):
             self.read(discs=(1, 2), presets={1: PRESET, 2: PRESET._replace(start=0xFE00)})
 
     def test_discs_whose_executables_differ_on_the_sound_are_refused(self):
-        code = SimpleNamespace(count=24, volumes=(100, 100))
+        code = SimpleNamespace(count=24, volumes=(100, 100), pitches=0x8001F000)
         self.assertEqual(self.read(discs=(1, 2), records={1: self.RECORDS, 2: dict(self.RECORDS)},
                                    code={1: code, 2: code})[0].volume, 100)
         moved = {**self.RECORDS, 4: self.RECORDS[4]._replace(reverb=24)}
         for records, codes, rows in (({1: self.RECORDS, 2: moved}, {1: code, 2: code}, {}),
                                      ({1: self.RECORDS, 2: self.RECORDS}, {1: code, 2: code}, {(2, "Hi"): [ONCE]}),
                                      ({1: self.RECORDS, 2: self.RECORDS},
-                                      {1: code, 2: SimpleNamespace(count=24, volumes=(90, 90))}, {})):
+                                      {1: code, 2: SimpleNamespace(count=24, volumes=(90, 90),
+                                                                   pitches=0x8001F000)}, {})):
             with self.subTest(records=records, codes=codes, rows=rows), \
                     self.assertRaisesRegex(RuntimeError, "2 candidates for what the discs' executables hold"):
                 self.read(discs=(1, 2), records=records, code=codes, rows=rows)
