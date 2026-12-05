@@ -80,7 +80,7 @@ from oddmap import spu, voice  # noqa: E402
 from oddmap.games import GAMES  # noqa: E402
 from oddmap.paths import SITE  # noqa: E402
 from oddmap.sound import PROGRAMS, Bank, Effect, Header, Program, Tone  # noqa: E402
-from oddmap.sounds import FORMAT  # noqa: E402
+from oddmap.sounds import FORMAT, SEQUENCE  # noqa: E402
 
 GRID = 4                            # the frames to a sample the viewer draws a body at
 WHOLE = 127                         # a volume that lowers nothing
@@ -92,9 +92,9 @@ Tables = collections.namedtuple("Tables", "game volume effects bodies")
 def committed(game_key):
     """the tables the viewer ships for a game: its main volume, each sound's
     row with the tones its index and its banks' files have it key by bank,
-    none in a bank it is silent in, and the bodies those name. The index and
-    every bank's file are to say they are the game's, and a file the bank its
-    index names it for"""
+    none in a bank it is silent in, and the bodies those name, a sequence
+    being no row. The index and every bank's file are to say they are the
+    game's, and a file the bank its index names it for"""
     doc = json.loads((SITE / GAMES[game_key]["sounds_file"]).read_text())
     if doc.get("format") != FORMAT:
         raise ValueError(f"the index the site ships for {game_key} is of format {doc.get('format')}, not {FORMAT}")
@@ -108,6 +108,8 @@ def committed(game_key):
         banks[name] = held
     effects = {}
     for word, held in doc["sounds"].items():
+        if SEQUENCE.fullmatch(word):
+            continue
         row = Effect(word, *(held[field] for field in Effect._fields[1:]))
         key = f"{row.program}/{row.note}"
         toned = {name: [banks[name]["tones"][at] for at in banks[name]["keys"][key]] for name in held["in"]}

@@ -1,41 +1,45 @@
 """What of a game's sound the site serves: an index a game, a file a bank
-named for its bytes, and a file for each sample body a bank's file names, the
-disc's own bytes named for them. Only the sounds the site's catalogue lists a
-card offering ship, each for the banks under which a record that makes it
-stands, and of a bank only the tones their rows key and the bodies those play.
+named for its bytes, and a file for each sample body a bank's file names and
+for each sequence the index names, the disc's own bytes named for them. Only
+the sounds the site's catalogue lists a card offering ship, each for the banks
+under which a record that makes it stands, and of a bank only the tones their
+rows and notes key and the bodies those play.
 
-The viewer voices an effect from the index and a bank's file alone. The index
-carries the preset the game's reverb is set to, each sound's row, the banks
-whose file keys it and those it is silent in, the recordings the first hold,
-and the paths whose factories build none of a type that asks; a bank's file
-carries each tone a carried row keys there as its bank's whole record, with
-its body and whether that body goes round, and the tones each row's program
-and note key. Whatever the models of the voice and the reverb read is refused
-here, failing the emit, wherever it is not what a port of them takes for
-granted."""
+The viewer voices an effect and a sequence from the index and a bank's file
+alone. The index carries the preset the game's reverb is set to, each sound's
+row, or a sequence's file and volume, the banks whose file keys it and those
+it is silent in, the recordings the first hold, and the paths whose factories
+build none of a type that asks; a bank's file carries each tone a carried row
+or a sequence's note keys there as its bank's whole record, with its body and
+whether that body goes round, and the tones each row's or note's program and
+note key. Whatever the models of the voice, the sequencer and the reverb read
+is refused here, failing the emit, wherever it is not what a port of them
+takes for granted."""
 import collections
 import hashlib
 import json
 import math
 import re
 
-from oddmap import objects, published, records, reverbcode, sound, soundcalls, spu, voice, voicecode
+from oddmap import objects, published, records, reverbcode, sequencer, sound, soundcalls, spu, voice, voicecode
 from oddmap.exe import Image, executable, one
 from oddmap.paths import HERE, SITE
 
 CATALOGUE = "soundcards.json"       # the site's file of the sounds each type's card offers
-FORMAT = 4                          # what a loader may take for granted of the index and a bank's file
+FORMAT = 5                          # what a loader may take for granted of the index and a bank's file
 PLAYED = "SoundEffect"              # the table the game's calls for an effect index, which its players are found by
 NAMED = 12                          # the hexadecimal characters of a body's name
 NOTES = 128                         # the notes a row may name
 WHOLE = 127                         # a volume or a pan at its most, and the volume that lowers nothing
 WIDE = 256                          # the span of pitch from which a roll takes two bytes of the dice
 CLASS = re.compile(r"([a-z][a-z0-9]*)/(0|[1-9][0-9]*)")  # a class's row by its table's short name and its place
+SEQUENCE = re.compile(r"seq/([A-Z0-9_]+)")  # a sequence by its name
 ONE = 0.85                          # the least two bodies' samples correlate at to be one recording
 SPREAD = 4                          # the samples summed into one where two bodies are compared
 LAG = 75                            # the sums one body may be shifted against another by
+LAPS = 2                            # the laps a sequence is played over for its notes, a lap's programs standing past it
 
-Read = collections.namedtuple("Read", "tables banks levels volume preset")
+Read = collections.namedtuple("Read", "tables banks levels volume preset sequences chunks", defaults=({}, {}))
 
 
 def catalogue(game_key, site=SITE):
@@ -101,6 +105,40 @@ def row_of(rows, sid, classes=None):
     return held[0]
 
 
+def sequence_of(records, sid):
+    """the record of the table of sequences a sound's id names, by its name"""
+    name = f"{SEQUENCE.fullmatch(sid).group(1)}.SEQ"
+    held = [record for record in records if record.name == name]
+    if len(held) != 1:
+        raise SystemExit(f"sound: {sid} is not the name of one record of the table of sequences")
+    return held[0]
+
+
+def noted(game_key, body):
+    """[(a program, a note)] of the notes a sequence keys over its first
+    laps, each once, in the order it is first keyed, as the model of the
+    sequencer plays the sequence once it is played.
+
+    A port of the sequencer meets nothing the model refuses, and a port of
+    the voice keys a note and keys it off, so a sequence is refused where
+    the model refuses it, at its open or as it plays, and where it bends a
+    channel or changes a channel's volume, what the voices do with either
+    being held by no model"""
+    try:
+        calls, _ = sequencer.run(game_key, body, LAPS)
+    except sequencer.Refused as refused:
+        raise ValueError(f"a sequence the model of the sequencer refuses: {refused}") from None
+    out = []
+    for _, call in calls:
+        if call[0] == "bend":
+            raise ValueError("a sequence that bends a channel, which no model of the voice holds")
+        if call[0] == "volume":
+            raise ValueError("a sequence that changes a channel's volume, which no model of the voice holds")
+        if call[0] == "key_on" and call[3:5] not in out:
+            out.append(call[3:5])
+    return out
+
+
 def class_tables(game_key, discs):
     """{a class's short name: its table as the discs hold it, at its
     length}, found in the game's linked code where the census finds it"""
@@ -117,6 +155,12 @@ def body_file(game, body):
     """where the site keeps a body, as its bank's sizes cut it: in the game's
     folder, named for its bytes"""
     return f"{game['sounds_dir']}/{hashlib.sha1(body).hexdigest()[:NAMED]}.vb"
+
+
+def sequence_file(game, body):
+    """where the site keeps a sequence, as its level's sequence file holds
+    it: in the game's folder, named for its bytes"""
+    return f"{game['sounds_dir']}/{hashlib.sha1(body).hexdigest()[:NAMED]}.seq"
 
 
 def bank_file(game, name, text):
@@ -239,11 +283,12 @@ def correlation(a, b, lag=LAG):
 
 def recordings(toned):
     """the banks a sound keys tones in, by the tones and bodies of each in
-    order, as the recordings they hold: a bank with the first one before it
-    whose tones it keys as many of, each at the same centre and shift and
-    its body the same or one whose samples correlate at ONE or more at some
-    lag of the samples, the other's sums taken from each sample a sum may
-    start on, and else on its own"""
+    order, a sequence's note by note with a pair of none after each note's,
+    as the recordings they hold: a bank with the first one before it whose
+    tones it keys as many of, in its notes alike, each at the same centre and
+    shift and its body the same or one whose samples correlate at ONE or more
+    at some lag of the samples, the other's sums taken from each sample a sum
+    may start on, and else on its own"""
     groups, sums = [], {}
 
     def sum_of(body, phase):
@@ -253,10 +298,14 @@ def recordings(toned):
 
     def alike(x, y):
         return x == y or max(correlation(sum_of(x, 0), sum_of(y, phase)) for phase in range(SPREAD)) >= ONE
+
+    def same(a, b, x, y):
+        if a is None or b is None:
+            return a is b
+        return (a.centre, a.shift) == (b.centre, b.shift) and alike(x, y)
     for name, held in toned:
         for names, first in groups:
-            if len(first) == len(held) and all((a.centre, a.shift) == (b.centre, b.shift) and alike(x, y)
-                                               for (a, x), (b, y) in zip(first, held)):
+            if len(first) == len(held) and all(same(a, b, x, y) for (a, x), (b, y) in zip(first, held)):
                 names.append(name)
                 break
         else:
@@ -296,19 +345,19 @@ def tracked(calls):
     return set().union(*calls["builds"].values())
 
 
-def asked(data, levels, calls, asks, stood=None):
-    """the banks under which a sound is asked for, in order: for each entry
-    asking for it, those under which a record of its type the console builds
-    meets its condition in a place it is made in, and for an entry the map
-    plays, those under which the map places a record of its type at all, as
-    the map's own brains sound every one. A maker that stands where other
-    types' records do is asked for under theirs, a type the census cannot
-    tell the building of taken as built wherever placed, one a level's own
-    code makes on some of its paths under each of those it is made in,
-    whatever its condition, and one that stands in every place but some
-    under every other place it is made in, where no record's field can meet
-    a condition"""
-    out, told = set(), tracked(calls)
+def places(data, levels, calls, asks, stood=None):
+    """{a bank: the places, each a level or its ender's part, in which a
+    sound is asked for under it}, in order: for each entry asking for it,
+    those under which a record of its type the console builds meets its
+    condition in a place it is made in, and for an entry the map plays,
+    those under which the map places a record of its type at all, as the
+    map's own brains sound every one. A maker that stands where other types'
+    records do is asked for under theirs, a type the census cannot tell the
+    building of taken as built wherever placed, one a level's own code makes
+    on some of its paths under each of those it is made in, whatever its
+    condition, and one that stands in every place but some under every other
+    place it is made in, where no record's field can meet a condition"""
+    out, told = collections.defaultdict(set), tracked(calls)
     for level in data["levels"]:
         short = level["short"]
         for path in level["paths"]:
@@ -320,18 +369,24 @@ def asked(data, levels, calls, asks, stood=None):
                 stand = (stood or {}).get(kind, {})
                 if "except" in stand:
                     if key not in stand["except"] and made_in(entry, key) and "record" not in entry:
-                        out.add(bank_of(levels, short, path))
+                        out[bank_of(levels, short, path)].add(key)
                     continue
                 if made_in(entry, key) and path["id"] in stand.get("paths", {}).get(short, ()):
-                    out.add(bank_of(levels, short, path))
+                    out[bank_of(levels, short, path)].add(key)
                     continue
                 kinds = stand.get("from", [] if "paths" in stand else [kind])
                 placed = [record for record in path["tlvs"] if record["name"] in kinds]
                 if placed and (entry.get("map") or made_in(entry, key) and any(
                         (record["name"] in built or record["name"] not in told) and meets(entry.get("record"), record)
                         for record in placed)):
-                    out.add(bank_of(levels, short, path))
-    return sorted(name for name in out if name)
+                    out[bank_of(levels, short, path)].add(key)
+    return {name: sorted(out[name]) for name in sorted(name for name in out if name)}
+
+
+def asked(data, levels, calls, asks, stood=None):
+    """the banks under which a sound is asked for, in order, as `places`
+    finds them"""
+    return list(places(data, levels, calls, asks, stood))
 
 
 def unbuilt(data, calls, kinds):
@@ -352,34 +407,42 @@ def unbuilt(data, calls, kinds):
     return {kind: out[kind] for kind in sorted(out)}
 
 
-def index(game_key, game, effects, banks, levels, volume, preset, data, calls, stood=None):
-    """(the index, {a bank's file: its text}, {a body's file: its bytes}).
+def index(game_key, game, effects, banks, levels, volume, preset, data, calls, stood=None, sequences=None,
+          chunks=None):
+    """(the index, {a bank's file: its text}, {a body's or a sequence's file:
+    its bytes}).
 
     The index holds the game it is of, by its key, which is whose law voices
     it; the game's main volume; the preset its reverb is set to; its levels as
-    they are read; each bank's file by the bank; each sound by its id, its row
-    with the banks under which a record that makes it stands split into those
-    whose file keys it and those it is silent in, and the banks whose file
-    keys it grouped by the recordings they hold; and the paths whose factories
-    build none of a type that asks.
-    A bank's file holds each tone a carried row keys there once, its bank's
-    whole record with its body's file and whether that body goes round, and
-    by each row's program and note the tones it keys, in the order the
-    key-on takes them.
-    A sound is its row with the entries asking for it, each with its type. A
-    type the data places nowhere asks for nothing and is refused, as is a
-    maker standing where the records of a type it places nowhere do or on a
-    path it does not have, and a sound asked for under no bank, which would
-    ship nothing; one that keys
-    nothing under any is silent in each. What a port takes for granted is not
-    read of a sound."""
+    they are read; each bank's file by the bank; each sound by its id, its row,
+    or a sequence's file and the volume the table of sequences gives it, with
+    the banks under which a record that makes it stands split into those whose
+    file keys it and those it is silent in, and the banks whose file keys it
+    grouped by the recordings they hold; and the paths whose factories build
+    none of a type that asks.
+    A bank's file holds each tone a carried row or a sequence's note keys
+    there once, its bank's whole record with its body's file and whether that
+    body goes round, and by each row's or note's program and note the tones it
+    keys, in the order the key-on takes them.
+    A sound is its row with the entries asking for it, each with its type, or
+    a sequence, its record of the table of sequences with them, and the chunks
+    each place's sequence file holds by its name. A sequence keys in a bank
+    what its notes key there where the sequence file of every place it is
+    asked for in under the bank holds its chunk, none where none does, and its
+    file is named where a bank keys it, a sequence of another block than the
+    level's own bank's and one the places under a bank hold apart being
+    refused. A type the data places nowhere asks for nothing and is refused,
+    as is a maker standing where the records of a type it places nowhere do or
+    on a path it does not have, and a sound asked for under no bank, which
+    would ship nothing; one that keys nothing under any is silent in each.
+    What a port takes for granted is not read of a sound."""
     try:
         held = reverb(preset)
     except ValueError as refused:
         raise SystemExit(f"sound: the reverb's preset: {refused}") from None
     doc = {"format": FORMAT, "game": game_key, "volume": volume, "reverb": held, "levels": levels, "banks": {},
            "sounds": {}}
-    stood, placed = stood or {}, set().union(*standing(data, levels).values())
+    stood, placed, sequences = stood or {}, set().union(*standing(data, levels).values()), sequences or {}
     paths = {(level["short"], path["id"]) for level in data["levels"] for path in level["paths"]}
     for kind, stand in sorted(stood.items()):
         for short, ids in sorted(stand.get("paths", {}).items()):
@@ -387,11 +450,21 @@ def index(game_key, game, effects, banks, levels, volume, preset, data, calls, s
                 if (short, at) not in paths:
                     raise SystemExit(f"sound: {kind} stands on {short} P{at}, and the map's data has no such path")
     keys, files = collections.defaultdict(dict), {}
-    for word, (row, asks) in sorted(effects.items()):
+    for sid, (_own, asks) in sorted({**effects, **sequences}.items()):
         for kind, _entry in asks:
-            for other in sorted(kinds_asking({word: (row, [(kind, _entry)])}, stood) - placed):
+            for other in sorted(kinds_asking({sid: (_own, [(kind, _entry)])}, stood) - placed):
                 where = "" if other == kind else f" where {other} stands"
-                raise SystemExit(f"sound: {kind} is to ask for {word}{where}, and the map's data places none")
+                raise SystemExit(f"sound: {kind} is to ask for {sid}{where}, and the map's data places none")
+
+    def carried(name, program, note, toned):
+        for tone, body in toned:
+            file = body_file(game, body)
+            if files.setdefault(file, body) != body:
+                raise SystemExit(f"sound: two bodies would share the name {file}")
+        if toned:
+            keys[name][program, note] = [{**tone._asdict(), "file": body_file(game, body),
+                                          "repeat": spu.shape(body).repeat} for tone, body in toned]
+    for word, (row, asks) in sorted(effects.items()):
         held, sounding = {"in": [], "silent": []}, []
         for name in asked(data, levels, calls, asks, stood):
             try:
@@ -400,17 +473,44 @@ def index(game_key, game, effects, banks, levels, volume, preset, data, calls, s
                 raise SystemExit(f"sound: {word} in {name}: {refused}") from None
             held["in" if toned else "silent"].append(name)
             sounding += [(name, toned)] if toned else []
-            for tone, body in toned:
-                file = body_file(game, body)
-                if files.setdefault(file, body) != body:
-                    raise SystemExit(f"sound: two bodies would share the name {file}")
-            if toned:
-                keys[name][row.program, row.note] = [{**tone._asdict(), "file": body_file(game, body),
-                                                      "repeat": spu.shape(body).repeat} for tone, body in toned]
+            carried(name, row.program, row.note, toned)
         if not (held["in"] or held["silent"]):
             raise SystemExit(f"sound: {word} is asked for under no bank, none of its records standing under one")
         own = {field: value for field, value in row._asdict().items() if field != "name"}
         doc["sounds"][word] = {**own, **held, "recordings": recordings(sounding)}
+    for sid, (record, asks) in sorted(sequences.items()):
+        if record.block:
+            raise SystemExit(f"sound: {sid} is a sequence of block {record.block}, where only block 0 is known to "
+                             "be the level's own bank")
+        held, sounding, body, notes = {"in": [], "silent": []}, [], None, None
+        for name, keyed_in in places(data, levels, calls, asks, stood).items():
+            bodies = {(chunks or {}).get(key, {}).get(record.name) for key in keyed_in}
+            if len(bodies) > 1:
+                raise SystemExit(f"sound: {sid} in {name}: the sequence files of the places it is asked for in under "
+                                 "the bank hold it apart")
+            own, toned = bodies.pop(), []
+            if own is not None and body is not None and own != body:
+                raise SystemExit(f"sound: {sid}: two sequence files hold other chunks under its name")
+            if own is not None:
+                body = own
+                try:
+                    notes = noted(game_key, own) if notes is None else notes
+                    toned = [keyed(game_key, sound.Effect(sid, 0, program, note, 0, 0, 0), banks[name])
+                             for program, note in notes]
+                except ValueError as refused:
+                    raise SystemExit(f"sound: {sid} in {name}: {refused}") from None
+            held["in" if any(toned) else "silent"].append(name)
+            if any(toned):
+                sounding.append((name, [pair for tones in toned for pair in tones + [(None, None)]]))
+            for (program, note), tones in zip(notes or (), toned):
+                carried(name, program, note, tones)
+        if not (held["in"] or held["silent"]):
+            raise SystemExit(f"sound: {sid} is asked for under no bank, none of its records standing under one")
+        file = sequence_file(game, body) if held["in"] else None
+        if file and files.setdefault(file, body) != body:
+            raise SystemExit(f"sound: two files would share the name {file}")
+        doc["sounds"][sid] = {"file": file, "volume": record.volume, **held, "recordings": recordings(sounding)}
+    doc["sounds"] = dict(sorted(doc["sounds"].items()))
     texts = {}
     for name in sorted(keys):
         tones, kept = [], {}
@@ -420,7 +520,7 @@ def index(game_key, game, effects, banks, levels, volume, preset, data, calls, s
         text = json.dumps({"format": FORMAT, "game": game_key, "bank": name, "tones": tones, "keys": kept}, indent=1)
         doc["banks"][name] = bank_file(game, name, text)
         texts[doc["banks"][name]] = text
-    doc["unbuilt"] = unbuilt(data, calls, kinds_asking(effects, stood))
+    doc["unbuilt"] = unbuilt(data, calls, kinds_asking({**effects, **sequences}, stood))
     return doc, texts, files
 
 
@@ -445,7 +545,7 @@ def named(document, folder):
     return set()
 
 
-def read_sound(game_key, game, discs, tables):
+def read_sound(game_key, game, discs, tables, sequenced=False):
     """what the emit reads of a game's sound: the named tables of effects as
     the discs hold them; each level's bank and reverb depth by the level's
     short name, in the game's order, for the levels that have an archive,
@@ -453,8 +553,12 @@ def read_sound(game_key, game, discs, tables):
     ender that shares the level's archive, or none where that has no
     record; the banks those name, each read from every copy of its level's
     archive that holds it; the main volume the game's start hands the
-    library; and the preset its start sets the reverb to. The discs'
-    executables must agree, and so must every copy of a bank."""
+    library; the preset its start sets the reverb to; and where a sequence is
+    asked for, the records of the table of sequences, and by each place, a
+    level or its ender's part, the chunks of the sequence file its record
+    names, each by its name, read from every copy of the level's archive. The
+    discs' executables must agree, and so must every copy of a bank and of a
+    sequence file."""
     known = sound.load_effects(game_key, game)
     said = set()
     for disc in discs:
@@ -465,13 +569,24 @@ def read_sound(game_key, game, discs, tables):
         if code.count != voice.VOICES:
             raise SystemExit(f"sound: the library is set up with {code.count} voices, not the model's {voice.VOICES}")
         preset = reverbcode.preset(exe, reverbcode.code(exe, code))
+        table = tuple(sound.sequences(data, game["sequence_row"])[1]) if sequenced else ()
         said.add((tuple(rows.items()), tuple(sorted(sound.levels(data, game["level_short"]).items())), code.volumes,
-                  preset))
-    rows, by_id, (left, right), preset = one(said, "what the discs' executables hold of the game's sound")
+                  preset, table))
+    rows, by_id, (left, right), preset, table = one(said, "what the discs' executables hold of the game's sound")
     if left != right:
         raise SystemExit(f"sound: a main volume of {left} and {right}, where the index has one for both sides")
     by_id, held = dict(by_id), [records.archives([disc], game) for disc in discs]
-    banks, copies, levels = {}, {}, {}
+    banks, copies, levels, chunks = {}, {}, {}, {}
+
+    def filed(short, record, key):
+        """the chunks of the sequence file a record names, read from every
+        copy of the level's archive that holds it"""
+        read = {lvl.read(record.bsq) for lvl in (archives[short] for archives in held if short in archives)
+                if record.bsq in lvl.files}
+        if len(read) != 1:
+            raise SystemExit(f"sound: {'no' if not read else 'not every'} archive of {short}'s on the discs given "
+                             f"holds {'its' if not read else 'one'} sequence file {record.bsq}")
+        chunks[key] = sound.chunks(read.pop(), [sequence.name for sequence in table])
 
     def named(short, record):
         """a record as the index has it, its bank read from every copy of
@@ -503,28 +618,37 @@ def read_sound(game_key, game, discs, tables):
         levels[short] = by_id.get(lid) and named(short, by_id[lid])
         for ender in enders:
             levels[short]["ender"] = by_id.get(ender) and named(short, by_id[ender])
-    return Read({name: list(held) for name, held in rows if name in tables}, banks, levels, left, preset)
+        if sequenced:
+            for key, record in [(short, by_id.get(lid))] + [(f"{short} ender", by_id.get(ender)) for ender in enders]:
+                if record:
+                    filed(short, record, key)
+    return Read({name: list(held) for name, held in rows if name in tables}, banks, levels, left, preset, list(table),
+                chunks)
 
 
 def write_sounds(game_key, game, discs, out, site=SITE):
     """the game's index of its sound, a file for each bank the index names
-    and a file for each body those name, in the game's folder of sounds, from
-    which whatever neither they nor an overlay beside them names goes first.
-    What ships is read off the site's own catalogue, which records stand
-    where off its own map data, wherever the sound is written, and which a
-    path's factories build off the census of the game's calls; the rows of
-    the classes' tables are read off the discs' linked code, and only where
-    the catalogue asks for one."""
+    and a file for each body and each sequence those name, in the game's
+    folder of sounds, from which whatever neither they nor an overlay beside
+    them names goes first. What ships is read off the site's own catalogue,
+    which records stand where off its own map data, wherever the sound is
+    written, and which a path's factories build off the census of the game's
+    calls; the rows of the classes' tables are read off the discs' linked
+    code, and the table of sequences and the levels' sequence files off the
+    discs, each only where the catalogue asks for one."""
     asks = asking(catalogue(game_key, site))
+    sequenced = {sid for sid in asks if SEQUENCE.fullmatch(sid)}
     try:
-        read = read_sound(game_key, game, discs, {PLAYED})
+        read = read_sound(game_key, game, discs, {PLAYED}, bool(sequenced))
         classes = class_tables(game_key, discs) if any(CLASS.fullmatch(sid) for sid in asks) else {}
     except (RuntimeError, ValueError) as refused:
         raise SystemExit(f"sound: {refused}") from None
-    effects = {sid: (row_of(read.tables[PLAYED], sid, classes), held) for sid, held in asks.items()}
+    effects = {sid: (row_of(read.tables[PLAYED], sid, classes), held) for sid, held in asks.items()
+               if sid not in sequenced}
+    sequences = {sid: (sequence_of(read.sequences, sid), asks[sid]) for sid in sorted(sequenced)}
     data = json.loads((site / game["data_file"]).read_text())
     doc, texts, files = index(game_key, game, effects, read.banks, read.levels, read.volume, read.preset, data,
-                              census(game_key, game), stands(game_key, site))
+                              census(game_key, game), stands(game_key, site), sequences, read.chunks)
     folder = out / game["sounds_dir"]
     kept = set(files) | set(texts)
     for overlay in sorted(out.glob(f"release_{game_key.lower()}_*.json")):
@@ -545,6 +669,9 @@ def write_sounds(game_key, game, discs, out, site=SITE):
         (out / file).write_text(text)
     dst = out / game["sounds_file"]
     dst.write_text(json.dumps(doc, indent=1))
-    print(f"sound -> {dst} (sounds: {len(doc['sounds'])}; banks: {len(texts)}; bodies: {len(files)}, "
-          f"{sum(len(body) for body in files.values()):,} bytes, in {folder}; removed from it: {gone})")
+    bodies = {file: body for file, body in files.items() if file.endswith(".vb")}
+    print(f"sound -> {dst} (sounds: {len(doc['sounds'])}; banks: {len(texts)}; bodies: {len(bodies)}, "
+          f"{sum(map(len, bodies.values())):,} bytes; sequences: {len(files) - len(bodies)}, "
+          f"{sum(map(len, files.values())) - sum(map(len, bodies.values())):,} bytes; in {folder}; removed from it: "
+          f"{gone})")
     return dst

@@ -3,6 +3,7 @@ executable answered by hand: what is read of the discs, what is written and
 removed, and the tool's switch. Stdlib only, no disc."""
 
 import contextlib
+import hashlib
 import io
 import json
 import sys
@@ -16,9 +17,9 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).res
 
 import build_map  # noqa: E402
 from madeup import BANK, BARE, GAME, HUM, ONCE, ONE, PRESET, TWO, census, mapped, name, placed  # noqa: E402
-from oddmap import sounds, voice  # noqa: E402
+from oddmap import sequencer, sounds, voice  # noqa: E402
 from oddmap.paths import SITE  # noqa: E402
-from oddmap.sound import Class, Level  # noqa: E402
+from oddmap.sound import Class, Level, Sequence  # noqa: E402
 
 
 class Lvl:
@@ -42,13 +43,48 @@ class Reading(unittest.TestCase):
 
     ENDED = {**GAME, "level_short": {**GAME["level_short"], 11: "AA"}}
     SOFT = Level("AA", "SOFT.VH", "SOFT.VB", "AESEQ.BSQ", 5)
+    TABLE = [Sequence("TUNE.SEQ", 0, 0, 40, 0, -1), Sequence("HUM.SEQ", 0, 0, 90, 0, -1)]
+
+    def test_the_table_of_sequences_and_each_place_s_sequence_file_are_read_where_a_sequence_is_asked_for(self):
+        files = {"AA": Lvl(**bank_files("LOUD", BANK), **{"AASEQ.BSQ": b"TUNE.SEQ:a"}),
+                 "CC": Lvl(**bank_files("MUTE", BARE), **{"CC.BSQ": b"HUM.SEQ:c"}),
+                 "DD": Lvl(**bank_files("LOUD", BANK), **{"DDSEQ.BSQ": b"TUNE.SEQ:d"})}
+        read, asked = self.read(archives=files, sequenced=True)
+        self.assertEqual((read.sequences, read.chunks), (self.TABLE, {
+            "AA": {"TUNE.SEQ": b"TUNE.SEQ:a"}, "CC": {"HUM.SEQ": b"HUM.SEQ:c"}, "DD": {"TUNE.SEQ": b"TUNE.SEQ:d"}}))
+        self.assertIn(("sequences", 1, GAME["sequence_row"]), asked)
+        self.assertIn(("chunks", b"TUNE.SEQ:a", ("TUNE.SEQ", "HUM.SEQ")), asked)
+        read, asked = self.read(archives=files)
+        self.assertEqual((read.sequences, read.chunks), ([], {}))
+        self.assertFalse([one for one in asked if one[0] in ("sequences", "chunks")])
+        ended = {"AA": Lvl(**bank_files("LOUD", BANK), **bank_files("SOFT", BARE),
+                           **{"AASEQ.BSQ": b"TUNE.SEQ:a", "AESEQ.BSQ": b"HUM.SEQ:e"})}
+        read, _ = self.read(records={1: {**self.RECORDS, 11: self.SOFT}}, archives=ended, game=self.ENDED,
+                            sequenced=True)
+        self.assertEqual(read.chunks, {"AA": {"TUNE.SEQ": b"TUNE.SEQ:a"}, "AA ender": {"HUM.SEQ": b"HUM.SEQ:e"}})
+
+    def test_a_sequence_file_no_copy_of_its_level_s_archive_holds_or_copies_hold_apart_and_tables_apart_are_refused(
+            self):
+        whole = {"AA": Lvl(**bank_files("LOUD", BANK), **{"AASEQ.BSQ": b"TUNE.SEQ:a"})}
+        self.assertIn("no archive of AA's on the discs given holds its sequence file AASEQ.BSQ",
+                      self.refused(archives={"AA": Lvl(**bank_files("LOUD", BANK))}, sequenced=True))
+        other = {"AA": Lvl(**bank_files("LOUD", BANK), **{"AASEQ.BSQ": b"TUNE.SEQ:b"})}
+        self.assertIn("not every archive of AA's on the discs given holds one sequence file AASEQ.BSQ",
+                      self.refused(discs=(1, 2), archives={1: whole, 2: other}, sequenced=True))
+        with self.assertRaisesRegex(RuntimeError, "2 candidates for what the discs' executables hold"):
+            self.read(discs=(1, 2), archives=whole, sequenced=True, sequences={1: self.TABLE, 2: self.TABLE[:1]})
+        read, _ = self.read(discs=(1, 2), archives={1: whole, 2: {"AA": Lvl(**bank_files("LOUD", BANK))}},
+                            sequenced=True)
+        self.assertEqual(read.chunks, {"AA": {"TUNE.SEQ": b"TUNE.SEQ:a"}})
 
     def read(self, tables=("Spoken",), discs=(1,), records=None, code=None, archives=None, rows=None, game=GAME,
-             presets=None):
-        """archives are a disc's by its number, or one set that every disc holds"""
+             presets=None, sequenced=False, sequences=None):
+        """archives are a disc's by its number, or one set that every disc holds; a sequence file's chunks are
+        its bytes by the name of the one sequence each holds"""
         records = records or {disc: self.RECORDS for disc in discs}
         code = code or {disc: SimpleNamespace(count=24, volumes=(100, 100)) for disc in discs}
         presets = presets or {disc: PRESET for disc in discs}
+        sequences = sequences or {disc: self.TABLE for disc in discs}
         rows = rows or {}
         if archives is None:
             archives = {"AA": Lvl(**bank_files("LOUD", BANK)), "BB": Lvl(), "CC": Lvl(**bank_files("MUTE", BARE)),
@@ -74,8 +110,12 @@ class Reading(unittest.TestCase):
                 mock.patch.object(sounds.reverbcode, "preset", side_effect=lambda exe, found:
                                   asked.append(("preset", which(exe.data), found)) or presets[found[1]]), \
                 mock.patch.object(sounds.records, "archives", side_effect=lambda given, of:
-                                  opened.append((given, of)) or archives[given[0]]):
-            read = sounds.read_sound("ZZ", game, list(discs), list(tables))
+                                  opened.append((given, of)) or archives[given[0]]), \
+                mock.patch.object(sounds.sound, "sequences", side_effect=lambda data, row:
+                                  asked.append(("sequences", which(data), row)) or (0, sequences[data[0]])), \
+                mock.patch.object(sounds.sound, "chunks", side_effect=lambda held, names:
+                                  asked.append(("chunks", held, tuple(names))) or {held.split(b":")[0].decode(): held}):
+            read = sounds.read_sound("ZZ", game, list(discs), list(tables), sequenced)
         loaded.assert_called_once_with("ZZ", game)
         self.assertEqual(opened, [([disc], game) for disc in discs])
         return read, asked
@@ -218,7 +258,7 @@ class Writing(unittest.TestCase):
     def entry(sid, **more):
         return {"id": sid.lower(), "map": True, "calls": [{"effect": sid}], **more}
 
-    def write(self, out, cards=None, read=None, data=None, stood=None):
+    def write(self, out, cards=None, read=None, data=None, stood=None, sequenced=False):
         cards = {"Fly": [self.entry("Hi")], "Lamp": [self.entry("Once")]} if cards is None else cards
         asked, said, self.linked = [], io.StringIO(), []
         with tempfile.TemporaryDirectory() as site, \
@@ -227,14 +267,39 @@ class Writing(unittest.TestCase):
                 mock.patch.object(sounds, "class_tables", side_effect=lambda *args: self.linked.append(args) or
                                   self.CLASSES), \
                 mock.patch.object(sounds, "census", return_value=census(data or self.MAP)), \
-                mock.patch.dict(voice.BUILDS, {"ZZ": voice.BUILDS["AO"]}), contextlib.redirect_stdout(said):
+                mock.patch.dict(voice.BUILDS, {"ZZ": voice.BUILDS["AO"]}), \
+                mock.patch.dict(sequencer.BUILDS, {"ZZ": sequencer.BUILDS["AO"]}), contextlib.redirect_stdout(said):
             (Path(site) / "map_data_zz.json").write_text(json.dumps(data or self.MAP))
             (Path(site) / sounds.CATALOGUE).write_text(json.dumps({"ZZ": {
                 kind: {"sounds": entries, **({"stands": stood[kind]} if kind in (stood or {}) else {})}
                 for kind, entries in cards.items()}}))
             dst = sounds.write_sounds("ZZ", GAME, ["one", "two"], out, Path(site))
-        self.assertEqual(asked, [("ZZ", GAME, ["one", "two"], {"SoundEffect"})])
+        self.assertEqual(asked, [("ZZ", GAME, ["one", "two"], {"SoundEffect"}, sequenced)])
         return dst, said.getvalue()
+
+    def test_a_sequence_an_entry_asks_for_is_read_off_the_discs_and_its_file_written_named_for_its_bytes(self):
+        tune = sequencer.chunk([(0, bytes([0xC0, 2])), (10, bytes([0x90, 57, 100])), (10, bytes([0x90, 57, 0]))])
+        record = Sequence("TUNE.SEQ", 0, 0, 40, 0, -1)
+        read = self.READ._replace(sequences=[record], chunks={"DD": {"TUNE.SEQ": tune}})
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "site"
+            _, said = self.write(out, {"Fly": [self.entry("seq/TUNE")], "Lamp": [self.entry("Once")]}, read,
+                                 sequenced=True)
+            with mock.patch.dict(voice.BUILDS, {"ZZ": voice.BUILDS["AO"]}), \
+                    mock.patch.dict(sequencer.BUILDS, {"ZZ": sequencer.BUILDS["AO"]}):
+                doc, texts, files = sounds.index("ZZ", GAME, {"Once": (ONCE, mapped("Lamp"))}, self.READ.banks,
+                                                 self.READ.levels, 100, PRESET, self.MAP, census(self.MAP), None,
+                                                 {"seq/TUNE": (record, mapped("Fly"))}, read.chunks)
+            file = f"sounds/zz/{hashlib.sha1(tune).hexdigest()[:12]}.seq"
+            self.assertEqual(doc["sounds"]["seq/TUNE"]["file"], file)
+            self.assertEqual(self.held(out), {"sounds_zz.json": json.dumps(doc, indent=1).encode(), **files,
+                                              **{held: text.encode() for held, text in texts.items()}})
+            self.assertEqual(files[file], tune)
+            bodies = [body for held, body in files.items() if held.endswith(".vb")]
+            self.assertIn(f"bodies: {len(bodies)}, {sum(map(len, bodies))} bytes; sequences: 1, {len(tune)} bytes;",
+                          said)
+            self.assertIn("bodies: 2, 96 bytes; sequences: 0, 0 bytes;", self.write(out)[1])
+            self.assertFalse((out / file).exists(), "a sequence no entry asks for goes")
 
     @staticmethod
     def held(out):

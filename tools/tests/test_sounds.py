@@ -18,7 +18,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).res
 
 from madeup import (BANK, BARE, FLY, GAME, HUM, LOW, ONCE, ONE, PRESET, THREE, TWO, banked, body,  # noqa: E402
                     census, mapped, name, placed, programmed, toned, toned_bank)
-from oddmap import games, published, sound, sounds, spu, voice  # noqa: E402
+from oddmap import games, published, sequencer, sound, sounds, spu, voice  # noqa: E402
 from oddmap.paths import HERE, SITE  # noqa: E402
 
 
@@ -154,7 +154,7 @@ class Carried(unittest.TestCase):
         def written(effects, banks):
             return sounds.index("AO", GAME, effects, banks, Index.LEVELS, 100, PRESET, made, census(made))
 
-        self.assertEqual(sounds.FORMAT, 4)
+        self.assertEqual(sounds.FORMAT, 5)
         doc, texts, _ = written(Index.EFFECTS, {"LOUD": toned(BANK, 2, adsr2=0xDAEB), "MUTE": BARE})
         self.assertEqual({word: (held["in"], held["silent"]) for word, held in doc["sounds"].items()},
                          {"Hum": (["LOUD"], ["MUTE"]), "Once": (["LOUD"], [])})
@@ -169,6 +169,126 @@ class Carried(unittest.TestCase):
         with self.assertRaises(SystemExit) as caught:
             written({"Hum": (HUM, mapped("Fly"))}, {"LOUD": toned(BANK, 2, volume=200), "MUTE": BARE})
         self.assertIn("sound: Hum in LOUD: a tone of volume 200", str(caught.exception))
+        doc, texts, files = sounds.index("AO", GAME, {}, {"LOUD": BANK, "MUTE": BARE}, Index.LEVELS, 100, PRESET,
+                                         made, census(made), None, {"seq/BUZZ": (Sequenced.BUZZ, mapped("Fly"))},
+                                         {"BB": {"BUZZ.SEQ": Sequenced.TUNE}})
+        self.assertEqual((doc["sounds"]["seq/BUZZ"]["file"], banked(texts)["LOUD"]["keys"]),
+                         (sequenced(Sequenced.TUNE), {"2/57": [0, 1], "5/60": [2]}))
+        self.assertEqual(list(files), [name(THREE), name(TWO), name(ONE), sequenced(Sequenced.TUNE)])
+
+
+def sequenced(held):
+    return f"sounds/zz/{hashlib.sha1(held).hexdigest()[:12]}.seq"
+
+
+def tune(*events, **header):
+    """a sequence's bytes, its events each a delta and its raw bytes, at the model's resolution"""
+    return sequencer.chunk([(delta, bytes(raw)) for delta, raw in events], **header)
+
+
+class Sequenced(unittest.TestCase):
+    """a sequence the emit carries: the notes it keys, what is refused of it, and its place in the index"""
+    # program 2's note 57, which keys both of the made-up bank's tones of it, and on another channel program 5's 60
+    TUNE = tune((0, [0xC0, 2]), (10, [0x90, 57, 100]), (10, [0x90, 57, 0]), (0, [0xC1, 5]), (10, [0x91, 60, 90]),
+                (10, [0x91, 60, 0]))
+    BUZZ = sound.Sequence("BUZZ.SEQ", 0, 0, 45, 0, -1)
+    LEVELS = {"BB": {"bank": "LOUD", "reverb": 23}, "AA": None, "CC": {"bank": "MUTE", "reverb": 16},
+              "DD": {"bank": "LOUD", "reverb": 16}}
+    # a Fly under each bank and one more under the loud one, where no hum or tune is otherwise asked for
+    MAP = placed(("BB", [["Fly"]]), ("CC", [["Fly"]]), ("DD", [["Fly"]]))
+
+    def made(self, held, banks=None, sequence=BUZZ, levels=None, data=None):
+        data = data or self.MAP
+        return sounds.index("AO", GAME, {}, banks or {"LOUD": BANK, "MUTE": BARE}, levels or self.LEVELS, 100, PRESET,
+                            data, census(data), None, {"seq/BUZZ": (sequence, mapped("Fly"))}, held)
+
+    def refused(self, *args, **kwargs):
+        with self.assertRaises(SystemExit) as caught:
+            self.made(*args, **kwargs)
+        return str(caught.exception)
+
+    def test_a_sequence_keys_each_program_and_note_its_notes_key_over_its_first_laps_once_in_their_order(self):
+        self.assertEqual(sounds.noted("AO", self.TUNE), [(2, 57), (5, 60)])
+        late = tune((0, [0x91, 50, 100]), (10, [0x91, 50, 0]), (0, [0xC1, 5]), (10, [0x91, 51, 90]), (10, [0x91, 51, 0]))
+        for game in ("AO", "AE"):
+            self.assertEqual(sounds.noted(game, late), [(1, 50), (5, 51), (5, 50)],
+                             f"{game}: a note ahead of its channel's change of program keys its own on the first lap")
+        self.assertEqual(sounds.noted("AO", tune((0, [0x90, 50, 0]))), [])
+
+    def test_a_sequence_the_model_refuses_or_that_bends_or_changes_a_channel_s_volume_is_refused(self):
+        for held, why in (
+                (tune((0, [0x90, 50, 100]), version=2), "the model of the sequencer refuses: a sequence of version 2"),
+                (tune((0, [0x90, 50, 100]), form=b"XEQp"), "the model of the sequencer refuses: no sequence"),
+                (tune((0, [0x90, 50, 100]), (5, [0xFF, 0x51, 3, 7, 0xA1, 0x20])), "a meta event 0x51"),
+                (tune((0, [0xB0, 10, 64])), "controller 10"),
+                (tune((0, [0x90, 50, 100]), (5, [0xE0, 0, 80])), "bends a channel"),
+                (tune((0, [0x90, 50, 100]), (5, [0xB0, 7, 80])), "changes a channel's volume")):
+            with self.subTest(why=why), self.assertRaises(ValueError) as caught:
+                sounds.noted("AO", held)
+            self.assertIn(why, str(caught.exception))
+        bent = tune((0, [0xE0, 0, 80]))
+        self.assertIn("sound: seq/BUZZ in LOUD: a sequence that bends a channel",
+                      self.refused({"BB": {"BUZZ.SEQ": bent}, "DD": {"BUZZ.SEQ": bent}}))
+
+    def test_a_sequence_is_its_file_and_volume_keyed_where_every_place_under_a_bank_holds_it_and_its_notes_key(self):
+        doc, texts, files = self.made({"BB": {"BUZZ.SEQ": self.TUNE}, "CC": {"BUZZ.SEQ": self.TUNE},
+                                       "DD": {"BUZZ.SEQ": self.TUNE}})
+        self.assertEqual(doc["sounds"], {"seq/BUZZ": {"file": sequenced(self.TUNE), "volume": 45, "in": ["LOUD"],
+                                                      "silent": ["MUTE"], "recordings": [["LOUD"]]}})
+        rows = sounds.index("AO", GAME, {"Hum": (HUM, mapped("Fly")), "Once": (ONCE, mapped("Fly"))},
+                            {"LOUD": BANK, "MUTE": BARE}, self.LEVELS, 100, PRESET, self.MAP, census(self.MAP))[1]
+        self.assertEqual(texts, rows, "the bank's file keys a note's tones as a row of its program and note does")
+        self.assertEqual(files[sequenced(self.TUNE)], self.TUNE)
+        for held in ({}, {"CC": {"BUZZ.SEQ": self.TUNE}}):
+            doc, texts, files = self.made(held)
+            self.assertEqual((doc["sounds"]["seq/BUZZ"], texts, files),
+                             ({"file": None, "volume": 45, "in": [], "silent": ["LOUD", "MUTE"], "recordings": []},
+                              {}, {}), held)
+
+    def test_a_sequence_s_banks_are_grouped_by_the_recordings_its_notes_key_note_by_note(self):
+        one = {"BB": {"BUZZ.SEQ": self.TUNE}, "CC": {"BUZZ.SEQ": self.TUNE}, "DD": {"BUZZ.SEQ": self.TUNE}}
+        alike = self.made(one, banks={"LOUD": BANK, "MUTE": BANK})[0]
+        self.assertEqual(alike["sounds"]["seq/BUZZ"]["recordings"], [["LOUD", "MUTE"]])
+        low = BANK.tones[2][1]
+        moved = BANK._replace(programs=[*BANK.programs[:5], BANK.programs[5]._replace(tones=2), *BANK.programs[6:]],
+                              tones={**BANK.tones, 2: [BANK.tones[2][0], low._replace(key_min=58)],
+                                     5: [low, BANK.tones[5][0]]})
+        keyed = [[tone for tone, _ in sounds.keyed("AO", sound.Effect("", 0, p, n, 0, 0, 0), held)]
+                 for held in (BANK, moved) for p, n in ((2, 57), (5, 60))]
+        self.assertEqual(keyed, [[FLY, low], [BANK.tones[5][0]], [FLY], [low, BANK.tones[5][0]]])
+        apart = self.made(one, banks={"LOUD": BANK, "MUTE": moved})[0]
+        self.assertEqual(apart["sounds"]["seq/BUZZ"]["recordings"], [["LOUD"], ["MUTE"]],
+                         "the same tones in order, but a note keying one fewer and the next one more")
+
+    def test_a_sequence_of_another_block_one_held_apart_or_a_note_of_a_tone_refused_is_refused(self):
+        held = {"BB": {"BUZZ.SEQ": self.TUNE}, "DD": {"BUZZ.SEQ": self.TUNE}}
+        self.assertIn("sound: seq/BUZZ is a sequence of block 1",
+                      self.refused(held, sequence=self.BUZZ._replace(block=1)))
+        self.assertIn("sound: seq/BUZZ in LOUD: the sequence files of the places it is asked for in under the bank "
+                      "hold it apart", self.refused({"BB": {"BUZZ.SEQ": self.TUNE}}))
+        other = tune((0, [0xC0, 2]), (10, [0x90, 57, 100]), (10, [0x90, 57, 0]))
+        self.assertIn("sound: seq/BUZZ: two sequence files hold other chunks under its name",
+                      self.refused({**held, "CC": {"BUZZ.SEQ": other}}, banks={"LOUD": BANK, "MUTE": BANK}))
+        self.assertIn("sound: seq/BUZZ in LOUD: a tone of volume 200",
+                      self.refused(held, banks={"LOUD": toned(BANK, 2, volume=200), "MUTE": BARE}))
+
+    def test_a_sequence_s_type_is_held_to_the_map_and_the_census_as_a_row_s_is(self):
+        with self.assertRaises(SystemExit) as caught:
+            sounds.index("AO", GAME, {}, {"LOUD": BANK, "MUTE": BARE}, self.LEVELS, 100, PRESET, self.MAP,
+                         census(self.MAP), None, {"seq/BUZZ": (self.BUZZ, mapped("Moth"))}, {})
+        self.assertIn("sound: Moth is to ask for seq/BUZZ, and the map's data places none", str(caught.exception))
+        doc = sounds.index("AO", GAME, {}, {"LOUD": BANK, "MUTE": BARE}, self.LEVELS, 100, PRESET, self.MAP,
+                           census(self.MAP, never={("CC", 1, "Fly")}), None, {"seq/BUZZ": (self.BUZZ, mapped("Fly"))},
+                           {})[0]
+        self.assertEqual(doc["unbuilt"], {"Fly": {"CC": [1]}})
+
+    def test_a_sequence_is_named_by_one_record_of_the_table(self):
+        table = [self.BUZZ, self.BUZZ._replace(name="HUM.SEQ"), self.BUZZ._replace(name="HUM.SEQ", volume=9)]
+        self.assertEqual(sounds.sequence_of(table, "seq/BUZZ"), self.BUZZ)
+        for sid in ("seq/HUM", "seq/GONE"):
+            with self.assertRaises(SystemExit) as caught:
+                sounds.sequence_of(table, sid)
+            self.assertIn(f"sound: {sid} is not the name of one record of the table of sequences", str(caught.exception))
 
 
 class Reverb(unittest.TestCase):
@@ -350,7 +470,7 @@ class Index(unittest.TestCase):
             self):
         doc, texts, files = self.made()
         self.assertEqual(list(doc), ["format", "game", "volume", "reverb", "levels", "banks", "sounds", "unbuilt"])
-        self.assertEqual((doc["format"], doc["game"], doc["volume"]), (4, "AO", 100))
+        self.assertEqual((doc["format"], doc["game"], doc["volume"]), (5, "AO", 100))
         self.assertEqual(doc["reverb"], sounds.reverb(PRESET))
         self.assertEqual(list(doc["levels"].items()), [("BB", {"bank": "LOUD", "reverb": 23}), ("AA", None),
                                                       ("CC", {"bank": "MUTE", "reverb": 16})])
@@ -364,7 +484,7 @@ class Index(unittest.TestCase):
         self.assertEqual(list(doc["banks"]), ["LOUD"])
         self.assertEqual(list(texts), [doc["banks"]["LOUD"]])
         self.assertEqual(json.loads(texts[doc["banks"]["LOUD"]]), {
-            "format": 4, "game": "AO", "bank": "LOUD",
+            "format": 5, "game": "AO", "bank": "LOUD",
             "tones": [{**FLY._asdict(), "file": name(THREE), "repeat": False},
                       {**LOW._asdict(), "file": name(TWO), "repeat": False},
                       {**BANK.tones[5][0]._asdict(), "file": name(ONE), "repeat": False}],

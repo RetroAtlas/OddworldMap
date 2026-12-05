@@ -17,11 +17,9 @@ const SPRITES = /^\/cams\/([^/]+)\/sprites\//;
 // for its pixels, outside the hash too: storing one retires the release's other
 // files of the same name
 const RELEASE_ART = /^\/cams\/([^/]+)\/([a-z]{2}(?:-r\d+)?)\/(.+)\.([0-9a-f]{12})\.png$/;
-// a game's sound files, a bank's and a body's, are each named for its bytes, so
-// they are kept cache-first in a bucket of their own that no camera stamp
-// retires, and storing a bank's file retires that game's other files of the bank
+// sound files are named for their bytes, kept apart cache-first; a bank's retires its bank's others
 const SOUND_FILE =
-  /^\/sounds\/([a-z]{2})\/(?:banks\/([A-Z0-9]+)\.[0-9a-f]{12}\.json|[0-9a-f]{12}\.vb)$/;
+  /^\/sounds\/([a-z]{2})\/(?:banks\/([A-Z0-9]+)\.[0-9a-f]{12}\.json|[0-9a-f]{12}\.(?:vb|seq))$/;
 const SOUNDS = "sounds-v1";
 // the shell bucket self-refreshes per request, so its name never has to move;
 // bumping it is only for retiring an incompatible storage scheme

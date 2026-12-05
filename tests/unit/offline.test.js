@@ -162,8 +162,12 @@ test("the worker reads each sound file as its game's and a bank's file as its ba
       for (const tone of load(file).tones) bodies.add(tone.file);
     }
     assert.ok(bodies.size, game);
+    for (const sound of Object.values(index.sounds)) if (sound.file) bodies.add(sound.file);
     for (const file of bodies) assert.deepEqual(rule.exec(`/${file}`)?.slice(1), [game, undefined]);
   }
+  assert.deepEqual(rule.exec("/sounds/ae/0123456789ab.seq")?.slice(1), ["ae", undefined]);
+  for (const other of ["/sounds/ae/0123456789ab.sequence", "/sounds/ae/banks/0123456789ab.seq"])
+    assert.equal(rule.exec(other), null, other);
   for (const [file, , sp] of GAMES)
     for (const f of [...camFiles(load(file)), ...sheets(sp)])
       assert.equal(rule.exec(`/${f}`), null, f);
@@ -191,8 +195,16 @@ test("the worker keeps the sound bucket over a camera stamp, and turning the cac
   assert.match(settings, /\["cams-", "shell-", "sounds-"\]\.some/);
 });
 
-test("a game's sound files are each bank's file its index names and every body those name, each once", () => {
-  const index = { banks: { A: "banks/A.json", B: "banks/B.json", C: "banks/C.json" } };
+test("a game's sound files are each bank's file its index names and every body those name, each once, and each sequence's file it names", () => {
+  const index = {
+    banks: { A: "banks/A.json", B: "banks/B.json", C: "banks/C.json" },
+    sounds: {
+      Hum: { in: ["A"] },
+      "seq/OHM": { file: "o.seq" },
+      "seq/GUN": { file: null },
+      "seq/MUDOHM": { file: "o.seq" },
+    },
+  };
   const banks = {
     A: { tones: [{ file: "a.vb" }, { file: "b.vb" }, { file: "a.vb" }] },
     B: { tones: [{ file: "b.vb" }, { file: "c.vb" }] },
@@ -204,6 +216,7 @@ test("a game's sound files are each bank's file its index names and every body t
     "banks/B.json",
     "c.vb",
     "banks/C.json",
+    "o.seq",
   ]);
 });
 
@@ -221,7 +234,12 @@ test("every sound file the lister names is on the site, and every file of a game
     for (const f of files) assert.ok(existsSync(new URL(`../../public/${f}`, import.meta.url)), f);
     const index = load(`sounds_${game}.json`);
     const bodies = Object.values(index.banks).flatMap((f) => load(f).tones.map((t) => t.file));
-    assert.deepEqual(new Set(files), new Set([...Object.values(index.banks), ...bodies]), game);
+    const sequences = Object.values(index.sounds).flatMap((sound) => sound.file ?? []);
+    assert.deepEqual(
+      new Set(files),
+      new Set([...Object.values(index.banks), ...bodies, ...sequences]),
+      game,
+    );
   }
 });
 

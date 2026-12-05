@@ -74,14 +74,16 @@ const named = (held) =>
       : [];
 const BODY = (game) => new RegExp(`^sounds/${game}/[0-9a-f]{12}\\.vb$`);
 const BANK = (game) => new RegExp(`^sounds/${game}/banks/[A-Z0-9]+\\.[0-9a-f]{12}\\.json$`);
+const SEQUENCE = (game) => new RegExp(`^sounds/${game}/[0-9a-f]{12}\\.seq$`);
 
-test("sounds: an index names a bank's file and a bank's file or an overlay a body, each in its own game's folder, by twelve hexadecimal characters", () => {
+test("sounds: an index names a bank's file and a sequence's, and a bank's file or an overlay a body, each in its own game's folder, by twelve hexadecimal characters", () => {
   assert.ok(Object.keys(INDEXES).length, "a game has an index of its sound");
   for (const [file, game, doc] of DOCUMENTS)
     for (const name of named(doc))
-      assert.match(
-        name,
-        file.startsWith("sounds_") ? BANK(game) : BODY(game),
+      assert.ok(
+        file.startsWith("sounds_")
+          ? BANK(game).test(name) || SEQUENCE(game).test(name)
+          : BODY(game).test(name),
         `${file} names ${name}`,
       );
 });
@@ -108,7 +110,8 @@ test("sounds: the folder holds exactly the files the indexes, their banks' files
   for (const name of wanted) {
     const sha1 = createHash("sha1").update(read(name)).digest("hex").slice(0, 12);
     const bank = name.endsWith(".json") && load(name).bank;
-    assert.equal(name, `${folder(name)}/${bank ? `${bank}.${sha1}.json` : `${sha1}.vb`}`);
+    const kind = name.slice(name.lastIndexOf("."));
+    assert.equal(name, `${folder(name)}/${bank ? `${bank}.${sha1}.json` : `${sha1}${kind}`}`);
   }
 });
 
@@ -157,14 +160,14 @@ const REGISTERS = [
   "vRIN",
 ];
 
-test("sounds: an index is its format, its game, the game's main volume, its reverb's preset, each level's bank, each bank's file, each sound's row and banks and the recordings it is keyed as, and the paths the console builds none of a type on", () => {
+test("sounds: an index is its format, its game, the game's main volume, its reverb's preset, each level's bank, each bank's file, each sound's row, or a sequence's file and volume, its banks and the recordings it is keyed as, and the paths the console builds none of a type on", () => {
   for (const [game, index] of Object.entries(INDEXES)) {
     assert.deepEqual(
       Object.keys(index),
       ["format", "game", "volume", "reverb", "levels", "banks", "sounds", "unbuilt"],
       game,
     );
-    assert.equal(index.format, 4);
+    assert.equal(index.format, 5);
     assert.equal(index.game, game.toUpperCase());
     assert.ok(whole(index.volume, 127), `${game} volume`);
     assert.deepEqual(Object.keys(index.reverb), ["mode", "start", "registers"], game);
@@ -189,8 +192,10 @@ test("sounds: an index is its format, its game, the game's main volume, its reve
     assert.ok(Object.keys(index.sounds).length, `${game} sounds`);
     assert.deepEqual(Object.keys(index.sounds), Object.keys(index.sounds).sort(), game);
     for (const [id, sound] of Object.entries(index.sounds)) {
-      assert.ok(["row", "table"].includes(soundId(id)?.kind), `${game} ${id}`);
-      assert.deepEqual(Object.keys(sound), [...ROW, "in", "silent", "recordings"], id);
+      const kind = soundId(id)?.kind;
+      assert.ok(["row", "table", "seq"].includes(kind), `${game} ${id}`);
+      const own = kind === "seq" ? ["file", "volume"] : ROW;
+      assert.deepEqual(Object.keys(sound), [...own, "in", "silent", "recordings"], id);
       assert.deepEqual(
         sound.recordings.flat().sort(),
         sound.in,
@@ -201,12 +206,20 @@ test("sounds: an index is its format, its game, the game's main volume, its reve
           group.length && group.every((bank, n) => !n || group[n - 1] < bank),
           `${id} ${group}`,
         );
-      for (const field of ROW) assert.ok(Number.isInteger(sound[field]), `${id} ${field}`);
+      if (kind === "seq") {
+        assert.ok(Number.isInteger(sound.volume) && Math.abs(sound.volume) <= 128, `${id} volume`);
+        if (sound.in.length) assert.match(sound.file, SEQUENCE(game), id);
+        else assert.equal(sound.file, null, `${id} keys in no bank and names no file`);
+      } else for (const field of ROW) assert.ok(Number.isInteger(sound[field]), `${id} ${field}`);
       assert.ok(sound.in.length + sound.silent.length, `${id} is asked for under a bank`);
       for (const list of [sound.in, sound.silent]) assert.deepEqual(list, [...list].sort(), id);
       const asked = [...sound.in, ...sound.silent];
       for (const bank of asked) assert.ok(banks.has(bank), `${id} ${bank}`);
       assert.equal(new Set(asked).size, asked.length, `${id} in a bank twice`);
+      if (kind === "seq") {
+        for (const bank of sound.in) assert.ok(BANKS[game][bank], `${id} ${bank}`);
+        continue;
+      }
       const key = `${sound.program}/${sound.note}`;
       for (const bank of sound.in) assert.ok(BANKS[game][bank].keys[key]?.length, `${id} ${bank}`);
       for (const bank of sound.silent)
@@ -227,7 +240,7 @@ test("sounds: a bank's file is its format, its game and bank, each tone a carrie
     for (const [bank, held] of Object.entries(banks)) {
       const where = `${game} ${bank}`;
       assert.deepEqual(Object.keys(held), ["format", "game", "bank", "tones", "keys"], where);
-      assert.deepEqual([held.format, held.game, held.bank], [4, game.toUpperCase(), bank], where);
+      assert.deepEqual([held.format, held.game, held.bank], [5, game.toUpperCase(), bank], where);
       for (const tone of held.tones) {
         assert.deepEqual(Object.keys(tone), [...TONE, "file", "repeat"], where);
         TONE.forEach((field, i) =>

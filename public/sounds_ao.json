@@ -1,5 +1,5 @@
 {
- "format": 4,
+ "format": 5,
  "game": "AO",
  "volume": 127,
  "reverb": {
@@ -99,18 +99,18 @@
   }
  },
  "banks": {
-  "D1SNDFX": "sounds/ao/banks/D1SNDFX.eec5d724281a.json",
-  "D2ENDER": "sounds/ao/banks/D2ENDER.678dcbc2f08f.json",
-  "D2SNDFX": "sounds/ao/banks/D2SNDFX.08b67b21e692.json",
-  "E1SNDFX": "sounds/ao/banks/E1SNDFX.0283dc5c524b.json",
-  "E2SNDFX": "sounds/ao/banks/E2SNDFX.ae45aa7b6e56.json",
-  "F1SNDFX": "sounds/ao/banks/F1SNDFX.928cf780cd1f.json",
-  "F2ENDER": "sounds/ao/banks/F2ENDER.616341420144.json",
-  "F2SNDFX": "sounds/ao/banks/F2SNDFX.860c67fe673d.json",
-  "MLSNDFX": "sounds/ao/banks/MLSNDFX.391c5b132414.json",
-  "OPTSNDFX": "sounds/ao/banks/OPTSNDFX.6d8c10763f96.json",
-  "RFENDER": "sounds/ao/banks/RFENDER.5c9803a15584.json",
-  "RFSNDFX": "sounds/ao/banks/RFSNDFX.9e7aa3c5d45f.json"
+  "D1SNDFX": "sounds/ao/banks/D1SNDFX.56debf637f92.json",
+  "D2ENDER": "sounds/ao/banks/D2ENDER.2caed9da3b5b.json",
+  "D2SNDFX": "sounds/ao/banks/D2SNDFX.c5323c88d1a5.json",
+  "E1SNDFX": "sounds/ao/banks/E1SNDFX.ee43ff94c62f.json",
+  "E2SNDFX": "sounds/ao/banks/E2SNDFX.9dd3393a5291.json",
+  "F1SNDFX": "sounds/ao/banks/F1SNDFX.8e33829e27ea.json",
+  "F2ENDER": "sounds/ao/banks/F2ENDER.450c9c6f4baf.json",
+  "F2SNDFX": "sounds/ao/banks/F2SNDFX.ce9613e0dc50.json",
+  "MLSNDFX": "sounds/ao/banks/MLSNDFX.ec23ef74aefb.json",
+  "OPTSNDFX": "sounds/ao/banks/OPTSNDFX.c1773792520a.json",
+  "RFENDER": "sounds/ao/banks/RFENDER.278eb38f3930.json",
+  "RFSNDFX": "sounds/ao/banks/RFSNDFX.7bfdb177e805.json"
  },
  "sounds": {
   "AbeDove": {

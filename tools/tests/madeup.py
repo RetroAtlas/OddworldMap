@@ -31,8 +31,9 @@ ONCE = Effect("Once", 0, 5, 60, 127, 0, 0)
 # mode 2 of a library's table, a work area of 0x400 halves at the end of the SPU's memory, its words counting up
 PRESET = Preset(2, 0xFF00, tuple(range(1, 33)))
 GAME = {"levels": [(4, "AA", "First"), (9, "BB", "Second"), (2, "CC", "Third"), (7, "DD", "Fourth")],
-        "level_short": {4: "AA", 9: "BB", 2: "CC", 7: "DD"}, "effect_row": "<3i3h2x", "sounds_dir": "sounds/zz",
-        "sounds_file": "sounds_zz.json", "data_file": "map_data_zz.json"}
+        "level_short": {4: "AA", 9: "BB", 2: "CC", 7: "DD"}, "effect_row": "<3i3h2x",
+        "sequence_row": ("<Ii4xhh", "name id block volume"), "sounds_dir": "sounds/zz", "sounds_file": "sounds_zz.json",
+        "data_file": "map_data_zz.json"}
 
 
 def placed(*levels):

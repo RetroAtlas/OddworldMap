@@ -1,5 +1,5 @@
 {
- "format": 4,
+ "format": 5,
  "game": "AE",
  "volume": 100,
  "reverb": {
@@ -107,21 +107,21 @@
   }
  },
  "banks": {
-  "BAENDER": "sounds/ae/banks/BAENDER.552f7718824b.json",
-  "BARRACKS": "sounds/ae/banks/BARRACKS.292da8380758.json",
-  "BONEWERK": "sounds/ae/banks/BONEWERK.62b4bdebd74b.json",
-  "BRENDER": "sounds/ae/banks/BRENDER.7c226c130551.json",
-  "BREWERY": "sounds/ae/banks/BREWERY.813447aa2c1b.json",
-  "BWENDER": "sounds/ae/banks/BWENDER.79de5d615a30.json",
-  "FEECO": "sounds/ae/banks/FEECO.05ff89ee1852.json",
-  "FEENDER": "sounds/ae/banks/FEENDER.eea6fbb5efe7.json",
-  "MINES": "sounds/ae/banks/MINES.aa0576a7e48e.json",
-  "NECRUM": "sounds/ae/banks/NECRUM.b4e400298dcb.json",
-  "OPTION": "sounds/ae/banks/OPTION.0eebf65999d5.json",
-  "PARVAULT": "sounds/ae/banks/PARVAULT.3e83ea75ed77.json",
-  "PVENDER": "sounds/ae/banks/PVENDER.1707b0a0c9a7.json",
-  "SCRVAULT": "sounds/ae/banks/SCRVAULT.375df0a87099.json",
-  "SVENDER": "sounds/ae/banks/SVENDER.f91441da3aa6.json"
+  "BAENDER": "sounds/ae/banks/BAENDER.47e37b8612fe.json",
+  "BARRACKS": "sounds/ae/banks/BARRACKS.7987fdbc9303.json",
+  "BONEWERK": "sounds/ae/banks/BONEWERK.720df0c1c0ec.json",
+  "BRENDER": "sounds/ae/banks/BRENDER.f46078ec9100.json",
+  "BREWERY": "sounds/ae/banks/BREWERY.a9bc970fb671.json",
+  "BWENDER": "sounds/ae/banks/BWENDER.35d5e1872cbb.json",
+  "FEECO": "sounds/ae/banks/FEECO.6bb1b79ebe71.json",
+  "FEENDER": "sounds/ae/banks/FEENDER.9acb85546d85.json",
+  "MINES": "sounds/ae/banks/MINES.d37cb840a676.json",
+  "NECRUM": "sounds/ae/banks/NECRUM.9908cd5b0a4d.json",
+  "OPTION": "sounds/ae/banks/OPTION.fb5e280b9a61.json",
+  "PARVAULT": "sounds/ae/banks/PARVAULT.bf9dffe3a313.json",
+  "PVENDER": "sounds/ae/banks/PVENDER.f17e29dc7a07.json",
+  "SCRVAULT": "sounds/ae/banks/SCRVAULT.e1e2bc34fe75.json",
+  "SVENDER": "sounds/ae/banks/SVENDER.28515b0c932e.json"
  },
  "sounds": {
   "AbeDove": {

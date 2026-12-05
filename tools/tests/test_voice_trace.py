@@ -246,7 +246,8 @@ class Trace(unittest.TestCase):
     def test_the_shipped_tables_are_a_games_main_volume_its_effects_by_bank_and_the_bodies_they_name(self):
         shipped = voice_trace.committed("AO")
         index = json.loads((voice_trace.SITE / "sounds_ao.json").read_text())
-        self.assertEqual((shipped.game, shipped.volume, list(shipped.effects)), ("AO", 127, list(index["sounds"])))
+        self.assertEqual((shipped.game, shipped.volume, list(shipped.effects)),
+                         ("AO", 127, [sid for sid in index["sounds"] if not sid.startswith("seq/")]))
         row, banks = shipped.effects["HintFly"]
         self.assertEqual(row, Effect("HintFly", 0, 27, 60, 50, -127, 127))
         self.assertEqual((len(banks), banks["D2ENDER"], len(banks["E1SNDFX"])), (7, [], 1))
@@ -382,6 +383,10 @@ class Trace(unittest.TestCase):
                 (Path(bare) / "sounds_ao.json").write_text(json.dumps(
                     {**index, "game": "AO", "banks": {"E1SNDFX": f"sounds/ao/banks/{file}.json"}}))
                 self.assertEqual(self.refused("AO"), f"sounds/ao/banks/{file}.json is no file of AO's bank E1SNDFX")
+            tune = {"file": None, "volume": 40, "in": [], "silent": [], "recordings": []}
+            (Path(bare) / "sounds_ao.json").write_text(json.dumps({**index, "game": "AO", "sounds": {"seq/GUN": tune}}))
+            self.assertEqual(voice_trace.committed("AO"), voice_trace.Tables("AO", 100, {}, {}),
+                             "a sequence is no row")
 
 
 if __name__ == "__main__":
