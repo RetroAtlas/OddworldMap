@@ -163,6 +163,7 @@ export const OWNED = {
     a4a8c7077288: "grenade", // its bounces
     ccb0c5fcd282: "grenade", // its bounce off a bomb
     "25d21b7466cb": "grenade", // its countdown
+    a456c0284881: "MainMenuController", // the chant on its game speak page, MainMenu.cpp
   },
 };
 // the types whose records the routine that starts the next screens' sounds hands each game's call of

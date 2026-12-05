@@ -132,11 +132,15 @@ test("soundcards.json: a hum the game keys again runs as long as its object's an
 
 // the frames a Slig falling into a pit falls for, its "Help" cried at each so many of them at twice
 // the frames left, and the frames short of the bottom its fall's sequence plays (Oddysee's
-// Slig.cpp:4677)
+// Slig.cpp:4677, Exoddus's Slig.cpp:2767 and CrawlingSlig.cpp:1324)
 const FALL = { frames: 60, every: 15, short: 6 };
 
 test("soundcards.json: a Slig falling into a pit cries “Help” each fifteen frames at twice the frames left of its fall, and its fall's sequence plays six frames short of the bottom", () => {
-  for (const [game, type] of [["AO", "Slig"]]) {
+  for (const [game, type] of [
+    ["AO", "Slig"],
+    ["AE", "Slig"],
+    ["AE", "CrawlingSlig"],
+  ]) {
     const where = `${game} ${type}`;
     const { calls } = CARDS[game][type].sounds.find((e) => e.id === "hits-the-bottom-of-a-pit");
     const cries = calls.filter((call) => call.routine === "sligspeak");
@@ -171,6 +175,7 @@ const TIMED = {
     "knocked-back-in-the-vaults": 27,
     "says-hello-in-the-mines": 35,
     "sighs-at-the-sick": 10,
+    "says-oops-as-another-dies": 22,
     "giggles-as-a-foe-dies": 22,
   },
 };

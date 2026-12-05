@@ -422,7 +422,7 @@ const noted = (sounds) =>
   );
 const NOTED = {
   AO: "5371c316ea3bfc38238fcae035d5f645970b15e9",
-  AE: "e969a31f5835ec17f49fc9ced718068499052d2f",
+  AE: "cf3ef6e8b235682705b48c319ce863a2c796a9eb",
 };
 
 test("spu: every program and note a bank's file keys is keyed as a sequence's note by its own game's law, at five notes, a volume the key-on cuts to none and one it keeps in a byte among them, as a digest of a line a note", () => {

@@ -85,6 +85,8 @@ const SPOKEN = {
     "glukspeak/6": "Help",
     "glukspeak/8": "Kill 'em",
     "glukspeak/11": "What",
+    "seq/OOPS": "Oops",
+    "seq/STOPIT": "Stop it",
   },
 };
 // why no entry plays a value a row it names lists: numbers made for an object at half scale, for a
@@ -161,7 +163,7 @@ test("soundcards.json: the sanitizer keeps it whole, it names the types its game
       else if (type !== "AbeStart") assert.ok(!placed(game, type), `${game} ${type} is placed`);
     }
   for (const s of statements) assert.ok(CARDS[s.game]?.[s.object], `${s.game} ${s.object}`);
-  assert.equal(ENTRIES.length, 937);
+  assert.equal(ENTRIES.length, 959);
 });
 
 test("soundcards.json: every call of an entry is the census's row it names, every number that row's", () => {
@@ -575,6 +577,7 @@ const BESIDE = {
   "AE gas-falls": ["GasCountdown"],
   "AE gas-rests": ["GasCountdown"],
   "AE says-oops": ["ElectricWall"],
+  "AE saves-mudokons": ["LevelLoader"],
   "AE says-oops-as-another-dies": ["Mudokon", "Paramite", "Scrab", "ScrabSpawner"],
   "AE giggles-as-a-foe-dies": [
     "Slig",
@@ -632,6 +635,7 @@ test("soundcards.json: a sound Abe makes with an object is made in the places wh
 // the moments a type's routine makes for its records of one kind alone, by a field the census does not
 // read, each by the record and the decomp's test of it
 const KIND = {
+  "AE BirdPortal opens-on-a-secret": { portal_type: 2 }, // BirdPortal.cpp:879
   "AO Door opens-for-its-hubs": { start_state: 2 }, // Door.cpp:447
   "AE Door opens-for-its-hubs": { door_type: 2 }, // Door.cpp:414
   "AE Glukkon as-it-appears-with-a-laugh": { spawn_switch_id: 153, spawn_type: [0, 1, 2] }, // Glukkon.cpp:2042, 1979
@@ -662,6 +666,18 @@ const MADE_BY = {
       SecurityOrb: ["SecurityOrb"],
     },
     "base bomb": { Mine: ["Mine"], TimedMine: ["TimedMine"], UXB: ["UXB"] },
+  },
+  AE: {
+    explosion: {
+      EvilFart: ["BrewMachine"], // of its brew
+      ExplosionSet: ["ExplosionSet"],
+      FlyingSlig: ["FlyingSlig", "FlyingSligSpawner"],
+      Greeter: ["Greeter"],
+      Grenade: ["BoomMachine", "FlyingSlig", "FlyingSligSpawner"], // from a machine or a Slig's hand
+      MovingBomb: ["MovingBomb"],
+      SecurityOrb: ["SecurityOrb", "SecurityClaw"], // a claw's record builds an orb
+    },
+    "base bomb": { Mine: ["Mine"], UXB: ["UXB"] },
   },
 };
 
@@ -898,6 +914,8 @@ const SAID_AT = {
   "AE AbeStart says-hello-in-the-mines": ["5c5a2b779055@1564 3"],
   "AE AbeStart says-hello-happy": ["02c013e975b9@400 19"],
   "AE AbeStart says-hello-sad": ["02c013e975b9@400 20"],
+  "AE AbeStart says-oops": ["30de72a23014@3616 14"],
+  "AE AbeStart says-oops-as-another-dies": ["5c5a2b779055@1564 14"],
   "AE CrawlingSlig cries-help": ["0e1ec0e363b9@628 10"],
   "AE FlyingSlig says-freeze": ["000a9fd02553@68 8"],
   "AE FlyingSlig says-freeze-and-waits": ["02b8b6047f58@364 8"],
@@ -908,11 +926,23 @@ const SAID_AT = {
   "AE FlyingSlig says-here-boy": ["e49e3b2a9f74@692 1"],
   "AE FlyingSlig says-here-boy-taken-over": ["02b8b6047f58@364 1"],
   "AE CrawlingSlig cries-help-panicking": ["58422f6c544c@128 10"],
+  "AE CrawlingSlig hits-the-bottom-of-a-pit": [
+    "9ac56bd1bcef@1176 10",
+    "9ac56bd1bcef@1176 10",
+    "9ac56bd1bcef@1176 10",
+    "9ac56bd1bcef@1216",
+  ],
   "AE Glukkon says-hey-slapped": ["5dc7b228e15d@1448 0"],
   "AE Glukkon says-hey": ["47f241a1f6d6@224 0"],
   "AE Glukkon cries-help-slapped": ["4e35bdeccf06@848 6"],
   "AE Glukkon cries-help-panicking": ["47f241a1f6d6@224 6"],
   "AE Slig falls-to-its-death": ["8014bee635fc@84 10"],
+  "AE Slig hits-the-bottom-of-a-pit": [
+    "8014bee635fc@272 10",
+    "8014bee635fc@272 10",
+    "8014bee635fc@272 10",
+    "8014bee635fc@312",
+  ],
   "AE Slig cries-help": ["ac25aec98bbc@520 10"],
   "AE Slig cries-help-taken-over": ["ee315a6ce01e@72 10"],
   "AE Slig says-hi": ["ac25aec98bbc@520 0"],
