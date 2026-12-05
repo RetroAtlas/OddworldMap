@@ -1,5 +1,5 @@
-"""The numbers tests/unit/soundmix.test.js, tests/unit/soundmix-pass.test.js and tests/unit/soundmix-press.test.js
-hold of the two models, the hint fly's with them: stdlib only, no disc."""
+"""The numbers tests/unit/soundmix.test.js, tests/unit/soundmix-pass.test.js, tests/unit/soundmix-press.test.js and
+tests/unit/soundmix-edges.test.js hold of the two models, the hint fly's with them: stdlib only, no disc."""
 import collections
 import functools
 import itertools
@@ -432,7 +432,7 @@ class PortLiterals(Literals):
         self.assertIn("a note keyed off in the blank it took a sounding voice's place in", str(refused.exception))
 
     def test_the_voices_the_test_has_a_press_of_a_sequence_play_in_a_bank_made_up_are_the_models(self):
-        held = (ROOT / "tests" / "unit" / "soundmix-press.test.js").read_text()
+        held = (ROOT / "tests" / "unit" / "soundmix-edges.test.js").read_text()
         start = held.index("const MADE = ") + len("const MADE = ")
         made = json.loads(held[start:held.index("\n};\n", start) + 2])
         rest = dict(key_min=0, key_max=127, vibrato_width=0, vibrato_time=0, portamento_width=0, portamento_time=0,
@@ -457,8 +457,8 @@ class PortLiterals(Literals):
                                                             bodies)]
             found[name] = f'{name}: [{len(lines)}, "{digest(lines)}"]'
         self.assertEqual(list(found), ["cut", "unkeyed", "late", "end", "release"])
-        self.stands(self.press, "const EDGED = {" + ", ".join(found.values()) + "};")
-        self.stands(self.press, "const call = {sides: [127, 127], repeat: 1}; const lines = pressSequence(INDEXES.AO, "
+        self.stands(self.edges, "const EDGED = {" + ", ".join(found.values()) + "};")
+        self.stands(self.edges, "const call = {sides: [127, 127], repeat: 1}; const lines = pressSequence(INDEXES.AO, "
                     "bank, madeChunk(events), call, held).map((v) => JSON.stringify([...Object.values(v), "
                     "pressFrames(v, held.get(v.file)).length]));")
 
