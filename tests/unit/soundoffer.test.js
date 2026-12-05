@@ -729,7 +729,8 @@ test("soundcards: a maker that stands where no record of it is placed makes its 
     // a call's code is its row's and that of each row standing out as the same call elsewhere
     const linked = new Map(calls.map((r) => [`${r.function}@${r.at}`, [...r.linked]]));
     for (const [row, twin] of Object.entries(out[game]))
-      if (linked.has(twin)) linked.get(twin).push(...linked.get(row));
+      for (const one of row.includes(" ") ? [] : [twin].flat())
+        if (linked.has(one)) linked.get(one).push(...linked.get(row));
     for (const [type, { sounds: entries, stands }] of Object.entries(types))
       for (const entry of stands ? entries.filter((e) => !e.pending) : [])
         for (const lvl of data[game].levels)
