@@ -49,6 +49,34 @@ test("soundsearch: a query matches a sound by its label, its group, its maker's 
   setSoundCards(null);
 });
 
+test("soundsearch: a sound of a sequence is matched by the sequence's name, and one of no form the catalogue knows by its words alone", () => {
+  const played = (id, label, effect) => ({
+    id,
+    label,
+    group: "Exploding",
+    calls: [{ call: "f@8", routine: "seq", effect, repeat: 1 }],
+  });
+  setSoundCards({
+    AO: {
+      Mine: {
+        sounds: [
+          played("blows", "As it blows", "seq/SLIGBOMB"),
+          played("bangs", "As it bangs", "seq/GUN"),
+        ],
+      },
+    },
+  });
+  assert.deepEqual(ask("AO", "sligbomb"), ["Mine blows"], "by its sequence's name");
+  assert.deepEqual(ask("AO", "gun"), ["Mine bangs"], "and another's");
+  setSoundCards({ AO: { Mine: { sounds: [played("odd", "As it is odd", { seq: "OOPS" })] } } });
+  assert.deepEqual(
+    soundCandidates("AO"),
+    [],
+    "a call of no form the catalogue knows drops its entry",
+  );
+  setSoundCards(null);
+});
+
 test("soundsearch: speech typed in double quotes, straight or curly, matches a label that quotes it", () => {
   setSoundCards({
     AO: {

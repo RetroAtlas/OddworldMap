@@ -377,6 +377,71 @@ test("soundcards: the sanitizer keeps a call of a class's routine whole, its wor
   );
 });
 
+test("soundcards: the sanitizer keeps a call of a sequence's player whole, its sequence, the times it plays, a hold where it plays for good and its sides, and a class's call of a sequence with its times, or drops the entry", () => {
+  const played = { call: "f@8", routine: "seq", effect: "seq/GUN", repeat: 1 };
+  const looped = {
+    call: "f@9",
+    routine: "seqsides",
+    effect: "seq/PATROL",
+    repeat: 0,
+    left: 55,
+    right: 55,
+    hold: 300,
+  };
+  const rolled = {
+    call: "f@9",
+    routine: "seqsides",
+    effect: "seq/WHEEL",
+    repeat: 1,
+    left: [97, 127],
+    right: [97, 127],
+  };
+  const ticked = { ...played, tick: 4 };
+  const sung = { call: "f@10", routine: "voice", word: 1, effect: "seq/WHISTLE1", repeat: 1 };
+  Object.assign(sung, { left: 127, right: 127 });
+  const entry = (id, calls) => ({ ...ENTRY, id, label: id, calls });
+  const whole = kept(
+    entry("one", [played]),
+    entry("two", [looped]),
+    entry("three", [rolled]),
+    entry("four", [ticked]),
+    entry("five", [sung]),
+  );
+  assert.deepEqual(sanitizeSoundCards(whole), whole);
+  for (const [why, call] of [
+    ["no times", { ...played, repeat: undefined }],
+    ["times past a byte", { ...played, repeat: 256 }],
+    ["times under none", { ...played, repeat: -1 }],
+    ["played for good with no hold", { ...looped, hold: undefined }],
+    ["a hold of none", { ...looped, hold: 0 }],
+    ["a hold of none, played once", { ...played, hold: 0 }],
+    ["a hold past the most", { ...looped, hold: 1501 }],
+    ["held, played once", { ...rolled, hold: 300 }],
+    ["sides at the table's volume", { ...played, left: 55, right: 55 }],
+    ["a volume at the table's", { ...played, volume: 40 }],
+    ["no sides at two sides", { ...looped, left: undefined, right: undefined }],
+    ["one side", { ...looped, right: undefined }],
+    ["two rolls", { ...rolled, right: [96, 127] }],
+    ["a row of the main table", { ...played, effect: "SligShoot" }],
+    ["a sequence's lower name", { ...played, effect: "seq/gun" }],
+    ["a turn of two", { ...played, effect: { turn: ["seq/SLIGBOM2", "seq/SLIGBOMB"] } }],
+    ["a roll of sequences", { ...played, effect: { roll: ["seq/SLIGBOMB", "seq/SLIGBOM2"] } }],
+    ["a tick of none", { ...ticked, tick: 0 }],
+    ["a pitch", { ...played, pitch: 0 }],
+    ["a word", { ...played, word: 1 }],
+    ["no call", { ...played, call: undefined }],
+    ["a class's sequence played no times", { ...sung, repeat: 0 }],
+    ["a class's sequence with no times", { ...sung, repeat: undefined }],
+    ["times of a row", { ...sung, effect: "voice/1" }],
+    ["times of a main table's call", { ...CALL, repeat: 1 }],
+  ])
+    assert.equal(
+      sanitizeSoundCards(kept(entry("one", [call]))).AO,
+      undefined,
+      `a call of ${why} drops its entry`,
+    );
+});
+
 test("soundcards: the sanitizer keeps a pending entry's wait, the milestone that brings it or what the census or the emit is yet to read, with the calls it waits on by their rows alone, or drops the entry", () => {
   const waiting = {
     id: "waiting",

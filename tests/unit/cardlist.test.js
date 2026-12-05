@@ -210,7 +210,7 @@ test("soundcards: a sound the game makes as it makes another says so, by the oth
   }
 });
 
-test("soundcards: a sound's title gives the game's word for each of its effects once, without the place a shared word is told apart by, and none for a row the game leaves unnamed", () => {
+test("soundcards: a sound's title gives the game's word for each of its effects once, without the place a shared word is told apart by, none for a row the game leaves unnamed and a sequence's name, and a call of no form the catalogue knows names nothing", () => {
   const title = (...effects) =>
     cardList("AO", "Box", [
       {
@@ -234,6 +234,18 @@ test("soundcards: a sound's title gives the game's word for each of its effects 
     "Bat1, Bat2",
     "each effect the dice pick",
   );
+  assert.equal(title("seq/GUN", "SligShoot", "seq/GUN"), "GUN, SligShoot");
+  const turned = { turn: ["seq/SLIGBOMB", "seq/SLIGBOM2"] };
+  for (const odd of [
+    undefined,
+    {},
+    turned,
+    { turn: "seq/GUN" },
+    { roll: "seq/GUN" },
+    { seq: "OOPS" },
+    5,
+  ])
+    assert.equal(title(odd), "", JSON.stringify(odd ?? null));
 });
 
 test("soundcards: from every path of both games a card lists each sound it offers once, under a key of its own, the request a press makes its offer's", () => {

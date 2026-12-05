@@ -712,6 +712,8 @@ class Catalogue(unittest.TestCase):
         self.assertEqual(sounds.asking({"Bat": [bat]}), {"Ho": [("Bat", bat)], "Hum": [("Bat", bat)],
                                                          "Once": [("Bat", bat)]})
         self.assertEqual([sounds.effects_of(call) for call in bat["calls"]], [["Hum", "Ho"], ["Once", "Hum"]])
+        mine = {"id": "blows", "calls": [{"effect": "seq/BOOM"}, {"effect": "seq/TICK"}]}
+        self.assertEqual(sounds.asking({"Mine": [mine]}), {"seq/BOOM": [("Mine", mine)], "seq/TICK": [("Mine", mine)]})
 
     def test_an_id_names_a_row_of_the_main_table_by_its_word_and_by_its_place_as_its_own_number_where_rows_share_it(self):
         rows = [HUM, ONCE, HUM._replace(note=60)]

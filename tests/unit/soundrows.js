@@ -2,6 +2,7 @@
 
 import { readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
+import { soundId } from "../../public/js/model/soundid.js";
 
 // what a row has for an argument: a number, words, or the several it is one of
 export const oneOf = (held) => (Array.isArray(held) ? held : [held]);
@@ -158,13 +159,63 @@ const BUILDS = Object.fromEntries(
 export const OWNED = {
   AE: { a4a8c7077288: "grenade", ccb0c5fcd282: "grenade", "25d21b7466cb": "grenade" },
 };
-// whether a statement's object makes a row's call: one of its owners, or for a call no object owns,
-// the type the decomp names its function's or a type every unit linking the call builds
+// the types whose records the routine that starts the next screens' sounds hands each game's call of
+// their loops by its type, which the census's rule of the nearest routine gives the Slig alone: the
+// decomp's Start_Sounds_for_TLV
+export const NEXT = {
+  AO: { "c6a4ff84034e@476": ["Slig", "Slog", "Paramite", "MeatSaw"] },
+  AE: { "854f307c83cb@476": ["Slig", "Slog", "Paramite", "Fleech"] },
+};
+// whether a statement's object makes a row's call: one of its owners, a type the next screens' loops
+// are started for, or for a call no object owns, the type the decomp names its function's or a type
+// every unit linking the call builds
 export const makes = (s, row) =>
-  row.owners.length
+  NEXT[s.game]?.[`${row.function}@${row.at}`]?.includes(s.object) ||
+  (row.owners.length
     ? row.owners.some((owner) => owner.split(": ")[0] === s.object)
     : OWNED[s.game]?.[row.function] === s.object ||
-      (row.linked.length > 0 && row.linked.every((unit) => BUILDS[s.game]?.[unit]?.has(s.object)));
+      (row.linked.length > 0 && row.linked.every((unit) => BUILDS[s.game]?.[unit]?.has(s.object))));
+
+// the sequences each game's bomb plays in turn, by its call, where the census leaves it computed: a
+// count the executable keeps from none, stepped ahead of each call, picks the table's place 22 or 21
+// in Oddysee and 15 or 14 in Exoddus (EXE 0x8001f3cc and 0x80025434), two sequences of the same bytes
+export const TURNS = {
+  AO: { "a6b6e0903c26@620": ["SLIGBOM2", "SLIGBOMB"] },
+  AE: { "00eca9aa2750@664": ["SLIGBOM2", "SLIGBOMB"] },
+};
+// a census row's argument worked at the two ends of the one roll it is arithmetic of, or null
+function rolled(held) {
+  const [roll, low, high] = /roll\((-?\d+), (-?\d+)\)/.exec(held) ?? [];
+  if (typeof held !== "string" || !roll) return null;
+  const at = (end) => worked(held.replace(roll, end), NaN);
+  return [at(low), at(high)];
+}
+// whether a statement of a sequence's player is a row's call: its sequence, either of the two the bomb
+// takes in turn, the times it plays, its two sides, each a number of the row's or the ends of a roll
+// the row works both out of, and its dice
+function sequenced(s, row) {
+  const name = soundId(s.effect)?.name;
+  const turned = TURNS[s.game]?.[`${row.function}@${row.at}`] ?? [];
+  if (!oneOf(row.sequence).includes(name) && !turned.includes(name)) return false;
+  if (!says(row.repeat, s.repeat)) return false;
+  const sided = row.routine === "seqsides";
+  const side = (what) => says(row[what], s[what]) || isDeepStrictEqual(rolled(row[what]), s[what]);
+  if (sided && !(side("left") && side("right"))) return false;
+  if (
+    row.joint &&
+    !row.joint.values.some((values) =>
+      row.joint.of.every((what, k) => (what === "sequence" ? name : s[what]) === values[k]),
+    )
+  )
+    return false;
+  const roll =
+    sided && Array.isArray(s.left)
+      ? [rolled(row.left) ? /roll\(-?\d+, -?\d+\)/.exec(row.left)[0] : s.left]
+      : [];
+  const order = ordered(roll);
+  const orders = "dice" in row ? row.dice : [[]];
+  return orders !== null && orders.some((taken) => isDeepStrictEqual(taken, order));
+}
 
 // the calls that hand the player no pitch, which is then the effect's own row's
 const UNPITCHED = ["plain", "camera", "sided"];
@@ -240,6 +291,8 @@ const ordered = (dice) =>
 export function fits(s, row, effects, untold = false) {
   if (!makes(s, row)) return false;
   if (s.word !== undefined) return row.routine === s.routine && classed(s, row, untold);
+  if (["seq", "seqsides"].includes(s.routine))
+    return row.routine === s.routine && sequenced(s, row);
   if (row.routine !== s.routine || !named(s, row)) return false;
   const has = (what) =>
     says(row[what], s[what]) ||

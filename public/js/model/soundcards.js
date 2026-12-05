@@ -55,9 +55,12 @@ function among(v, before) {
   return !!of && ids.length === 2 && Number.isInteger(parted) && ends(before?.at(-1));
 }
 
-// the effects a call may key: its own, those the dice pick it among, or none for a call that waits
-export const effectsOf = ({ effect }) =>
-  effect === undefined ? [] : typeof effect === "string" ? [effect] : (effect.roll ?? effect.of);
+// the effects a call may key, none for a call that waits or that names them in no form it knows
+export const effectsOf = ({ effect }) => {
+  if (typeof effect === "string") return [effect];
+  const ids = effect?.roll ?? effect?.of;
+  return Array.isArray(ids) ? ids : [];
+};
 
 // the most frames a hold or an interval runs: a voice that goes round, keyed off at the last of them,
 // dies away within the minute a press follows it at the longest release a bank ships
@@ -81,9 +84,11 @@ const loads = (v) =>
   Object.keys(v).length > 0 &&
   Object.entries(v).every(([load, n]) => LOAD.test(load) && Number.isInteger(n));
 
-// the routines that call for an effect of the main table; any other is a class's, by its table's
-// short name
+// the main table's calls for an effect and a sequence's players; any other routine is a class's
 const MAIN = ["plain", "pitched", "sided", "camera"];
+const SEQUENCED = ["seq", "seqsides"];
+const sequence = (v) => soundId(v)?.kind === "seq";
+const times = (v) => Number.isInteger(v) && v >= 0 && v < 256;
 const CLASS = /^[a-z][a-z0-9]*$/;
 const byte = (v) => Number.isInteger(v) && v >= 0 && v < 256;
 // what a class's routine is handed and reads of the game beside its word, each where it is not none
@@ -104,12 +109,35 @@ const handed = (v) =>
 const fielded = (v) =>
   record(v) && Object.keys(v).length === 2 && word(v.field) && Number.isInteger(v.else);
 
+// a sequence player's call, its sequence, its times, a loop's hold and its sides
+function sanitizeSequenced(c) {
+  const { call, routine, effect, repeat, left, right, hold, tick, ...rest } = c;
+  if (Object.keys(rest).length || !word(call) || !sequence(effect)) return null;
+  if (!times(repeat) || (repeat === 0) !== span(hold) || (hold !== undefined && repeat))
+    return null;
+  if (tick !== undefined && !span(tick)) return null;
+  const sided = routine === "seqsides";
+  const both = ends(left) && ends(right) && left.every((v, k) => v === right[k]);
+  const unsided = left === undefined && right === undefined;
+  if (sided ? !([left, right].every(Number.isInteger) || both) : !unsided) return null;
+  return {
+    call,
+    routine,
+    effect,
+    repeat,
+    ...(sided && { left, right }),
+    ...(hold !== undefined && { hold }),
+    ...(tick !== undefined && { tick }),
+  };
+}
+
 // a call as a brain states one, naming the census's row it is, with a held voice's time, the frame of
 // its moment it is made on and what the fields its numbers are worked out of hold: or null
 function sanitizeCall(c) {
   if (!c || typeof c !== "object") return null;
+  if (SEQUENCED.includes(c.routine)) return sanitizeSequenced(c);
   const { call, routine, effect, picked, named, before, volume, left, right, pitch } = c;
-  const { hold, rekey, every, tick, reads, word: said, given: also } = c;
+  const { hold, rekey, every, tick, reads, word: said, given: also, repeat } = c;
   if (before !== undefined && !(Array.isArray(before) && before.every(taken))) return null;
   const one = typeof effect === "string";
   if (![call, routine].every(word) || !(one ? soundId(effect) : among(effect, before))) return null;
@@ -121,6 +149,7 @@ function sanitizeCall(c) {
   const words = byte(said) || (ends(said) && said.every(byte));
   if (classed ? !(CLASS.test(routine) && words) : said !== undefined) return null;
   if (also !== undefined && !(classed && handed(also))) return null;
+  if (classed && sequence(effect) ? !times(repeat) || !repeat : repeat !== undefined) return null;
   const sided = routine === "sided" || (classed && left !== undefined);
   const both = classed && ends(left) && ends(right) && left.every((v, k) => v === right[k]);
   if (
@@ -143,6 +172,7 @@ function sanitizeCall(c) {
     ...(classed && { word: said }),
     ...(also && { given: also }),
     effect,
+    ...(repeat !== undefined && { repeat }),
     ...(picked && { picked }),
     ...(named && { named }),
     ...(before && { before }),
@@ -437,7 +467,7 @@ function keys(entry, sounds, bank) {
 
 const BYTES = Array.from({ length: 256 }, (_, b) => b);
 
-// how many of the dice's bytes land a call's pick on an effect given, or null where its roll takes two
+// the dice's bytes landing a call's pick on an effect given, null for a wide roll
 function landing(call, on) {
   const { effect } = call;
   const ids = effect.roll ?? effect.of;
@@ -648,15 +678,15 @@ function hushedIn({ in: place, bytes }) {
 }
 
 // the game's word for each effect of a sound's calls, once: a main table's row by its word alone,
-// none for a row the game leaves unnamed
+// none for a row the game leaves unnamed, and a sequence by its name
 export const wordsOf = (calls) =>
   [
     ...new Set(
       calls
         .flatMap(effectsOf)
         .map((effect) => soundId(effect))
-        .filter((id) => id?.kind === "row" && id.word !== "Empty")
-        .map((id) => id.word),
+        .filter((id) => (id?.kind === "row" && id.word !== "Empty") || id?.kind === "seq")
+        .map((id) => id.word ?? id.name),
     ),
   ].join(", ");
 

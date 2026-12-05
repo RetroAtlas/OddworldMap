@@ -7,7 +7,7 @@ import { armFieldData } from "../../public/js/model/fields.js";
 import { setMessages } from "../../public/js/model/messages.js";
 import { soundId } from "../../public/js/model/soundid.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
-import { FIELDS, ROUTINES, fits, makes as madeBy, oneOf } from "./soundrows.js";
+import { FIELDS, NEXT, ROUTINES, TURNS, fits, makes as madeBy, oneOf } from "./soundrows.js";
 
 // every sound a brain or a cycle states, held to the table of the game's own calls for one
 
@@ -647,6 +647,105 @@ test("soundcalls: a call of a class's routine fits a row by its word, all else i
       ),
       `${g}: a Mudokon answers at its voice pitch, read where the census reads it`,
     );
+});
+
+test("soundcalls: a call of a sequence's player fits a row by its sequence, the times it plays and its sides, one roll's ends its row works both out of among them, by one way's values together, a next screen's loop by its maker and the bomb's by either of the two its count takes in turn", () => {
+  const is = (statement, held, why) => assert.ok(fits(statement, held, {}), why);
+  const not = (statement, held, why) => assert.ok(!fits(statement, held, {}), why);
+  const scratch = { owners: ["Slog: update"], function: "f", at: 36, linked: ["EXE"] };
+  Object.assign(scratch, { routine: "seq", sequence: "SSCRATCH", repeat: 1, restart: 1 });
+  const s = { game: "AO", object: "Slog", routine: "seq", effect: "seq/SSCRATCH", repeat: 1 };
+  is(s, scratch, "its sequence, played once");
+  not({ ...s, effect: "seq/PANTING" }, scratch, "another sequence");
+  not({ ...s, repeat: 0, hold: 300 }, scratch, "played for good");
+  not({ ...s, object: "Paramite" }, scratch, "another object");
+  not({ ...s, routine: "seqsides", left: 55, right: 55 }, scratch, "at two sides");
+  is({ ...s, effect: "seq/WHISTLE2" }, { ...scratch, sequence: ["WHISTLE1", "WHISTLE2"] });
+  not({ ...s, effect: "seq/OOPS" }, { ...scratch, sequence: ["WHISTLE1", "WHISTLE2"] });
+  const chant = { owners: ["Mudokon: update"], function: "g", at: 8, linked: ["EXE"] };
+  Object.assign(chant, { routine: "seqsides", sequence: "MUDOHM", repeat: 1, left: [30, 50] });
+  Object.assign(chant, { right: [30, 50], dice: [[], ["byte", "byte"]] });
+  chant.joint = {
+    of: ["left", "right"],
+    values: [
+      [30, 30],
+      [50, 50],
+    ],
+  };
+  const sung = { game: "AO", object: "Mudokon", routine: "seqsides", effect: "seq/MUDOHM" };
+  Object.assign(sung, { repeat: 1, left: 50, right: 50 });
+  is(sung, chant, "its sides, one way's");
+  not({ ...sung, left: 30 }, chant, "sides no one way hands together");
+  not({ ...sung, left: 40, right: 40 }, chant, "sides the row hands not");
+  not(
+    { ...sung, left: 50, right: 50 },
+    { ...chant, dice: [["byte", "byte"]] },
+    "dice it takes not",
+  );
+  const wheel = { owners: ["WorkWheel: update"], function: "h", at: 216, linked: ["EXE"] };
+  const worked = "s16((roll(-30, 0) + 127))";
+  Object.assign(wheel, { routine: "seqsides", sequence: "WHEEL", repeat: 1, left: worked });
+  Object.assign(wheel, { right: worked, dice: [["roll(-30, 0)"]] });
+  const squeak = { game: "AE", object: "WorkWheel", routine: "seqsides", effect: "seq/WHEEL" };
+  Object.assign(squeak, { repeat: 1, left: [97, 127], right: [97, 127] });
+  is(squeak, wheel, "the ends of the roll its row works both sides out of");
+  not({ ...squeak, left: [96, 127], right: [96, 127] }, wheel, "other ends");
+  not({ ...squeak, left: 127, right: 127 }, wheel, "a number of the roll's");
+  not({ ...squeak, right: 112 }, wheel, "a right side of none of them");
+  const loops = { owners: ["Slig: under constructor"], function: "c6a4ff84034e", at: 476 };
+  Object.assign(loops, { linked: ["EXE"], routine: "seqsides", sequence: ["ONCHAIN", "PATROL"] });
+  Object.assign(loops, { repeat: 0, left: [15, 55, 65], right: [15, 55, 65] });
+  loops.joint = { of: ["sequence", "left", "right"], values: [["ONCHAIN", 65, 65]] };
+  loops.joint.values.push(["PATROL", 55, 55], ["PATROL", 15, 55]);
+  const panted = { game: "AO", object: "Slog", routine: "seqsides", effect: "seq/ONCHAIN" };
+  Object.assign(panted, { repeat: 0, left: 65, right: 65, hold: 300 });
+  is(panted, loops, "a Slog, whose loop the next screens' sounds start");
+  is({ ...panted, object: "Slig", effect: "seq/PATROL", left: 55, right: 55 }, loops);
+  not({ ...panted, object: "Scrab" }, loops, "a type whose loop the routine starts not");
+  not({ ...panted, effect: "seq/PATROL" }, loops, "a sequence at another's sides");
+  not({ ...panted, game: "AE" }, loops, "a call of the other game's");
+  const bomb = { owners: ["base bomb: constructor"], function: "a6b6e0903c26", at: 620 };
+  Object.assign(bomb, { linked: ["EXE"], routine: "seq", sequence: "computed", repeat: 1 });
+  const blast = { game: "AO", object: "base bomb", routine: "seq", repeat: 1 };
+  blast.effect = "seq/SLIGBOMB";
+  is(blast, bomb, "one of the two the bomb takes in turn");
+  is({ ...blast, effect: "seq/SLIGBOM2" }, bomb, "the other");
+  not({ ...blast, effect: "seq/PATROL" }, bomb, "a sequence its count never names");
+  not({ ...blast, game: "AE" }, bomb, "a turn the other game takes elsewhere");
+});
+
+test("soundcalls: the next screens' loops are one call of each game's that the Slig owns, started for types its map places, and its bomb's turn one the census leaves computed, one of the two a sequence the census names", () => {
+  for (const g of GAMES) {
+    const rows = new Map(calls[g].calls.map((row) => [`${row.function}@${row.at}`, row]));
+    for (const [call, makers] of Object.entries(NEXT[g])) {
+      const row = rows.get(call);
+      assert.deepEqual(
+        [...new Set(row.owners.map((owner) => owner.split(": ")[0]))],
+        ["Slig", "SligBoundLeft", "SligBoundRight"],
+        call,
+      );
+      assert.ok(["PATROL", "SLEEPING", "PARAPANT"].every((name) => row.sequence.includes(name)));
+      assert.ok(makers.includes("Slig") && !makers.includes("SligBoundLeft"), call);
+      for (const maker of makers)
+        assert.ok(
+          data[g].levels.some((lvl) =>
+            lvl.paths.some((path) => path.tlvs.some((t) => t.name === maker)),
+          ),
+          `${g} ${maker}`,
+        );
+    }
+    for (const [call, names] of Object.entries(TURNS[g])) {
+      const row = rows.get(call);
+      assert.deepEqual(
+        [row.routine, row.sequence, row.owners],
+        ["seq", "computed", ["base bomb: constructor"]],
+      );
+      assert.ok(
+        names.length === 2 && names.some((name) => name in calls[g].sequences),
+        `${g} ${names}`,
+      );
+    }
+  }
 });
 
 test("soundcalls: every sound a shipped record states is a call of its object's, in code its path loads", () => {
