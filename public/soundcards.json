@@ -12283,6 +12283,34 @@
        "pitch": -1200
       }
      ]
+    },
+    {
+     "id": "drops-a-grenade",
+     "label": "As it drops a grenade",
+     "group": "Dropping",
+     "calls": [
+      {
+       "call": "1a5df9266587@220",
+       "routine": "pitched",
+       "effect": "PickupItem",
+       "volume": 127,
+       "pitch": -900
+      }
+     ]
+    },
+    {
+     "id": "pops-with-none",
+     "label": "As it pops with no grenade to give",
+     "group": "Dropping",
+     "calls": [
+      {
+       "call": "1a5df9266587@112",
+       "routine": "pitched",
+       "effect": "ZPop",
+       "volume": 60,
+       "pitch": -1800
+      }
+     ]
     }
    ]
   },
@@ -19395,6 +19423,80 @@
       {
        "call": "ce0bff2bf90c@1756",
        "routine": "voice"
+      }
+     ]
+    }
+   ]
+  },
+  "grenade": {
+   "name": "Grenades",
+   "stands": {
+    "from": [
+     "BoomMachine",
+     "FlyingSlig",
+     "FlyingSligSpawner"
+    ]
+   },
+   "sounds": [
+    {
+     "id": "lands",
+     "label": "As a grenade lands",
+     "group": "Landing",
+     "calls": [
+      {
+       "call": "a4a8c7077288@580",
+       "routine": "plain",
+       "effect": "GrenadeBounce",
+       "volume": 75,
+       "pitch": 0,
+       "reads": {
+        "h[arg0+0x124]": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "comes-to-rest",
+     "label": "As a grenade bounces to rest",
+     "group": "Landing",
+     "calls": [
+      {
+       "call": "a4a8c7077288@580",
+       "routine": "plain",
+       "effect": "GrenadeBounce",
+       "volume": 40,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "bounces-off-a-bomb",
+     "label": "As a grenade bounces off a bomb",
+     "group": "Landing",
+     "calls": [
+      {
+       "call": "ccb0c5fcd282@372",
+       "routine": "plain",
+       "effect": "RockBounceOnMine",
+       "volume": 0,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "counts-down",
+     "label": "As a grenade counts down",
+     "group": "Counting down",
+     "calls": [
+      {
+       "call": "25d21b7466cb@56",
+       "routine": "plain",
+       "effect": "GreenTick",
+       "volume": 0,
+       "pitch": 0
       }
      ]
     }

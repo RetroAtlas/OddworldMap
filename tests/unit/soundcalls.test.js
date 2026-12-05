@@ -847,6 +847,10 @@ test("soundcalls: a call no object owns fits a type that every unit linking it b
     "a type its paths' factories build",
   );
   assert.ok(!madeBy({ game: "AE", object: "Fleech" }, nozzle), "one they build not");
+  const bounce = { ...row, linked: ["BA.OVL", "M2.OVL"], function: "a4a8c7077288" };
+  assert.ok(madeBy({ game: "AE", object: "grenade" }, bounce), "the type the decomp names its own");
+  assert.ok(!madeBy({ game: "AE", object: "BoomMachine" }, bounce), "and no other");
+  assert.ok(!madeBy({ game: "AO", object: "grenade" }, bounce), "in its own game alone");
 });
 
 test("soundcalls: a call of a class's routine fits a row that reads its word out of an overlay's table by the byte the table holds where its loads point", () => {

@@ -108,14 +108,14 @@
  },
  "banks": {
   "BAENDER": "sounds/ae/banks/BAENDER.552f7718824b.json",
-  "BARRACKS": "sounds/ae/banks/BARRACKS.99c8e4bbf540.json",
-  "BONEWERK": "sounds/ae/banks/BONEWERK.0cb8b0cf38f9.json",
-  "BRENDER": "sounds/ae/banks/BRENDER.ab440c350a0b.json",
-  "BREWERY": "sounds/ae/banks/BREWERY.d7c517c7ad9a.json",
+  "BARRACKS": "sounds/ae/banks/BARRACKS.292da8380758.json",
+  "BONEWERK": "sounds/ae/banks/BONEWERK.62b4bdebd74b.json",
+  "BRENDER": "sounds/ae/banks/BRENDER.7c226c130551.json",
+  "BREWERY": "sounds/ae/banks/BREWERY.813447aa2c1b.json",
   "BWENDER": "sounds/ae/banks/BWENDER.79de5d615a30.json",
-  "FEECO": "sounds/ae/banks/FEECO.b123619e7506.json",
-  "FEENDER": "sounds/ae/banks/FEENDER.ce779a86cf43.json",
-  "MINES": "sounds/ae/banks/MINES.5b60a48ec73b.json",
+  "FEECO": "sounds/ae/banks/FEECO.05ff89ee1852.json",
+  "FEENDER": "sounds/ae/banks/FEENDER.eea6fbb5efe7.json",
+  "MINES": "sounds/ae/banks/MINES.aa0576a7e48e.json",
   "NECRUM": "sounds/ae/banks/NECRUM.b4e400298dcb.json",
   "OPTION": "sounds/ae/banks/OPTION.0eebf65999d5.json",
   "PARVAULT": "sounds/ae/banks/PARVAULT.3e83ea75ed77.json",
@@ -1188,7 +1188,11 @@
    "pitch_max": 0,
    "in": [
     "BARRACKS",
+    "BONEWERK",
     "BRENDER",
+    "BREWERY",
+    "FEECO",
+    "FEENDER",
     "MINES",
     "NECRUM"
    ],
@@ -1196,7 +1200,11 @@
    "recordings": [
     [
      "BARRACKS",
+     "BONEWERK",
      "BRENDER",
+     "BREWERY",
+     "FEECO",
+     "FEENDER",
      "MINES",
      "NECRUM"
     ]
@@ -1243,6 +1251,34 @@
     [
      "BREWERY",
      "FEECO"
+    ]
+   ]
+  },
+  "GrenadeBounce": {
+   "block": 0,
+   "program": 0,
+   "note": 64,
+   "volume": 60,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BARRACKS",
+    "BONEWERK",
+    "BRENDER",
+    "BREWERY",
+    "MINES"
+   ],
+   "silent": [
+    "FEECO",
+    "FEENDER"
+   ],
+   "recordings": [
+    [
+     "BARRACKS",
+     "BONEWERK",
+     "BRENDER",
+     "BREWERY",
+     "MINES"
     ]
    ]
   },
@@ -1990,16 +2026,22 @@
    "pitch_max": 1,
    "in": [
     "BONEWERK",
+    "BRENDER",
     "BREWERY",
     "FEECO",
+    "FEENDER",
     "MINES"
    ],
-   "silent": [],
+   "silent": [
+    "BARRACKS"
+   ],
    "recordings": [
     [
      "BONEWERK",
+     "BRENDER",
      "BREWERY",
      "FEECO",
+     "FEENDER",
      "MINES"
     ]
    ]

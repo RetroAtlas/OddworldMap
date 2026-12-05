@@ -18,7 +18,7 @@ import {
 import { isDemoPath } from "../../public/js/model/demo.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
 import { CARDS, CENSUS, ENTRIES, INDEXES, data, json } from "./soundfiles.js";
-import { FIELDS, fits, makes, oneOf, plays, reckons } from "./soundrows.js";
+import { FIELDS, OWNED, fits, makes, oneOf, plays, reckons } from "./soundrows.js";
 
 // the census's rows of a card's type that no entry names, each by why or by the same call elsewhere in
 // its code that one names
@@ -156,7 +156,7 @@ test("soundcards.json: the sanitizer keeps it whole, it names the types its game
       else if (type !== "AbeStart") assert.ok(!placed(game, type), `${game} ${type} is placed`);
     }
   for (const s of statements) assert.ok(CARDS[s.game]?.[s.object], `${s.game} ${s.object}`);
-  assert.equal(ENTRIES.length, 900);
+  assert.equal(ENTRIES.length, 906);
 });
 
 test("soundcards.json: every call of an entry is the census's row it names, every number that row's", () => {
@@ -197,7 +197,8 @@ test("soundcards.json: every census row a card's type owns, or no object owns in
     for (const { type, entry } of ENTRIES.filter((e) => e.game === game))
       for (const { call } of entry.calls) named.set(call, [...(named.get(call) ?? []), type]);
     const rows = new Map(CENSUS[game].calls.map((r) => [`${r.function}@${r.at}`, r]));
-    // a call no object owns is held to the types whose entries name a call of its routine
+    // a call no object owns is held to the type the decomp names its routine's and to the types whose
+    // entries name a call of its routine
     const theirs = new Map();
     for (const [key, held] of named)
       if (rows.has(key) && !rows.get(key).owners.length) {
@@ -207,7 +208,9 @@ test("soundcards.json: every census row a card's type owns, or no object owns in
     const owned = (row) =>
       row.owners.length
         ? row.owners.map((o) => o.split(": ")[0]).filter((t) => types.has(t))
-        : (theirs.get(row.function) ?? []);
+        : [...new Set([OWNED[game]?.[row.function], ...(theirs.get(row.function) ?? [])])].filter(
+            (t) => types.has(t),
+          );
     // the code a class's routine is called from, each owner as the code beneath it is owned
     const beneath = (owner) => owner.replace(": under ", ": ");
     const callers = (table) =>

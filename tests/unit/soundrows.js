@@ -152,12 +152,19 @@ const BUILDS = Object.fromEntries(
     return [game, units];
   }),
 );
+// the functions no object owns in the census whose object the decomp names, by the type of a card, each
+// the only code of the decomp that makes its calls: Exoddus's grenade's bounces, its bounce off a bomb
+// and its countdown
+export const OWNED = {
+  AE: { a4a8c7077288: "grenade", ccb0c5fcd282: "grenade", "25d21b7466cb": "grenade" },
+};
 // whether a statement's object makes a row's call: one of its owners, or for a call no object owns,
-// a type every unit linking the call builds
+// the type the decomp names its function's or a type every unit linking the call builds
 export const makes = (s, row) =>
   row.owners.length
     ? row.owners.some((owner) => owner.split(": ")[0] === s.object)
-    : row.linked.length > 0 && row.linked.every((unit) => BUILDS[s.game]?.[unit]?.has(s.object));
+    : OWNED[s.game]?.[row.function] === s.object ||
+      (row.linked.length > 0 && row.linked.every((unit) => BUILDS[s.game]?.[unit]?.has(s.object)));
 
 // the calls that hand the player no pitch, which is then the effect's own row's
 const UNPITCHED = ["plain", "camera", "sided"];
