@@ -34,7 +34,7 @@ class PortLiterals(Literals):
     MADE = 6                        # the calls it makes of a row of its own, a game's key in hand
     # how often the test asks each thing a model answers: once more is a run for a test here to make
     ASKED = {"asked": 6, "askedSides": 2, "balance": 1, "bend": 1, "clamp": 2, "gain": 2, "keyed": 30,
-             "keyedSides": 6, "main": 1, "pitch": 8,
+             "keyedNote": 3, "keyedSides": 6, "main": 1, "pitch": 8,
              "rate": 1, "repitch": 9, "sides": 9, "sounded": 12, "thirds": 1}
 
     def toned(self, *given):
@@ -86,6 +86,34 @@ class PortLiterals(Literals):
             lines = [js([word, bank, [self.told(held) for held in voices]])
                      for word, banks in swept.items() for bank, voices in banks.items()]
             self.stands(self.law, f'{key}: "{digest(lines)}"')
+
+    def test_the_digest_the_test_holds_every_note_every_bank_keys_to_is_of_its_own_game_s_model_s_voices(self):
+        notes = self.table(self.law, "const NOTES = ", ";", 5)
+        self.stands(self.law, "const noted = (sounds) => Object.entries(BANKS[sounds.game]).flatMap(([bank, held]) => "
+                    'Object.keys(held.keys).flatMap((key) => {const [program, note] = key.split("/").map(Number); '
+                    "return NOTES.map(([velocity, pan, channel, left, right], n) => {const voices = keyedNote(sounds, "
+                    "held, {program, note, velocity, pan, channel, left, right}); return JSON.stringify([bank, key, n, "
+                    "voices.map((v) => told(sounds, v))]);});}));")
+        for key in self.games:
+            tables = self.games[key]
+            lines = [js([bank, held, n, [self.told(voice) for voice in voice_trace.note(
+                tables, bank, *map(int, held.split("/")), *note)]])
+                for bank in tables.keys for held in tables.keys[bank] for n, note in enumerate(notes)]
+            self.stands(self.law, f'{key}: "{digest(lines)}"')
+
+    def test_a_note_the_test_keys_at_no_velocity_or_volume_keys_as_the_model_keys_it(self):
+        self.stands(self.law, "const at = (velocity, channel, left) => keyedNote(AO, E1, {program, note, velocity, "
+                    "pan: 64, channel, left, right: 127});")
+        tables = self.games["AO"]
+        program, note = map(int, next(iter(tables.keys[self.BANK])).split("/"))
+        self.assertEqual(voice_trace.note(tables, self.BANK, program, note, 0, 64, 127, 127, 127), [])
+        sides = [[(held["left"], held["right"]) for held in voice_trace.note(tables, self.BANK, program, note, 100,
+                                                                             64, channel, left, 127)]
+                 for channel, left in ((127, 127), (0, 127), (127, 0))]
+        self.assertTrue(all(left and right for left, right in sides[0]))
+        self.assertTrue(all(not left and not right for left, right in sides[1]))
+        self.assertTrue(all(not left and right for left, right in sides[2]))
+        self.assertEqual(voice_trace.note(tables, self.BANK, 127, 0, 100, 64, 127, 127, 127), [])
 
     def test_the_voices_the_test_holds_each_of_its_pairs_to_are_its_own_game_s_model_s(self):
         self.stands(self.law, "for (const [sounds, effect, bank, ...voice] of PAIRS) {")

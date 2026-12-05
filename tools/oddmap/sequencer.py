@@ -21,6 +21,7 @@ END = 0x2F                          # the meta event that ends a track
 VOLUME = 7                          # the controller of a channel's volume
 UNCHAINED = 0xFF                    # a record's next sequence where none follows
 FIRST = 15                          # where a chunk's first delta lies, past its header
+RUN_OUT = "a sequence whose bytes end before its track does, which the library reads on past and loops on for good"
 
 # what a game's build of the sequencer has apart from the other's
 Build = collections.namedtuple("Build", (
@@ -65,6 +66,8 @@ def varlen(body, at):
     bits a byte, for as long as a byte's top bit is set"""
     value = 0
     while True:
+        if at >= len(body):
+            raise Refused(RUN_OUT)
         byte = body[at]
         at += 1
         value = value << 7 | byte & 0x7F
@@ -106,6 +109,8 @@ class Sequence:
     def __init__(self, game, body, kind=0, bank=0, rate=RATE):
         self.game, self.build, self.body = game, build(game), bytes(body)
         self.kind, self.bank, self.rate = kind, bank, rate
+        if len(self.body) < FIRST:
+            raise Refused(RUN_OUT)
         if self.body[0] not in b"Sp":
             raise Refused("no sequence: its first byte is neither S nor p, which the library's open reports and "
                           "opens all the same")
@@ -158,6 +163,8 @@ class Sequence:
         return [("off", self.kind)]
 
     def _byte(self):
+        if self.at >= len(self.body):
+            raise Refused(RUN_OUT)
         self.at += 1
         return self.body[self.at - 1]
 

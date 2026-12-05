@@ -149,10 +149,15 @@ export function ends(samples, pitch) {
   return by ? Math.ceil(((samples - SHORT) * 0x1000) / by) + 1 : null;
 }
 
+// the frame a voice of a body at a pitch is silent from, or null where the body goes round
+export function silentFrom(body, pitch) {
+  const form = shape(body);
+  return form.repeat ? null : ends(SAMPLES * (form.end + 1), pitch);
+}
+
 // a voice's frames at a pitch, before its level: as far as its end, or as many as asked
 export function voice(body, pitch, frames = null) {
-  const form = shape(body);
-  const last = form.repeat ? null : ends(SAMPLES * (form.end + 1), pitch);
+  const last = silentFrom(body, pitch);
   if (frames === null) {
     if (last === null) throw new Error("a voice that never ends, asked for all its frames");
     frames = last;
@@ -280,8 +285,7 @@ const LONGEST = 60 * HERTZ; // the frames a voice that goes round is followed fo
 
 // the frames a voice sounds until its body ends or its envelope comes to none, or null for neither
 export function lasting(body, pitch, adsr1, adsr2, off = null) {
-  const form = shape(body);
-  const end = form.repeat ? null : ends(SAMPLES * (form.end + 1), pitch);
+  const end = silentFrom(body, pitch);
   const last = end ?? LONGEST;
   const held = newEnvelope(adsr1, adsr2);
   if (off !== null && off < QUIET) keyOff(held);
@@ -300,9 +304,8 @@ export function lasting(body, pitch, adsr1, adsr2, off = null) {
 
 // a voice's frames at a pitch at its envelope's levels, muted on the frame a voice that ends goes silent
 export function heard(body, pitch, adsr1, adsr2, frames = null, clock = 0, off = null) {
-  const form = shape(body);
   const drawn = voice(body, pitch, frames);
-  const end = form.repeat ? null : ends(SAMPLES * (form.end + 1), pitch);
+  const end = silentFrom(body, pitch);
   const levels = envelope(adsr1, adsr2, drawn.length, clock, off, end);
   return drawn.map((sample, at) => levelled(sample, levels[at]));
 }

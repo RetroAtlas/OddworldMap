@@ -11,6 +11,7 @@ import {
   clamp,
   gain,
   keyed,
+  keyedNote,
   keyedSides,
   main,
   pitch,
@@ -385,6 +386,66 @@ test("spu: every sound an index carries keys the model's voice in every bank it 
     );
     assert.equal(createHash("sha1").update(lines.join("\n")).digest("hex"), LAW[sounds.game]);
   }
+});
+
+// notes a sequence keys: [its velocity, its channel's pan and volume, the sequence's two volumes], the
+// fourth's velocity times its channel's volume coming to a half and more of 127, which the key-on cuts
+// to none, and the fifth's velocity past a byte, whose volume it keeps in one
+const NOTES = [
+  [100, 64, 127, 127, 127],
+  [127, 20, 90, 60, 110],
+  [1, 110, 127, 10, 127],
+  [1, 64, 64, 127, 127],
+  [256, 64, 127, 127, 127],
+];
+// every program and note a bank's file keys, in every bank of an index, at each of the notes above, a
+// line each: the bank, the program and note, which note, and the voices its key-on keys, told as above
+const noted = (sounds) =>
+  Object.entries(BANKS[sounds.game]).flatMap(([bank, held]) =>
+    Object.keys(held.keys).flatMap((key) => {
+      const [program, note] = key.split("/").map(Number);
+      return NOTES.map(([velocity, pan, channel, left, right], n) => {
+        const voices = keyedNote(sounds, held, {
+          program,
+          note,
+          velocity,
+          pan,
+          channel,
+          left,
+          right,
+        });
+        return JSON.stringify([bank, key, n, voices.map((v) => told(sounds, v))]);
+      });
+    }),
+  );
+const NOTED = {
+  AO: "56bf325c628048589974fbdc39a1fe4b4c795375",
+  AE: "e969a31f5835ec17f49fc9ced718068499052d2f",
+};
+
+test("spu: every program and note a bank's file keys is keyed as a sequence's note by its own game's law, at five notes, a volume the key-on cuts to none and one it keeps in a byte among them, as a digest of a line a note", () => {
+  for (const sounds of [AO, AE]) {
+    const lines = noted(sounds);
+    assert.ok(lines.length > 100, sounds.game);
+    assert.equal(createHash("sha1").update(lines.join("\n")).digest("hex"), NOTED[sounds.game]);
+  }
+});
+
+test("spu: a sequence's note of no velocity keys nothing, and one at a channel's or a sequence's volume of none keys voices of no side there", () => {
+  const [program, note] = Object.keys(E1.keys)[0].split("/").map(Number);
+  const at = (velocity, channel, left) =>
+    keyedNote(AO, E1, { program, note, velocity, pan: 64, channel, left, right: 127 });
+  assert.deepEqual(at(0, 127, 127), []);
+  assert.ok(at(100, 127, 127).every((v) => v.left > 0 && v.right > 0));
+  assert.ok(
+    at(100, 0, 127).every((v) => !v.left && !v.right),
+    "a channel at none",
+  );
+  assert.ok(
+    at(100, 127, 0).every((v) => !v.left && v.right > 0),
+    "the sequence's left at none",
+  );
+  assert.deepEqual(keyedNote(AO, E1, { program: 127, note: 0, velocity: 100, pan: 64 }), []);
 });
 
 test("spu: a pair keys the voices it is chosen for, and the row's own call keys them alike whether a pitch of none is handed or left out", () => {

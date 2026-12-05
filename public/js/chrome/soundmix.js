@@ -6,14 +6,29 @@ import { audible, heardAs } from "../engine/hearing.js";
 import { resolveSounds } from "../engine/motion.js";
 import { randomRange, sound } from "../engine/patrolkit.js";
 import { depth } from "../engine/reverb.js";
-import { HERTZ, QUIET, grid, heard, lasting, newEnvelope, run } from "../engine/spu.js";
+import { open, play, stop, still, tick, volumes } from "../engine/sequencer.js";
+import {
+  HERTZ,
+  QUIET,
+  grid,
+  heard,
+  keyOff,
+  lasting,
+  newEnvelope,
+  run,
+  silentFrom,
+} from "../engine/spu.js";
 import {
   allot,
   blank,
+  clamp,
   gain,
   keyed,
+  keyedNote,
   keyedSides,
   main,
+  offKind,
+  offNote,
   pool,
   sounded,
   tones,
@@ -199,6 +214,8 @@ export function pressed(calls, rnd) {
 }
 
 const TICK = HERTZ / LOGIC_FPS; // the frames the SPU gives a tick of the engine's
+const BLANKS = 2; // the vertical blanks to a tick of the engine's
+const BLANK = HERTZ / (BLANKS * LOGIC_FPS); // the frames the SPU gives from one blank to the next
 
 // the reverb a press in a bank is heard through at a share of it: the game's preset at the depth
 // the levels that load the bank name, the gain of the main volume its voices carry, and the game
@@ -220,6 +237,132 @@ export function pressReverb(sounds, bank, share = REVERB_GAIN) {
     main: gain(main(sounds.volume)),
     share,
   };
+}
+
+const KIND = 0; // the kind a press's sequence keys its voices under, its slot's and its track's
+const CHANNEL = 127; // a channel's volume, which no sequence the emit carries changes
+const MINUTE = 3600; // the blanks a press follows a sequence through
+
+// a voice of a sequence's level at a frame of its own, its envelope run on to it and keyed off at its
+// own frame, none from its body's end
+function levelOf(voice, frame) {
+  if ((voice.end !== null && frame >= voice.end) || frame < QUIET) return 0;
+  const to = frame - QUIET + 1;
+  const keyedAt = voice.off === null ? null : Math.max(0, voice.off - QUIET);
+  if (keyedAt !== null && !voice.keyed && to >= keyedAt) {
+    run(voice.envelope, keyedAt - voice.ran);
+    voice.ran = keyedAt;
+    keyOff(voice.envelope);
+    voice.keyed = true;
+  }
+  run(voice.envelope, to - voice.ran);
+  voice.ran = to;
+  return voice.envelope.level;
+}
+
+// the voice the SPU holds in a place at a blank: the last keyed there that a blank before handed it,
+// the voices a tick keys reaching it at the next blank, after it has read their levels
+function occupant(held, at) {
+  for (let voice = held ?? null; voice; voice = voice.over)
+    if (voice.at <= at - 2 && !voice.unkeyed) return voice;
+  return null;
+}
+
+// the level the SPU reports of a place at a blank
+function reported(held, at) {
+  const voice = occupant(held, at);
+  return voice ? levelOf(voice, (at - voice.at - 1) * BLANK) : 0;
+}
+
+// what a press of a sequence plays in a bank, by its bytes, the bank's file and the bodies its notes
+// key: a voice each tone of each note keys, in the place a pool of the press's own gives it at the
+// blank the sequencer keys it at, keyed off at its note's key-off or the sequence's and cut where a
+// later tone takes its place, a sequence played for good stopped at its hold of the game's frames
+export function pressSequence(
+  sounds,
+  bank,
+  body,
+  { sides, repeat, hold = null },
+  bodies = new Map(),
+) {
+  const seq = open(body, sounds.game);
+  volumes(seq, ...sides.map((side) => clamp((side << 16) >> 16)));
+  play(seq, repeat);
+  const kept = pool(sounds);
+  const held = new Map();
+  const out = [];
+  const until = hold === null ? null : hold * BLANKS;
+  for (let at = 0; !still(seq); at++) {
+    if (at > MINUTE) throw new Error("a sequence that plays past a minute");
+    blank(
+      kept,
+      kept.voices.map((_, place) => reported(held.get(place), at)),
+    );
+    for (const [call, program, note, velocity, pan] of [
+      ...(at === until ? stop(seq) : []),
+      ...tick(seq),
+    ]) {
+      if (call === "key_on") {
+        const note_ = {
+          program,
+          note,
+          velocity,
+          pan,
+          channel: CHANNEL,
+          left: seq.left,
+          right: seq.right,
+        };
+        for (const voice of keyedNote(sounds, bank, note_)) {
+          const place = allot(kept, voice.priority, { kind: KIND, program, note });
+          if (place === null) continue;
+          const over = held.get(place) ?? null;
+          const cutting = occupant(over, at + 2);
+          if (cutting?.cut === null) cutting.cut = (at - cutting.at) * BLANK;
+          const end = bodies.has(voice.file)
+            ? silentFrom(bodies.get(voice.file), voice.pitch)
+            : null;
+          const made = {
+            ...voice,
+            at,
+            over,
+            cutting,
+            end,
+            off: null,
+            cut: null,
+            keyed: false,
+            ran: 0,
+          };
+          made.envelope = newEnvelope(voice.adsr1, voice.adsr2);
+          held.set(place, made);
+          out.push(made);
+        }
+      } else if (call === "key_off" || call === "off") {
+        const places = call === "off" ? offKind(kept, KIND) : offNote(kept, KIND, program, note);
+        for (const place of places) keyedOff(held, place, at);
+      }
+    }
+  }
+  return out
+    .filter((voice) => !voice.unkeyed && voice.cut !== 0)
+    .map(({ file, pitch, left, right, adsr1, adsr2, reverb, at, off, cut }) => {
+      const timed = { start: at * BLANK, off, cut };
+      return { file, pitch, left, right, adsr1, adsr2, reverb, ...timed };
+    });
+}
+
+// a key-off of a place at a blank: a voice keyed there in the same blank is never keyed on, the SPU
+// handed its key-off alone, and else its first key-off stands
+function keyedOff(held, place, at) {
+  const voice = held.get(place);
+  if (!voice || voice.off !== null) return;
+  if (voice.at < at) {
+    voice.off = (at - voice.at) * BLANK;
+    return;
+  }
+  if (voice.cutting && reported(voice.cutting, at + 1))
+    throw new Error("a note keyed off in the blank it took a sounding voice's place in");
+  voice.unkeyed = true;
+  if (voice.cutting) voice.cutting.cut = null;
 }
 
 // what a press of a card's sound plays in the bank it is voiced in, by the bank's file: its bus's
@@ -254,9 +397,10 @@ export function pressVoices({ sounds, bank, calls }, rnd) {
   };
 }
 
-// a press's voice drawn at its own pitch with its envelope, as far as it sounds
-export function pressFrames({ pitch, adsr1, adsr2, off }, bytes) {
-  const frames = lasting(bytes, pitch, adsr1, adsr2, off);
+// a press's voice drawn at its own pitch with its envelope, as far as it sounds or to its cut
+export function pressFrames({ pitch, adsr1, adsr2, off, cut = null }, bytes) {
+  const lasts = lasting(bytes, pitch, adsr1, adsr2, off);
+  const frames = lasts === null ? cut : cut === null ? lasts : Math.min(lasts, cut);
   if (frames === null) throw new Error("a voice that never ends, pressed with no key-off");
   return heard(bytes, pitch, adsr1, adsr2, frames, 0, off);
 }
@@ -286,8 +430,6 @@ export function voices(heard, sounds, bank) {
 export const bodyBuffer = (bytes) => buffer(grid(bytes, SOUND_GRID), HERTZ);
 
 const EFFECTS = "effects"; // the bus the objects' sounds play on
-const BLANKS = 2; // the vertical blanks to a tick of the engine's
-const BLANK = HERTZ / (BLANKS * LOGIC_FPS); // the frames the SPU gives from one blank to the next
 
 // the effects' voices as the passes keep them: the library's pool for an index's game, the blank it
 // began at and the tick it is blanked through, and by its place each voice keyed there and neither

@@ -1,5 +1,5 @@
-// How each game voices an effect's row, which voice of the library's a tone is given, and what a
-// browser plays of a voice.
+// How each game voices an effect's row and a sequence's note, which voice of the library's a tone is
+// given, and what a browser plays of a voice.
 
 import { SOUND_GRID } from "../config.js";
 import { FASTEST, HERTZ } from "./spu.js";
@@ -85,20 +85,24 @@ export function repitch(note, fine, tone) {
 // [the semitones, the 128ths of one above them] of a pitch in 128ths of a semitone
 export const bend = (to) => (to >= 0 ? [to >> 7, to & 127] : [~(-to >> 7), (to - 1) & 127]);
 
-// [the left, the right] a game keys a tone's voice at, its bank and program whole and centred
-export function sides(game, volume, pan, tone) {
+// [the left, the right] a game keys a tone's voice at, its bank and program whole and centred, a
+// sequence's note through the sequence's two volumes and squared in either game
+export function sides(game, volume, pan, tone, two = null) {
   // whole, the fullest being 127 times 129
   const level = (signed(game, volume) * FULL) / WHOLE;
   const through = level * WHOLE * signed(game, tone.volume);
-  let left = Math.floor((through >>> 0) / (WHOLE * WHOLE)),
-    right = left;
+  const own = Math.floor((through >>> 0) / (WHOLE * WHOLE));
+  let [left, right] = two
+    ? two.map((side) => Math.floor(((own * side) >>> 0) / WHOLE))
+    : [own, own];
   for (const across of [tone.pan, pan]) {
     if (across < CENTRE) right = Math.floor((right * across) / (CENTRE - 1));
     else left = Math.floor(((left * (127 - across)) >>> 0) / (CENTRE - 1));
   }
-  const kept = build(game).squared
-    ? (side) => Math.floor(((side * side) >>> 0) / FULL) & 0xffff
-    : (side) => side & 0xffff;
+  const kept =
+    build(game).squared || two
+      ? (side) => Math.floor(((side * side) >>> 0) / FULL) & 0xffff
+      : (side) => side & 0xffff;
   return [kept(left), kept(right)];
 }
 
@@ -179,6 +183,29 @@ export function keyedSides(sounds, effect, bank, left, right, to = null) {
   return voiced(game, sounds.sounds[effect], bank, held, to);
 }
 
+// the voices the library's key-on of a sequence's note keys in a bank of an index's game, by the
+// bank's file, at its velocity times its channel's volume and its channel's pan, none at no velocity
+export function keyedNote(sounds, bank, { program, note, velocity, pan, channel, left, right }) {
+  const { game } = sounds;
+  build(game);
+  if (!(velocity & 0xffff)) return [];
+  const volume = Math.trunc(((velocity & 0xffff) * s16(channel)) / WHOLE) & 0xff;
+  const two = [left & 0xffff, right & 0xffff];
+  return tones({ program, note }, bank).map((tone) => {
+    const [l, r] = sides(game, volume, pan & 0xff, tone, two);
+    return {
+      file: tone.file,
+      pitch: pitch(game, note, tone),
+      left: l,
+      right: r,
+      adsr1: tone.adsr1,
+      adsr2: tone.adsr2,
+      reverb: (tone.mode & REVERB) !== 0,
+      priority: tone.priority,
+    };
+  });
+}
+
 // what a browser plays of a voice: its grid's speed and each side's gain, the game's main volume in
 export function sounded(voice, volume, finer = SOUND_GRID) {
   const over = gain(main(volume));
@@ -192,8 +219,18 @@ export function sounded(voice, volume, finer = SOUND_GRID) {
 const VOICES = 24; // the voices the library is set up with
 const ROUND = 16; // the blanks the library counts to a round
 export const SOUNDING = 0x7fff; // the level a voice is taken to stand at as it is keyed
+export const EFFECT = 0x21; // the kind of voice the library's own key-on keys, an effect's
+const UNKEYED = -1; // the kind of voice the voices' set-up leaves
 
-const idle = () => ({ on: false, level: 0, priority: 0, age: VOICES });
+const idle = () => ({
+  on: false,
+  level: 0,
+  priority: 0,
+  age: VOICES,
+  kind: UNKEYED,
+  program: 0,
+  note: 0,
+});
 
 // the voices of an index's game as the library's set-up leaves them, for a caller to keep
 export function pool(sounds) {
@@ -207,9 +244,10 @@ export function pool(sounds) {
   };
 }
 
-// the place of the voice a pool gives a tone of a priority, keyed on, or null: the first off and
-// silent, else of those that rank no higher the lowest in priority, then in level, then the oldest
-export function allot(kept, priority) {
+// the place of the voice a pool gives a tone of a priority, keyed on under a kind, a program and a
+// note, or null: the first off and silent, else of those that rank no higher the lowest in priority,
+// then in level, then the oldest
+export function allot(kept, priority, keyed = { kind: EFFECT }) {
   const read = signed(kept.game, priority);
   const free = kept.voices.filter((_, place) => !((kept.reserved >> place) & 1));
   let given = null,
@@ -231,7 +269,9 @@ export function allot(kept, priority) {
   }
   if (!given) return null;
   for (const voice of free) voice.age = (voice.age + 1) & 0xffff;
-  Object.assign(given, { on: true, level: SOUNDING, priority: read, age: 0 });
+  const { kind, program = 0, note = 0 } = keyed;
+  Object.assign(given, { on: true, level: SOUNDING, priority: read, age: 0, kind: s16(kind) });
+  Object.assign(given, { program: s16(program), note });
   const place = kept.voices.indexOf(given);
   kept.silent = kept.silent.map((seen) => seen & ~(1 << place));
   return place;
@@ -242,6 +282,27 @@ export function off(kept, place) {
   if ((place & 0xffff) >= VOICES) return -1;
   kept.voices[place & 0xffff].on = false;
   return 0;
+}
+
+// the library's key-off of a note, every voice keyed under its kind, program and note: the places
+export function offNote(kept, kind, program, note) {
+  const keyed = (voice) =>
+    voice.kind === s16(kind) && voice.program === s16(program) && voice.note === (note & 0xffff);
+  return offEvery(kept, keyed);
+}
+
+// the library's key-off of a sequence's voices, every voice keyed under its kind: the places
+export const offKind = (kept, kind) => offEvery(kept, (voice) => voice.kind === s16(kind));
+
+function offEvery(kept, keyed) {
+  const out = [];
+  kept.voices.forEach((voice, place) => {
+    if (!((kept.reserved >> place) & 1) && keyed(voice)) {
+      voice.on = false;
+      out.push(place);
+    }
+  });
+  return out;
 }
 
 // the game's stop of the voices of a mask, each keyed off by its place

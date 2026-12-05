@@ -5,11 +5,12 @@ import { readFileSync } from "node:fs";
 import {
   pressFrames,
   pressReverb,
+  pressSequence,
   pressVoices,
   pressed,
   voices,
 } from "../../public/js/chrome/soundmix.js";
-import { PREVIEW_GAIN, REVERB_GAIN } from "../../public/js/config.js";
+import { LOGIC_FPS, PREVIEW_GAIN, REVERB_GAIN } from "../../public/js/config.js";
 import { heard, lasting } from "../../public/js/engine/spu.js";
 import { keyedSides, sounded, tones } from "../../public/js/engine/voice.js";
 import { isDemoPath } from "../../public/js/model/demo.js";
@@ -498,4 +499,165 @@ test("soundmix: a press of a sound at a record's field takes the default a card 
   const lines = pressLines({ AO: { HintFly: { sounds: [entry] } } }).map(JSON.parse);
   assert.ok(lines.length);
   for (const line of lines) assert.deepEqual(line[5], [[127, 222]], line[3]);
+});
+
+// sequences made up, played in Oddysee's Stock Yards bank: a note of four tones, two of one tone
+// sharing a body, one keyed off in the blank it is keyed in, one of a body that goes round and a burst
+// of 26 more that fills the pool, keyed off a blank after its last, then two more once the pool has let
+// its voices go; a loop of two notes; and the burst keyed off in the blank its last note took a
+// sounding voice's place in
+const TUNES = {
+  tune: "705145530000000101e007a120040200c00200c10400c20900c30d00c40c00903c641091247010912570109227500092270010933c7f1094285a0494295b04942a5c04942c5d0494285e0494295f04942a6004942c61049428620494296304942a6404942c65049428660494296704942a6804942c690494286a0494296b04942a6c04942c6d0494286e0494296f04942a7004942c71049428720494297310903c00009124000091250000933c00029428000294290002942a0002942c00029428000294290002942a0002942c00029428000294290002942a0002942c00029428000294290002942a0002942c00029428000294290002942a0002942c00029428000294290002942a0002942c000294280002942900836091246410912664409124000091260000ff2f0000",
+  loop: "705145530000000101e007a120040200c10400912464289124000091265a2891260000ff2f0000",
+  refused:
+    "705145530000000101e007a120040200c00200c10400c20900c30d00c40c00903c641091247010912570109227500092270010933c7f1094285a0494295b04942a5c04942c5d0494285e0494295f04942a6004942c61049428620494296304942a6404942c65049428660494296704942a6804942c690494286a0494296b04942a6c04942c6d0494286e0494296f04942a7004942c71049428720494297304903c00009124000091250000933c00029428000294290002942a0002942c00029428000294290002942a0002942c00029428000294290002942a0002942c00029428000294290002942a0002942c00029428000294290002942a0002942c00029428000294290002942a0002942c000294280002942900836091246410912664409124000091260000ff2f0000",
+};
+// [how many voices a press of each plays, the digest of a line a voice]
+const SEQUENCED = {
+  tune: [35, "10aa9d4e32e581783afdd02685b5d7a9cfc91a39"],
+  loop: [13, "839a639c42f36bcce33afaebfab65f3b73cb10f5"],
+};
+
+test("soundmix: a press of a sequence keys each tone of each note in the place a pool of its own gives it at the blank the sequencer keys it at, keyed off at its note's key-off or the sequence's and cut where a later tone takes its place, as the console does", () => {
+  const bank = BANKS.AO.E1SNDFX;
+  const held = new Map(bank.tones.map(({ file }) => [file, bytesOf(file)]));
+  const played = (name, call) =>
+    pressSequence(INDEXES.AO, bank, Buffer.from(TUNES[name], "hex"), call, held).map((v) =>
+      JSON.stringify([...Object.values(v), pressFrames(v, held.get(v.file)).length]),
+    );
+  for (const [name, call] of [
+    ["tune", { sides: [127, 127], repeat: 1 }],
+    ["loop", { sides: [5, 200], repeat: 0, hold: 15 }],
+  ]) {
+    const lines = played(name, call);
+    const sha = createHash("sha1").update(lines.join("\n")).digest("hex");
+    assert.deepEqual([lines.length, sha], SEQUENCED[name], name);
+  }
+  assert.throws(
+    () => played("refused", { sides: [127, 127], repeat: 1 }),
+    /a note keyed off in the blank it took a sounding voice's place in/,
+  );
+});
+
+test("soundmix: a press refuses a sequence played past the minute it follows a sequence through, and plays one stopped at its end", () => {
+  const bank = BANKS.AO.E1SNDFX;
+  const held = new Map(bank.tones.map(({ file }) => [file, bytesOf(file)]));
+  const loop = Buffer.from(TUNES.loop, "hex");
+  const ticks = 60 * LOGIC_FPS;
+  const held_ = (hold) => ({ sides: [127, 127], repeat: 0, hold });
+  assert.ok(pressSequence(INDEXES.AO, bank, loop, held_(ticks), held).length > 0);
+  assert.throws(
+    () => pressSequence(INDEXES.AO, bank, loop, held_(ticks + 1), held),
+    /a sequence that plays past a minute/,
+  );
+});
+
+// a bank made up for the rules of a press's pool that no shipped bank shows, a sequence a rule: the
+// bodies, [blocks, whether it goes round]; a plain tone and each tone's body and what sets it apart
+// from the plain one; the tones each program and note keys, a tone and how many of it; and each
+// sequence's events, [the blank of the chunk's, the channel, what, its byte], 16 ticks a blank
+// prettier-ignore
+const MADE = {
+  "bodies": {
+    "short": [4, false],
+    "round": [4, true],
+    "long": [105, false],
+    "fit": [56, false]
+  },
+  "plain": {"priority": 0, "mode": 0, "volume": 127, "pan": 64, "centre": 60, "shift": 0, "adsr1": 15, "adsr2": 8138},
+  "tones": {
+    "holder": ["round", {"priority": 40}],
+    "filler": ["round", {"priority": 50}],
+    "low": ["short", {"priority": 20}],
+    "high": ["short", {"priority": 30}],
+    "brief": ["short", {"priority": 30}],
+    "ending": ["long", {"priority": 60, "adsr2": 8148}],
+    "fitted": ["fit", {"priority": 60, "adsr2": 8148}],
+    "taker": ["short", {"priority": 45}],
+    "falling": ["round", {"priority": 30, "adsr1": 16}],
+    "rising": ["round", {"priority": 30, "adsr1": 12815, "adsr2": 8128}],
+    "chooser": ["short", {"priority": 35}]
+  },
+  "keys": {
+    "0/60": [["holder", 22]],
+    "1/60": [["filler", 1]],
+    "2/60": [["low", 1], ["high", 1]],
+    "3/60": [["brief", 1]],
+    "4/60": [["brief", 1]],
+    "5/60": [["ending", 1]],
+    "6/60": [["taker", 1]],
+    "7/61": [["fitted", 1]],
+    "8/60": [["falling", 1]],
+    "9/60": [["rising", 1]],
+    "10/60": [["chooser", 1]]
+  },
+  "sequences": {
+    "cut": [[0, 0, "program", 0], [0, 1, "program", 1], [0, 2, "program", 2], [0, 0, "on", 60], [0, 1, "on", 60], [2, 2, "on", 60], [3, 2, "off", 60], [5, 0, "off", 60]],
+    "unkeyed": [[0, 0, "program", 0], [0, 1, "program", 1], [0, 2, "program", 3], [0, 3, "program", 4], [0, 0, "on", 60], [0, 1, "on", 60], [2, 2, "on", 60], [3, 2, "off", 60], [10, 3, "on", 60], [10, 3, "off", 60], [12, 3, "on", 60], [14, 3, "off", 60], [16, 0, "off", 60]],
+    "late": [[0, 0, "program", 0], [0, 1, "program", 1], [0, 2, "program", 5], [0, 3, "program", 6], [0, 0, "on", 60], [0, 1, "on", 60], [2, 2, "on", 60], [3, 2, "off", 60], [6, 3, "on", 60], [7, 3, "off", 60], [9, 0, "off", 60]],
+    "end": [[0, 0, "program", 0], [0, 1, "program", 1], [0, 2, "program", 7], [0, 3, "program", 6], [0, 0, "on", 60], [0, 1, "on", 60], [2, 2, "on", 61], [3, 2, "off", 61], [5, 3, "on", 60], [6, 3, "off", 60], [8, 0, "off", 60]],
+    "release": [[0, 0, "program", 0], [0, 2, "program", 8], [0, 3, "program", 9], [0, 4, "program", 10], [0, 0, "on", 60], [2, 2, "on", 60], [2, 3, "on", 60], [3, 2, "off", 60], [4, 4, "on", 60], [5, 4, "off", 60], [7, 0, "off", 60]]
+  }
+};
+// [how many voices a press of each plays, the digest of a line a voice]
+const EDGED = {
+  cut: [24, "8d5b206025470b30d87a6780519645dc7f3e8983"],
+  unkeyed: [25, "04abcec6474d884cd72a3d553feef77201a5c5e5"],
+  late: [25, "daf7c4cf7b26984a65a5fa2b86e569ac9c4d7945"],
+  end: [25, "dae0ad8d78a67befae3d6117d21cd03de8e500c2"],
+  release: [25, "ab7c6a847325b2bec0196305682f77ef9004a680"],
+};
+
+const vlq = (n) => {
+  const out = [n & 0x7f];
+  for (n >>= 7; n; n >>= 7) out.unshift(0x80 | (n & 0x7f));
+  return out;
+};
+// a body made up of blocks of the same fourteen bytes, ending, or going round to its first
+const madeBody = ([blocks, round]) =>
+  Uint8Array.from({ length: blocks * 16 }, (_, at) => {
+    const [n, k] = [Math.floor(at / 16), at % 16];
+    if (k > 1) return k - 1;
+    if (k === 0) return 0;
+    return (n === 0 && round ? 4 : 0) | (n === blocks - 1 ? (round ? 3 : 1) : 0);
+  });
+// a sequence's chunk at a resolution of 480 and 120 beats a minute, each event's delta after it
+const madeChunk = (events) =>
+  Uint8Array.from([
+    ...Buffer.from("pQES"),
+    ...[0, 0, 0, 1, 0x01, 0xe0, 0x07, 0xa1, 0x20, 4, 2, 0],
+    ...events.flatMap(([blank, channel, what, byte], at) => [
+      ...(what === "program"
+        ? [0xc0 | channel, byte]
+        : [0x90 | channel, byte, what === "on" ? 100 : 0]),
+      ...vlq(at + 1 < events.length ? (events[at + 1][0] - blank) * 16 : 0),
+    ]),
+    ...[0xff, 0x2f, 0, 0],
+  ]);
+
+test("soundmix: in a press of a sequence a tone cut where it is keyed is left out, a note never keyed on leaves the voice it would have taken uncut for the next tone of its place to cut, and a place is told free or taken by the level the SPU reports a blank behind, to its body's end and from its key-off's two frames", () => {
+  const names = Object.keys(MADE.tones);
+  const bank = {
+    tones: names.map((name) => {
+      const [body, apart] = MADE.tones[name];
+      return { ...MADE.plain, ...apart, file: `made/${body}.vb` };
+    }),
+    keys: Object.fromEntries(
+      Object.entries(MADE.keys).map(([key, held]) => [
+        key,
+        held.flatMap(([name, count]) => Array(count).fill(names.indexOf(name))),
+      ]),
+    ),
+  };
+  const held = new Map(
+    Object.entries(MADE.bodies).map(([name, body]) => [`made/${name}.vb`, madeBody(body)]),
+  );
+  for (const [name, events] of Object.entries(MADE.sequences)) {
+    const call = { sides: [127, 127], repeat: 1 };
+    const lines = pressSequence(INDEXES.AO, bank, madeChunk(events), call, held).map((v) =>
+      JSON.stringify([...Object.values(v), pressFrames(v, held.get(v.file)).length]),
+    );
+    const sha = createHash("sha1").update(lines.join("\n")).digest("hex");
+    assert.deepEqual([lines.length, sha], EDGED[name], name);
+  }
 });

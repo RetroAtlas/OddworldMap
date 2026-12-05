@@ -86,15 +86,16 @@ GRID = 4                            # the frames to a sample the viewer draws a 
 WHOLE = 127                         # a volume that lowers nothing
 NONE, ROLLED = (0, 0), (0, 1)       # the ends of a pitch a player changes no voice at, and ends it rolls between
 
-Tables = collections.namedtuple("Tables", "game volume effects bodies")
+Tables = collections.namedtuple("Tables", "game volume effects bodies keys", defaults=({},))
 
 
 def committed(game_key):
     """the tables the viewer ships for a game: its main volume, each sound's
     row with the tones its index and its banks' files have it key by bank,
     none in a bank it is silent in, and the bodies those name, a sequence
-    being no row. The index and every bank's file are to say they are the
-    game's, and a file the bank its index names it for"""
+    being no row; and each bank's tones by the program and note that key
+    them, as its file lists them. The index and every bank's file are to say
+    they are the game's, and a file the bank its index names it for"""
     doc = json.loads((SITE / GAMES[game_key]["sounds_file"]).read_text())
     if doc.get("format") != FORMAT:
         raise ValueError(f"the index the site ships for {game_key} is of format {doc.get('format')}, not {FORMAT}")
@@ -115,7 +116,9 @@ def committed(game_key):
         toned = {name: [banks[name]["tones"][at] for at in banks[name]["keys"][key]] for name in held["in"]}
         effects[word] = row, dict(sorted({**toned, **{name: [] for name in held["silent"]}}.items()))
     files = dict.fromkeys(tone["file"] for _, banks in effects.values() for tones in banks.values() for tone in tones)
-    return Tables(game_key, doc["volume"], effects, {file: (SITE / file).read_bytes() for file in sorted(files)})
+    keys = {name: {key: [held["tones"][at] for at in places] for key, places in held["keys"].items()}
+            for name, held in banks.items()}
+    return Tables(game_key, doc["volume"], effects, {file: (SITE / file).read_bytes() for file in sorted(files)}, keys)
 
 
 def bank(row, tones):
@@ -168,6 +171,21 @@ def call(tables, word, name, volume=0, to=None, finer=GRID, half=False, sides=No
              "adsr1": keyed.adsr1, "adsr2": keyed.adsr2, "reverb": bool(world.reverb >> index & 1),
              "priority": keyed.priority, **played(keyed, tables.volume, finer)}
             for index, keyed in enumerate(world.voices) if mask != -1 and mask >> index & 1]
+
+
+def note(tables, name, program, key, velocity, pan, channel, left, right, finer=GRID):
+    """the voices the library's key-on of a sequence's note keys in a bank, in the key-on's order, at a
+    velocity and its channel's pan and volume, through the sequence's two volumes, as the bank's file lists
+    the tones its program and note key, in a library that sounds nothing else"""
+    toned = tables.keys[name].get(f"{program}/{key}", [])
+    row = Effect("", 0, program, key, 0, 0, 0)
+    world = voice.World(tables.game, ())
+    world.open(bank(row, ()))
+    mask = world.key_on_note(0, world.open(bank(row, toned)), program, key, velocity, pan, channel, left, right)
+    return [{"file": toned[keyed.slot]["file"], "pitch": keyed.pitch, "left": keyed.left, "right": keyed.right,
+             "adsr1": keyed.adsr1, "adsr2": keyed.adsr2, "reverb": bool(world.reverb >> index & 1),
+             "priority": keyed.priority, **played(keyed, tables.volume, finer)}
+            for index, keyed in enumerate(world.voices) if mask > 0 and mask >> index & 1]
 
 
 def calls(tables, word, name, volumes=(0,), pitches=(None,), finer=GRID, half=False, sides=None):

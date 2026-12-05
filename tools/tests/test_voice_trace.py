@@ -169,6 +169,21 @@ class Trace(unittest.TestCase):
         self.assertEqual([made["voices"] for made in got["calls"]],
                          [voice_trace.call(theirs, "Bell", "ONE", to=to, sides=(60, 10)) for to in (None, 16)])
 
+    def test_a_note_is_the_librarys_key_on_of_the_tones_its_banks_file_lists_for_its_program_and_note(self):
+        keyed = voice_trace.Tables("AO", 100, {}, {}, {"ONE": {"5/60": ONE}})
+
+        def told(game, *asked, note=60):
+            return [(held["file"], held["pitch"], held["left"], held["right"], held["reverb"], held["priority"])
+                    for held in voice_trace.note(keyed._replace(game=game), "ONE", 5, note, *asked)]
+        self.assertEqual(told("AO", 100, 64, 127, 127, 127), [("sounds/zz/a.vb", 4096, 10157, 10157, True, 3),
+                                                              ("sounds/zz/b.vb", 2161, 6297, 634, False, 9)])
+        self.assertEqual(told("AO", 100, 64, 127, 0, 127)[0][2:4], (0, 10157))
+        self.assertEqual(told("AO", 100, 0, 64, 127, 127)[0][2:4], (2539, 0))
+        self.assertEqual(told("AE", 100, 64, 127, 127, 127)[1][1:4], (2048, 6297, 634))
+        self.assertEqual(told("AO", 0, 64, 127, 127, 127), [])
+        self.assertEqual(told("AO", 100, 64, 127, 127, 127, note=61), [])
+        self.assertEqual(voice_trace.note(keyed, "ONE", 5, 60, 100, 64, 127, 127, 127, finer=2)[0]["rate"], 2.0)
+
     def test_samples_are_told_by_their_count_their_digest_the_first_that_sounds_and_their_ends(self):
         self.assertEqual(voice_trace.told([0, 0, 5, -3, 7]), {
             "count": 5, "digest": "3c2fe7db7e6bc10cc83c100f20c2e63614a67d33", "sounds": 2, "first": [5, -3, 7],
@@ -254,6 +269,10 @@ class Trace(unittest.TestCase):
         self.assertEqual(list(shipped.bodies),
                          sorted(f"sounds/ao/{body.name}" for body in (voice_trace.SITE / "sounds" / "ao").glob("*.vb")))
         self.assertEqual(banks["MLSNDFX"][0]["file"], "sounds/ao/70dce2fd71b6.vb")
+        held = json.loads((voice_trace.SITE / index["banks"]["E1SNDFX"]).read_text())
+        self.assertEqual(list(shipped.keys), list(index["banks"]))
+        self.assertEqual(shipped.keys["E1SNDFX"]["2/60"], [held["tones"][at] for at in held["keys"]["2/60"]])
+        self.assertEqual(len(shipped.keys["E1SNDFX"]["2/60"]), 4)
 
     def test_a_sweep_of_each_games_shipped_tables_keys_a_voice_for_every_tone_listed_by_its_own_build(self):
         for game_key in sorted(voice_trace.GAMES):

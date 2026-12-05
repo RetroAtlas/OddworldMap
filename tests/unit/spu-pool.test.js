@@ -1,7 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { SOUNDING, allot, blank, off, pool, stop } from "../../public/js/engine/voice.js";
+import {
+  SOUNDING,
+  allot,
+  blank,
+  off,
+  offKind,
+  offNote,
+  pool,
+  stop,
+} from "../../public/js/engine/voice.js";
 
 // the SHA-1 of numbers written out with commas between
 const digest = (words) => createHash("sha1").update(words.join(",")).digest("hex");
@@ -11,11 +20,13 @@ const told = (kept) =>
   kept.voices.flatMap((voice) => [voice.on ? 1 : 0, voice.level, voice.priority, voice.age]);
 
 // a pool of a game's with voices stood by hand, put through steps: [the pool, what each step answers].
-// A step is a tone's priority, answered by the place it was given; `x` and a place, the library's
-// key-off of the voice there, answered too; `s` and in hexadecimal a mask, the game's stop of its
-// voices; or a blank: `~` and in hexadecimal the voices it finds sounding, a bit each, the rest
-// silent, then `@` and their level where it is not the one a voice is keyed at, then `*` and how many
-// such blanks run
+// A step is a tone's priority, answered by the place it was given, after `@` the kind, the program and
+// the note it is keyed under; `x` and a place, the library's key-off of the voice there, answered too;
+// `n` and a kind, a program and a note, its key-off of the note, answered by how many voices it keys
+// off; `k` and a kind, its key-off of a sequence's voices; `m` and in hexadecimal a mask, the voices
+// kept from the library from then on; `s` and in hexadecimal a mask, the game's stop of its voices; or
+// a blank: `~` and in hexadecimal the voices it finds sounding, a bit each, the rest silent, then `@`
+// and their level where it is not the one a voice is keyed at, then `*` and how many such blanks run
 function run(game, mask, rest, stood, steps) {
   const kept = pool({ game });
   if (mask) kept.reserved = mask;
@@ -28,9 +39,17 @@ function run(game, mask, rest, stood, steps) {
   const given = [];
   for (const step of steps.split(" ")) {
     const [, sounding, level, times] = /^~([0-9a-f]+)(?:@(\d+))?(?:\*(\d+))?$/.exec(step) ?? [];
+    const [priority, kind, program, note] = step.split(/[@/]/).map(Number);
     if (step[0] === "x") given.push(off(kept, Number(step.slice(1))));
+    else if (step[0] === "n")
+      given.push(offNote(kept, ...step.slice(1).split("/").map(Number)).length);
+    else if (step[0] === "k") offKind(kept, Number(step.slice(1)));
+    else if (step[0] === "m") kept.reserved = parseInt(step.slice(1), 16);
     else if (step[0] === "s") stop(kept, parseInt(step.slice(1), 16));
-    else if (sounding === undefined) given.push(allot(kept, Number(step)));
+    else if (sounding === undefined)
+      given.push(
+        step.includes("@") ? allot(kept, priority, { kind, program, note }) : allot(kept, priority),
+      );
     else
       for (let n = 0; n < Number(times ?? 1); n++)
         blank(
@@ -48,6 +67,61 @@ function run(game, mask, rest, stood, steps) {
 // each its place and those four, end to end, the steps, what each step answers, the voices left on, a
 // bit each, and the digest of every voice]
 const RUNS = [
+  [
+    "a key-off of a note keys off every voice keyed under its kind, its program and its note",
+    "AO",
+    0,
+    null,
+    [],
+    "5@0/64/60 5@0/64/60 5@0/65/60 5@1/64/60 7@0/66/61 n0/64/60 ~1f",
+    [0, 1, 2, 3, 4, 2],
+    28,
+    "5651bf66f0bc7c1401f6f5a811ebcbb82456c6aa",
+  ],
+  [
+    "a key-off of a note tells a kind, a program and a note by their low sixteen bits",
+    "AE",
+    0,
+    null,
+    [],
+    "5@0/64/60 5@256/64/60 n256/65600/60 n0/64/65596 n0/64/60",
+    [0, 1, 1, 1, 1],
+    0,
+    "f7fb341d10ba96e6c0a472072df2479bb8924138",
+  ],
+  [
+    "a key-off of a sequence's voices keys off every voice keyed under its kind, by its low sixteen bits",
+    "AO",
+    0,
+    null,
+    [],
+    "5@0/64/60 5@256/64/61 5@1/64/62 5 k0 ~f k65792",
+    [0, 1, 2, 3],
+    12,
+    "10c3498ecdfef36e6263bb7b1ef01a93fa63e553",
+  ],
+  [
+    "a voice keeps the kind and the program it is keyed under by their low sixteen bits, so that a key-off by those finds it",
+    "AO",
+    0,
+    null,
+    [],
+    "5@65536/64/60 5@0/65600/60 k0 n0/64/60",
+    [0, 1, 2],
+    0,
+    "f7fb341d10ba96e6c0a472072df2479bb8924138",
+  ],
+  [
+    "Exoddus's key-offs of a note and of a sequence's voices pass over the voices kept from the library",
+    "AE",
+    0,
+    null,
+    [],
+    "5@0/64/60 5@0/64/60 5@3/64/60 m5 n0/64/60 k3 ~7",
+    [0, 1, 2, 1],
+    5,
+    "65a828151f89e7866416d83ac3fb0905e7b65a06",
+  ],
   [
     "a pool as the set-up leaves it gives its voices in their order",
     "AO",

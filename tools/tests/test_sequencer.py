@@ -227,6 +227,18 @@ class Events(unittest.TestCase):
             self.assertEqual(sequencer.varlen(b"\xaa" + vlq(n) + b"\x55", 1), (n, 1 + len(vlq(n))), n)
 
 
+class RunOut(unittest.TestCase):
+    def test_a_sequence_whose_bytes_end_before_its_track_does_is_refused_at_its_open_or_as_it_plays(self):
+        cut = sequencer.chunk(sequencer.notes(2))[:-4]
+        with self.assertRaisesRegex(sequencer.Refused, "^a sequence whose bytes end before its track does"):
+            sequencer.Sequence("AO", cut[:12])
+        seq = sequencer.Sequence("AO", cut)
+        seq.play(1)
+        with self.assertRaisesRegex(sequencer.Refused, "^a sequence whose bytes end before its track does"):
+            for _ in range(4000):
+                seq.tick()
+
+
 class ByHand(unittest.TestCase):
     def test_the_chunks_made_up_are_the_same_every_time_and_the_model_refuses_each_as_its_chunk_says(self):
         made = list(sequencer.by_hand())

@@ -13,10 +13,11 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).res
 
 import hintfly_trace  # noqa: E402
 import lcd_trace  # noqa: E402
+import pressing  # noqa: E402
 import reverb_trace  # noqa: E402
 import voice_trace  # noqa: E402
 from literals import Literals, digest, heard_to_end, js, lasting, tones  # noqa: E402
-from oddmap import sounds, spu, voice  # noqa: E402
+from oddmap import sequencer, sounds, spu, voice  # noqa: E402
 from oddmap.paths import ROOT  # noqa: E402
 
 TICKS = 30                          # the engine's ticks a second, which a held call's frames count
@@ -360,6 +361,59 @@ class PortLiterals(Literals):
                                           if bank in doc["banks"]}, game)
             mains[game] = f"0x{voice.main(doc['volume']):x} / 0x4000"
         self.stands(self.press, f"const MAINS = {{AO: {mains['AO']}, AE: {mains['AE']}}};")
+
+    def test_the_voices_the_test_has_a_press_of_a_sequence_play_are_the_models(self):
+        self.stands(self.press, "const played = (name, call) => pressSequence(INDEXES.AO, bank, "
+                    'Buffer.from(TUNES[name], "hex"), call, held).map((v) => JSON.stringify([...Object.values(v), '
+                    "pressFrames(v, held.get(v.file)).length]));")
+        tunes = dict(re.findall(r'(\w+): "([0-9a-f]+)"', self.one(self.press, r"const TUNES = \{([^{}]*)\};")))
+        keys = self.games["AO"].keys["E1SNDFX"]
+        bodies = {tone["file"]: (ROOT / "public" / tone["file"]).read_bytes() for held in keys.values()
+                  for tone in held}
+        made = {}
+        for name, sides, repeat, hold in (("tune", [127, 127], 1, None), ("loop", [5, 200], 0, 15)):
+            lines = [js(line) for line in pressing.pressed("AO", keys, self.games["AO"].volume,
+                                                            bytes.fromhex(tunes[name]), sides, repeat, hold, bodies)]
+            made[name] = [len(lines), digest(lines)]
+        self.stands(self.press, f'const SEQUENCED = {{tune: [{made["tune"][0]}, "{made["tune"][1]}"], '
+                    f'loop: [{made["loop"][0]}, "{made["loop"][1]}"]}};')
+        self.stands(self.press, '["tune", {sides: [127, 127], repeat: 1}], ["loop", {sides: [5, 200], repeat: 0, '
+                    "hold: 15}]]) {")
+        with self.assertRaises(ValueError) as refused:
+            pressing.pressed("AO", keys, self.games["AO"].volume, bytes.fromhex(tunes["refused"]), [127, 127], 1,
+                             None, bodies)
+        self.assertIn("a note keyed off in the blank it took a sounding voice's place in", str(refused.exception))
+
+    def test_the_voices_the_test_has_a_press_of_a_sequence_play_in_a_bank_made_up_are_the_models(self):
+        held = (ROOT / "tests" / "unit" / "soundmix-press.test.js").read_text()
+        start = held.index("const MADE = ") + len("const MADE = ")
+        made = json.loads(held[start:held.index("\n};\n", start) + 2])
+        rest = dict(key_min=0, key_max=127, vibrato_width=0, vibrato_time=0, portamento_width=0, portamento_time=0,
+                    bend_min=0, bend_max=0, reserved1=0, reserved2=0, program=0, body=0, reserved3=0, reserved4=0,
+                    reserved5=0, reserved6=0)
+        tones = {name: {**rest, **made["plain"], **apart, "file": f"made/{body}.vb"}
+                 for name, (body, apart) in made["tones"].items()}
+        keys = {key: [tones[name] for name, count in listed for _ in range(count)]
+                for key, listed in made["keys"].items()}
+        bodies = {}
+        for name, (blocks, round_) in made["bodies"].items():
+            bodies[f"made/{name}.vb"] = b"".join(
+                bytes([0, (4 if n == 0 and round_ else 0) | ((3 if round_ else 1) if n == blocks - 1 else 0)])
+                + bytes(range(1, 15)) for n in range(blocks))
+        found = {}
+        for name, events in made["sequences"].items():
+            raw = [((events[at + 1][0] - blank) * 16 if at + 1 < len(events) else 0,
+                    bytes([0xC0 | channel, byte]) if what == "program" else
+                    bytes([0x90 | channel, byte, 100 if what == "on" else 0]))
+                   for at, (blank, channel, what, byte) in enumerate(events)]
+            lines = [js(line) for line in pressing.pressed("AO", keys, 127, sequencer.chunk(raw), [127, 127], 1, None,
+                                                            bodies)]
+            found[name] = f'{name}: [{len(lines)}, "{digest(lines)}"]'
+        self.assertEqual(list(found), ["cut", "unkeyed", "late", "end", "release"])
+        self.stands(self.press, "const EDGED = {" + ", ".join(found.values()) + "};")
+        self.stands(self.press, "const call = {sides: [127, 127], repeat: 1}; const lines = pressSequence(INDEXES.AO, "
+                    "bank, madeChunk(events), call, held).map((v) => JSON.stringify([...Object.values(v), "
+                    "pressFrames(v, held.get(v.file)).length]));")
 
     def test_the_ticks_the_test_has_a_pass_hear_of_an_lcd_screen_are_the_lcd_screens_models(self):
         made = self.table(self.mix, "for (const [g, short, id, at, name, ticks, last] of ",
