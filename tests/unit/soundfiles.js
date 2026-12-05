@@ -15,6 +15,12 @@ export const FILES = Object.fromEntries(
   ]),
 );
 export const CARDS = pub("soundcards.json");
+// every entry of the shipped catalogue, with its game and type
+export const ENTRIES = Object.entries(CARDS).flatMap(([game, types]) =>
+  Object.entries(types).flatMap(([type, { sounds }]) =>
+    sounds.map((entry) => ({ game, type, entry })),
+  ),
+);
 export const CENSUS = {
   AO: json("tools/data/sound_calls_ao.json"),
   AE: json("tools/data/sound_calls_ae.json"),
