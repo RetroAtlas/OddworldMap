@@ -16,7 +16,7 @@ import lcd_trace  # noqa: E402
 import pressing  # noqa: E402
 import reverb_trace  # noqa: E402
 import voice_trace  # noqa: E402
-from literals import Literals, digest, heard_to_end, js, lasting, tones  # noqa: E402
+from literals import Literals, digest, js, lasting, tones  # noqa: E402
 from oddmap import sequencer, sounds, spu, voice  # noqa: E402
 from oddmap.paths import ROOT  # noqa: E402
 
@@ -203,10 +203,19 @@ class PortLiterals(Literals):
         """[(the effect, the volume, the pitch or None, the sides or None)] a press asks of an entry's calls on
         dice of its own, each volume rolled where it is a roll and then its pitch as the player settles it, or the
         one of its values the next byte names, a call at two sides, a class's routine's among them, with its
-        sides, rolled once for both where they are a roll"""
+        sides, rolled once for both where they are a roll, and a sequence's player its sequence and its sides,
+        none for its table's volume"""
         dice = itertools.cycle(dice)
         out = []
         for call in calls:
+            if "repeat" in call:
+                effect = call["effect"]
+                side = call.get("left", call.get("volume"))
+                one = cls.rolled(*side, dice) if isinstance(side, list) else side
+                sides = None if side is None else [one, one] if "right" not in call or isinstance(call["left"], list) \
+                    else [call["left"], call["right"]]
+                out.append((effect, None, None, sides))
+                continue
             sided = "left" in call
             rolled = sided and isinstance(call["left"], list)
             volume = (call["left"] if rolled else 0) if sided else call["volume"]
@@ -273,12 +282,51 @@ class PortLiterals(Literals):
             return {**call, "hold": values.pop()} if len(values) == 1 else call
         return held
 
-    @classmethod
+    @staticmethod
     @functools.lru_cache(maxsize=None)
-    def drawn(cls, game, file, pitch, adsr1, adsr2, off):
-        """[as many frames as a voice a press draws sounds, by the model, and their digest]"""
-        frames = heard_to_end(cls.games[game].bodies[file], pitch, adsr1, adsr2, off)
-        return [len(frames), spu.digest(frames)]
+    def index(game):
+        """the index the site ships for a game"""
+        return json.loads((ROOT / "public" / voice_trace.GAMES[game]["sounds_file"]).read_text())
+
+    @staticmethod
+    @functools.lru_cache(maxsize=None)
+    def heard(file, pitch, adsr1, adsr2, off, frames):
+        """[how many frames a voice a press draws to its end or its cut is, by the model, and their digest]"""
+        drawn = spu.heard((ROOT / "public" / file).read_bytes(), pitch, adsr1, adsr2, frames, 0, off)
+        return [len(drawn), spu.digest(drawn)]
+
+    @classmethod
+    def voiced(cls, game, bank, asked, calls):
+        """the voices a press of an entry's calls plays in a bank on one library, as the test writes them: a row's
+        call's at full scale as the camera's own screen hears it, a held or re-keyed one's keyed off at its frames,
+        and a sequence's, each drawn by the model to its end or its cut, and none of a call whose effect the index
+        does not carry in the bank"""
+        tables, shipped = cls.games[game], cls.index(game)["sounds"]
+        bodies = {tone["file"]: tables.bodies.get(tone["file"]) or (ROOT / "public" / tone["file"]).read_bytes()
+                  for toned in tables.keys[bank].values() for tone in toned}
+        plays = []
+        for (effect, volume, pitch, sides), call in zip(asked, calls):
+            if bank not in shipped.get(effect, {}).get("in", []):
+                continue
+            at = call.get("tick", 0) * pressing.BLANKS
+            if "repeat" in call:
+                plays.append({"at": at, "body": (ROOT / "public" / shipped[effect]["file"]).read_bytes(),
+                              "sides": sides or [shipped[effect]["volume"]] * 2, "repeat": call["repeat"],
+                              "hold": call.get("hold"), "keys": tables.keys[bank]})
+                continue
+            keyed = call["hold"] if isinstance(call.get("hold"), int) else call.get("rekey")
+            row, banks = tables.effects[effect]
+            plays.append({"at": at, "off_at": None if keyed is None else at + keyed * pressing.BLANKS, "row": row,
+                          "tones": banks[bank], "volume": volume, "pitch": pitch, "sides": sides})
+        over = voice.gain(voice.main(tables.volume))
+        out = []
+        for play, voices in zip(plays, pressing.press(game, plays, bodies)):
+            for file, pitch, left, right, adsr1, adsr2, reverb, start, off, cut, frames in voices:
+                rowed = "row" in play
+                out.append([file, pitch, adsr1, adsr2, off, *cls.heard(file, pitch, adsr1, adsr2, off, frames),
+                            voice.gain(left) * over, voice.gain(right) * over, reverb, *([start] if start else []),
+                            *([cut] if not rowed or cut is not None else [])])
+        return out
 
     @classmethod
     @functools.lru_cache(maxsize=None)
@@ -291,33 +339,32 @@ class PortLiterals(Literals):
             for kind, held in kinds.items():
                 for whole in held["sounds"]:
                     entry = {**whole, "calls": [call for call in whole["calls"] if "effect" in call]}
+                    shipped = cls.index(game)["sounds"]
                     banks = sorted({bank for call in entry["calls"] for effect in sounds.effects_of(call)
-                                    if effect in tables.effects
-                                    for bank, toned in tables.effects[effect][1].items() if toned})
+                                    for bank in ([bank for bank, toned in tables.effects[effect][1].items() if toned]
+                                                 if effect in tables.effects else shipped.get(effect, {}).get("in", []))})
                     rolled = [both for call in entry["calls"] for both in cls.ends(call)]
                     low, high = ([byte for both in rolled for byte in both[end]] for end in (0, 1))
                     for bank in banks:
                         calls = [*map(cls.held_through(game, bank), entry["calls"])]
                         for dice in (low, high) if rolled else ([0],):
                             asked = cls.pressed(calls, dice)
-                            voiced = [[held["file"], held["pitch"], held["adsr1"], held["adsr2"], off,
-                                       *cls.drawn(game, held["file"], held["pitch"], held["adsr1"], held["adsr2"],
-                                                   off), *held["gains"], held["reverb"], *cls.start(call)]
-                                      for (effect, volume, pitch, sides), call in zip(asked, calls)
-                                      for off in [cls.off(call)]
-                                      if bank in tables.effects.get(effect, (None, {}))[1]
-                                      for held in voice_trace.call(tables, effect, bank, volume, pitch, sides=sides)]
                             lines.append(js([game, kind, entry["id"], bank, dice,
-                                             [[sides or volume, pitch] for _, volume, pitch, sides in asked], voiced]))
+                                             [[sides or volume, pitch] for _, volume, pitch, sides in asked],
+                                             cls.voiced(game, bank, asked, calls)]))
         return lines
 
     def test_the_digest_the_test_holds_a_press_of_every_sound_of_the_catalogue_to_is_its_games_models(self):
         self.stands(self.press, 'assert.equal(createHash("sha1").update(lines.join("\\n")).digest("hex"), PRESSED);')
         self.stands(self.press, "const calls = entry.calls.map(heldThrough(game, entry, bank)); ")
         self.stands(self.press, "const voiced = started.map((v) => [v.file, v.pitch, v.adsr1, v.adsr2, v.off, "
-                    "...drawnOf(v), v.left, v.right, v.wet, ...(v.start ? [v.start] : [])]); "
-                    "assert.ok(voiced.every((v) => v[5] !== null), `${game} ${type} ${id} ${bank}: a voice that "
-                    "never ends`); lines.push(JSON.stringify([game, type, id, bank, dice, asked, voiced]));")
+                    "...drawnOf(v), v.left, v.right, v.wet, ...(v.start ? [v.start] : []), "
+                    "...(v.cut === undefined ? [] : [v.cut])]); const where = `${game} ${type} ${id} ${bank}`; "
+                    "assert.ok(voiced.every((v) => v[5] !== null), `${where}: a voice that never ends`); "
+                    "const spans = started.map((v, n) => [v.start ?? 0, (v.start ?? 0) + voiced[n][5]]); "
+                    "assert.ok(atOnce(spans) <= VOICES, `${where}: more voices at once than the library's`); "
+                    "lines.push(JSON.stringify([game, type, id, bank, dice, asked, voiced]));")
+        self.stands(self.press, f"const VOICES = {voice.VOICES};")
         self.stands(self.press, ".filter((path) => !isDemoPath(path) && bankOf(INDEXES[game], lvl, path) === bank) "
                     ".map((path) => (path.section ? `${lvl.short} ender` : lvl.short)));")
         self.stands(self.press, "const values = new Set(keys.filter((key) => Object.hasOwn(hold, key)).map((key) => "

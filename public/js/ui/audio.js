@@ -4,6 +4,7 @@
 const CUT = 0.005; // the seconds a cut voice falls to nothing over
 const EASE = 0.01; // the seconds' constant a bus's level comes to a new one by
 const REST = 0.02; // the seconds a hidden tab's cut voices fall in before its context rests
+export const SLICE = 8; // the milliseconds a press draws its voices for between turns
 export const LEAD = 0.025; // the seconds past the clock a press starts its voices at, past a slow device's callback
 const GESTURES = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
 export const PREVIEW = "preview"; // the one bus a duck leaves sounding
@@ -319,11 +320,13 @@ export function pressList(send) {
 
 const later = () => new Promise((go) => setTimeout(go));
 const after = (ms) => new Promise((go) => setTimeout(go, ms));
+const now = () => performance.now();
 
 // a list's player, over the page's mixer and whether its worklets are in, each voice's bytes and its
 // buffer drawn of them, what a request plays, the reverb made of what it is heard through, the audio
-// session, the turn waited ahead of each voice's draw and a wait of milliseconds: the most a press
-// waits for its reverb past its own draws, and how long a reverb rings on past a press's voices
+// session, the turn waited ahead of a voice's draw once its draws have run a slice of the clock in
+// milliseconds since the last, and a wait of milliseconds: the most a press waits for its reverb past
+// its own draws, and how long a reverb rings on past a press's voices
 export function pressPlayer({
   ready,
   worklets = () => Promise.resolve(false),
@@ -335,6 +338,7 @@ export function pressPlayer({
   online,
   said,
   turn = later,
+  clock = now,
   wait = after,
   bound = 0,
   tail = 0,
@@ -402,17 +406,22 @@ export function pressPlayer({
     said(id, "failed", why);
   }
 
-  // the context woken ahead of any wait, while the gesture that made the request still stands, and the
-  // reverb sent to once the worklets are in, ahead of the bodies' wait and the draws, so that its
-  // network runs by the time the voices start or the press plays dry
+  // the context woken ahead of any wait, while the gesture that made the request still stands, its
+  // voices told at once or, where they wait on files, once those are in, none where one did not come,
+  // and the reverb sent to once the worklets are in, ahead of the bodies' wait and the draws, so that
+  // its network runs by the time the voices start or the press plays dry
   async function sound(id, request) {
     const woken = ready();
     let asking;
     try {
       asking = voicesOf(request);
+      if (typeof asking?.then === "function") asking = await asking;
     } catch {
       return fail(id, "undrawable");
     }
+    if (id !== current) return;
+    if (!asking) return fail(id, online() ? "unloaded" : "offline");
+    if (asking.why) return fail(id, asking.why);
     const landing = asking.voices.map((voice) => bodies(voice));
     const mix = await woken;
     if (!mix) return fail(id, "mute");
@@ -430,9 +439,13 @@ export function pressPlayer({
         return bus.send(through.share, through.key, (context) => reverb(context, through));
       });
     const buffers = [];
+    let since = clock();
     for (const [n, voice] of asking.voices.entries()) {
       const bytes = await landing[n];
-      await turn();
+      if (clock() - since >= SLICE) {
+        await turn();
+        since = clock();
+      }
       if (id !== current) return;
       if (!bytes) return fail(id, online() ? "unloaded" : "offline");
       try {

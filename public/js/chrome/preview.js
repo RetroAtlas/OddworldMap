@@ -3,15 +3,19 @@
 // answering them.
 
 import { REVERB_WAIT_MS } from "../config.js";
+import { refreshSounds } from "../data/data.js";
 import { DORMANT, PROCESSOR } from "../engine/reverb.js";
 import { HERTZ } from "../engine/spu.js";
 import { buffer, pressPlayer, ready, worklets } from "../ui/audio.js";
 import { bytesFor } from "./sound.js";
-import { pressFrames, pressVoices } from "./soundmix.js";
+import { pressFrames, pressTold } from "./soundmix.js";
 
 const rnd = () => Math.floor(Math.random() * 256);
 
 let older = false; // a player handing a file where a voice is due, an older page's module beside this
+
+// what a press plays once what it waits on is in
+const voicesOf = (request) => pressTold(request, rnd, bytesFor, refreshSounds);
 
 // a voice's body's bytes, none where they did not come or are no body
 function bodies(voice) {
@@ -54,7 +58,7 @@ export function initPreview() {
     bodies,
     drawn,
     reverb: network,
-    voicesOf: (request) => pressVoices(request, rnd),
+    voicesOf,
     session: navigator.audioSession ?? null,
     online: () => navigator.onLine !== false,
     said: (id, state, why = null) => {

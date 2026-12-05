@@ -67,68 +67,137 @@ def keyed_off(held, place, at):
         voice_["cutting"]["cut"] = None
 
 
-def pressed(game, keys, volume, body, sides, repeat, hold=None, bodies=None):
-    """[(a voice's file, pitch, sides, envelope words, reverb, start, key-off, cut, and the frames it is drawn
-    for)] of a sequence's press in a bank whose tones by program and note are `keys`, its notes keyed in a
-    library of the model's at the sequence's volumes, each tone of a note a key-on of its own as the library's
-    key-on gives each its voice in turn"""
+class Library(voice.World):
+    """the model's library for a press, keeping the places each key-on gives in the order it gives them, a row's
+    pitch rolled to the one the press settles"""
+    def __init__(self, game):
+        super().__init__(game, ())
+        self.given, self.to = [], None
+
+    def allot(self, priority):
+        place = super().allot(priority)
+        self.given.append(place)
+        return place
+
+    def roll(self, low, high):
+        return self.to
+
+
+ROWS, NOTES = 2, 1                  # the numbers a press opens a row's bank and a note's under
+
+
+def press(game, plays, bodies=None):
+    """[[(a voice's file, pitch, sides, envelope words, reverb, start, key-off, cut, and the frames it is drawn
+    for)] of each call] of a press in a bank, on one library of the model's, each call made at its blank: a row
+    called through the game's player at its volume or its two sides and the pitch the press settles, its tones
+    keyed there and keyed off at its hold, or a sequence started there at its volumes under a kind of its own,
+    the order it is called in, each tone of each note a key-on of its own at the blank the sequencer keys it at,
+    keyed off at its note's key-off or the sequence's; the sequences already playing ticked at a blank ahead of
+    the calls made at it. A call is a dict: a row's `row`, `tones`, `volume`, `pitch` and `sides`, its `at` and
+    `off_at` in blanks, or a sequence's `body`, `sides`, `repeat`, `hold`, `keys` and `at`, its notes keying
+    the tones `keys` lists for their program and note"""
     bodies = bodies or {}
-    seq = sequencer.Sequence(game, body)
-    seq.volumes(*(voice.clamp(s16(side)) for side in sides))
-    seq.play(repeat)
-    world = voice.World(game, ())
+    world = Library(game)
     empty = Effect("", 0, 0, 0, 0, 0, 0)
     world.open(voice_trace.bank(empty, ()))
-    number = world.open(voice_trace.bank(empty, ()))
-    held, out, until, at = {}, [], None if hold is None else hold * BLANKS, 0
-    while seq.flags:
-        if at > MINUTE:
+    world.open(voice_trace.bank(empty, ()))
+    held, made, playing = {}, [[] for _ in plays], []
+
+    def key_on(n, file, place, at, off_at):
+        over = held.get(place)
+        cutting = occupant(over, at + 2)
+        if cutting and cutting["cut"] is None:
+            cutting["cut"] = (at - cutting["at"]) * BLANK
+        keyed = world.voices[place]
+        data = bodies.get(file)
+        form = data and spu.shape(data)
+        end = None if not data or form.repeat else spu.ends(spu.SAMPLES * (form.end + 1), keyed.pitch)
+        one = {"file": file, "pitch": keyed.pitch, "left": keyed.left, "right": keyed.right, "adsr1": keyed.adsr1,
+               "adsr2": keyed.adsr2, "reverb": bool(world.reverb >> place & 1), "at": at, "place": place,
+               "off_at": off_at, "over": over, "cutting": cutting, "end": end,
+               "off": None if off_at is None else (off_at - at) * BLANK, "cut": None, "keyed": False, "ran": 0,
+               "envelope": spu.Envelope(keyed.adsr1, keyed.adsr2)}
+        held[place] = one
+        made[n].append(one)
+
+    def step(sequence, at):
+        seq, n, kind, keys = sequence["seq"], sequence["n"], sequence["kind"], sequence["keys"]
+        if at - sequence["from"] > MINUTE:
             raise ValueError("a sequence that plays past a minute")
-        world.blank([reported(held.get(place), at) for place in range(voice.VOICES)])
-        for call in (seq.stop() if at == until else []) + seq.tick():
+        for call in (seq.stop() if at - sequence["from"] == sequence["until"] else []) + seq.tick():
             if call[0] == "key_on":
                 _, _, _, program, note, velocity, pan = call
                 for tone in keys.get(f"{program}/{note}", []):
-                    world.banks[number] = voice_trace.bank(Effect("", 0, program, note, 0, 0, 0), [tone])
-                    mask = world.key_on_note(KIND, number, program, note, velocity, pan, CHANNEL, seq.left, seq.right)
-                    if mask <= 0:
-                        continue
-                    place = mask.bit_length() - 1
-                    over = held.get(place)
-                    cutting = occupant(over, at + 2)
-                    if cutting and cutting["cut"] is None:
-                        cutting["cut"] = (at - cutting["at"]) * BLANK
-                    keyed = world.voices[place]
-                    data = bodies.get(tone["file"])
-                    form = data and spu.shape(data)
-                    end = None if not data or form.repeat else spu.ends(spu.SAMPLES * (form.end + 1), keyed.pitch)
-                    made = {"file": tone["file"], "pitch": keyed.pitch, "left": keyed.left, "right": keyed.right,
-                            "adsr1": keyed.adsr1, "adsr2": keyed.adsr2, "reverb": bool(world.reverb >> place & 1),
-                            "at": at, "over": over, "cutting": cutting, "end": end, "off": None, "cut": None,
-                            "keyed": False, "ran": 0, "envelope": spu.Envelope(keyed.adsr1, keyed.adsr2)}
-                    held[place] = made
-                    out.append(made)
+                    world.banks[NOTES] = voice_trace.bank(Effect("", 0, program, note, 0, 0, 0), [tone])
+                    mask = world.key_on_note(kind, NOTES, program, note, velocity, pan, CHANNEL, seq.left, seq.right)
+                    if mask > 0:
+                        key_on(n, tone["file"], mask.bit_length() - 1, at, None)
             elif call[0] in ("key_off", "off"):
                 program, note = call[3:5] if call[0] == "key_off" else (None, None)
                 places = [place for place, keyed in enumerate(world.voices) if not world.reserved >> place & 1 and (
-                    keyed.kind == KIND and (call[0] == "off" or (keyed.bank, keyed.program, s16(keyed.note)) ==
-                                            (number, s16(program), note & 0xFFFF)))]
+                    keyed.kind == kind and (call[0] == "off" or (keyed.bank, keyed.program, s16(keyed.note)) ==
+                                            (NOTES, s16(program), note & 0xFFFF)))]
                 if call[0] == "off":
-                    world.key_off_kind(KIND)
+                    world.key_off_kind(kind)
                 else:
-                    world.key_off_note(KIND, number, program, note)
+                    world.key_off_note(kind, NOTES, program, note)
                 for place in places:
                     keyed_off(held, place, at)
+
+    at = 0
+    while any(one["at"] >= at for one in plays) or any(sequence["seq"].flags for sequence in playing):
+        world.blank([reported(held.get(place), at) for place in range(voice.VOICES)])
+        for sequence in playing:
+            if sequence["seq"].flags:
+                step(sequence, at)
+        for one in (one for voiced in made for one in voiced):
+            if one["off_at"] == at and held.get(one["place"]) is one:
+                world.key_off(one["place"])
+        for n, one in enumerate(plays):
+            if one["at"] != at:
+                continue
+            if "row" in one:
+                row, tones = one["row"], one["tones"]
+                world.to, world.given = one["pitch"], []
+                world.banks[ROWS], world.blocks = voice_trace.bank(row, tones), [ROWS]
+                ends = voice_trace.NONE if one["pitch"] is None else voice_trace.ROLLED
+                if one["sides"] is None:
+                    world.play(row, world.asked(row, one["volume"], 0), *ends)
+                else:
+                    world.play_sides(row, *world.asked_sides(*one["sides"], 0), *ends)
+                for place in world.given:
+                    if place is not None:
+                        key_on(n, tones[world.voices[place].slot]["file"], place, at, one["off_at"])
+                continue
+            seq = sequencer.Sequence(game, one["body"])
+            seq.volumes(*(voice.clamp(s16(side)) for side in one["sides"]))
+            seq.play(one["repeat"])
+            sequence = {"seq": seq, "n": n, "kind": KIND + len(playing), "from": at, "keys": one["keys"],
+                        "until": None if one["hold"] is None else one["hold"] * BLANKS}
+            playing.append(sequence)
+            step(sequence, at)
         at += 1
-    lines = []
-    for made in out:
-        if made.get("unkeyed") or made["cut"] == 0:
-            continue
-        data = bodies.get(made["file"])
-        frames = None
-        if data is not None:
-            lasts = lasting(data, made["pitch"], made["adsr1"], made["adsr2"], made["off"])
-            frames = made["cut"] if lasts is None else lasts if made["cut"] is None else min(lasts, made["cut"])
-        lines.append([made["file"], made["pitch"], made["left"], made["right"], made["adsr1"], made["adsr2"],
-                      made["reverb"], made["at"] * BLANK, made["off"], made["cut"], frames])
-    return lines
+    out = []
+    for voiced in made:
+        lines = []
+        for one in voiced:
+            if one.get("unkeyed") or one["cut"] == 0:
+                continue
+            data = bodies.get(one["file"])
+            frames = None
+            if data is not None:
+                lasts = lasting(data, one["pitch"], one["adsr1"], one["adsr2"], one["off"])
+                frames = one["cut"] if lasts is None else lasts if one["cut"] is None else min(lasts, one["cut"])
+            lines.append([one["file"], one["pitch"], one["left"], one["right"], one["adsr1"], one["adsr2"],
+                          one["reverb"], one["at"] * BLANK, one["off"], one["cut"], frames])
+        out.append(lines)
+    return out
+
+
+def pressed(game, keys, volume, body, sides, repeat, hold=None, bodies=None):
+    """[(a voice's file, pitch, sides, envelope words, reverb, start, key-off, cut, and the frames it is drawn
+    for)] of a sequence's press in a bank whose tones by program and note are `keys`, its notes keyed in a
+    library of the model's at the sequence's volumes with nothing else keyed in it, each tone of a note a key-on
+    of its own as the library's key-on gives each its voice in turn"""
+    played = {"at": 0, "body": body, "sides": sides, "repeat": repeat, "hold": hold, "keys": keys}
+    return press(game, [played], bodies)[0]

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { LEAD, pressList, pressPlayer } from "../../public/js/ui/audio.js";
+import { LEAD, SLICE, pressList, pressPlayer } from "../../public/js/ui/audio.js";
 
 const defer = () => {
   let settle;
@@ -13,15 +13,17 @@ const flush = async () => {
 
 // the milliseconds a press waits for its reverb past its draws and its reverb rings on past it
 const BOUND = 250,
-  TAIL = 4000;
+  TAIL = 4000,
+  MANY = 120; // the voices of a long tune's press
 
 // a page's sound in stand-ins that wait to be told, and a list, wired as the page wires them: the
-// worklets in and each reverb running at once, or each when the test says
-function world({ session: refusing = false, arming = false, readying = false } = {}) {
+// worklets in and each reverb running at once, or each when the test says, and every draw waiting its
+// turn, or each taking the milliseconds of the clock the test says
+function world({ session: refusing = false, arming = false, readying = false, drawing = 0 } = {}) {
   const w = { running: false, waking: [], bodies: new Map(), voices: [], ducked: false };
   Object.assign(w, { dry: false, bank: "here" });
   Object.assign(w, { online: true, errors: [], said: [], log: [], turns: [], drawn: [] });
-  Object.assign(w, { sends: [], asked: new Map(), arms: [], readies: [], waits: [] });
+  Object.assign(w, { sends: [], asked: new Map(), arms: [], readies: [], waits: [], telling: [] });
   const session = {
     kept: "auto",
     get type() {
@@ -87,22 +89,29 @@ function world({ session: refusing = false, arming = false, readying = false } =
     w.bodies.set(file, coming);
     return coming.promise;
   };
-  // the first press is heard through a reverb and the second through none
-  const voicesOf = ({ calls }) => {
+  // the first press is heard through a reverb and the second through none, its voices told once a
+  // step says what they wait on is in, or that it did not come
+  const voicesOf = ({ calls, late }) => {
     if (!Array.isArray(calls)) throw new Error("a request of another shape");
     const request = player.inHand();
     const reverb = calls.length === 1 ? { key: w.bank, share: 0.5 } : null;
     w.asked.set(request, reverb);
-    return {
+    const asking = {
       level: 1,
       reverb,
       voices: calls.map((file) => ({ file, request, rate: 1, left: 1, right: 1, wet: !w.dry })),
     };
+    if (!late) return asking;
+    const told = defer();
+    w.telling.push({ ...told, asking });
+    return told.promise;
   };
   let turned = 0; // the voices drawn since the last turn
+  let read = 0; // the clock's milliseconds
   const drawn = (voice, bytes) => {
     if (voice.request !== player.inHand()) w.errors.push("a voice drawn for a request let go");
-    if (turned++) w.errors.push("two voices drawn in one turn");
+    if (!drawing && turned++) w.errors.push("two voices drawn in one turn");
+    read += drawing;
     w.drawn.push(voice.file);
     if (bytes === "broken") throw new Error("a voice that never ends");
     return bytes;
@@ -112,6 +121,7 @@ function world({ session: refusing = false, arming = false, readying = false } =
     w.turns.push(waiting);
     return waiting.promise;
   };
+  const clock = () => (drawing ? read : (read += SLICE));
   let list = null;
   const player = pressPlayer({
     ready,
@@ -119,6 +129,7 @@ function world({ session: refusing = false, arming = false, readying = false } =
     bodies,
     drawn,
     turn,
+    clock,
     wait,
     bound: BOUND,
     tail: TAIL,
@@ -140,7 +151,8 @@ function world({ session: refusing = false, arming = false, readying = false } =
   };
   const steps = {
     pressA: () => list.press("A", { calls: ["a"] }),
-    pressB: () => list.press("B", { calls: ["b", "a"] }),
+    pressB: () => list.press("B", { calls: ["b", "a"], late: true }),
+    pressMany: () => list.press("M", { calls: Array(MANY).fill("a") }),
     close: () => list.stop(),
     hide: () => player.hush(),
     wake: () => {
@@ -151,6 +163,18 @@ function world({ session: refusing = false, arming = false, readying = false } =
     refuse: () => {
       if (!w.waking.length) return false;
       for (const waking of w.waking.splice(0)) waking.settle(null);
+    },
+    tell: () => {
+      if (!w.telling.length) return false;
+      for (const told of w.telling.splice(0)) told.settle(told.asking);
+    },
+    untell: () => {
+      if (!w.telling.length) return false;
+      for (const told of w.telling.splice(0)) told.settle(null);
+    },
+    outdate: () => {
+      if (!w.telling.length) return false;
+      for (const told of w.telling.splice(0)) told.settle({ why: "updated" });
     },
     landA: () => land("a", true),
     landB: () => land("b", true),
@@ -247,6 +271,8 @@ async function explore(depth, names) {
 const STEPS = [
   "pressA",
   "pressB",
+  "tell",
+  "untell",
   "close",
   "hide",
   "wake",
@@ -261,15 +287,16 @@ const STEPS = [
   "ringOut",
 ];
 
-test("press: over every interleaving of two presses, a stop, a hidden tab, a context waking or refusing, bodies landing, failing or landing undrawable, the turns between draws, voices fading or playing out and a tail ringing out, one request sounds at a time and only the one in hand, no voice is drawn for a request let go nor two in a turn, the map's effects are ducked from its first sound until none is in hand, a press sounds through its own reverb, which a stop, a close once it has played out and a hidden tab cut and its playing out leaves ringing, the audio session stands at playback exactly while one is in hand or the tail it left rings, and the list holds what the player holds", async () => {
+test("press: over every interleaving of two presses, the second's voices told late or not at all, a stop, a hidden tab, a context waking or refusing, bodies landing, failing or landing undrawable, the turns between draws, voices fading or playing out and a tail ringing out, one request sounds at a time and only the one in hand, no voice is drawn for a request let go nor two in a turn, the map's effects are ducked from its first sound until none is in hand, a press sounds through its own reverb, which a stop, a close once it has played out and a hidden tab cut and its playing out leaves ringing, the audio session stands at playback exactly while one is in hand or the tail it left rings, and the list holds what the player holds", async () => {
   const { runs, found } = await explore(6, STEPS);
   assert.deepEqual(found, {});
-  assert.equal(runs, 92107);
+  assert.equal(runs, 86166);
 });
 
-test("press: a request answers its list once, playing and then over, or failed with why", async () => {
+test("press: a request answers its list once, playing and then over, or failed with why, a file its voices wait on that did not come among it, and a map updated under it", async () => {
   const W = world();
   W.steps.pressA();
+  await flush();
   W.steps.wake();
   W.steps.landA();
   await flush();
@@ -289,6 +316,9 @@ test("press: a request answers its list once, playing and then over, or failed w
     ["unloaded", ["pressA", "wake", "failA", "turn"]],
     ["offline", ["offline", "pressA", "wake", "failA", "turn"]],
     ["undrawable", ["pressA", "wake", "breakA", "turn"]],
+    ["unloaded", ["pressB", "wake", "untell"]],
+    ["offline", ["offline", "pressB", "untell"]],
+    ["updated", ["pressB", "wake", "outdate"]],
   ]) {
     const F = world();
     for (const step of steps) {
@@ -304,6 +334,9 @@ test("press: a request answers its list once, playing and then over, or failed w
 test("press: a press draws a voice a turn once its bytes are in, and nothing once it is let go", async () => {
   const W = world();
   W.steps.pressB();
+  await flush();
+  W.steps.tell();
+  await flush();
   W.steps.wake();
   W.steps.landA();
   W.steps.landB();
@@ -317,6 +350,9 @@ test("press: a press draws a voice a turn once its bytes are in, and nothing onc
   assert.deepEqual([W.w.drawn, W.w.voices.length], [["b", "a"], 2]);
   const S = world();
   S.steps.pressB();
+  await flush();
+  S.steps.tell();
+  await flush();
   S.steps.wake();
   S.steps.landA();
   S.steps.landB();
@@ -331,9 +367,29 @@ test("press: a press draws a voice a turn once its bytes are in, and nothing onc
   assert.deepEqual(S.w.errors, []);
 });
 
+test("press: a press draws its voices a slice of the clock at a time, waiting a turn between slices and not before each voice, and starts them once all are drawn", async () => {
+  const W = world({ drawing: 1 });
+  W.steps.pressMany();
+  await flush();
+  W.steps.wake();
+  W.steps.landA();
+  await flush();
+  let turns = 0;
+  while (W.steps.turn() !== false) {
+    turns++;
+    await flush();
+  }
+  assert.deepEqual(
+    [W.w.drawn.length, turns, W.w.voices.length],
+    [MANY, Math.floor((MANY - 1) / SLICE), MANY],
+  );
+  assert.deepEqual(W.w.errors, []);
+});
+
 // a press of A taken to its draws, the worklets and the reverb answering when the test says
 async function drawnA(W) {
   W.steps.pressA();
+  await flush();
   W.steps.wake();
   W.steps.landA();
   await flush();
@@ -393,6 +449,7 @@ test("press: a press whose reverb's worklets fail to come plays dry, and the nex
   W.steps.playOut();
   await flush();
   W.steps.pressA();
+  await flush();
   W.steps.landA();
   await flush();
   W.steps.turn();
@@ -512,6 +569,9 @@ test("press: the session stands at playback through the tail a press leaves ring
   assert.deepEqual([S.w.log, S.w.sends.at(-1).value], [["playback", "auto"], 0]);
   const D = world();
   D.steps.pressB();
+  await flush();
+  D.steps.tell();
+  await flush();
   D.steps.wake();
   D.steps.landA();
   D.steps.landB();
@@ -528,6 +588,9 @@ test("press: the session stands at playback through the tail a press leaves ring
   T.steps.playOut();
   await flush();
   T.steps.pressB();
+  await flush();
+  T.steps.tell();
+  await flush();
   T.steps.landB();
   await flush();
   T.steps.turn();
@@ -546,6 +609,7 @@ test("press: the session stands at playback through the tail a press leaves ring
 test("press: a context that refuses to run answers its request as mute", async () => {
   const W = world();
   W.steps.pressA();
+  await flush();
   W.steps.refuse();
   await flush();
   assert.deepEqual(
@@ -571,6 +635,7 @@ test("press: a request whose sound cannot be told fails and lets go of all it he
 test("press: a session that refuses to be set leaves the press to play and to be let go", async () => {
   const W = world({ session: true });
   W.steps.pressA();
+  await flush();
   W.steps.wake();
   W.steps.landA();
   await flush();

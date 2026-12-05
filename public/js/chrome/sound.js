@@ -6,6 +6,7 @@ import { loadBank, loadBytes, loadSounds, refreshSounds, soundsOutdated } from "
 import { getSettings } from "../data/settings.js";
 import { LAYOUT, state } from "../data/state.js";
 import { MODULE } from "../engine/reverb.js";
+import { open } from "../engine/sequencer.js";
 import { HERTZ, decode } from "../engine/spu.js";
 import { bankOf, soundless } from "../model/soundcards.js";
 import { stepped } from "../painter/spritepaint.js";
@@ -130,22 +131,25 @@ function adopt(game, latest) {
   }
 }
 
-const isBody = (bytes) => {
+// whether bytes are what a file of the sounds holds: a sequence its game's library opens, by the
+// game its folder names, or a body
+const holds = (file, bytes) => {
   try {
+    if (file.endsWith(".seq")) return !!open(bytes, file.split("/")[1].toUpperCase());
     return !!decode(bytes);
   } catch {
     return false;
   }
 };
 
-// a body's bytes, one fetch a file a visit, asked for again where they did not come or came as no
-// body
+// a body's or a sequence's bytes, one fetch a file a visit, asked for again where they did not come
+// or came as neither
 export function bytesFor(file) {
   if (!fetched.has(file))
     fetched.set(
       file,
       loadBytes(file).then((bytes) => {
-        if (bytes && isBody(bytes)) return bytes;
+        if (bytes && holds(file, bytes)) return bytes;
         fetched.delete(file);
         return null;
       }),
