@@ -38,9 +38,10 @@ import { BLANK, BLANKS, voices } from "./soundmix.js";
 
 // what a press asks of a card's calls, each as a brain stating it asks, on dice of the press's own:
 // its effect where the dice pick it, the roll that parts two and the engine's roll between rows ahead
-// of the volume's and a byte after it, its volume rolled where it is a roll, then its pitch as the
-// player settles it, or the one of its values a byte names, a call at two sides, a class's routine's
-// at the player at two sides among them, with its two sides, rolled once for both where they are a roll;
+// of the volume's and a byte after it, its volume rolled where it is a roll, the side of the screen
+// a byte picks for a call by the camera, then its pitch as the player settles it, or the one of its
+// values a byte names, a call at two sides, a class's routine's at the player at two sides among
+// them, with its two sides, rolled once for both where they are a roll;
 // and a call of a sequence's player its sequence, its sides, or none for its table's volume, its times
 // and its hold
 export function pressed(calls, rnd) {
@@ -75,10 +76,24 @@ export function pressed(calls, rnd) {
       : came === null
         ? effect.of[rnd() % effect.of.length]
         : effect.of[came < effect.parted ? 0 : 1];
-    sound(st, rnd, { effect: named, volume: sided ? 0 : loud, pitch: pitch?.of ? 0 : pitch });
+    const byte = call.direction ? rnd() : null;
+    const side =
+      byte === null
+        ? 0
+        : (call.direction.of[call.direction.parted.findIndex((end) => byte < end)] ??
+          call.direction.of.at(-1));
+    // the camera's left and right sides, at two thirds and two ninths of the volume
+    const near = Math.trunc((2 * loud) / 3);
+    const far = Math.trunc((2 * loud) / 9);
+    sound(st, rnd, {
+      effect: named,
+      volume: sided || side ? 0 : loud,
+      pitch: pitch?.of ? 0 : pitch,
+    });
     const asked = st.sounds.at(-1);
     if (pitch?.of) asked.pitch = pitch.of[rnd() % pitch.of.length];
     if (sided) asked.sides = Array.isArray(left) ? [loud, loud] : [left, right];
+    if (side) asked.sides = side === 3 ? [near, far] : [far, near];
   }
   return st.sounds;
 }
@@ -286,7 +301,8 @@ const halved = (sounds, asked) =>
 // holding its place in the pool; each voice of a body the press holds with the frames it sounds for
 export const pressVoices = (request, rnd, held = new Map()) => drained(voicing(request, rnd, held));
 
-function* voicing({ sounds, bank, calls }, rnd, held) {
+function* voicing({ sounds, bank, calls: stated }, rnd, held) {
+  const calls = stated.flatMap((call) => Array(call.pieces ?? 1).fill(call));
   const plays = pressed(calls, rnd).flatMap((asked, n) => {
     if (!sounds.sounds[asked.effect]?.in?.includes(bank.bank)) return [];
     const { hold, rekey, tick, half } = calls[n];

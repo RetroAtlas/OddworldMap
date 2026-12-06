@@ -182,7 +182,8 @@ class PortLiterals(Literals):
     def ends(call):
         """[(the bytes that bring a roll to its low end, those that bring it to its high)] for each roll of a
         call's in the order its rolls take them: the roll that parts two effects and the one between rows, the
-        volume's, a byte naming an effect and the pitch's, two bytes for a span past a byte, the span's signed
+        volume's, a byte naming an effect, the byte sending a call by the camera to its first side and to the
+        next, the quieter and the louder, and the pitch's, two bytes for a span past a byte, the span's signed
         number below and above, and for a pick of values the byte naming the last"""
         def spanned(ends):
             span = abs(ends[1] - ends[0])
@@ -196,16 +197,18 @@ class PortLiterals(Literals):
             ([([0], [len(among["roll"]) - 1])] if "roll" in among else []) + \
             [spanned(v) for v in [call.get("volume", call.get("left"))] if ranged(v)] + \
             ([([0], [len(among["of"]) - 1])] if "of" in among and "parted" not in among else []) + \
+            ([([0], [call["direction"]["parted"][0]])] if "direction" in call else []) + \
             [spanned(v) for v in [pitch] if ranged(v)] + \
             ([([0], [len(pitch["of"]) - 1])] if isinstance(pitch, dict) and "of" in pitch else [])
 
     @classmethod
     def pressed(cls, calls, dice):
         """[(the effect, the volume, the pitch or None, the sides or None)] a press asks of an entry's calls on
-        dice of its own, each volume rolled where it is a roll and then its pitch as the player settles it, or the
-        one of its values the next byte names, a call at two sides, a class's routine's among them, with its
-        sides, rolled once for both where they are a roll, and a sequence's player its sequence and its sides,
-        none for its table's volume"""
+        dice of its own, each volume rolled where it is a roll, the side of the screen the next byte picks for a
+        call by the camera, its left or right at two thirds and two ninths of the volume, and then its pitch as
+        the player settles it, or the one of its values the next byte names, a call at two sides, a class's
+        routine's among them, with its sides, rolled once for both where they are a roll, and a sequence's
+        player its sequence and its sides, none for its table's volume"""
         dice = itertools.cycle(dice)
         out = []
         for call in calls:
@@ -228,13 +231,19 @@ class PortLiterals(Literals):
             loud = cls.rolled(*volume, dice) if isinstance(volume, list) else volume
             if "of" in among:
                 effect = among["of"][next(dice) % len(among["of"]) if came is None else int(came >= among["parted"])]
+            side = 0
+            if "direction" in call:
+                byte, ends = next(dice), call["direction"]["parted"]
+                side = call["direction"]["of"][next((k for k, end in enumerate(ends) if byte < end), len(ends))]
+            near, far = int(2 * loud / 3), int(2 * loud / 9)
             if isinstance(pitch, dict):
                 to = pitch["of"][next(dice) % len(pitch["of"])]
             else:
                 low, high = pitch if isinstance(pitch, list) else (pitch, pitch)
                 to = cls.rolled(low, high, dice) if low or high else None
-            out.append((effect, 0 if sided else loud, to,
-                        ([loud, loud] if rolled else [call["left"], call["right"]]) if sided else None))
+            aside = ([near, far] if side == 3 else [far, near]) if side else None
+            out.append((effect, 0 if sided or side else loud, to,
+                        ([loud, loud] if rolled else [call["left"], call["right"]]) if sided else aside))
         return out
 
     @staticmethod
@@ -346,11 +355,12 @@ class PortLiterals(Literals):
                     low, high = ([byte for both in rolled for byte in both[end]] for end in (0, 1))
                     for bank in banks:
                         calls = [*map(cls.held_through(game, bank), entry["calls"])]
+                        each = [call for call in calls for _ in range(call.get("pieces", 1))]
                         for dice in (low, high) if rolled else ([0],):
                             asked = cls.pressed(calls, dice)
                             heads.append([game, kind, entry["id"], bank, dice,
                                           [[sides or volume, pitch] for _, volume, pitch, sides in asked]])
-                            asks.append((game, bank, asked, calls))
+                            asks.append((game, bank, cls.pressed(each, dice), each))
         with concurrent.futures.ProcessPoolExecutor(initializer=ready) as pool:
             return [[*head, voiced] for head, voiced in zip(heads, pool.map(voicing, asks, chunksize=32))]
 

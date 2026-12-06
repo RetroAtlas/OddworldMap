@@ -13,7 +13,13 @@ import { catOf } from "../config.js";
 import { census } from "../data/census.js";
 import { foldOpen, keepFold } from "../data/settings.js";
 import { fieldHelp, unitNote } from "../model/fields.js";
-import { cardsOf, libraryAt, makersOf, soundCardsIn, soundsSummary } from "../model/soundcards.js";
+import {
+  entriesFor,
+  libraryAt,
+  makersOf,
+  soundCardsIn,
+  soundsSummary,
+} from "../model/soundcards.js";
 import { typeProse } from "../model/typeinfo.js";
 import { closeDialog, openDialog, refocus, trapDialogKeys } from "../ui/dialog.js";
 import { hushSounds, putBack, shownLists, soundList } from "./soundlist.js";
@@ -95,7 +101,7 @@ function render(name) {
   const G = state.data;
   const soundsFold = () => {
     const makers = makersOf(G.id, name);
-    const count = makers.reduce((n, maker) => n + cardsOf(G.id, maker).length, 0);
+    const count = makers.reduce((n, maker) => n + entriesFor(G.id, maker, name).length, 0);
     if (!count) return null;
     const fold = document.createElement("details");
     fold.className = "fold soundfold tc-sounds";

@@ -108,6 +108,11 @@ const handed = (v) =>
 // a pitch the record a card is opened from holds in a field, else one a placed record holds
 const fielded = (v) =>
   record(v) && Object.keys(v).length === 2 && word(v.field) && Number.isInteger(v.else);
+// the sides of the screen a byte picks for a call by the camera, under each part's end the one before
+const sideways = (v) =>
+  some(v?.of, (side) => [0, 3, 4].includes(side)) &&
+  some(v.parted, (end, k) => Number.isInteger(end) && end > (v.parted[k - 1] ?? 0) && end < 256) &&
+  v.parted.length === v.of.length - 1;
 
 // a sequence player's call, its sequence, its times, a loop's hold and its sides
 function sanitizeSequenced(c) {
@@ -137,12 +142,13 @@ function sanitizeSequenced(c) {
 function sanitizeCall(c) {
   if (!c || typeof c !== "object") return null;
   if (SEQUENCED.includes(c.routine)) return sanitizeSequenced(c);
-  const { call, routine, effect, picked, named, before, volume, left, right, pitch } = c;
-  const { hold, rekey, every, tick, reads, word: said, given: also, repeat, half } = c;
+  const { call, routine, effect, picked, named, before, volume, left, right, pitch, direction } = c;
+  const { hold, rekey, every, tick, reads, word: said, given: also, repeat, half, pieces } = c;
   if (before !== undefined && !(Array.isArray(before) && before.every(taken))) return null;
   const one = typeof effect === "string";
   if (![call, routine].every(word) || !(one ? soundId(effect) : among(effect, before))) return null;
-  if (picked !== undefined && !(picked === true && one)) return null;
+  if (picked !== undefined && !(picked === true && one && direction === undefined)) return null;
+  if (direction !== undefined && !(routine === "camera" && sideways(direction))) return null;
   if (named !== undefined && !(word(named) && one)) return null;
   // a class's routine is handed a word, a roll of words or one a byte picks, and plays its rows through
   // a player, at two sides that are one roll where its volume is rolled
@@ -169,6 +175,7 @@ function sanitizeCall(c) {
   if (tick !== undefined && !span(tick)) return null;
   if (reads !== undefined && !loads(reads)) return null;
   if (half !== undefined && !(half === true && !classed)) return null;
+  if (pieces !== undefined && !(Number.isInteger(pieces) && pieces > 1 && !classed)) return null;
   return {
     call,
     routine,
@@ -177,6 +184,7 @@ function sanitizeCall(c) {
     effect,
     ...(repeat !== undefined && { repeat }),
     ...(picked && { picked }),
+    ...(direction && { direction }),
     ...(named && { named }),
     ...(before && { before }),
     ...(sided ? { left, right } : { volume }),
@@ -187,6 +195,7 @@ function sanitizeCall(c) {
     ...(tick !== undefined && { tick }),
     ...(reads && { reads }),
     ...(half && { half }),
+    ...(pieces && { pieces }),
   };
 }
 
@@ -219,6 +228,8 @@ function sanitizeEntry(e) {
   if ((pending && map) || (levels && except) || (made !== undefined && !condition(made)))
     return null;
   if ([levels, except].some((v) => v !== undefined && !some(v, (k) => PLACE.test(k)))) return null;
+  if (e.from !== undefined && !(some(e.from, word) && new Set(e.from).size === e.from.length))
+    return null;
   if (!Array.isArray(calls)) return null;
   const kept = calls.map((c) =>
     pending && waits(c)
@@ -241,6 +252,7 @@ function sanitizeEntry(e) {
     ...(made !== undefined && { record: made }),
     ...(levels && { levels }),
     ...(except && { except }),
+    ...(e.from && { from: e.from }),
     ...(alike && { alike }),
     ...(quiet && { quiet }),
     calls: kept,
@@ -271,13 +283,15 @@ const stands = (v) =>
       (v.from === undefined || (some(v.from, word) && new Set(v.from).size === v.from.length)) &&
       (v.paths === undefined || onPaths(v.paths)));
 
-// a type's record, its sounds each once and none alike with no other, or null where it has none or
-// its name or stand is garbage
+// a type's record, its sounds each once, none alike with no other and none made by a type it stands
+// by none of, or null where it has none or its name or stand is garbage
 function sanitizeType(t) {
   if (!record(t)) return null;
   if ((t.name !== undefined && !word(t.name)) || (t.stands !== undefined && !stands(t.stands)))
     return null;
-  const sounds = Array.isArray(t.sounds) ? t.sounds.map(sanitizeEntry).filter(Boolean) : [];
+  const sounds = (
+    Array.isArray(t.sounds) ? t.sounds.map(sanitizeEntry).filter(Boolean) : []
+  ).filter(({ from }) => !from || from.every((type) => t.stands?.from?.includes(type)));
   const once = sounds.filter((e, n) => sounds.findIndex((other) => other.id === e.id) === n);
   const kept = once.filter(({ alike }) => !alike || once.some((other) => other.id === alike));
   if (!kept.length) return null;
@@ -367,10 +381,17 @@ export function libraryOf(game) {
   ].filter((group) => group.makers.length);
 }
 
+// the entries of a maker a type's card lists: all of its own, and of a maker standing where its
+// records do those made by its type or by every type the maker stands by
+export const entriesFor = (game, maker, type) =>
+  cardsOf(game, maker).filter(
+    (entry) => maker === type || !entry.from || entry.from.includes(type),
+  );
+
 // the fold a card's link opens a library at: its type's own, or the first maker standing where its
-// records do
+// records do with a sound on its card
 export const libraryAt = (game, type) =>
-  makersOf(game, type).find((maker) => cardsOf(game, maker).length) ?? null;
+  makersOf(game, type).find((maker) => entriesFor(game, maker, type).length) ?? null;
 
 // a maker's fold in a library: its name and how many sounds it lists, and how many are on their way,
 // or how many of them a filter keeps
@@ -416,7 +437,7 @@ export function placesOf(levels, sounds, type, entry = null, stand = null) {
 }
 
 function* standing(levels, sounds, type, entry, stand) {
-  const kinds = stand?.from ?? (stand?.paths ? [] : [type]);
+  const kinds = entry?.from ?? stand?.from ?? (stand?.paths ? [] : [type]);
   const built = (t, lvl, path) => !sounds.unbuilt[t.name]?.[lvl.short]?.includes(path.id);
   const once = new Set();
   for (const lvl of levels)

@@ -108,18 +108,18 @@
   }
  },
  "banks": {
-  "D1SNDFX": "sounds/ao/banks/D1SNDFX.8cfad21972de.json",
-  "D2ENDER": "sounds/ao/banks/D2ENDER.d986bb74df93.json",
-  "D2SNDFX": "sounds/ao/banks/D2SNDFX.0742e6fff0a9.json",
+  "D1SNDFX": "sounds/ao/banks/D1SNDFX.8069c43d29bd.json",
+  "D2ENDER": "sounds/ao/banks/D2ENDER.fc8944821dda.json",
+  "D2SNDFX": "sounds/ao/banks/D2SNDFX.f21f47f7f70c.json",
   "E1SNDFX": "sounds/ao/banks/E1SNDFX.e9026902a8d6.json",
   "E2SNDFX": "sounds/ao/banks/E2SNDFX.58e60c5a1a74.json",
   "F1SNDFX": "sounds/ao/banks/F1SNDFX.0d30889e48f5.json",
   "F2ENDER": "sounds/ao/banks/F2ENDER.f16e0a8537fe.json",
-  "F2SNDFX": "sounds/ao/banks/F2SNDFX.7207276b079b.json",
-  "MLSNDFX": "sounds/ao/banks/MLSNDFX.9c51dc23bf54.json",
+  "F2SNDFX": "sounds/ao/banks/F2SNDFX.acd4a31a29cb.json",
+  "MLSNDFX": "sounds/ao/banks/MLSNDFX.f7f1e9efa9c5.json",
   "OPTSNDFX": "sounds/ao/banks/OPTSNDFX.bcf4f8b6a0a7.json",
   "RFENDER": "sounds/ao/banks/RFENDER.cde12f11d2a3.json",
-  "RFSNDFX": "sounds/ao/banks/RFSNDFX.c1bfbe5ba823.json"
+  "RFSNDFX": "sounds/ao/banks/RFSNDFX.c59213d6f40a.json"
  },
  "sounds": {
   "AbeDove": {
@@ -1674,6 +1674,33 @@
     ],
     [
      "F2SNDFX"
+    ]
+   ]
+  },
+  "ParticleBurst": {
+   "block": 0,
+   "program": 9,
+   "note": 41,
+   "volume": 60,
+   "pitch_min": -1,
+   "pitch_max": 1,
+   "in": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "F2SNDFX",
+    "MLSNDFX",
+    "RFSNDFX"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "D1SNDFX",
+     "D2ENDER",
+     "D2SNDFX",
+     "F2SNDFX",
+     "MLSNDFX",
+     "RFSNDFX"
     ]
    ]
   },

@@ -1,18 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  ON_THE_WAY,
-  UNPLACED,
   cardList,
   cardLists,
   cardSounds,
-  cardsOf,
+  entriesFor,
   libraryAt,
   libraryOf,
-  makerSummary,
   makersOf,
+  makerSummary,
+  ON_THE_WAY,
   setSoundCards,
   standsOf,
+  UNPLACED,
   voiceOf,
 } from "../../public/js/model/soundcards.js";
 import { CARDS, INDEXES, data, place } from "./soundfiles.js";
@@ -611,7 +611,7 @@ test("soundcards: no card heads two groups alike, its makers' groups beside its 
           game,
           maker,
           cardSounds(
-            cardsOf(game, maker),
+            entriesFor(game, maker, type),
             INDEXES[game],
             data[game].levels,
             maker,

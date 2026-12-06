@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   cardsOf,
+  entriesFor,
   makersOf,
   nameOf,
   sanitizeSoundCards,
@@ -17,7 +18,8 @@ test("soundcards: the catalogue's sanitizer keeps an entry whole or drops it, in
   const rolled = { ...CALL, before: [[0, 3]], volume: [18, 24], pitch: [-5, 5] };
   const unpitched = { call: "f@9", routine: "plain", effect: "Tock#7", volume: 0 };
   const unmarked = { id: "tick", label: ENTRY.label, group: ENTRY.group, calls: [CALL] };
-  const two = { ...ENTRY, id: "two-calls", label: "Two", calls: [rolled, unpitched] };
+  const pieces = { ...unpitched, call: "f@12", tick: 4, pieces: 3 };
+  const two = { ...ENTRY, id: "two-calls", label: "Two", calls: [rolled, unpitched, pieces] };
   const sided = { call: "s@4", routine: "sided", effect: "Door", left: 90, right: 15, pitch: 0 };
   const picked = {
     ...CALL,
@@ -68,6 +70,12 @@ test("soundcards: the catalogue's sanitizer keeps an entry whole or drops it, in
     [{ ...ENTRY, calls: [{ ...CALL, before: [[0]] }] }, "a roll before of one end"],
     [{ ...ENTRY, calls: [{ ...CALL, before: [0, 3] }] }, "a roll before that is no list of rolls"],
     [{ ...ENTRY, calls: [{ ...picked, picked: false }] }, "a pick of the effect not true"],
+    [{ ...ENTRY, calls: [{ ...pieces, pieces: 1 }] }, "a call made in one piece"],
+    [{ ...ENTRY, calls: [{ ...pieces, pieces: 2.5 }] }, "pieces no whole number"],
+    [
+      { ...ENTRY, calls: [{ ...CALL, routine: "voice", word: 3, pieces: 2 }] },
+      "a class's call in pieces",
+    ],
     [{ ...ENTRY, calls: [{ ...picked, before: ["bytes"] }] }, "a word before that is no byte"],
     [{ ...ENTRY, calls: [{ ...sided, volume: 35 }] }, "a call at two sides with a volume"],
     [{ ...ENTRY, calls: [{ ...sided, right: undefined }] }, "a call at two sides with one side"],
@@ -200,6 +208,56 @@ test("soundcards: the sanitizer keeps a maker's name and where it stands whole, 
   assert.deepEqual(makersOf("AE", "Slig"), ["Slig"]);
   setSoundCards(null);
   assert.deepEqual([standsOf("AO", "AbeStart"), makersOf("AO", "Slig")], [null, ["Slig"]]);
+});
+
+test("soundcards: the sanitizer keeps an entry made by some of the types its maker stands by, or drops it, and a card lists of a maker standing by its type the entries its type makes", () => {
+  const fired = { ...ENTRY, id: "fired", label: "As a Slig fires", from: ["Slig"] };
+  const shot = { stands: { from: ["Slig", "SlingMudokon"] }, sounds: [ENTRY, fired] };
+  const whole = { AO: { bullet: shot, Slig: { sounds: [ENTRY] } } };
+  assert.deepEqual(sanitizeSoundCards(whole), whole);
+  for (const [from, why] of [
+    [["Mudokon"], "a type its maker stands by none of"],
+    [[], "made by no type"],
+    [["Slig", "Slig"], "a type named twice"],
+    [["Slig", 3], "a type no word"],
+    ["Slig", "types no list"],
+  ]) {
+    const held = sanitizeSoundCards({
+      AO: { bullet: { ...shot, sounds: [ENTRY, { ...fired, from }] } },
+    });
+    assert.deepEqual(held.AO.bullet.sounds, [ENTRY], why);
+  }
+  assert.deepEqual(
+    sanitizeSoundCards({ AO: { Slig: { sounds: [fired] } } }),
+    {},
+    "standing by none",
+  );
+  setSoundCards(whole);
+  assert.deepEqual(
+    ["Slig", "SlingMudokon", "bullet"].map((type) => entriesFor("AO", "bullet", type)),
+    [[ENTRY, fired], [ENTRY], [ENTRY, fired]],
+  );
+  setSoundCards(null);
+});
+
+test("soundcards: the sanitizer keeps a call by the camera from the sides a byte picks whole, or drops the entry", () => {
+  const bounce = {
+    ...{ call: "f@8", routine: "camera", effect: "Tick", volume: [15, 35], pitch: [-1, 1] },
+    direction: { of: [3, 0, 4], parted: [43, 85] },
+  };
+  const entry = (call) => kept({ ...ENTRY, calls: [call] });
+  assert.deepEqual(sanitizeSoundCards(entry(bounce)), entry(bounce));
+  for (const [direction, why, routine = "camera"] of [
+    [bounce.direction, "a call by another routine", "plain"],
+    [{ of: [3, 0, 4], parted: [85, 43] }, "parts out of order"],
+    [{ of: [3, 0, 4], parted: [43, 256] }, "a part past a byte"],
+    [{ of: [3, 0, 4], parted: [43] }, "a side no part leads to"],
+    [{ of: [3, 1, 4], parted: [43, 85] }, "a side above or below"],
+    [{ of: [3], parted: [] }, "one side"],
+    [[3, 0, 4], "sides no record"],
+  ])
+    assert.deepEqual(sanitizeSoundCards(entry({ ...bounce, routine, direction })), {}, why);
+  assert.deepEqual(sanitizeSoundCards(entry({ ...bounce, picked: true })), {}, "a byte for both");
 });
 
 test("soundcards: the sanitizer keeps an effect the dice pick among several, one a record's field names, a hold, a re-keying, its cadence, the frame a call is made on, what its loads hold and an object drawn at half scale whole, each within its bounds, or drops the entry", () => {

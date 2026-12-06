@@ -13,6 +13,7 @@ import {
   cardLists,
   cardSounds,
   cardsOf,
+  entriesFor,
   offerBanks,
   standsOf,
   unlisted,
@@ -166,7 +167,7 @@ async function listed(G, makers, lvl, path, record) {
   if (!sounds) return null;
   const offers = makers.map((maker) =>
     cardSounds(
-      cardsOf(G.id, maker),
+      entriesFor(G.id, maker, makers[0]),
       sounds,
       pristineLevels(G),
       maker,

@@ -140,7 +140,7 @@ test("soundcards.json: the sanitizer keeps it whole, it names the types its game
       else if (type !== "AbeStart") assert.ok(!placed(game, type), `${game} ${type} is placed`);
     }
   for (const s of statements) assert.ok(CARDS[s.game]?.[s.object], `${s.game} ${s.object}`);
-  assert.equal(ENTRIES.length, 1051);
+  assert.equal(ENTRIES.length, 1060);
 });
 
 test("soundcards.json: every call of an entry is the census's row it names, every number that row's", () => {
@@ -580,24 +580,79 @@ test("soundcards.json: a maker no record places stands by every type whose recor
       const { stands, sounds } = CARDS[game][maker];
       const from = [...new Set(Object.values(objects).flat())];
       assert.deepEqual([...stands.from].sort(), from.sort(), `${game} ${maker}`);
-      for (const entry of sounds.filter((e) => !e.pending))
+      // entries made by the same types part the places those stand in between them
+      const parts = new Map();
+      for (const e of sounds.filter((one) => !one.pending)) {
+        const by = e.from ? JSON.stringify(e.from) : e.id;
+        parts.set(by, [...(parts.get(by) ?? []), e]);
+      }
+      for (const part of parts.values())
         for (const lvl of data[game].levels)
           for (const path of lvl.paths.filter((p) => !isDemoPath(p))) {
             const key = path.section ? `${lvl.short} ender` : lvl.short;
             const { classes, factories } = paths[lvl.short][path.id];
             const stood = path.tlvs.some(
-              (t) => from.includes(t.name) && builds[factories].includes(t.name),
+              (t) => (part[0].from ?? from).includes(t.name) && builds[factories].includes(t.name),
             );
-            const loaded = entry.calls.every(({ call }) =>
+            const loaded = part[0].calls.every(({ call }) =>
               ["EXE", classes].some((unit) => linked.get(call).includes(unit)),
             );
-            const offered = entry.levels
-              ? entry.levels.includes(key)
-              : !entry.except?.includes(key);
+            const offered = part.some((entry) =>
+              entry.levels ? entry.levels.includes(key) : !entry.except?.includes(key),
+            );
+            const ids = part.map((entry) => entry.id).join(", ");
             if (stood && loaded)
-              assert.ok(offered, `${game} ${maker} ${entry.id} on ${lvl.short} P${path.id}`);
+              assert.ok(offered, `${game} ${maker} ${ids} on ${lvl.short} P${path.id}`);
           }
     }
+  }
+});
+
+// the objects of the decomp whose code makes the burst each entry of Exoddus's card states, each by
+// the types whose records build it, and those whose bursts, at a shift of 9, reach no floor
+const BURST_OF = {
+  "sparks-bounce": {
+    Explosion: [
+      "BoomMachine",
+      "BrewMachine",
+      "ExplosionSet",
+      "Greeter",
+      "MovingBomb",
+      "SecurityClaw",
+      "SecurityOrb",
+    ],
+  },
+  "small-sparks-bounce": { Explosion: ["FlyingSlig", "FlyingSligSpawner"] }, // a Slog's bite or its grenade
+  "zap-sparks-bounce": { Greeter: ["Greeter"] },
+  "blast-bounces": { BaseBomb: ["Mine", "UXB"] },
+  "stones-bounce": { FallingItem: ["FallingItem"] },
+  "sticks-bounce": { FallingItem: ["FallingItem"] },
+};
+const UNBOUNCED = {
+  FlyingSlig: ["FlyingSlig", "FlyingSligSpawner"],
+  FootSwitch: ["FootSwitch"],
+  Glukkon: ["Glukkon"],
+  MineCar: ["MineCar"],
+};
+
+test("soundcards.json: each burst of Exoddus's card is made by the types whose records build what makes it, and every object making one makes one of them or bursts at a shift that reaches no floor", () => {
+  const { sounds } = CARDS.AE["particle burst"];
+  const made = MADE_BY.AE["particle burst"];
+  assert.deepEqual(Object.keys(BURST_OF).sort(), sounds.map((entry) => entry.id).sort());
+  for (const entry of sounds) {
+    const objects = BURST_OF[entry.id];
+    const types = [...new Set(Object.values(objects).flat())];
+    assert.deepEqual([...entry.from].sort(), types.sort(), entry.id);
+    for (const [object, by] of Object.entries(objects))
+      assert.ok(
+        by.every((type) => made[object]?.includes(type)),
+        `${entry.id}: ${object}`,
+      );
+  }
+  for (const [object, types] of Object.entries(made)) {
+    const stated = Object.values(BURST_OF).flatMap((objects) => objects[object] ?? []);
+    const all = [...new Set([...stated, ...(UNBOUNCED[object] ?? [])])];
+    assert.deepEqual(all.sort(), [...types].sort(), object);
   }
 });
 
@@ -720,15 +775,29 @@ test("soundcards.json: a moment of Abe's made with a main table's call in a rout
   ]);
 });
 
-test("soundcards.json: a falling item's scraps of meat bounce in the levels where it falls as meat", () => {
-  const meat = new Set();
+test("soundcards.json: a falling item's scraps of meat and the sticks after them bounce in the levels where it falls as meat, and its sticks and stones in the others, and in Exoddus its sticks in the Bonewerkz and its stones elsewhere", () => {
+  const [meat, rock] = [new Set(), new Set()];
   for (const lvl of data.AO.levels)
     for (const path of lvl.paths)
       for (const t of path.tlvs.filter((one) => one.name === "FallingItem"))
-        if (spriteDraws(data.AO, lvl, path, t, { anims: {} })[0]?.anim.startsWith("FallingMeat"))
-          meat.add(lvl.short);
-  const bounce = CARDS.AO["particle burst"].sounds.find((entry) => entry.id === "bounces");
-  assert.deepEqual(bounce.levels, [...meat]);
+        (spriteDraws(data.AO, lvl, path, t, { anims: {} })[0]?.anim.startsWith("FallingMeat")
+          ? meat
+          : rock
+        ).add(lvl.short);
+  const { sounds } = CARDS.AO["particle burst"];
+  assert.deepEqual(sounds.find((entry) => entry.id === "bounces").levels, [...meat]);
+  assert.deepEqual(sounds.find((entry) => entry.id === "sticks-bounce").levels, [...meat]);
+  assert.deepEqual(sounds.find((entry) => entry.id === "sticks-and-stones-bounce").levels, [
+    ...rock,
+  ]);
+  const falls = placesOf(data.AE.levels, INDEXES.AE, "FallingItem").map((p) => p.key);
+  const bones = (key) => key.split(" ")[0] === "BW";
+  const held = CARDS.AE["particle burst"].sounds;
+  assert.deepEqual(
+    held.find((entry) => entry.id === "stones-bounce").levels,
+    falls.filter((key) => !bones(key)),
+  );
+  assert.deepEqual(held.find((entry) => entry.id === "sticks-bounce").levels, falls.filter(bones));
 });
 
 test("soundcards.json: a pitch a record's field holds defaults to the value the most of the records the console builds of its type hold", () => {

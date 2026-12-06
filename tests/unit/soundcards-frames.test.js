@@ -57,12 +57,13 @@ test("soundcards.json: a drill is held for the median stroke of the drills a car
 
 const holdsByPlace = (hold) => !!hold && typeof hold === "object" && !Object.hasOwn(hold, "stroke");
 
-test("soundcards.json: an entry that plays names each call once a frame, its moment one of the game's", () => {
+test("soundcards.json: an entry that plays names each call once a frame for what its loads hold, its moment one of the game's", () => {
   for (const { game, type, entry } of ENTRIES.filter((one) => !one.entry.pending)) {
     // the calls of the players one call of a class's routine makes are that one call's
     const made = entry.calls
       .map(
-        ({ call, tick = 0, word, effect }) => `${call} ${tick} ${JSON.stringify([word, effect])}`,
+        ({ call, tick = 0, word, effect, reads }) =>
+          `${call} ${tick} ${JSON.stringify([word, effect, reads ?? null])}`,
       )
       .filter((key, n, keys) => key !== keys[n - 1] || key.includes("[null,"));
     assert.equal(new Set(made).size, made.length, `${game} ${type} ${entry.id}`);

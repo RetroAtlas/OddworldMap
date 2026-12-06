@@ -130,6 +130,26 @@ test("soundcalls: a statement fits a row by each thing it says", () => {
   not({ ...tick, routine: "camera", pitch: 5 }, sided, "which hands the player no pitch either");
 });
 
+test("soundcalls: a call by the camera from the sides a byte picks fits a row of those sides with the byte after its volume's roll, and none with sides of its own or with them left unsaid", () => {
+  const row = calls.AE.calls.find((r) => `${r.function}@${r.at}` === "837953e82adf@748");
+  const bounce = {
+    object: "particle burst",
+    game: "AE",
+    routine: "camera",
+    effect: "ParticleBurst",
+    before: [[-64, 46]],
+    direction: { of: [3, 0, 4], parted: [43, 85] },
+    volume: [32, 52],
+    pitch: [-1, 1],
+    reads: { "w[arg0+0x100]": 91, "w[0x8007e3f8]": 52 },
+  };
+  const fit = (s) => fits(s, row, calls.AE.effects);
+  assert.ok(fit(bounce));
+  assert.ok(!fit({ ...bounce, direction: { of: [3, 4], parted: [43] } }), "sides of its own");
+  assert.ok(!fit({ ...bounce, direction: undefined }), "its sides left unsaid");
+  assert.ok(!fit({ ...bounce, direction: undefined, picked: true }), "its byte picking its effect");
+});
+
 test("soundcalls: a call at two sides fits a row by each side, a pitch picked by a byte by the row's words at every byte, and a number by what the row gives as its object is made", () => {
   const not = (s, row, why) => assert.ok(!fits(s, row, OWN), why);
   const lever = {

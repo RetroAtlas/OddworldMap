@@ -465,7 +465,10 @@ export function fits(s, given, effects, untold = false) {
     if (!pitched && !isDeepStrictEqual(s.pitch, own[0] === own[1] ? own[0] : own)) return false;
   }
   if (!together(s, row)) return false;
-  const byte = s.picked || (s.effect.of && s.effect.parted === undefined);
+  // a call by the camera from sides a byte picks, the row's every one
+  const sides = Array.isArray(row.direction) ? [...row.direction].sort() : undefined;
+  if (!isDeepStrictEqual(s.direction && [...s.direction.of].sort(), sides)) return false;
+  const byte = s.picked || s.direction || (s.effect.of && s.effect.parted === undefined);
   const dice = [
     ...(s.before ?? []),
     ...(s.effect.roll ? [row.effect] : []),

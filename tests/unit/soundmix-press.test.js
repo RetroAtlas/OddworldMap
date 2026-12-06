@@ -99,8 +99,9 @@ const rolls = (dice) => {
 };
 // the bytes that bring each roll of a call's to its low end and to its high, in the order its rolls
 // take them: the roll that parts two effects and the one between rows, the volume's, a byte naming
-// an effect, and the pitch's, a span past a byte taking two, the signed number of the span below and
-// above, and a pick of values the byte naming the last
+// an effect, the byte sending a call by the camera to its first side and to the next, the quieter
+// and the louder, and the pitch's, a span past a byte taking two, the signed number of the span below
+// and above, and a pick of values the byte naming the last
 const spanned = ([a, b]) => {
   const span = Math.abs(b - a);
   if (span < 256) return [[0], [span]];
@@ -111,11 +112,12 @@ const spanned = ([a, b]) => {
 };
 const ranged = (v) => Array.isArray(v) && v[0] !== v[1];
 const picks = (values) => [[0], [values.length - 1]];
-const ends = ({ effect, before, volume, left, pitch }) => [
+const ends = ({ effect, before, volume, left, pitch, direction }) => [
   ...(effect.parted === undefined ? [] : [spanned(before.at(-1))]),
   ...(effect.roll ? [picks(effect.roll)] : []),
   ...[volume ?? left].filter(ranged).map(spanned),
   ...(effect.of && effect.parted === undefined ? [picks(effect.of)] : []),
+  ...(direction ? [[[0], [direction.parted[0]]]] : []),
   ...[pitch].filter(ranged).map(spanned),
   ...(pitch?.of ? [picks(pitch.of)] : []),
 ];
@@ -271,8 +273,8 @@ function scheduleOf(line) {
   const schedule = voiced.map((v) => [...v.slice(0, 5), ...v.slice(7)]);
   return JSON.stringify([game, type, id, bank, dice, asked, schedule]);
 }
-const SCHEDULED = "4848fdf7e7fdef285656e67cafb9da60bd4ee869";
-const PRESSED = "695ffc4e3cade3a15aa07e721d3b4c66baef8596";
+const SCHEDULED = "22fbf95cf8aa1d6c617cdbb970162c7b47ac9d1d";
+const PRESSED = "7f2608512710fb2f68a9237a17f912f0f6095b10";
 // presses chosen for what they exercise, each told as a line above: the hum at either end of its
 // rolls, in a bank that plays the long body and in the one that plays the short, a tick sent to the
 // reverb and one kept dry, Exoddus's blip, which asks for its row's own volume, a fire held for its

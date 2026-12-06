@@ -269,7 +269,7 @@ const TICK = [
 const offer = (levels, short, { card = TICK, sounds = MADE, unbuilt } = {}) =>
   told(cardSounds(card, { ...sounds, unbuilt: { Box: unbuilt } }, levels, "Box", { short }, {}));
 
-test("soundcards: a maker that stands in every place but some stands once in each other, one that stands where other types' records do counts theirs the console builds, and one its level's code makes on a path one there, each in the places it is made in", () => {
+test("soundcards: a maker that stands in every place but some stands once in each other, one that stands where other types' records do counts theirs the console builds, of an entry made by some of them theirs alone, and one its level's code makes on a path one there, each in the places it is made in", () => {
   const box = (fields) => ({ name: "Box", ...(fields && { fields }) });
   const levels = [
     {
@@ -319,6 +319,7 @@ test("soundcards: a maker that stands in every place but some stands once in eac
     ["A", "BA", 2],
     ["B", "BB", 3],
   ]);
+  assert.deepEqual(where(from, { from: ["Crate"] }), where({ from: ["Crate"] }), "made by some");
   assert.deepEqual(
     where(from, null, { ...MADE, unbuilt: { Box: { B: [1] }, Maker: { A: [1] } } }),
     [
@@ -759,12 +760,13 @@ test("soundcards: a maker that stands where no record of it is placed makes its 
   }
 });
 
-test("soundcards: a type's entries of the same calls are made in places apart, so no level offers one moment twice", () => {
+test("soundcards: a type's entries of the same calls are made in places apart or by types apart, so no level offers one moment twice", () => {
   for (const [game, types] of Object.entries(CARDS))
     for (const [type, { sounds: entries, stands }] of Object.entries(types))
       entries.forEach((a, n) => {
         for (const b of entries.slice(n + 1)) {
-          if (!a.calls.length || !isDeepStrictEqual(a.calls, b.calls)) continue;
+          const apart = a.from && b.from && !a.from.some((one) => b.from.includes(one));
+          if (!a.calls.length || !isDeepStrictEqual(a.calls, b.calls) || apart) continue;
           // a pending entry stands nowhere yet, so each is placed as if made
           const keys = (entry) =>
             placesOf(
@@ -787,7 +789,7 @@ function recounted(game, type, lvl, path) {
   const { paths, builds } = CENSUS[game];
   const told = new Set(Object.values(builds).flat());
   const { stands } = CARDS[game][type];
-  const kinds = stands?.from ?? (stands?.paths ? [] : [type]);
+  const kinds = (entry) => entry.from ?? stands?.from ?? (stands?.paths ? [] : [type]);
   const placed = (entry) => {
     const places = new Map();
     for (const l of data[game].levels)
@@ -797,7 +799,7 @@ function recounted(game, type, lvl, path) {
         const demo = p.tlvs.some((t) => t.name === "DemoSpawnPoint");
         const records = p.tlvs.filter(
           (t) =>
-            kinds.includes(t.name) &&
+            kinds(entry).includes(t.name) &&
             (made.includes(t.name) || !told.has(t.name)) &&
             holds(entry, t),
         );

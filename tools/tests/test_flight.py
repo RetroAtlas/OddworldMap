@@ -242,6 +242,126 @@ class Whirl(unittest.TestCase):
         self.assertEqual(world.cursor, 11)
 
 
+CARDS = json.loads((ROOT / "public" / "soundcards.json").read_text())
+
+
+def calls(game, kind, ident):
+    return next(entry for entry in CARDS[game][kind]["sounds"] if entry["id"] == ident)["calls"]
+
+
+def heard(game, cursor, make):
+    """the bounces of what a maker makes as the model runs it from a place of
+    the dice, the first frame its own: [(the frame, the timer of the bursts
+    heard, how many of their pieces)], in the order they are heard, a frame's
+    pieces of bursts made together one call, each piece told by its speed
+    turning"""
+    world = flight.World(game, DICE, cursor, 0)
+    things = make(world)
+    bursts = lambda: [b for thing in things for b in getattr(thing, "bursts", [thing])]  # noqa: E731
+    out = []
+    while not all(thing.dead for thing in things):
+        turned = {id(b): [v < 0 for v in b.speeds] for b in bursts()}
+        asked = len(world.asked)
+        for thing in things:
+            if not thing.dead:
+                thing.update(world)
+        for b in bursts():
+            n = sum(1 for k, v in enumerate(b.speeds) if id(b) in turned and (v < 0) != turned[id(b)][k])
+            if n and out and out[-1][:2] == (world.frame, b.timer):
+                out[-1] = (world.frame, b.timer, out[-1][2] + n)
+            elif n:
+                out.append((world.frame, b.timer, n))
+        assert sum(n for at, _t, n in out if at == world.frame) == len(world.asked) - asked
+        world.frame += 1
+    return out
+
+
+# each burst entry of the cards, the place of the dice its maker's bursts are made from and what it makes
+BURSTS = {
+    ("AO", "sticks-and-stones-bounce"): (0, lambda w: [flight.Burst(w, 25, flight.STONES),
+                                                      flight.Burst(w, 25, flight.STICKS)]),
+    ("AO", "sticks-bounce"): (4 * 25, lambda w: [flight.Burst(w, 25, flight.STICKS)]),  # after its meat's pieces
+    ("AE", "sparks-bounce"): (0, lambda w: [flight.Burst(w, 20, flight.SPARKS)]),
+    ("AE", "small-sparks-bounce"): (0, lambda w: [flight.Burst(w, 6, flight.SPARKS, 11)]),
+    ("AE", "zap-sparks-bounce"): (0, lambda w: [flight.Burst(w, 10, flight.SPARKS, 11),
+                                               flight.Burst(w, 10, flight.SPARKS, 11)]),
+    ("AE", "blast-bounces"): (0, lambda w: [flight.Bomb(w)]),
+    ("AE", "stones-bounce"): (0, lambda w: [flight.Burst(w, 25, flight.STONES)]),
+    ("AE", "sticks-bounce"): (0, lambda w: [flight.Burst(w, 20, flight.STICKS)]),
+}
+ROW = {"AO": ("w[arg0+0xe8]", "w[0x8008220c]"), "AE": ("w[arg0+0x100]", "w[0x8007e3f8]")}
+
+
+def stated(game, key, row):
+    """the calls an entry states of a maker's bursts, from the model's run"""
+    cursor, make = BURSTS[game, key]
+    timer, frame = ROW[game]
+    sides = {"of": [flight.LEFT, flight.CURRENT, flight.RIGHT], "parted": [43, 85]}
+    out = [{"call": row, "routine": "camera", "effect": "ParticleBurst", "before": [[-64, 46]], "direction": sides,
+            "volume": [flight.cut((left - at) * 40, 91) + 15, flight.cut((left - at) * 40, 91) + 35], "pitch": [-1, 1],
+            "tick": at, "reads": {timer: left, frame: at}, **({"pieces": n} if n > 1 else {})}
+           for at, left, n in heard(game, cursor, make)]
+    first = out[0]["tick"]
+    for call in out:
+        call["tick"] -= first
+        if not call["tick"]:
+            del call["tick"]
+    return out
+
+
+class Catalogue(unittest.TestCase):
+    """the cards' entries of these objects, each the model's run as the card states it"""
+    def test_each_burst_bounces_as_the_model_runs_its_makers_bursts_from_the_dices_first_place_on_the_frame_made(self):
+        for (game, key) in BURSTS:
+            held = calls(game, "particle burst", key)
+            self.assertEqual(held, stated(game, key, held[0]["call"]), f"{game} {key}")
+        made = {(game, entry["id"]) for game in CARDS for entry in CARDS[game]["particle burst"]["sounds"]}
+        self.assertEqual(made - set(BURSTS), {("AO", "bounces")})
+
+    def test_a_burst_at_a_shift_of_9_never_bounces_its_pieces_reaching_no_floor_in_its_life(self):
+        world = flight.World("AE", [0] * 256, 0, 0)
+        burst = flight.Burst(world, 1, flight.SPARKS, 9)
+        self.assertEqual(burst.speeds, [-(128 << 9)])
+        while not burst.dead:
+            burst.update(world)
+            world.frame += 1
+        self.assertEqual(world.asked, [])
+
+    def test_the_evil_farts_counts_are_its_updates_let_out_and_taken_over_and_its_drift_the_top_speed_steered(self):
+        for key, possessed in (("counts-down", False), ("counts-down-taken-over", True)):
+            world = flight.World("AE", DICE, 0, 0)
+            fart = flight.Fart(world, possessed)
+            while not fart.dead:
+                fart.update(world)
+                world.frame += 1
+            counts = [(at, pitch) for at, _r, _w, volume, pitch in world.asked if volume == 0]
+            stated = calls("AE", "evil fart", key)
+            self.assertEqual([(call.get("tick", 0), call["pitch"], call["given"]["pitch"]) for call in stated],
+                             [(at - counts[0][0], pitch, pitch) for at, pitch in counts], key)
+            self.assertEqual([300 - call["reads"]["h[arg0+0x11c]"] for call in stated],
+                             [pitch // 10 for _at, pitch in counts], key)
+        top = 0
+        while top < flight.TOP:
+            top = flight.steer(top, True, False)
+        [steered] = calls("AE", "evil fart", "drifts-steered")
+        self.assertEqual((steered["reads"], steered["pitch"]),
+                         ({"w[arg0+0xc4]": top}, top * 250 // FP - 2000))
+        [rest] = calls("AE", "evil fart", "drifts-at-rest")
+        self.assertEqual((rest["given"]["pitch"], rest["pitch"]), ([-1500, -2000], [-2000, -1500]))
+
+    def test_a_whirlwind_made_on_a_tenth_frame_whirls_away_as_the_model_runs_it_from_the_dices_first_place(self):
+        world = flight.World("AE", DICE, 0, 0)
+        whirl = flight.Whirl(world, FRAMES)
+        while not whirl.dead:
+            whirl.update(world)
+            world.frame += 1
+        away = [(ask[0], ask[3], ask[4]) for ask in world.asked if ask[1] == "pitched"]
+        stated = calls("AE", "slap lock orb whirl wind", "whirls-away")
+        self.assertEqual([(call.get("tick", 0), call["volume"], call["pitch"], call["reads"]) for call in stated],
+                         [(at - away[0][0], volume, pitch, {"w[0x8007e3f8]": at, "w[arg0+0x40]": flight.WAIT})
+                          for at, volume, pitch in away])
+
+
 class Unit:
     """code of a routine and nothing more, as a check reads it"""
     def __init__(self, at, words):

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import {
+  pressed,
   pressFrames,
   pressSequence,
   pressTold,
@@ -287,4 +288,27 @@ test("soundmix: a press plays a voice too slow to fall silent within its minute 
     played.filter((v) => v.pitch === 2).map((v) => [v.start, v.cut]),
     [[0, TICK]],
   );
+});
+
+test("soundmix: a press of a call by the camera plays it from the side of the screen the byte after its volume's roll picks, a side's at two thirds and two ninths of its volume at its two sides and the middle's at the whole", () => {
+  const bounce = {
+    routine: "camera",
+    effect: "ParticleBurst",
+    before: [[-64, 46]],
+    direction: { of: [3, 0, 4], parted: [43, 85] },
+    volume: [15, 35],
+    pitch: [-1, 1],
+  };
+  const heard = (byte) => {
+    const dice = [20, byte, 1];
+    return pressed([bounce], () => dice.shift())[0];
+  };
+  const left = { effect: "ParticleBurst", tick: 0, volume: 0, pitch: 0, sides: [23, 7] };
+  const middle = { effect: "ParticleBurst", tick: 0, volume: 35, pitch: 0 };
+  assert.deepEqual([42, 43, 84, 85].map(heard), [
+    left,
+    middle,
+    middle,
+    { ...left, sides: [7, 23] },
+  ]);
 });
