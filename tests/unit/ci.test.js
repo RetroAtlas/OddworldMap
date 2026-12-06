@@ -25,3 +25,16 @@ test("the browser job runs in Playwright's image at the pinned version and insta
     "the image carries the browser, so no step installs one",
   );
 });
+
+test("every job of the workflow is bounded in time", () => {
+  const jobs = workflow
+    .split(/^jobs:$/m)[1]
+    .split(/^ {2}(?=[a-z]+:$)/m)
+    .slice(1);
+  assert.deepEqual(
+    jobs.map((job) => job.split(":")[0]),
+    ["lint", "python", "browser", "deploy"],
+  );
+  for (const job of jobs)
+    assert.match(job, /^ {4}timeout-minutes: [1-9]\d*$/m, `${job.split(":")[0]} has no bound`);
+});
