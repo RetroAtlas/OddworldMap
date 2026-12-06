@@ -298,6 +298,14 @@ class Census:
         return self._callers(name, routine) | self.namers.get((name, routine), set()) | {
             (name, entry) for entry in self.linked.units[name].builders(routine)}
 
+    def reached(self, name, routine):
+        """whether any code names a routine: leads to it, as `_before` has
+        it, or holds its address as a word or builds it, in its unit or in
+        one loaded above it"""
+        return bool(self._before(name, routine)) or any(
+            self._holder(other, routine) == (name, routine) and (unit.img.words_equal(routine) or unit.builders(routine))
+            for other, unit in self.linked.units.items())
+
     def handed(self, name, routine):
         """the objects a routine is handed first, by their words: an object's
         own, which its tables name or which makes it, that object; and the
@@ -710,6 +718,10 @@ class Census:
             self.counted[name] += 1
         calls = sorted((_one(held) for held in rows.values()),
                        key=lambda row: (row["owners"] or ["~"], row["function"], row["at"]))
+        for row in calls:
+            if not row["owners"] and not any(self.reached(name, entry)
+                                             for name, entry, _site in self.places[row["function"], row["at"]]):
+                row["unreached"] = True
         self.calls = calls
         said = {word for row in calls for what in ("effect", "row", "sequence") for word in (
             row[what] if isinstance(row.get(what), list) else [row.get(what)]) if isinstance(word, str)}

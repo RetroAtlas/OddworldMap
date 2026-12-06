@@ -229,42 +229,42 @@ class Tables(unittest.TestCase):
                 {"owners": ["UXB: update"], "routine": "plain", "effect": ["GreenTick", "RedTick"], "volume": 35,
                  "object": 0, "function": 3, "at": 28, "linked": ["EXE"]},
                 {"owners": [], "routine": "note", "block": 0, "program": 0, "note": 36, "volume": 90, "low": 32767,
-                 "high": 0, "function": 4, "at": 32, "linked": ["EXE"]},
+                 "high": 0, "function": 4, "at": 32, "linked": ["EXE"], "unreached": True},
                 {"owners": [], "routine": "stereo", "row": "LeverPull", "left": 80, "right": 90, "low": 32767,
-                 "high": 400, "function": 4, "at": 64, "linked": ["EXE"]},
+                 "high": 400, "function": 4, "at": 64, "linked": ["EXE"], "unreached": True},
                 {"owners": [], "routine": "mono", "row": "row(0, 5, 61, 118, 0, 0)", "volume": 0, "low": 32767,
-                 "high": 32767, "function": 4, "at": 88, "linked": ["EXE"]},
+                 "high": 32767, "function": 4, "at": 88, "linked": ["EXE"], "unreached": True},
                 {"owners": [], "routine": "mono", "row": f"rows[{found['spoken']:#x}]", "volume": 0, "low": 0,
-                 "high": 0, "function": 4, "at": 128, "linked": ["EXE"]},
+                 "high": 0, "function": 4, "at": 128, "linked": ["EXE"], "unreached": True},
                 {"owners": [], "routine": "mono", "row": 0, "volume": 1, "low": 2, "high": 3, "function": 4,
-                 "at": 148, "linked": ["EXE"]},
+                 "at": 148, "linked": ["EXE"], "unreached": True},
                 {"owners": [], "routine": "seqvolume", "sequence": "hu[arg0+0x26]", "left": 90, "right": 40,
-                 "function": 5, "at": 16, "linked": ["EXE"]},
+                 "function": 5, "at": 16, "linked": ["EXE"], "unreached": True},
                 {"owners": [], "routine": "seq", "sequence": "OHM", "repeat": 0, "restart": 1, "function": 5,
-                 "at": 32, "linked": ["EXE"]},
-                {"owners": [], "routine": "seqstop", "sequence": "OHM", "function": 5, "at": 44, "linked": ["EXE"]},
+                 "at": 32, "linked": ["EXE"], "unreached": True},
+                {"owners": [], "routine": "seqstop", "sequence": "OHM", "function": 5, "at": 44, "linked": ["EXE"], "unreached": True},
                 {"owners": [], "routine": "seqsides", "sequence": ["GUN", "WHISTLE1"], "repeat": 1, "left": [95, 127],
                  "right": [65, 127], "joint": {"of": ["sequence", "left", "right"],
                                                "values": [["GUN", 95, 65], ["WHISTLE1", 127, 127]]},
-                 "function": 5, "at": 84, "linked": ["EXE"]},
+                 "function": 5, "at": 84, "linked": ["EXE"], "unreached": True},
                 {"owners": [], "routine": "seq", "sequence": 7, "repeat": 0, "restart": 0, "function": 5, "at": 100,
-                 "linked": ["EXE"]},
+                 "linked": ["EXE"], "unreached": True},
                 {"owners": [], "routine": "pitched", "effect": "Alarm", "volume": "byte", "pitch": 300, "object": 0,
-                 "dice": [["byte"]], "function": 6, "at": 36, "linked": ["EXE"]},
+                 "dice": [["byte"]], "function": 6, "at": 36, "linked": ["EXE"], "unreached": True},
                 {"owners": [], "routine": "plain", "effect": "Dove", "volume": "s16(call@8)", "object": 0,
-                 "function": 7, "at": 28, "linked": ["EXE"]},
+                 "function": 7, "at": 28, "linked": ["EXE"], "unreached": True},
                 {"owners": [], "routine": "pitched", "effect": "Dove", "volume": "hu[overlay + arg1]", "pitch": 0,
-                 "object": 0, "function": 8, "at": 28, "linked": overlays},
+                 "object": 0, "function": 8, "at": 28, "linked": overlays, "unreached": True},
                 {"owners": [], "routine": "plain", "effect": "Dove", "volume": "h[overlay]", "object": 0,
-                 "function": 8, "at": 48, "linked": overlays},
+                 "function": 8, "at": 48, "linked": overlays, "unreached": True},
                 {"owners": [], "routine": "mono", "row": "row(0, 7, 62, 99, -2, 2)", "volume": 0, "low": 32767,
-                 "high": 32767, "function": 8, "at": 72, "linked": overlays},
+                 "high": 32767, "function": 8, "at": 72, "linked": overlays, "unreached": True},
                 {"owners": [], "routine": "mono", "row": "row(0, 3, 59, 67, -1, 1)", "volume": 0, "low": 32767,
-                 "high": 32767, "function": 8, "at": 96, "linked": overlays},
+                 "high": 32767, "function": 8, "at": 96, "linked": overlays, "unreached": True},
                 {"owners": [], "routine": "mono", "row": "rows[overlay]", "volume": 0, "low": 0, "high": 0,
-                 "function": 8, "at": 128, "linked": overlays},
+                 "function": 8, "at": 128, "linked": overlays, "unreached": True},
                 {"owners": [], "routine": "plain", "effect": "Leaf", "volume": 5, "object": 0, "dice": None,
-                 "function": 9, "at": 80, "linked": ["EXE"]},
+                 "function": 9, "at": 80, "linked": ["EXE"], "unreached": True},
             ]})
         self.assertEqual(made.counted, {"EXE": 15, "R1.OVL": 8, "D1.OVL": 8, "F1.OVL": 6})
 
@@ -346,6 +346,22 @@ class Tables(unittest.TestCase):
             self.assertEqual(made.owners("EXE", found["plain"]), near)
             self.assertEqual(made.owners("EXE", found["mono"]), [], "past the steps the census follows")
             self.assertEqual(made.owners("EXE", found["pitched"]), [])
+
+    def test_a_routine_no_code_names_is_reached_by_none_and_its_calls_marked_so(self):
+        made, found = census()
+        self.assertFalse(made.reached("EXE", found["dead"]), "nothing calls it, builds its address or holds it")
+        self.assertTrue(made.reached("EXE", found["abyss"]), "a call leads to it, though from past the census's steps")
+        self.assertTrue(made.reached("EXE", found["update"]), "its table of virtual functions holds its address")
+        with mock.patch.object(made, "_before", return_value=set()):
+            self.assertTrue(made.reached("EXE", found["update"]), "a word holds its address, which no step is")
+        unit = made.linked.exe
+        with mock.patch.object(made, "_before", return_value=set()), \
+                mock.patch.object(unit.img, "words_equal", return_value=[]), \
+                mock.patch.object(unit, "builders", side_effect=lambda routine: {0} if routine == found["dead"] else set()):
+            self.assertTrue(made.reached("EXE", found["dead"]), "a routine that builds its address names it")
+        calls = made.table()["calls"]
+        self.assertTrue(all(not row["owners"] for row in calls if row.get("unreached")), "an object's own is reached")
+        self.assertIn(made.linked.exe.shape(found["dead"]), {row["function"] for row in calls if row.get("unreached")})
 
     def test_a_sounds_numbers_that_load_a_field_of_its_object_are_given_as_its_constructors_make_it_too(self):
         made, _found = census(overlays={"R1.OVL": {"balls": True}, "D1.OVL": {"pad": 5, "balls": True},
@@ -554,7 +570,8 @@ class Tables(unittest.TestCase):
         self.assertEqual(rows["paired"], {
             "owners": [], "routine": "pitched", "effect": ["GreenTick", "RedTick"], "volume": 50, "pitch": [700, 720],
             "object": 0, "joint": {"of": ["effect", "pitch"], "values": [["GreenTick", 720], ["RedTick", 700]]},
-            "dice": [["roll(0, 9)"]], "function": exe.shape(found["paired"]), "at": 52, "linked": ["EXE"]})
+            "dice": [["roll(0, 9)"]], "function": exe.shape(found["paired"]), "at": 52, "linked": ["EXE"],
+            "unreached": True})
         self.assertEqual(rows["looped"]["pitch"], [700, 720])
         self.assertNotIn("joint", rows["looped"], "a way back through a block the walk passed, which no way walks")
         self.assertEqual(rows["loaded"]["pitch"], [720, "h[arg3+0x12]"])
@@ -601,9 +618,9 @@ class Classes(unittest.TestCase):
                        if row["routine"] in CLASSED), key=lambda row: row["routine"])
         self.assertEqual(bare, [
             {"owners": [], "routine": "slog", "object": "computed", "word": 2, "at": 16,
-             "linked": ["D1.OVL", "R1.OVL"]},
+             "linked": ["D1.OVL", "R1.OVL"], "unreached": True},
             {"owners": [], "routine": "voice", "word": 3, "volume": 0, "pitch": 0, "object": 0, "at": 20,
-             "linked": ["EXE"]}])
+             "linked": ["EXE"], "unreached": True}])
         (spoken,) = [row for row in table["calls"] if row["routine"] == "mono" and row["row"] == f"rows[{found['voiced']:#x}]"]
         self.assertEqual({what: spoken[what] for what in ("volume", "low", "high")}, {"volume": 0, "low": 0, "high": 0})
 
@@ -798,6 +815,7 @@ class Committed(unittest.TestCase):
     # the rows of a class's table its disc leaves empty where the decomp has one
     EMPTIED = {"AO": {"voice": [1, 2]}, "AE": {}}
     JOINED = {"AO": 15, "AE": 11}       # the rows that give what their arguments hand together
+    UNREACHED = {"AO": 5, "AE": 8}      # the rows in a routine no code names
 
     def tables(self):
         for key in sorted(GAMES):
@@ -812,14 +830,18 @@ class Committed(unittest.TestCase):
     def test_a_row_is_its_routines_arguments_between_its_owners_and_where_it_lies(self):
         for key, _game, _text, table in self.tables():
             self.assertEqual(sum("joint" in row for row in table["calls"]), self.JOINED[key], key)
+            self.assertEqual(sum("unreached" in row for row in table["calls"]), self.UNREACHED[key], key)
             handed = {**CALLS[key], **PLAYERS, **SEQUENCED, **HANDED[key]}
             for row in table["calls"]:
                 where = f"{key} {row['function']}+{row['at']}"
                 dice = ["dice"] if "dice" in row else []
                 built = ["constructed"] if "constructed" in row else []
                 joint = ["joint"] if "joint" in row else []
+                unreached = ["unreached"] if "unreached" in row else []
                 self.assertEqual(list(row), ["owners", "routine", *handed[row["routine"]], *built, *joint, *dice,
-                                             "function", "at", "linked"], where)
+                                             "function", "at", "linked", *unreached], where)
+                if unreached:
+                    self.assertEqual((row["owners"], row["unreached"]), ([], True), where)
                 if joint:
                     of, ways = row["joint"]["of"], row["joint"]["values"]
                     self.assertEqual(list(row["joint"]), ["of", "values"], where)
