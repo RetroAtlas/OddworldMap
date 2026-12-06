@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { isDeepStrictEqual } from "node:util";
 import { effectsOf } from "../../public/js/model/soundcards.js";
 import { CARDS, CENSUS, ENTRIES, data, json } from "./soundfiles.js";
-import { FIELDS, OWNED, oneOf, plays, reckons } from "./soundrows.js";
+import { FIELDS, OWNED, SET_TO, fits, oneOf, plays, reckons } from "./soundrows.js";
 
 // the census's rows that no entry names, each by why or by the same call elsewhere in its code that one
 // names
@@ -169,7 +169,8 @@ test("soundcards.json: every value a census row an entry names lists, as its obj
     for (const [key, calls] of made) {
       const row = rows.get(key);
       for (const f of ["effect", "word", "volume", "pitch", "left", "right"]) {
-        const listed = row.constructed?.[f] ?? row[f];
+        const set = f === "word" && SET_TO[game]?.[key];
+        const listed = set ? set.words : (row.constructed?.[f] ?? row[f]);
         if (!Array.isArray(listed)) continue;
         for (const v of listed) {
           // a class's routine is handed its word, volume and pitch, a record's field where its object
@@ -210,6 +211,34 @@ test("soundcards.json: every value a census row an entry names lists, as its obj
       `${game}: out, a value some entry plays or no row lists`,
     );
   }
+});
+
+test("soundcards.json: every word a census row of a class's call reads off its object is set to the words its object's code stores there", () => {
+  for (const game of ["AO", "AE"]) {
+    const own = CENSUS[game].calls.filter((row) =>
+      oneOf(row.word).some(
+        (v) => typeof v === "string" && v.includes("arg0") && !v.includes("overlay"),
+      ),
+    );
+    assert.deepEqual(
+      own.map((row) => `${row.function}@${row.at}`).sort(),
+      Object.keys(SET_TO[game]).sort(),
+      game,
+    );
+    for (const row of own)
+      assert.ok(
+        oneOf(row.word).includes(SET_TO[game][`${row.function}@${row.at}`].load),
+        row.function,
+      );
+  }
+});
+
+test("soundcards.json: a class's call fits a row that reads its word off its object only at a word its object's code stores there", () => {
+  const row = CENSUS.AE.calls.find((r) => `${r.function}@${r.at}` === "47f241a1f6d6@224");
+  const s = { game: "AE", object: "Glukkon", routine: "glukspeak", volume: 127, pitch: 0 };
+  const said = (word) => ({ ...s, word, effect: `glukspeak/${word}`, reads: { [row.word]: word } });
+  assert.ok(fits(said(3), row, CENSUS.AE.effects), "a word its possession sets");
+  assert.ok(!fits(said(9), row, CENSUS.AE.effects), "a word nothing stores there");
 });
 
 // what each reason a pending entry gives shows in the census's rows of the calls it names: a sequence

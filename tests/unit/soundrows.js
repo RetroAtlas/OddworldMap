@@ -87,6 +87,25 @@ export const OVERLAID = {
     },
   },
 };
+// the words a class's call reads off its object, by the census's words for the load and the words every
+// store of the field in its object's code writes, but a saved game's restore, a possessed creature's
+// game speak buttons among them, read off the decomp and the discs' stores
+export const SET_TO = {
+  AO: {
+    // Abe.cpp:1347, 1784, 2225, 2565 and 3551
+    "c83a8013a4a1@1532": { load: "bu[arg0+0x128]", words: [5, 8, 16] },
+  },
+  AE: {
+    // Abe.cpp:1705 to 1719, 1815, 1859 and 2318, Mudokon.cpp:5460
+    "5c5a2b779055@1564": { load: "u8(h[arg0+0x13c])", words: [3, 5, 8, 14, 28] },
+    // CrawlingSlig.cpp:969, 1076 and 1874 to 1908
+    "58422f6c544c@128": { load: "bu[arg0+0x1c0]", words: [0, 1, 2, 3, 5, 6, 7, 8, 9, 10] },
+    // FlyingSlig.cpp:2095, handed 12, 9, 0, 3, 8 and 10 by its callers, and 2555 to 2583
+    "02b8b6047f58@364": { load: "bu[arg0+0x17d]", words: [0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 12] },
+    // Glukkon.cpp:2291 to 2323, handed 0, 5, 6 and 7 by its brains, and 2339 to 2371
+    "47f241a1f6d6@224": { load: "bu[arg0+0x1ea]", words: [0, 1, 2, 3, 4, 5, 6, 7, 8] },
+  },
+};
 // whether a statement's word is the byte a row reads out of an overlay's table at what its loads hold
 const looks = (held, s, game, reads) =>
   oneOf(held).some((v) => {
@@ -284,6 +303,8 @@ function classed(s, row, untold) {
   const word =
     says(row.word, s.word) || read(row.word, s.word) || looks(row.word, s.word, s.game, reads);
   if (!word && (Array.isArray(s.word) || s.reads || !ownOf(row.word))) return false;
+  const set = SET_TO[s.game]?.[`${row.function}@${row.at}`];
+  if (set && oneOf(row.word).includes(set.load) && !set.words.includes(s.word)) return false;
   const given = s.given ?? {};
   const field = s.pitch?.field;
   const made =
