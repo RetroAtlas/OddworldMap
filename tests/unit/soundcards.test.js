@@ -150,6 +150,7 @@ test("soundcards.json: every call of an entry is the census's row it names, ever
       const [at, offset] = call.call.split("@");
       const row = CENSUS[game].calls.find((r) => r.function === at && r.at === Number(offset));
       assert.ok(row, `${where}: no row ${call.call}`);
+      assert.ok(!row.unreached, `${where}: ${call.call} lies in a routine no code reaches`);
       if (call.effect === undefined) {
         assert.ok(
           entry.pending &&

@@ -162,7 +162,8 @@ export const OWNED = {
   AE: {
     a4a8c7077288: "grenade", // its bounces
     ccb0c5fcd282: "grenade", // its bounce off a bomb
-    "25d21b7466cb": "grenade", // its countdown
+    "25d21b7466cb": "grenade", // its countdown, made inline and called by nothing
+    d5b65a6287bf: "grenade", // its update, its countdown made inline
     a456c0284881: "MainMenuController", // the chant on its game speak page, MainMenu.cpp
   },
 };
