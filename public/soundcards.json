@@ -3112,13 +3112,51 @@
     },
     {
      "id": "struck-down-by-the-shrykull",
-     "label": "As the Shrykull strikes it down",
+     "label": "Struck by the Shrykull, its third line",
      "group": "Speaking",
-     "pending": "computed",
      "calls": [
       {
        "call": "3bcbccddb53e@236",
-       "routine": "pitched"
+       "routine": "pitched",
+       "effect": "Empty#105",
+       "picked": true,
+       "volume": [
+        110,
+        127
+       ],
+       "pitch": {
+        "of": [
+         200,
+         275,
+         350,
+         425
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "struck-down-fourth-line",
+     "label": "Struck by the Shrykull, its fourth line",
+     "group": "Speaking",
+     "calls": [
+      {
+       "call": "3bcbccddb53e@236",
+       "routine": "pitched",
+       "effect": "Empty#106",
+       "picked": true,
+       "volume": [
+        110,
+        127
+       ],
+       "pitch": {
+        "of": [
+         200,
+         275,
+         350,
+         425
+        ]
+       }
       }
      ]
     }
@@ -15146,13 +15184,32 @@
     },
     {
      "id": "its-propeller",
-     "label": "As its propeller whirs",
+     "label": "As its propeller whirs, hovering",
      "group": "Flying",
-     "pending": "computed",
      "calls": [
       {
        "call": "dbf303598b4c@2356",
-       "routine": "sligmove"
+       "routine": "sligmove",
+       "word": {
+        "of": [
+         9,
+         10,
+         11
+        ]
+       },
+       "effect": {
+        "of": [
+         "sligmove/9",
+         "sligmove/10",
+         "sligmove/11"
+        ]
+       },
+       "left": 90,
+       "right": 90,
+       "pitch": [
+        385,
+        639
+       ]
       }
      ]
     }

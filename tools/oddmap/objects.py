@@ -131,8 +131,9 @@ class Unit:
     def kept(self, target):
         """what the routine at target stores through the address it is handed
         first, as (offset, value) in its own arguments in the order it stores
-        them, where it makes no call, takes one path and stores nowhere else
-        off its frame; or None"""
+        them, where it makes no call and stores nowhere else off its frame,
+        and takes one path or is the engine's quotient of two 16.16 numbers,
+        its second argument by its third; or None"""
         unit = self
         while unit is not None and not unit.img.holds(target):
             unit = unit.under
@@ -142,8 +143,11 @@ class Unit:
             made = unit.flow(target)
         except RuntimeError:
             return None
-        if made.calls or any(len(leads) > 1 for leads in made.edges.values()) or any(
-                base != ("arg", 0) for base, _offset, _value, _width in made.stores.values()):
+        if made.calls or any(base != ("arg", 0) for base, _offset, _value, _width in made.stores.values()):
+            return None
+        if quotient(unit, made):
+            return [(0, ("op", "/.", ("arg", 1), ("arg", 2)))]
+        if any(len(leads) > 1 for leads in made.edges.values()):
             return None
         return [(offset, value) for _at, (_base, offset, value, _width) in sorted(made.stores.items())] or None
 
@@ -162,6 +166,17 @@ class Unit:
         linking moves masked"""
         held = self.masked[(entry - self.img.load) >> 2:((self.end(entry) - self.img.load) >> 2) + 2]
         return hashlib.sha1(struct.pack(f"<{len(held)}I", *held)).hexdigest()[:12]
+
+
+def quotient(unit, made):
+    """whether a routine the pass made, which makes no call and stores off its
+    frame through its first argument alone, is the engine's quotient of two
+    16.16 numbers: one that stores there once, divides unsigned and builds
+    the 24 bits past which it takes a divisor a byte at a time"""
+    words = [unit.word(at) for at in range(made.start, made.end + 4, 4)]
+    built = any(w >> 26 == 15 and w & 0xFFFF == 0xFF and nxt >> 26 == 13 and nxt & 0xFFFF == 0xFFFF
+                for w, nxt in zip(words, words[1:]))
+    return built and len(made.stores) == 1 and any(not w >> 26 and w & 63 == 27 for w in words)
 
 
 def slots(unit, addr):

@@ -15,15 +15,20 @@ A value is a tuple:
     ("load", kind, base, offset)    a byte, half or word loaded through a value
     ("at", kind, address)           one loaded from an address the code names
     ("tab", kind, address, index)   one loaded from a table by an index
-    ("op", name, a, b)              arithmetic, "*." the engine's product of two 16.16 numbers
+    ("op", name, a, b)              arithmetic, "*." the engine's product of two 16.16 numbers and
+                                    "/." their quotient, "/" and "%" a signed quotient and remainder,
+                                    "/u" and "%u" unsigned ones
     ("cut", kind, a)                a value cut to a byte or a half
     ("one", {values})               one of several, by the path taken
     TOP                             a value the pass does not keep
     MANY                            more values than a path may leave
 """
 import collections
+import functools
 import itertools
 import math
+
+from oddmap import fixed
 
 M32 = 0xFFFFFFFF
 FEW = 16                            # the values a path may leave a register one of
@@ -58,8 +63,31 @@ def join(a, b):
     """what two paths leave between them"""
     if a == b:
         return a
-    held = frozenset(alternatives(a)) | frozenset(alternatives(b))
+    held = _halved(frozenset(alternatives(a)) | frozenset(alternatives(b)))
+    if len(held) == 1:
+        return next(iter(held))
     return ("one", held) if len(held) <= FEW and MANY not in held else MANY
+
+
+def _halved(held):
+    """values paths leave with each pair of a value shifted down and the
+    value with the shift's low bits set added shifted down made the one
+    value they are, the signed quotient by the shift's power of two that
+    compiled code branches on the value's sign to work, and either of the
+    pair beside that quotient taken into it"""
+    out = set(held)
+    for value in held:
+        if value[0] == "op" and value[1] == ">>" and value[3][0] == "lit" and value[2][0] == "op" \
+                and value[2][1] == "+" and value[2][3] == lit((1 << value[3][1]) - 1):
+            whole, plain = ("op", "/", value[2][2], lit(1 << value[3][1])), ("op", ">>", value[2][2], value[3])
+            if plain in out or whole in out:
+                out -= {value, plain}
+                out.add(_kept(whole))
+    for value in held:
+        if value[0] == "op" and value[1] == ">>" and value[3][0] == "lit" \
+                and ("op", "/", value[2], lit(1 << value[3][1])) in out:
+            out.discard(value)
+    return frozenset(out)
 
 
 def _spread(make, *values):
@@ -98,8 +126,15 @@ def _kept(value):
 def _worked(name, x, y):
     """arithmetic over two numbers, or None where the console's is left alone"""
     sx, sy = signed(x), signed(y)
-    if name in ("/", "%", "/u", "%u"):
+    if name in ("/", "%", "/u", "%u", "/.") and not y:
         return None
+    if name in ("/", "%"):
+        quotient = abs(sx) // abs(sy) * (1 if (sx < 0) == (sy < 0) else -1)
+        return quotient if name == "/" else sx - quotient * sy
+    if name in ("/u", "%u"):
+        return x // y if name == "/u" else x % y
+    if name == "/.":
+        return fixed.fpdiv(sx, sy)
     return {"+": x + y, "-": x - y, "&": x & y, "|": x | y, "^": x ^ y, "nor": ~(x | y), "<<": x << (y & 31),
             ">>>": x >> (y & 31), ">>": sx >> (y & 31), "<": int(sx < sy), "<u": int(x < y), "*": sx * sy,
             "*hi": (sx * sy) >> 32, "*u": x * y, "*uhi": (x * y) >> 32, "*.": (sx * sy) >> 16}[name]
@@ -128,6 +163,72 @@ def cut(kind, value):
     return _spread(lambda v: _cut(kind, v), value)
 
 
+def _times(value):
+    """a value as a number times another, (the other, the number), a shift
+    left being a product by the shift's power of two"""
+    if value[0] == "op" and value[1] in ("*", "<<") and value[3][0] == "lit":
+        return value[2], value[3][1] if value[1] == "*" else 1 << (value[3][1] & 31)
+    return value, 1
+
+
+def _product(value, n):
+    """a value times a number, of a product the product of its number"""
+    n &= M32
+    if value[0] == "lit":
+        return lit(value[1] * n)
+    if value[0] == "op" and value[1] == "*" and value[3][0] == "lit":
+        value, n = value[2], value[3][1] * n & M32
+    return lit(0) if not n else value if n == 1 else _kept(("op", "*", value, lit(n)))
+
+
+SAMPLED = sorted({0, 1, -1, 0x7FFFFFFF, -0x80000000, *range(-300, 301), *(sign * k * k * k for k in range(1, 1291)
+                                                                        for sign in (1, -1))})
+
+
+@functools.lru_cache(maxsize=None)
+def _divisor(signs, shift, magic, added=False):
+    """the number compiled code divides by in taking the high word of the
+    product with a magic number, signed or not, the dividend added where
+    `added`, and shifting it down, the dividend's sign taken off where it is
+    signed: where that work comes to the quotient cut toward zero at every
+    number sampled about a multiple of it, else None"""
+    d = round((1 << (32 + shift)) / magic) if magic else 0
+    if d < 2:
+        return None
+    m = signed(magic) if signs else magic
+    for k in SAMPLED:
+        for x in (k * d - 1, k * d, k * d + 1, k):
+            if not (-0x80000000 <= x <= 0x7FFFFFFF if signs else 0 <= x <= M32):
+                continue
+            work = ((((x * m) >> 32) + (x if added else 0)) >> shift) - (x >> 31) if signs \
+                else (x * m) >> (32 + shift)
+            if work != (abs(x) // d if x >= 0 else -(-x // d)):
+                return None
+    return d
+
+
+def _magic(a, b):
+    """a, less b, as the signed quotient by a number compiled code works by
+    the high word of the product with a magic number, the dividend added
+    where the number passes 31 bits, shifted down, and the dividend's sign,
+    b, taken off; or None"""
+    if not (b[0] == "op" and b[1] == ">>" and b[3] == lit(31)):
+        return None
+    x, shift = b[2], 0
+    if a[0] == "op" and a[1] == ">>" and a[3][0] == "lit":
+        a, shift = a[2], a[3][1]
+    added = a[0] == "op" and a[1] == "+" and x in a[2:]
+    if added:
+        a = a[3] if a[2] == x else a[2]
+    if not (a[0] == "op" and a[1] == "*hi" and x in a[2:]):
+        return None
+    magic = a[3] if a[2] == x else a[2]
+    if magic[0] != "lit":
+        return None
+    d = _divisor(True, shift, magic[1], added)
+    return d and _kept(("op", "/", x, lit(d)))
+
+
 def _op(name, a, b):
     zero = lit(0)
     if b == zero and name in ("+", "-", "|", "^", "<<", ">>", ">>>"):
@@ -148,11 +249,40 @@ def _op(name, a, b):
         return ("sp", a[1] + signed(b[1]))
     if name == "+" and b[0] == "lit" and a[0] == "op" and a[1] == "+" and a[3][0] == "lit":
         return _op("+", a[2], lit(a[3][1] + b[1]))
-    if (name in (">>", ">>>") and b[0] == "lit" and b[1] in (16, 24) and a[0] == "op" and a[1] == "<<"
-            and a[3] == b):
-        return _cut(("s" if name == ">>" else "u") + str(32 - b[1]), a[2])
+    if name in (">>", ">>>") and b[0] == "lit" and b[1] in (16, 24) and a[0] == "op" and a[3][0] == "lit":
+        kind = ("s" if name == ">>" else "u") + str(32 - b[1])
+        if a[1] == "<<" and a[3][1] >= b[1]:
+            return _cut(kind, _op("<<", a[2], lit(a[3][1] - b[1])))
+        if a[1] == "*" and not a[3][1] & ((1 << b[1]) - 1):
+            return _cut(kind, _product(a[2], a[3][1] >> b[1]))
     if name == "&" and b[0] == "lit" and b[1] in (0xFF, 0xFFFF):
         return _cut("u8" if b[1] == 0xFF else "u16", a)
+    if name == "*" and "lit" in (a[0], b[0]):
+        return _product(*((a, b[1]) if b[0] == "lit" else (b, a[1])))
+    if name == "<<" and b[0] == "lit" and b[1] not in (16, 24) and a[0] == "op" and a[1] == "*" \
+            and a[3][0] == "lit":
+        return _product(a[2], a[3][1] << (b[1] & 31))
+    if name in ("+", "-"):
+        (x, m), (y, n) = _times(a), _times(b)
+        if x == y and (m, n) != (1, 1):
+            return _product(x, m + n if name == "+" else m - n)
+    if name == "-":
+        quotient = _magic(a, b)
+        if quotient:
+            return quotient
+        whole, n = _times(b)
+        if whole[0] == "op" and whole[1] in ("/", "/u") and whole[2] == a and whole[3] == lit(n):
+            return _kept(("op", "%" + whole[1][1:], a, whole[3]))
+    if name == ">>" and b[0] == "lit" and 0 < b[1] < 32 and a[0] == "op" and a[1] == "+":
+        for x, sign in ((a[2], a[3]), (a[3], a[2])):
+            if sign == (("op", ">>>", x, lit(31)) if b[1] == 1 else
+                        ("op", ">>>", ("op", ">>", x, lit(31)), lit(32 - b[1]))):
+                return _kept(("op", "/", x, lit(1 << b[1])))
+    if name == ">>>" and b[0] == "lit" and a[0] == "op" and a[1] == "*uhi" and "lit" in (a[2][0], a[3][0]):
+        x, magic = (a[2], a[3]) if a[3][0] == "lit" else (a[3], a[2])
+        d = _divisor(False, b[1], magic[1])
+        if d:
+            return _kept(("op", "/u", x, lit(d)))
     if name in ("+", "|"):
         for high, low in ((a, b), (b, a)):
             if (high[0] == low[0] == "op" and (high[1], high[3], low[1], low[3]) == ("<<", lit(16), ">>>", lit(16))
@@ -407,22 +537,47 @@ def _through(space, call, state):
             state.slots[at[1] + offset] = substituted(value, handed)
 
 
-def _leads(space, start, end, value):
+def _bounds(words):
+    """the words each jump through a register may read of its table, by the
+    jump's address: the number its index is held under by the unsigned
+    comparison ahead of the shift that makes it a table's place, among the
+    nine instructions before the jump"""
+    out = {}
+    for a, w in words.items():
+        if w >> 26 or w & 63 != 8 or w >> 21 & 31 == 31:
+            continue
+        index = None
+        for back in range(a - 4, a - 40, -4):
+            code, rs, rt, _rd, shift, fn = _fields(words.get(back, 0))
+            if index is None and not code and not fn and shift == 2 and rt:
+                index = rt
+            elif index is not None and code == 11 and rs == index:
+                out[a] = words[back] & 0xFFFF
+                break
+    return out
+
+
+def _leads(space, start, end, value, most=None):
     """where a jump through a register leads: the words of the table the
-    register was loaded from, for as long as they lie in the function"""
+    register was loaded from, for as long as they lie in the function, and
+    no more of them than `most`"""
     out = set()
     for table in alternatives(value):
         at = table[2] if table[0] == "tab" and table[1] == "w" else None
-        while at is not None and space.holds(at) and start <= space.word(at) <= end and not space.word(at) & 3:
+        read = 0
+        while at is not None and space.holds(at) and start <= space.word(at) <= end and not space.word(at) & 3 \
+                and (most is None or read < most):
             out.add(space.word(at))
-            at += 4
+            at, read = at + 4, read + 1
     return sorted(out)
 
 
-def _walk(space, start, end, words, leaders, taken, first, state, compared=None):
+def _walk(space, start, end, words, leaders, taken, first, state, compared=None, bounds=None):
     """a block walked from a state: (the state it leaves, where it leads,
     the address past it, and the calls, stores and loads it makes), with
-    what a branch on two registers that ends it compares put in `compared`"""
+    what a branch on two registers that ends it compares put in `compared`,
+    a jump through a register reading no more of its table than `bounds`
+    holds it to"""
     state, a, leads, calls, stores, loads = state.copy(), first, None, {}, {}, {}
     while leads is None and a in words:
         w = words[a]
@@ -443,7 +598,7 @@ def _walk(space, start, end, words, leaders, taken, first, state, compared=None)
             if code == 2:
                 leads = [target]
             elif code == 0:
-                leads = _leads(space, start, end, through)
+                leads = _leads(space, start, end, through, (bounds or {}).get(a))
                 leaders.update(leads)
             else:
                 leads = [branch] if code == 4 and rs == rt else [branch, a + 8]
@@ -473,6 +628,7 @@ def run(space, start, end):
     values and where it leads taken and not; and the slots of its frame
     whose address it puts in a register"""
     words = {a: space.word(a) for a in range(start, end + 8, 4)}
+    bounds = _bounds(words)
     leaders, taken = {start}, set()
     for a, w in words.items():
         if w >> 26 in (1, 4, 5, 6, 7):
@@ -490,7 +646,7 @@ def run(space, start, end):
             for walked in _walks(ins[first], _reads(words, first, leaders, ins[first])):
                 compared = {}
                 left, led, a, called, stored, loaded = _walk(space, start, end, words, leaders, taken, first, walked,
-                                                             compared)
+                                                             compared, bounds)
                 for pc, (equal, x, y, led_to, past) in compared.items():
                     judged[pc] = (equal, join(judged[pc][1], x), join(judged[pc][2], y), led_to, past) \
                         if pc in judged else (equal, x, y, led_to, past)
@@ -543,6 +699,7 @@ def ways(space, made, site, most=WAYS):
     is all a way past it depends on, through the blocks that lead to the
     call alone, and past `most` walks the ways are None"""
     words = {a: space.word(a) for a in range(made.start, made.end + 8, 4)}
+    bounds = _bounds(words)
     leaders, taken = set(made.spans), set(made.taken)
     block = next(first for first, last in made.spans.items() if first <= site <= last)
     back = collections.defaultdict(list)
@@ -561,7 +718,7 @@ def ways(space, made, site, most=WAYS):
         if len(walked) > most:
             return None
         left, _leads, _past, calls, _stores, _loads = _walk(space, made.start, made.end, words, leaders, taken, first,
-                                                            state)
+                                                            state, bounds=bounds)
         if first == block:
             out.setdefault(_held_state(calls[site][1]), calls[site][1])
             continue

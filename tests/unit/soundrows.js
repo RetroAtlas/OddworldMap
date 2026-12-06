@@ -269,9 +269,9 @@ export const makes = (s, row) =>
     : OWNED[s.game]?.[row.function] === s.object ||
       (row.linked.length > 0 && row.linked.every((unit) => BUILDS[s.game]?.[unit]?.has(s.object))));
 
-// the sequences each game's bomb plays in turn, by its call, where the census leaves it computed: a
-// count the executable keeps from none, stepped ahead of each call, picks the table's place 22 or 21
-// in Oddysee and 15 or 14 in Exoddus (EXE 0x8001f3cc and 0x80025434), two sequences of the same bytes
+// the sequences each game's bomb plays in turn, by its call, which the census writes as the count the
+// executable keeps from none, stepped ahead of each call, picking the table's place 22 or 21 in
+// Oddysee and 15 or 14 in Exoddus (EXE 0x8001f3cc and 0x80025434), two sequences of the same bytes
 export const TURNS = {
   AO: { "a6b6e0903c26@620": ["SLIGBOM2", "SLIGBOMB"] },
   AE: { "00eca9aa2750@664": ["SLIGBOM2", "SLIGBOMB"] },

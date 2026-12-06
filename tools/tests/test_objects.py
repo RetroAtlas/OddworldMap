@@ -199,6 +199,21 @@ class Units(unittest.TestCase):
         self.assertNotIn(second, made.flows, "a routine that calls is not read for what it keeps")
         self.assertEqual((made.kept(first), made.kept(second)), (None, None))
 
+    def test_the_engines_quotient_is_kept_as_one_value_whatever_paths_it_takes(self):
+        divu, bound = A1 << 21 | A2 << 16 | 27, (lui(V0, 0xFF), ori(V0, V0, 0xFFFF))
+        code = Assembly(LOAD, bytes(8))
+        quotient = code.emit(*routine(*bound, divu, (A1, "out"), NOP, sw(A1, 0, A0)))
+        unbounded = code.emit(*routine(divu, (A1, "out"), NOP, sw(A1, 0, A0)))
+        undivided = code.emit(*routine(*bound, (A1, "out"), NOP, sw(A1, 0, A0)))
+        twice = code.emit(*routine(*bound, divu, (A1, "out"), sw(A1, 0, A0), sw(A2, 0, A0)))
+        elsewhere = code.emit(*routine(*bound, divu, (A1, "out"), NOP, sw(A1, 0, A2)))
+        signed = code.emit(*routine(*bound, divu - 1, (A1, "out"), NOP, sw(A1, 0, A0)))
+        halved = code.emit(*routine(bound[0], ori(V0, V0, 0xFFFE), divu, (A1, "out"), NOP, sw(A1, 0, A0)))
+        made = unit(code)
+        self.assertEqual(made.kept(quotient), [(0, ("op", "/.", ("arg", 1), ("arg", 2)))])
+        for other in (unbounded, undivided, twice, elsewhere, signed, halved):
+            self.assertIsNone(made.kept(other), hex(other))
+
     def test_the_pass_over_a_routine_is_made_once(self):
         code, (_first, second, third, _fourth, _fifth) = self.made()
         made = unit(code)

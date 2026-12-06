@@ -77,7 +77,7 @@ const SOUNDING = {
   AE: { UXB: 62, Mine: 233, MotionDetector: 18, LCD: 60 },
 };
 
-test("soundcalls: the next screens' loops are one call of each game's that the Slig owns, started for types its map places, and its bomb's turn one the census leaves computed, one of the two a sequence the census names", () => {
+test("soundcalls: the next screens' loops are one call of each game's that the Slig owns, started for types its map places, and its bomb's turn the census's remainder by two of the count it steps, the two in the order the count takes them", () => {
   for (const g of GAMES) {
     const rows = new Map(calls[g].calls.map((row) => [`${row.function}@${row.at}`, row]));
     for (const [call, makers] of Object.entries(NEXT[g])) {
@@ -99,14 +99,16 @@ test("soundcalls: the next screens' loops are one call of each game's that the S
     }
     for (const [call, names] of Object.entries(TURNS[g])) {
       const row = rows.get(call);
-      assert.deepEqual(
-        [row.routine, row.sequence, row.owners],
-        ["seq", "computed", ["base bomb: constructor"]],
-      );
-      assert.ok(
-        names.length === 2 && names.some((name) => name in calls[g].sequences),
-        `${g} ${names}`,
-      );
+      assert.deepEqual([row.routine, row.owners], ["seq", ["base bomb: constructor"]]);
+      const [, base] =
+        /^u16\(\(\(\(h\[0x[0-9a-f]+\] \+ 1\) % 2\) \+ (\d+)\)\)$/.exec(row.sequence) ?? [];
+      assert.ok(base, `${g} ${call}: ${row.sequence}`);
+      // the count stepped from none to one, then two, names a place in the table each time
+      const places = names.map((_, k) => ((k + 1) % 2) + Number(base));
+      const listed = names.filter((name) => name in calls[g].sequences);
+      assert.ok(names.length === 2 && listed.length > 0, `${g} ${names}`);
+      for (const name of listed)
+        assert.equal(calls[g].sequences[name].place, places[names.indexOf(name)], `${g} ${name}`);
     }
   }
 });

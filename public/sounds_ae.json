@@ -117,14 +117,14 @@
  },
  "banks": {
   "BAENDER": "sounds/ae/banks/BAENDER.641c919e1078.json",
-  "BARRACKS": "sounds/ae/banks/BARRACKS.2d6d1dcdf59c.json",
-  "BONEWERK": "sounds/ae/banks/BONEWERK.ed52fbc167f3.json",
-  "BRENDER": "sounds/ae/banks/BRENDER.85dad8eaca8d.json",
-  "BREWERY": "sounds/ae/banks/BREWERY.868dad4e3ef8.json",
+  "BARRACKS": "sounds/ae/banks/BARRACKS.f94c44e3067f.json",
+  "BONEWERK": "sounds/ae/banks/BONEWERK.e643f3943380.json",
+  "BRENDER": "sounds/ae/banks/BRENDER.6ce1935c9828.json",
+  "BREWERY": "sounds/ae/banks/BREWERY.c10215fe72a7.json",
   "BWENDER": "sounds/ae/banks/BWENDER.1f0a7d21fbe6.json",
-  "FEECO": "sounds/ae/banks/FEECO.d5950090ab82.json",
-  "FEENDER": "sounds/ae/banks/FEENDER.184d29342915.json",
-  "MINES": "sounds/ae/banks/MINES.89bea21ad68d.json",
+  "FEECO": "sounds/ae/banks/FEECO.11ba58a84dd1.json",
+  "FEENDER": "sounds/ae/banks/FEENDER.4bd7f3befa3c.json",
+  "MINES": "sounds/ae/banks/MINES.64e7a8ed715f.json",
   "NECRUM": "sounds/ae/banks/NECRUM.0e49b5a3e67a.json",
   "OPTION": "sounds/ae/banks/OPTION.80973075177d.json",
   "PARVAULT": "sounds/ae/banks/PARVAULT.7461497ad485.json",
@@ -5317,6 +5317,64 @@
     ]
    ]
   },
+  "sligmove/10": {
+   "block": 0,
+   "program": 1,
+   "note": 49,
+   "volume": 90,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BARRACKS",
+    "BONEWERK",
+    "BRENDER",
+    "BREWERY",
+    "FEECO",
+    "FEENDER",
+    "MINES"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BARRACKS",
+     "BONEWERK",
+     "BRENDER",
+     "BREWERY",
+     "FEECO",
+     "FEENDER",
+     "MINES"
+    ]
+   ]
+  },
+  "sligmove/11": {
+   "block": 0,
+   "program": 1,
+   "note": 50,
+   "volume": 90,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BARRACKS",
+    "BONEWERK",
+    "BRENDER",
+    "BREWERY",
+    "FEECO",
+    "FEENDER",
+    "MINES"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BARRACKS",
+     "BONEWERK",
+     "BRENDER",
+     "BREWERY",
+     "FEECO",
+     "FEENDER",
+     "MINES"
+    ]
+   ]
+  },
   "sligmove/12": {
    "block": 0,
    "program": 0,
@@ -5635,6 +5693,35 @@
    "volume": 110,
    "pitch_min": -1000,
    "pitch_max": -950,
+   "in": [
+    "BARRACKS",
+    "BONEWERK",
+    "BRENDER",
+    "BREWERY",
+    "FEECO",
+    "FEENDER",
+    "MINES"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BARRACKS",
+     "BONEWERK",
+     "BRENDER",
+     "BREWERY",
+     "FEECO",
+     "FEENDER",
+     "MINES"
+    ]
+   ]
+  },
+  "sligmove/9": {
+   "block": 0,
+   "program": 1,
+   "note": 48,
+   "volume": 90,
+   "pitch_min": 0,
+   "pitch_max": 0,
    "in": [
     "BARRACKS",
     "BONEWERK",

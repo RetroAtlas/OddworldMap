@@ -2847,7 +2847,7 @@
     18
    ],
    "volume": 0,
-   "pitch": "s16(roll(computed, computed))",
+   "pitch": "s16(roll(s16(((((0x10000 - w[w[0x80082214]+0xf8]) /. 9830) / 0x10000) * 200)), s16((((((0x10000 - w[w[0x80082214]+0xf8]) /. 9830) / 0x10000) + 1) * 200))))",
    "object": "arg0",
    "dice": null,
    "function": "0d06fc5d9f93",
@@ -3116,10 +3116,10 @@
     0,
     45,
     127,
-    "computed",
-    "s16(((((arg1 << 16) >> 15) *hi 0x55555556) - (((arg1 << 16) >> 15) >> 31)))",
-    "s16(((((hu[0x80089a2c] << 16) >> 15) *hi 0x55555556) - (((hu[0x80089a2c] << 16) >> 15) >> 31)))",
-    "s16(hu[0x80089950 + (((u8(arg0) << 2) + u8(arg0)) << 2)])",
+    "s16((((arg1 << 16) >> 15) / 3))",
+    "s16((((hu[0x80089950 + (u8(arg0) * 20)] << 16) >> 15) / 3))",
+    "s16((((hu[0x80089a2c] << 16) >> 15) / 3))",
+    "s16(hu[0x80089950 + (u8(arg0) * 20)])",
     "s16(hu[0x80089a2c])"
    ],
    "low": [
@@ -6145,7 +6145,7 @@
     "Empty#106"
    ],
    "volume": "roll(110, 127)",
-   "pitch": "computed",
+   "pitch": "s16((((byte & 3) * 75) + 200))",
    "object": 0,
    "dice": [
     [
@@ -6172,17 +6172,10 @@
     "GlukkonKillHim2",
     "GlukkonLaugh1"
    ],
-   "volume": [
-    "computed",
-    "roll(110, 127)"
-   ],
-   "pitch": [
-    "(((byte & 3) << 7) + 200)",
-    "computed"
-   ],
+   "volume": "roll(110, 127)",
+   "pitch": "(((byte & 3) << 7) + 200)",
    "object": 0,
    "dice": [
-    [],
     [
      "roll(110, 127)",
      "byte",
@@ -7265,10 +7258,7 @@
    "routine": "pitched",
    "effect": "Vaporize",
    "volume": 25,
-   "pitch": [
-    "(((0x8980000 *. w[arg0+0xb4]) + 65535) >> 16)",
-    "((0x8980000 *. w[arg0+0xb4]) >> 16)"
-   ],
+   "pitch": "((0x8980000 *. w[arg0+0xb4]) / 0x10000)",
    "object": 0,
    "constructed": {
     "pitch": [
@@ -8983,11 +8973,13 @@
    "row": "rows[overlay]",
    "left": [
     "computed",
-    "s16(hu[overlay + (((u8(arg1) << 2) + u8(arg1)) << 2)])"
+    "s16((((h[overlay + (u8(arg1) * 20)] << 17) /. 0x30000) >>> 16))",
+    "s16(hu[overlay + (u8(arg1) * 20)])"
    ],
    "right": [
     "computed",
-    "s16(hu[overlay + (((u8(arg1) << 2) + u8(arg1)) << 2)])"
+    "s16((((h[overlay + (u8(arg1) * 20)] << 17) /. 0x30000) >>> 16))",
+    "s16(hu[overlay + (u8(arg1) * 20)])"
    ],
    "low": -520,
    "high": -520,
@@ -9035,10 +9027,7 @@
    "routine": "pitched",
    "effect": "Vaporize",
    "volume": 25,
-   "pitch": [
-    "(((0x8980000 *. w[arg0+0xb4]) + 65535) >> 16)",
-    "((0x8980000 *. w[arg0+0xb4]) >> 16)"
-   ],
+   "pitch": "((0x8980000 *. w[arg0+0xb4]) / 0x10000)",
    "object": 0,
    "constructed": {
     "pitch": [
@@ -9871,10 +9860,7 @@
    "routine": "pitched",
    "effect": "Vaporize",
    "volume": 25,
-   "pitch": [
-    "(((0x8980000 *. w[arg0+0xb4]) + 65535) >> 16)",
-    "((0x8980000 *. w[arg0+0xb4]) >> 16)"
-   ],
+   "pitch": "((0x8980000 *. w[arg0+0xb4]) / 0x10000)",
    "object": 0,
    "constructed": {
     "pitch": [
@@ -9904,8 +9890,9 @@
     127,
     "computed",
     "roll(40, 50)",
+    "s16((((h[overlay + (u8(arg1) * 20)] << 17) /. 0x30000) >>> 16))",
     "s16(((s16(arg2) + ((arg2 << 16) >>> 31)) >>> 1))",
-    "s16(hu[overlay + (((u8(arg1) << 2) + u8(arg1)) << 2)])"
+    "s16(hu[overlay + (u8(arg1) * 20)])"
    ],
    "right": [
     0,
@@ -9914,8 +9901,9 @@
     127,
     "computed",
     "roll(40, 50)",
+    "s16((((h[overlay + (u8(arg1) * 20)] << 17) /. 0x30000) >>> 16))",
     "s16(((s16(arg2) + ((arg2 << 16) >>> 31)) >>> 1))",
-    "s16(hu[overlay + (((u8(arg1) << 2) + u8(arg1)) << 2)])"
+    "s16(hu[overlay + (u8(arg1) * 20)])"
    ],
    "low": [
     -1571,
@@ -10544,8 +10532,11 @@
     0,
     127,
     "computed",
+    "s16(((((arg1 << 17) /. 0x30000) + 65535) >>> 16))",
+    "s16((((arg1 << 17) /. 0x30000) >>> 16))",
+    "s16((((hu[overlay + (u8(arg0) * 20)] << 17) /. 0x30000) >>> 16))",
     "s16(arg1)",
-    "s16(hu[overlay + (((u8(arg0) << 2) + u8(arg0)) << 2)])"
+    "s16(hu[overlay + (u8(arg0) * 20)])"
    ],
    "low": [
     -200,
@@ -11349,10 +11340,7 @@
    "routine": "pitched",
    "effect": "Vaporize",
    "volume": 25,
-   "pitch": [
-    "(((0x8980000 *. w[arg0+0xb4]) + 65535) >> 16)",
-    "((0x8980000 *. w[arg0+0xb4]) >> 16)"
-   ],
+   "pitch": "((0x8980000 *. w[arg0+0xb4]) / 0x10000)",
    "object": 0,
    "constructed": {
     "pitch": [
@@ -11463,7 +11451,7 @@
    ],
    "routine": "sligspeak",
    "word": 10,
-   "volume": "(((w[arg0+0x10c] - w[0x8008220c]) << 17) >> 16)",
+   "volume": "s16(((w[arg0+0x10c] - w[0x8008220c]) << 1))",
    "pitch": "h[arg0+0x108]",
    "object": "arg0",
    "function": "63b7433834e3",
@@ -11914,17 +11902,21 @@
    "row": "rows[overlay]",
    "left": [
     "computed",
-    "s16(hu[overlay + (((u8(arg1) << 2) + u8(arg1)) << 2)])"
+    "s16((((h[overlay + (u8(arg1) * 20)] << 17) /. 0x30000) >>> 16))",
+    "s16((((hu[overlay + (u8(arg1) * 20)] << 17) /. 0x30000) >>> 16))",
+    "s16(hu[overlay + (u8(arg1) * 20)])"
    ],
    "right": [
     "computed",
-    "s16(hu[overlay + (((u8(arg1) << 2) + u8(arg1)) << 2)])"
+    "s16((((h[overlay + (u8(arg1) * 20)] << 17) /. 0x30000) >>> 16))",
+    "s16((((hu[overlay + (u8(arg1) * 20)] << 17) /. 0x30000) >>> 16))",
+    "s16(hu[overlay + (u8(arg1) * 20)])"
    ],
-   "low": "s16(roll(h[overlay + (((u8(arg1) << 2) + u8(arg1)) << 2)], h[overlay + (((u8(arg1) << 2) + u8(arg1)) << 2)]))",
-   "high": "s16(roll(h[overlay + (((u8(arg1) << 2) + u8(arg1)) << 2)], h[overlay + (((u8(arg1) << 2) + u8(arg1)) << 2)]))",
+   "low": "s16(roll(h[overlay + (u8(arg1) * 20)], h[overlay + (u8(arg1) * 20)]))",
+   "high": "s16(roll(h[overlay + (u8(arg1) * 20)], h[overlay + (u8(arg1) * 20)]))",
    "dice": [
     [
-     "roll(h[overlay + (((u8(arg1) << 2) + u8(arg1)) << 2)], h[overlay + (((u8(arg1) << 2) + u8(arg1)) << 2)])"
+     "roll(h[overlay + (u8(arg1) * 20)], h[overlay + (u8(arg1) * 20)])"
     ]
    ],
    "function": "5b741dea520f",
@@ -13676,28 +13668,26 @@
    "row": "rows[overlay]",
    "left": [
     "computed",
-    "s16(hu[overlay + (((roll(16, 19) << 2) + roll(16, 19)) << 2)])",
-    "s16(hu[overlay + (((u8(arg1) << 2) + u8(arg1)) << 2)])",
+    "s16((((h[overlay + (roll(16, 19) * 20)] << 17) /. 0x30000) >>> 16))",
+    "s16((((h[overlay + (u8(arg1) * 20)] << 17) /. 0x30000) >>> 16))",
+    "s16((((h[overlay + computed] << 17) /. 0x30000) >>> 16))",
+    "s16(hu[overlay + (roll(16, 19) * 20)])",
+    "s16(hu[overlay + (u8(arg1) * 20)])",
     "s16(hu[overlay + computed])"
    ],
-   "right": [
-    "computed",
-    "s16(hu[overlay + (((roll(16, 19) << 2) + roll(16, 19)) << 2)])",
-    "s16(hu[overlay + (((u8(arg1) << 2) + u8(arg1)) << 2)])",
-    "s16(hu[overlay + computed])"
-   ],
+   "right": "computed",
    "low": [
-    "h[overlay + (((roll(16, 19) << 2) + roll(16, 19)) << 2)]",
     "h[overlay + (((roll(16, 19) << 2) + u8(arg1)) << 2)]",
     "h[overlay + (((u8(arg1) << 2) + roll(16, 19)) << 2)]",
-    "h[overlay + (((u8(arg1) << 2) + u8(arg1)) << 2)]",
+    "h[overlay + (roll(16, 19) * 20)]",
+    "h[overlay + (u8(arg1) * 20)]",
     "h[overlay + computed]"
    ],
    "high": [
-    "h[overlay + (((roll(16, 19) << 2) + roll(16, 19)) << 2)]",
     "h[overlay + (((roll(16, 19) << 2) + u8(arg1)) << 2)]",
     "h[overlay + (((u8(arg1) << 2) + roll(16, 19)) << 2)]",
-    "h[overlay + (((u8(arg1) << 2) + u8(arg1)) << 2)]",
+    "h[overlay + (roll(16, 19) * 20)]",
+    "h[overlay + (u8(arg1) * 20)]",
     "h[overlay + computed]"
    ],
    "dice": [
@@ -14251,10 +14241,7 @@
    "routine": "pitched",
    "effect": "Vaporize",
    "volume": 25,
-   "pitch": [
-    "(((0x8980000 *. w[arg0+0xb4]) + 65535) >> 16)",
-    "((0x8980000 *. w[arg0+0xb4]) >> 16)"
-   ],
+   "pitch": "((0x8980000 *. w[arg0+0xb4]) / 0x10000)",
    "object": 0,
    "constructed": {
     "pitch": [
@@ -15511,7 +15498,7 @@
     "base bomb: constructor"
    ],
    "routine": "seq",
-   "sequence": "computed",
+   "sequence": "u16((((h[0x80081a78] + 1) % 2) + 21))",
    "repeat": 1,
    "restart": 1,
    "dice": null,
@@ -15583,14 +15570,14 @@
     18
    ],
    "volume": 0,
-   "pitch": "s16(roll(computed, computed))",
+   "pitch": "s16(roll(s16(((((0x10000 - w[w[0x80082214]+0xf8]) /. 9830) / 0x10000) * 200)), s16((((((0x10000 - w[w[0x80082214]+0xf8]) /. 9830) / 0x10000) + 1) * 200))))",
    "object": "w[0x80082214]",
    "dice": [
     [
      "roll(0, 100)",
      "roll(0, 100)",
      "roll(0, 127)",
-     "roll(computed, computed)"
+     "roll(s16(((((0x10000 - w[w[0x80082214]+0xf8]) /. 9830) / 0x10000) * 200)), s16((((((0x10000 - w[w[0x80082214]+0xf8]) /. 9830) / 0x10000) + 1) * 200)))"
     ],
     [
      "roll(0, 100)",
@@ -15598,7 +15585,7 @@
      "roll(16, 22)",
      "roll(0, 100)",
      "roll(0, 127)",
-     "roll(computed, computed)"
+     "roll(s16(((((0x10000 - w[w[0x80082214]+0xf8]) /. 9830) / 0x10000) * 200)), s16((((((0x10000 - w[w[0x80082214]+0xf8]) /. 9830) / 0x10000) + 1) * 200)))"
     ],
     [
      "roll(0, 100)",
@@ -15606,7 +15593,7 @@
      "roll(24, 30)",
      "roll(0, 100)",
      "roll(0, 127)",
-     "roll(computed, computed)"
+     "roll(s16(((((0x10000 - w[w[0x80082214]+0xf8]) /. 9830) / 0x10000) * 200)), s16((((((0x10000 - w[w[0x80082214]+0xf8]) /. 9830) / 0x10000) + 1) * 200)))"
     ]
    ],
    "function": "fb8771740e91",
@@ -15650,8 +15637,8 @@
     "BellChime_MediumPitch"
    ],
    "volume": [
-    "(((((b[arg0+0xe8] << 1) + b[arg0+0xe8]) << 4) - ((b[arg0+0xe8] << 1) + b[arg0+0xe8])) + 45)",
-    "((((b[arg0+0xe8] << 4) - b[arg0+0xe8]) << 1) + 30)"
+    "((b[arg0+0xe8] * 30) + 30)",
+    "((b[arg0+0xe8] * 45) + 45)"
    ],
    "pitch": [
     "(128 - (b[arg0+0xe8] << 7))",
@@ -16611,7 +16598,7 @@
    "effect": "GrenadeBounce",
    "volume": [
     40,
-    "s16((75 - (((h[arg0+0x110] << 2) + h[arg0+0x110]) << 2)))"
+    "s16((75 - (h[arg0+0x110] * 20)))"
    ],
    "object": 0,
    "constructed": {
@@ -16643,7 +16630,7 @@
    "effect": "GrenadeBounce",
    "volume": [
     40,
-    "s16((75 - (((h[arg0+0x110] << 2) + h[arg0+0x110]) << 2)))"
+    "s16((75 - (h[arg0+0x110] * 20)))"
    ],
    "object": 0,
    "constructed": {
@@ -16764,7 +16751,7 @@
    ],
    "routine": "camera",
    "effect": "ParticleBurst",
-   "volume": "computed",
+   "volume": "s16(((((w[arg0+0xe8] - w[0x8008220c]) * 40) / 91) + (roll(-10, 10) + 25)))",
    "direction": [
     0,
     3,
@@ -17353,7 +17340,7 @@
    "effect": "RockBounce",
    "volume": [
     40,
-    "s16((80 - (((h[arg0+0x110] << 2) + h[arg0+0x110]) << 2)))"
+    "s16((80 - (h[arg0+0x110] * 20)))"
    ],
    "object": 0,
    "constructed": {
@@ -17389,7 +17376,7 @@
    "effect": "RockBounce",
    "volume": [
     40,
-    "s16((80 - (((h[arg0+0x110] << 2) + h[arg0+0x110]) << 2)))"
+    "s16((80 - (h[arg0+0x110] * 20)))"
    ],
    "object": 0,
    "constructed": {
@@ -18024,7 +18011,7 @@
    ],
    "repeat": [
     0,
-    "bu[0x8008ce28 + (((h[arg0+0x18] << 3) - h[arg0+0x18]) << 2)]"
+    "bu[0x8008ce28 + (h[arg0+0x18] * 28)]"
    ],
    "left": "h[arg0+0x4c]",
    "right": "h[arg0+0x4c]",
@@ -18583,7 +18570,7 @@
    "effect": "BulletShell",
    "volume": [
     19,
-    "computed"
+    "s16((57 - (h[arg0+0xe4] * 19)))"
    ],
    "object": 0,
    "function": "fe753ae41ae3",

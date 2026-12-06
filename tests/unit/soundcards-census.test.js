@@ -362,7 +362,7 @@ test("soundcards.json: an entry held to full scale that states a main table's ca
 const SEQUENCED = ["seq", "seqsides", "seqvolume"];
 const values = (row) =>
   ["effect", "word", "volume", "pitch", "row", "left", "right"].flatMap((f) => oneOf(row[f]));
-const made = (v) => typeof v === "string" && /^s16\(roll\([^)]*arg0/.test(v);
+const made = (v) => typeof v === "string" && /^s16\(roll\([a-z]+\[arg0\+0x[0-9a-f]+\], /.test(v);
 const SHOWN = {
   M6: (call, row, game) =>
     SEQUENCED.includes(row.routine) || Object.hasOwn(CENSUS[game].classes, row.routine),

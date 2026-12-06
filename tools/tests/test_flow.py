@@ -67,10 +67,14 @@ class Values(unittest.TestCase):
             ("<u", 0xFFFFFFFF, 0, 0), ("*", 0xFFFFFFFE, 3, 0xFFFFFFFA), ("*hi", 0xFFFFFFFE, 3, 0xFFFFFFFF),
             ("*u", 0xFFFFFFFE, 3, 0xFFFFFFFA), ("*uhi", 0xFFFFFFFE, 3, 2), ("*hi", 0x30000, 0x55555556, 0x10000),
             ("*.", 0x8980000, 0x8000, 0x44C0000), ("*.", 0xFFFF0000, 0x28000, 0xFFFD8000),
-            ("*.", 0x18000, 0x18000, 0x24000),
+            ("*.", 0x18000, 0x18000, 0x24000), ("/", 0xFFFFFFF9, 2, 0xFFFFFFFD), ("%", 0xFFFFFFF9, 2, 0xFFFFFFFF),
+            ("/", 7, 0xFFFFFFFE, 0xFFFFFFFD), ("/u", 0xFFFFFFF9, 2, 0x7FFFFFFC), ("%u", 0xFFFFFFF9, 2, 1),
+            ("/.", 0x10000, 0x2666, 0x6AABC), ("/.", 0xFFFE0000, 0x8000, 0xFFFC0000),
+            ("/.", 0xFFFF0000, 0x30000, 0xFFFFAAAB),
         ]:
             self.assertEqual(flow.op(name, lit(a), lit(b)), lit(want), name)
-        self.assertEqual(flow.op("/", lit(6), lit(3)), ("op", "/", lit(6), lit(3)))
+        for name in ("/", "%", "/u", "%u", "/."):
+            self.assertEqual(flow.op(name, lit(6), lit(0)), ("op", name, lit(6), lit(0)), "a divisor of none traps")
 
     def test_arithmetic_over_one_of_several_is_one_of_each(self):
         both = flow.join(lit(60), lit(90))
@@ -116,6 +120,83 @@ class Values(unittest.TestCase):
         self.assertEqual(flow.op("+", flow.op("<<", flow.op("*hi", lit(0x8980000), lit(0x8000)), lit(16)),
                                  flow.op(">>>", flow.op("*", lit(0x8980000), lit(0x8000)), lit(16))), lit(0x44C0000))
         self.assertEqual(flow.text(("op", "*.", lit(0x8980000), y)), "(0x8980000 *. w[arg0+0xb4])")
+
+    def test_a_product_by_a_number_is_one_product_however_compiled_code_works_it(self):
+        x = ("load", "h", ("arg", 0), 0xE4)
+        five = flow.op("+", flow.op("<<", x, lit(2)), x)
+        self.assertEqual(five, ("op", "*", x, lit(5)))
+        self.assertEqual(flow.op("-", flow.op("<<", five, lit(2)), x), ("op", "*", x, lit(19)))
+        self.assertEqual(flow.op("-", flow.op("<<", five, lit(4)), five), ("op", "*", x, lit(75)))
+        self.assertEqual(flow.op("+", x, flow.op("<<", x, lit(3))), ("op", "*", x, lit(9)), "either way round")
+        self.assertEqual(flow.op("*", five, lit(3)), ("op", "*", x, lit(15)))
+        self.assertEqual(flow.op("*", lit(3), five), ("op", "*", x, lit(15)))
+        self.assertEqual(flow.op("-", five, flow.op("*", x, lit(5))), lit(0))
+        self.assertEqual(flow.op("-", flow.op("*", x, lit(2)), x), x)
+        self.assertEqual(flow.op("<<", five, lit(16)), ("op", "<<", five, lit(16)), "a cut's shift stays a shift")
+        self.assertEqual(flow.op("+", x, x), ("op", "+", x, x), "of no product")
+        self.assertEqual(flow.op("+", five, ("arg", 1))[1], "+", "of other values")
+        self.assertEqual(flow.text(flow.op("-", lit(57), flow.op("*", x, lit(19)))), "(57 - (h[arg0+0xe4] * 19))")
+
+    def test_a_value_shifted_up_and_down_by_a_half_or_a_byte_is_cut(self):
+        x = ("arg", 1)
+        self.assertEqual(flow.op(">>", flow.op("<<", x, lit(18)), lit(16)), ("cut", "s16", ("op", "<<", x, lit(2))))
+        self.assertEqual(flow.op(">>>", flow.op("<<", x, lit(26)), lit(24)), ("cut", "u8", ("op", "<<", x, lit(2))))
+        times = flow.op("<<", flow.op("*", x, lit(25)), lit(19))
+        self.assertEqual(times, ("op", "*", x, lit(25 << 19)))
+        self.assertEqual(flow.op(">>", times, lit(16)), ("cut", "s16", ("op", "*", x, lit(200))))
+        self.assertEqual(flow.op(">>", flow.op("<<", flow.op("*", x, lit(3)), lit(16)), lit(16)),
+                         ("cut", "s16", ("op", "*", x, lit(3))))
+        self.assertEqual(flow.op(">>", flow.op("<<", x, lit(12)), lit(16))[1], ">>", "shifted down further")
+        self.assertEqual(flow.op(">>", flow.op("*", x, lit(0x18000)), lit(16))[1], ">>", "a product with low bits")
+
+    def test_a_quotient_by_a_number_is_told_in_the_product_compiled_code_works_it_in(self):
+        x = ("load", "w", ("arg", 0), 0xE8)
+        sign = flow.op(">>", x, lit(31))
+        self.assertEqual(flow.op("-", flow.op("*hi", x, lit(0x55555556)), sign), ("op", "/", x, lit(3)))
+        self.assertEqual(flow.op("-", flow.op(">>", flow.op("*hi", lit(0x38E38E39), x), lit(1)), sign),
+                         ("op", "/", x, lit(9)))
+        added = flow.op(">>", flow.op("+", flow.op("*hi", x, lit(0xB40B40B5)), x), lit(6))
+        self.assertEqual(flow.op("-", added, sign), ("op", "/", x, lit(91)), "the dividend added past 31 bits")
+        ahead = flow.op(">>", flow.op("+", x, flow.op("*hi", x, lit(0xB40B40B5))), lit(6))
+        self.assertEqual(flow.op("-", ahead, sign), ("op", "/", x, lit(91)), "the dividend added ahead of it")
+        self.assertEqual(flow.op("-", flow.op(">>", flow.op("*hi", x, lit(0x66666667)), lit(2)), sign),
+                         ("op", "/", x, lit(10)))
+        self.assertEqual(flow.op("-", flow.op("*hi", x, lit(0x55555555)), sign)[1], "-", "a number one off divides by none")
+        beside = flow.op(">>", flow.op("*hi", x, lit(0x572620AF)), lit(4))
+        self.assertEqual(flow.op("-", beside, sign)[1], "-", "nor one right at each multiple and wrong a step beside one")
+        self.assertEqual(flow.op("-", flow.op("*hi", x, lit(0xB40B40B5)), sign)[1], "-", "nor one wanting its dividend")
+        self.assertEqual(flow.op("-", flow.op("*hi", x, lit(0x55555556)), flow.op(">>", x, lit(30)))[1], "-")
+        self.assertEqual(flow.op(">>>", flow.op("*uhi", x, lit(0xAAAAAAAB)), lit(1)), ("op", "/u", x, lit(3)))
+        self.assertEqual(flow.op(">>>", flow.op("*uhi", lit(0xCCCCCCCD), x), lit(2)), ("op", "/u", x, lit(5)))
+        self.assertEqual(flow.op("*uhi", x, lit(0xAAAAAAAB))[1], "*uhi", "unshifted it divides by none")
+        self.assertEqual(flow.op(">>>", flow.op("*uhi", x, lit(0xAAAAAAAB)), lit(2)), ("op", "/u", x, lit(6)))
+        self.assertEqual(flow.op(">>>", flow.op("*uhi", x, lit(0xAAAAAAAA)), lit(1))[1], ">>>", "one off, none")
+        self.assertEqual(flow.op(">>", flow.op("+", x, flow.op(">>>", x, lit(31))), lit(1)), ("op", "/", x, lit(2)))
+        self.assertEqual(flow.op(">>", flow.op("+", flow.op(">>>", flow.op(">>", x, lit(31)), lit(28)), x), lit(4)),
+                         ("op", "/", x, lit(16)))
+        self.assertEqual(flow.op(">>", flow.op("+", x, flow.op(">>>", x, lit(30))), lit(1))[1], ">>")
+        self.assertEqual(flow.text(flow.op("/", x, lit(91))), "(w[arg0+0xe8] / 91)")
+
+    def test_a_remainder_by_a_number_is_the_dividend_less_its_quotient_times_the_number(self):
+        x, y = ("load", "w", ("arg", 0), 0xE8), ("load", "h", ("arg", 0), 0x18)
+        third, half = flow.op("/u", x, lit(3)), flow.op("/", flow.op("+", y, lit(1)), lit(2))
+        self.assertEqual(flow.op("-", x, flow.op("+", flow.op("<<", third, lit(1)), third)), ("op", "%u", x, lit(3)))
+        self.assertEqual(flow.op("-", flow.op("+", y, lit(1)), flow.op("<<", half, lit(1))),
+                         ("op", "%", flow.op("+", y, lit(1)), lit(2)))
+        self.assertEqual(flow.op("-", y, flow.op("*", third, lit(3)))[1], "-", "of another dividend")
+        self.assertEqual(flow.op("-", x, flow.op("*", third, lit(4)))[1], "-", "or another number")
+
+    def test_two_ways_of_a_signed_quotient_by_a_power_of_two_join_as_it(self):
+        x = ("op", "/.", ("arg", 1), lit(0x2666))
+        plain, masked = flow.op(">>", x, lit(16)), flow.op(">>", flow.op("+", x, lit(0xFFFF)), lit(16))
+        whole = ("op", "/", x, lit(0x10000))
+        self.assertEqual(flow.join(plain, masked), whole)
+        self.assertEqual(flow.join(masked, plain), whole)
+        self.assertEqual(flow.join(whole, plain), whole, "a way joined again joins the quotient")
+        self.assertEqual(flow.join(masked, whole), whole)
+        self.assertEqual(flow.join(flow.join(plain, lit(5)), masked), ("one", frozenset({whole, lit(5)})))
+        self.assertEqual(flow.join(plain, flow.op(">>", flow.op("+", x, lit(0x7FFF)), lit(16)))[0], "one")
+        self.assertEqual(flow.text(whole), "((arg1 /. 9830) / 0x10000)")
 
     def test_a_value_is_worked_out_again_with_the_parts_given_it(self):
         scale = ("load", "w", ("arg", 0), 0xB4)
@@ -510,6 +591,26 @@ class Handed(unittest.TestCase):
         self.assertEqual(handed(made, site, 2)[1], "one of {1, 2}")
         self.assertEqual(made.edges[LOAD], [LOAD + 28, LOAD + 40])
 
+    def test_a_jump_reads_no_more_of_its_table_than_its_index_is_held_under(self):
+        tables = struct.pack("<3I", LOAD + 36, LOAD + 48, LOAD + 60)
+        words = [immediate(11, V0, A0, 2), beq(V0, ZERO, 14), sll(V1, A0, 2), lui(AT, (LOAD + 0x8000) >> 16),
+                 addu(AT, AT, V1), lw(V1, 80, AT), NOP, special(8, 0, V1), NOP,
+                 ori(A1, ZERO, 1), j(LOAD + 64), NOP,
+                 ori(A1, ZERO, 2), j(LOAD + 64), NOP,
+                 ori(A1, ZERO, 3),
+                 jal(CALLED), NOP]
+        made, (site,) = passed(*words, data=tables)
+        self.assertEqual(handed(made, site, 2)[1], "one of {1, 2, arg1}", "the third word is the next table's")
+        self.assertEqual(made.edges[LOAD + 12], [LOAD + 36, LOAD + 48])
+        unbound = [NOP, NOP, *words[2:]]
+        self.assertEqual(handed(passed(*unbound, data=tables)[0], site, 2)[1], "one of {1, 2, 3}")
+        signed = [immediate(10, V0, A0, 2), *words[1:]]
+        self.assertEqual(handed(passed(*signed, data=tables)[0], site, 2)[1], "one of {1, 2, 3, arg1}",
+                         "a signed comparison bounds nothing")
+        shifted = [*words[:6], sll(T0, A1, 4), *words[7:]]
+        self.assertEqual(handed(passed(*shifted, data=tables)[0], site, 2)[1], "one of {1, 2, arg1}",
+                         "past a shift of another register")
+
     def test_a_place_a_table_names_is_joined_by_what_falls_into_it(self):
         table = struct.pack("<3I", LOAD + 28, LOAD + 32, 0)
         made, (site,) = passed(sll(V0, A0, 2), lui(AT, (LOAD + 0x8000) >> 16), addu(AT, AT, V0), lw(V0, 52, AT), NOP,
@@ -566,8 +667,8 @@ class Handed(unittest.TestCase):
             return [flow.argument(made.calls[sites[-1]][1], k) for k in (0, 1)]
         self.assertEqual(lies(special(24, 0, V0, V1)), [lit(-6), lit(-1)])
         self.assertEqual(lies(special(25, 0, V0, V1)), [lit(0xFFFFFFFA), lit(2)])
-        self.assertEqual(lies(special(26, 0, V0, V1)), [("op", "/", lit(-2), lit(3)), ("op", "%", lit(-2), lit(3))])
-        self.assertEqual(lies(special(27, 0, V0, V1)), [("op", "/u", lit(-2), lit(3)), ("op", "%u", lit(-2), lit(3))])
+        self.assertEqual(lies(special(26, 0, V0, V1)), [lit(0), lit(-2)])
+        self.assertEqual(lies(special(27, 0, V0, V1)), [lit(0x55555554), lit(2)])
         self.assertEqual(lies(special(17, 0, V1), special(19, 0, V0)), [lit(-2), lit(3)])
         self.assertEqual(lies(), [flow.TOP, flow.TOP])
         self.assertEqual(lies(special(24, 0, V0, V1), jal(OTHER), NOP), [flow.TOP, flow.TOP])
