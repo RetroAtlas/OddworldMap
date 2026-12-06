@@ -1,9 +1,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { isDeepStrictEqual } from "node:util";
-import { effectsOf } from "../../public/js/model/soundcards.js";
-import { CARDS, CENSUS, ENTRIES, data, json } from "./soundfiles.js";
-import { FIELDS, OWNED, SET_TO, fits, oneOf, plays, reckons } from "./soundrows.js";
+import { effectsOf, placesOf } from "../../public/js/model/soundcards.js";
+import { CARDS, CENSUS, ENTRIES, INDEXES, data, json } from "./soundfiles.js";
+import {
+  FIELDS,
+  OWNED,
+  SET_TO,
+  fits,
+  oneOf,
+  plays,
+  reckons,
+  rollsTo,
+  scaled,
+} from "./soundrows.js";
 
 // the census's rows that no entry names, each by why or by the same call elsewhere in its code that one
 // names
@@ -46,13 +56,12 @@ const LONE = {
   [UNDEFINED]: () => true,
   [UNSET]: () => true,
 };
-// why no entry names a main table's row: the movement routine every walker shares, and numbers for
-// an object at half scale
-const WHY = ["movement", "halfscale"];
-// why no entry plays a value a row it names lists: numbers made for an object at half scale, for a
-// record's field no placed record holds, for an object whose own routine never makes the call or for
-// an object off the camera's screen, and a number the census leaves computed
-const UNPLAYED_VALUES = ["halfscale", "unset", "unheard", "offscreen", "computed"];
+// why no entry names a main table's row: the movement routine every walker shares
+const WHY = ["movement"];
+// why no entry plays a value a row it names lists: numbers made for a record's field no placed record
+// holds, for an object whose own routine never makes the call or for an object off the camera's
+// screen, and a number the census leaves computed
+const UNPLAYED_VALUES = ["unset", "unheard", "offscreen", "computed"];
 
 test("soundcards.json: every row of either game's census, whatever owns it, is an entry's call, a pending entry's, the same call elsewhere in its code or out with why", () => {
   for (const game of Object.keys(CARDS)) {
@@ -184,7 +193,9 @@ test("soundcards.json: every value a census row an entry names lists, as its obj
           const played = (c) =>
             f === "effect"
               ? effectsOf(c).includes(v)
-              : plays(v, handed(c)) || (!!c.reads && reckons(v, handed(c), c.reads));
+              : plays(v, handed(c)) ||
+                rollsTo(v, handed(c)) ||
+                (!!c.reads && reckons(v, handed(c), c.reads));
           if (calls.some(played)) continue;
           const why = OUT[game][`${key} ${f} ${v}`];
           // a value the file gives no reason waits with a pending entry that names its row, but a word
@@ -260,6 +271,87 @@ test("soundcards.json: an entry naming a call the census reads as made under a c
             `${game} ${type} ${entry.id}: ${call} is made where ${field} ${how} ${n}`,
           );
   }
+});
+
+test("soundcards.json: a call stated for an object at half scale is made by the records at half scale alone, and every main table's call such an entry makes that is handed its object's scale is stated so", () => {
+  const halves = [];
+  for (const game of ["AO", "AE"]) {
+    const rows = new Map(CENSUS[game].calls.map((r) => [`${r.function}@${r.at}`, r]));
+    for (const { type, entry } of ENTRIES.filter((e) => e.game === game)) {
+      const where = `${game} ${type} ${entry.id}`;
+      const sets = [entry.record ?? []].flat();
+      const half = sets.length > 0 && sets.every((set) => set.scale === 1);
+      for (const call of entry.calls) {
+        if (call.half) assert.ok(half, `${where}: ${call.call} at half scale`);
+        if (half && MAIN.includes(call.routine) && scaled(rows.get(call.call)))
+          assert.equal(call.half, true, `${where}: ${call.call}`);
+        if (call.half) halves.push(`${where} ${call.call}`);
+      }
+    }
+  }
+  assert.ok(halves.length > 0);
+});
+
+// the entries a record at half scale makes whose call is handed a scale that is not that record's
+const NOT_ITS_RECORDS = [
+  "AE BirdPortal as-it-opens-to-let-abe-out", // its exit's, and every placed exit is at full scale (BirdPortal.cpp:950)
+  "AE Teleporter as-abe-steps-in", // a local its update fills only as Abe steps out (EXE 0x8005e4ec)
+  "AE snooze particle pops", // the particle's own, grown from four tenths of its maker's and a half at no pop (SnoozeParticle.cpp:93, 149)
+];
+// an entry as its records at half scale alone make it, no path standing in for one
+const atHalfScale = (entry) => ({
+  ...entry,
+  record: [entry.record ?? {}]
+    .flat()
+    .filter((set) => [set.scale ?? 1].flat().includes(1))
+    .map((set) => ({ ...set, scale: 1 })),
+  paths: {},
+});
+// whether an entry states at full scale a main table's call that is handed its object's scale
+const handedFull = (rows, entry) =>
+  entry.calls.some(
+    (call) => !call.half && MAIN.includes(call.routine) && scaled(rows.get(call.call)),
+  );
+
+test("soundcards.json: a main table's call that is handed its object's scale is stated at full scale by no entry a record at half scale makes, but where the scale it is handed is not that record's", () => {
+  const unhalved = [];
+  const excused = [];
+  for (const game of ["AO", "AE"]) {
+    const rows = new Map(CENSUS[game].calls.map((r) => [`${r.function}@${r.at}`, r]));
+    for (const { type, entry } of ENTRIES.filter((e) => e.game === game)) {
+      const halved = atHalfScale(entry);
+      const { stands } = CARDS[game][type];
+      const made = () => placesOf(data[game].levels, INDEXES[game], type, halved, stands);
+      if (!handedFull(rows, entry) || !made().length) continue;
+      const where = `${game} ${type} ${entry.id}`;
+      (NOT_ITS_RECORDS.includes(where) ? excused : unhalved).push(where);
+    }
+  }
+  assert.deepEqual(unhalved, []);
+  assert.deepEqual(excused, NOT_ITS_RECORDS);
+});
+
+test("soundcards.json: an entry held to full scale that states a main table's call handed its object's scale stands beside its entry in the background, which states the same calls for its records at half scale", () => {
+  const pairs = [];
+  for (const game of ["AO", "AE"]) {
+    const rows = new Map(CENSUS[game].calls.map((r) => [`${r.function}@${r.at}`, r]));
+    for (const { type, entry } of ENTRIES.filter((e) => e.game === game)) {
+      const sets = [entry.record ?? []].flat();
+      if (!handedFull(rows, entry) || !sets.some((set) => set.scale === 0)) continue;
+      const where = `${game} ${type} ${entry.id}`;
+      const twin = CARDS[game][type].sounds.find((e) => e.id === `${entry.id}-in-the-background`);
+      assert.ok(twin, `${where}: no entry in the background`);
+      assert.deepEqual(
+        [twin.record].flat(),
+        sets.map((set) => ({ ...set, scale: 1 })),
+        `${where}: its records at half scale`,
+      );
+      const named = (one) => one.calls.map(({ call }) => call);
+      assert.deepEqual(named(twin), named(entry), `${where}: its calls`);
+      pairs.push(where);
+    }
+  }
+  assert.ok(pairs.length > 0);
 });
 
 // what each reason a pending entry gives shows in the census's rows of the calls it names: a sequence

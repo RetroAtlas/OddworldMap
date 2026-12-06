@@ -2481,7 +2481,8 @@
      "label": "As it opens or shuts",
      "group": "Opening",
      "record": {
-      "start_state": 0
+      "start_state": 0,
+      "scale": 0
      },
      "except": [
       "R1",
@@ -2506,14 +2507,19 @@
     },
     {
      "id": "as-one-that-starts-shut-opens-or-shuts",
-     "label": "As one that starts shut opens or shuts",
+     "label": "As a shut or background one moves",
      "group": "Opening",
-     "record": {
-      "start_state": [
-       1,
-       2
-      ]
-     },
+     "record": [
+      {
+       "start_state": [
+        1,
+        2
+       ]
+      },
+      {
+       "scale": 1
+      }
+     ],
      "except": [
       "R1",
       "R2"
@@ -2539,6 +2545,9 @@
      "id": "as-it-opens-or-shuts-with-a-shot",
      "label": "As it opens or shuts with a shot",
      "group": "Opening",
+     "record": {
+      "scale": 0
+     },
      "levels": [
       "R1",
       "R2"
@@ -2556,6 +2565,42 @@
        "routine": "pitched",
        "effect": "DoorEffect",
        "volume": 90,
+       "pitch": 0
+      },
+      {
+       "call": "7b943e27ffd6@96",
+       "routine": "seqsides",
+       "effect": "seq/GUN",
+       "repeat": 1,
+       "left": 75,
+       "right": 75
+      }
+     ]
+    },
+    {
+     "id": "as-it-opens-or-shuts-with-a-shot-in-the-background",
+     "label": "As a background one moves with a shot",
+     "group": "Opening",
+     "record": {
+      "scale": 1
+     },
+     "levels": [
+      "R1",
+      "R2"
+     ],
+     "calls": [
+      {
+       "call": "7b943e27ffd6@168",
+       "routine": "pitched",
+       "effect": "DoorEffect",
+       "volume": 127,
+       "pitch": 900
+      },
+      {
+       "call": "7b943e27ffd6@188",
+       "routine": "pitched",
+       "effect": "DoorEffect",
+       "volume": 127,
        "pitch": 0
       },
       {
@@ -3637,6 +3682,9 @@
      "id": "its-death-smoke",
      "label": "Its death smoke",
      "group": "Dying",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "43218f0a2891@308",
@@ -3644,6 +3692,23 @@
        "effect": "Vaporize",
        "volume": 25,
        "pitch": 2200
+      }
+     ]
+    },
+    {
+     "id": "its-death-smoke-in-the-background",
+     "label": "Its death smoke in the background",
+     "group": "Dying",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "43218f0a2891@308",
+       "routine": "pitched",
+       "effect": "Vaporize",
+       "volume": 25,
+       "pitch": 1100
       }
      ]
     },
@@ -5473,6 +5538,9 @@
      "id": "chants-again-crouched",
      "label": "As its chant starts again, crouching",
      "group": "Speaking",
+     "record": {
+      "scale": 0
+     },
      "alike": "chants-again",
      "calls": [
       {
@@ -5482,6 +5550,24 @@
        "repeat": 1,
        "left": 50,
        "right": 50
+      }
+     ]
+    },
+    {
+     "id": "chants-again-crouched-in-the-background",
+     "label": "As its background chant starts again",
+     "group": "Speaking",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "21f73566366d@392",
+       "routine": "seqsides",
+       "effect": "seq/MUDOHM",
+       "repeat": 1,
+       "left": 30,
+       "right": 30
       }
      ]
     }
@@ -6203,6 +6289,9 @@
      "id": "its-death-smoke",
      "label": "Its death smoke",
      "group": "Dying",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "dc98164d3946@352",
@@ -6210,6 +6299,23 @@
        "effect": "Vaporize",
        "volume": 25,
        "pitch": 2200
+      }
+     ]
+    },
+    {
+     "id": "its-death-smoke-in-the-background",
+     "label": "Its death smoke in the background",
+     "group": "Dying",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "dc98164d3946@352",
+       "routine": "pitched",
+       "effect": "Vaporize",
+       "volume": 25,
+       "pitch": 1100
       }
      ]
     },
@@ -6686,6 +6792,9 @@
      "id": "as-it-hums",
      "label": "As it hums",
      "group": "Humming",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "25541747eaf0@276",
@@ -6693,6 +6802,25 @@
        "effect": "SecurityOrb",
        "volume": 55,
        "pitch": 700,
+       "rekey": 13,
+       "every": 16
+      }
+     ]
+    },
+    {
+     "id": "as-it-hums-in-the-background",
+     "label": "As it hums in the background",
+     "group": "Humming",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "25541747eaf0@276",
+       "routine": "pitched",
+       "effect": "SecurityOrb",
+       "volume": 35,
+       "pitch": 720,
        "rekey": 13,
        "every": 16
       }
@@ -6748,12 +6876,35 @@
      "id": "as-it-shoots",
      "label": "As it shoots",
      "group": "Fighting",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "6469911b8c9e@72",
        "routine": "plain",
        "effect": "SligShoot",
        "volume": 0,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "as-it-shoots-in-the-background",
+     "label": "As it shoots in the background",
+     "group": "Fighting",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "6469911b8c9e@72",
+       "routine": "plain",
+       "effect": "SligShoot",
+       "volume": 85,
        "pitch": [
         -1,
         1
@@ -6813,6 +6964,54 @@
      ]
     },
     {
+     "id": "when-it-is-blown-apart",
+     "label": "When it is blown apart",
+     "group": "Dying",
+     "record": {
+      "scale": 0
+     },
+     "calls": [
+      {
+       "call": "0fb524b5cfff@324",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 127,
+       "pitch": 0
+      },
+      {
+       "call": "0fb524b5cfff@340",
+       "routine": "plain",
+       "effect": "FallingItemHit",
+       "volume": 90,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "when-it-is-blown-apart-in-the-background",
+     "label": "When it is blown apart in the background",
+     "group": "Dying",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "0fb524b5cfff@300",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 80,
+       "pitch": 0
+      },
+      {
+       "call": "0fb524b5cfff@340",
+       "routine": "plain",
+       "effect": "FallingItemHit",
+       "volume": 60,
+       "pitch": 0
+      }
+     ]
+    },
+    {
      "id": "as-it-is-torn-apart",
      "label": "As it is torn apart",
      "group": "Dying",
@@ -6830,6 +7029,9 @@
      "id": "its-death-smoke",
      "label": "Its death smoke",
      "group": "Dying",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "908bd37edd41@364",
@@ -6837,6 +7039,23 @@
        "effect": "Vaporize",
        "volume": 25,
        "pitch": 2200
+      }
+     ]
+    },
+    {
+     "id": "its-death-smoke-in-the-background",
+     "label": "Its death smoke in the background",
+     "group": "Dying",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "908bd37edd41@364",
+       "routine": "pitched",
+       "effect": "Vaporize",
+       "volume": 25,
+       "pitch": 1100
       }
      ]
     },
@@ -9205,6 +9424,9 @@
      "id": "hits",
      "label": "As a bullet hits",
      "group": "Shots",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "27fd7009d6db@1796",
@@ -9228,6 +9450,49 @@
        "routine": "pitched",
        "effect": "KillEffect",
        "volume": 90,
+       "pitch": [
+        900,
+        1400
+       ],
+       "before": [
+        [
+         300,
+         700
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "hits-in-the-background",
+     "label": "As a background bullet hits",
+     "group": "Shots",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "27fd7009d6db@1796",
+       "routine": "pitched",
+       "effect": "AirStream",
+       "volume": 60,
+       "pitch": 2000
+      },
+      {
+       "call": "27fd7009d6db@1832",
+       "routine": "pitched",
+       "effect": "MeatBounce",
+       "volume": 60,
+       "pitch": [
+        300,
+        700
+       ]
+      },
+      {
+       "call": "27fd7009d6db@1868",
+       "routine": "pitched",
+       "effect": "KillEffect",
+       "volume": 60,
        "pitch": [
         900,
         1400
@@ -9286,6 +9551,9 @@
      "id": "ricochets",
      "label": "As a bullet ricochets",
      "group": "Shots",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "27fd7009d6db@1952",
@@ -9297,15 +9565,52 @@
      ]
     },
     {
+     "id": "ricochets-in-the-background",
+     "label": "As a background bullet ricochets",
+     "group": "Shots",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "27fd7009d6db@1952",
+       "routine": "plain",
+       "effect": "Bullet2",
+       "volume": 50,
+       "pitch": 0
+      }
+     ]
+    },
+    {
      "id": "whistles-past",
      "label": "As a bullet whistles past",
      "group": "Shots",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "27fd7009d6db@1952",
        "routine": "plain",
        "effect": "Bullet1",
        "volume": 75,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "whistles-past-in-the-background",
+     "label": "As a background bullet whistles past",
+     "group": "Shots",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "27fd7009d6db@1952",
+       "routine": "plain",
+       "effect": "Bullet1",
+       "volume": 50,
        "pitch": 0
       }
      ]
@@ -12965,6 +13270,9 @@
      "id": "as-its-doves-coo-while-it-waits",
      "label": "As its doves coo while it waits",
      "group": "Doves",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "cf2bc09926c8@240",
@@ -12976,9 +13284,30 @@
      ]
     },
     {
+     "id": "as-its-doves-coo-while-it-waits-in-the-background",
+     "label": "As a background one's doves coo, waiting",
+     "group": "Doves",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "cf2bc09926c8@240",
+       "routine": "plain",
+       "effect": "Dove",
+       "volume": 35,
+       "pitch": 0,
+       "half": true
+      }
+     ]
+    },
+    {
      "id": "as-its-doves-take-flight",
      "label": "As its doves take flight",
      "group": "Doves",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "cf2bc09926c8@520",
@@ -12990,9 +13319,30 @@
      ]
     },
     {
+     "id": "as-its-doves-take-flight-in-the-background",
+     "label": "As a background one's doves take flight",
+     "group": "Doves",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "cf2bc09926c8@520",
+       "routine": "plain",
+       "effect": "Dove",
+       "volume": 70,
+       "pitch": 0,
+       "half": true
+      }
+     ]
+    },
+    {
      "id": "as-it-sparks",
      "label": "As it sparks",
      "group": "Portal",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "cf2bc09926c8@1680",
@@ -13007,9 +13357,33 @@
      ]
     },
     {
+     "id": "as-it-sparks-in-the-background",
+     "label": "As it sparks in the background",
+     "group": "Portal",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "cf2bc09926c8@1680",
+       "routine": "pitched",
+       "effect": "BirdPortalSpark",
+       "before": [
+        "byte"
+       ],
+       "volume": 50,
+       "pitch": 2400,
+       "half": true
+      }
+     ]
+    },
+    {
      "id": "as-it-closes-behind",
      "label": "As it closes behind Abe",
      "group": "Portal",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "cf2bc09926c8@3112",
@@ -13021,9 +13395,30 @@
      ]
     },
     {
+     "id": "as-it-closes-behind-in-the-background",
+     "label": "As a background one closes behind Abe",
+     "group": "Portal",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "cf2bc09926c8@3112",
+       "routine": "pitched",
+       "effect": "MenuNavigation",
+       "volume": 100,
+       "pitch": -1800,
+       "half": true
+      }
+     ]
+    },
+    {
      "id": "as-abe-or-the-last-leaps-in",
      "label": "As Abe or the last rescued leaps into it",
      "group": "Portal",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "ff8937aa3bfa@320",
@@ -13035,9 +13430,30 @@
      ]
     },
     {
+     "id": "as-abe-or-the-last-leaps-in-in-the-background",
+     "label": "As a background one takes in its last",
+     "group": "Portal",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "ff8937aa3bfa@320",
+       "routine": "pitched",
+       "effect": "MenuNavigation",
+       "volume": 70,
+       "pitch": -1600,
+       "half": true
+      }
+     ]
+    },
+    {
      "id": "as-it-opens",
      "label": "As it opens",
      "group": "Portal",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "cf2bc09926c8@1040",
@@ -13053,6 +13469,33 @@
        "effect": "IngameTransition",
        "volume": 115,
        "pitch": 300
+      }
+     ]
+    },
+    {
+     "id": "as-it-opens-in-the-background",
+     "label": "As it opens in the background",
+     "group": "Portal",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "cf2bc09926c8@1040",
+       "routine": "plain",
+       "effect": "PortalOpening",
+       "volume": 0,
+       "pitch": -1860,
+       "hold": 300,
+       "half": true
+      },
+      {
+       "call": "cf2bc09926c8@1064",
+       "routine": "pitched",
+       "effect": "IngameTransition",
+       "volume": 115,
+       "pitch": 300,
+       "half": true
       }
      ]
     },
@@ -13896,6 +14339,9 @@
      "id": "as-it-sparks",
      "label": "As it sparks",
      "group": "Electricity",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "4ebd9bc8d50f@252",
@@ -13910,9 +14356,33 @@
      ]
     },
     {
+     "id": "as-it-sparks-in-the-background",
+     "label": "As it sparks in the background",
+     "group": "Electricity",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "4ebd9bc8d50f@252",
+       "routine": "camera",
+       "effect": "BirdPortalSpark",
+       "volume": 45,
+       "pitch": [
+        -1,
+        1
+       ],
+       "half": true
+      }
+     ]
+    },
+    {
      "id": "as-something-comes-near",
      "label": "As something comes near",
      "group": "Electricity",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "4ebd9bc8d50f@1172",
@@ -13927,9 +14397,33 @@
      ]
     },
     {
+     "id": "as-something-comes-near-in-the-background",
+     "label": "As something comes near a background one",
+     "group": "Electricity",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "4ebd9bc8d50f@1172",
+       "routine": "camera",
+       "effect": "ElectricGateLoud",
+       "volume": 45,
+       "pitch": [
+        -1,
+        1
+       ],
+       "half": true
+      }
+     ]
+    },
+    {
      "id": "as-it-zaps-what-touches-it",
      "label": "As it zaps what touches it",
      "group": "Electricity",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "4ebd9bc8d50f@892",
@@ -13942,6 +14436,27 @@
        ]
       }
      ]
+    },
+    {
+     "id": "as-it-zaps-what-touches-it-in-the-background",
+     "label": "As a background one zaps what touches it",
+     "group": "Electricity",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "4ebd9bc8d50f@892",
+       "routine": "camera",
+       "effect": "ElectricZap",
+       "volume": 127,
+       "pitch": [
+        -1,
+        1
+       ],
+       "half": true
+      }
+     ]
     }
    ]
   },
@@ -13951,6 +14466,9 @@
      "id": "as-it-starts-to-fall",
      "label": "As it starts to fall",
      "group": "Falling",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "8a4e6b91978d@568",
@@ -13962,9 +14480,29 @@
      ]
     },
     {
+     "id": "as-it-starts-to-fall-in-the-background",
+     "label": "As it starts to fall in the background",
+     "group": "Falling",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "8a4e6b91978d@568",
+       "routine": "pitched",
+       "effect": "AirStream",
+       "volume": 25,
+       "pitch": -2600
+      }
+     ]
+    },
+    {
      "id": "as-it-falls-near-abe",
      "label": "As it falls near Abe",
      "group": "Falling",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "8a4e6b91978d@712",
@@ -13976,9 +14514,29 @@
      ]
     },
     {
+     "id": "as-it-falls-near-abe-in-the-background",
+     "label": "As it falls near Abe in the background",
+     "group": "Falling",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "8a4e6b91978d@712",
+       "routine": "pitched",
+       "effect": "AirStream",
+       "volume": 64,
+       "pitch": -1300
+      }
+     ]
+    },
+    {
      "id": "as-it-lands",
      "label": "As it lands",
      "group": "Falling",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "8a4e6b91978d@1384",
@@ -13997,9 +14555,37 @@
      ]
     },
     {
+     "id": "as-it-lands-in-the-background",
+     "label": "As it lands in the background",
+     "group": "Falling",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "8a4e6b91978d@1384",
+       "routine": "plain",
+       "effect": "FallingItemLand",
+       "volume": 0,
+       "pitch": 0,
+       "half": true
+      },
+      {
+       "call": "8a4e6b91978d@1440",
+       "routine": "pitched",
+       "effect": "FallingItemHit",
+       "volume": 55,
+       "pitch": -1536
+      }
+     ]
+    },
+    {
      "id": "its-distant-rumble",
      "label": "Its distant rumble",
      "group": "Rumbling",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "8a4e6b91978d@200",
@@ -14011,15 +14597,52 @@
      ]
     },
     {
+     "id": "its-distant-rumble-in-the-background",
+     "label": "Its distant rumble in the background",
+     "group": "Rumbling",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "8a4e6b91978d@200",
+       "routine": "plain",
+       "effect": "FallingItemPresence1",
+       "volume": 20,
+       "pitch": 0
+      }
+     ]
+    },
+    {
      "id": "its-rumble",
      "label": "Its rumble",
      "group": "Rumbling",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "8a4e6b91978d@320",
        "routine": "plain",
        "effect": "FallingItemPresence2",
        "volume": 45,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "its-rumble-in-the-background",
+     "label": "Its rumble in the background",
+     "group": "Rumbling",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "8a4e6b91978d@320",
+       "routine": "plain",
+       "effect": "FallingItemPresence2",
+       "volume": 20,
        "pitch": 0
       }
      ]
@@ -14046,6 +14669,9 @@
      "id": "as-it-blows-up",
      "label": "As it blows up",
      "group": "Dying",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "a6fbb6f751ad@328",
@@ -14060,6 +14686,32 @@
        "effect": "FallingItemHit",
        "volume": 90,
        "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "as-it-blows-up-in-the-background",
+     "label": "As it blows up in the background",
+     "group": "Dying",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "a6fbb6f751ad@328",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 128,
+       "pitch": 0,
+       "half": true
+      },
+      {
+       "call": "a6fbb6f751ad@344",
+       "routine": "plain",
+       "effect": "FallingItemHit",
+       "volume": 90,
+       "pitch": 0,
+       "half": true
       }
      ]
     },
@@ -14766,6 +15418,9 @@
      "id": "when-it-is-killed",
      "label": "When it is killed",
      "group": "Dying",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "d1fdc062109e@816",
@@ -14784,9 +15439,38 @@
      ]
     },
     {
+     "id": "when-it-is-killed-in-the-background",
+     "label": "When it is killed in the background",
+     "group": "Dying",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "d1fdc062109e@816",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 128,
+       "pitch": 0,
+       "half": true
+      },
+      {
+       "call": "d1fdc062109e@832",
+       "routine": "plain",
+       "effect": "FallingItemHit",
+       "volume": 90,
+       "pitch": 0,
+       "half": true
+      }
+     ]
+    },
+    {
      "id": "its-death-smoke",
      "label": "Its death smoke",
      "group": "Dying",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "d1fdc062109e@516",
@@ -14794,6 +15478,23 @@
        "effect": "Vaporize",
        "volume": 25,
        "pitch": 2200
+      }
+     ]
+    },
+    {
+     "id": "its-death-smoke-in-the-background",
+     "label": "Its death smoke in the background",
+     "group": "Dying",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "d1fdc062109e@516",
+       "routine": "pitched",
+       "effect": "Vaporize",
+       "volume": 25,
+       "pitch": 1100
       }
      ]
     },
@@ -15108,6 +15809,9 @@
      "id": "as-it-rolls-along",
      "label": "As it rolls along",
      "group": "Moving",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "3547f14e75a7@240",
@@ -15122,9 +15826,33 @@
      ]
     },
     {
+     "id": "as-it-rolls-along-in-the-background",
+     "label": "As it rolls along in the background",
+     "group": "Moving",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "3547f14e75a7@240",
+       "routine": "camera",
+       "effect": "WheelSqueak",
+       "volume": 10,
+       "pitch": [
+        -1,
+        1
+       ],
+       "half": true
+      }
+     ]
+    },
+    {
      "id": "as-it-lands",
      "label": "As it lands",
      "group": "Moving",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "3547f14e75a7@1972",
@@ -15136,9 +15864,30 @@
      ]
     },
     {
+     "id": "as-it-lands-in-the-background",
+     "label": "As it lands in the background",
+     "group": "Moving",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "3547f14e75a7@1972",
+       "routine": "camera",
+       "effect": "GreeterLand",
+       "volume": 0,
+       "pitch": 0,
+       "half": true
+      }
+     ]
+    },
+    {
      "id": "when-a-shot-knocks-it-back",
      "label": "When a shot knocks it back",
      "group": "Fighting",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "7a05fafeb304@424",
@@ -15150,9 +15899,30 @@
      ]
     },
     {
+     "id": "when-a-shot-knocks-it-back-in-the-background",
+     "label": "When a shot knocks a background one back",
+     "group": "Fighting",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "7a05fafeb304@424",
+       "routine": "camera",
+       "effect": "GreeterKnockback",
+       "volume": 0,
+       "pitch": 0,
+       "half": true
+      }
+     ]
+    },
+    {
      "id": "as-it-zaps-and-laughs",
      "label": "As it zaps and laughs",
      "group": "Zapping",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "628d20d5f5ae@592",
@@ -15167,6 +15937,45 @@
        "effect": "Zap2",
        "volume": 0,
        "pitch": 0
+      },
+      {
+       "call": "ec4d432544ad@144",
+       "routine": "sligspeak",
+       "word": 3,
+       "given": {
+        "volume": 100,
+        "pitch": 700
+       },
+       "effect": "sligspeak/3",
+       "left": 100,
+       "right": 100,
+       "pitch": 700
+      }
+     ]
+    },
+    {
+     "id": "as-it-zaps-and-laughs-in-the-background",
+     "label": "As it zaps and laughs in the background",
+     "group": "Zapping",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "628d20d5f5ae@592",
+       "routine": "camera",
+       "effect": "Zap1",
+       "volume": 0,
+       "pitch": 0,
+       "half": true
+      },
+      {
+       "call": "628d20d5f5ae@612",
+       "routine": "camera",
+       "effect": "Zap2",
+       "volume": 0,
+       "pitch": 0,
+       "half": true
       },
       {
        "call": "ec4d432544ad@144",
@@ -15742,7 +16551,8 @@
      "label": "As its leaves blow out",
      "group": "Leaves",
      "record": {
-      "emit_leaves": 1
+      "emit_leaves": 1,
+      "scale": 0
      },
      "calls": [
       {
@@ -15752,6 +16562,30 @@
        "volume": [
         19,
         24
+       ],
+       "pitch": [
+        -900,
+        -700
+       ]
+      }
+     ]
+    },
+    {
+     "id": "leaves-in-the-background",
+     "label": "As its leaves blow out in the background",
+     "group": "Leaves",
+     "record": {
+      "emit_leaves": 1,
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "146bf3d8b172@372",
+       "routine": "pitched",
+       "effect": "Leaf",
+       "volume": [
+        12,
+        17
        ],
        "pitch": [
         -900,
@@ -16114,7 +16948,8 @@
      "label": "As it chisels",
      "group": "Working",
      "record": {
-      "state": 0
+      "state": 0,
+      "scale": 0
      },
      "calls": [
       {
@@ -16126,6 +16961,28 @@
         -50,
         50
        ]
+      }
+     ]
+    },
+    {
+     "id": "as-it-chisels-in-the-background",
+     "label": "As it chisels in the background",
+     "group": "Working",
+     "record": {
+      "state": 0,
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "e0a287f6d6a6@132",
+       "routine": "plain",
+       "effect": "Chisel",
+       "volume": 0,
+       "pitch": [
+        -50,
+        50
+       ],
+       "half": true
       }
      ]
     },
@@ -16223,6 +17080,9 @@
      "id": "its-death-smoke",
      "label": "Its death smoke",
      "group": "Dying",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "5dbb6d90d398@332",
@@ -16230,6 +17090,23 @@
        "effect": "Vaporize",
        "volume": 25,
        "pitch": 2200
+      }
+     ]
+    },
+    {
+     "id": "its-death-smoke-in-the-background",
+     "label": "Its death smoke in the background",
+     "group": "Dying",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "5dbb6d90d398@332",
+       "routine": "pitched",
+       "effect": "Vaporize",
+       "volume": 25,
+       "pitch": 1100
       }
      ]
     },
@@ -17221,6 +18098,9 @@
      "id": "its-death-smoke",
      "label": "Its death smoke",
      "group": "Dying",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "dc4131d961e4@568",
@@ -17228,6 +18108,23 @@
        "effect": "Vaporize",
        "volume": 25,
        "pitch": 2200
+      }
+     ]
+    },
+    {
+     "id": "its-death-smoke-in-the-background",
+     "label": "Its death smoke in the background",
+     "group": "Dying",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "dc4131d961e4@568",
+       "routine": "pitched",
+       "effect": "Vaporize",
+       "volume": 25,
+       "pitch": 1100
       }
      ]
     },
@@ -17825,6 +18722,9 @@
      "id": "its-death-smoke",
      "label": "Its death smoke",
      "group": "Dying",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "fce98031cdbd@364",
@@ -17832,6 +18732,23 @@
        "effect": "Vaporize",
        "volume": 25,
        "pitch": 2200
+      }
+     ]
+    },
+    {
+     "id": "its-death-smoke-in-the-background",
+     "label": "Its death smoke in the background",
+     "group": "Dying",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "fce98031cdbd@364",
+       "routine": "pitched",
+       "effect": "Vaporize",
+       "volume": 25,
+       "pitch": 1100
       }
      ]
     },
@@ -18103,46 +19020,58 @@
   "SecurityClaw": {
    "sounds": [
     {
-     "id": "as-it-zaps",
-     "label": "As it zaps",
+     "id": "as-it-zaps-in-the-background",
+     "label": "As it zaps in the background",
      "group": "Zapping",
+     "record": {
+      "scale": 1
+     },
      "calls": [
       {
        "call": "57d2fabb048a@1244",
        "routine": "plain",
        "effect": "Zap1",
        "volume": 0,
-       "pitch": 0
+       "pitch": 0,
+       "half": true
       }
      ]
     },
     {
-     "id": "as-its-zap-ends",
-     "label": "As its zap ends",
+     "id": "as-its-zap-ends-in-the-background",
+     "label": "As its zap ends in the background",
      "group": "Zapping",
+     "record": {
+      "scale": 1
+     },
      "calls": [
       {
        "call": "57d2fabb048a@1244",
        "routine": "plain",
        "effect": "Zap2",
        "volume": 0,
-       "pitch": 0
+       "pitch": 0,
+       "half": true
       }
      ]
     },
     {
-     "id": "as-it-hums",
-     "label": "As it hums",
+     "id": "as-it-hums-in-the-background",
+     "label": "As it hums in the background",
      "group": "Humming",
+     "record": {
+      "scale": 1
+     },
      "calls": [
       {
        "call": "57d2fabb048a@276",
        "routine": "pitched",
        "effect": "SecurityOrb",
-       "volume": 55,
-       "pitch": 700,
+       "volume": 35,
+       "pitch": 720,
        "rekey": 13,
-       "every": 16
+       "every": 16,
+       "half": true
       }
      ]
     }
@@ -18295,6 +19224,9 @@
      "id": "as-it-zaps",
      "label": "As it zaps",
      "group": "Zapping",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "57d2fabb048a@1244",
@@ -18306,9 +19238,30 @@
      ]
     },
     {
+     "id": "as-it-zaps-in-the-background",
+     "label": "As it zaps in the background",
+     "group": "Zapping",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "57d2fabb048a@1244",
+       "routine": "plain",
+       "effect": "Zap1",
+       "volume": 0,
+       "pitch": 0,
+       "half": true
+      }
+     ]
+    },
+    {
      "id": "as-its-zap-ends",
      "label": "As its zap ends",
      "group": "Zapping",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "57d2fabb048a@1244",
@@ -18320,9 +19273,30 @@
      ]
     },
     {
+     "id": "as-its-zap-ends-in-the-background",
+     "label": "As its zap ends in the background",
+     "group": "Zapping",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "57d2fabb048a@1244",
+       "routine": "plain",
+       "effect": "Zap2",
+       "volume": 0,
+       "pitch": 0,
+       "half": true
+      }
+     ]
+    },
+    {
      "id": "as-it-hums",
      "label": "As it hums",
      "group": "Humming",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "57d2fabb048a@276",
@@ -18332,6 +19306,26 @@
        "pitch": 700,
        "rekey": 13,
        "every": 16
+      }
+     ]
+    },
+    {
+     "id": "as-it-hums-in-the-background",
+     "label": "As it hums in the background",
+     "group": "Humming",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "57d2fabb048a@276",
+       "routine": "pitched",
+       "effect": "SecurityOrb",
+       "volume": 35,
+       "pitch": 720,
+       "rekey": 13,
+       "every": 16,
+       "half": true
       }
      ]
     }
@@ -18368,6 +19362,9 @@
      "id": "as-it-is-slapped-open",
      "label": "As it is slapped open",
      "group": "Lock",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "80a1cca403d2@336",
@@ -18375,6 +19372,24 @@
        "effect": "SpiritLockBreak",
        "volume": 0,
        "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "as-it-is-slapped-open-in-the-background",
+     "label": "As it is slapped open in the background",
+     "group": "Lock",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "80a1cca403d2@336",
+       "routine": "plain",
+       "effect": "SpiritLockBreak",
+       "volume": 0,
+       "pitch": 0,
+       "half": true
       }
      ]
     },
@@ -18495,6 +19510,54 @@
      ]
     },
     {
+     "id": "when-it-is-blown-apart",
+     "label": "When it is blown apart",
+     "group": "Dying",
+     "record": {
+      "scale": 0
+     },
+     "calls": [
+      {
+       "call": "0a216bd73e70@352",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 127,
+       "pitch": 0
+      },
+      {
+       "call": "0a216bd73e70@372",
+       "routine": "plain",
+       "effect": "FallingItemHit",
+       "volume": 90,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "when-it-is-blown-apart-in-the-background",
+     "label": "When it is blown apart in the background",
+     "group": "Dying",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "0a216bd73e70@320",
+       "routine": "plain",
+       "effect": "KillEffect",
+       "volume": 80,
+       "pitch": 0
+      },
+      {
+       "call": "0a216bd73e70@372",
+       "routine": "plain",
+       "effect": "FallingItemHit",
+       "volume": 60,
+       "pitch": 0
+      }
+     ]
+    },
+    {
      "id": "as-it-is-torn-apart",
      "label": "As it is torn apart",
      "group": "Dying",
@@ -18512,6 +19575,9 @@
      "id": "its-death-smoke",
      "label": "Its death smoke",
      "group": "Dying",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "dae2e1a06518@388",
@@ -18519,6 +19585,23 @@
        "effect": "Vaporize",
        "volume": 25,
        "pitch": 2200
+      }
+     ]
+    },
+    {
+     "id": "its-death-smoke-in-the-background",
+     "label": "Its death smoke in the background",
+     "group": "Dying",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "dae2e1a06518@388",
+       "routine": "pitched",
+       "effect": "Vaporize",
+       "volume": 25,
+       "pitch": 1100
       }
      ]
     },
@@ -18701,12 +19784,35 @@
      "id": "as-it-shoots",
      "label": "As it shoots",
      "group": "Shooting",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "25970fcb8570@88",
        "routine": "plain",
        "effect": "SligShoot",
        "volume": 0,
+       "pitch": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "as-it-shoots-in-the-background",
+     "label": "As it shoots in the background",
+     "group": "Shooting",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "25970fcb8570@88",
+       "routine": "plain",
+       "effect": "SligShoot",
+       "volume": 85,
        "pitch": [
         -1,
         1
@@ -19579,6 +20685,9 @@
      "id": "its-death-smoke",
      "label": "Its death smoke",
      "group": "Dying",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "73471f2f181d@376",
@@ -19586,6 +20695,23 @@
        "effect": "Vaporize",
        "volume": 25,
        "pitch": 2200
+      }
+     ]
+    },
+    {
+     "id": "its-death-smoke-in-the-background",
+     "label": "Its death smoke in the background",
+     "group": "Dying",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "73471f2f181d@376",
+       "routine": "pitched",
+       "effect": "Vaporize",
+       "volume": 25,
+       "pitch": 1100
       }
      ]
     },
@@ -20216,6 +21342,9 @@
      "id": "as-abe-steps-out",
      "label": "As Abe steps out",
      "group": "Teleporting",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "19bb95e1f3de@1356",
@@ -20223,6 +21352,24 @@
        "effect": "Zap1",
        "volume": 60,
        "pitch": -300
+      }
+     ]
+    },
+    {
+     "id": "as-abe-steps-out-in-the-background",
+     "label": "As Abe steps out in the background",
+     "group": "Teleporting",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "19bb95e1f3de@1356",
+       "routine": "pitched",
+       "effect": "Zap1",
+       "volume": 60,
+       "pitch": -300,
+       "half": true
       }
      ]
     }
@@ -20421,7 +21568,8 @@
      "label": "As its leaves blow out",
      "group": "Leaves",
      "record": {
-      "emit_leaves": 1
+      "emit_leaves": 1,
+      "scale": 0
      },
      "calls": [
       {
@@ -20431,6 +21579,30 @@
        "volume": [
         19,
         24
+       ],
+       "pitch": [
+        -900,
+        -700
+       ]
+      }
+     ]
+    },
+    {
+     "id": "leaves-in-the-background",
+     "label": "As its leaves blow out in the background",
+     "group": "Leaves",
+     "record": {
+      "emit_leaves": 1,
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "146bf3d8b172@372",
+       "routine": "pitched",
+       "effect": "Leaf",
+       "volume": [
+        12,
+        17
        ],
        "pitch": [
         -900,
@@ -20665,6 +21837,9 @@
      "id": "ricochets",
      "label": "As a bullet ricochets",
      "group": "Shots",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "610f75f08d7c@4180",
@@ -20681,9 +21856,34 @@
      ]
     },
     {
+     "id": "ricochets-in-the-background",
+     "label": "As a background bullet ricochets",
+     "group": "Shots",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "610f75f08d7c@4180",
+       "routine": "plain",
+       "effect": {
+        "roll": [
+         "Bullet1",
+         "Bullet2"
+        ]
+       },
+       "volume": 50,
+       "pitch": 0
+      }
+     ]
+    },
+    {
      "id": "hits-across",
      "label": "As a bullet shot across the screen hits",
      "group": "Shots",
+     "record": {
+      "scale": 0
+     },
      "calls": [
       {
        "call": "610f75f08d7c@4272",
@@ -20707,6 +21907,43 @@
        "routine": "pitched",
        "effect": "KillEffect",
        "volume": 90,
+       "pitch": [
+        900,
+        1400
+       ]
+      }
+     ]
+    },
+    {
+     "id": "hits-across-in-the-background",
+     "label": "As a background bullet shot across hits",
+     "group": "Shots",
+     "record": {
+      "scale": 1
+     },
+     "calls": [
+      {
+       "call": "610f75f08d7c@4272",
+       "routine": "pitched",
+       "effect": "AirStream",
+       "volume": 60,
+       "pitch": 2000
+      },
+      {
+       "call": "610f75f08d7c@4312",
+       "routine": "pitched",
+       "effect": "MeatBounce",
+       "volume": 60,
+       "pitch": [
+        300,
+        700
+       ]
+      },
+      {
+       "call": "610f75f08d7c@4352",
+       "routine": "pitched",
+       "effect": "KillEffect",
+       "volume": 60,
        "pitch": [
         900,
         1400

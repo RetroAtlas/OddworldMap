@@ -95,7 +95,9 @@ const KEYED = {
 
 test("soundcards.json: a hum the game keys again runs as long as its object's animation lets one keying sound and starts again as often as the animation keys it, Exoddus's claw keyed as the orb the game builds it as, and two entries making one call keyed alike", () => {
   const sprites = { AO: json("public/sprites_ao.json"), AE: json("public/sprites_ae.json") };
-  const [hum] = CARDS.AE.SecurityClaw.sounds.find((entry) => entry.id === "as-it-hums").calls;
+  const [hum] = CARDS.AE.SecurityClaw.sounds.find(
+    (entry) => entry.id === "as-it-hums-in-the-background",
+  ).calls;
   const [row] = CENSUS.AE.calls.filter((r) => `${r.function}@${r.at}` === hum.call);
   assert.deepEqual(
     ["SecurityClaw", "SecurityOrb"].map((type) => row.owners.some((o) => o.startsWith(type))),

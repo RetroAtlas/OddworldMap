@@ -124,12 +124,13 @@ ROWS, NOTES = 2, 1                  # the numbers a press opens a row's bank and
 def press(game, plays, bodies=None, around=()):
     """[[(a voice's file, pitch, sides, envelope words, reverb, start, key-off, cut, and the frames it is drawn
     for)] of each call] of a press in a bank, on one library of the model's, each call made at its blank: a row
-    called through the game's player at its volume or its two sides and the pitch the press settles, its tones
+    called through the game's player at its volume or its two sides, for an object at half scale where it says
+    so, and the pitch the press settles, its tones
     keyed there and keyed off at its hold, or a sequence started there at its volumes under a kind of its own,
     the order it is called in, each tone of each note a key-on of its own at the blank the sequencer keys it at,
     keyed off at its note's key-off or the sequence's; the sequences already playing ticked at a blank ahead of
     the calls made at it, a pitch off the pitch table read at the words around it given. A call is a dict: a
-    row's `row`, `tones`, `volume`, `pitch` and `sides`, its `at` and `off_at` in blanks, or a sequence's `body`,
+    row's `row`, `tones`, `volume`, `pitch`, `sides` and `half`, its `at` and `off_at` in blanks, or a sequence's `body`,
     `sides`, `repeat`, `hold`, `keys` and `at`, its notes keying the tones `keys` lists for their program and
     note"""
     bodies = bodies or {}
@@ -197,10 +198,11 @@ def press(game, plays, bodies=None, around=()):
                 world.to, world.given = one["pitch"], []
                 world.banks[ROWS], world.blocks = voice_trace.bank(row, tones), [ROWS]
                 ends = voice_trace.NONE if one["pitch"] is None else voice_trace.ROLLED
+                scale = voice.HALF if one.get("half") else 0
                 if one["sides"] is None:
-                    world.play(row, world.asked(row, one["volume"], 0), *ends)
+                    world.play(row, world.asked(row, one["volume"], scale), *ends)
                 else:
-                    world.play_sides(row, *world.asked_sides(*one["sides"], 0), *ends)
+                    world.play_sides(row, *world.asked_sides(*one["sides"], scale), *ends)
                 for place in world.given:
                     if place is not None:
                         key_on(n, tones[world.voices[place].slot]["file"], place, at, one["off_at"])

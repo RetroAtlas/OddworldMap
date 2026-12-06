@@ -75,6 +75,9 @@ const picks = (held, s) =>
 // whether a statement's number, roll or pick is one value a row lists
 export const plays = (held, s) => s !== undefined && (says(held, s) || picks(held, s));
 
+// whether a statement's roll is what a row's arithmetic of one roll works out to at the roll's ends
+export const rollsTo = (held, s) => oneOf(held).some((v) => isDeepStrictEqual(rolled(v), s));
+
 // whether a statement's number is one the row works out of what its loads hold as the call is made
 export const reckons = (held, s, reads) =>
   Number.isInteger(s) &&

@@ -140,7 +140,7 @@ test("soundcards.json: the sanitizer keeps it whole, it names the types its game
       else if (type !== "AbeStart") assert.ok(!placed(game, type), `${game} ${type} is placed`);
     }
   for (const s of statements) assert.ok(CARDS[s.game]?.[s.object], `${s.game} ${s.object}`);
-  assert.equal(ENTRIES.length, 990);
+  assert.equal(ENTRIES.length, 1041);
 });
 
 test("soundcards.json: every call of an entry is the census's row it names, every number that row's", () => {
@@ -439,8 +439,13 @@ const KIND = {
   "AE FlyingSlig says-freeze": { pre_chase_delay: 0 }, // FlyingSlig.cpp:2402
   "AO WellLocal leaves": { emit_leaves: 1 }, // Well.cpp:70
   "AO WellExpress leaves": { emit_leaves: 1 }, // Well.cpp:70
-  "AE LocalWell leaves": { emit_leaves: 1 }, // Well.cpp:184
-  "AE WellExpress leaves": { emit_leaves: 1 }, // Well.cpp:184
+  "AE LocalWell leaves": { emit_leaves: 1, scale: 0 }, // Well.cpp:184, Leaf.cpp:47
+  "AE WellExpress leaves": { emit_leaves: 1, scale: 0 }, // Well.cpp:184, Leaf.cpp:47
+  "AE LocalWell leaves-in-the-background": { emit_leaves: 1, scale: 1 }, // Well.cpp:184, Leaf.cpp:47
+  "AE WellExpress leaves-in-the-background": { emit_leaves: 1, scale: 1 }, // Well.cpp:184, Leaf.cpp:47
+  "AO Door as-it-opens-or-shuts": { start_state: 0, scale: 0 }, // Door.cpp:410
+  "AO Door as-one-that-starts-shut-opens-or-shuts": [{ start_state: [1, 2] }, { scale: 1 }], // Door.cpp:410
+  "AE SecurityClaw as-it-hums-in-the-background": { scale: 1 }, // SecurityOrb.cpp:284, every claw at it
 };
 
 test("soundcards.json: a moment its routine makes for one kind of its type's records alone is offered for those records alone", () => {
@@ -449,6 +454,69 @@ test("soundcards.json: a moment its routine makes for one kind of its type's rec
     const id = words.pop();
     const type = words.join(" ");
     assert.deepEqual(CARDS[game][type].sounds.find((e) => e.id === id).record, record, key);
+  }
+});
+
+// the moments a type's routine makes at other numbers for its records drawn at half scale, each by its
+// entry at full scale, which stands beside its entry in the background, and the decomp's test of it
+const BACKGROUND = [
+  "AO Slig when-it-is-blown-apart", // Slig.cpp:3779, 5805
+  "AO Slig as-it-shoots", // Slig.cpp:3394, 3924
+  "AO Slig its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:128
+  "AO Mudokon its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:128
+  "AO Mudokon chants-again-crouched", // Mudokon.cpp:2659
+  "AO Scrab its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:128
+  "AO SecurityOrb as-it-hums", // SecurityOrb.cpp:173
+  "AO bullet hits", // Bullet.cpp:152
+  "AO bullet ricochets", // Bullet.cpp:63
+  "AO bullet whistles-past", // Bullet.cpp:63
+  "AO Door as-it-opens-or-shuts-with-a-shot", // Door.cpp:407
+  "AE Slig when-it-is-blown-apart", // Slig.cpp:2186, 5359
+  "AE Slig as-it-shoots", // Slig.cpp:135, 1775
+  "AE Slig its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570
+  "AE Mudokon its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570
+  "AE Slog its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570
+  "AE Glukkon its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570
+  "AE Paramite its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570
+  "AE Scrab its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570
+  "AE SecurityOrb as-it-hums", // SecurityOrb.cpp:284
+  "AE bullet ricochets", // Bullet.cpp:63
+  "AE bullet hits-across", // Bullet.cpp:95
+  "AE FallingItem its-distant-rumble", // FallingItem.cpp:233
+  "AE FallingItem its-rumble", // FallingItem.cpp:245
+  "AE FallingItem as-it-starts-to-fall", // FallingItem.cpp:293
+  "AE FallingItem as-it-falls-near-abe", // FallingItem.cpp:311
+  "AE FallingItem as-it-lands", // FallingItem.cpp:421
+];
+// whether an entry, or the one in the background beside it, states a call for an object at half scale
+const halved = (game, type, { id }) =>
+  CARDS[game][type].sounds.some(
+    (e) => [id, `${id}-in-the-background`].includes(e.id) && e.calls.some((call) => call.half),
+  );
+
+test("soundcards.json: a moment its routine makes at other numbers for its records at half scale is offered at each scale for the records at that scale alone", () => {
+  const scaled = new Set();
+  for (const key of BACKGROUND) {
+    const [game, ...words] = key.split(" ");
+    const id = words.pop();
+    const type = words.join(" ");
+    for (const [scale, at] of [
+      [0, id],
+      [1, `${id}-in-the-background`],
+    ]) {
+      const { record } = CARDS[game][type].sounds.find((e) => e.id === at) ?? {};
+      const sets = [record ?? []].flat();
+      assert.ok(sets.length && sets.every((set) => set.scale === scale), `${key}: ${at}`);
+      scaled.add(`${game} ${type} ${at}`);
+    }
+  }
+  for (const { game, type, entry } of ENTRIES) {
+    const key = `${game} ${type} ${entry.id}`;
+    if ([entry.record ?? []].flat().some((set) => "scale" in set))
+      assert.ok(
+        scaled.has(key) || key in KIND || halved(game, type, entry),
+        `${key} is held to a scale`,
+      );
   }
 });
 
@@ -596,11 +664,15 @@ test("soundcards.json: a maker's sounds are made where the records that give the
   for (const [named, given] of Object.entries(GIVEN_BY)) {
     const [game, ...words] = named.split(" ");
     const maker = words.join(" ");
-    const giving = new Map();
-    for (const [type, record] of given)
-      counted(placesOf(data[game].levels, INDEXES[game], type, record && { record }), giving);
     const { sounds: entries, stands } = CARDS[game][maker];
     for (const entry of entries.filter((one) => !one.pending)) {
+      // a sound made for its maker at one scale is given by the records at that scale
+      const { scale } = [entry.record ?? []].flat().find((set) => "scale" in set) ?? {};
+      const giving = new Map();
+      for (const [type, record] of given) {
+        const at = scale === undefined ? record : { ...record, scale };
+        counted(placesOf(data[game].levels, INDEXES[game], type, at && { record: at }), giving);
+      }
       const places = placesOf(data[game].levels, INDEXES[game], maker, entry, stands);
       assert.deepEqual(counted(places), giving, `${named} ${entry.id}`);
     }

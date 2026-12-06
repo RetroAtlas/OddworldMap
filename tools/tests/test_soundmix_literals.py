@@ -292,7 +292,8 @@ class PortLiterals(Literals):
     @classmethod
     def voiced(cls, game, bank, asked, calls):
         """the voices a press of an entry's calls plays in a bank on one library, as the test writes them: a row's
-        call's at full scale as the camera's own screen hears it, a held or re-keyed one's keyed off at its frames,
+        call's at full scale, or at half where the call says so, as the camera's own screen hears it, a held or
+        re-keyed one's keyed off at its frames,
         and a sequence's, none keyed at a pitch of none or too slow to fall silent within the press's minute and
         none of a call whose effect the index does not carry in the bank"""
         tables, shipped = cls.games[game], cls.index(game)["sounds"]
@@ -311,7 +312,8 @@ class PortLiterals(Literals):
             keyed = call["hold"] if isinstance(call.get("hold"), int) else call.get("rekey")
             row, banks = tables.effects[effect]
             plays.append({"at": at, "off_at": None if keyed is None else at + keyed * pressing.BLANKS, "row": row,
-                          "tones": banks[bank], "volume": volume, "pitch": pitch, "sides": sides})
+                          "tones": banks[bank], "volume": volume, "pitch": pitch, "sides": sides,
+                          "half": call.get("half", False)})
         over = voice.gain(voice.main(tables.volume))
         out = []
         for play, voices in zip(plays, pressing.press(game, plays, bodies, tables.around)):
