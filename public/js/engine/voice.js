@@ -5,7 +5,7 @@ import { SOUND_GRID } from "../config.js";
 import { FASTEST, HERTZ } from "./spu.js";
 
 // what a player holds a side between
-const QUIET = 10,
+const SOFT = 10,
   LOUD = 127;
 const WHOLE = 127; // a volume that lowers nothing
 const CENTRE = 64; // the pan of two sides alike, from the left's 0 to the right's 127
@@ -21,7 +21,7 @@ const PITCHES = Array.from({ length: 12 * STEPS }, (_, place) =>
 
 // what a game's build of the sound library has apart from the other's
 const BUILDS = {
-  AO: { signed: false, least: QUIET, given: false, squared: true },
+  AO: { signed: false, least: SOFT, given: false, squared: true },
   AE: { signed: true, least: 1, given: true, squared: false },
 };
 
@@ -37,7 +37,7 @@ const s16 = (value) => (value << 16) >> 16;
 const signed = (game, byte) => (build(game).signed ? (byte << 24) >> 24 : byte & 0xff);
 
 // a volume as a player hands it on, held from the least it takes
-export const clamp = (volume, least = QUIET) =>
+export const clamp = (volume, least = SOFT) =>
   volume < least ? least : volume >= LOUD ? LOUD : volume;
 
 // two thirds of a volume, cut toward zero

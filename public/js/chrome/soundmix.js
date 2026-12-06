@@ -4,6 +4,7 @@ import { LOGIC_FPS, SOUND_GRID, SPRITE_ZOOM } from "../config.js";
 import { SOUNDS } from "../engine/brains.js";
 import { audible, heardAs } from "../engine/hearing.js";
 import { resolveSounds } from "../engine/motion.js";
+import { RATE } from "../engine/sequencer.js";
 import { HERTZ, QUIET, grid, newEnvelope, run } from "../engine/spu.js";
 import { allot, blank, keyed, keyedSides, pool, sounded, tones } from "../engine/voice.js";
 import { drawX, drawY, worldX, worldY } from "../model/geometry.js";
@@ -159,8 +160,8 @@ export function asking(sounds, game, bank, types, held = null) {
   return { file, files: file && held ? bodyFiles(sounds, held, effects) : [] };
 }
 
-export const BLANKS = 2; // the vertical blanks to a tick of the engine's
-export const BLANK = HERTZ / (BLANKS * LOGIC_FPS); // the frames the SPU gives from one blank to the next
+export const BLANKS = RATE / LOGIC_FPS; // the vertical blanks to a tick of the engine's
+export const BLANK = HERTZ / RATE; // the frames the SPU gives from one blank to the next
 
 // the voices to start for what a pass heard, by an index's rows and the tones a bank's file keys of
 // them

@@ -281,7 +281,7 @@ export function envelope(adsr1, adsr2, frames, clock = 0, off = null, end = null
 // a frame's sample at the level its voice's envelope stands at, of 0x8000
 export const levelled = (sample, level) => (sample * level) >> 15;
 
-const LONGEST = 60 * HERTZ; // the frames a voice that goes round is followed for to its none
+export const LONGEST = 60 * HERTZ; // the frames a voice that goes round is followed for to its none
 
 // the frames a voice sounds until its body ends or its envelope comes to none, or null for neither
 export function lasting(body, pitch, adsr1, adsr2, off = null) {

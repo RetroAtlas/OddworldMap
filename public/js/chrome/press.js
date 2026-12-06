@@ -5,7 +5,16 @@ import { PREVIEW_GAIN, REVERB_GAIN } from "../config.js";
 import { randomRange, sound } from "../engine/patrolkit.js";
 import { depth } from "../engine/reverb.js";
 import { open, play, stop, still, tick, volumes } from "../engine/sequencer.js";
-import { QUIET, heard, keyOff, lasting, newEnvelope, run, silentFrom } from "../engine/spu.js";
+import {
+  LONGEST,
+  QUIET,
+  heard,
+  keyOff,
+  lasting,
+  newEnvelope,
+  run,
+  silentFrom,
+} from "../engine/spu.js";
 import {
   EFFECT,
   allot,
@@ -95,7 +104,7 @@ export function pressReverb(sounds, bank, share = REVERB_GAIN) {
 
 const KIND = 0; // the kind a press's sequence keys its voices under, its slot's and its track's
 const CHANNEL = 127; // a channel's volume, which no sequence the emit carries changes
-const MINUTE = 3600; // the blanks a press follows a sequence through
+const MINUTE = LONGEST / BLANK; // the blanks a press follows a sequence through, the minute a voice is followed for
 
 // a voice of a sequence's level at a frame of its own, its envelope run on to it and keyed off at its
 // own frame, none from its body's end
