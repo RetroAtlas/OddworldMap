@@ -1,0 +1,277 @@
+"""The flights of a burst's pieces, the evil fart and a slap lock's whirlwind as
+the model has them, over the dice the viewer ships, each held to what its
+update's numbers give worked by hand, and the helpers the check finds the
+routines with, over synthetic code: stdlib only, no disc."""
+
+import json
+import sys
+import unittest
+from pathlib import Path
+
+sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
+
+import flight_verify  # noqa: E402
+from synthetic import lh, lhu, lw, word_at  # noqa: E402
+from oddmap import flight  # noqa: E402
+from oddmap.fixed import FP  # noqa: E402
+from oddmap.paths import ROOT  # noqa: E402
+
+DICE = json.loads((ROOT / "public" / "sprites_ae.json").read_text())["dice"]
+FRAMES = len(json.loads((ROOT / "public" / "sprites_ae.json").read_text())["anims"]["ChantOrb_Particle"]["frames"])
+
+
+def run(world, thing, frames=1200, steer=lambda frame: ()):
+    """an object updated frame by frame until it is gone: the frame it went on"""
+    for frame in range(world.frame, world.frame + frames):
+        world.frame = frame
+        if isinstance(thing, flight.Fart):
+            thing.update(world, steer(frame))
+        else:
+            thing.update(world)
+        if thing.dead:
+            return frame
+    raise AssertionError("still there")
+
+
+class Dice(unittest.TestCase):
+    def test_a_roll_takes_a_byte_under_a_span_of_256_none_where_its_ends_meet_and_two_past_either_way_round(self):
+        world = flight.World("AE", DICE, 10)
+        self.assertEqual(world.roll(5, 5), 5)
+        self.assertEqual(world.cursor, 10)
+        self.assertEqual(world.roll(46, -64), -64 + DICE[10] % 111)
+        pair = (DICE[11] << 8 | DICE[12]) - (0x10000 if DICE[11] & 0x80 else 0)
+        self.assertEqual(world.roll(-1500, -2000), -2000 + abs(pair) % 501 * (-1 if pair < 0 else 1))
+        self.assertEqual(world.cursor, 13)
+
+    def test_a_roll_over_two_bytes_falls_below_its_low_end_where_the_pair_reads_negative(self):
+        low = []
+        for place in range(256):
+            world = flight.World("AE", DICE, place)
+            low.append(world.roll(-1500, -2000) < -2000)
+        self.assertTrue(any(low) and not all(low))
+
+
+class Burst(unittest.TestCase):
+    def test_a_piece_takes_four_bytes_its_speed_into_the_screen_the_seconds_at_the_sign_the_first_leaves(self):
+        world = flight.World("AO", DICE, 0)
+        burst = flight.Burst(world, 3, 0)
+        self.assertEqual(world.cursor, 12)
+        for k, speed in enumerate(burst.speeds):
+            first, second = ((DICE[4 * k + n] - 128) << 13 for n in (2, 3))
+            self.assertEqual(speed, second if first < 0 else -second)
+
+    def test_a_piece_bounces_on_the_first_frame_its_depth_passes_the_floor_heard_by_the_life_the_burst_has_left(self):
+        world = flight.World("AE", DICE, 0, 0)
+        burst = flight.Burst(world, 25, 0)
+        due = {k: 285 * FP // -speed + 1 for k, speed in enumerate(burst.speeds) if speed < 0}
+        self.assertEqual(run(world, burst), 92)
+        heard = [frame for frame, *_ in world.asked]
+        self.assertEqual(sorted(heard), sorted(frame - 1 for frame in due.values() if frame - 1 <= 92))
+        for frame, routine, effect, volume, side, scale in world.asked:
+            self.assertEqual((routine, effect, scale), ("camera", 27, FP))
+            middle = (91 - frame) * 40 // 91 + 25
+            self.assertTrue(middle - 10 <= volume <= middle + 10, (frame, volume))
+            self.assertIn(side, (flight.LEFT, flight.CURRENT, flight.RIGHT))
+
+    def test_a_bounce_takes_a_roll_its_volumes_roll_and_a_byte_that_picks_its_side(self):
+        world = flight.World("AO", DICE, 0, 0)
+        burst = flight.Burst(world, 1, 1)
+        burst.speeds, burst.depths = [-286 * FP], [0]
+        world.cursor = 40
+        burst.update(world)
+        byte = DICE[42]
+        side = flight.LEFT if byte < 43 else flight.CURRENT if byte < 85 else flight.RIGHT
+        self.assertEqual(world.asked, [(0, "camera", 32, 91 * 40 // 91 + DICE[41] % 21 - 10 + 25, side)])
+        self.assertEqual((world.cursor, burst.speeds, burst.depths), (43, [286 * FP], [0]))
+
+    def test_a_later_bounce_is_heard_by_the_share_of_91_frames_left_and_the_burst_gone_the_frame_after_its_last(self):
+        world = flight.World("AE", DICE, 0, 0)
+        burst = flight.Burst(world, 1, 0)
+        burst.speeds, burst.depths, world.cursor, world.frame = [-286 * FP], [0], 40, 50
+        burst.update(world)
+        self.assertEqual(world.asked[0][3], (91 - 50) * 40 // 91 + DICE[41] % 21 - 10 + 25)
+        burst.speeds = [0]
+        for world.frame in (91, 92):
+            burst.update(world)
+            self.assertEqual(burst.dead, world.frame == 92, world.frame)
+
+    def test_a_bounces_byte_under_43_hears_it_from_the_left_under_85_from_the_middle_and_from_the_right_after(self):
+        for byte, side in ((42, flight.LEFT), (43, flight.CURRENT), (84, flight.CURRENT), (85, flight.RIGHT)):
+            dice = [0] * 256
+            dice[2] = byte
+            world = flight.World("AE", dice, 0, 0)
+            burst = flight.Burst(world, 1, 0)
+            burst.speeds, burst.depths, world.cursor = [-286 * FP], [0], 0
+            burst.update(world)
+            self.assertEqual(world.asked[0][4], side, byte)
+
+    def test_a_piece_whose_first_byte_is_128_takes_its_seconds_speed_turned_into_the_screen(self):
+        dice = [128, 128, 128, 200] + [128] * 252
+        burst = flight.Burst(flight.World("AO", dice, 0), 1, 0)
+        self.assertEqual(burst.speeds, [-(72 << 13)])
+
+    def test_oddysees_burst_of_sticks_flies_at_four_tenths_of_its_scale_and_exoddus_at_the_whole(self):
+        for game, share in (("AO", 0x6666), ("AE", FP)):
+            world = flight.World(game, DICE, 0)
+            sticks = flight.Burst(world, 4, flight.STICKS, scale=FP // 2)
+            world.cursor = 0
+            stones = flight.Burst(world, 4, 0, scale=share * (FP // 2) >> 16)
+            self.assertEqual(sticks.speeds, stones.speeds, game)
+
+    def test_a_burst_of_meat_is_refused_in_oddysee(self):
+        with self.assertRaises(ValueError):
+            flight.Burst(flight.World("AO", DICE), 5, flight.MEAT)
+
+
+class Bomb(unittest.TestCase):
+    def test_a_blast_makes_35_stones_and_on_the_fourth_and_eighth_frames_after_20_sparks_at_275_times_its_scale(self):
+        world = flight.World("AE", DICE, 0, 0)
+        bomb = flight.Bomb(world, FP // 2)
+        self.assertEqual((len(bomb.bursts[0].speeds), world.cursor), (35, 140))
+        made = {}
+        for world.frame in range(12):
+            cursor, before = world.cursor, len(bomb.bursts)
+            bomb.update(world)
+            if len(bomb.bursts) > before:
+                made[world.frame] = cursor
+        self.assertEqual(list(made), [4, 8])
+        for burst, cursor in zip(bomb.bursts[1:], made.values()):
+            sparks = flight.Burst(flight.World("AE", DICE, cursor), 20, flight.SPARKS, scale=0x16000)
+            self.assertEqual([abs(v) for v in burst.speeds], [abs(v) for v in sparks.speeds])
+
+    def test_a_blast_is_gone_once_its_last_sparks_are(self):
+        world = flight.World("AE", DICE, 0, 0)
+        self.assertEqual(run(world, flight.Bomb(world)), 8 + 91 + 1)
+
+
+class Fart(unittest.TestCase):
+    def test_let_out_it_counts_down_at_each_fifty_under_251_and_blows_up_as_its_timer_runs_out(self):
+        world = flight.World("AE", DICE, 0, 1000)
+        self.assertEqual(run(world, flight.Fart(world)), 1220)
+        self.assertEqual(world.asked, [(1019, "voice", 7, 0, 1000), (1069, "voice", 7, 0, 1500),
+                                       (1119, "voice", 7, 0, 2000), (1169, "voice", 7, 0, 2500)])
+        self.assertEqual(world.cursor, 0)
+
+    def test_taken_over_it_counts_from_250_drifts_now_and_then_at_rest_and_is_gone_as_the_game_goes_back_to_abe(self):
+        world = flight.World("AE", DICE, 0, 1000)
+        gone = run(world, flight.Fart(world, True))
+        self.assertEqual(gone, 1936)
+        counts = [ask for ask in world.asked if ask[3] == 0]
+        self.assertEqual(counts, [(at, "voice", 7, 0, pitch) for at, pitch in
+                                  ((1649, 500), (1699, 1000), (1749, 1500), (1799, 2000), (1849, 2500))])
+        rests = [ask for ask in world.asked if ask[3] == 50]
+        self.assertTrue(rests and all(frame % 30 == 0 and -2500 <= pitch <= -1500
+                                      for frame, _r, _w, _v, pitch in rests))
+        flips = sum(1 for frame in range(1000, gone + 1) if frame % 30 == 0)
+        self.assertEqual(world.cursor, (flips + 2 * len(rests)) & 255)
+
+    def test_steered_its_speed_steps_up_to_the_first_past_four_and_its_drift_is_heard_every_third_frame_by_it(self):
+        world = flight.World("AE", DICE, 0, 1000)
+        fart = flight.Fart(world, True)
+        for frame in range(1000, 1040):
+            world.frame = frame
+            fart.update(world, ("right",))
+        self.assertEqual(fart.vx, 21 * flight.STEP)
+        moving = [ask for ask in world.asked if ask[0] >= 1006]
+        self.assertTrue(all(frame % 3 == 0 for frame, *_ in moving))
+        self.assertEqual(moving[-1][4], 21 * flight.STEP * 250 // FP - 2000)
+
+    def test_at_rest_it_is_heard_on_a_thirtieth_frame_whose_roll_of_none_or_one_comes_to_none(self):
+        for face, heard in ((1, []), (0, [(1020, "voice", 7, 50, -1500)])):
+            world = flight.World("AE", [face, 0x01, 0xF4] + [0] * 253, 0, 1020)
+            flight.Fart(world, True).update(world)
+            self.assertEqual((world.asked, world.cursor), (heard, 1 if face else 3), face)
+
+    def test_a_speed_under_one_either_way_is_at_rest_its_whole_part_cut_toward_none(self):
+        world = flight.World("AE", DICE, 0, 1002)
+        fart = flight.Fart(world, True)
+        fart.vx = -2 * flight.STEP
+        fart.update(world)
+        self.assertEqual(world.asked, [])
+        self.assertEqual(flight.steer(-flight.STEP, False, False), 0)
+        self.assertEqual(flight.steer(flight.TOP, True, False), flight.TOP)
+
+
+class Whirl(unittest.TestCase):
+    def test_it_waits_out_seventy_frames_its_spirits_crying_out_each_tenth_one_of_two_cries_by_the_twentieth(self):
+        world = flight.World("AE", DICE, 0, 1000)
+        whirl = flight.Whirl(world, FRAMES)
+        for frame in range(1000, 1000 + flight.WAIT + 2):
+            world.frame = frame
+            whirl.update(world)
+            self.assertEqual(whirl.state, int(frame > 1000 + flight.WAIT))
+        self.assertEqual(world.asked, [(frame, "plain", 108 if frame % 20 == 0 else 107, 0, FP)
+                                       for frame in range(1000, 1071, 10)])
+        self.assertEqual(len(whirl.orb.spirits), flight.SPIRITS)
+
+    def test_it_whirls_away_crying_each_tenth_frame_at_less_and_higher_until_its_last_spirit_is_done(self):
+        world = flight.World("AE", DICE, 0, 1000)
+        whirl = flight.Whirl(world, FRAMES)
+        gone = run(world, whirl)
+        spins = [DICE[(96 + k) & 255] % 17 for k in range(16)]
+        timer = 1070
+        self.assertEqual(gone, timer + 67 + max(spins))
+        self.assertEqual(world.cursor, 128)
+        away = [ask for ask in world.asked if ask[1] == "pitched"]
+        self.assertEqual(away, [(frame, "pitched", 108, 127 - (frame - timer) // 2, 4 * (frame - timer), FP)
+                                for frame in range(timer + 10, gone + 1, 10)])
+
+    def test_a_spirit_spun_spins_its_roll_and_16_frames_flies_16_and_lingers_32_its_lean_rolled_as_it_lands(self):
+        dice = [5] + [0] * 255
+        world = flight.World("AE", dice, 0, 100)
+        spirit = flight.Spirit.__new__(flight.Spirit)
+        spirit.state, spirit.timer, spirit.done = flight.START, 0, False
+        spirit.spin(world)
+        states = []
+        for frame in range(100, 200):
+            world.frame = frame
+            spirit.update(world)
+            states.append(spirit.state)
+            if spirit.done:
+                break
+        self.assertEqual(frame, 100 + 5 + 64)
+        self.assertEqual(states.index(flight.FLY), 5 + 16)
+        self.assertEqual(states.index(flight.AT), 5 + 32)
+        self.assertEqual(world.cursor, 2)
+
+    def test_a_spirit_takes_six_rolls_as_it_is_made_its_frame_none_of_an_animation_of_one(self):
+        world = flight.World("AE", DICE, 0)
+        flight.Spirit(world, 12)
+        self.assertEqual(world.cursor, 6)
+        flight.Spirit(world, 1)
+        self.assertEqual(world.cursor, 11)
+
+
+class Unit:
+    """code of a routine and nothing more, as a check reads it"""
+    def __init__(self, at, words):
+        self.at, self.words = at, words
+
+    def word(self, addr):
+        return self.words[(addr - self.at) // 4]
+
+    def end(self, routine):
+        return self.at + 4 * len(self.words)
+
+
+class Helpers(unittest.TestCase):
+    def test_a_word_loaded_by_name_is_followed_through_the_halfwords_loaded_through_it(self):
+        code = Unit(0x800A0000, [*word_at(2, 0x8008B2B4), lhu(3, 8, 2), *word_at(4, 0x8008B2B4), lh(5, 6, 4),
+                                 lw(2, 0, 3), lhu(6, 12, 2)])
+        self.assertEqual(flight_verify.through(code, 0x800A0000, (flight_verify.LH, flight_verify.LHU)),
+                         [(0x8008B2B4, 8), (0x8008B2B4, 6)])
+
+    def test_a_value_is_seen_through_its_cuts_and_as_each_of_several(self):
+        value = ("cut", "s16", ("cut", "u16", ("op", "+", ("ret", 4), ("lit", -1))))
+        self.assertEqual(flight_verify.uncut(value), ("op", "+", ("ret", 4), ("lit", -1)))
+        self.assertEqual(flight_verify.seen(("one", frozenset({("ret", 1), ("ret", 2)}))), {("ret", 1), ("ret", 2)})
+        self.assertEqual(flight_verify.seen(("ret", 3)), {("ret", 3)})
+        self.assertEqual(flight_verify.answered(("ret", 3)), "ret")
+        self.assertIsNone(flight_verify.answered(("lit", 3)))
+        for found in ({1, 2}, set()):
+            with self.assertRaises(RuntimeError):
+                flight_verify.one(found, "one")
+
+
+if __name__ == "__main__":
+    unittest.main()
