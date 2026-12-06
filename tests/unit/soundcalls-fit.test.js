@@ -268,6 +268,33 @@ test("soundcalls: a number fits a row that works it out of a field its object se
   not({ ...struck, reads: { "b[arg0+0xe9]": 1 } }, "a field the row reads not");
 });
 
+test("soundcalls: a call for an object drawn at half scale fits a row only where the row is handed its object's scale, and a volume rolled fits a row that works it out of the roll by the roll's ends", () => {
+  const row = (g, key) => calls[g].calls.find((r) => `${r.function}@${r.at}` === key);
+  const hum = row("AE", "57d2fabb048a@276");
+  const orb = { game: "AE", object: "SecurityOrb", routine: "pitched", effect: "SecurityOrb" };
+  const humming = { ...orb, volume: 35, pitch: 720, half: true };
+  assert.ok(fits(humming, hum, calls.AE.effects));
+  assert.ok(
+    !fits(humming, { ...hum, scale: 65536 }, calls.AE.effects),
+    "a row handed a full scale",
+  );
+  const ao = row("AO", "25541747eaf0@276");
+  const aoHum = { ...humming, game: "AO" };
+  assert.ok(fits({ ...aoHum, half: undefined }, ao, calls.AO.effects));
+  assert.ok(!fits(aoHum, ao, calls.AO.effects), "an Oddysee row handed no object");
+  assert.ok(fits(aoHum, { ...ao, object: "arg0" }, calls.AO.effects));
+  const leaves = row("AE", "146bf3d8b172@372");
+  const leaf = { game: "AE", object: "LocalWell", routine: "pitched", effect: "Leaf" };
+  const blown = { ...leaf, volume: [12, 17], pitch: [-900, -700] };
+  assert.ok(fits(blown, leaves, calls.AE.effects), "the roll the row takes seven off");
+  assert.ok(fits({ ...blown, volume: [19, 24] }, leaves, calls.AE.effects));
+  assert.ok(!fits({ ...blown, volume: [13, 17] }, leaves, calls.AE.effects), "other ends");
+  assert.ok(
+    !fits(blown, { ...leaves, dice: [["roll(12, 17)", "roll(-900, -700)"]] }, calls.AE.effects),
+    "dice that take a roll of the ends stated",
+  );
+});
+
 test("soundcalls: a statement fits a row whose arguments the census reads together only by one way's values together", () => {
   const own = { ...OWN, Tock: { volume: 50, pitch: [0, 0] } };
   const not = (s, row, why) => assert.ok(!fits(s, row, own), why);

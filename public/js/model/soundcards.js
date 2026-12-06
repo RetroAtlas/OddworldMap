@@ -132,12 +132,13 @@ function sanitizeSequenced(c) {
 }
 
 // a call as a brain states one, naming the census's row it is, with a held voice's time, the frame of
-// its moment it is made on and what the fields its numbers are worked out of hold: or null
+// its moment it is made on, what the fields its numbers are worked out of hold and whether its object
+// is drawn at half scale: or null
 function sanitizeCall(c) {
   if (!c || typeof c !== "object") return null;
   if (SEQUENCED.includes(c.routine)) return sanitizeSequenced(c);
   const { call, routine, effect, picked, named, before, volume, left, right, pitch } = c;
-  const { hold, rekey, every, tick, reads, word: said, given: also, repeat } = c;
+  const { hold, rekey, every, tick, reads, word: said, given: also, repeat, half } = c;
   if (before !== undefined && !(Array.isArray(before) && before.every(taken))) return null;
   const one = typeof effect === "string";
   if (![call, routine].every(word) || !(one ? soundId(effect) : among(effect, before))) return null;
@@ -166,6 +167,7 @@ function sanitizeCall(c) {
   if (hold !== undefined && rekey !== undefined) return null;
   if (tick !== undefined && !span(tick)) return null;
   if (reads !== undefined && !loads(reads)) return null;
+  if (half !== undefined && !(half === true && !classed)) return null;
   return {
     call,
     routine,
@@ -183,6 +185,7 @@ function sanitizeCall(c) {
     ...(every !== undefined && { every }),
     ...(tick !== undefined && { tick }),
     ...(reads && { reads }),
+    ...(half && { half }),
   };
 }
 

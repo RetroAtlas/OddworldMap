@@ -6,6 +6,10 @@ import { soundId } from "../../public/js/model/soundid.js";
 
 // what a row has for an argument: a number, words, or the several it is one of
 export const oneOf = (held) => (Array.isArray(held) ? held : [held]);
+// whether a call is handed its object's scale, or in Oddysee its object, which its player asks two
+// thirds of a volume of where the object stands at half scale
+export const scaled = (row) =>
+  oneOf(row.scale ?? 65536).some((v) => v !== 65536) || oneOf(row.object ?? 0).some((v) => v !== 0);
 const roll = ([low, high]) => `roll(${low}, ${high})`;
 const ROLL = /^roll\(-?\d+, -?\d+\)$/;
 // a statement's number or roll is among them; one left to the brain is neither
@@ -352,12 +356,16 @@ const ordered = (dice) =>
 // each of those once
 export function fits(s, row, effects, untold = false) {
   if (!makes(s, row)) return false;
+  if (s.half && !scaled(row)) return false;
   if (s.word !== undefined) return row.routine === s.routine && classed(s, row, untold);
   if (["seq", "seqsides"].includes(s.routine))
     return row.routine === s.routine && sequenced(s, row, untold);
   if (row.routine !== s.routine || !named(s, row)) return false;
+  // a row's arithmetic of one roll, where a statement's roll is what it works out to at the roll's ends
+  const reckoned = (what) => oneOf(row[what]).find((v) => isDeepStrictEqual(rolled(v), s[what]));
   const has = (what) =>
     says(row[what], s[what]) ||
+    reckoned(what) !== undefined ||
     (s.reads
       ? reckons(row[what], s[what], s.reads)
       : row.constructed?.[what] !== undefined && says(row.constructed[what], s[what]));
@@ -377,7 +385,7 @@ export function fits(s, row, effects, untold = false) {
   const dice = [
     ...(s.before ?? []),
     ...(s.effect.roll ? [row.effect] : []),
-    ...(sided ? [] : [s.volume]),
+    ...(sided ? [] : [reckoned("volume")?.match(/roll\(-?\d+, -?\d+\)/)[0] ?? s.volume]),
     ...(byte ? ["byte"] : []),
     ...(pitched ? [s.pitch] : []),
   ];

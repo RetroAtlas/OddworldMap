@@ -18,6 +18,8 @@ import {
 import {
   EFFECT,
   allot,
+  asked as askedOf,
+  askedSides,
   blank,
   clamp,
   gain,
@@ -267,9 +269,16 @@ function keyedOff(held, place, at) {
   if (voice.cutting) voice.cutting.cut = null;
 }
 
+// what a call asks its player for of an object drawn at half scale
+const halved = (sounds, asked) =>
+  asked.sides
+    ? { ...asked, sides: askedSides(...asked.sides, true) }
+    : { ...asked, volume: askedOf(sounds, asked.effect, asked.volume, true) };
+
 // what a press of a card's sound plays in the bank it is voiced in, by the bank's file: its bus's
 // level, the reverb it is heard through, and the voices of what it asks on one pool of the library's,
-// a row's call's at full scale as the camera's own screen hears it, each to be drawn at its own pitch
+// a row's call's at full scale, or at half where the call says so, as the camera's own screen hears
+// it, each to be drawn at its own pitch
 // and played at a rate of one, a held or re-keyed call's keyed off at its frames, a call made some
 // frames into its moment started that many in, and none of a call whose effect the index does not
 // carry in the bank; a voice keyed at a pitch of none stands on its body's silent first samples and
@@ -280,12 +289,12 @@ export const pressVoices = (request, rnd, held = new Map()) => drained(voicing(r
 function* voicing({ sounds, bank, calls }, rnd, held) {
   const plays = pressed(calls, rnd).flatMap((asked, n) => {
     if (!sounds.sounds[asked.effect]?.in?.includes(bank.bank)) return [];
-    const { hold, rekey, tick } = calls[n];
+    const { hold, rekey, tick, half } = calls[n];
     const at = (tick ?? 0) * BLANKS;
     if (asked.repeat === undefined) {
       const keyed = Number.isInteger(hold) ? hold : rekey;
       const offAt = keyed === undefined ? null : at + keyed * BLANKS;
-      return [{ at, offAt, voices: voices([asked], sounds, bank) }];
+      return [{ at, offAt, voices: voices([half ? halved(sounds, asked) : asked], sounds, bank) }];
     }
     const { file, volume } = sounds.sounds[asked.effect];
     const { sides, repeat, hold: stopAt } = asked;

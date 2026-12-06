@@ -198,7 +198,7 @@ test("soundcards: the sanitizer keeps a maker's name and where it stands whole, 
   assert.deepEqual([standsOf("AO", "AbeStart"), makersOf("AO", "Slig")], [null, ["Slig"]]);
 });
 
-test("soundcards: the sanitizer keeps an effect the dice pick among several, one a record's field names, a hold, a re-keying, its cadence, the frame a call is made on and what its loads hold whole, each within its bounds, or drops the entry", () => {
+test("soundcards: the sanitizer keeps an effect the dice pick among several, one a record's field names, a hold, a re-keying, its cadence, the frame a call is made on, what its loads hold and an object drawn at half scale whole, each within its bounds, or drops the entry", () => {
   const rolled = { ...CALL, effect: { roll: ["Bat1", "Bat2"] }, volume: [20, 26], pitch: 0 };
   const bytes = { ...CALL, effect: { of: ["Eating1", "Eating2"] }, volume: 0, pitch: [-5, 5] };
   const parted = {
@@ -215,6 +215,7 @@ test("soundcards: the sanitizer keeps an effect the dice pick among several, one
   const longest = { ...held, hold: 1500 };
   const later = { ...CALL, effect: "Fire", tick: 4 };
   const counted = { ...CALL, effect: "Fire", reads: { "b[arg0+0xe8]": 1, "h[arg0+0x10]": -2 } };
+  const halved = { ...rekeyed, call: "f@9", volume: 35, pitch: 720, half: true };
   const entry = (id, calls, more = {}) => ({ ...ENTRY, id, label: id, ...more, calls });
   const whole = {
     AO: {
@@ -223,6 +224,7 @@ test("soundcards: the sanitizer keeps an effect the dice pick among several, one
           entry("rolled", [rolled, bytes, parted]),
           entry("named", [named], { record: { sound_effect: 1 } }),
           entry("held", [held, placed, stroke, rekeyed, paced, longest, later, counted]),
+          entry("halved", [halved], { record: { scale: 1 } }),
         ],
       },
     },
@@ -273,6 +275,8 @@ test("soundcards: the sanitizer keeps an effect the dice pick among several, one
     [[{ ...counted, reads: { count: 1 } }], "a load by no census's word for one"],
     [[{ ...counted, reads: { "b[arg0+0xe8]": "1" } }], "a load holding no number"],
     [[{ ...counted, reads: { "b[arg0+0xe8]": 1.5 } }], "a load holding no whole number"],
+    [[{ ...halved, half: false }], "a full scale said"],
+    [[{ ...halved, half: 1 }], "a half scale no truth"],
   ])
     assert.deepEqual(sanitizeSoundCards(one(calls, more ?? {})), kept(ENTRY), why);
 });
@@ -357,6 +361,7 @@ test("soundcards: the sanitizer keeps a call of a class's routine whole, its wor
     [{ ...answered, pitch: { field: "voice_pitch", else: "222" } }, "a default no number"],
     [{ ...answered, pitch: { field: 3, else: 222 } }, "a field no word"],
     [{ ...answered, pitch: { field: "voice_pitch", else: 222, by: 1 } }, "a field with more"],
+    [{ ...spoken, half: true }, "a class's call at half scale"],
     [
       {
         call: "f@8",

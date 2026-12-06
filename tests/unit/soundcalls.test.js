@@ -7,7 +7,7 @@ import { armFieldData } from "../../public/js/model/fields.js";
 import { setMessages } from "../../public/js/model/messages.js";
 import { soundId } from "../../public/js/model/soundid.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
-import { NEXT, ROUTINES, TURNS, fits, makes as madeBy, oneOf } from "./soundrows.js";
+import { NEXT, ROUTINES, TURNS, fits, makes as madeBy, scaled } from "./soundrows.js";
 
 // every sound a brain or a cycle states, held to the table of the game's own calls for one
 
@@ -167,11 +167,6 @@ test("soundcalls: every statement is some shipped record's", () => {
     for (const s of stated(g)) assert.ok(run.has(`${s.by} ${s.object}`), `${g} ${s.by} ${s.name}`);
   }
 });
-
-// a call handed its object's scale, or in Oddysee its object, asks its player for two thirds of a
-// volume where the object stands at half scale, which no asking carries
-const scaled = (row) =>
-  oneOf(row.scale ?? 65536).some((v) => v !== 65536) || oneOf(row.object ?? 0).some((v) => v !== 0);
 
 test("soundcalls: a call that is handed its object's scale is stated by no shipped record at half scale", () => {
   const asked = {};

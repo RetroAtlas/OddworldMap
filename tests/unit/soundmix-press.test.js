@@ -13,7 +13,7 @@ import {
 import { voices } from "../../public/js/chrome/soundmix.js";
 import { LOGIC_FPS, PREVIEW_GAIN, REVERB_GAIN } from "../../public/js/config.js";
 import { HERTZ, heard, lasting } from "../../public/js/engine/spu.js";
-import { keyedSides, sounded, tones } from "../../public/js/engine/voice.js";
+import { asked, askedSides, keyedSides, sounded, tones } from "../../public/js/engine/voice.js";
 import { isDemoPath } from "../../public/js/model/demo.js";
 import { bankOf, effectsOf } from "../../public/js/model/soundcards.js";
 
@@ -543,6 +543,42 @@ test("soundmix: a press of a call at two sides plays what the player at two side
       [0, 4],
     ].map((dice) => pressed(said, rolls(dice)).map((c) => [c.volume, c.pitch])),
     [[[115, 456]], [[127, 584]], [[110, 200]]],
+  );
+});
+
+test("soundmix: a press asks a call made for an object drawn at half scale as the game's player asks it of such an object", () => {
+  const voiced = (game, bank, call) =>
+    pressVoices(
+      { sounds: INDEXES[game], bank: BANKS[game][bank], calls: [call] },
+      rolls([0]),
+    ).voices.map((v) => [v.file, v.left, v.right]);
+  for (const [game, bank, effect, volume] of [
+    ["AE", "MINES", "SecurityOrb", 35],
+    ["AE", "MINES", "SecurityOrb", 0],
+    ["AO", "E1SNDFX", "RedTick", 35],
+    ["AO", "E1SNDFX", "RedTick", 0],
+  ]) {
+    const call = { call: "f@8", routine: "pitched", effect, volume, pitch: 720 };
+    const halved = asked(INDEXES[game], effect, volume, true);
+    const said = `${game} ${effect} at ${volume}`;
+    assert.deepEqual(
+      voiced(game, bank, { ...call, half: true }),
+      voiced(game, bank, { ...call, volume: halved }),
+      said,
+    );
+  }
+  const sided = {
+    call: "f@9",
+    routine: "sided",
+    effect: "SecurityOrb",
+    left: 90,
+    right: 30,
+    pitch: 0,
+  };
+  const [left, right] = askedSides(90, 30, true);
+  assert.deepEqual(
+    voiced("AE", "MINES", { ...sided, half: true }),
+    voiced("AE", "MINES", { ...sided, left, right }),
   );
 });
 
