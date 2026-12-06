@@ -2,6 +2,7 @@
 
 import { readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
+import { fpDiv } from "../../public/js/engine/patrolkit.js";
 import { soundId } from "../../public/js/model/soundid.js";
 
 // what a row has for an argument: a number, words, or the several it is one of
@@ -18,10 +19,13 @@ const says = (held, s) =>
     ? oneOf(held).some((v) => typeof v === "string" && !ROLL.test(v))
     : oneOf(held).includes(Array.isArray(s) ? roll(s) : s);
 
+// a quotient cut toward zero, or NaN for a divisor of none, which the console traps
+const quotient = (a, b) => (b ? Math.trunc(a / b) | 0 : NaN);
+
 // arithmetic as the census writes it, worked at a byte and at the values its loads are said to hold,
 // and NaN for what it writes otherwise
-const TERM = /^(byte|-?\d+|0x[0-9a-f]+|[a-z]+\[[^\]]+\]|([su])(8|16)\(|\()\s*/;
-const OPERATOR = /^(>>>|>>|<<|[-+&|^*])\s*/;
+const TERM = /^(byte|0x[0-9a-f]+|-?\d+|([su])(8|16)\(|\()\s*/;
+const OPERATOR = /^(>>>|>>|<<|\/u|%u|\/\.|\*\.|[-+&|^*/%])\s*/;
 const APPLY = {
   "+": (a, b) => a + b,
   "-": (a, b) => a - b,
@@ -32,7 +36,22 @@ const APPLY = {
   "<<": (a, b) => a << b,
   ">>": (a, b) => a >> b,
   ">>>": (a, b) => a >>> b,
+  "/": quotient,
+  "%": (a, b) => (b ? (a % b) | 0 : NaN),
+  "/u": (a, b) => quotient(a >>> 0, b >>> 0),
+  "%u": (a, b) => (b ? ((a >>> 0) % (b >>> 0)) | 0 : NaN),
+  "/.": (a, b) => (b ? fpDiv(a, b) | 0 : NaN),
+  "*.": (a, b) => Number((BigInt(a) * BigInt(b)) >> 16n) | 0,
 };
+// where a load the census writes with its brackets ends, loads within it among them
+function loadEnd(text, from) {
+  let depth = 0;
+  for (let at = from; at < text.length; at++) {
+    if (text[at] === "[") depth++;
+    else if (text[at] === "]" && --depth === 0) return at + 1;
+  }
+  return -1;
+}
 function worked(text, byte, reads = {}) {
   let at = 0;
   const take = (pattern) => {
@@ -41,13 +60,21 @@ function worked(text, byte, reads = {}) {
     return found;
   };
   function term() {
+    const load = /^[a-z]+\[/.exec(text.slice(at));
+    if (load) {
+      const end = loadEnd(text, at);
+      if (end < 0) return NaN;
+      const key = text.slice(at, end);
+      at = end;
+      take(/^\s*/);
+      return reads[key] ?? NaN;
+    }
     const found = take(TERM);
     if (!found) return NaN;
     if (found[1] === "byte") return byte;
-    if (found[1].endsWith("]")) return reads[found[1]] ?? NaN;
     if (found[2]) {
       const v = term();
-      if (!take(/^\)\s*/)) return NaN;
+      if (!take(/^\)\s*/) || Number.isNaN(v)) return NaN;
       const bits = Number(found[3]);
       const low = v & ((1 << bits) - 1);
       return found[2] === "s" && low >> (bits - 1) ? low - (1 << bits) : low;
@@ -56,7 +83,7 @@ function worked(text, byte, reads = {}) {
     const a = term();
     const op = take(OPERATOR);
     const b = term();
-    return op && take(/^\)\s*/) ? APPLY[op[1]](a, b) : NaN;
+    return op && take(/^\)\s*/) && !Number.isNaN(a + b) ? APPLY[op[1]](a, b) : NaN;
   }
   const v = term();
   return at === text.length ? v : NaN;
@@ -249,12 +276,53 @@ export const TURNS = {
   AO: { "a6b6e0903c26@620": ["SLIGBOM2", "SLIGBOMB"] },
   AE: { "00eca9aa2750@664": ["SLIGBOM2", "SLIGBOMB"] },
 };
-// a census row's argument worked at the two ends of the one roll it is arithmetic of, or null
-function rolled(held) {
+// a census row's argument worked at the ends of the one roll it is arithmetic of and what its loads hold
+function rolled(held, reads = {}) {
   const [roll, low, high] = /roll\((-?\d+), (-?\d+)\)/.exec(held) ?? [];
   if (typeof held !== "string" || !roll) return null;
-  const at = (end) => worked(held.replace(roll, end), NaN);
+  const at = (end) => worked(held.replace(roll, end), NaN, reads);
   return [at(low), at(high)];
+}
+// the first roll the census writes in words from a place on: where it lies and the words of its ends
+function rollIn(text, from) {
+  const at = text.indexOf("roll(", from);
+  let depth = 0;
+  let comma = -1;
+  for (let i = at + 4; at >= 0 && i < text.length; i++) {
+    if ("([".includes(text[i])) depth++;
+    else if (")]".includes(text[i]) && --depth === 0)
+      return comma < 0
+        ? null
+        : { at, end: i + 1, ends: [text.slice(at + 5, comma), text.slice(comma + 2, i)] };
+    else if (text[i] === "," && depth === 1 && comma < 0) comma = i;
+  }
+  return null;
+}
+const WHOLE = { s8: [-128, 127], u8: [0, 255], s16: [-32768, 32767], u16: [0, 65535] };
+// a row as a statement's loads leave it, each roll whose ends come to numbers written by them
+function settled(row, reads) {
+  const settle = (held) => {
+    if (typeof held !== "string") return held;
+    let out = held;
+    for (let roll = rollIn(out, 0); roll;) {
+      const ends = roll.ends.map((end) => worked(end, NaN, reads));
+      const words = ends.every(Number.isInteger) ? `roll(${ends.join(", ")})` : null;
+      if (words) out = out.slice(0, roll.at) + words + out.slice(roll.end);
+      roll = rollIn(out, roll.at + (words ?? out.slice(roll.at, roll.end)).length);
+    }
+    const [, cut, low, high] = /^([su](?:8|16))\(roll\((-?\d+), (-?\d+)\)\)$/.exec(out) ?? [];
+    if (!cut) return out;
+    const [from, to] = [Number(low), Number(high)].sort((a, b) => a - b);
+    const span = to - from >= 256 ? to - from : 0;
+    return from - span >= WHOLE[cut][0] && to + span <= WHOLE[cut][1]
+      ? out.slice(cut.length + 1, -1)
+      : out;
+  };
+  const out = { ...row };
+  for (const f of ["effect", "word", "volume", "pitch", "left", "right", "low", "high", "sequence"])
+    if (f in row) out[f] = Array.isArray(row[f]) ? row[f].map(settle) : settle(row[f]);
+  if (Array.isArray(row.dice)) out.dice = row.dice.map((order) => order.map(settle));
+  return out;
 }
 // whether a statement of a sequence's player is a row's call: its sequence, either of the two the bomb
 // takes in turn, the times it plays, its two sides, each a number of the row's or the ends of a roll
@@ -308,8 +376,11 @@ function classed(s, row, untold) {
   const reads = s.reads ?? {};
   const read = (held, v) => !!s.reads && reckons(held, v, reads);
   const word =
-    says(row.word, s.word) || read(row.word, s.word) || looks(row.word, s.word, s.game, reads);
-  if (!word && (Array.isArray(s.word) || s.reads || !ownOf(row.word))) return false;
+    says(row.word, s.word) ||
+    read(row.word, s.word) ||
+    looks(row.word, s.word, s.game, reads) ||
+    picks(row.word, s.word);
+  if (!word && (Array.isArray(s.word) || s.word?.of || s.reads || !ownOf(row.word))) return false;
   const set = SET_TO[s.game]?.[`${row.function}@${row.at}`];
   if (set && oneOf(row.word).includes(set.load) && !set.words.includes(s.word)) return false;
   const given = s.given ?? {};
@@ -337,15 +408,23 @@ function classed(s, row, untold) {
       return false;
   }
   const rolled = [s.word, given.volume, given.pitch].filter(Array.isArray);
-  const order = ordered([...(s.before ?? []), ...rolled, ...(byte ? ["byte"] : [])]);
+  const order = ordered([
+    ...(s.before ?? []),
+    ...(s.word?.of ? ["byte"] : []),
+    ...rolled,
+    ...(byte ? ["byte"] : []),
+  ]);
   const orders = "dice" in row ? row.dice : [[]];
   if (orders === null) return untold && own(order, [row.word, row.volume, row.pitch]);
   return orders.some((taken) => isDeepStrictEqual(taken, order));
 }
-// whether every roll a statement takes is one its row makes among its own arguments, each of the
-// row's taken once
+// whether every roll a statement takes is one its row makes among its own arguments, a byte one an
+// argument reads, each of the row's taken once
 const own = (order, made) => {
-  const rolls = made.flatMap(oneOf).filter((v) => typeof v === "string");
+  const rolls = made
+    .flatMap(oneOf)
+    .filter((v) => typeof v === "string")
+    .map((v) => (v.includes("byte") && !ROLL.test(v) ? "byte" : v));
   return order.every((taken) => rolls.includes(taken) && !!rolls.splice(rolls.indexOf(taken), 1));
 };
 // the dice's order a statement takes them in: its rolls by their ends and each byte it reads
@@ -357,7 +436,8 @@ const ordered = (dice) =>
 // what the statement says its loads hold, or else as made; a row whose dice the census cannot tell
 // holds none, or where `untold` one that rolls only what the row makes among its own arguments, and
 // each of those once
-export function fits(s, row, effects, untold = false) {
+export function fits(s, given, effects, untold = false) {
+  const row = s.reads ? settled(given, s.reads) : given;
   if (!makes(s, row)) return false;
   if (s.half && !scaled(row)) return false;
   if (s.word !== undefined) return row.routine === s.routine && classed(s, row, untold);
@@ -365,7 +445,8 @@ export function fits(s, row, effects, untold = false) {
     return row.routine === s.routine && sequenced(s, row, untold);
   if (row.routine !== s.routine || !named(s, row)) return false;
   // a row's arithmetic of one roll, where a statement's roll is what it works out to at the roll's ends
-  const reckoned = (what) => oneOf(row[what]).find((v) => isDeepStrictEqual(rolled(v), s[what]));
+  const reckoned = (what) =>
+    oneOf(row[what]).find((v) => isDeepStrictEqual(rolled(v, s.reads), s[what]));
   const has = (what) =>
     says(row[what], s[what]) ||
     reckoned(what) !== undefined ||

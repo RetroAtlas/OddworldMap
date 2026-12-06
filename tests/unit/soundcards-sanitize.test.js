@@ -310,6 +310,12 @@ test("soundcards: the sanitizer keeps a call of a class's routine whole, its wor
     given: { volume: [20, 50], pitch: -300, hero: true, controlled: true, invisible: true },
   };
   const flown = { ...sided, routine: "sligmove", given: { speed: [3, 4], steps: 13 } };
+  const whirred = {
+    ...sided,
+    routine: "sligmove",
+    word: { of: [9, 10, 11] },
+    effect: { of: ["sligmove/9", "sligmove/10", "sligmove/11"] },
+  };
   const stepped = {
     ...sided,
     routine: "scrab",
@@ -327,7 +333,18 @@ test("soundcards: the sanitizer keeps a call of a class's routine whole, its wor
     AO: {
       UXB: {
         sounds: [
-          entry("spoken", [spoken, walked, sided, handed, flown, answered, made, plain, stepped]),
+          entry("spoken", [
+            spoken,
+            walked,
+            sided,
+            handed,
+            flown,
+            whirred,
+            answered,
+            made,
+            plain,
+            stepped,
+          ]),
         ],
       },
     },
@@ -341,6 +358,9 @@ test("soundcards: the sanitizer keeps a call of a class's routine whole, its wor
     [{ ...spoken, word: "3" }, "a word no number"],
     [{ ...spoken, word: [3] }, "a roll of one end"],
     [{ ...spoken, word: [3, 300] }, "a roll past a byte"],
+    [{ ...whirred, word: { of: [9, 300] } }, "a word a byte picks past a byte"],
+    [{ ...whirred, word: { of: [9] } }, "one word a byte picks"],
+    [{ ...whirred, word: { of: [9, 9] } }, "a word a byte picks twice"],
     [{ ...spoken, routine: "Voice" }, "a routine no class's short name"],
     [{ ...spoken, routine: "plain", effect: "Hum" }, "a main table's call handed a word"],
     [{ ...spoken, given: {} }, "nothing given"],

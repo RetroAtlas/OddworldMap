@@ -60,12 +60,13 @@ def span(v):
 
 def handed(run, held):
     """each way of what a run's routine is handed: its word, each end of a
-    roll of it, each end of a roll of its volume or its pitch, and each value
-    of a pitch the object holds, a record's field at the values the records
-    hold that `held` gives"""
+    roll of it or each word a byte picks, each end of a roll of its volume
+    or its pitch, and each value of a pitch the object holds, a record's
+    field at the values the records hold that `held` gives"""
     first, given = run[0], run[0].get("given", {})
     word = first["word"]
-    words = range(word[0], word[1] + 1) if isinstance(word, list) else [word]
+    words = range(word[0], word[1] + 1) if isinstance(word, list) else word["of"] if isinstance(word, dict) \
+        else [word]
     pitch = first.get("pitch")
     if isinstance(pitch, dict) and "field" in pitch:
         pitches = held(pitch["field"])
@@ -244,6 +245,9 @@ class MadeUp(unittest.TestCase):
         words = self.call([3, 4], {"roll": ["voice/3", "voice/4"]}, volume=[100, 127], pitch=0)
         self.assertEqual(self.held(words), [], "a roll of words")
         self.assertNotEqual(self.held({**words, "word": [3, 5]}), [])
+        picked = {**words, "word": {"of": [4, 3]}, "effect": {"of": ["voice/4", "voice/3"]}}
+        self.assertEqual(self.held(picked), [], "the words a byte picks")
+        self.assertNotEqual(self.held({**picked, "word": {"of": [4, 5]}}), [])
         walk = self.call(1, {"roll": ["move/10", "move/11", "move/12"]}, routine="move", volume=[54, 58], pitch=[0, 1])
         self.assertEqual(self.held(walk), [])
         self.assertNotEqual(self.held({**walk, "volume": [54, 57]}), [])

@@ -611,6 +611,119 @@ test("soundcalls: a call of a class's routine fits a row by its word, all else i
     );
 });
 
+test("soundcalls: a call fits a row by the arithmetic it works out at what the statement's loads hold, the ends of a roll, quotients and remainders by numbers and the engine's 16.16 quotient and product among it, and a class's word a byte picks", () => {
+  const health = "w[w[0x80082214]+0xf8]";
+  const k = `(((0x10000 - ${health}) /. 9830) / 0x10000)`;
+  const sting = {
+    owners: ["bee swarm: update"],
+    routine: "voice",
+    word: [10, 18],
+    volume: 0,
+    pitch: `s16(roll(s16((${k} * 200)), s16(((${k} + 1) * 200))))`,
+    object: "w[0x80082214]",
+    dice: [["roll(0, 127)", `roll(s16((${k} * 200)), s16(((${k} + 1) * 200)))`]],
+  };
+  const cry = { game: "AO", object: "bee swarm", routine: "voice", word: 10, effect: "voice/10" };
+  const stung = (pitch, held) => ({
+    ...cry,
+    before: [[0, 127]],
+    given: { pitch },
+    volume: 127,
+    pitch,
+    reads: { [health]: held },
+  });
+  const is = (s, row, why) => assert.ok(fits(s, row, OWN, true), why);
+  const not = (s, row, why) => assert.ok(!fits(s, row, OWN, true), why);
+  is(stung([200, 400], 0xd99a), sting, "the first sting's roll, its health a load through a load");
+  is(stung([1200, 1400], 0x199c), sting, "the sixth's");
+  not(stung([200, 400], 0xb334), sting, "another health's roll");
+  is(stung([-400, -200], 0x10000 + 24575), sting, "a health past full, its quotient under none");
+  const lifted = "roll(w[arg0+0x10], (w[arg0+0x10] + 100))";
+  const rising = { ...sting, pitch: `s16(${lifted})`, dice: [["roll(0, 127)", lifted]] };
+  const risen = (pitch, held) => ({ ...stung(pitch, 0), reads: { "w[arg0+0x10]": held } });
+  is(risen([1000, 1100], 1000), rising, "a cut its roll stands within taken off");
+  not(risen([32700, 32800], 32700), rising, "and one its roll passes kept");
+  not({ ...stung([200, 400], 0xd99a), reads: undefined }, sting, "its health said not");
+  const unrolled = { ...stung([200, 400], 0xd99a), before: undefined };
+  is(unrolled, { ...sting, dice: null }, "dice it cannot tell, the roll its own");
+  not(stung([200, 400], 0xd99a), { ...sting, dice: null }, "a roll before it none of its own");
+  const age = "(w[0x8007e3f8] - w[arg0+0x40])";
+  const whirl = {
+    owners: ["whirl wind: update"],
+    routine: "pitched",
+    effect: "Tick",
+    volume: `s16((127 - (${age} / 2)))`,
+    pitch: `s16((${age} << 2))`,
+  };
+  const at = (frame) => ({ "w[0x8007e3f8]": frame, "w[arg0+0x40]": 0 });
+  const whirled = { object: "whirl wind", routine: "pitched", effect: "Tick" };
+  is({ ...whirled, volume: 115, pitch: 100, reads: at(25) }, whirl, "a quotient cut toward zero");
+  is({ ...whirled, volume: 139, pitch: -100, reads: at(-25) }, whirl, "of a number under none");
+  not({ ...whirled, volume: 114, pitch: 100, reads: at(25) }, whirl, "a quotient cut down");
+  const mixed = {
+    ...whirl,
+    volume: "((((h[arg0+0x18] % 3) * 10) + (h[arg0+0x18] %u 3)) + ((h[arg0+0x18] /u 3) %u 2))",
+    pitch: "s16(((((0 - w[arg0+0xc4]) *. 0xfa0000) >> 16) + -2000))",
+  };
+  const speed = (held) => ({ "h[arg0+0x18]": held, "w[arg0+0xc4]": 0x18000 });
+  is(
+    { ...whirled, volume: -9, pitch: -2375, reads: speed(-7) },
+    mixed,
+    "a remainder of the dividend's sign",
+  );
+  is(
+    { ...whirled, volume: 22, pitch: -2375, reads: speed(8) },
+    mixed,
+    "an unsigned quotient and remainder",
+  );
+  const fall = { ...whirl, volume: "s16(((0x10000 /. h[arg0+0x18]) >> 16))", pitch: 0 };
+  is({ ...whirled, volume: 2, pitch: 0, reads: { "h[arg0+0x18]": 0x8000 } }, fall);
+  not({ ...whirled, volume: 0, pitch: 0, reads: { "h[arg0+0x18]": 0 } }, fall, "a divisor of none");
+  const far = { ...whirl, volume: "(w[arg0+0x1c] /. 0x10000ff)", pitch: 0 };
+  const wide = { ...whirled, pitch: 0, reads: { "w[arg0+0x1c]": 0x7fffffff } };
+  is({ ...wide, volume: 8388481 }, far, "a divisor past 24 bits taken a byte at a time");
+  not({ ...wide, volume: 8388480 }, far, "as a plain quotient");
+  const burst = {
+    owners: ["burst: update"],
+    routine: "camera",
+    effect: "Tick",
+    volume: "s16(((((w[arg0+0xe8] - w[0x8008220c]) * 40) / 91) + (roll(-10, 10) + 25)))",
+    dice: [["roll(-10, 10)"]],
+  };
+  const bounce = { object: "burst", routine: "camera", effect: "Tick", pitch: 0 };
+  const left = (timer) => ({ "w[arg0+0xe8]": timer, "w[0x8008220c]": 0 });
+  is(
+    { ...bounce, volume: [95, 115], reads: left(182) },
+    burst,
+    "a roll worked into what its loads hold",
+  );
+  not({ ...bounce, volume: [95, 115], reads: left(91) }, burst, "another time left");
+  const propeller = {
+    owners: ["FlyingSlig: under update"],
+    routine: "sligmove",
+    word: "u8(((byte %u 3) + 9))",
+    object: "arg0",
+    dice: null,
+  };
+  const whirs = { game: "AE", object: "FlyingSlig", routine: "sligmove", effect: "sligmove/9" };
+  is({ ...whirs, word: { of: [9, 10, 11] } }, propeller, "each word in turn as the byte comes");
+  not({ ...whirs, word: { of: [10, 11, 9] } }, propeller, "the words out of the byte's order");
+  not({ ...whirs, word: { of: [9, 10] } }, propeller, "two of them");
+  not({ ...whirs, word: 9 }, propeller, "one word");
+  const held = { ...propeller, word: "bu[arg0+0x17d]", dice: [["byte"]] };
+  not({ ...whirs, word: { of: [9, 10, 11] } }, held, "a pick where the object holds its word");
+  is(
+    { ...whirs, word: { of: [9, 10, 11] } },
+    { ...propeller, dice: [["byte"]] },
+    "the byte it takes",
+  );
+  not(
+    { ...whirs, word: { of: [9, 10, 11] } },
+    { ...propeller, dice: [["roll(0, 3)"]] },
+    "dice it takes otherwise",
+  );
+});
+
 test("soundcalls: a call of a sequence's player fits a row by its sequence, the times it plays and its sides, one roll's ends its row works both out of among them, by one way's values together, a next screen's loop by its maker and the bomb's by either of the two its count takes in turn, and a row whose dice the census cannot tell where it rolls only its own", () => {
   const is = (statement, held, why) => assert.ok(fits(statement, held, {}), why);
   const not = (statement, held, why) => assert.ok(!fits(statement, held, {}), why);
