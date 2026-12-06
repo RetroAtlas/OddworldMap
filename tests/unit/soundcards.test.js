@@ -749,6 +749,34 @@ test("soundcards.json: a pitch a record's field holds defaults to the value the 
     }
 });
 
+// the makers standing by another type's records that are the object a record of it makes, or a part
+// of it, so that a label's "it" is the card's own object
+const ITSELF = [
+  "AO base bomb", // a mine's, a timed mine's or a UXB's blast
+  "AO elum", // the Elum its start makes
+  "AO particle burst", // a falling item's scraps
+  "AE base bomb", // a mine's or a UXB's blast
+  "AE mines alarm", // a meter's countdown
+  "AE particle burst", // the pieces of what bursts
+  "AE slap lock orb whirl wind", // a slap lock's spirits
+];
+
+test("soundcards.json: a maker standing by another type's records names itself in its labels, but where it is the object a record of that type makes or a part of it", () => {
+  const leans = ({ label }) => /\b(it|its)\b/i.test(label);
+  const bare = [];
+  for (const [game, types] of Object.entries(CARDS))
+    for (const [maker, { stands, sounds }] of Object.entries(types)) {
+      if (!stands?.from || ITSELF.includes(`${game} ${maker}`)) continue;
+      for (const sound of sounds.filter(leans)) bare.push(`${game} ${maker} "${sound.label}"`);
+    }
+  assert.deepEqual(bare, []);
+  for (const key of ITSELF) {
+    const [game, ...words] = key.split(" ");
+    const { stands, sounds } = CARDS[game][words.join(" ")] ?? {};
+    assert.ok(stands?.from && sounds.some(leans), key);
+  }
+});
+
 test("soundcards.json: labels, groups and makers' names read as plain words with no game's word, a type's labels and ids each its own", () => {
   for (const [game, types] of Object.entries(CARDS))
     for (const [type, { name, sounds }] of Object.entries(types)) {
