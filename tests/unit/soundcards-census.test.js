@@ -5,22 +5,37 @@ import { effectsOf } from "../../public/js/model/soundcards.js";
 import { CARDS, CENSUS, ENTRIES, json } from "./soundfiles.js";
 import { FIELDS, OWNED, oneOf, plays, reckons } from "./soundrows.js";
 
-// the census's rows of a card's type that no entry names, each by why or by the same call elsewhere in
-// its code that one names
+// the census's rows that no entry names, each by why or by the same call elsewhere in its code that one
+// names
 const OUT = json("tools/data/soundcards_out.json");
 // the routines a main table's row is called through
 const MAIN = ["plain", "pitched", "camera", "sided"];
-// why no entry names a call of a type: it stops a sequence, which sounds nothing; what it plays rests
-// on memory no constructor sets; it starts the level's own music again, a sequence the census leaves
-// computed; no placed record's fields choose it; it is made for its object on another screen than the
-// camera's, beside the call its routine makes on the camera's own; or it hands a class's routine a
-// word the routine plays nothing for
+// why no entry names a call: it stops a sequence, which sounds nothing; what it plays rests on memory
+// no constructor sets; it plays the level's own music or changes its volumes, a sequence the census
+// leaves computed; no placed record's fields choose it; it is made for its object on another screen
+// than the camera's, beside the call its routine makes on the camera's own; it hands a class's
+// routine a word the routine plays nothing for; or it lies in a routine no code of the game reaches
 const STOP = "stop";
 const UNDEFINED = "undefined";
 const MUSIC = "music";
 const UNSET = "unset";
 const OFFSCREEN = "offscreen";
 const SILENT = "silent";
+const UNCALLED = "uncalled";
+const music = (row) =>
+  ["seq", "seqsides", "seqvolume"].includes(row.routine) &&
+  oneOf(row.sequence).every((s) => !/^[A-Z]/.test(s));
+const uncalled = (row) => row.unreached === true;
+// why a row no card's type owns stands out, where its census is held whole
+const LONE = {
+  [STOP]: (row) => row.routine === "seqstop",
+  [MUSIC]: music,
+  [UNCALLED]: uncalled,
+  [UNDEFINED]: () => true,
+  [UNSET]: () => true,
+};
+// the censuses held whole, every row of them an entry's call, a pending entry's or out with why
+const WHOLE = ["AO"];
 // why no entry names a main table's row: the movement routine every walker shares, and numbers for
 // an object at half scale
 const WHY = ["movement", "halfscale"];
@@ -29,7 +44,7 @@ const WHY = ["movement", "halfscale"];
 // an object off the camera's screen, and a number the census leaves computed
 const UNPLAYED_VALUES = ["halfscale", "unset", "unheard", "offscreen", "computed"];
 
-test("soundcards.json: every census row a card's type owns, or no object owns in a routine its entries call, is an entry's call, a pending entry's, the same call elsewhere in its code or out with why", () => {
+test("soundcards.json: every census row a card's type owns, or no object owns in a routine its entries call, and every row of a census held whole is an entry's call, a pending entry's, the same call elsewhere in its code or out with why", () => {
   for (const game of Object.keys(CARDS)) {
     const types = new Set(Object.keys(CARDS[game]));
     const named = new Map();
@@ -58,17 +73,22 @@ test("soundcards.json: every census row a card's type owns, or no object owns in
       );
     const inside = new Map();
     for (const [key, row] of rows) {
-      if (!owned(row).length) continue;
       const why = OUT[game][key];
-      const where = `${game} ${key} of ${owned(row)}`;
+      const where = `${game} ${key} of ${owned(row).join(", ") || row.owners.join(", ") || "none"}`;
       if (named.has(key)) {
         assert.equal(why, undefined, `${where}: an entry's call, and out`);
         continue;
       }
+      if (!owned(row).length && !WHOLE.includes(game)) continue;
       assert.ok(why, `${where}: in no entry, and not out`);
+      if (!owned(row).length) {
+        assert.ok(LONE[why]?.(row), `${where}: out as ${why}, which a card's type alone takes`);
+        continue;
+      }
       if (MAIN.includes(row.routine) && WHY.includes(why)) continue;
       if (row.routine === "seqstop" && why === STOP) continue;
       if (why === UNDEFINED || why === UNSET) continue;
+      if (why === UNCALLED && uncalled(row)) continue;
       if (why === SILENT && Object.hasOwn(CENSUS[game].classes, row.routine)) continue;
       if (why === OFFSCREEN) {
         const own = [...named.keys()].map((k) => rows.get(k));
@@ -83,7 +103,7 @@ test("soundcards.json: every census row a card's type owns, or no object owns in
         );
         continue;
       }
-      if (why === MUSIC && row.routine === "seq" && !/^[A-Z]/.test(row.sequence)) continue;
+      if (why === MUSIC && music(row)) continue;
       if (Object.hasOwn(CENSUS[game].classes, why)) {
         const made = callers(why);
         assert.ok(
@@ -118,7 +138,10 @@ test("soundcards.json: every census row a card's type owns, or no object owns in
       );
     for (const key of Object.keys(OUT[game]).filter((k) => !k.includes(" "))) {
       const row = rows.get(key);
-      assert.ok(row && owned(row).length, `${game} ${key}: out, of no card's type`);
+      assert.ok(
+        row && (owned(row).length || WHOLE.includes(game)),
+        `${game} ${key}: out, of no card's type`,
+      );
     }
   }
 });

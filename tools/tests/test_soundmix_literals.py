@@ -429,7 +429,7 @@ class PortLiterals(Literals):
                     self.assertEqual(pressing.lasting(body, pitch, adsr1, adsr2, off),
                                      lasting(body, pitch, adsr1, adsr2, off), (file, pitch, off))
                     compared += 1
-        self.assertEqual(compared, 636)
+        self.assertEqual(compared, 642)
         # bodies and envelopes of its own at a count's edges: one falling silent as its body ends, and one keyed off
         # past its body's end that falls silent between the two
         for adsr1, adsr2, blocks, off in ((33023, 8128, 1, 17), (36416, 17947, 4, 301)):

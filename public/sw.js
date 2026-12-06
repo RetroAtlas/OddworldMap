@@ -32,7 +32,7 @@ const ENABLED = "cams-on";
 // release, which the page can ask for outright; a cap under that would evict
 // the download's own head
 const MAX_ENTRIES = 10000; // ≈400 MB
-// has to clear both games' complete sound (472 files); a body is never retired by name, so this
+// has to clear both games' complete sound (474 files); a body is never retired by name, so this
 // is all that bounds what a run of deploys leaves behind
 const MAX_SOUNDS = 1000; // ≈7 MB
 const TRIM_SLACK = 50; // hysteresis so trim doesn't scan keys() on every put

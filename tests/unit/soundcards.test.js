@@ -140,7 +140,7 @@ test("soundcards.json: the sanitizer keeps it whole, it names the types its game
       else if (type !== "AbeStart") assert.ok(!placed(game, type), `${game} ${type} is placed`);
     }
   for (const s of statements) assert.ok(CARDS[s.game]?.[s.object], `${s.game} ${s.object}`);
-  assert.equal(ENTRIES.length, 959);
+  assert.equal(ENTRIES.length, 974);
 });
 
 test("soundcards.json: every call of an entry is the census's row it names, every number that row's", () => {
@@ -239,6 +239,7 @@ const BY_LEVEL = {
   "AO crushed-in-the-factory": ["R1", "R2"],
   "AO mauled": ["E1", "F2", "F4", "D1", "D2", "D7", "E2"],
   "AO mauled-in-the-factory": ["R2"],
+  "AO creatures-vanish": ["R1", "E1", "L1", "F1", "F2", "F4", "D1", "D2", "D7", "E2", "R2"], // none in the board room, Map.cpp:767
   "AE knocked-back": ["MI", "FD", "BA", "BW", "BR"],
   "AE knocked-back-in-the-vaults": [
     "NE",
@@ -428,6 +429,7 @@ test("soundcards.json: a sound Abe makes with an object is made in the places wh
 // the moments a type's routine makes for its records of one kind alone, by a field the census does not
 // read, each by the record and the decomp's test of it
 const KIND = {
+  "AO camera swapper boxes-out": { wipe_effect: 5 }, // Map.cpp:317, CameraSwapper.cpp:312
   "AE BirdPortal opens-on-a-secret": { portal_type: 2 }, // BirdPortal.cpp:879
   "AO Door opens-for-its-hubs": { start_state: 2 }, // Door.cpp:447
   "AE Door opens-for-its-hubs": { door_type: 2 }, // Door.cpp:414
@@ -442,7 +444,9 @@ const KIND = {
 
 test("soundcards.json: a moment its routine makes for one kind of its type's records alone is offered for those records alone", () => {
   for (const [key, record] of Object.entries(KIND)) {
-    const [game, type, id] = key.split(" ");
+    const [game, ...words] = key.split(" ");
+    const id = words.pop();
+    const type = words.join(" ");
     assert.deepEqual(CARDS[game][type].sounds.find((e) => e.id === id).record, record, key);
   }
 });

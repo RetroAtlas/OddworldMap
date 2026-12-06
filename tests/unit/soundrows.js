@@ -153,11 +153,28 @@ const BUILDS = Object.fromEntries(
     return [game, units];
   }),
 );
-// the functions no object owns in the census whose object the decomp names, by the type of a card, each
-// the only code of the decomp that makes its calls
+// the functions no object owns in the census, by the type of the card their calls' moments stand on
 export const OWNED = {
   AO: {
     c6343e59e663: "BellSongStone", // the song a whistling stone plays, BellSong.cpp
+    b5188667208e: "BellSongStone", // the song a chiming stone plays
+    "23d3aaab39f2": "MenuController", // a page the menu sets as its update, MainMenu.cpp
+    "33d2da5df321": "MenuController", // a page the menu sets as its update
+    "3be01de5ca1f": "MenuController", // a page the menu sets as its update
+    "728a3b5ead03": "MenuController", // a page the menu sets as its update
+    "96a1a101489f": "MenuController", // a page the menu sets as its update
+    a010bf79bb93: "MenuController", // a page the menu sets as its update
+    d5904df290b4: "MenuController", // a page the menu sets as its update
+    ade6b527b49f: "LiftPoint", // LiftPoint::StayOnFloor, made inline and called by nothing
+    b05734127571: "elum", // Elum::ToKnockback, made inline and called by nothing
+    e14e82ac34fe: "UXB", // its tick in view, linked with its routines and called by nothing
+    d88a7582c072: "Slig", // its shot, a frame of its animation, Animation.cpp
+    fe753ae41ae3: "Slig", // the shell its shot drops, BulletShell.cpp
+    "5e0046628cd5": "Slog", // its bite, a frame of its animation, Animation.cpp
+    dcd633c6be31: "HoneySack", // the drip a hanging sack lets fall, HoneyDrip.cpp
+    "59d8e883ed87": "camera swapper", // its box-out, CameraSwapper.cpp
+    ce7befe146bd: "AbeStart", // the purple light of a change through a movie, Map.cpp
+    "8dc5185cd509": "AbeStart", // the hum the disc's map code keys at a change of level or a door's movie
   },
   AE: {
     a4a8c7077288: "grenade", // its bounces

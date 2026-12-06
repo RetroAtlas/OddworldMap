@@ -1998,6 +1998,45 @@
        "right": 127
       }
      ]
+    },
+    {
+     "id": "creatures-vanish",
+     "label": "As creatures vanish in purple light",
+     "group": "Changing screens",
+     "levels": [
+      "R1",
+      "E1",
+      "L1",
+      "F1",
+      "F2",
+      "F4",
+      "D1",
+      "D2",
+      "D7",
+      "E2",
+      "R2"
+     ],
+     "calls": [
+      {
+       "call": "ce7befe146bd@564",
+       "routine": "pitched",
+       "effect": "PossessEffect#21",
+       "volume": 40,
+       "pitch": 2400
+      }
+     ]
+    },
+    {
+     "id": "hum",
+     "label": "The hum at a new level or a door's movie",
+     "group": "Changing screens",
+     "pending": "note",
+     "calls": [
+      {
+       "call": "8dc5185cd509@664",
+       "routine": "note"
+      }
+     ]
     }
    ]
   },
@@ -2152,6 +2191,57 @@
        "word": 7,
        "effect": "voice/7",
        "volume": 127,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "chimes-low",
+     "label": "As it chimes low in its song",
+     "group": "Singing",
+     "record": {
+      "type": 1
+     },
+     "calls": [
+      {
+       "call": "b5188667208e@80",
+       "routine": "plain",
+       "effect": "BellChime_LowPitch",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "chimes-in-the-middle",
+     "label": "As it chimes in the middle of its song",
+     "group": "Singing",
+     "record": {
+      "type": 1
+     },
+     "calls": [
+      {
+       "call": "b5188667208e@80",
+       "routine": "plain",
+       "effect": "BellChime_MediumPitch",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "chimes-high",
+     "label": "As it chimes high in its song",
+     "group": "Singing",
+     "record": {
+      "type": 1
+     },
+     "calls": [
+      {
+       "call": "b5188667208e@80",
+       "routine": "plain",
+       "effect": "BellChime_HighPitch",
+       "volume": 0,
        "pitch": 0
       }
      ]
@@ -3071,6 +3161,23 @@
        "volume": 90,
        "pitch": [
         -1000,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "drips",
+     "label": "As it drips",
+     "group": "Dripping",
+     "calls": [
+      {
+       "call": "dcd633c6be31@80",
+       "routine": "plain",
+       "effect": "HoneyDrip",
+       "volume": 0,
+       "pitch": [
+        -1,
         1
        ]
       }
@@ -6668,6 +6775,23 @@
      ]
     },
     {
+     "id": "shell-bounces-to-rest",
+     "label": "As a spent shell bounces to rest",
+     "group": "Spent shells",
+     "calls": [
+      {
+       "call": "fe753ae41ae3@528",
+       "routine": "plain",
+       "effect": "BulletShell",
+       "volume": 19,
+       "pitch": [
+        -64,
+        64
+       ]
+      }
+     ]
+    },
+    {
      "id": "when-it-is-killed",
      "label": "When it is killed",
      "group": "Dying",
@@ -7573,6 +7697,18 @@
        "hold": 300
       }
      ]
+    },
+    {
+     "id": "shell-hits-the-floor",
+     "label": "As a spent shell first hits the floor",
+     "group": "Spent shells",
+     "pending": "computed",
+     "calls": [
+      {
+       "call": "fe753ae41ae3@528",
+       "routine": "plain"
+      }
+     ]
     }
    ]
   },
@@ -8223,6 +8359,23 @@
        "left": 15,
        "right": 50,
        "hold": 300
+      }
+     ]
+    },
+    {
+     "id": "bite-lands",
+     "label": "As its bite lands",
+     "group": "Fighting",
+     "calls": [
+      {
+       "call": "5e0046628cd5@588",
+       "routine": "plain",
+       "effect": "SlogBite",
+       "volume": 0,
+       "pitch": [
+        -2,
+        2
+       ]
       }
      ]
     }
@@ -9159,6 +9312,33 @@
     }
    ]
   },
+  "camera swapper": {
+   "name": "Screen changes",
+   "stands": {
+    "from": [
+     "Door"
+    ]
+   },
+   "sounds": [
+    {
+     "id": "boxes-out",
+     "label": "As the screen boxes out",
+     "group": "Changing screens",
+     "record": {
+      "wipe_effect": 5
+     },
+     "calls": [
+      {
+       "call": "59d8e883ed87@1684",
+       "routine": "plain",
+       "effect": "IngameTransition",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
   "death bird": {
    "name": "The death bird",
    "stands": {
@@ -9179,6 +9359,30 @@
        "effect": "AbeDove",
        "volume": 0,
        "pitch": -127
+      }
+     ]
+    }
+   ]
+  },
+  "death fade out": {
+   "name": "The menu's fades",
+   "stands": {
+    "from": [
+     "MenuController"
+    ]
+   },
+   "sounds": [
+    {
+     "id": "fades",
+     "label": "As the screen fades to another page",
+     "group": "Fading",
+     "calls": [
+      {
+       "call": "cb0425f5eead@104",
+       "routine": "plain",
+       "effect": "MenuTransition",
+       "volume": 0,
+       "pitch": 0
       }
      ]
     }
@@ -9347,6 +9551,74 @@
       {
        "call": "617e3504a580@804",
        "routine": "camera"
+      }
+     ]
+    }
+   ]
+  },
+  "pause menu": {
+   "name": "The pause menu",
+   "stands": {
+    "except": [
+     "C1",
+     "S1"
+    ]
+   },
+   "sounds": [
+    {
+     "id": "pauses",
+     "label": "As the game pauses",
+     "group": "Pausing",
+     "calls": [
+      {
+       "call": "96d0b1568970@108",
+       "routine": "pitched",
+       "effect": "PossessEffect#21",
+       "volume": 40,
+       "pitch": 2400
+      }
+     ]
+    },
+    {
+     "id": "goes-on",
+     "label": "As the game goes on",
+     "group": "Pausing",
+     "alike": "pauses",
+     "calls": [
+      {
+       "call": "96d0b1568970@3476",
+       "routine": "pitched",
+       "effect": "PossessEffect#21",
+       "volume": 40,
+       "pitch": 2400
+      }
+     ]
+    },
+    {
+     "id": "moves",
+     "label": "As the cursor moves to another choice",
+     "group": "Choosing",
+     "calls": [
+      {
+       "call": "96d0b1568970@856",
+       "routine": "pitched",
+       "effect": "MenuNavigation",
+       "volume": 45,
+       "pitch": 400
+      }
+     ]
+    },
+    {
+     "id": "opens-a-page",
+     "label": "As a page opens",
+     "group": "Choosing",
+     "calls": [
+      {
+       "call": "96d0b1568970@1228",
+       "routine": "plain",
+       "effect": "IngameTransition",
+       "volume": 90,
+       "pitch": 0
       }
      ]
     }

@@ -265,8 +265,8 @@ function scheduleOf(line) {
   const schedule = voiced.map((v) => [...v.slice(0, 5), ...v.slice(7)]);
   return JSON.stringify([game, type, id, bank, dice, asked, schedule]);
 }
-const SCHEDULED = "68be1eb8ab8a5fc3ad6b517661f75a1904a9732d";
-const PRESSED = "7ec66249e59f156073e37bac8360bf4b701449ce";
+const SCHEDULED = "8a505906a40d6d5298c59ce25eee78959316b8cf";
+const PRESSED = "5e6822a43fd9f0cf10f3ca65a2bde534191f1dbf";
 // presses chosen for what they exercise, each told as a line above: the hum at either end of its
 // rolls, in a bank that plays the long body and in the one that plays the short, a tick sent to the
 // reverb and one kept dry, Exoddus's blip, which asks for its row's own volume, a fire held for its
@@ -444,6 +444,7 @@ test("soundmix: a sound the catalogue says the game makes as it makes another pr
     "AO Slog barks-angrily 5",
     "AO Slog raises-its-head 5",
     "AO bullet hits-from-behind 10",
+    "AO pause menu goes-on 11",
     "AO shrykull roars-over 3",
     "AO elum falls-to-its-death 2",
     "AE AbeStart screams-shot 14",
