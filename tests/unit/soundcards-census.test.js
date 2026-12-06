@@ -183,9 +183,8 @@ test("soundcards.json: every value a census row an entry names lists, as its obj
 // what each reason a pending entry gives shows in the census's rows of the calls it names: a sequence
 // player, or a class's word the model plays as a sequence, which tools/tests holds; a number left
 // computed or worked out of what its object holds as it moves; a row read out of a table, or a word
-// its routine is handed by a caller reading it out of one;
-// a pitch rolled between ends its object holds as it is made; and a pitch keyed, the console reading
-// it before its pitch table, which no file the site ships holds
+// its routine is handed by a caller reading it out of one; a pitch rolled between ends its object
+// holds as it is made; and the player of a note
 const SEQUENCED = ["seq", "seqsides", "seqvolume"];
 const values = (row) =>
   ["effect", "word", "volume", "pitch", "row", "left", "right"].flatMap((f) => oneOf(row[f]));
@@ -199,6 +198,7 @@ const SHOWN = {
     values(row).some((v) => typeof v === "string" && v.includes("overlay")) ||
     oneOf(row.word).some((v) => typeof v === "string" && v.includes("arg1")),
   made: (call, row) => oneOf(row.pitch).some(made),
+  note: (call, row) => row.routine === "note",
 };
 
 test("soundcards.json: a pending entry waits for what the census writes of a call it names", () => {

@@ -454,10 +454,10 @@ test("soundcards: the sanitizer keeps a pending entry's wait, the milestone that
       { call: "f@8", routine: "voice", word: 16 },
     ],
   };
-  const waits = ["M6", "computed", "table", "made"];
+  const waits = ["M6", "computed", "table", "made", "note"];
   const whole = kept(
     ENTRY,
-    ...waits.map((pending, n) => ({ ...waiting, id: `wait-${"abcd"[n]}`, pending })),
+    ...waits.map((pending, n) => ({ ...waiting, id: `wait-${"abcde"[n]}`, pending })),
   );
   assert.deepEqual(sanitizeSoundCards(whole), whole);
   for (const [bad, why] of [

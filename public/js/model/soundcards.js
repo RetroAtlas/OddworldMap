@@ -27,9 +27,9 @@ const record = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 const some = (v, each) => Array.isArray(v) && v.length > 0 && v.every(each);
 const ID = /^[a-z]+(-[a-z]+)*$/;
 // what a pending entry waits for: the milestone that brings it, or what the census or the emit is yet
-// to read, a number the census leaves computed, a word or row read out of a table, or a pitch rolled
-// about one its object rolls as it is made
-const WAITS = /^(M[1-9]|computed|table|made)$/;
+// to read, a number the census leaves computed, a word or row read out of a table, a pitch rolled
+// about one its object rolls as it is made, or a note keyed with no row
+const WAITS = /^(M[1-9]|computed|table|made|note)$/;
 const PLACE = /^[A-Z0-9]{2}( ender)?$/;
 const LEVEL = /^[A-Z0-9]{2}$/;
 
