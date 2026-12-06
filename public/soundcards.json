@@ -13944,11 +13944,34 @@
      "id": "bitten-by-a-fleech",
      "label": "As he is bitten",
      "group": "Dying",
-     "pending": "computed",
+     "levels": [
+      "NE",
+      "PV",
+      "PV ender",
+      "SV",
+      "SV ender",
+      "BR"
+     ],
      "calls": [
       {
        "call": "30de72a23014@940",
-       "routine": "voice"
+       "routine": "voice",
+       "word": 9,
+       "given": {
+        "pitch": [
+         200,
+         400
+        ]
+       },
+       "effect": "voice/9",
+       "volume": 127,
+       "pitch": [
+        200,
+        400
+       ],
+       "reads": {
+        "w[w[0x8007e400]+0x10c]": 55657
+       }
       }
      ]
     },
@@ -18801,14 +18824,216 @@
      ]
     },
     {
-     "id": "stung",
-     "label": "As a swarm stings it",
+     "id": "hurt-by-a-bite",
+     "label": "As a bite hurts it",
      "group": "Dying",
-     "pending": "computed",
+     "levels": [
+      "NE",
+      "PV",
+      "PV ender",
+      "SV",
+      "SV ender",
+      "BR"
+     ],
      "calls": [
       {
        "call": "14ed27a0a574@316",
-       "routine": "voice"
+       "routine": "voice",
+       "word": 9,
+       "before": [
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         200,
+         400
+        ]
+       },
+       "effect": "voice/9",
+       "volume": 127,
+       "pitch": [
+        200,
+        400
+       ],
+       "reads": {
+        "w[arg0+0x10c]": 52364
+       }
+      }
+     ]
+    },
+    {
+     "id": "hurt-by-a-bite-other-cry",
+     "label": "Its other cry as a bite hurts it",
+     "group": "Dying",
+     "levels": [
+      "NE",
+      "PV",
+      "PV ender",
+      "SV",
+      "SV ender",
+      "BR"
+     ],
+     "calls": [
+      {
+       "call": "14ed27a0a574@316",
+       "routine": "voice",
+       "word": 16,
+       "before": [
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         200,
+         400
+        ]
+       },
+       "effect": "voice/16",
+       "volume": 80,
+       "pitch": [
+        200,
+        400
+       ],
+       "reads": {
+        "w[arg0+0x10c]": 52364
+       }
+      }
+     ]
+    },
+    {
+     "id": "hurt-by-a-slap",
+     "label": "As a slap hurts it",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "14ed27a0a574@316",
+       "routine": "voice",
+       "word": 9,
+       "before": [
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         0,
+         200
+        ]
+       },
+       "effect": "voice/9",
+       "volume": 127,
+       "pitch": [
+        0,
+        200
+       ],
+       "reads": {
+        "w[arg0+0x10c]": 60490
+       }
+      }
+     ]
+    },
+    {
+     "id": "hurt-by-a-slap-other-cry",
+     "label": "Its other cry as a slap hurts it",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "14ed27a0a574@316",
+       "routine": "voice",
+       "word": 16,
+       "before": [
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         0,
+         200
+        ]
+       },
+       "effect": "voice/16",
+       "volume": 80,
+       "pitch": [
+        0,
+        200
+       ],
+       "reads": {
+        "w[arg0+0x10c]": 60490
+       }
+      }
+     ]
+    },
+    {
+     "id": "slaps-its-own-head",
+     "label": "As it slaps its own head",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "14ed27a0a574@316",
+       "routine": "voice",
+       "word": 9,
+       "before": [
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         0,
+         200
+        ]
+       },
+       "effect": "voice/9",
+       "volume": 127,
+       "pitch": [
+        0,
+        200
+       ],
+       "reads": {
+        "w[arg0+0x10c]": 65536
+       }
+      }
+     ]
+    },
+    {
+     "id": "slaps-its-own-head-other-cry",
+     "label": "Its other cry as it slaps its own head",
+     "group": "Dying",
+     "calls": [
+      {
+       "call": "14ed27a0a574@316",
+       "routine": "voice",
+       "word": 16,
+       "before": [
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         0,
+         200
+        ]
+       },
+       "effect": "voice/16",
+       "volume": 80,
+       "pitch": [
+        0,
+        200
+       ],
+       "reads": {
+        "w[arg0+0x10c]": 65536
+       }
       }
      ]
     },
@@ -21448,6 +21673,46 @@
      ]
     },
     {
+     "id": "shell-hits-the-floor",
+     "label": "As a spent shell first hits the floor",
+     "group": "Spent shells",
+     "calls": [
+      {
+       "call": "67b70c80a9b3@552",
+       "routine": "plain",
+       "effect": "BulletShell",
+       "volume": 57,
+       "pitch": [
+        -64,
+        64
+       ],
+       "reads": {
+        "h[arg0+0xfc]": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "shell-hits-the-floor-again",
+     "label": "As a spent shell hits the floor again",
+     "group": "Spent shells",
+     "calls": [
+      {
+       "call": "67b70c80a9b3@552",
+       "routine": "plain",
+       "effect": "BulletShell",
+       "volume": 38,
+       "pitch": [
+        -64,
+        64
+       ],
+       "reads": {
+        "h[arg0+0xfc]": 1
+       }
+      }
+     ]
+    },
+    {
      "id": "shell-bounces-to-rest",
      "label": "As a spent shell bounces to rest",
      "group": "Spent shells",
@@ -22222,18 +22487,6 @@
        "left": 15,
        "right": 55,
        "hold": 300
-      }
-     ]
-    },
-    {
-     "id": "shell-hits-the-floor",
-     "label": "As a spent shell first hits the floor",
-     "group": "Spent shells",
-     "pending": "computed",
-     "calls": [
-      {
-       "call": "67b70c80a9b3@552",
-       "routine": "plain"
       }
      ]
     }

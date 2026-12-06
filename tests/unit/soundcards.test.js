@@ -140,7 +140,7 @@ test("soundcards.json: the sanitizer keeps it whole, it names the types its game
       else if (type !== "AbeStart") assert.ok(!placed(game, type), `${game} ${type} is placed`);
     }
   for (const s of statements) assert.ok(CARDS[s.game]?.[s.object], `${s.game} ${s.object}`);
-  assert.equal(ENTRIES.length, 1045);
+  assert.equal(ENTRIES.length, 1051);
 });
 
 test("soundcards.json: every call of an entry is the census's row it names, every number that row's", () => {
@@ -372,6 +372,7 @@ const BESIDE = {
   "AE gas-knees": ["GasCountdown"],
   "AE gas-falls": ["GasCountdown"],
   "AE gas-rests": ["GasCountdown"],
+  "AE bitten-by-a-fleech": ["Fleech"],
   "AE says-oops": ["ElectricWall"],
   "AE saves-mudokons": ["LevelLoader"],
   "AE says-oops-as-another-dies": ["Mudokon", "Paramite", "Scrab", "ScrabSpawner"],
@@ -389,6 +390,8 @@ const BESIDE = {
   "AO leaps-into-a-bell": ["BellHammer"],
   "AE sighs-at-the-sick": [["Mudokon", { emotion: 4 }]],
   "AE Mudokon killed-by-a-rock-or-a-beast": ["FallingItem", "MineCar", "Paramite", "Scrab"],
+  "AE Mudokon hurt-by-a-bite": ["Fleech"],
+  "AE Mudokon hurt-by-a-bite-other-cry": ["Fleech"],
 };
 
 test("soundcards.json: a sound Abe makes with an object is made in the places where the console builds one, and one a level decides in the levels it is made in", () => {

@@ -218,3 +218,29 @@ test("soundcards.json: a swarm stings Abe each 31 frames, and between stings cri
     }
   assert.ok(0x10000 - (SWARM.stings + 1) * SWARM.sting <= 0, "the next sting kills him");
 });
+
+// what a hurt takes of an Exoddus creature's health in 16.16 before its cry, stated from full health
+const HURT = {
+  "AbeStart bitten-by-a-fleech": 0x2697, // EXE 0x8002c5b8
+  "Mudokon hurt-by-a-bite": 0x3374, // B2.OVL 0x800b82b8
+  "Mudokon hurt-by-a-bite-other-cry": 0x3374,
+  "Mudokon hurt-by-a-slap": 0x13b6, // B2.OVL 0x800b77fc, unless it is sick
+  "Mudokon hurt-by-a-slap-other-cry": 0x13b6,
+  "Mudokon slaps-its-own-head": 0, // cried before it takes 0x872 (B2.OVL 0x800b3290)
+  "Mudokon slaps-its-own-head-other-cry": 0,
+};
+const HEALTH = { AbeStart: "w[w[0x8007e400]+0x10c]", Mudokon: "w[arg0+0x10c]" };
+
+test("soundcards.json: an Exoddus creature's cry at a hurt is stated at the health the hurt leaves it from full health, and every call reading a creature's health is such a cry", () => {
+  const read = [];
+  for (const [type, { sounds }] of Object.entries(CARDS.AE))
+    for (const entry of sounds)
+      for (const call of entry.calls)
+        if (Object.keys(call.reads ?? {}).some((load) => Object.values(HEALTH).includes(load))) {
+          const key = `${type} ${entry.id}`;
+          assert.ok(Object.hasOwn(HURT, key), `${key} reads a health no hurt names`);
+          assert.deepEqual(call.reads, { [HEALTH[type]]: 0x10000 - HURT[key] }, key);
+          read.push(key);
+        }
+  assert.deepEqual([...new Set(read)].sort(), Object.keys(HURT).sort());
+});
