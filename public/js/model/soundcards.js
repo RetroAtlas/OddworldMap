@@ -78,7 +78,7 @@ const holds = (v) =>
 
 // what the fields a call's numbers are worked out of hold as it is made, by the census's words for
 // each load
-const LOAD = /^[a-z]+\[[^\]]+\]$/;
+const LOAD = /^[a-z]+\[([a-z]+\[[^\]]+\])?[^\]]+\]$/;
 const loads = (v) =>
   record(v) &&
   Object.keys(v).length > 0 &&

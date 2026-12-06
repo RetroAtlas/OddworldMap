@@ -28,12 +28,14 @@ PLACES = 256                # the places of the dice
 
 def runs(calls):
     """an entry's calls of a class's routine, as the runs that state one
-    call each: one census row, word and all else the routine is handed"""
+    call each: one census row, word and all else the routine is handed, on
+    one frame"""
     out = []
     for call in calls:
         if call["routine"] in MAIN + SEQUENCED:
             continue
-        key = (call["call"], json.dumps(call["word"]), json.dumps(call.get("given", {}), sort_keys=True))
+        key = (call["call"], json.dumps(call["word"]), json.dumps(call.get("given", {}), sort_keys=True),
+               call.get("tick", 0))
         if out and out[-1][0] == key:
             out[-1][1].append(call)
         else:

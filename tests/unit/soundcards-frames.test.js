@@ -193,3 +193,28 @@ test("soundcards.json: a word Abe says on a timer comes as many frames after its
     assert.deepEqual(Object.fromEntries(timed), Object.fromEntries(due), said);
   }
 });
+
+// a swarm about Abe stings him as its timer, set 30 frames on, falls under the frame count, and cries
+// in his voice on each frame a multiple of ten while the timer stands (D1.OVL 0x800cca38 and
+// 0x800ccb44), each sting taking 0.15 of his health, 0x2666 in 16.16, so that the sixth leaves him the
+// last he has
+const SWARM = { sting: 0x2666, apart: 31, cries: 10, stings: 6 };
+
+test("soundcards.json: a swarm stings Abe each 31 frames, and between stings cries in his voice on each frame a multiple of ten at the health the last sting left him, from the first sting to the last before death", () => {
+  const health = "w[w[0x80082214]+0xf8]";
+  const left = (stings) => 0x10000 - stings * SWARM.sting;
+  const stings = Array.from({ length: SWARM.stings }, (_, n) => [n * SWARM.apart, left(n + 1)]);
+  const cries = [];
+  for (let frame = SWARM.cries; frame < SWARM.stings * SWARM.apart; frame += SWARM.cries)
+    cries.push([frame - SWARM.cries, left(Math.floor(frame / SWARM.apart) + 1)]);
+  for (const [type, ids, made] of [
+    ["AbeStart", ["stung", "stung-struggling"], stings],
+    ["bee swarm", ["sting", "sting-struggling"], cries],
+  ])
+    for (const id of ids) {
+      const { calls } = CARDS.AO[type].sounds.find((e) => e.id === id);
+      const said = calls.map((call) => [call.tick ?? 0, call.reads[health]]);
+      assert.deepEqual(said, made, `${type} ${id}`);
+    }
+  assert.ok(0x10000 - (SWARM.stings + 1) * SWARM.sting <= 0, "the next sting kills him");
+});

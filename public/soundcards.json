@@ -889,13 +889,273 @@
     },
     {
      "id": "stung",
-     "label": "As a swarm stings him",
+     "label": "As a swarm stings him, crying out",
      "group": "Dying",
-     "pending": "computed",
+     "levels": [
+      "F1",
+      "F2"
+     ],
      "calls": [
       {
        "call": "0d06fc5d9f93@1008",
-       "routine": "voice"
+       "routine": "voice",
+       "word": 10,
+       "given": {
+        "pitch": [
+         200,
+         400
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        200,
+        400
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 55706
+       }
+      },
+      {
+       "call": "0d06fc5d9f93@1008",
+       "routine": "voice",
+       "word": 10,
+       "given": {
+        "pitch": [
+         400,
+         600
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        400,
+        600
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 45876
+       },
+       "tick": 31
+      },
+      {
+       "call": "0d06fc5d9f93@1008",
+       "routine": "voice",
+       "word": 10,
+       "given": {
+        "pitch": [
+         600,
+         800
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        600,
+        800
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 36046
+       },
+       "tick": 62
+      },
+      {
+       "call": "0d06fc5d9f93@1008",
+       "routine": "voice",
+       "word": 10,
+       "given": {
+        "pitch": [
+         800,
+         1000
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        800,
+        1000
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 26216
+       },
+       "tick": 93
+      },
+      {
+       "call": "0d06fc5d9f93@1008",
+       "routine": "voice",
+       "word": 10,
+       "given": {
+        "pitch": [
+         1000,
+         1200
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        1000,
+        1200
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 16386
+       },
+       "tick": 124
+      },
+      {
+       "call": "0d06fc5d9f93@1008",
+       "routine": "voice",
+       "word": 10,
+       "given": {
+        "pitch": [
+         1200,
+         1400
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        1200,
+        1400
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 6556
+       },
+       "tick": 155
+      }
+     ]
+    },
+    {
+     "id": "stung-struggling",
+     "label": "As a swarm stings him, struggling",
+     "group": "Dying",
+     "levels": [
+      "F1",
+      "F2"
+     ],
+     "calls": [
+      {
+       "call": "0d06fc5d9f93@1008",
+       "routine": "voice",
+       "word": 18,
+       "given": {
+        "pitch": [
+         200,
+         400
+        ]
+       },
+       "effect": "voice/18",
+       "volume": 80,
+       "pitch": [
+        200,
+        400
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 55706
+       }
+      },
+      {
+       "call": "0d06fc5d9f93@1008",
+       "routine": "voice",
+       "word": 18,
+       "given": {
+        "pitch": [
+         400,
+         600
+        ]
+       },
+       "effect": "voice/18",
+       "volume": 80,
+       "pitch": [
+        400,
+        600
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 45876
+       },
+       "tick": 31
+      },
+      {
+       "call": "0d06fc5d9f93@1008",
+       "routine": "voice",
+       "word": 18,
+       "given": {
+        "pitch": [
+         600,
+         800
+        ]
+       },
+       "effect": "voice/18",
+       "volume": 80,
+       "pitch": [
+        600,
+        800
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 36046
+       },
+       "tick": 62
+      },
+      {
+       "call": "0d06fc5d9f93@1008",
+       "routine": "voice",
+       "word": 18,
+       "given": {
+        "pitch": [
+         800,
+         1000
+        ]
+       },
+       "effect": "voice/18",
+       "volume": 80,
+       "pitch": [
+        800,
+        1000
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 26216
+       },
+       "tick": 93
+      },
+      {
+       "call": "0d06fc5d9f93@1008",
+       "routine": "voice",
+       "word": 18,
+       "given": {
+        "pitch": [
+         1000,
+         1200
+        ]
+       },
+       "effect": "voice/18",
+       "volume": 80,
+       "pitch": [
+        1000,
+        1200
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 16386
+       },
+       "tick": 124
+      },
+      {
+       "call": "0d06fc5d9f93@1008",
+       "routine": "voice",
+       "word": 18,
+       "given": {
+        "pitch": [
+         1200,
+         1400
+        ]
+       },
+       "effect": "voice/18",
+       "volume": 80,
+       "pitch": [
+        1200,
+        1400
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 6556
+       },
+       "tick": 155
       }
      ]
     },
@@ -6967,6 +7227,46 @@
      ]
     },
     {
+     "id": "shell-hits-the-floor",
+     "label": "As a spent shell first hits the floor",
+     "group": "Spent shells",
+     "calls": [
+      {
+       "call": "fe753ae41ae3@528",
+       "routine": "plain",
+       "effect": "BulletShell",
+       "volume": 57,
+       "pitch": [
+        -64,
+        64
+       ],
+       "reads": {
+        "h[arg0+0xe4]": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "shell-hits-the-floor-again",
+     "label": "As a spent shell hits the floor again",
+     "group": "Spent shells",
+     "calls": [
+      {
+       "call": "fe753ae41ae3@528",
+       "routine": "plain",
+       "effect": "BulletShell",
+       "volume": 38,
+       "pitch": [
+        -64,
+        64
+       ],
+       "reads": {
+        "h[arg0+0xe4]": 1
+       }
+      }
+     ]
+    },
+    {
      "id": "shell-bounces-to-rest",
      "label": "As a spent shell bounces to rest",
      "group": "Spent shells",
@@ -7956,18 +8256,6 @@
        "left": 15,
        "right": 55,
        "hold": 300
-      }
-     ]
-    },
-    {
-     "id": "shell-hits-the-floor",
-     "label": "As a spent shell first hits the floor",
-     "group": "Spent shells",
-     "pending": "computed",
-     "calls": [
-      {
-       "call": "fe753ae41ae3@528",
-       "routine": "plain"
       }
      ]
     }
@@ -9349,13 +9637,1273 @@
     },
     {
      "id": "sting",
-     "label": "As a swarm stings Abe",
+     "label": "As a swarm stings Abe, who cries out",
      "group": "Stinging",
-     "pending": "computed",
      "calls": [
       {
        "call": "fb8771740e91@2420",
-       "routine": "voice"
+       "routine": "voice",
+       "word": 10,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         200,
+         400
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        200,
+        400
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 55706
+       }
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 10,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         200,
+         400
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        200,
+        400
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 55706
+       },
+       "tick": 10
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 10,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         200,
+         400
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        200,
+        400
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 55706
+       },
+       "tick": 20
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 10,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         400,
+         600
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        400,
+        600
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 45876
+       },
+       "tick": 30
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 10,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         400,
+         600
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        400,
+        600
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 45876
+       },
+       "tick": 40
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 10,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         400,
+         600
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        400,
+        600
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 45876
+       },
+       "tick": 50
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 10,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         600,
+         800
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        600,
+        800
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 36046
+       },
+       "tick": 60
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 10,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         600,
+         800
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        600,
+        800
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 36046
+       },
+       "tick": 70
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 10,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         600,
+         800
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        600,
+        800
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 36046
+       },
+       "tick": 80
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 10,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         800,
+         1000
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        800,
+        1000
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 26216
+       },
+       "tick": 90
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 10,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         800,
+         1000
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        800,
+        1000
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 26216
+       },
+       "tick": 100
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 10,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         800,
+         1000
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        800,
+        1000
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 26216
+       },
+       "tick": 110
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 10,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         1000,
+         1200
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        1000,
+        1200
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 16386
+       },
+       "tick": 120
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 10,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         1000,
+         1200
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        1000,
+        1200
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 16386
+       },
+       "tick": 130
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 10,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         1000,
+         1200
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        1000,
+        1200
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 16386
+       },
+       "tick": 140
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 10,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         1200,
+         1400
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        1200,
+        1400
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 6556
+       },
+       "tick": 150
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 10,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         1200,
+         1400
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        1200,
+        1400
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 6556
+       },
+       "tick": 160
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 10,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         1200,
+         1400
+        ]
+       },
+       "effect": "voice/10",
+       "volume": 127,
+       "pitch": [
+        1200,
+        1400
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 6556
+       },
+       "tick": 170
+      }
+     ]
+    },
+    {
+     "id": "sting-struggling",
+     "label": "As a swarm stings Abe, who struggles",
+     "group": "Stinging",
+     "calls": [
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 18,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         200,
+         400
+        ]
+       },
+       "effect": "voice/18",
+       "volume": 80,
+       "pitch": [
+        200,
+        400
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 55706
+       }
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 18,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         200,
+         400
+        ]
+       },
+       "effect": "voice/18",
+       "volume": 80,
+       "pitch": [
+        200,
+        400
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 55706
+       },
+       "tick": 10
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 18,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         200,
+         400
+        ]
+       },
+       "effect": "voice/18",
+       "volume": 80,
+       "pitch": [
+        200,
+        400
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 55706
+       },
+       "tick": 20
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 18,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         400,
+         600
+        ]
+       },
+       "effect": "voice/18",
+       "volume": 80,
+       "pitch": [
+        400,
+        600
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 45876
+       },
+       "tick": 30
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 18,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         400,
+         600
+        ]
+       },
+       "effect": "voice/18",
+       "volume": 80,
+       "pitch": [
+        400,
+        600
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 45876
+       },
+       "tick": 40
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 18,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         400,
+         600
+        ]
+       },
+       "effect": "voice/18",
+       "volume": 80,
+       "pitch": [
+        400,
+        600
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 45876
+       },
+       "tick": 50
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 18,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         600,
+         800
+        ]
+       },
+       "effect": "voice/18",
+       "volume": 80,
+       "pitch": [
+        600,
+        800
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 36046
+       },
+       "tick": 60
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 18,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         600,
+         800
+        ]
+       },
+       "effect": "voice/18",
+       "volume": 80,
+       "pitch": [
+        600,
+        800
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 36046
+       },
+       "tick": 70
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 18,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         600,
+         800
+        ]
+       },
+       "effect": "voice/18",
+       "volume": 80,
+       "pitch": [
+        600,
+        800
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 36046
+       },
+       "tick": 80
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 18,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         800,
+         1000
+        ]
+       },
+       "effect": "voice/18",
+       "volume": 80,
+       "pitch": [
+        800,
+        1000
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 26216
+       },
+       "tick": 90
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 18,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         800,
+         1000
+        ]
+       },
+       "effect": "voice/18",
+       "volume": 80,
+       "pitch": [
+        800,
+        1000
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 26216
+       },
+       "tick": 100
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 18,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         800,
+         1000
+        ]
+       },
+       "effect": "voice/18",
+       "volume": 80,
+       "pitch": [
+        800,
+        1000
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 26216
+       },
+       "tick": 110
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 18,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         1000,
+         1200
+        ]
+       },
+       "effect": "voice/18",
+       "volume": 80,
+       "pitch": [
+        1000,
+        1200
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 16386
+       },
+       "tick": 120
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 18,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         1000,
+         1200
+        ]
+       },
+       "effect": "voice/18",
+       "volume": 80,
+       "pitch": [
+        1000,
+        1200
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 16386
+       },
+       "tick": 130
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 18,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         1000,
+         1200
+        ]
+       },
+       "effect": "voice/18",
+       "volume": 80,
+       "pitch": [
+        1000,
+        1200
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 16386
+       },
+       "tick": 140
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 18,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         1200,
+         1400
+        ]
+       },
+       "effect": "voice/18",
+       "volume": 80,
+       "pitch": [
+        1200,
+        1400
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 6556
+       },
+       "tick": 150
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 18,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         1200,
+         1400
+        ]
+       },
+       "effect": "voice/18",
+       "volume": 80,
+       "pitch": [
+        1200,
+        1400
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 6556
+       },
+       "tick": 160
+      },
+      {
+       "call": "fb8771740e91@2420",
+       "routine": "voice",
+       "word": 18,
+       "before": [
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         100
+        ],
+        [
+         0,
+         127
+        ]
+       ],
+       "given": {
+        "pitch": [
+         1200,
+         1400
+        ]
+       },
+       "effect": "voice/18",
+       "volume": 80,
+       "pitch": [
+        1200,
+        1400
+       ],
+       "reads": {
+        "w[w[0x80082214]+0xf8]": 6556
+       },
+       "tick": 170
       }
      ]
     }

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { isDeepStrictEqual } from "node:util";
+import { SOUNDS } from "../../public/js/engine/brains.js";
 import { effectsOf, placesOf } from "../../public/js/model/soundcards.js";
 import { CARDS, CENSUS, ENTRIES, INDEXES, data, json } from "./soundfiles.js";
 import {
@@ -62,6 +63,13 @@ const WHY = ["movement"];
 // holds, for an object whose own routine never makes the call or for an object off the camera's
 // screen, and a number the census leaves computed
 const UNPLAYED_VALUES = ["unset", "unheard", "offscreen", "computed"];
+// a value its object works out as it moves, which a brain of the live map gives where its statement
+// of the call leaves it the brain's
+const BRAIN = "map";
+const brained = (game, row, f) =>
+  Object.values(SOUNDS)
+    .flatMap((held) => Object.values(held))
+    .some((s) => s.game === game && s[f] === undefined && fits(s, row, CENSUS[game].effects));
 
 test("soundcards.json: every row of either game's census, whatever owns it, is an entry's call, a pending entry's, the same call elsewhere in its code or out with why", () => {
   for (const game of Object.keys(CARDS)) {
@@ -204,7 +212,12 @@ test("soundcards.json: every value a census row an entry names lists, as its obj
           if (why === undefined && (waiting.get(key) ?? []).some(waits)) continue;
           const twin = rows.get(why);
           assert.ok(
+            !UNPLAYED_VALUES.includes(why) || !brained(game, row, f),
+            `${game} ${key}: its ${f} ${v} out as ${why}, though a brain gives it`,
+          );
+          assert.ok(
             UNPLAYED_VALUES.includes(why) ||
+              (why === BRAIN && brained(game, row, f)) ||
               (twin &&
                 (made.get(why) ?? []).some((c) => (f === "word" ? c.word : handed(c)) === v) &&
                 ["routine", "volume", "pitch", "left", "right"].every((g) =>
@@ -222,6 +235,13 @@ test("soundcards.json: every value a census row an entry names lists, as its obj
       `${game}: out, a value some entry plays or no row lists`,
     );
   }
+});
+
+test("soundcards.json: a value is out as a brain's only where a brain's statement fits its row and leaves the value to the brain", () => {
+  const row = CENSUS.AO.calls.find((r) => `${r.function}@${r.at}` === "30c696f0842a@1012");
+  assert.ok(brained("AO", row, "pitch"), "the hint fly's pitch");
+  assert.ok(!brained("AO", row, "volume"), "the hint fly's volume, which its statements give");
+  assert.ok(!brained("AO", { ...row, volume: "roll(31, 40)" }, "pitch"), "a row no brain states");
 });
 
 test("soundcards.json: every word a census row of a class's call reads off its object is set to the words its object's code stores there", () => {
