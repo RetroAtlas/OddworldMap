@@ -40,8 +40,9 @@ test("soundcards: the catalogue's sanitizer keeps an entry whole or drops it, in
   const pending = { id: "pending", label: "Later", group: "Ticking", pending: "M5", calls: [] };
   const elsewhere = { ...ENTRY, id: "elsewhere", label: "Elsewhere", except: ["D2"] };
   const like = { ...ENTRY, id: "like", label: "Like", alike: "tick" };
+  const quiet = { ...ENTRY, id: "quiet", label: "Quiet", quiet: true };
   const whole = {
-    AO: { UXB: { sounds: [ENTRY, two, made, pending, elsewhere, like] } },
+    AO: { UXB: { sounds: [ENTRY, two, made, pending, elsewhere, like, quiet] } },
     AE: { Mine: { sounds: [unmarked] } },
   };
   assert.deepEqual(sanitizeSoundCards(whole), whole);
@@ -80,6 +81,9 @@ test("soundcards: the catalogue's sanitizer keeps an entry whole or drops it, in
     [{ ...pending, pending: "m5" }, "a milestone in lower case"],
     [{ ...pending, pending: 5 }, "a milestone no word"],
     [{ ...pending, map: true }, "a milestone's sound the map plays"],
+    [{ ...quiet, quiet: false }, "a sound said not quiet"],
+    [{ ...quiet, quiet: 1 }, "a quiet no truth"],
+    [{ ...pending, quiet: true }, "a milestone's sound said quiet"],
     [{ ...pending, calls: undefined }, "no list of calls"],
     [{ ...made, levels: ["R1"], except: ["D2"] }, "the places it is made in and is not"],
     [{ ...made, levels: [] }, "no place"],

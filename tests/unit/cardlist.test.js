@@ -67,7 +67,7 @@ test("soundcards: a card lists its sounds by group, each under a key of its game
           "As its message scrolls in",
           "(as in Rupture Farms)",
           "LCDScreen",
-          ["heard on the map"],
+          ["heard on the map", "very quiet, as in the game"],
           "RFSNDFX",
         ],
       ],

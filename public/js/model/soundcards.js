@@ -208,8 +208,9 @@ const condition = (v) => fields(v) || some(v, fields);
 // of it yet: kept whole, or null
 function sanitizeEntry(e) {
   if (!e || typeof e !== "object") return null;
-  const { id, label, group, map, pending, record: made, levels, except, alike, calls } = e;
+  const { id, label, group, map, pending, record: made, levels, except, alike, quiet, calls } = e;
   if (!(typeof id === "string" && ID.test(id))) return null;
+  if (quiet !== undefined && !(quiet === true && !pending)) return null;
   if (alike !== undefined && !(typeof alike === "string" && ID.test(alike) && alike !== id))
     return null;
   if (!word(label) || !word(group) || (map !== undefined && typeof map !== "boolean")) return null;
@@ -240,6 +241,7 @@ function sanitizeEntry(e) {
     ...(levels && { levels }),
     ...(except && { except }),
     ...(alike && { alike }),
+    ...(quiet && { quiet }),
     calls: kept,
   };
 }
@@ -568,6 +570,7 @@ export function cardSounds(entries, sounds, levels, type, lvl, path, stand = nul
         .map(most)
         .map((p) => ({ bank: p.bank, name: named(p), calls: held(p) })),
       unplayed: null,
+      ...(entry.quiet && { quiet: true }),
     };
   });
 }
@@ -622,6 +625,8 @@ function holdsOf(calls) {
 }
 // the note of a sound on no level's sounds
 const NOWHERE = "Called for, but no level's sounds hold it";
+// the note of a sound too quiet at the game's own level to tell from a press that plays nothing
+const VERY_QUIET = "very quiet, as in the game";
 
 // why a card's list, or a press of it, plays nothing, in the list's words for each reason
 export const UNPLAYED = {
@@ -713,12 +718,14 @@ export function cardList(game, type, offer, host = "card") {
       name,
       note: said.filter(Boolean).join(" · ") || null,
       sounds: sounds.map((sound) => {
-        const { id, label, as, silent, hushed, map, alike, calls, bank, also, unplayed } = sound;
+        const { id, label, as, silent, hushed, map, alike, quiet, calls, bank, also, unplayed } =
+          sound;
         const { voice } = sound;
         const title = wordsOf(calls);
         const like = alike && offer.find((other) => other.id === alike)?.label;
         const heard = [
           map && "heard on the map",
+          quiet && VERY_QUIET,
           !shared && silent && silentIn(silent),
           hushed && hushedIn(hushed),
           !voiced && voiceOf(sound),

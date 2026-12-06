@@ -1470,6 +1470,7 @@
       "F1",
       "D1"
      ],
+     "quiet": true,
      "calls": [
       {
        "call": "1e991a3fa0f0@236",
@@ -2639,6 +2640,7 @@
      "id": "its-flame",
      "label": "Its flame",
      "group": "Burning",
+     "quiet": true,
      "calls": [
       {
        "call": "688cd350b2f1@92",
@@ -3237,6 +3239,7 @@
      "label": "As its message scrolls in",
      "group": "Ticking",
      "map": true,
+     "quiet": true,
      "calls": [
       {
        "call": "a05d082a6ae8@532",
@@ -6929,6 +6932,7 @@
      "id": "shell-bounces-to-rest",
      "label": "As a spent shell bounces to rest",
      "group": "Spent shells",
+     "quiet": true,
      "calls": [
       {
        "call": "fe753ae41ae3@528",
@@ -16087,6 +16091,7 @@
      "label": "As its message scrolls in",
      "group": "Ticking",
      "map": true,
+     "quiet": true,
      "calls": [
       {
        "call": "dc206458a22c@572",
@@ -18302,6 +18307,7 @@
      "id": "pants",
      "label": "As it pants",
      "group": "Calling",
+     "quiet": true,
      "calls": [
       {
        "call": "90ab17e76c56@436",
@@ -18315,6 +18321,7 @@
      "id": "nearby",
      "label": "Panting, from above or below",
      "group": "From the next screen",
+     "quiet": true,
      "calls": [
       {
        "call": "854f307c83cb@476",
@@ -18331,6 +18338,7 @@
      "id": "from-the-left",
      "label": "Panting, from the left",
      "group": "From the next screen",
+     "quiet": true,
      "calls": [
       {
        "call": "854f307c83cb@476",
@@ -18347,6 +18355,7 @@
      "id": "from-the-right",
      "label": "Panting, from the right",
      "group": "From the next screen",
+     "quiet": true,
      "calls": [
       {
        "call": "854f307c83cb@476",

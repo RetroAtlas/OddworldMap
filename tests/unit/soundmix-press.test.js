@@ -18,6 +18,12 @@ import { isDemoPath } from "../../public/js/model/demo.js";
 import { bankOf, effectsOf } from "../../public/js/model/soundcards.js";
 
 const pub = (f) => JSON.parse(readFileSync(new URL(`../../public/${f}`, import.meta.url), "utf8"));
+const ENTRIES_OF = (cards) =>
+  Object.entries(cards).flatMap(([game, types]) =>
+    Object.entries(types).flatMap(([type, { sounds }]) =>
+      sounds.map((entry) => ({ game, type, entry })),
+    ),
+  );
 const data = { AO: pub("map_data_ao.json"), AE: pub("map_data_ae.json") };
 
 test("soundmix: a press asks of a card's calls as their brains would, each volume rolled where it is a roll and then its pitch as the player settles it, on dice of its own", () => {
@@ -311,6 +317,76 @@ test("soundmix: a press plays each sound of the catalogue in every bank that key
     sounds: { ...INDEXES.AO.sounds, RedTick: { ...row, in: [] } },
   };
   assert.deepEqual(pressVoices({ sounds: uncarried, bank, calls }, rolls([0])).voices, []);
+});
+
+// the line a press is very quiet under: 9.5 dB, a third of the amplitude, under the loudest 50 ms
+// of Oddysee's UXB's green tick in the Stock Yards, the quietest sound a visitor hears as one, where
+// no press stands within a decibel of it, the reverb's ring adding less than that to any press under
+// the tick
+const QUIET_UNDER = 9.5;
+const WINDOW = HERTZ / 20;
+// the loudest 50 ms of a press's voices summed dry at their sides, as dB of a full-scale side
+const loudestOnce = new Map();
+function loudest(voices) {
+  const key = JSON.stringify(voices);
+  if (loudestOnce.has(key)) return loudestOnce.get(key);
+  const drawn = voices.map((v) => pressFrames(v, bytesOf(v.file)));
+  const length = Math.max(0, ...voices.map((v, n) => (v.start ?? 0) + drawn[n].length));
+  let most = 0;
+  for (const side of ["left", "right"]) {
+    const sum = new Float64Array(length);
+    voices.forEach((v, n) =>
+      drawn[n].forEach((frame, k) => (sum[(v.start ?? 0) + k] += (frame / 0x8000) * v[side])),
+    );
+    let power = 0;
+    sum.forEach((at, k) => {
+      power += at * at - (k >= WINDOW ? sum[k - WINDOW] ** 2 : 0);
+      most = Math.max(most, power / WINDOW);
+    });
+  }
+  loudestOnce.set(key, 10 * Math.log10(most));
+  return loudestOnce.get(key);
+}
+
+test("soundmix: a press the cards call very quiet stays 9.5 dB under the UXB's tick at its loudest 50 ms in every bank and at both ends of its rolls, every press that does is called so, and none stands within a decibel of the line", () => {
+  const levels = new Map();
+  for (const [game, types] of Object.entries(pub("soundcards.json")))
+    for (const [type, { sounds: entries }] of Object.entries(types))
+      for (const entry of entries.filter((one) => !one.pending)) {
+        const sounds = INDEXES[game];
+        const banks = new Set(
+          entry.calls.flatMap(effectsOf).flatMap((effect) => sounds.sounds[effect]?.in ?? []),
+        );
+        const rolled = entry.calls.flatMap(ends);
+        const [low, high] = [0, 1].map((end) => rolled.flatMap((both) => both[end]));
+        for (const bank of banks)
+          for (const dice of rolled.length ? [low, high] : [[0]]) {
+            const stated = entry.calls.map(heldThrough(game, entry, bank));
+            const request = { sounds, bank: BANKS[game][bank], calls: stated };
+            const { voices: started } = pressVoices(request, rolls(dice), heldFor(sounds, bank));
+            const key = `${game} ${type} ${entry.id}`;
+            const at = `${key} ${bank}`;
+            const level = loudest(started);
+            levels.set(at, Math.max(levels.get(at) ?? -Infinity, level));
+          }
+      }
+  const line = levels.get("AO UXB green E1SNDFX") - QUIET_UNDER;
+  const near = [...levels].filter(([, level]) => Math.abs(level - line) < 1);
+  assert.deepEqual(near, [], "a press within a decibel of the line");
+  const entryOf = (at) => at.split(" ").slice(0, -1).join(" ");
+  const under = [...levels].filter(([, level]) => level < line).map(([at]) => entryOf(at));
+  const over = new Set([...levels].filter(([, level]) => level >= line).map(([at]) => entryOf(at)));
+  const quiet = [...new Set(under)].filter((key) => !over.has(key)).sort();
+  assert.deepEqual(
+    [...new Set(under)].filter((key) => over.has(key)),
+    [],
+    "quiet in some banks",
+  );
+  const called = ENTRIES_OF(pub("soundcards.json"))
+    .filter(({ entry }) => entry.quiet)
+    .map(({ game, type, entry }) => `${game} ${type} ${entry.id}`)
+    .sort();
+  assert.deepEqual(called, quiet);
 });
 
 // the output volume a press in each of a game's banks is heard through the reverb at
