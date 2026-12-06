@@ -182,6 +182,21 @@ export const OWNED = {
     "25d21b7466cb": "grenade", // its countdown, made inline and called by nothing
     d5b65a6287bf: "grenade", // its update, its countdown made inline
     a456c0284881: "MainMenuController", // the chant on its game speak page, MainMenu.cpp
+    "32b279fac3da": "MainMenuController", // a page of its table of pages, MainMenu.cpp
+    "74413b141926": "MainMenuController", // a page of its table of pages
+    a6be52a494d1: "MainMenuController", // a page of its table of pages
+    b456012f031f: "MainMenuController", // a page of its table of pages
+    "13b3b83c9087": "MovingBomb", // MovingBomb::BlowUp, made inline and called by nothing
+    c40601e950b4: "FlyingSlig", // FlyingSlig::ToSpottedEnemy, made inline and called by nothing
+    dcdd3d1d57ee: "Door", // Door::PlaySound, made inline and called by nothing
+    "5b4eb0bbcfbd": "UXB", // UXB::PlaySFX, made inline and called by nothing
+    "41d211c2b879": "Slig", // its shot, a frame of its animation, Slig.cpp
+    "67b70c80a9b3": "Slig", // the shell its shot drops, BulletShell.cpp
+    "0d3800ac0577": "Slog", // its bite, a frame of its animation, Animation.cpp
+    bf74f871faad: "camera swapper", // its box-out, CameraSwapper.cpp
+    a86da87872a3: "AbeStart", // the purple light of a change through a movie, Map.cpp
+    "40cecfd6a551": "AbeStart", // the hum the disc's map code keys at a change of level or a door's movie
+    ea7bf4534ed2: "AbeStart", // the hum the disc's map code keys at a change of level or a door's movie
   },
 };
 // the types whose records the routine that starts the next screens' sounds hands each game's call of

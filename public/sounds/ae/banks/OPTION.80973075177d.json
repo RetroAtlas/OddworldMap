@@ -62,6 +62,62 @@
   {
    "priority": 127,
    "mode": 4,
+   "volume": 110,
+   "pan": 0,
+   "centre": 72,
+   "shift": 90,
+   "key_min": 0,
+   "key_max": 127,
+   "vibrato_width": 0,
+   "vibrato_time": 0,
+   "portamento_width": 0,
+   "portamento_time": 0,
+   "bend_min": 127,
+   "bend_max": 127,
+   "reserved1": 177,
+   "reserved2": 178,
+   "adsr1": 33023,
+   "adsr2": 57319,
+   "program": 7,
+   "body": 1,
+   "reserved3": 192,
+   "reserved4": 193,
+   "reserved5": 194,
+   "reserved6": 195,
+   "file": "sounds/ae/f7754b25f7c8.vb",
+   "repeat": false
+  },
+  {
+   "priority": 127,
+   "mode": 4,
+   "volume": 110,
+   "pan": 127,
+   "centre": 72,
+   "shift": 97,
+   "key_min": 0,
+   "key_max": 127,
+   "vibrato_width": 0,
+   "vibrato_time": 0,
+   "portamento_width": 0,
+   "portamento_time": 0,
+   "bend_min": 127,
+   "bend_max": 127,
+   "reserved1": 177,
+   "reserved2": 178,
+   "adsr1": 33023,
+   "adsr2": 57319,
+   "program": 7,
+   "body": 1,
+   "reserved3": 192,
+   "reserved4": 193,
+   "reserved5": 194,
+   "reserved6": 195,
+   "file": "sounds/ae/f7754b25f7c8.vb",
+   "repeat": false
+  },
+  {
+   "priority": 127,
+   "mode": 4,
    "volume": 127,
    "pan": 64,
    "centre": 91,
@@ -281,6 +337,34 @@
    "reserved5": 194,
    "reserved6": 195,
    "file": "sounds/ae/3fe032b1ef18.vb",
+   "repeat": false
+  },
+  {
+   "priority": 127,
+   "mode": 4,
+   "volume": 127,
+   "pan": 0,
+   "centre": 60,
+   "shift": 0,
+   "key_min": 0,
+   "key_max": 127,
+   "vibrato_width": 0,
+   "vibrato_time": 0,
+   "portamento_width": 0,
+   "portamento_time": 0,
+   "bend_min": 0,
+   "bend_max": 0,
+   "reserved1": 177,
+   "reserved2": 178,
+   "adsr1": 33023,
+   "adsr2": 57329,
+   "program": 10,
+   "body": 46,
+   "reserved3": 192,
+   "reserved4": 193,
+   "reserved5": 194,
+   "reserved6": 195,
+   "file": "sounds/ae/1abd0757f038.vb",
    "repeat": false
   },
   {
@@ -935,98 +1019,105 @@
   "5/66": [
    1
   ],
-  "8/61": [
-   2
-  ],
-  "8/63": [
+  "7/36": [
+   2,
    3
   ],
-  "8/64": [
+  "8/61": [
    4
   ],
-  "8/65": [
+  "8/63": [
    5
   ],
-  "8/66": [
+  "8/64": [
    6
   ],
-  "8/67": [
+  "8/65": [
    7
   ],
-  "8/69": [
+  "8/66": [
    8
   ],
-  "8/71": [
+  "8/67": [
    9
   ],
-  "23/48": [
+  "8/69": [
    10
   ],
-  "23/50": [
+  "8/71": [
    11
   ],
-  "23/55": [
+  "10/35": [
    12
   ],
-  "23/56": [
+  "23/48": [
    13
   ],
-  "23/57": [
+  "23/50": [
    14
   ],
-  "23/60": [
+  "23/55": [
    15
   ],
-  "23/63": [
+  "23/56": [
    16
   ],
-  "23/66": [
+  "23/57": [
    17
   ],
-  "24/48": [
+  "23/60": [
    18
   ],
-  "24/59": [
+  "23/63": [
    19
   ],
-  "24/60": [
+  "23/66": [
    20
   ],
-  "24/61": [
+  "24/48": [
    21
   ],
-  "24/62": [
+  "24/59": [
    22
   ],
-  "24/63": [
+  "24/60": [
    23
   ],
-  "24/72": [
+  "24/61": [
    24
   ],
-  "25/37": [
+  "24/62": [
    25
   ],
-  "25/38": [
+  "24/63": [
    26
   ],
-  "25/57": [
+  "24/72": [
    27
   ],
-  "25/60": [
+  "25/37": [
    28
   ],
-  "25/61": [
+  "25/38": [
    29
   ],
-  "25/62": [
+  "25/57": [
    30
   ],
-  "25/66": [
+  "25/60": [
    31
   ],
-  "25/67": [
+  "25/61": [
    32
+  ],
+  "25/62": [
+   33
+  ],
+  "25/66": [
+   34
+  ],
+  "25/67": [
+   35
   ]
  }
 }

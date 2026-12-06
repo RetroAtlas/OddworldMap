@@ -140,7 +140,7 @@ test("soundcards.json: the sanitizer keeps it whole, it names the types its game
       else if (type !== "AbeStart") assert.ok(!placed(game, type), `${game} ${type} is placed`);
     }
   for (const s of statements) assert.ok(CARDS[s.game]?.[s.object], `${s.game} ${s.object}`);
-  assert.equal(ENTRIES.length, 974);
+  assert.equal(ENTRIES.length, 990);
 });
 
 test("soundcards.json: every call of an entry is the census's row it names, every number that row's", () => {
@@ -430,6 +430,7 @@ test("soundcards.json: a sound Abe makes with an object is made in the places wh
 // read, each by the record and the decomp's test of it
 const KIND = {
   "AO camera swapper boxes-out": { wipe_effect: 5 }, // Map.cpp:317, CameraSwapper.cpp:312
+  "AE camera swapper boxes-out": [{ wipe_effect: 5 }, { camera_swap_effect: 5 }], // Map.cpp:45, Teleporter.cpp:254, CameraSwapper.cpp:289
   "AE BirdPortal opens-on-a-secret": { portal_type: 2 }, // BirdPortal.cpp:879
   "AO Door opens-for-its-hubs": { start_state: 2 }, // Door.cpp:447
   "AE Door opens-for-its-hubs": { door_type: 2 }, // Door.cpp:414
@@ -475,6 +476,26 @@ const MADE_BY = {
       SecurityOrb: ["SecurityOrb", "SecurityClaw"], // a claw's record builds an orb
     },
     "base bomb": { Mine: ["Mine"], UXB: ["UXB"] },
+    "particle burst": {
+      BaseBomb: ["Mine", "UXB"],
+      Explosion: [
+        "BoomMachine",
+        "BrewMachine",
+        "ExplosionSet",
+        "FlyingSlig",
+        "FlyingSligSpawner",
+        "Greeter",
+        "MovingBomb",
+        "SecurityClaw",
+        "SecurityOrb",
+      ],
+      FallingItem: ["FallingItem"],
+      FlyingSlig: ["FlyingSlig", "FlyingSligSpawner"],
+      FootSwitch: ["FootSwitch"],
+      Glukkon: ["Glukkon"],
+      Greeter: ["Greeter"],
+      MineCar: ["MineCar"],
+    },
   },
 };
 

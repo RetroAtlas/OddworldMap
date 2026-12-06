@@ -12908,6 +12908,36 @@
        "tick": 22
       }
      ]
+    },
+    {
+     "id": "creatures-vanish",
+     "label": "As creatures vanish in purple light",
+     "group": "Changing screens",
+     "calls": [
+      {
+       "call": "a86da87872a3@576",
+       "routine": "pitched",
+       "effect": "PossessEffect#17",
+       "volume": 40,
+       "pitch": 2400
+      }
+     ]
+    },
+    {
+     "id": "hum",
+     "label": "The hum at a new level or a door's movie",
+     "group": "Changing screens",
+     "pending": "note",
+     "calls": [
+      {
+       "call": "40cecfd6a551@432",
+       "routine": "note"
+      },
+      {
+       "call": "ea7bf4534ed2@404",
+       "routine": "note"
+      }
+     ]
     }
    ]
   },
@@ -13741,6 +13771,25 @@
        "effect": "DoorEffect",
        "volume": 100,
        "pitch": -100
+      }
+     ]
+    }
+   ]
+  },
+  "DoorFlame": {
+   "sounds": [
+    {
+     "id": "its-flame",
+     "label": "Its flame",
+     "group": "Burning",
+     "calls": [
+      {
+       "call": "2dbb2b6b37bd@96",
+       "routine": "plain",
+       "effect": "Fire",
+       "volume": 40,
+       "pitch": 0,
+       "hold": 300
       }
      ]
     }
@@ -18679,6 +18728,23 @@
      ]
     },
     {
+     "id": "shell-bounces-to-rest",
+     "label": "As a spent shell bounces to rest",
+     "group": "Spent shells",
+     "calls": [
+      {
+       "call": "67b70c80a9b3@552",
+       "routine": "plain",
+       "effect": "BulletShell",
+       "volume": 19,
+       "pitch": [
+        -64,
+        64
+       ]
+      }
+     ]
+    },
+    {
      "id": "knocked-back",
      "label": "As it is knocked back",
      "group": "Falling",
@@ -19438,6 +19504,18 @@
        "hold": 300
       }
      ]
+    },
+    {
+     "id": "shell-hits-the-floor",
+     "label": "As a spent shell first hits the floor",
+     "group": "Spent shells",
+     "pending": "computed",
+     "calls": [
+      {
+       "call": "67b70c80a9b3@552",
+       "routine": "plain"
+      }
+     ]
     }
    ]
   },
@@ -20039,6 +20117,23 @@
        "hold": 300
       }
      ]
+    },
+    {
+     "id": "bite-lands",
+     "label": "As its bite lands",
+     "group": "Fighting",
+     "calls": [
+      {
+       "call": "0d3800ac0577@672",
+       "routine": "plain",
+       "effect": "SlogBite",
+       "volume": 0,
+       "pitch": [
+        -2,
+        2
+       ]
+      }
+     ]
     }
    ]
   },
@@ -20621,6 +20716,39 @@
     }
    ]
   },
+  "camera swapper": {
+   "name": "Screen changes",
+   "stands": {
+    "from": [
+     "Door",
+     "Teleporter"
+    ]
+   },
+   "sounds": [
+    {
+     "id": "boxes-out",
+     "label": "As the screen boxes out",
+     "group": "Changing screens",
+     "record": [
+      {
+       "wipe_effect": 5
+      },
+      {
+       "camera_swap_effect": 5
+      }
+     ],
+     "calls": [
+      {
+       "call": "bf74f871faad@1692",
+       "routine": "plain",
+       "effect": "IngameTransition",
+       "volume": 127,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
   "death bird": {
    "name": "The death bird",
    "stands": {
@@ -20806,6 +20934,30 @@
     }
    ]
   },
+  "main menu transistion": {
+   "name": "The menu's fades",
+   "stands": {
+    "from": [
+     "MainMenuController"
+    ]
+   },
+   "sounds": [
+    {
+     "id": "fades",
+     "label": "As the screen fades to another page",
+     "group": "Fading",
+     "calls": [
+      {
+       "call": "4817de2e27b7@116",
+       "routine": "plain",
+       "effect": "MenuTransition",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    }
+   ]
+  },
   "meat": {
    "name": "Meat",
    "stands": {
@@ -20852,6 +21004,138 @@
        "effect": "RedTick",
        "volume": 55,
        "pitch": -1000
+      }
+     ]
+    }
+   ]
+  },
+  "particle burst": {
+   "name": "Bursts of debris",
+   "stands": {
+    "from": [
+     "BoomMachine",
+     "BrewMachine",
+     "ExplosionSet",
+     "FallingItem",
+     "FlyingSlig",
+     "FlyingSligSpawner",
+     "FootSwitch",
+     "Glukkon",
+     "Greeter",
+     "Mine",
+     "MineCar",
+     "MovingBomb",
+     "SecurityClaw",
+     "SecurityOrb",
+     "UXB"
+    ]
+   },
+   "sounds": [
+    {
+     "id": "pieces-bounce",
+     "label": "As its pieces bounce",
+     "group": "Bursting",
+     "pending": "computed",
+     "calls": [
+      {
+       "call": "837953e82adf@748",
+       "routine": "camera"
+      }
+     ]
+    }
+   ]
+  },
+  "pause menu": {
+   "name": "The pause menu",
+   "stands": {
+    "except": [
+     "CR",
+     "ST"
+    ]
+   },
+   "sounds": [
+    {
+     "id": "pauses",
+     "label": "As the game pauses",
+     "group": "Pausing",
+     "calls": [
+      {
+       "call": "c8e04eeec368@352",
+       "routine": "pitched",
+       "effect": "PossessEffect#17",
+       "volume": 40,
+       "pitch": 2400
+      }
+     ]
+    },
+    {
+     "id": "goes-on",
+     "label": "As the game goes on",
+     "group": "Pausing",
+     "alike": "pauses",
+     "calls": [
+      {
+       "call": "db4aba9f37cb@3756",
+       "routine": "pitched",
+       "effect": "PossessEffect#17",
+       "volume": 40,
+       "pitch": 2400
+      }
+     ]
+    },
+    {
+     "id": "starts-over",
+     "label": "As the path starts over",
+     "group": "Pausing",
+     "calls": [
+      {
+       "call": "db4aba9f37cb@2196",
+       "routine": "pitched",
+       "effect": "PossessEffect#17",
+       "volume": 40,
+       "pitch": 3400
+      }
+     ]
+    },
+    {
+     "id": "moves",
+     "label": "As the cursor moves to another choice",
+     "group": "Choosing",
+     "calls": [
+      {
+       "call": "db4aba9f37cb@740",
+       "routine": "pitched",
+       "effect": "MenuNavigation",
+       "volume": 45,
+       "pitch": 400
+      }
+     ]
+    },
+    {
+     "id": "opens-a-page",
+     "label": "As a page opens",
+     "group": "Choosing",
+     "calls": [
+      {
+       "call": "db4aba9f37cb@1300",
+       "routine": "plain",
+       "effect": "IngameTransition",
+       "volume": 90,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "turns-down-a-save",
+     "label": "As it turns down a save it cannot load",
+     "group": "Choosing",
+     "calls": [
+      {
+       "call": "c92776047553@1376",
+       "routine": "pitched",
+       "effect": "IngameTransition",
+       "volume": 120,
+       "pitch": 2400
       }
      ]
     }
@@ -21362,6 +21646,20 @@
        "effect": "MenuNavigation",
        "volume": 35,
        "pitch": 400
+      }
+     ]
+    },
+    {
+     "id": "turns-down-a-save",
+     "label": "As it turns down a save it cannot load",
+     "group": "Choosing",
+     "calls": [
+      {
+       "call": "74413b141926@1508",
+       "routine": "pitched",
+       "effect": "IngameTransition",
+       "volume": 120,
+       "pitch": 2400
       }
      ]
     },

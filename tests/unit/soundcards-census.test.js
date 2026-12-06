@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { isDeepStrictEqual } from "node:util";
 import { effectsOf } from "../../public/js/model/soundcards.js";
-import { CARDS, CENSUS, ENTRIES, json } from "./soundfiles.js";
+import { CARDS, CENSUS, ENTRIES, data, json } from "./soundfiles.js";
 import { FIELDS, OWNED, oneOf, plays, reckons } from "./soundrows.js";
 
 // the census's rows that no entry names, each by why or by the same call elsewhere in its code that one
@@ -14,7 +14,8 @@ const MAIN = ["plain", "pitched", "camera", "sided"];
 // no constructor sets; it plays the level's own music or changes its volumes, a sequence the census
 // leaves computed; no placed record's fields choose it; it is made for its object on another screen
 // than the camera's, beside the call its routine makes on the camera's own; it hands a class's
-// routine a word the routine plays nothing for; or it lies in a routine no code of the game reaches
+// routine a word the routine plays nothing for; it lies in a routine no code of the game reaches; or its
+// maker is a type of record the factories build and no level of its game places
 const STOP = "stop";
 const UNDEFINED = "undefined";
 const MUSIC = "music";
@@ -22,20 +23,29 @@ const UNSET = "unset";
 const OFFSCREEN = "offscreen";
 const SILENT = "silent";
 const UNCALLED = "uncalled";
+const UNPLACED = "unplaced";
 const music = (row) =>
   ["seq", "seqsides", "seqvolume"].includes(row.routine) &&
   oneOf(row.sequence).every((s) => !/^[A-Z]/.test(s));
 const uncalled = (row) => row.unreached === true;
-// why a row no card's type owns stands out, where its census is held whole
+const placed = (game, type) =>
+  data[game].levels.some((l) => l.paths.some((p) => p.tlvs.some((t) => t.name === type)));
+const built = (game, type) =>
+  Object.values(CENSUS[game].builds).some((made) => made.includes(type));
+// why a row no card's type owns stands out
 const LONE = {
   [STOP]: (row) => row.routine === "seqstop",
   [MUSIC]: music,
   [UNCALLED]: uncalled,
+  [UNPLACED]: (row, game) =>
+    row.owners.length > 0 &&
+    row.owners.every((o) => {
+      const type = o.split(": ")[0];
+      return built(game, type) && !placed(game, type);
+    }),
   [UNDEFINED]: () => true,
   [UNSET]: () => true,
 };
-// the censuses held whole, every row of them an entry's call, a pending entry's or out with why
-const WHOLE = ["AO"];
 // why no entry names a main table's row: the movement routine every walker shares, and numbers for
 // an object at half scale
 const WHY = ["movement", "halfscale"];
@@ -44,7 +54,7 @@ const WHY = ["movement", "halfscale"];
 // an object off the camera's screen, and a number the census leaves computed
 const UNPLAYED_VALUES = ["halfscale", "unset", "unheard", "offscreen", "computed"];
 
-test("soundcards.json: every census row a card's type owns, or no object owns in a routine its entries call, and every row of a census held whole is an entry's call, a pending entry's, the same call elsewhere in its code or out with why", () => {
+test("soundcards.json: every row of either game's census, whatever owns it, is an entry's call, a pending entry's, the same call elsewhere in its code or out with why", () => {
   for (const game of Object.keys(CARDS)) {
     const types = new Set(Object.keys(CARDS[game]));
     const named = new Map();
@@ -79,10 +89,12 @@ test("soundcards.json: every census row a card's type owns, or no object owns in
         assert.equal(why, undefined, `${where}: an entry's call, and out`);
         continue;
       }
-      if (!owned(row).length && !WHOLE.includes(game)) continue;
       assert.ok(why, `${where}: in no entry, and not out`);
       if (!owned(row).length) {
-        assert.ok(LONE[why]?.(row), `${where}: out as ${why}, which a card's type alone takes`);
+        assert.ok(
+          LONE[why]?.(row, game),
+          `${where}: out as ${why}, which a card's type alone takes`,
+        );
         continue;
       }
       if (MAIN.includes(row.routine) && WHY.includes(why)) continue;
@@ -138,10 +150,7 @@ test("soundcards.json: every census row a card's type owns, or no object owns in
       );
     for (const key of Object.keys(OUT[game]).filter((k) => !k.includes(" "))) {
       const row = rows.get(key);
-      assert.ok(
-        row && (owned(row).length || WHOLE.includes(game)),
-        `${game} ${key}: out, of no card's type`,
-      );
+      assert.ok(row, `${game} ${key}: out, and no row`);
     }
   }
 });
