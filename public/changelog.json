@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-06",
+   "tag": "improved",
+   "title": "Exoddus's loudest sounds a little quieter at their peaks",
+   "detail": "Exoddus plays its sound under a main volume a little below full. The map turned every voice down by it before holding the mix to what the PlayStation's sound chip can put out, so the loudest of Exoddus's sounds you play from an encyclopedia card, the list of every sound or search, a falling item landing in Bonewerkz among them, came out louder and cleaner than the DuckStation emulator plays them. The map now holds the mix first and turns it down after, in the emulator's order, which takes a little off those peaks. That order is the emulator's reading of the console's; Oddysee plays at full volume, where the two orders agree."
+  },
+  {
+   "date": "2026-12-06",
    "tag": "new",
    "title": "Hear Exoddus's pause screen and more",
    "detail": "Exoddus's list of every sound now holds its pause screen: the game pausing and going on, the path starting over, the cursor moving, a page opening and a save it cannot load turned down. Its door flames have a card of their own, listing their fire, which the game calls for and no level's sounds hold, and its encyclopedia cards play a Slig's spent shell bouncing to rest, a Slog's bite and, on the main menu, a save turned down and the fade to another page, a door's or a teleporter's card the screen boxing out as Abe goes through it, where its change of screen does, and Abe's card the creatures in view vanishing in purple light as a door, a well or a portal takes him on through a movie. The hum as Abe comes into another level, or through a door's movie onto another screen, a spent shell's first hits on the floor and the pieces of a burst of debris bouncing are listed as on the way."

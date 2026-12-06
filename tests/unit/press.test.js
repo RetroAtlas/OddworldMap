@@ -39,6 +39,7 @@ function world({ session: refusing = false, arming = false, readying = false, dr
     duck: (on) => (w.ducked = on),
     bus: () => ({
       level() {},
+      main() {},
       send(value, key, make) {
         const sent = { value, key, made: make ? make("context") : null };
         w.sends.push(sent);
@@ -665,7 +666,8 @@ test("press: a session that refuses to be set leaves the press to play and to be
   assert.equal(W.w.ducked, false);
 });
 
-test("press: a press starts each voice a lead past the clock as its draws are done, its start's frames at its body's rate after that, dry, through its reverb and once it has waited the bound", async () => {
+test("press: a press starts each voice a lead past the clock as its draws are done, its start's frames at its body's rate after that, dry, through its reverb and once it has waited the bound, its bus given the main volume its voices carry", async () => {
+  const mains = [];
   const pressing = async (reverb, runs, waited = false) => {
     const when = [];
     const context = { currentTime: 10 };
@@ -675,6 +677,7 @@ test("press: a press starts each voice a lead past the clock as its draws are do
       duck() {},
       bus: () => ({
         level() {},
+        main: (value) => mains.push(value),
         send: (value) => (value > 0 ? runs : Promise.resolve(false)),
         play(voice) {
           when.push(voice.when);
@@ -688,7 +691,7 @@ test("press: a press starts each voice a lead past the clock as its draws are do
       worklets: () => Promise.resolve(true),
       bodies: () => Promise.resolve("bytes"),
       drawn: () => ({ sampleRate: 100 }),
-      voicesOf: () => ({ level: 1, reverb, voices: [voice, { ...voice, start: 50 }] }),
+      voicesOf: () => ({ level: 1, main: 0.75, reverb, voices: [voice, { ...voice, start: 50 }] }),
       reverb: () => ({}),
       session: null,
       online: () => true,
@@ -712,6 +715,11 @@ test("press: a press starts each voice a lead past the clock as its draws are do
   assert.deepEqual(await pressing(through, Promise.resolve(true)), [10 + LEAD, 10 + LEAD + 0.5]);
   const late = 10 + BOUND / 1000 + LEAD;
   assert.deepEqual(await pressing(through, new Promise(() => {}), true), [late, late + 0.5]);
+  assert.deepEqual(
+    mains,
+    [0.75, 0.75, 0.75],
+    "its bus given the main volume's gain its voices carry",
+  );
 });
 
 test("press: a player hands what works out a press's voices its own pace, which says the press no longer stands once another takes its place", async () => {

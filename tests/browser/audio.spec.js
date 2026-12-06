@@ -66,6 +66,35 @@ test("what the buses sum to is clipped at full scale, and left as it is under it
   [1, 1, -1, -1, 0.9, 0.9].forEach((sum, n) => expect(sums[n]).toBeCloseTo(sum, 6));
 });
 
+test("a bus's voices and its reverb's output, which carry the main volume's gain, are held at full scale ahead of it, and left as they are under it", async ({
+  page,
+}) => {
+  await graph(page);
+  const got = await page.evaluate(async () => {
+    const MAIN = 0x3264 / 0x4000;
+    const at = async (sides, wet = false) => {
+      const out = await window.rendered(1, (mix) => {
+        const bus = mix.bus("effects");
+        bus.main(MAIN);
+        if (wet) bus.send(1, "a", (context) => context.createGain());
+        for (const side of sides)
+          bus.play({
+            buffer: window.steady(1),
+            rate: 1,
+            left: side * MAIN,
+            right: side * MAIN,
+            wet,
+          });
+      });
+      return out.left(0.5);
+    };
+    return { past: await at([0.8, 0.8]), under: await at([0.3, 0.3]), wet: await at([0.7], true) };
+  });
+  expect(got.past).toBeCloseTo(0x3264 / 0x4000, 6);
+  expect(got.under).toBeCloseTo((0.6 * 0x3264) / 0x4000, 6);
+  expect(got.wet).toBeCloseTo(0x3264 / 0x4000, 6);
+});
+
 test("a cut voice falls to nothing over its fade from the time it is cut at, one cut ahead of its start never sounding and the others playing on", async ({
   page,
 }) => {

@@ -6,7 +6,17 @@ import { audible, heardAs } from "../engine/hearing.js";
 import { resolveSounds } from "../engine/motion.js";
 import { RATE } from "../engine/sequencer.js";
 import { HERTZ, QUIET, grid, newEnvelope, run } from "../engine/spu.js";
-import { allot, blank, keyed, keyedSides, pool, sounded, tones } from "../engine/voice.js";
+import {
+  allot,
+  blank,
+  gain as gainOf,
+  keyed,
+  keyedSides,
+  main,
+  pool,
+  sounded,
+  tones,
+} from "../engine/voice.js";
 import { drawX, drawY, worldX, worldY } from "../model/geometry.js";
 import { cellAt } from "../model/model.js";
 import { UNPLAYED, soundless } from "../model/soundcards.js";
@@ -236,6 +246,7 @@ export function soundPass(mix, memo, scene, when = 0) {
   if (memo.kept?.sounds !== sounds || tick < memo.kept.tick) {
     for (const place of memo.kept?.held.keys() ?? []) bus.cut(place, at);
     memo.kept = keep(sounds, tick);
+    bus.main(gainOf(main(sounds.volume)), at);
   }
   const { held } = memo.kept;
   blanked(memo.kept, tick);

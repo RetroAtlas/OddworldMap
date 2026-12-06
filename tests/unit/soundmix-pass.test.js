@@ -408,16 +408,19 @@ test("soundmix: a path asks for its bank's file only where a sound its records s
   });
 });
 
-// a mixer that keeps what is asked of its buses, in the order asked
+// a mixer that keeps what is asked of its buses, in the order asked, and apart the main volumes they
+// are given
 const mixer = () => {
   const asked = [];
+  const mains = [];
   const bus = (name) => ({
     cut: (...args) => asked.push([name, "cut", ...args]),
     level: (...args) => asked.push([name, "level", ...args]),
+    main: (...args) => mains.push([name, ...args]),
     play: (voice) => asked.push([name, "play", voice]),
     send: (...args) => asked.push([name, "send", ...args]),
   });
-  return { asked, bus };
+  return { asked, mains, bus };
 };
 const BUFFER = { length: 15747 };
 // a pass's scene at a tick: a placed swarm as a paint leaves it, the view's middle on its point
@@ -831,6 +834,22 @@ test("soundmix: the pool starts over after a quiet pass, and with an index of an
   assert.equal(laid(mix), "+0 +1 -all +0");
   passAt(mix, memo, 3, "LOW", [record], OF_AE);
   assert.equal(laid(mix), "+0 +1 -all +0 -0 +0");
+});
+
+test("soundmix: a pass gives its bus the gain of the main volume its voices carry as its pool starts, and again with an index of another game", () => {
+  const mix = mixer(),
+    memo = newMemo(),
+    record = asker({ 1: 2, 2: 1, 3: 1 });
+  passAt(mix, memo, 1, "LOW", [record]);
+  passAt(mix, memo, 2, "LOW", [record]);
+  passAt(mix, memo, 3, "LOW", [record], { ...OF_AE, volume: 100 });
+  assert.deepEqual(
+    mix.mains.map(([name, value]) => [name, value]),
+    [
+      ["effects", 0x3fff / 0x4000],
+      ["effects", 0x3264 / 0x4000],
+    ],
+  );
 });
 
 test("soundmix: the pool is the library's of the game its index says, which reads a tone's priority its own way", () => {

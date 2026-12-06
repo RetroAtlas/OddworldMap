@@ -370,14 +370,13 @@ test("soundmix: a card's sound is heard at the game's own share of the reverb, a
   assert.equal(REVERB_GAIN, 1);
 });
 
-test("soundmix: a press is heard through its reverb at the shipped share, in every bank of both games", () => {
+test("soundmix: a press is heard through its reverb at the shipped share, in every bank of both games, its bus given the main volume its voices carry", () => {
   for (const [game, sounds] of Object.entries(INDEXES))
-    for (const [bank, file] of Object.entries(BANKS[game]))
-      assert.deepEqual(
-        pressVoices({ sounds, bank: file, calls: [] }, rolls([0])).reverb,
-        pressReverb(sounds, bank, REVERB_GAIN),
-        bank,
-      );
+    for (const [bank, file] of Object.entries(BANKS[game])) {
+      const press = pressVoices({ sounds, bank: file, calls: [] }, rolls([0]));
+      assert.deepEqual(press.reverb, pressReverb(sounds, bank, REVERB_GAIN), bank);
+      assert.equal(press.main, MAINS[game], bank);
+    }
 });
 
 test("soundmix: a press is heard through no reverb at a share of none, nor where the index carries no preset or the levels that load its bank name no one depth", () => {

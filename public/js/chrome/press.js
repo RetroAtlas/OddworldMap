@@ -321,7 +321,8 @@ function* voicing({ sounds, bank, calls }, rnd, held) {
         wet: v.reverb,
       });
     }
-  return { level: PREVIEW_GAIN, reverb: pressReverb(sounds, bank?.bank), voices: voiced };
+  const reverb = pressReverb(sounds, bank?.bank);
+  return { level: PREVIEW_GAIN, main: gain(main(sounds.volume)), reverb, voices: voiced };
 }
 
 // how many frames a voice of a press sounds for, by its envelope, its body's end at its pitch or its

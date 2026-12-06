@@ -16,9 +16,10 @@ export function buffer(samples, hertz) {
   return held;
 }
 
-// a voice into its bus's dry or wet input, each bus under the master and a clip at full scale, every
-// bus but the preview's with a duck that eases it to silence and back, and a bus's wet input sent to
-// a reverb its caller makes
+// a voice into its bus's dry or wet input, each bus's voices and its reverb's output held at full scale
+// ahead of its game's main volume, every bus under the master and a clip at full scale, every bus but the
+// preview's with a duck that eases its voices to silence and back, and a bus's wet input sent to a
+// reverb its caller makes
 export function mixer(context, { level = 1 } = {}) {
   const master = context.createGain();
   master.gain.value = level;
@@ -39,20 +40,28 @@ export function mixer(context, { level = 1 } = {}) {
     const gain = context.createGain(),
       dry = context.createGain(),
       wet = context.createGain();
-    dry.connect(gain);
-    wet.connect(gain);
-    // a bus's duck stands after its level, so that its voices are ducked with it
+    // the console's mix as read: what the voices and the reverb give, which carry the main volume's
+    // gain, taken back over it, held at full scale and given it again, under the bus's level
+    const summed = context.createGain(),
+      held = context.createWaveShaper(),
+      given = context.createGain();
+    held.curve = Float32Array.of(-1, 1);
+    summed.connect(held).connect(given).connect(gain).connect(master);
+    // a bus's duck stands on its voices, ahead of the sum its reverb's output joins
     const under = name === PREVIEW ? null : context.createGain();
     if (under) {
       under.gain.value = ducked ? 0 : 1;
       ducks.add(under);
-      gain.connect(under).connect(master);
-    } else gain.connect(master);
+      under.connect(summed);
+    }
+    dry.connect(under ?? summed);
+    wet.connect(under ?? summed);
     const sounding = new Set();
     let started = 0,
       ended = 0,
       cuts = 0,
       stands = null,
+      mained = 1,
       last = null;
     // the reverb the bus sends to, the share of it the bus hears, how many the bus has made and how
     // many it holds, one let go among them until its cut is over
@@ -111,8 +120,15 @@ export function mixer(context, { level = 1 } = {}) {
       if (value === stands) return;
       if (stands === null) gain.gain.setValueAtTime(value, at);
       else gain.gain.setTargetAtTime(value, at, EASE);
-      reverb?.out.gain.setTargetAtTime(value * share, at, EASE);
       stands = value;
+    }
+
+    // the gain of the game's main volume its voices carry
+    function setMain(value, at = context.currentTime) {
+      if (value === mained) return;
+      summed.gain.setValueAtTime(1 / value, at);
+      given.gain.setValueAtTime(value, at);
+      mained = value;
     }
 
     // a reverb let go: no more input, its output faded to nothing over a cut's time, its network told
@@ -144,8 +160,8 @@ export function mixer(context, { level = 1 } = {}) {
     }
 
     // the wet input sent, behind the bus's duck, to a reverb made of the context under a key, the
-    // one under another let go, and what it gives heard at a share of the bus's level; at none, or
-    // with nothing to make one of, none. The bus's level stands after the reverb, which so hears the
+    // one under another let go, and what it gives joined to the voices' sum at a share; at none, or
+    // with nothing to make one of, none. The bus's level stands after the sum, so the reverb hears the
     // voices as their sides alone have them. It answers whether the reverb runs: once its network
     // says so through its port, at once for one that has none, and no where none is made or it is
     // let go first
@@ -154,7 +170,7 @@ export function mixer(context, { level = 1 } = {}) {
       share = value > 0 && make ? value : 0;
       if (!share) return Promise.resolve(false);
       if (reverb) {
-        reverb.out.gain.setTargetAtTime((stands ?? 1) * share, at, EASE);
+        reverb.out.gain.setTargetAtTime(share, at, EASE);
         return reverb.ready;
       }
       const network = make(context);
@@ -169,8 +185,8 @@ export function mixer(context, { level = 1 } = {}) {
         wet.connect(into).connect(network);
       } else wet.connect(network);
       const out = context.createGain();
-      out.gain.setValueAtTime((stands ?? 1) * share, at);
-      network.connect(out).connect(master);
+      out.gain.setValueAtTime(share, at);
+      network.connect(out).connect(summed);
       let settle = () => {};
       const ready = network.port
         ? new Promise((done) => {
@@ -195,6 +211,7 @@ export function mixer(context, { level = 1 } = {}) {
       play,
       cut,
       level: setLevel,
+      main: setMain,
       send,
       counts,
       sending: () => ({ made: reverbs, share, live }),
@@ -428,6 +445,7 @@ export function pressPlayer({
     if (!mix) return fail(id, "mute");
     const bus = mix.bus(PREVIEW);
     bus.level(asking.level);
+    bus.main(asking.main);
     const through = reverb && asking.reverb;
     const fed = asking.voices.some((voice) => voice.wet);
     let waited = false;
