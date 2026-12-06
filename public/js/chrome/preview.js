@@ -8,7 +8,7 @@ import { DORMANT, PROCESSOR } from "../engine/reverb.js";
 import { HERTZ } from "../engine/spu.js";
 import { buffer, pressPlayer, ready, worklets } from "../ui/audio.js";
 import { bytesFor } from "./sound.js";
-import { pressFrames, pressTold } from "./soundmix.js";
+import { pressFrames, pressTold } from "./press.js";
 
 const rnd = () => Math.floor(Math.random() * 256);
 

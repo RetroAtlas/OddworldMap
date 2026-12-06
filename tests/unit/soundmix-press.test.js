@@ -9,8 +9,8 @@ import {
   pressTold,
   pressVoices,
   pressed,
-  voices,
-} from "../../public/js/chrome/soundmix.js";
+} from "../../public/js/chrome/press.js";
+import { voices } from "../../public/js/chrome/soundmix.js";
 import { LOGIC_FPS, PREVIEW_GAIN, REVERB_GAIN } from "../../public/js/config.js";
 import { HERTZ, heard, lasting } from "../../public/js/engine/spu.js";
 import { keyedSides, sounded, tones } from "../../public/js/engine/voice.js";

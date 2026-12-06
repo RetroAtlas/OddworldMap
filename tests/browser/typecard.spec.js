@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { pressVoices } from "../../public/js/chrome/soundmix.js";
+import { pressVoices } from "../../public/js/chrome/press.js";
 import { RED_TICK, ZONE, card, line, opened, sound, voiced } from "./cardhelpers.js";
 import { aimAt, armEditing, attach } from "./edithelpers.js";
 import { POLL, settle, settleAny, trackErrors } from "./helpers.js";
@@ -371,10 +371,10 @@ test("a press plays on the preview bus the voice its bank gives, its frames at t
   await expect.poll(async () => (await preview(page)).started, POLL).toBe(1);
   const { played, want, drawn, heard } = await page.evaluate(async () => {
     const at = (file) => import(new URL(`js/${file}`, location.href).href);
-    const [soundmix, data, { cardsOf }, { HERTZ }, { PREVIEW, mixer }, { SOUND_GAIN }] =
+    const [press, data, { cardsOf }, { HERTZ }, { PREVIEW, mixer }, { SOUND_GAIN }] =
       await Promise.all(
         [
-          "chrome/soundmix.js",
+          "chrome/press.js",
           "data/data.js",
           "model/soundcards.js",
           "engine/spu.js",
@@ -385,10 +385,10 @@ test("a press plays on the preview bus the voice its bank gives, its frames at t
     const [red] = cardsOf("AO", "UXB");
     const sounds = await data.loadSounds("AO");
     const request = { sounds, bank: await data.loadBank(sounds, "RFSNDFX"), calls: red.calls };
-    const { level, voices } = soundmix.pressVoices(request, () => 0);
+    const { level, voices } = press.pressVoices(request, () => 0);
     const [voice] = voices;
     const { rate, left, right, wet } = voice;
-    const frames = soundmix.pressFrames(voice, await data.loadBytes(voice.file));
+    const frames = press.pressFrames(voice, await data.loadBytes(voice.file));
     const buffer = window.__started.at(-1);
     const samples = buffer.getChannelData(0);
     const played = window.__audio.playedOn("preview");
@@ -436,7 +436,7 @@ test("a held press sounds its stated hold and its release, and ends", async ({ p
       const at = (file) => import(new URL(`js/${file}`, location.href).href);
       const [{ pressVoices }, { loadBank, loadSounds }, { cardsOf }, { lasting }] =
         await Promise.all(
-          ["chrome/soundmix.js", "data/data.js", "model/soundcards.js", "engine/spu.js"].map(at),
+          ["chrome/press.js", "data/data.js", "model/soundcards.js", "engine/spu.js"].map(at),
         );
       const [circling] = cardsOf("AO", "HintFly");
       const sounds = await loadSounds("AO");

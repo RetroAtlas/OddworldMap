@@ -7,7 +7,7 @@ import {
   pressSequence,
   pressTold,
   pressVoices,
-} from "../../public/js/chrome/soundmix.js";
+} from "../../public/js/chrome/press.js";
 import { LOGIC_FPS } from "../../public/js/config.js";
 import { HERTZ, lasting, voice } from "../../public/js/engine/spu.js";
 import { FILES, INDEXES } from "./soundfiles.js";
