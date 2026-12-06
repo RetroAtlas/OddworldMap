@@ -22,6 +22,7 @@ DICE = bytes([7, *range(1, 7), 0, *range(8, 256)])
 UXB, BAT, PAUSE = 99, 6, 61          # the types the decomp has for the classes that store one
 MENU = ((0, 3), (1, 5), (0, 7), (0, -1))  # a menu's entries, each a speaker and a word
 UNNAMED = 9                         # a type of record the game has none of
+STATE, KEPT = 0x1E, 0x40            # where a UXB's record holds its start state and where its object keeps it
 SEQUENCES = (("OHM.SEQ", 127), ("GUN.SEQ", 40), ("WHISTLE1.SEQ", 90), ("MYSTERY1.SEQ", 60))  # each with its volume
 
 
@@ -76,16 +77,18 @@ def table(code, at, routines):
                      *(w for routine in routines for w in (0, routine)))
 
 
-def maker(code, held, kind=None):
+def maker(code, held, kind=None, kept=()):
     """a routine that stores a table of virtual functions into the object
-    it is handed, with the object's type where it has one"""
+    it is handed, with the object's type where it has one, and then the
+    words `kept` gives"""
     typed = (ori(V0, ZERO, kind), sh(V0, 0, A0)) if kind is not None else ()
-    return code.emit(*named(V0, held), sw(V0, 12, A0), *typed, JR_RA, NOP)
+    return code.emit(*named(V0, held), sw(V0, 12, A0), *typed, *kept, JR_RA, NOP)
 
 
 def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, rolling=True, noted=True, bare=False,
                dice=1, cursors=1, held=None, volume=35, kind=UXB, beneath=False, classes=False, paused=False,
-               paired=False, loaders=1, keeps=1, players=2, apart=False, handing=1, stops=1, volumes=1):
+               paired=False, loaders=1, keeps=1, players=2, apart=False, handing=1, stops=1, volumes=1,
+               recorded=False):
     """(a synthetic executable's text, what the readers are to find in it),
     each part of its shape set by an argument: with a table of sequences,
     the loader its caller hands it, which keeps it at a word and its second
@@ -113,7 +116,9 @@ def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, r
     through a block it passed, and with one pitch loaded, a call of the mono
     player handed a row and its pitch's two ends together by two ways, and
     with `classes` a call of the voice routine handed its word and volume
-    so"""
+    so; and where `recorded`, a constructor of the UXB that keeps its
+    record's start state in its object and an update that calls only where
+    the state kept is 2"""
     code = Assembly(LOAD)
     emit = code.emit
     packed = b"".join(struct.pack(GAME["effect_row"], *row[1:]) for row in ROWS)
@@ -176,8 +181,9 @@ def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, r
     emit(*routine(*word, jal(plays), NOP, jal(leaf), NOP))
     if bare:
         emit(*routine(jal(lone_key), NOP))
-    update = emit(*routine(ori(A0, ZERO, PLACE["GreenTick"]), (A1, "red"), NOP, ori(A0, ZERO, PLACE["RedTick"]),
-                           "red", ori(A1, ZERO, volume), jal(plain), move(A2, ZERO)))
+    guard = (lh(V0, KEPT, A0), ori(AT, ZERO, 2), (V0, AT, "on"), NOP, (ZERO, "out"), NOP, "on") * recorded
+    update = emit(*routine(*guard, ori(A0, ZERO, PLACE["GreenTick"]), (A1, "red"), NOP,
+                           ori(A0, ZERO, PLACE["RedTick"]), "red", ori(A1, ZERO, volume), jal(plain), move(A2, ZERO)))
     slapped = emit(*routine(ori(A0, ZERO, 21), ori(A1, ZERO, 35), jal(plain), move(A2, ZERO)))
     sung = emit(*routine(lhu(A0, 0x26, A0), ori(A1, ZERO, 90), jal(seqvolume[0]), ori(A2, ZERO, 40),
                          ori(A0, ZERO, 0), ori(A1, ZERO, 0), jal(seq), ori(A2, ZERO, 1),
@@ -257,7 +263,7 @@ def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, r
     undo = maker(code, uxb)
     undone = emit(*routine(*named(V0, uxb), sw(V0, 12, A0), jal(undo), NOP))
     table(code, uxb, [undone, update, leaf, leaf, leaf, slapped])
-    built = maker(code, uxb, kind)
+    built = maker(code, uxb, kind, (lh(T0, STATE, A1), NOP, sh(T0, KEPT, A0)) * recorded)
     if paused:
         table(code, pause, [leaf, leaf])
         taken["pause"], taken["pauser"] = pause, maker(code, pause, PAUSE)

@@ -6098,6 +6098,13 @@
    "repeat": 1,
    "left": 127,
    "right": 127,
+   "under": [
+    [
+     "portal_type",
+     "is",
+     2
+    ]
+   ],
    "function": "ff8937aa3bfa",
    "at": 68,
    "linked": [
@@ -7478,6 +7485,13 @@
    "repeat": 1,
    "left": 127,
    "right": 127,
+   "under": [
+    [
+     "door_type",
+     "is",
+     2
+    ]
+   ],
    "function": "0a19216a06a9",
    "at": 384,
    "linked": [
@@ -7529,6 +7543,13 @@
    "repeat": 1,
    "left": 127,
    "right": 127,
+   "under": [
+    [
+     "door_type",
+     "is",
+     2
+    ]
+   ],
    "function": "3662081e6036",
    "at": 384,
    "linked": [
@@ -7589,6 +7610,13 @@
    "repeat": 1,
    "left": 127,
    "right": 127,
+   "under": [
+    [
+     "door_type",
+     "is",
+     2
+    ]
+   ],
    "function": "6080dfd55241",
    "at": 384,
    "linked": [
@@ -7658,6 +7686,13 @@
    "repeat": 1,
    "left": 127,
    "right": 127,
+   "under": [
+    [
+     "door_type",
+     "is",
+     2
+    ]
+   ],
    "function": "73a90990e192",
    "at": 384,
    "linked": [
@@ -7724,6 +7759,13 @@
    "repeat": 1,
    "left": 127,
    "right": 127,
+   "under": [
+    [
+     "door_type",
+     "is",
+     2
+    ]
+   ],
    "function": "8759bdf9da3f",
    "at": 384,
    "linked": [
@@ -7790,6 +7832,13 @@
    "repeat": 1,
    "left": 127,
    "right": 127,
+   "under": [
+    [
+     "door_type",
+     "is",
+     2
+    ]
+   ],
    "function": "f718f292214c",
    "at": 384,
    "linked": [
@@ -7886,6 +7935,13 @@
    "repeat": 1,
    "left": 127,
    "right": 127,
+   "under": [
+    [
+     "door_type",
+     "is",
+     2
+    ]
+   ],
    "function": "faf774e0c6ca",
    "at": 384,
    "linked": [

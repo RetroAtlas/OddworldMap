@@ -561,6 +561,20 @@ class Tables(unittest.TestCase):
             alone = soundcalls._one([("R1.OVL", {**paired, "joint": {"of": ["effect", "volume"], "values": [
                 ["Bat1", 40]]}}), ("D1.OVL", other)])
             self.assertNotIn("joint", alone, "a unit that reads the arguments otherwise")
+        under = [("R1.OVL", {"owners": [], **base, "under": [["state", "is", 2], ["kind", "not", 0]]}),
+                 ("D1.OVL", {"owners": [], **base, "under": [["state", "is", 2]]})]
+        self.assertEqual(soundcalls._one(under)["under"], [["state", "is", 2]], "what every unit's ways compare")
+        self.assertNotIn("under", soundcalls._one([*under, ("F1.OVL", {"owners": [], **base})]))
+
+    def test_a_call_every_way_to_which_compares_a_field_its_object_keeps_of_its_record_is_made_under_it(self):
+        made, _found = census(recorded=True)
+        self.assertEqual(made.recorded("UXB"), {(linked.KEPT, 2): "start_state"}, "the record's half by its name")
+        (row,) = [row for row in made.table()["calls"] if row["owners"] == ["UXB: update"]]
+        self.assertEqual(row["under"], [["start_state", "is", 2]])
+        self.assertEqual(list(row)[-4:], ["under", "function", "at", "linked"])
+        made, _found = census()
+        (row,) = [row for row in made.table()["calls"] if row["owners"] == ["UXB: update"]]
+        self.assertNotIn("under", row, "a call no comparison stands before")
 
     def test_what_each_way_to_a_call_hands_together_is_given_beside_what_the_pass_joins(self):
         made, found = census(paired=True)
@@ -816,6 +830,7 @@ class Committed(unittest.TestCase):
     EMPTIED = {"AO": {"voice": [1, 2]}, "AE": {}}
     JOINED = {"AO": 15, "AE": 11}       # the rows that give what their arguments hand together
     UNREACHED = {"AO": 5, "AE": 8}      # the rows in a routine no code names
+    UNDER = {"AO": 4, "AE": 8}          # the rows made under a condition on their object's record
 
     def tables(self):
         for key in sorted(GAMES):
@@ -831,15 +846,19 @@ class Committed(unittest.TestCase):
         for key, _game, _text, table in self.tables():
             self.assertEqual(sum("joint" in row for row in table["calls"]), self.JOINED[key], key)
             self.assertEqual(sum("unreached" in row for row in table["calls"]), self.UNREACHED[key], key)
+            self.assertEqual(sum("under" in row for row in table["calls"]), self.UNDER[key], key)
             handed = {**CALLS[key], **PLAYERS, **SEQUENCED, **HANDED[key]}
             for row in table["calls"]:
                 where = f"{key} {row['function']}+{row['at']}"
                 dice = ["dice"] if "dice" in row else []
                 built = ["constructed"] if "constructed" in row else []
                 joint = ["joint"] if "joint" in row else []
+                under = ["under"] if "under" in row else []
                 unreached = ["unreached"] if "unreached" in row else []
-                self.assertEqual(list(row), ["owners", "routine", *handed[row["routine"]], *built, *joint, *dice,
-                                             "function", "at", "linked", *unreached], where)
+                self.assertEqual(list(row), ["owners", "routine", *handed[row["routine"]], *built, *joint, *under,
+                                             *dice, "function", "at", "linked", *unreached], where)
+                for field, how, number in row.get("under", []):
+                    self.assertTrue(isinstance(field, str) and how in ("is", "not") and isinstance(number, int), where)
                 if unreached:
                     self.assertEqual((row["owners"], row["unreached"]), ([], True), where)
                 if joint:

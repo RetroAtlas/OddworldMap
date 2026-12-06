@@ -227,7 +227,7 @@ class Census:
                 self.classes[name, entry] = short
         self._lead()
         self.dicing = self._dicing()
-        self._handed_to, self._made = {}, {}
+        self._handed_to, self._made, self._recorded = {}, {}, {}
 
     def _holder(self, name, target):
         """(the unit a unit's call lands in, the target), or None"""
@@ -381,6 +381,48 @@ class Census:
             return None
         self._made[word] = out
         return out
+
+    def recorded(self, word):
+        """{(offset, width): the field}: the fields of an object, by its
+        type's word, that its constructors store a half of the record they are
+        handed second in, each by the name the type's schema gives that half"""
+        if word not in self._recorded:
+            game = self.linked.game
+            layout = {w: field for tid, name in game["tlv_names"].items() if name == word
+                      for w, field, *_ in game["schema"].get(tid, ())}
+            head, out = game["tlv"]["header_len"], {}
+            for at, held in sorted(self.own.items(), key=lambda item: (item[0][0] or "", item[0][1])):
+                if at[0] is None or (word, "constructor") not in held:
+                    continue
+                for base, offset, value, width in self.linked.units[at[0]].flow(at[1]).stores.values():
+                    parts = list(flow.alternatives(value))
+                    inner = parts[0][2] if len(parts) == 1 and parts[0][0] == "cut" else parts[0]
+                    if base != ("arg", 0) or len(parts) > 1 or inner[0] != "load" or inner[2] != ("arg", 1):
+                        continue
+                    half, odd = divmod(inner[3] - head, 2)
+                    if inner[1] in ("h", "hu") and not odd and half in layout:
+                        out[offset, width] = layout[half]
+            self._recorded[word] = out
+        return self._recorded[word]
+
+    def under(self, name, entry, site):
+        """the conditions on its object's record every way to a call passes:
+        (the field, "is" or "not", the number) for each comparison with a
+        number of a field its routine's object keeps of its record, on the
+        side that leads to the call"""
+        made = self.linked.units[name].flow(entry)
+        block = next((first for first, last in made.spans.items() if first <= site <= last), None)
+        fields = collections.defaultdict(set)
+        for word in sorted(self.handed(name, entry) or ()):
+            for key, field in self.recorded(word).items():
+                fields[key].add(field)
+        out = set()
+        for value, number, equal in _held(made, block):
+            inner = value[2] if value[0] == "cut" else value
+            named = inner[0] == "load" and inner[2] == ("arg", 0) and fields.get((inner[3], WIDTHS[inner[1]]))
+            if named and len(named) == 1:
+                out.add((next(iter(named)), "is" if equal else "not", flow.signed(number)))
+        return sorted(out)
 
     def as_made(self, name, routine, kind, offset):
         """what a routine loads from a field of what it is handed first, as
@@ -682,6 +724,9 @@ class Census:
         joint = self.joint(name, entry, site, handed, row, named)
         if joint:
             row["joint"] = joint
+        under = self.under(name, entry, site)
+        if under:
+            row["under"] = [list(condition) for condition in under]
         events = {**rolls, **dict.fromkeys(self._bytes(name, entry, named), "byte")}
         beneath = {at: "beneath" for at, (target, _state) in made.calls.items()
                    if at != site and target is not None and self._holder(name, target) in self.dicing}
@@ -837,6 +882,11 @@ def _one(held):
             common = [said for said in SAID if all(said in each for each in made)]
             if common:
                 row[what] = {said: _together([each[said] for each in made]) for said in common}
+            continue
+        if what == "under":
+            common = set.intersection(*({tuple(each) for each in other.get(what, [])} for _name, other in held))
+            if common:
+                row[what] = [list(condition) for condition in sorted(common)]
             continue
         parts = [other[what] for _name, other in held]
         if what == "dice":

@@ -241,6 +241,27 @@ test("soundcards.json: a class's call fits a row that reads its word off its obj
   assert.ok(!fits(said(9), row, CENSUS.AE.effects), "a word nothing stores there");
 });
 
+test("soundcards.json: an entry naming a call the census reads as made under a condition on its object's record holds its records to it", () => {
+  const meets = { is: (v, n) => v === n, not: (v, n) => v !== n };
+  for (const game of ["AO", "AE"]) {
+    const under = new Map(
+      CENSUS[game].calls
+        .filter((row) => row.under)
+        .map((row) => [`${row.function}@${row.at}`, row.under]),
+    );
+    assert.ok(under.size > 0, game);
+    for (const { type, entry } of ENTRIES.filter((e) => e.game === game))
+      for (const { call } of entry.calls)
+        for (const [field, how, n] of under.get(call) ?? [])
+          assert.ok(
+            [entry.record ?? {}]
+              .flat()
+              .every((set) => field in set && [set[field]].flat().every((v) => meets[how](v, n))),
+            `${game} ${type} ${entry.id}: ${call} is made where ${field} ${how} ${n}`,
+          );
+  }
+});
+
 // what each reason a pending entry gives shows in the census's rows of the calls it names: a sequence
 // player, or a class's word the model plays as a sequence, which tools/tests holds; a number left
 // computed or worked out of what its object holds as it moves; a row read out of a table, or a word
