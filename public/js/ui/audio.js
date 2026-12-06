@@ -415,7 +415,7 @@ export function pressPlayer({
     const arming = worklets();
     let asking;
     try {
-      asking = voicesOf(request);
+      asking = voicesOf(request, { turn, clock, live: () => id === current });
       if (typeof asking?.then === "function") asking = await asking;
     } catch {
       return fail(id, "undrawable");

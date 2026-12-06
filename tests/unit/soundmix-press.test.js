@@ -656,11 +656,84 @@ test("soundmix: a press of a call of a sequence's player plays its schedule in t
       const { file, pitch, adsr1, adsr2, off, cut } = v;
       const { left, right } = sounded(v, sounds.volume);
       const start = v.start + (3 * HERTZ) / LOGIC_FPS;
-      return { file, pitch, adsr1, adsr2, off, cut, start, rate: 1, left, right, wet: v.reverb };
+      const lasts = lasting(held.get(file), pitch, adsr1, adsr2, off);
+      const frames = lasts === null ? cut : cut === null ? lasts : Math.min(lasts, cut);
+      return {
+        file,
+        pitch,
+        adsr1,
+        adsr2,
+        off,
+        cut,
+        start,
+        frames,
+        rate: 1,
+        left,
+        right,
+        wet: v.reverb,
+      };
     }),
   );
   const ml = { sounds, bank: BANKS.AO.MLSNDFX, calls: [call] };
   assert.deepEqual(pressVoices(ml, () => 0, held).voices, []);
+});
+
+test("soundmix: a press's voice is drawn for the frames its press found it sounds for, its envelope run once for the draw", () => {
+  const bank = BANKS.AO.E1SNDFX;
+  const held = new Map(bank.tones.map(({ file }) => [file, bytesOf(file)]));
+  const calls = [{ routine: "plain", effect: "HintFly", volume: 50, pitch: 0 }];
+  const [voice] = pressVoices({ sounds: INDEXES.AO, bank, calls }, () => 0, held).voices;
+  const bytes = held.get(voice.file);
+  assert.equal(voice.frames, lasting(bytes, voice.pitch, voice.adsr1, voice.adsr2, voice.off));
+  assert.equal(pressFrames(voice, bytes).length, voice.frames);
+  assert.equal(pressFrames({ ...voice, frames: 100 }, bytes).length, 100);
+  const { frames, ...told } = voice;
+  assert.equal(pressFrames(told, bytes).length, frames, "a voice its press found nothing of");
+});
+
+test("soundmix: a press's schedule is worked out a slice of the clock at a time at the pace it is handed, and given up once its press no longer stands", async () => {
+  const sounds = INDEXES.AO;
+  const bank = BANKS.AO.F2SNDFX;
+  const [hubs] = pub("soundcards.json").AO.Door.sounds.filter((e) => e.id === "opens-for-its-hubs");
+  const request = { sounds, bank, calls: hubs.calls };
+  const files = new Map();
+  const load = (file) => {
+    if (!files.has(file)) files.set(file, bytesOf(file));
+    return Promise.resolve(files.get(file));
+  };
+  const whole = await pressTold(request, () => 0, load);
+  let now = 0;
+  let turns = 0;
+  const pace = (live) => ({
+    turn: () => (turns++, Promise.resolve()),
+    clock: () => now++,
+    live,
+  });
+  assert.deepEqual(
+    await pressTold(
+      request,
+      () => 0,
+      load,
+      null,
+      pace(() => true),
+    ),
+    whole,
+  );
+  assert.ok(whole.voices.length > 100 && turns > 30, `${turns} turns`);
+  const ran = now;
+  turns = 0;
+  assert.equal(
+    await pressTold(
+      request,
+      () => 0,
+      load,
+      null,
+      pace(() => turns < 3),
+    ),
+    null,
+  );
+  assert.equal(turns, 3);
+  assert.ok(now - ran < 40, "work given up at its third turn");
 });
 
 test("soundmix: a press keys its calls' rows and its sequences' notes in one pool of the library's 24 voices, a row's voice taking a place a note would have", () => {

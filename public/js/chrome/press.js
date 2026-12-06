@@ -31,6 +31,7 @@ import {
   tones,
 } from "../engine/voice.js";
 import { effectsOf } from "../model/soundcards.js";
+import { SLICE } from "../ui/audio.js";
 import { BLANK, BLANKS, voices } from "./soundmix.js";
 
 // what a press asks of a card's calls, each as a brain stating it asks, on dice of the press's own:
@@ -144,8 +145,8 @@ function reported(held, at) {
 // its note's key-off or the sequence's, a sequence played for good stopped at its hold of the game's
 // frames; a voice cut where a later tone takes its place, the sequences already playing ticked at a
 // blank ahead of the calls made at it, as the library's blank comes ahead of the game's frame. Each
-// call's voices, in the order they are keyed, but for those never keyed on
-function pressSchedule(sounds, bank, plays, bodies) {
+// call's voices, in the order they are keyed, but for those never keyed on, worked out a blank a step
+function* scheduled(sounds, bank, plays, bodies) {
   const kept = pool(sounds);
   const held = new Map();
   const made = plays.map(() => []);
@@ -207,8 +208,31 @@ function pressSchedule(sounds, bank, plays, bodies) {
       playing.push(sequence);
       step(sequence, at);
     });
+    yield;
   }
   return made.map((voiced) => voiced.filter((voice) => !voice.unkeyed && voice.cut !== 0));
+}
+
+// what work done a step at a time comes to, all of it done at once
+function drained(steps) {
+  for (;;) {
+    const { done, value } = steps.next();
+    if (done) return value;
+  }
+}
+
+// what work done a step at a time comes to, done a slice of the clock at a time, a turn waited once a
+// slice has run, and none once what asked for it no longer stands
+async function paced(steps, { turn, clock, live }) {
+  let since = clock();
+  for (;;) {
+    const { done, value } = steps.next();
+    if (done) return value;
+    if (clock() - since < SLICE) continue;
+    await turn();
+    if (!live()) return null;
+    since = clock();
+  }
 }
 
 // what a press of a sequence plays in a bank, by its bytes, the bank's file and the bodies its notes
@@ -220,7 +244,8 @@ export function pressSequence(
   { sides, repeat, hold = null },
   bodies = new Map(),
 ) {
-  const [voiced] = pressSchedule(sounds, bank, [{ at: 0, body, sides, repeat, hold }], bodies);
+  const plays = [{ at: 0, body, sides, repeat, hold }];
+  const [voiced] = drained(scheduled(sounds, bank, plays, bodies));
   return voiced.map(({ file, pitch, left, right, adsr1, adsr2, reverb, at, off, cut }) => {
     const timed = { start: at * BLANK, off, cut };
     return { file, pitch, left, right, adsr1, adsr2, reverb, ...timed };
@@ -249,8 +274,10 @@ function keyedOff(held, place, at) {
 // frames into its moment started that many in, and none of a call whose effect the index does not
 // carry in the bank; a voice keyed at a pitch of none stands on its body's silent first samples and
 // plays nothing, and one too slow to fall silent within the press's minute plays nothing either, each
-// holding its place in the pool
-export function pressVoices({ sounds, bank, calls }, rnd, held = new Map()) {
+// holding its place in the pool; each voice of a body the press holds with the frames it sounds for
+export const pressVoices = (request, rnd, held = new Map()) => drained(voicing(request, rnd, held));
+
+function* voicing({ sounds, bank, calls }, rnd, held) {
   const plays = pressed(calls, rnd).flatMap((asked, n) => {
     if (!sounds.sounds[asked.effect]?.in?.includes(bank.bank)) return [];
     const { hold, rekey, tick } = calls[n];
@@ -264,33 +291,48 @@ export function pressVoices({ sounds, bank, calls }, rnd, held = new Map()) {
     const { sides, repeat, hold: stopAt } = asked;
     return [{ at, body: held.get(file), sides: sides ?? [volume, volume], repeat, hold: stopAt }];
   });
-  return {
-    level: PREVIEW_GAIN,
-    reverb: pressReverb(sounds, bank?.bank),
-    voices: pressSchedule(sounds, bank, plays, held).flatMap((voiced, n) =>
-      voiced
-        .filter((v) => v.pitch !== 0 && !pastMinute(v, held.get(v.file)))
-        .map((v) => {
-          const { file, pitch, adsr1, adsr2, off, cut } = v;
-          const start = v.at * BLANK;
-          const { left, right } = plays[n].voices ? v : sounded(v, sounds.volume);
-          const timed = plays[n].voices
-            ? { ...(start && { start }), ...(cut !== null && { cut }) }
-            : { cut, start };
-          return { file, pitch, adsr1, adsr2, off, ...timed, rate: 1, left, right, wet: v.reverb };
-        }),
-    ),
-  };
+  const schedule = yield* scheduled(sounds, bank, plays, held);
+  const lives = new Map();
+  const voiced = [];
+  for (const [n, made] of schedule.entries())
+    for (const v of made) {
+      if (v.pitch === 0) continue;
+      const frames = life(v, held.get(v.file), lives);
+      yield;
+      if (frames !== null && v.at * BLANK + frames > MINUTE * BLANK) continue;
+      const { file, pitch, adsr1, adsr2, off, cut } = v;
+      const start = v.at * BLANK;
+      const { left, right } = plays[n].voices ? v : sounded(v, sounds.volume);
+      const timed = plays[n].voices
+        ? { ...(start && { start }), ...(cut !== null && { cut }) }
+        : { cut, start };
+      const lasts = frames === undefined ? {} : { frames };
+      voiced.push({
+        file,
+        pitch,
+        adsr1,
+        adsr2,
+        off,
+        ...timed,
+        ...lasts,
+        rate: 1,
+        left,
+        right,
+        wet: v.reverb,
+      });
+    }
+  return { level: PREVIEW_GAIN, reverb: pressReverb(sounds, bank?.bank), voices: voiced };
 }
 
-// whether a voice of a press sounds past the minute a press follows a sequence through, by its
-// envelope, its body's end at its pitch or its cut, from the press's start: none for one whose body
-// the press does not hold or that never ends, which its draw refuses
-function pastMinute({ pitch, adsr1, adsr2, off, cut, at }, bytes) {
-  if (!bytes) return false;
-  const lasts = lasting(bytes, pitch, adsr1, adsr2, off);
-  const frames = lasts === null ? cut : cut === null ? lasts : Math.min(lasts, cut);
-  return frames !== null && at * BLANK + frames > MINUTE * BLANK;
+// how many frames a voice of a press sounds for, by its envelope, its body's end at its pitch or its
+// cut, the envelope run once for the voices alike in their body, pitch, words and key-off: undefined
+// for one whose body the press does not hold, and none for one that never ends, which its draw refuses
+function life({ file, pitch, adsr1, adsr2, off, cut }, bytes, lives) {
+  if (!bytes) return undefined;
+  const key = `${file} ${pitch} ${adsr1} ${adsr2} ${off}`;
+  if (!lives.has(key)) lives.set(key, lasting(bytes, pitch, adsr1, adsr2, off));
+  const lasts = lives.get(key);
+  return lasts === null ? cut : cut === null ? lasts : Math.min(lasts, cut);
 }
 
 // the files of the sequences a press plays in its bank, each once, with the laps of it its calls play
@@ -327,11 +369,11 @@ function bodyFilesOf({ sounds, bank, calls }, sequences) {
 // what a press plays, a promise of it once the files of the sequences it plays and of the bodies it
 // keys in its bank are in, each asked of a loader, or of none where one did not come, the index asked
 // for again of its refresher where a sequence's did not
-export function pressTold(request, rnd, load, refresh = null) {
-  return loaded(request, rnd, load, refresh, sequenceFiles(request));
+export function pressTold(request, rnd, load, refresh = null, pace = null) {
+  return loaded(request, rnd, load, refresh, pace, sequenceFiles(request));
 }
 
-async function loaded(request, rnd, load, refresh, files) {
+async function loaded(request, rnd, load, refresh, pace, files) {
   const sequences = await Promise.all(files.map(([file]) => load(file)));
   if (sequences.some((bytes) => !bytes)) {
     const lost = files.filter((_, n) => !sequences[n]).map(([file]) => file);
@@ -352,7 +394,7 @@ async function loaded(request, rnd, load, refresh, files) {
     ...files.map(([file], n) => [file, sequences[n]]),
     ...keyed.map((file, n) => [file, bodies[n]]),
   ]);
-  return pressVoices(request, rnd, held);
+  return pace ? paced(voicing(request, rnd, held), pace) : pressVoices(request, rnd, held);
 }
 
 // what a press one of whose files did not come is told: that the map has been updated where the
@@ -363,10 +405,11 @@ async function renamed(request, refresh, moved) {
   return fresh && moved(fresh) ? { why: "updated" } : null;
 }
 
-// a press's voice drawn at its own pitch with its envelope, as far as it sounds or to its cut
-export function pressFrames({ pitch, adsr1, adsr2, off, cut = null }, bytes) {
-  const lasts = lasting(bytes, pitch, adsr1, adsr2, off);
-  const frames = lasts === null ? cut : cut === null ? lasts : Math.min(lasts, cut);
-  if (frames === null) throw new Error("a voice that never ends, pressed with no key-off");
-  return heard(bytes, pitch, adsr1, adsr2, frames, 0, off);
+// a press's voice drawn at its own pitch with its envelope, as far as it sounds or to its cut, for the
+// frames its press found it sounds for where it found them
+export function pressFrames({ file, pitch, adsr1, adsr2, off, cut = null, frames }, bytes) {
+  const count =
+    frames === undefined ? life({ file, pitch, adsr1, adsr2, off, cut }, bytes, new Map()) : frames;
+  if (count === null) throw new Error("a voice that never ends, pressed with no key-off");
+  return heard(bytes, pitch, adsr1, adsr2, count, 0, off);
 }

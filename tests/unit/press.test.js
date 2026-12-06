@@ -714,6 +714,35 @@ test("press: a press starts each voice a lead past the clock as its draws are do
   assert.deepEqual(await pressing(through, new Promise(() => {}), true), [late, late + 0.5]);
 });
 
+test("press: a player hands what works out a press's voices its own pace, which says the press no longer stands once another takes its place", async () => {
+  const paces = [];
+  const turn = () => Promise.resolve();
+  const clock = () => 0;
+  const player = pressPlayer({
+    ready: () => new Promise(() => {}),
+    bodies: () => Promise.resolve("bytes"),
+    drawn: () => ({ sampleRate: 100 }),
+    voicesOf: (request, pace) => (paces.push(pace), new Promise(() => {})),
+    session: null,
+    online: () => true,
+    said() {},
+    turn,
+    clock,
+  });
+  player.heard({ id: 1, calls: [] });
+  await flush();
+  assert.equal(paces.length, 1);
+  assert.equal(paces[0].turn, turn);
+  assert.equal(paces[0].clock, clock);
+  assert.equal(paces[0].live(), true);
+  player.heard({ id: 2, calls: [] });
+  await flush();
+  assert.equal(paces[0].live(), false);
+  assert.equal(paces[1].live(), true);
+  player.heard({ stop: true });
+  assert.equal(paces[1].live(), false);
+});
+
 test("press: a list's press of what it holds stops it, and one no player hears holds nothing", () => {
   const sent = [];
   const list = pressList((detail) => (sent.push(detail), true));

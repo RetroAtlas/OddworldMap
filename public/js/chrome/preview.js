@@ -14,8 +14,8 @@ const rnd = () => Math.floor(Math.random() * 256);
 
 let older = false; // a player handing a file where a voice is due, an older page's module beside this
 
-// what a press plays once what it waits on is in
-const voicesOf = (request) => pressTold(request, rnd, bytesFor, refreshSounds);
+// what a press plays once what it waits on is in, worked out at the player's pace
+const voicesOf = (request, pace) => pressTold(request, rnd, bytesFor, refreshSounds, pace);
 
 // a voice's body's bytes, none where they did not come or are no body
 function bodies(voice) {
