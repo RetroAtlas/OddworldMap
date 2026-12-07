@@ -185,7 +185,7 @@ test("sounds: an index is its format, its game, the game's main volume, its reve
         );
       for (const word of Object.values(index.around)) assert.ok(whole(word, 0xffff), game);
     }
-    assert.equal(index.format, 5);
+    assert.equal(index.format, 6);
     assert.equal(index.game, game.toUpperCase());
     assert.ok(whole(index.volume, 127), `${game} volume`);
     assert.deepEqual(Object.keys(index.reverb), ["mode", "start", "registers"], game);
@@ -272,7 +272,7 @@ test("sounds: a bank's file is its format, its game and bank, each tone a carrie
     for (const [bank, held] of Object.entries(banks)) {
       const where = `${game} ${bank}`;
       assert.deepEqual(Object.keys(held), ["format", "game", "bank", "tones", "keys"], where);
-      assert.deepEqual([held.format, held.game, held.bank], [5, game.toUpperCase(), bank], where);
+      assert.deepEqual([held.format, held.game, held.bank], [6, game.toUpperCase(), bank], where);
       for (const tone of held.tones) {
         assert.deepEqual(Object.keys(tone), [...TONE, "file", "repeat"], where);
         TONE.forEach((field, i) =>

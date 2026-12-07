@@ -233,7 +233,7 @@ class Carried(unittest.TestCase):
         def written(effects, banks):
             return sounds.index("AO", GAME, effects, banks, Index.LEVELS, 100, PRESET, made, census(made))
 
-        self.assertEqual(sounds.FORMAT, 5)
+        self.assertEqual(sounds.FORMAT, 6)
         doc, texts, _ = written(Index.EFFECTS, {"LOUD": toned(BANK, 2, adsr2=0xDAEB), "MUTE": BARE})
         self.assertEqual({word: (held["in"], held["silent"]) for word, held in doc["sounds"].items()},
                          {"Hum": (["LOUD"], ["MUTE"]), "Once": (["LOUD"], [])})
@@ -254,6 +254,11 @@ class Carried(unittest.TestCase):
         self.assertEqual((doc["sounds"]["seq/BUZZ"]["file"], banked(texts)["LOUD"]["keys"]),
                          (sequenced(Sequenced.TUNE), {"2/57": [0, 1], "5/60": [2]}))
         self.assertEqual(list(files), [name(THREE), name(TWO), name(ONE), sequenced(Sequenced.TUNE)])
+        # and a note with no row, keyed in the bank a level's loader opens first
+        doc, texts, _ = sounds.index("AO", GAME, {}, {"LOUD": BANK, "MUTE": BARE}, Index.LEVELS, 100, PRESET, made,
+                                     census(made), None, None, None, None,
+                                     {"note/hum": (HUM._replace(name="note/hum"), mapped("Fly"))}, BANK)
+        self.assertEqual((doc["sounds"]["note/hum"]["in"], list(banked(texts))), (["MONK"], ["MONK"]))
 
 
 def sequenced(held):
@@ -549,7 +554,7 @@ class Index(unittest.TestCase):
             self):
         doc, texts, files = self.made()
         self.assertEqual(list(doc), ["format", "game", "volume", "reverb", "levels", "banks", "sounds", "unbuilt"])
-        self.assertEqual((doc["format"], doc["game"], doc["volume"]), (5, "AO", 100))
+        self.assertEqual((doc["format"], doc["game"], doc["volume"]), (6, "AO", 100))
         self.assertEqual(doc["reverb"], sounds.reverb(PRESET))
         self.assertEqual(list(doc["levels"].items()), [("BB", {"bank": "LOUD", "reverb": 23}), ("AA", None),
                                                       ("CC", {"bank": "MUTE", "reverb": 16})])
@@ -563,13 +568,68 @@ class Index(unittest.TestCase):
         self.assertEqual(list(doc["banks"]), ["LOUD"])
         self.assertEqual(list(texts), [doc["banks"]["LOUD"]])
         self.assertEqual(json.loads(texts[doc["banks"]["LOUD"]]), {
-            "format": 5, "game": "AO", "bank": "LOUD",
+            "format": 6, "game": "AO", "bank": "LOUD",
             "tones": [{**FLY._asdict(), "file": name(THREE), "repeat": False},
                       {**LOW._asdict(), "file": name(TWO), "repeat": False},
                       {**BANK.tones[5][0]._asdict(), "file": name(ONE), "repeat": False}],
             "keys": {"2/57": [0, 1], "5/60": [2]}})
         self.assertEqual(doc["unbuilt"], {})
         self.assertEqual(files, {name(ONE): ONE, name(TWO): TWO, name(THREE): THREE})
+
+    def test_a_note_is_keyed_in_the_bank_a_level_s_loader_opens_first_whatever_bank_its_records_stand_under(self):
+        hum = HUM._replace(name="note/hum", volume=0, pitch_min=0, pitch_max=0)
+
+        def noted(row, kinds, opened=BANK, calls=None, around=None, asks=None):
+            return sounds.index("AO", GAME, self.EFFECTS, {"LOUD": BANK, "MUTE": BARE}, self.LEVELS, 100, PRESET,
+                                self.MAP, calls or census(self.MAP), None, None, None, around,
+                                {"note/hum": (row, asks or mapped(*kinds))}, opened)
+        doc, texts, _ = noted(hum, ["Bell"])
+        self.assertEqual(list(doc["sounds"]["note/hum"].items()), [("bank", "MONK"), ("program", 2), ("note", 57),
+                                                                    ("in", ["MONK"]), ("silent", []),
+                                                                    ("recordings", [["MONK"]])])
+        self.assertEqual((list(doc["banks"]), banked(texts)["MONK"]["keys"]), (["LOUD", "MONK"], {"2/57": [0, 1]}))
+        quiet = noted(hum._replace(program=3), ["Fly"])[0]["sounds"]["note/hum"]
+        self.assertEqual((quiet["in"], quiet["silent"], quiet["recordings"]), ([], ["MONK"], []))
+        self.assertEqual(noted(hum, ["Bell"], calls=census(self.MAP, never={("CC", 1, "Bell")}))[0]["unbuilt"],
+                         {"Bell": {"CC": [1]}})
+        call = {"call": "f@8", "routine": "note", "effect": "note/hum", "volume": 90, "pitch": -300}
+        doc = noted(ONCE._replace(name="note/hum", volume=0), [], toned(BANK, 5, centre=120), around={-38: 0x1234},
+                    asks=[("Lamp", {"map": True, "calls": [call]})])[0]
+        self.assertEqual(doc["around"], {"-38": 0x1234}, "a pitch its call hands read off the table where it lands")
+        for row, kinds, opened, said in ((hum, ["Moth"], BANK, "note/hum is asked for under no bank"),
+                                         (hum, ["Ghost"], BANK, "Ghost is to ask for note/hum, and the map's data "
+                                                                "places none"),
+                                         (hum, ["Fly"], toned(BANK, 2, volume=200),
+                                          "note/hum in MONK: a tone of volume"),
+                                         (hum._replace(note=128), ["Fly"], BANK, "note/hum in MONK: a row of program 2 "
+                                                                                  "and note 128")):
+            with self.subTest(said=said), self.assertRaises(SystemExit) as caught:
+                noted(row, kinds, opened)
+            self.assertIn(f"sound: {said}", str(caught.exception))
+
+    def test_a_note_s_id_stands_for_the_bank_program_and_note_every_call_naming_it_is_handed_of_bank_0_alone(self):
+        def row(at, routine="note", **held):
+            return {"function": "f", "at": at, "routine": routine, "bank": 0, "program": 0, "note": 36, **held}
+        calls = {"calls": [row(1), row(2), row(3, note=37), row(4, bank=1), row(5, program="arg1"), row(6, "plain")]}
+
+        def asks(*ats):
+            return [("AbeStart", {"calls": [{"call": f"f@{at}", "effect": "note/hum"} for at in ats]
+                                  + [{"call": "f@6", "effect": "Once"}]})]
+        self.assertEqual(sounds.note_of(calls, "note/hum", asks(1, 2)), sound.Effect("note/hum", 0, 0, 36, 0, 0, 0))
+        for ats, said in (((1, 3), "names calls of 2 notes, where a note's id is one"),
+                          ((), "names calls of 0 notes, where a note's id is one"),
+                          ((4,), "is a note of bank 1, where only bank 0 is known to be MONK"),
+                          ((5,), "is a note of a bank, a program or a note the census reads as no number"),
+                          ((6,), "is named by the call f@6, which is no call of the player of a note with no row"),
+                          ((9,), "is named by the call f@9")):
+            with self.subTest(ats=ats), self.assertRaisesRegex(SystemExit, f"sound: note/hum {said}"):
+                sounds.note_of(calls, "note/hum", asks(*ats))
+
+    def test_a_note_s_id_is_note_and_a_name_as_the_viewer_reads_one(self):
+        for sid in ("note/hum", "note/level-change"):
+            self.assertTrue(sounds.NOTE.fullmatch(sid), sid)
+        for sid in ("note/", "note/Hum", "note/1", "note/-hum", "note/hum/2", "seq/HUM", "hum"):
+            self.assertFalse(sounds.NOTE.fullmatch(sid), sid)
 
     def test_a_sound_s_banks_are_grouped_by_the_recordings_they_hold(self):
         sums = {b"a": [1, 2, 3, 4, 5, 6], b"b": [2, 4, 6, 8, 10, 12], b"c": [6, -5, 4, -3, 2, -1]}
@@ -831,6 +891,9 @@ class Catalogue(unittest.TestCase):
                     if named:
                         self.assertIn(named[1], census["sequences"])
                         continue
+                    if sounds.NOTE.fullmatch(sid):
+                        self.assertEqual(sounds.note_of(census, sid, asking[sid]).block, 0)
+                        continue
                     row = sounds.row_of(known["SoundEffect"], sid, classes)
                     self.assertTrue(sounds.CLASS.fullmatch(sid) or row.name == sid.partition("#")[0])
 
@@ -878,9 +941,11 @@ class Committed(unittest.TestCase):
             for word, asks in asking.items():
                 with self.subTest(game=game_key, word=word):
                     held = doc["sounds"][word]
-                    asked = sorted(held["in"] + held["silent"])
-                    self.assertEqual(asked, sounds.asked(data, doc["levels"], calls, asks, stood),
-                                     f"{side.name} is not of the map's records: emit the sound again")
+                    asked, under = sorted(held["in"] + held["silent"]), sounds.asked(data, doc["levels"], calls, asks,
+                                                                                    stood)
+                    if sounds.NOTE.fullmatch(word):
+                        asked, under = (asked, bool(under)), ([sounds.OPENED], True)
+                    self.assertEqual(asked, under, f"{side.name} is not of the map's records: emit the sound again")
             kinds = sounds.kinds_asking({word: (None, asks) for word, asks in asking.items()}, stood)
             self.assertEqual(doc["unbuilt"], sounds.unbuilt(data, calls, kinds),
                              f"{side.name} is not of the census's builds: emit the sound again")

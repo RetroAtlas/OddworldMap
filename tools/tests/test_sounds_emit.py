@@ -77,8 +77,26 @@ class Reading(unittest.TestCase):
                             sequenced=True)
         self.assertEqual(read.chunks, {"AA": {"TUNE.SEQ": b"TUNE.SEQ:a"}})
 
+    def test_the_bank_a_level_s_loader_opens_first_is_read_where_a_note_is_asked_for_from_every_archive_holding_it(
+            self):
+        whole = {"AA": Lvl(**bank_files("LOUD", BANK), **bank_files("MONK", BARE)),
+                 "CC": Lvl(**bank_files("MUTE", BARE)), "DD": Lvl(**bank_files("LOUD", BANK), **bank_files("MONK", BARE))}
+        self.assertEqual((self.read(archives=whole, noted=True)[0].opened, self.read(archives=whole)[0].opened),
+                         (BARE, None))
+        read, _ = self.read(discs=(1, 2), archives={1: whole, 2: {"CC": Lvl(**bank_files("MUTE", BARE))}}, noted=True)
+        self.assertEqual(read.opened, BARE)
+        apart = {**whole, "DD": Lvl(**bank_files("LOUD", BANK), **bank_files("MONK", BANK))}
+        half = {**whole, "CC": Lvl(**bank_files("MUTE", BARE), **{"MONK.VH": voice.written(BARE)})}
+        for archives, said in ((self.READ_ONLY, "no archive on the discs given holds the bank MONK"),
+                               (apart, "not every archive on the discs given holds one MONK"),
+                               (half, "an archive on the discs given holds one of MONK's two files")):
+            with self.subTest(said=said):
+                self.assertIn(f"sound: {said}", self.refused(archives=archives, noted=True))
+
+    READ_ONLY = {"AA": Lvl(**bank_files("LOUD", BANK)), "CC": Lvl(**bank_files("MUTE", BARE))}
+
     def read(self, tables=("Spoken",), discs=(1,), records=None, code=None, archives=None, rows=None, game=GAME,
-             presets=None, sequenced=False, sequences=None, around=None):
+             presets=None, sequenced=False, sequences=None, around=None, noted=False):
         """archives are a disc's by its number, or one set that every disc holds; a sequence file's chunks are
         its bytes by the name of the one sequence each holds"""
         records = records or {disc: self.RECORDS for disc in discs}
@@ -118,7 +136,7 @@ class Reading(unittest.TestCase):
                                   asked.append(("sequences", which(data), row)) or (0, sequences[data[0]])), \
                 mock.patch.object(sounds.sound, "chunks", side_effect=lambda held, names:
                                   asked.append(("chunks", held, tuple(names))) or {held.split(b":")[0].decode(): held}):
-            read = sounds.read_sound("ZZ", game, list(discs), list(tables), sequenced)
+            read = sounds.read_sound("ZZ", game, list(discs), list(tables), sequenced, noted)
         loaded.assert_called_once_with("ZZ", game)
         self.assertEqual(opened, [([disc], game) for disc in discs])
         return read, asked
@@ -270,7 +288,7 @@ class Writing(unittest.TestCase):
     def entry(sid, **more):
         return {"id": sid.lower(), "map": True, "calls": [{"effect": sid}], **more}
 
-    def write(self, out, cards=None, read=None, data=None, stood=None, sequenced=False):
+    def write(self, out, cards=None, read=None, data=None, stood=None, sequenced=False, noted=False, calls=()):
         cards = {"Fly": [self.entry("Hi")], "Lamp": [self.entry("Once")]} if cards is None else cards
         asked, said, self.linked = [], io.StringIO(), []
         with tempfile.TemporaryDirectory() as site, \
@@ -278,7 +296,7 @@ class Writing(unittest.TestCase):
                                   (read or self.READ)), \
                 mock.patch.object(sounds, "class_tables", side_effect=lambda *args: self.linked.append(args) or
                                   self.CLASSES), \
-                mock.patch.object(sounds, "census", return_value=census(data or self.MAP)), \
+                mock.patch.object(sounds, "census", return_value={**census(data or self.MAP), "calls": list(calls)}), \
                 mock.patch.dict(voice.BUILDS, {"ZZ": voice.BUILDS["AO"]}), \
                 mock.patch.dict(sequencer.BUILDS, {"ZZ": sequencer.BUILDS["AO"]}), contextlib.redirect_stdout(said):
             (Path(site) / "map_data_zz.json").write_text(json.dumps(data or self.MAP))
@@ -286,7 +304,7 @@ class Writing(unittest.TestCase):
                 kind: {"sounds": entries, **({"stands": stood[kind]} if kind in (stood or {}) else {})}
                 for kind, entries in cards.items()}}))
             dst = sounds.write_sounds("ZZ", GAME, ["one", "two"], out, Path(site))
-        self.assertEqual(asked, [("ZZ", GAME, ["one", "two"], {"SoundEffect"}, sequenced)])
+        self.assertEqual(asked, [("ZZ", GAME, ["one", "two"], {"SoundEffect"}, sequenced, noted)])
         return dst, said.getvalue()
 
     def test_a_sequence_an_entry_asks_for_is_read_off_the_discs_and_its_file_written_named_for_its_bytes(self):
@@ -312,6 +330,20 @@ class Writing(unittest.TestCase):
                           said)
             self.assertIn("bodies: 2, 96 bytes; sequences: 0, 0 bytes;", self.write(out)[1])
             self.assertFalse((out / file).exists(), "a sequence no entry asks for goes")
+
+    def test_a_note_an_entry_asks_for_is_its_calls_bank_program_and_note_keyed_in_the_bank_opened_first(self):
+        call = {"function": "f", "at": 1, "routine": "note", "bank": 0, "program": 2, "note": 57, "volume": 90,
+                "low": 0, "high": 0}
+        read = self.READ._replace(opened=BANK)
+        hum = {"id": "hum", "calls": [{"call": "f@1", "routine": "note", "effect": "note/hum", "volume": 90}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "site"
+            self.write(out, {"Fly": [hum], "Lamp": [self.entry("Once")]}, read, noted=True, calls=[call])
+            index = json.loads((out / "sounds_zz.json").read_text())
+            self.assertEqual(index["sounds"]["note/hum"], {"bank": "MONK", "program": 2, "note": 57, "in": ["MONK"],
+                                                           "silent": [], "recordings": [["MONK"]]})
+            self.assertEqual(sorted(index["banks"]), ["LOUD", "MONK"])
+            self.assertEqual(json.loads((out / index["banks"]["MONK"]).read_text())["keys"], {"2/57": [0, 1]})
 
     @staticmethod
     def held(out):

@@ -203,6 +203,7 @@ test("a game's sound files are each bank's file its index names and every body t
       "seq/OHM": { file: "o.seq" },
       "seq/GUN": { file: null },
       "seq/MUDOHM": { file: "o.seq" },
+      "note/hum": { bank: "C", program: 0, note: 36, in: ["C"], silent: [] },
     },
   };
   const banks = {
