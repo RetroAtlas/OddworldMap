@@ -31,7 +31,7 @@ CALLS = {
            "sided": ("effect", "left", "right", "scale"), "camera": ("effect", "volume", "direction", "scale")},
 }
 PLAYERS = {"mono": ("row", "volume", "low", "high"), "stereo": ("row", "left", "right", "low", "high"),
-           "note": ("block", "program", "note", "volume", "low", "high")}
+           "note": ("bank", "program", "note", "volume", "low", "high")}
 # what the game's routines over a sequence are handed
 SEQUENCED = {"seq": ("sequence", "repeat", "restart"), "seqsides": ("sequence", "repeat", "left", "right"),
              "seqstop": ("sequence",), "seqvolume": ("sequence", "left", "right")}
