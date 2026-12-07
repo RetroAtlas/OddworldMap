@@ -20,7 +20,7 @@ KINDS = max(GAME["tlv_names"]) + 1
 PLACE = {row.name: place for place, row in enumerate(ROWS)}
 DICE = bytes([7, *range(1, 7), 0, *range(8, 256)])
 UXB, BAT, PAUSE = 99, 6, 61          # the types the decomp has for the classes that store one
-MENU = ((0, 3), (1, 5), (0, 7), (0, -1))  # a menu's entries, each a speaker and a word
+MENU = ((0, 3), (1, 5), (0, 7), (0, -1), (1, 6))  # a menu's entries, each a speaker and a word
 ANSWERS = (3, 5, 7, -1)              # the words of a table a pointer of the Mudokon's points into, an entry each
 UNNAMED = 9                         # a type of record the game has none of
 STATE, KEPT = 0x1E, 0x40            # where a UXB's record holds its start state and where its object keeps it
@@ -311,7 +311,7 @@ def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, fa
     the byte that holds its volume, a routine that hands it word 2, and one
     that names the word past the table; and where `abe`, the factory of Abe's record, which
     makes the executable's object of another type and its UXB, that one
-    first, or for "late" last; and where `menu`, a table of four entries of
+    first, or for "late" last; and where `menu`, a table of five entries of
     twelve bytes, a half at four naming a speaker and a byte at six a word,
     with a routine that switches on the half of the entry its object's half
     at 0x20 picks, its first case handing the executable's voice routine the
@@ -322,22 +322,32 @@ def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, fa
     "tested" where the field by the other index is none, the index 2 or the
     word half -1, with -1 the first register, and on the entry's word half
     as 7 to where it leads either way and on its 3 where some way goes
-    around; and one that names the word past the table; and where
-    `pointer`, the Mudokon's class, whose update stores what a routine of
-    one path returns, a table's address plus 24 times its first argument
-    and sixteen times its second, as a pointer at 0x158 and 0x154 of its
-    object, with none stored at 0x158 as the object is made and an argument
-    by a routine nothing calls, and hands a routine of its object the half
-    two bytes past where that pointer points, the half at 0x15A, 11, a byte
-    of the table by the half at 0x15E and the half two bytes past where its
-    second argument's pointer at 0x154 points, and with no object the half
-    at 0x15C, which hands the executable's voice routine the low byte of
-    what it is handed; for "stray" storing its second argument there too,
-    for "far" having a routine of the executable's store one, for "split"
-    storing what another such routine returns, into another table, for
-    "bare" a routine that adds no table's address, for "half" storing a
-    half of its second argument there too and for "short" loading the
-    pointer from there as a half"""
+    around; for "rows" its second case handing the player at two sides the
+    row of the Slog's table at the entry's word half and the row's volume
+    as both sides; for "foreign" the index the half at 0x20 of what the
+    routine is handed fourth, and for "wide" reading the entry's half at
+    none by its index too, the word past the table named six bytes on, in a
+    fifth entry's word; for "lone", "open" and "twofold" a routine handing
+    the entry's word with no switch, "lone" leaving where the index is 2,
+    "open" handing the entry's speaker as the volume, and "twofold" the
+    word of the entry the half at 0x22 picks, reading both entries'
+    speakers and leaving where the one index is 2 or the other 3; and one
+    that names the word past the table; and where `pointer`, the Mudokon's
+    class, whose update stores what a routine of one path returns, a
+    table's address plus 24 times its first argument and sixteen times its
+    second, as a pointer at 0x158 and 0x154 of its object, with none stored
+    at 0x158 as the object is made and an argument by a routine nothing
+    calls, and hands a routine of its object the half two bytes past where
+    that pointer points, the half at 0x15A, 11, a byte of the table by the
+    half at 0x15E and the half two bytes past where its second argument's
+    pointer at 0x154 points, and with no object the half at 0x15C, which
+    hands the executable's voice routine the low byte of what it is handed;
+    for "stray" storing its second argument there too, for "far" having a
+    routine of the executable's store one, for "split" storing what another
+    such routine returns, into another table, for "bare" a routine that
+    adds no table's address, for "half" storing a half of its second
+    argument there too and for "short" loading the pointer from there as a
+    half"""
     code = Assembly(OVERLAYS, bytes(16 + 4 * pad))
     emit = code.emit
     plain, pitched, roll, leaf, mono = (found[name] for name in ("plain", "pitched", "roll", "leaf", "mono"))
@@ -406,7 +416,7 @@ def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, fa
         ori(A3, ZERO, 0)))
     factories["Bat"] = emit(*routine(jal(leaf), NOP, jal(hung), move(A0, V0)))
     if menu:
-        picked = (lh(V1, 0x20, A0), sll(V0, V1, 1), addu(V0, V0, V1), sll(V0, V0, 2))
+        picked = (lh(V1, 0x20, A3 if menu == "foreign" else A0), sll(V0, V1, 1), addu(V0, V0, V1), sll(V0, V0, 2))
         jumps = framed + 12 * len(MENU) + 8
         aside = (lh(V1, 0x24, A0), sll(V0, V1, 1), addu(V0, V0, V1), sll(V0, V0, 2), lui(AT, (framed + 0x8008) >> 16),
                  addu(AT, AT, V0), lh(T0, framed + 8, AT), lui(AT, (framed + 0x801E) >> 16), lh(T0, framed + 30, AT))
@@ -418,17 +428,34 @@ def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, fa
         guards = guards.get(menu, ((), ()))
         if menu == "tested":
             aside = (*aside[:7], (T0, "out"), NOP, *aside[7:])
-        switched = routine(*aside, *(twice if menu == "halves" else ()), *picked, *guards[0],
-                           lui(AT, (framed + 0x8006) >> 16), addu(AT, AT, V0), lh(T0, framed + 6, AT), *guards[1],
-                           *picked, lui(AT, (framed + 0x8004) >> 16), addu(AT, AT, V0), lh(A1, framed + 4, AT),
-                           sll(A2, A1, 2), lui(AT, (jumps + 0x8000) >> 16), addu(AT, AT, A2), lw(V0, jumps, AT), NOP,
-                           V0 << 21 | 8, NOP, *picked, lui(AT, (framed + 0x8006) >> 16),
+        rowed = (ZERO, "out"), NOP, ori(T1, ZERO, 0x7FFF), *picked, lui(AT, (framed + 0x8006) >> 16), \
+            addu(AT, AT, V0), lh(T0, framed + 6, AT), sll(A0, T0, 2), addu(A0, A0, T0), sll(A0, A0, 2), \
+            *named(AT, slid or 0), addu(A0, AT, A0), lh(A1, 12, A0), move(A2, A1), ori(A3, ZERO, 0x7FFF), \
+            jal(found["stereo"]), sw(T1, 16, SP)
+        wide = (*picked, lui(AT, (framed + 0x8000) >> 16), addu(AT, AT, V0), lh(T1, framed, AT))
+        switched = routine(*aside, *(wide if menu == "wide" else ()), *(twice if menu == "halves" else ()), *picked,
+                           *guards[0], lui(AT, (framed + 0x8006) >> 16), addu(AT, AT, V0), lh(T0, framed + 6, AT),
+                           *guards[1], *picked, lui(AT, (framed + 0x8004) >> 16), addu(AT, AT, V0),
+                           lh(A1, framed + 4, AT), sll(A2, A1, 2), lui(AT, (jumps + 0x8000) >> 16), addu(AT, AT, A2),
+                           lw(V0, jumps, AT), NOP, V0 << 21 | 8, NOP, *picked, lui(AT, (framed + 0x8006) >> 16),
                            addu(AT, AT, V0), lbu(A0, framed + 6, AT), ori(A1, ZERO, 0), ori(A2, ZERO, 0),
-                           jal(found["speak"]), move(A3, ZERO))
-        at = emit(*switched)
-        struct.pack_into("<2I", code.data, jumps - code.at, at + 4 * (switched.index(V0 << 21 | 8) + 2),
-                         at + 4 * (len(switched) - 3))
-        emit(*routine(*named(V0, framed + 12 * len(MENU)), lw(V0, 0, V0)))
+                           jal(found["speak"]), move(A3, ZERO), *(rowed if menu == "rows" else ()))
+        speaker = (lui(AT, (framed + 0x8004) >> 16), addu(AT, AT, V0), lh(T1, framed + 4, AT))
+        flat = {"lone": (*picked, addiu(T1, ZERO, 2), (V1, T1, "out"), NOP, ori(A1, ZERO, 0)),
+                "open": (*picked, *speaker[:2], lh(A1, framed + 4, AT)),
+                "twofold": (lh(T0, 0x22, A0), addiu(T1, ZERO, 3), (T0, T1, "out"), NOP, sll(V0, T0, 1),
+                            addu(V0, V0, T0), sll(V0, V0, 2), *speaker, lui(AT, (framed + 0x8006) >> 16),
+                            addu(AT, AT, V0), lbu(A1, framed + 6, AT), *picked, addiu(T1, ZERO, 2), (V1, T1, "out"),
+                            NOP, *speaker)}
+        if menu in flat:
+            emit(*routine(*flat[menu], lui(AT, (framed + 0x8006) >> 16), addu(AT, AT, V0), lbu(A0, framed + 6, AT),
+                          ori(A2, ZERO, 0), jal(found["speak"]), move(A3, ZERO)))
+        else:
+            at = emit(*switched)
+            second = switched.index(rowed[2]) if menu == "rows" else len(switched) - 3
+            struct.pack_into("<2I", code.data, jumps - code.at, at + 4 * (switched.index(V0 << 21 | 8) + 2),
+                             at + 4 * second)
+        emit(*routine(*named(V0, framed + 12 * len(MENU) + 6 * (menu == "wide")), lw(V0, 0, V0)))
     if pointer:
         based = () if pointer == "bare" else (addu(V0, V0, A1), *named(A1, answers))
         index = emit(sll(V0, A0, 4), sll(T1, A0, 3), addu(V0, V0, T1), sll(A1, A1, 4), *based, JR_RA, addu(V0, V0, A1))

@@ -572,12 +572,12 @@ def _leads(space, start, end, value, most=None):
     return sorted(out)
 
 
-def _walk(space, start, end, words, leaders, taken, first, state, compared=None, bounds=None):
+def _walk(space, start, end, words, leaders, taken, first, state, compared=None, bounds=None, jumped=None):
     """a block walked from a state: (the state it leaves, where it leads,
     the address past it, and the calls, stores and loads it makes), with
     what a branch on two registers that ends it compares put in `compared`,
-    a jump through a register reading no more of its table than `bounds`
-    holds it to"""
+    and what a jump through a register goes through in `jumped`, the jump
+    reading no more of its table than `bounds` holds it to"""
     state, a, leads, calls, stores, loads = state.copy(), first, None, {}, {}, {}
     while leads is None and a in words:
         w = words[a]
@@ -594,6 +594,8 @@ def _walk(space, start, end, words, leaders, taken, first, state, compared=None,
         elif code in (1, 2, 4, 5, 6, 7) or (code == 0 and fn == 8):
             if code in (4, 5) and compared is not None:
                 compared[a] = (code == 4, through, state.get(rt), branch, a + 8)
+            if code == 0 and jumped is not None:
+                jumped[a] = through
             _step(state, words.get(a + 4, 0), a + 4, taken, stores, loads)
             if code == 2:
                 leads = [target]
@@ -689,7 +691,7 @@ def _reached(edges, start):
     return out
 
 
-def ways(space, made, site, most=WAYS):
+def ways(space, made, site, most=WAYS, settle=None):
     """the states the call at `site` of a function the pass `made` is made
     in, one for each way to it from the function's entry that passes each
     block once at the most, each way walked alone, so that the values one
@@ -697,7 +699,11 @@ def ways(space, made, site, most=WAYS):
     block is walked once for each state it is entered in and each set of the
     blocks ahead of it on the way to the call that the way has passed, which
     is all a way past it depends on, through the blocks that lead to the
-    call alone, and past `most` walks the ways are None"""
+    call alone, and past `most` walks the ways are None. Where `settle` says
+    what a value comes to, a way leads on from a branch whose two values it
+    settles to numbers only where the comparison takes it, and from a jump
+    through a register it settles to a number, or to a word a load reads,
+    only to the place that names"""
     words = {a: space.word(a) for a in range(made.start, made.end + 8, 4)}
     bounds = _bounds(words)
     leaders, taken = set(made.spans), set(made.taken)
@@ -717,13 +723,33 @@ def ways(space, made, site, most=WAYS):
         walked.add(key)
         if len(walked) > most:
             return None
+        compared, jumped = ({}, {}) if settle else (None, None)
         left, _leads, _past, calls, _stores, _loads = _walk(space, made.start, made.end, words, leaders, taken, first,
-                                                            state, bounds=bounds)
+                                                            state, compared, bounds, jumped)
         if first == block:
             out.setdefault(_held_state(calls[site][1]), calls[site][1])
             continue
-        stack += [(lead, left, seen | {lead}) for lead in made.edges.get(first, ()) if lead in leading and lead not in seen]
+        leads = made.edges.get(first, ())
+        if settle:
+            leads = _settled(space, leads, compared, jumped, settle)
+        stack += [(lead, left, seen | {lead}) for lead in leads if lead in leading and lead not in seen]
     return list(out.values())
+
+
+def _settled(space, leads, compared, jumped, settle):
+    """where a block leads, of `leads`, once `settle` says what the branch
+    that ends it compares or what the jump that ends it goes through"""
+    for equal, x, y, taken, past in compared.values():
+        x, y = settle(x), settle(y)
+        if x[0] == y[0] == "lit":
+            return [taken if (x == y) == equal else past]
+    for through in jumped.values():
+        to = settle(through)
+        if to[0] == "at" and to[1] == "w" and space.holds(to[2]):
+            to = lit(space.word(to[2]))
+        if to[0] == "lit":
+            return [lead for lead in leads if lead == to[1]]
+    return leads
 
 
 def returned(space, made):

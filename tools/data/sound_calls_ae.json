@@ -4058,8 +4058,8 @@
    ],
    "routine": "mono",
    "row": [
-    "row(0, 24, 57, 100, 0, 0)",
-    "rows[0x8008335c]"
+    "rows[0x8008335c]",
+    "voice/10"
    ],
    "volume": [
     0,
@@ -4112,8 +4112,8 @@
    ],
    "routine": "stereo",
    "row": [
-    "row(0, 24, 57, 100, 0, 0)",
-    "rows[0x8008335c]"
+    "rows[0x8008335c]",
+    "voice/10"
    ],
    "left": [
     "computed",
@@ -4167,8 +4167,8 @@
    ],
    "routine": "mono",
    "row": [
-    "row(0, 24, 57, 100, 0, 0)",
-    "rows[0x8008335c]"
+    "rows[0x8008335c]",
+    "voice/10"
    ],
    "volume": [
     "computed",
@@ -4210,8 +4210,8 @@
    ],
    "routine": "mono",
    "row": [
-    "row(0, 24, 57, 100, 0, 0)",
-    "rows[0x8008335c]"
+    "rows[0x8008335c]",
+    "voice/10"
    ],
    "volume": [
     0,
@@ -4314,7 +4314,7 @@
     "SligBoundRight: under slot 20"
    ],
    "routine": "mono",
-   "row": "row(0, 3, 59, 67, -1, 1)",
+   "row": "move/2",
    "volume": "((s8(bu[0x8008327f]) + ((bu[0x8008327f] << 24) >>> 31)) >> 1)",
    "low": [
     -383,
@@ -4345,7 +4345,7 @@
     "SligBoundRight: under slot 20"
    ],
    "routine": "mono",
-   "row": "row(0, 3, 59, 67, -1, 1)",
+   "row": "move/2",
    "volume": [
     0,
     50,
@@ -4382,7 +4382,7 @@
     "SligBoundRight: under slot 20"
    ],
    "routine": "mono",
-   "row": "row(0, 24, 64, 80, 0, 0)",
+   "row": "voice/16",
    "volume": [
     0,
     50,
@@ -4469,16 +4469,16 @@
    ],
    "routine": "mono",
    "row": [
-    "row(0, 23, 60, 90, 0, 0)",
-    "row(0, 3, 37, 50, -127, 0)",
-    "row(0, 3, 57, 60, -1, 1)",
-    "row(0, 3, 58, 52, -1, 1)",
-    "row(0, 3, 59, 67, -1, 1)",
-    "row(0, 3, 61, 50, -1, 1)",
-    "row(0, 3, 67, 45, -1, 1)",
-    "row(0, 3, 72, 70, -1, 1)",
-    "row(0, 3, 73, 127, -1, 1)",
-    "row(0, 65, 64, 60, -1, 0)",
+    "move/11",
+    "move/16",
+    "move/17",
+    "move/19",
+    "move/2",
+    "move/25",
+    "move/4",
+    "move/5",
+    "move/6",
+    "move/9",
     "rows[0x8008326c]"
    ],
    "volume": "computed",
@@ -4529,16 +4529,16 @@
    ],
    "routine": "stereo",
    "row": [
-    "row(0, 23, 60, 90, 0, 0)",
-    "row(0, 3, 37, 50, -127, 0)",
-    "row(0, 3, 57, 60, -1, 1)",
-    "row(0, 3, 58, 52, -1, 1)",
-    "row(0, 3, 59, 67, -1, 1)",
-    "row(0, 3, 61, 50, -1, 1)",
-    "row(0, 3, 67, 45, -1, 1)",
-    "row(0, 3, 72, 70, -1, 1)",
-    "row(0, 3, 73, 127, -1, 1)",
-    "row(0, 65, 64, 60, -1, 0)",
+    "move/11",
+    "move/16",
+    "move/17",
+    "move/19",
+    "move/2",
+    "move/25",
+    "move/4",
+    "move/5",
+    "move/6",
+    "move/9",
     "rows[0x8008326c]"
    ],
    "left": [
@@ -4598,16 +4598,16 @@
    ],
    "routine": "mono",
    "row": [
-    "row(0, 23, 60, 90, 0, 0)",
-    "row(0, 3, 37, 50, -127, 0)",
-    "row(0, 3, 57, 60, -1, 1)",
-    "row(0, 3, 58, 52, -1, 1)",
-    "row(0, 3, 59, 67, -1, 1)",
-    "row(0, 3, 61, 50, -1, 1)",
-    "row(0, 3, 67, 45, -1, 1)",
-    "row(0, 3, 72, 70, -1, 1)",
-    "row(0, 3, 73, 127, -1, 1)",
-    "row(0, 65, 64, 60, -1, 0)",
+    "move/11",
+    "move/16",
+    "move/17",
+    "move/19",
+    "move/2",
+    "move/25",
+    "move/4",
+    "move/5",
+    "move/6",
+    "move/9",
     "rows[0x8008326c]"
    ],
    "volume": "computed",
@@ -4658,16 +4658,16 @@
    ],
    "routine": "mono",
    "row": [
-    "row(0, 23, 60, 90, 0, 0)",
-    "row(0, 3, 37, 50, -127, 0)",
-    "row(0, 3, 57, 60, -1, 1)",
-    "row(0, 3, 58, 52, -1, 1)",
-    "row(0, 3, 59, 67, -1, 1)",
-    "row(0, 3, 61, 50, -1, 1)",
-    "row(0, 3, 67, 45, -1, 1)",
-    "row(0, 3, 72, 70, -1, 1)",
-    "row(0, 3, 73, 127, -1, 1)",
-    "row(0, 65, 64, 60, -1, 0)",
+    "move/11",
+    "move/16",
+    "move/17",
+    "move/19",
+    "move/2",
+    "move/25",
+    "move/4",
+    "move/5",
+    "move/6",
+    "move/9",
     "rows[0x8008326c]"
    ],
    "volume": "computed",
@@ -11707,7 +11707,12 @@
     "MainMenuController: under update"
    ],
    "routine": "stereo",
-   "row": "rows[overlay]",
+   "row": [
+    "paramite/0",
+    "paramite/1",
+    "paramite/2",
+    "paramite/5"
+   ],
    "left": 127,
    "right": 127,
    "low": [
@@ -11720,15 +11725,33 @@
    ],
    "joint": {
     "of": [
+     "row",
      "low",
      "high"
     ],
     "values": [
      [
+      "paramite/0",
       64,
       64
      ],
      [
+      "paramite/0",
+      32767,
+      32767
+     ],
+     [
+      "paramite/1",
+      32767,
+      32767
+     ],
+     [
+      "paramite/2",
+      32767,
+      32767
+     ],
+     [
+      "paramite/5",
       32767,
       32767
      ]
@@ -11843,11 +11866,39 @@
     "MainMenuController: under update"
    ],
    "routine": "stereo",
-   "row": "rows[overlay]",
-   "left": "b[overlay + (h[overlay + (h[arg0+0x220] * 12)] << 3)]",
-   "right": "b[overlay + (h[overlay + (h[arg0+0x220] * 12)] << 3)]",
+   "row": [
+    "scrab/0",
+    "scrab/8"
+   ],
+   "left": [
+    55,
+    110
+   ],
+   "right": [
+    55,
+    110
+   ],
    "low": 32767,
    "high": 32767,
+   "joint": {
+    "of": [
+     "row",
+     "left",
+     "right"
+    ],
+    "values": [
+     [
+      "scrab/0",
+      55,
+      55
+     ],
+     [
+      "scrab/8",
+      110,
+      110
+     ]
+    ]
+   },
    "dice": [
     [],
     [

@@ -400,6 +400,34 @@ class Ways(unittest.TestCase):
         self.assertEqual(got, ([("computed", "1")], ["computed", "1"]), "as the pass has it, the address taken later")
 
 
+    def settled(self, words, data, value):
+        """the second argument the call to CALLED is handed on each way to it, with the function's first
+        argument settled to `value`, or left as it is where that is None"""
+        image = Image(struct.pack(f"<{len(words) + 2}I", *words, JR_RA, NOP) + data, LOAD)
+        made, sites = passed(*words, data=data)
+        site = max(at for at in sites if made.calls[at][0] == CALLED)
+        settle = (lambda held: held) if value is None else \
+            (lambda held: flow.substituted(held, lambda part: lit(value) if part == ("arg", 0) else None))
+        return sorted(flow.text(flow.argument(state, 1)) for state in flow.ways(image, made, site, settle=settle))
+
+    def test_a_branch_whose_two_values_settle_to_numbers_leads_where_the_comparison_takes_it(self):
+        words = [bne(A0, ZERO, 4), NOP, ori(A1, ZERO, 35), j(LOAD + 28), NOP, ori(A1, ZERO, 55), NOP, jal(CALLED), NOP]
+        self.assertEqual(self.settled(words, b"", 0), ["35"])
+        self.assertEqual(self.settled(words, b"", 3), ["55"])
+        self.assertEqual(self.settled(words, b"", None), ["35", "55"], "what settles to no number leads both ways")
+        unsettled = [bne(A0, A3, 4), *words[1:]]
+        self.assertEqual(self.settled(unsettled, b"", 0), ["35", "55"], "one of the two settled alone")
+
+    def test_a_jump_through_a_register_that_settles_leads_only_to_the_place_it_names(self):
+        table = struct.pack("<4I", LOAD + 28, LOAD + 40, LOAD + 28, 0x80200000)
+        words = [sll(V0, A0, 2), lui(AT, (LOAD + 0x8000) >> 16), addu(AT, AT, V0), lw(V0, 60, AT), NOP,
+                 special(8, 0, V0), NOP, ori(A1, ZERO, 1), j(LOAD + 44), NOP, ori(A1, ZERO, 2), jal(CALLED), NOP]
+        self.assertEqual(self.settled(words, table, 1), ["2"], "the word the table holds at the settled place")
+        self.assertEqual(self.settled(words, table, 2), ["1"])
+        self.assertEqual(self.settled(words, table, None), ["1", "2"])
+        self.assertEqual(self.settled(words, table, 3), [], "a place outside the function, where no way goes")
+
+
 class Returned(unittest.TestCase):
     def returned(self, *words, slot=NOP):
         """what a function assembled at LOAD returns, `slot` in its return's delay slot"""

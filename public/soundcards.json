@@ -27892,26 +27892,107 @@
      ]
     },
     {
-     "id": "scrab-words",
-     "label": "As a horned beast speaks",
+     "id": "horned-beast-howls",
+     "label": "As a horned beast howls",
      "group": "A horned beast's words",
-     "pending": "table",
      "calls": [
       {
-       "call": "b07111f51f14@1036",
-       "routine": "stereo"
+       "call": "b07111f51f14@1524",
+       "routine": "stereo",
+       "effect": "scrab/0",
+       "left": 55,
+       "right": 55,
+       "pitch": 0
       }
      ]
     },
     {
-     "id": "paramite-words",
-     "label": "As a spider beast speaks",
-     "group": "A spider beast's words",
-     "pending": "table",
+     "id": "horned-beast-roars-to-shred",
+     "label": "As a horned beast roars to shred",
+     "group": "A horned beast's words",
      "calls": [
       {
        "call": "b07111f51f14@1524",
-       "routine": "stereo"
+       "routine": "stereo",
+       "effect": "scrab/8",
+       "left": 110,
+       "right": 110,
+       "pitch": -1791
+      }
+     ]
+    },
+    {
+     "id": "spider-beast-greets",
+     "label": "As a spider beast greets",
+     "group": "A spider beast's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1036",
+       "routine": "stereo",
+       "effect": "paramite/5",
+       "left": 127,
+       "right": 127,
+       "pitch": -520
+      }
+     ]
+    },
+    {
+     "id": "spider-beast-beckons",
+     "label": "As a spider beast beckons",
+     "group": "A spider beast's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1036",
+       "routine": "stereo",
+       "effect": "paramite/0",
+       "left": 127,
+       "right": 127,
+       "pitch": -520
+      }
+     ]
+    },
+    {
+     "id": "spider-beast-bids-another-stay",
+     "label": "As a spider beast bids another stay",
+     "group": "A spider beast's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1036",
+       "routine": "stereo",
+       "effect": "paramite/1",
+       "left": 127,
+       "right": 127,
+       "pitch": -520
+      }
+     ]
+    },
+    {
+     "id": "spider-beast-urges-another-on",
+     "label": "As a spider beast urges another on",
+     "group": "A spider beast's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1036",
+       "routine": "stereo",
+       "effect": "paramite/2",
+       "left": 127,
+       "right": 127,
+       "pitch": -520
+      }
+     ]
+    },
+    {
+     "id": "spider-beast-calls-an-attack",
+     "label": "As a spider beast calls an attack",
+     "group": "A spider beast's words",
+     "calls": [
+      {
+       "call": "b07111f51f14@1036",
+       "routine": "stereo",
+       "effect": "paramite/0",
+       "left": 127,
+       "right": 127,
+       "pitch": 64
       }
      ]
     },

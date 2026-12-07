@@ -38,7 +38,7 @@ class Committed(unittest.TestCase):
     PAST = {"AO": {}, "AE": {"ec4d432544ad@144": [232]}}
     # the rows of a class's table its disc leaves empty where the decomp has one
     EMPTIED = {"AO": {"voice": [1, 2]}, "AE": {}}
-    JOINED = {"AO": 15, "AE": 11}       # the rows that give what their arguments hand together
+    JOINED = {"AO": 15, "AE": 12}       # the rows that give what their arguments hand together
     UNREACHED = {"AO": 5, "AE": 8}      # the rows in a routine no code names
     UNDER = {"AO": 4, "AE": 8}          # the rows made under a condition on their object's record
 

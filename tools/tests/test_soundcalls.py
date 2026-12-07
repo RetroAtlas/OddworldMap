@@ -659,35 +659,61 @@ class Classes(unittest.TestCase):
                                                   "argument 0, where the census reads its word as 1"):
             self.made({**CLASSED, "voice": ("volume", "word", "pitch", "object")})
 
-    def test_a_word_a_menu_takes_from_a_table_by_its_switch_is_the_words_of_the_entries_its_case_takes(self):
-        made, found = census(CLASSED, classes=True, overlays={**ALIKE, "F1.OVL": {"flies": False, "menu": True}})
-        (said,) = [row for row in made.table()["calls"] if row["routine"] == "voice" and row["linked"] == ["F1.OVL"]]
+    def menu(self, shape, routine="voice", **made):
+        """(the census of the game made up with a menu of a shape in F1.OVL, the row of its call of a routine)"""
+        made, found = census(CLASSED, classes=True, overlays={**ALIKE, "F1.OVL": {"flies": False, "menu": shape,
+                                                                                  **made}})
+        (said,) = [row for row in made.table()["calls"] if row["routine"] == routine and row["linked"] == ["F1.OVL"]]
+        return made, found, said
+
+    def test_what_a_menu_hands_from_a_table_of_entries_is_what_each_entry_its_tests_let_through_holds(self):
+        made, found, said = self.menu(True)
         self.assertEqual({what: said[what] for what in ("word", "volume", "pitch", "object")},
                          {"word": [3, 7, 255], "volume": 0, "pitch": 0, "object": 0},
                          "the words of the entries whose speaker is the case's, -1 as the byte loaded reads it")
         unit = made.linked.units["F1.OVL"]
         (menu,) = [entry for entry, _site in unit.callers[found["speak"]]]
         site = [site for site, target in unit.calls[menu] if target == found["speak"]][0]
-        held = unit.flow(menu).calls[site][1]
-        self.assertIsNone(made.entries("F1.OVL", menu, site, flow.lit(3)), "a word of another shape")
-        word = flow.argument(held, 0)
-        self.assertEqual(made.entries("F1.OVL", menu, site, word), flow.join(flow.join(flow.lit(3), flow.lit(7)),
-                                                                             flow.lit(255)))
-        self.assertIsNone(made.entries("F1.OVL", menu, menu + 8, word), "a call in no case of the switch")
-        self.assertIsNone(made.entries("F1.OVL", menu, site, (*word[:3], flow.lit(12))), "by a numeric index")
-        other = flow.op("<<", ("load", "h", ("arg", 0), 0x24), flow.lit(2))
-        self.assertIsNone(made.entries("F1.OVL", menu, site, (*word[:3], other)), "by an index no half is read by")
-        made, _found = census(CLASSED, classes=True, overlays={**ALIKE, "F1.OVL": {"flies": False, "menu": "guarded"}})
-        (said,) = [row for row in made.table()["calls"] if row["routine"] == "voice" and row["linked"] == ["F1.OVL"]]
-        self.assertEqual(said["word"], 7, "the first entry, which an index of none leaves before, and -1 passed over")
-        made, _found = census(CLASSED, classes=True, overlays={**ALIKE, "F1.OVL": {"flies": False, "menu": "tested"}})
-        (said,) = [row for row in made.table()["calls"] if row["routine"] == "voice" and row["linked"] == ["F1.OVL"]]
-        self.assertEqual(said["word"], 3, "the third entry left before by its index and the fourth by its word, the "
-                                          "comparisons a way goes around or leads past either way and the field by "
-                                          "another index passed over")
-        made, _found = census(CLASSED, classes=True, overlays={**ALIKE, "F1.OVL": {"flies": False, "menu": "halves"}})
-        (said,) = [row for row in made.table()["calls"] if row["routine"] == "voice" and row["linked"] == ["F1.OVL"]]
-        self.assertRegex(said["word"], r"^bu\[overlay \+ ", "two halves of the entry read by its index, either the switch's")
+        self.assertEqual(made.tabled("F1.OVL", menu, site, 4),
+                         [tuple(map(flow.lit, (word, 0, 0, 0))) for word in (255, 3, 7)], "each way's arguments")
+        self.assertIsNone(made.tabled("EXE", found["hail"], found["hail"] + 20, 4), "a call that reads no table")
+        walks, walked = flow.ways, []
+
+        def bounded(*args, **kwargs):
+            walked.append(args)
+            return None if len(walked) == 2 else walks(*args, **kwargs)
+        with mock.patch.object(flow, "ways", bounded):
+            self.assertIsNone(made.tabled("F1.OVL", menu, site, 4), "an entry that comes by more ways than are walked")
+        for shape, word, why in (
+                ("guarded", 7, "the first entry, which an index of none leaves before, and -1 passed over"),
+                ("tested", 3, "the third entry left before by its index and the fourth by its word, the comparisons "
+                              "a way goes around or leads past either way and the field by another index passed over"),
+                ("halves", [3, 7, 255], "two halves of the entry read by its index, whichever the switch's"),
+                ("wide", [3, 7, 255], "the entries whose fields the table holds whole, from the lowest it reads, "
+                                      "and not a fifth whose word the next address named cuts")):
+            self.assertEqual(self.menu(shape)[2]["word"], word, why)
+        for shape, read, why in (("foreign", ["word"], "an index of a field of another object"),
+                                 ("twofold", ["word", "volume"], "arguments read by two indices"),
+                                 ("lone", ["word"], "a table read by one field alone"),
+                                 ("open", ["word"], "a table every entry reaches the call from")):
+            said = self.menu(shape)[2]
+            for what in read:
+                self.assertRegex(str(said[what]), r"^bu\[overlay \+ ", f"{why}: its {what}")
+
+    def test_a_row_a_menu_hands_a_player_out_of_a_classs_table_is_said_by_the_class_and_its_sides_with_it(self):
+        made, _found, said = self.menu("rows", "stereo", classes=True)
+        (slid,) = [base for name, base in made.tables["slog"].copies if name == "F1.OVL"]
+        width, count = made.code.width, len(made.tables["slog"].rows)
+        self.assertEqual(made.said("F1.OVL", flow.lit(slid + (count - 1) * width), lambda value: None, "row"),
+                         f"slog/{count - 1}", "the table's last row")
+        self.assertRegex(made.said("F1.OVL", flow.lit(slid + count * width), lambda value: None, "row"), r"^row\(",
+                         "the row past the table")
+        loud = [linked.KNOWN["slog"][place].volume for place in (5, 6)]
+        self.assertEqual({what: said[what] for what in ("row", "left", "right", "low", "high", "joint")},
+                         {"row": ["slog/5", "slog/6"], "left": sorted(loud), "right": sorted(loud), "low": 32767,
+                          "high": 32767, "joint": {"of": ["row", "left", "right"],
+                                                   "values": [["slog/5", loud[0], loud[0]], ["slog/6", loud[1], loud[1]]]}},
+                         "the rows of the second case's entries, each with the volume of its own as its sides")
 
     def test_a_word_a_caller_reads_through_its_object_is_a_field_of_it_or_out_of_the_table_its_pointer_points_into(self):
         made, _found = census(CLASSED, classes=True, overlays={**ALIKE, "F1.OVL": {"flies": False, "pointer": True}})
@@ -715,8 +741,7 @@ class Classes(unittest.TestCase):
                 list(made.overlaid(f"{said['function']}@{said['at']}", 0, 3))
 
     def test_the_bytes_a_word_is_read_out_of_are_the_tables_from_the_place_it_reads(self):
-        made, _found = census(CLASSED, classes=True, overlays={**ALIKE, "F1.OVL": {"flies": False, "menu": True}})
-        (said,) = [row for row in made.table()["calls"] if row["routine"] == "voice" and row["linked"] == ["F1.OVL"]]
+        made, _found, said = self.menu(True)
         held = [(name, bytes(values)) for name, values in made.overlaid(f"{said['function']}@{said['at']}", 0, 12)]
         self.assertEqual(held, [("F1.OVL", struct.pack("<h8xhb", 3, 1, 5))],
                          "the first entry's word, then the second's speaker and its word twelve bytes on")

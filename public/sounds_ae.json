@@ -127,7 +127,7 @@
   "MINES": "sounds/ae/banks/MINES.3f926dfcf83d.json",
   "MONK": "sounds/ae/banks/MONK.7595b0f1f94b.json",
   "NECRUM": "sounds/ae/banks/NECRUM.83b5d46d5ab5.json",
-  "OPTION": "sounds/ae/banks/OPTION.bbeaa773b289.json",
+  "OPTION": "sounds/ae/banks/OPTION.e0c34021460f.json",
   "PARVAULT": "sounds/ae/banks/PARVAULT.07ea41523f97.json",
   "PVENDER": "sounds/ae/banks/PVENDER.0778e2a423de.json",
   "SCRVAULT": "sounds/ae/banks/SCRVAULT.148f4664b1c3.json",
@@ -4526,12 +4526,14 @@
    "pitch_min": -520,
    "pitch_max": -520,
    "in": [
+    "OPTION",
     "PARVAULT",
     "PVENDER"
    ],
    "silent": [],
    "recordings": [
     [
+     "OPTION",
      "PARVAULT",
      "PVENDER"
     ]
@@ -4545,12 +4547,14 @@
    "pitch_min": -520,
    "pitch_max": -520,
    "in": [
+    "OPTION",
     "PARVAULT",
     "PVENDER"
    ],
    "silent": [],
    "recordings": [
     [
+     "OPTION",
      "PARVAULT",
      "PVENDER"
     ]
@@ -4564,12 +4568,14 @@
    "pitch_min": -520,
    "pitch_max": -520,
    "in": [
+    "OPTION",
     "PARVAULT",
     "PVENDER"
    ],
    "silent": [],
    "recordings": [
     [
+     "OPTION",
      "PARVAULT",
      "PVENDER"
     ]
@@ -4621,12 +4627,14 @@
    "pitch_min": -520,
    "pitch_max": -520,
    "in": [
+    "OPTION",
     "PARVAULT",
     "PVENDER"
    ],
    "silent": [],
    "recordings": [
     [
+     "OPTION",
      "PARVAULT",
      "PVENDER"
     ]
@@ -4678,12 +4686,14 @@
    "pitch_min": 0,
    "pitch_max": 0,
    "in": [
+    "OPTION",
     "SCRVAULT",
     "SVENDER"
    ],
    "silent": [],
    "recordings": [
     [
+     "OPTION",
      "SCRVAULT",
      "SVENDER"
     ]
@@ -4773,12 +4783,14 @@
    "pitch_min": -1791,
    "pitch_max": -1791,
    "in": [
+    "OPTION",
     "SCRVAULT",
     "SVENDER"
    ],
    "silent": [],
    "recordings": [
     [
+     "OPTION",
      "SCRVAULT",
      "SVENDER"
     ]

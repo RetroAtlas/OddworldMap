@@ -3109,8 +3109,8 @@
    ],
    "routine": "mono",
    "row": [
-    "row(0, 61, 57, 127, 0, 0)",
-    "rows[0x80089944]"
+    "rows[0x80089944]",
+    "voice/11"
    ],
    "volume": [
     0,
@@ -3205,7 +3205,7 @@
     "SligBoundRight: under slot 21"
    ],
    "routine": "mono",
-   "row": "row(0, 3, 59, 67, -1, 1)",
+   "row": "move/2",
    "volume": "((s16(hu[0x80089720]) + ((hu[0x80089720] << 16) >>> 31)) >> 1)",
    "low": [
     -1000,
@@ -3237,7 +3237,7 @@
     "SligBoundRight: under slot 21"
    ],
    "routine": "mono",
-   "row": "row(0, 3, 59, 67, -1, 1)",
+   "row": "move/2",
    "volume": [
     0,
     50,
@@ -3277,7 +3277,7 @@
     "SligBoundRight: under slot 21"
    ],
    "routine": "mono",
-   "row": "row(0, 65, 64, 80, 0, 0)",
+   "row": "voice/18",
    "volume": [
     0,
     50,
@@ -15867,7 +15867,7 @@
     "elum: under slot 22"
    ],
    "routine": "stereo",
-   "row": "row(0, 5, 61, 118, -1, 1)",
+   "row": "elum/3",
    "left": [
     26,
     80,
@@ -15935,10 +15935,10 @@
    ],
    "routine": "mono",
    "row": [
-    "row(0, 18, 46, 127, -1700, -1700)",
-    "row(0, 3, 59, 90, -600, -600)",
-    "row(0, 5, 63, 110, 0, 0)",
-    "row(0, 5, 67, 80, -630, -630)",
+    "elum/4",
+    "elum/5",
+    "elum/6",
+    "elum/7",
     "rows[overlay]"
    ],
    "volume": [

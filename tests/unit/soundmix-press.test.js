@@ -283,8 +283,8 @@ function scheduleOf(line) {
   const schedule = voiced.map((v) => [...v.slice(0, 5), ...v.slice(7)]);
   return JSON.stringify([game, type, id, bank, dice, asked, schedule]);
 }
-const SCHEDULED = "a46ad0d17343dd22b28e0fb33d38648082c0bde7";
-const PRESSED = "30aaf78f4c6fffc73f84a38b1449d3d099838ac6";
+const SCHEDULED = "815cca4ed799810d96389b11f45bf2d27abe8078";
+const PRESSED = "031add84564e33dfc543d9525503e89f71ce9299";
 // presses chosen for what they exercise, each told as a line above: the hum at either end of its
 // rolls, in a bank that plays the long body and in the one that plays the short, a tick sent to the
 // reverb and one kept dry, Exoddus's blip, which asks for its row's own volume, a fire held for its

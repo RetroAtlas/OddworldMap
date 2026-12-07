@@ -10,7 +10,6 @@ moves masked, and by its place in them, so that a routine linked into many
 overlays is one row naming them."""
 import collections
 import functools
-import itertools
 import json
 import math
 import struct
@@ -473,7 +472,9 @@ class Census:
         """a value as the table holds it: a number, words, or a list of the
         several it is one of; an effect's number as the effect's word, the
         row a player is handed as the word of a row of the table of effects,
-        or as the row itself, and a sequence's number as its name"""
+        as a class's short name and its place in the class's table where it
+        lies in a copy of one, or as the row itself, and a sequence's number
+        as its name"""
         unit, found, out = self.linked.units[name], self.code, set()
         for part in flow.alternatives(value):
             tables = {leaf[1] for leaf in flow.leaves(part) if leaf[0] == "lit" and leaf[1] in RAM}
@@ -490,8 +491,11 @@ class Census:
                 while not unit.img.holds(part[1]):
                     unit = unit.under
                 held = struct.unpack_from(self.fmt, unit.img.data, unit.img.offset(part[1]))
+                copied = [f"{short}/{(part[1] - base) // found.width}" for short, table in self.tables.items()
+                          for other, base in table.copies if other == unit.name
+                          and part[1] - base in range(0, len(table.rows) * found.width, found.width)]
                 out.add(self.word(place) if 0 <= place < len(found.rows) and not off
-                        else f"row({', '.join(map(str, held))})")
+                        else copied[0] if copied else f"row({', '.join(map(str, held))})")
             else:
                 out.add(flow.text(part, named) if part[1] in RAM else flow.signed(part[1]))
         out = [part for kind in (int, str) for part in sorted(part for part in out if isinstance(part, kind))]
@@ -536,73 +540,90 @@ class Census:
                 for entry, site in sorted(unit.callers.get(routine, ())):
                     yield name, entry, site, (home, routine)
 
-    def entries(self, name, entry, site, value):
-        """the numbers a word a routine hands is where it loads it, a byte
-        of a table of entries in its unit by an index made of what it loads,
-        in a case of a switch on a half of the same entry: the bytes the
-        entries hold there whose half is a place of the switch's table that
-        names the block of the call, the table running to the first address
-        past its first entry that the unit's code names, but for what the
-        routine alone names, and of those the entries a way to the call can
-        come with, by the comparisons of the entry's index or a field of it
-        with a number that every way to the call passes; None for a word of
-        any other shape"""
+    def tabled(self, name, entry, site, count):
+        """what a call's first `count` arguments come to together, a way
+        each, where they read a table of entries of the routine's unit by an
+        index made of a field of the routine's object, by which the routine
+        reads another field of the same entry too, and its own tests leave
+        some entry no way to the call: for each entry, from the lowest field
+        it reads to the first address past its first entry that the unit's
+        code names, but for what the routine alone names, each way to the
+        call the entry comes by, its index the entry's and the tests of what
+        the entry holds and of its index settled there, what the table's
+        entries and a class's table hold read off the unit; None for a call
+        of any other shape, or where an entry comes by more ways than
+        `flow.ways` walks"""
         unit, made = self.linked.units[name], self.linked.units[name].flow(entry)
-        (part, *more) = flow.alternatives(value)
-        if more or part[0] != "tab" or part[1] not in ("b", "bu") or not unit.img.holds(part[2]):
+        state = made.calls[site][1]
+        def own(index):
+            fields = {inner for inner in flow.leaves(index) if inner[0] in ("load", "at", "tab")}
+            return len(fields) == 1 and next(iter(fields))[0] == "load" and next(iter(fields))[2] == ("arg", 0)
+        indices = {inner[3] for k in range(count) for inner in flow.leaves(flow.argument(state, k))
+                   if inner[0] == "tab" and unit.img.holds(inner[2]) and own(inner[3])}
+        index = indices.pop() if len(indices) == 1 else None
+        if index is None:
             return None
-        word, index = part[2], part[3]
-        stride = flow.substituted(index, lambda inner: flow.lit(1) if inner[0] in ("load", "at", "tab") else None)
-        loaded = {inner for held in made.loads.values() for inner in flow.alternatives(held)}
-        halves = {inner[1:3] for inner in loaded if inner[0] == "tab" and inner[1] in ("h", "hu") and
-                  inner[3] == index and inner[2] != word and stride[0] == "lit" and abs(inner[2] - word) < stride[1]}
-        block = next((first for first, last in made.spans.items() if first <= site <= last), None)
-        places = set()
-        for inner in loaded:
-            at = inner[2] if inner[0] == "tab" and inner[1] == "w" else None
-            for place in itertools.count():
-                if at is None or not unit.holds(at) or not made.start <= unit.word(at) <= made.end:
-                    break
-                places |= {place} if unit.word(at) == block else set()
-                at += 4
-        if len(halves) != 1 or not places:
+        (held,) = {inner for inner in flow.leaves(index) if inner[0] == "load"}
+        stride = flow.op("-", *(flow.substituted(index, lambda inner, n=n: flow.lit(n) if inner == held else None)
+                                for n in (1, 0)))
+        places = {(inner[2], WIDTHS[inner[1]]) for value in made.loads.values() for inner in flow.leaves(value)
+                  if inner[0] == "tab" and inner[3] == index and unit.img.holds(inner[2])}
+        if stride[0] != "lit" or not places or max(at for at, _width in places) - min(at for at, _width in places) \
+                not in range(1, stride[1]):
             return None
-        (kind, half), stride = halves.pop(), stride[1]
-        start = min(word, half)
+        stride, start = stride[1], min(at for at, _width in places)
         bound = next((at for at in sorted(set(unit.built) | set(unit.named)) if at >= start + stride
                       and not unit.namers(at) <= {entry}), unit.img.end)
-        picked = {inner for inner in flow.leaves(index) if inner[0] in ("load", "at", "tab")}
-        tested = [(value, number, equal) for value, number, equal in _held(made, block)
-                  if value in picked and len(picked) == 1 or value[0] == "tab" and value[1] in WIDTHS
-                  and value[3] == index and abs(value[2] - word) < stride]
+        reach = max(at + width for at, width in places) - start
+        chain, home = [], unit
+        while home is not None:
+            chain.append(home)
+            home = home.under
+        spans = [(start, bound)] + [(base, base + len(table.rows) * self.code.width) for table in self.tables.values()
+                                    for other, base in table.copies if other in {home.name for home in chain}]
 
-        def reached(at):
-            for value, number, equal in tested:
-                got = at // stride if value in picked else _read(unit.img, value[1], value[2] + at)
-                if ((got - number) % (1 << 32) == 0) != equal:
-                    return False
-            return True
-        out = None
-        for at in range(0, bound - max(word + 1, half + 2) + 1, stride):
-            if _read(unit.img, kind, half + at) in places and reached(at):
-                held = flow.lit(_read(unit.img, part[1], word + at))
-                out = held if out is None else flow.join(out, held)
-        return out
+        def settling(k):
+            def given(part):
+                if part == held:
+                    return flow.lit(k)
+                if part[0] == "at" and any(low <= part[2] < high for low, high in spans):
+                    return flow.lit(_read(next(home.img for home in chain if home.img.holds(part[2])), part[1],
+                                          part[2]))
+                return None
 
-    def joint(self, name, entry, site, handed, row, named):
+            def settle(value):
+                settled = flow.substituted(value, given)
+                return value if settled == value else settle(settled)
+            return settle
+        out, missed = set(), False
+        for k in range(max(0, (bound - start - reach) // stride + 1)):
+            settle = settling(k)
+            ways = flow.ways(unit, made, site, settle=settle)
+            if ways is None:
+                return None
+            missed |= not ways
+            out |= {tuple(settle(flow.argument(way, j)) for j in range(count)) for way in ways}
+        return sorted(out, key=repr) if missed and out else None
+
+    def joint(self, name, entry, site, handed, row, named, ways=None):
         """what a call's arguments that are each one of several hand
         together: of those every way to the call hands a number or an
         effect of its routine's own, the values each way hands, said as the
         row says them, where two or more are such and the ways hand each the
-        values the row lists; None otherwise"""
+        values the row lists; None otherwise. The ways are `flow.ways`'s,
+        or the arguments each way hands where `ways` gives them"""
         lists = [what for what in JOINT if what in handed and isinstance(row[what], list)]
-        unit = self.linked.units[name]
-        ways = flow.ways(unit, unit.flow(entry), site) if len(lists) > 1 else None
+        if len(lists) < 2:
+            return None
+        if ways is None:
+            unit = self.linked.units[name]
+            ways = [tuple(flow.argument(state, k) for k in range(len(handed)))
+                    for state in flow.ways(unit, unit.flow(entry), site) or ()]
         if not ways:
             return None
-        of = [what for what in lists if all(flow.argument(state, handed.index(what))[0] == "lit" for state in ways)]
-        values = sorted({tuple(self.said(name, flow.argument(state, handed.index(what)), named, what) for what in of)
-                         for state in ways}, key=_order)
+        of = [what for what in lists if all(way[handed.index(what)][0] == "lit" for way in ways)]
+        values = sorted({tuple(self.said(name, way[handed.index(what)], named, what) for what in of)
+                         for way in ways}, key=_order)
         if len(of) < 2 or any(_together([way[k] for way in values], True) != row[what] for k, what in enumerate(of)):
             return None
         return {"of": of, "values": [list(way) for way in values]}
@@ -621,18 +642,20 @@ class Census:
         named, rolls = self.reader(name, entry)
         state = made.calls[site][1]
         row = {"owners": self.owners(name, entry), "routine": role}
+        tabled = self.tabled(name, entry, site, len(handed))
         built = {}
         for k, what in enumerate(handed):
-            value = self.followed(name, entry, flow.argument(state, k), through=what == "word")
-            if what == "word":
-                value = self.entries(name, entry, site, value) or value
+            value = None
+            for part in [way[k] for way in tabled] if tabled else [flow.argument(state, k)]:
+                part = self.followed(name, entry, part, through=what == "word")
+                value = part if value is None else flow.join(value, part)
             row[what] = self.said(name, value, named, what)
             given = self.constructed(name, entry, value) if what in SAID else None
             if given is not None:
                 built[what] = self.said(name, given, named, what)
         if built:
             row["constructed"] = built
-        joint = self.joint(name, entry, site, handed, row, named)
+        joint = self.joint(name, entry, site, handed, row, named, tabled)
         if joint:
             row["joint"] = joint
         under = self.under(name, entry, site)
