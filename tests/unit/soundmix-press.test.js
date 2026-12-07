@@ -4,14 +4,13 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import {
   pressFrames,
-  pressReverb,
   pressSequence,
   pressTold,
   pressVoices,
   pressed,
 } from "../../public/js/chrome/press.js";
 import { voices } from "../../public/js/chrome/soundmix.js";
-import { LOGIC_FPS, PREVIEW_GAIN, REVERB_GAIN } from "../../public/js/config.js";
+import { LOGIC_FPS, PREVIEW_GAIN } from "../../public/js/config.js";
 import { HERTZ, heard, lasting } from "../../public/js/engine/spu.js";
 import { asked, askedSides, keyedSides, sounded, tones } from "../../public/js/engine/voice.js";
 import { isDemoPath } from "../../public/js/model/demo.js";
@@ -392,84 +391,6 @@ test("soundmix: a press the cards call very quiet stays 9.5 dB under the UXB's t
 });
 
 // the output volume a press in each of a game's banks is heard through the reverb at
-const DEPTHS = {
-  AO: {
-    D1SNDFX: 0x1020,
-    D2ENDER: 0x172e,
-    D2SNDFX: 0x172e,
-    E1SNDFX: 0x1020,
-    E2SNDFX: 0x172e,
-    F1SNDFX: 0x1020,
-    F2ENDER: 0x172e,
-    F2SNDFX: 0x172e,
-    MLSNDFX: 0x172e,
-    OPTSNDFX: 0x1020,
-    RFENDER: 0x1020,
-    RFSNDFX: 0x1020,
-  },
-  AE: {
-    BAENDER: 0x1830,
-    BARRACKS: 0x1830,
-    BONEWERK: 0x2040,
-    BRENDER: 0x1020,
-    BREWERY: 0x2040,
-    BWENDER: 0x2040,
-    FEECO: 0x2040,
-    FEENDER: 0x2040,
-    MINES: 0x2040,
-    NECRUM: 0x1830,
-    OPTION: 0x1020,
-    PARVAULT: 0x2040,
-    PVENDER: 0x2040,
-    SCRVAULT: 0x2040,
-    SVENDER: 0x2040,
-  },
-};
-const MAINS = { AO: 0x3fff / 0x4000, AE: 0x3264 / 0x4000 };
-
-test("soundmix: a press is heard through its game's preset at the depth the levels that load its bank name, under the main volume its voices carry, at its share and kept under its game and bank", () => {
-  for (const [game, sounds] of Object.entries(INDEXES)) {
-    const heardAt = Object.fromEntries(
-      Object.keys(BANKS[game]).map((bank) => {
-        const reverb = pressReverb(sounds, bank, 0.5);
-        assert.deepEqual(
-          [reverb.key, reverb.registers, reverb.start, reverb.main, reverb.share],
-          [`${game}/${bank}`, sounds.reverb.registers, sounds.reverb.start, MAINS[game], 0.5],
-          bank,
-        );
-        assert.equal(reverb.volumes[0], reverb.volumes[1], bank);
-        return [bank, reverb.volumes[0]];
-      }),
-    );
-    assert.deepEqual(heardAt, DEPTHS[game], game);
-  }
-});
-
-test("soundmix: a card's sound is heard at the game's own share of the reverb, as shipped", () => {
-  assert.equal(REVERB_GAIN, 1);
-});
-
-test("soundmix: a press is heard through its reverb at the shipped share, in every bank of both games, its bus given the main volume its voices carry", () => {
-  for (const [game, sounds] of Object.entries(INDEXES))
-    for (const [bank, file] of Object.entries(BANKS[game])) {
-      const press = pressVoices({ sounds, bank: file, calls: [] }, rolls([0]));
-      assert.deepEqual(press.reverb, pressReverb(sounds, bank, REVERB_GAIN), bank);
-      assert.equal(press.main, MAINS[game], bank);
-    }
-});
-
-test("soundmix: a press is heard through no reverb at a share of none, nor where the index carries no preset or the levels that load its bank name no one depth", () => {
-  for (const [game, sounds] of Object.entries(INDEXES))
-    for (const bank of Object.keys(BANKS[game]))
-      assert.equal(pressReverb(sounds, bank, 0), null, bank);
-  const sounds = INDEXES.AO;
-  assert.equal(pressReverb({ ...sounds, reverb: undefined }, "E1SNDFX", 1), null);
-  assert.equal(pressReverb(sounds, undefined, 1), null, "a bank's file of no bank");
-  const levels = { ...sounds.levels, R1: { ...sounds.levels.R1, bank: "E1SNDFX", reverb: 23 } };
-  assert.equal(pressReverb({ ...sounds, levels }, "E1SNDFX", 1), null, "two depths for one bank");
-  assert.equal(pressReverb(sounds, "E1SNDFX", 1).key, "AO/E1SNDFX");
-});
-
 test("soundmix: a sound the catalogue says the game makes as it makes another presses as that one does, in every bank both are voiced in", () => {
   const banksOf = (game, entry) =>
     new Set(

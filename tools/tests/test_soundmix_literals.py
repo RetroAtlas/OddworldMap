@@ -1,5 +1,5 @@
-"""The numbers tests/unit/soundmix.test.js, tests/unit/soundmix-pass.test.js, tests/unit/soundmix-press.test.js and
-tests/unit/soundmix-edges.test.js hold of the two models, the hint fly's with them: stdlib only, no disc."""
+"""The numbers tests/unit/soundmix.test.js, tests/unit/soundmix-pass.test.js, tests/unit/soundmix-press.test.js,
+tests/unit/soundmix-reverb.test.js and tests/unit/soundmix-edges.test.js hold of the two models, the hint fly's with them: stdlib only, no disc."""
 import collections
 import concurrent.futures
 import functools
@@ -459,7 +459,7 @@ class PortLiterals(Literals):
                 self.assertEqual((spu.digest(heard[:frames]), any(heard[frames:])), (sha, False), press[:4])
 
     def test_the_reverb_the_test_has_a_press_heard_through_is_its_bank_s_depth_and_its_game_s_main_volume(self):
-        text = self.one(self.press, r"const DEPTHS = (\{.*?\}\}); ")
+        text = self.one(self.wet, r"const DEPTHS = (\{.*?\}\}); ")
         held = json.loads(re.sub(r"\b0x[0-9a-f]+\b", lambda word: str(int(word[0], 16)),
                                  re.sub(r"(\w+):", r'"\1":', text)))
         mains = {}
@@ -468,7 +468,7 @@ class PortLiterals(Literals):
             self.assertEqual(held[game], {bank: voice.depth(word) for bank, word in reverb_trace.depths(doc).items()
                                           if bank in doc["banks"]}, game)
             mains[game] = f"0x{voice.main(doc['volume']):x} / 0x4000"
-        self.stands(self.press, f"const MAINS = {{AO: {mains['AO']}, AE: {mains['AE']}}};")
+        self.stands(self.wet, f"const MAINS = {{AO: {mains['AO']}, AE: {mains['AE']}}};")
 
     def test_the_voices_the_test_has_a_press_of_a_sequence_play_are_the_models(self):
         self.stands(self.press, "const played = (name, call) => pressSequence(INDEXES.AO, bank, "
