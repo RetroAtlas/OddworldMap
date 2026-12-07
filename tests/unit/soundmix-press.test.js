@@ -119,6 +119,7 @@ const ends = ({ effect, before, volume, left, pitch, direction }) => [
   ...(direction ? [[[0], [direction.parted[0]]]] : []),
   ...[pitch].filter(ranged).map(spanned),
   ...(pitch?.of ? [picks(pitch.of)] : []),
+  ...(pitch?.from ? [spanned([0, pitch.up])] : []),
 ];
 // a shipped body's bytes, each read once
 const bodies = new Map();
@@ -210,7 +211,8 @@ function pressLines(cards) {
         const banks = new Set(
           entry.calls.flatMap(effectsOf).flatMap((effect) => sounds.sounds[effect]?.in ?? []),
         );
-        const rolled = entry.calls.flatMap(ends);
+        const risen = entry.calls.find(({ pitch }) => pitch?.from)?.pitch.from;
+        const rolled = [...(risen ? [spanned(risen)] : []), ...entry.calls.flatMap(ends)];
         const [low, high] = [0, 1].map((end) => rolled.flatMap((both) => both[end]));
         for (const bank of [...banks].sort())
           for (const dice of rolled.length ? [low, high] : [[0]]) {
@@ -272,8 +274,8 @@ function scheduleOf(line) {
   const schedule = voiced.map((v) => [...v.slice(0, 5), ...v.slice(7)]);
   return JSON.stringify([game, type, id, bank, dice, asked, schedule]);
 }
-const SCHEDULED = "22fbf95cf8aa1d6c617cdbb970162c7b47ac9d1d";
-const PRESSED = "7f2608512710fb2f68a9237a17f912f0f6095b10";
+const SCHEDULED = "8c7ee2d3887b5e64a0ff6fd4fae87f9a1d3f3071";
+const PRESSED = "814be992a016f1955d2b5255286a190c51cc1731";
 // presses chosen for what they exercise, each told as a line above: the hum at either end of its
 // rolls, in a bank that plays the long body and in the one that plays the short, a tick sent to the
 // reverb and one kept dry, Exoddus's blip, which asks for its row's own volume, a fire held for its
@@ -358,7 +360,8 @@ test("soundmix: a press the cards call very quiet stays 9.5 dB under the UXB's t
         const banks = new Set(
           entry.calls.flatMap(effectsOf).flatMap((effect) => sounds.sounds[effect]?.in ?? []),
         );
-        const rolled = entry.calls.flatMap(ends);
+        const risen = entry.calls.find(({ pitch }) => pitch?.from)?.pitch.from;
+        const rolled = [...(risen ? [spanned(risen)] : []), ...entry.calls.flatMap(ends)];
         const [low, high] = [0, 1].map((end) => rolled.flatMap((both) => both[end]));
         for (const bank of banks)
           for (const dice of rolled.length ? [low, high] : [[0]]) {

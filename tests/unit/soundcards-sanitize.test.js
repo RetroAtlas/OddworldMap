@@ -384,6 +384,13 @@ test("soundcards: the sanitizer keeps a call of a class's routine whole, its wor
     right: [40, 50],
   };
   const answered = { ...spoken, pitch: { field: "voice_pitch", else: 222 } };
+  const risen = { from: [800, 1000], up: 100 };
+  const rising = {
+    ...spoken,
+    before: [[0, 3]],
+    given: { volume: 127, pitch: risen },
+    pitch: risen,
+  };
   const made = { ...spoken, routine: "sligspeak", pitch: { of: [-90, -45, 0, 45, 90] } };
   const plain = { ...spoken, routine: "move", word: 9, effect: "AbeGenericMovement", volume: 35 };
   const entry = (id, calls) => ({ ...ENTRY, id, label: id, calls });
@@ -402,6 +409,7 @@ test("soundcards: the sanitizer keeps a call of a class's routine whole, its wor
             made,
             plain,
             stepped,
+            rising,
           ]),
         ],
       },
@@ -440,6 +448,18 @@ test("soundcards: the sanitizer keeps a call of a class's routine whole, its wor
     ],
     [{ ...sided, left: undefined }, "one side"],
     [{ ...answered, pitch: { field: "voice_pitch" } }, "a field with no default"],
+    [{ ...rising, pitch: { from: [800], up: 100 } }, "a pitch risen from a roll of one end"],
+    [{ ...rising, pitch: { from: [800, 1000], up: 0 } }, "a pitch risen by none"],
+    [{ ...rising, pitch: { from: [800, 1000] } }, "a pitch risen by nothing said"],
+    [{ ...rising, pitch: { from: [800, 1000], up: 100, by: 1 } }, "a pitch risen with more"],
+    [
+      { ...rising, given: { pitch: { from: [800, 1000], up: 1.5 } } },
+      "a pitch handed risen by no whole number",
+    ],
+    [
+      { ...rising, routine: "plain", word: undefined, given: undefined },
+      "a main table's call at a risen pitch",
+    ],
     [{ ...answered, pitch: { field: "voice_pitch", else: "222" } }, "a default no number"],
     [{ ...answered, pitch: { field: 3, else: 222 } }, "a field no word"],
     [{ ...answered, pitch: { field: "voice_pitch", else: 222, by: 1 } }, "a field with more"],

@@ -25,6 +25,16 @@ from oddmap.paths import HERE, SITE  # noqa: E402
 
 
 class Keyed(unittest.TestCase):
+    def test_every_pitch_a_call_of_the_shipped_catalogue_hands_its_player_is_one_the_emit_reads(self):
+        cards = json.loads((SITE / "soundcards.json").read_text())
+        for game, kinds in cards.items():
+            for kind, held in kinds.items():
+                for entry in held["sounds"]:
+                    for call in entry["calls"]:
+                        with self.subTest(game=game, kind=kind, entry=entry["id"], call=call["call"]):
+                            self.assertTrue(all(isinstance(p, int) for p in sounds.handed(call.get("pitch"))))
+        self.assertEqual(list(sounds.handed({"from": [800, 1000], "up": 100})), list(range(800, 1101)))
+
     def test_a_row_keys_the_tones_whose_range_holds_its_note_in_their_order_each_with_its_body(self):
         for game in voice.BUILDS:
             with self.subTest(game=game):
@@ -182,6 +192,8 @@ class Around(unittest.TestCase):
         self.assertEqual([[*sounds.handed(pitch)] for pitch in (None, 5, [3, -2], {"of": [1, 2]}, {"field": "x", "else": 9})],
                          [[], [5], [-2, -1, 0, 1, 2, 3], [1, 2], [9]])
         self.assertEqual((min(sounds.handed([0, 300])), max(sounds.handed([0, 300]))), (-300, 300))
+        rising = [sounds.handed({"from": ends, "up": up}) for ends, up in (([10, 12], 2), ([0, 300], 1))]
+        self.assertEqual((rising[0], min(rising[1]), max(rising[1])), ([10, 11, 12, 13, 14], -300, 301))
 
     def test_the_words_about_the_table_are_the_half_words_either_side_of_it_in_the_executable(self):
         start, count = 0x80010000, voice.BEFORE + len(voice.PITCHES) + voice.AFTER

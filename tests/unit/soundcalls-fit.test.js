@@ -541,6 +541,46 @@ test("soundcalls: a call of a class's routine fits a row by its word, all else i
   const bytewise = { ...speech, pitch: "((byte + -128) << 1)", dice: [["byte"]] };
   not(made, bytewise, "picked as made where its caller picks by a byte");
   not(made, { ...speech, pitch: "w[0x8007e3f8]", dice: [[]] }, "or reads it off no object");
+  const torment = {
+    ...row,
+    word: [9, 16],
+    volume: 127,
+    pitch: "s16(roll(h[arg0+0x240], s16((h[arg0+0x240] + 100))))",
+    dice: [["roll(0, 3)", "roll(h[arg0+0x240], s16((h[arg0+0x240] + 100)))"]],
+  };
+  const risen = { from: [800, 1000], up: 100 };
+  const zapped = {
+    ...s,
+    game: "AE",
+    word: 9,
+    before: [[0, 3]],
+    given: { volume: 127, pitch: risen },
+  };
+  is(
+    { ...zapped, pitch: risen },
+    torment,
+    "a pitch rolled from one its object is made with, rolled first",
+  );
+  not(
+    { ...zapped, pitch: { from: [800, 999], up: 100 } },
+    torment,
+    "a made roll its maker rolls not",
+  );
+  for (const other of [
+    { from: [800, 999], up: 100 },
+    { from: [800, 1000], up: 99 },
+  ])
+    not(
+      { ...zapped, given: { volume: 127, pitch: other }, pitch: other },
+      torment,
+      "nor handed so",
+    );
+  not(
+    { ...zapped, game: "AO", pitch: risen },
+    torment,
+    "where the other game's object is made so not",
+  );
+  not({ ...zapped, before: [], pitch: risen }, torment, "the roll before it left out");
   const doubled = Array.from({ length: 256 }, (_, b) => (b - 128) * 2);
   const picked = { ...row, pitch: "((byte + -128) << 1)", dice: [["roll(0, 127)", "byte"]] };
   const pick = { ...s, before: [[0, 127]], pitch: { of: doubled } };

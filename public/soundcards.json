@@ -28465,17 +28465,120 @@
     },
     {
      "id": "cries",
-     "label": "As it cries out",
+     "label": "As it cries out, zapped",
      "group": "Suffering",
-     "pending": "made",
+     "calls": [
+      {
+       "call": "2642205cc3b8@744",
+       "routine": "voice",
+       "word": 9,
+       "before": [
+        [
+         0,
+         2
+        ],
+        [
+         0,
+         3
+        ]
+       ],
+       "given": {
+        "volume": 127,
+        "pitch": {
+         "from": [
+          800,
+          1000
+         ],
+         "up": 100
+        }
+       },
+       "effect": "voice/9",
+       "volume": 127,
+       "pitch": {
+        "from": [
+         800,
+         1000
+        ],
+        "up": 100
+       }
+      }
+     ]
+    },
+    {
+     "id": "cries-other",
+     "label": "Its other cry as it is zapped",
+     "group": "Suffering",
+     "calls": [
+      {
+       "call": "2642205cc3b8@744",
+       "routine": "voice",
+       "word": 16,
+       "before": [
+        [
+         0,
+         2
+        ],
+        [
+         0,
+         3
+        ]
+       ],
+       "given": {
+        "volume": 127,
+        "pitch": {
+         "from": [
+          800,
+          1000
+         ],
+         "up": 100
+        }
+       },
+       "effect": "voice/16",
+       "volume": 127,
+       "pitch": {
+        "from": [
+         800,
+         1000
+        ],
+        "up": 100
+       }
+      }
+     ]
+    },
+    {
+     "id": "refuses-sadly",
+     "label": "As it refuses sadly",
+     "group": "Suffering",
      "calls": [
       {
        "call": "2642205cc3b8@316",
-       "routine": "voice"
-      },
-      {
-       "call": "2642205cc3b8@744",
-       "routine": "voice"
+       "routine": "voice",
+       "word": 22,
+       "before": [
+        [
+         0,
+         8
+        ]
+       ],
+       "given": {
+        "volume": 100,
+        "pitch": {
+         "from": [
+          800,
+          1000
+         ],
+         "up": 100
+        }
+       },
+       "effect": "voice/22",
+       "volume": 100,
+       "pitch": {
+        "from": [
+         800,
+         1000
+        ],
+        "up": 100
+       }
       }
      ]
     }

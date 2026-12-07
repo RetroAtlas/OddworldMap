@@ -220,6 +220,19 @@ test("soundcards.json: a swarm stings Abe each 31 frames, and between stings cri
   assert.ok(0x10000 - (SWARM.stings + 1) * SWARM.sting <= 0, "the next sting kills him");
 });
 
+// the rolls a tortured Mudokon's update takes on the frame it is zapped, before its cry: one of three
+// that lets the frame stand where it comes to none (BG.OVL 0x800b743c), then the zap's of four (0x800b7568)
+const ZAPPED = [
+  [0, 2],
+  [0, 3],
+];
+
+test("soundcards.json: a tortured Mudokon cries as it is zapped after both rolls of the frame", () => {
+  for (const id of ["cries", "cries-other"])
+    for (const { before } of CARDS.AE.TorturedMudokon.sounds.find((e) => e.id === id).calls)
+      assert.deepEqual(before, ZAPPED, id);
+});
+
 // what a hurt takes of an Exoddus creature's health in 16.16 before its cry, stated from full health
 const HURT = {
   "AbeStart bitten-by-a-fleech": 0x2697, // EXE 0x8002c5b8

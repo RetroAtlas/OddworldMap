@@ -199,7 +199,8 @@ class PortLiterals(Literals):
             ([([0], [len(among["of"]) - 1])] if "of" in among and "parted" not in among else []) + \
             ([([0], [call["direction"]["parted"][0]])] if "direction" in call else []) + \
             [spanned(v) for v in [pitch] if ranged(v)] + \
-            ([([0], [len(pitch["of"]) - 1])] if isinstance(pitch, dict) and "of" in pitch else [])
+            ([([0], [len(pitch["of"]) - 1])] if isinstance(pitch, dict) and "of" in pitch else []) + \
+            ([spanned([0, pitch["up"]])] if isinstance(pitch, dict) and "from" in pitch else [])
 
     @classmethod
     def pressed(cls, calls, dice):
@@ -211,6 +212,9 @@ class PortLiterals(Literals):
         player its sequence and its sides, none for its table's volume"""
         dice = itertools.cycle(dice)
         out = []
+        risen = next((call["pitch"]["from"] for call in calls if isinstance(call.get("pitch"), dict)
+                      and "from" in call["pitch"]), None)
+        made = cls.rolled(*risen, dice) if risen else None
         for call in calls:
             if "repeat" in call:
                 effect = call["effect"]
@@ -236,7 +240,9 @@ class PortLiterals(Literals):
                 byte, ends = next(dice), call["direction"]["parted"]
                 side = call["direction"]["of"][next((k for k, end in enumerate(ends) if byte < end), len(ends))]
             near, far = int(2 * loud / 3), int(2 * loud / 9)
-            if isinstance(pitch, dict):
+            if isinstance(pitch, dict) and "from" in pitch:
+                to = cls.rolled(made, made + pitch["up"], dice)
+            elif isinstance(pitch, dict):
                 to = pitch["of"][next(dice) % len(pitch["of"])]
             else:
                 low, high = pitch if isinstance(pitch, list) else (pitch, pitch)
@@ -351,7 +357,10 @@ class PortLiterals(Literals):
                     banks = sorted({bank for call in entry["calls"] for effect in sounds.effects_of(call)
                                     for bank in ([bank for bank, toned in tables.effects[effect][1].items() if toned]
                                                  if effect in tables.effects else shipped.get(effect, {}).get("in", []))})
-                    rolled = [both for call in entry["calls"] for both in cls.ends(call)]
+                    risen = next((call["pitch"]["from"] for call in entry["calls"]
+                                  if isinstance(call.get("pitch"), dict) and "from" in call["pitch"]), None)
+                    rolled = (cls.ends({"effect": "", "pitch": risen}) if risen else []) + \
+                        [both for call in entry["calls"] for both in cls.ends(call)]
                     low, high = ([byte for both in rolled for byte in both[end]] for end in (0, 1))
                     for bank in banks:
                         calls = [*map(cls.held_through(game, bank), entry["calls"])]

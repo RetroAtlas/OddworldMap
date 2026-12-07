@@ -361,12 +361,24 @@ export const FIELDS = {
   AO: { voice_pitch: "h[arg0+0x11c]" },
   AE: { voice_pitch: "h[arg0+0x13c]" },
 };
-// the pitches each game's object picks among as it is made, where it holds the pick, in the order a
-// byte of the dice names them: each Slig constructor's 45 * (the byte's remainder by five, less two)
+// the pitch each game's object is made with, where it holds it: the values a byte of the dice picks
+// among, in the order the byte's remainder by their count names them, or the ends of the roll it is
+// made with
 export const MADE = {
-  AO: { "h[arg0+0x108]": [-90, -45, 0, 45, 90] },
-  AE: { "h[arg0+0x11e]": [-90, -45, 0, 45, 90], "h[arg0+0x15c]": [-90, -45, 0, 45, 90] },
+  AO: { "h[arg0+0x108]": [-90, -45, 0, 45, 90] }, // a Slig's: 45 * (the byte's remainder by five, less two)
+  AE: {
+    "h[arg0+0x11e]": [-90, -45, 0, 45, 90], // a Slig's, as Oddysee's
+    "h[arg0+0x15c]": [-90, -45, 0, 45, 90], // a flying Slig's, as Oddysee's Slig's
+    "h[arg0+0x240]": { roll: [800, 1000] }, // a tortured Mudokon's (BG.OVL 0x800b70fc)
+  },
 };
+// the roll a row makes of a pitch from one its object is made with, itself rolled, to so much above it
+const rises = (held, game, { from, up }) =>
+  oneOf(held)
+    .map((v) => typeof v === "string" && /^s16\((roll\((.+), s16\(\(\2 \+ (\d+)\)\)\))\)$/.exec(v))
+    .find(
+      (hit) => hit && +hit[3] === up && isDeepStrictEqual(MADE[game]?.[hit[2]], { roll: from }),
+    )?.[1];
 // whether a row's value is one the object holds, which a statement takes as the object's own, and
 // not one an overlay's table holds at a place the object's value points to
 const ownOf = (held) =>
@@ -389,6 +401,10 @@ function classed(s, row, untold) {
     s.pitch?.of !== undefined &&
     oneOf(row.pitch).some((v) => isDeepStrictEqual(MADE[s.game]?.[v], s.pitch.of));
   const byte = s.pitch?.of !== undefined && picks(row.pitch, s.pitch);
+  const risen =
+    given.pitch?.from &&
+    isDeepStrictEqual(s.pitch, given.pitch) &&
+    rises(row.pitch, s.game, given.pitch);
   const takes = (what) =>
     what in row
       ? says(row[what], given[what] ?? 0) || read(row[what], given[what] ?? 0)
@@ -398,7 +414,9 @@ function classed(s, row, untold) {
     ? oneOf(row.pitch).includes(FIELDS[s.game]?.[field])
     : s.pitch?.of
       ? made || byte
-      : takes("pitch");
+      : given.pitch?.from
+        ? !!risen
+        : takes("pitch");
   if (!pitch) return false;
   if (row.joint) {
     const of = (what) => (what === "word" ? s.word : (given[what] ?? 0));
@@ -408,12 +426,15 @@ function classed(s, row, untold) {
       return false;
   }
   const rolled = [s.word, given.volume, given.pitch].filter(Array.isArray);
-  const order = ordered([
-    ...(s.before ?? []),
-    ...(s.word?.of ? ["byte"] : []),
-    ...rolled,
-    ...(byte ? ["byte"] : []),
-  ]);
+  const order = [
+    ...ordered([
+      ...(s.before ?? []),
+      ...(s.word?.of ? ["byte"] : []),
+      ...rolled,
+      ...(byte ? ["byte"] : []),
+    ]),
+    ...(risen ? [risen] : []),
+  ];
   const orders = "dice" in row ? row.dice : [[]];
   if (orders === null) return untold && own(order, [row.word, row.volume, row.pitch]);
   return orders.some((taken) => isDeepStrictEqual(taken, order));

@@ -91,10 +91,13 @@ const sequence = (v) => soundId(v)?.kind === "seq";
 const times = (v) => Number.isInteger(v) && v >= 0 && v < 256;
 const CLASS = /^[a-z][a-z0-9]*$/;
 const byte = (v) => Number.isInteger(v) && v >= 0 && v < 256;
+// a pitch rolled from one its object is made with, itself a roll between two ends, up to so much above it
+const rising = (v) =>
+  record(v) && Object.keys(v).length === 2 && ends(v.from) && Number.isInteger(v.up) && v.up > 0;
 // what a class's routine is handed and reads of the game beside its word, each where it is not none
 const GIVEN = {
   volume: given,
-  pitch: given,
+  pitch: (v) => given(v) || rising(v),
   hero: (v) => v === true,
   controlled: (v) => v === true,
   invisible: (v) => v === true,
@@ -167,8 +170,8 @@ function sanitizeCall(c) {
   )
     return null;
   if (!sided && (left !== undefined || right !== undefined)) return null;
-  if (pitch !== undefined && !given(pitch) && !pick(pitch) && !(classed && fielded(pitch)))
-    return null;
+  const made = classed && (fielded(pitch) || rising(pitch));
+  if (pitch !== undefined && !given(pitch) && !pick(pitch) && !made) return null;
   if ((hold !== undefined && !holds(hold)) || (rekey !== undefined && !span(rekey))) return null;
   if (every !== undefined && !(span(every) && rekey !== undefined && every >= rekey)) return null;
   if (hold !== undefined && rekey !== undefined) return null;

@@ -140,7 +140,7 @@ test("soundcards.json: the sanitizer keeps it whole, it names the types its game
       else if (type !== "AbeStart") assert.ok(!placed(game, type), `${game} ${type} is placed`);
     }
   for (const s of statements) assert.ok(CARDS[s.game]?.[s.object], `${s.game} ${s.object}`);
-  assert.equal(ENTRIES.length, 1060);
+  assert.equal(ENTRIES.length, 1062);
 });
 
 test("soundcards.json: every call of an entry is the census's row it names, every number that row's", () => {

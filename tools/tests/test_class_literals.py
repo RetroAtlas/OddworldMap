@@ -74,6 +74,8 @@ def handed(run, held):
         pitches = held(pitch["field"])
     elif isinstance(pitch, dict) and "of" in pitch:
         pitches = pitch["of"]
+    elif isinstance(pitch, dict) and "from" in pitch:
+        pitches = [pitch["from"][0], pitch["from"][1] + pitch["up"]]
     else:
         pitches = sorted(set(span(given.get("pitch", 0))))
     return [(w, v, p) for w in words for v in sorted(set(span(given.get("volume", 0)))) for p in pitches]

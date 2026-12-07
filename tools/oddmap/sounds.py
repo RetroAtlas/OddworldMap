@@ -202,8 +202,9 @@ def neighbours(exe, table):
 def handed(pitch):
     """the pitches a call hands its player, as an entry states them: a
     number, a roll's ends, which for a span of 256 or more reach as far under
-    the low end as above it, the values a byte picks among or a record's
-    field's default, none for a call that hands none"""
+    the low end as above it, the values a byte picks among, a record's
+    field's default, or a roll from a pitch its object is made with, itself
+    a roll, up to so much above it, none for a call that hands none"""
     if pitch is None:
         return []
     if isinstance(pitch, int):
@@ -211,6 +212,8 @@ def handed(pitch):
     if isinstance(pitch, list):
         low, high = sorted(pitch)
         return range(low - (high - low) if high - low >= WIDE else low, high + 1)
+    if "from" in pitch:
+        return sorted({to for made in handed(pitch["from"]) for to in handed([made, made + pitch["up"]])})
     return pitch["of"] if "of" in pitch else [pitch["else"]]
 
 

@@ -36,7 +36,8 @@ import { effectsOf } from "../model/soundcards.js";
 import { SLICE } from "../ui/audio.js";
 import { BLANK, BLANKS, voices } from "./soundmix.js";
 
-// what a press asks of a card's calls, each as a brain stating it asks, on dice of the press's own:
+// what a press asks of a card's calls, each as a brain stating it asks, on dice of the press's own,
+// the pitch their object is made with rolled before all else where one rises from it:
 // its effect where the dice pick it, the roll that parts two and the engine's roll between rows ahead
 // of the volume's and a byte after it, its volume rolled where it is a roll, the side of the screen
 // a byte picks for a call by the camera, then its pitch as the player settles it, or the one of its
@@ -46,6 +47,8 @@ import { BLANK, BLANKS, voices } from "./soundmix.js";
 // and its hold
 export function pressed(calls, rnd) {
   const st = { tick: 0, seed: 0, sounds: [] };
+  const risen = calls.find(({ pitch }) => pitch?.from)?.pitch.from;
+  const made = risen && randomRange(st, rnd, ...risen);
   for (const call of calls) {
     const { left, right, pitch, effect } = call;
     if (call.repeat !== undefined) {
@@ -76,6 +79,7 @@ export function pressed(calls, rnd) {
       : came === null
         ? effect.of[rnd() % effect.of.length]
         : effect.of[came < effect.parted ? 0 : 1];
+    const to = pitch?.of ? 0 : pitch?.from ? [made, made + pitch.up] : pitch;
     const byte = call.direction ? rnd() : null;
     const side =
       byte === null
@@ -85,11 +89,7 @@ export function pressed(calls, rnd) {
     // the camera's left and right sides, at two thirds and two ninths of the volume
     const near = Math.trunc((2 * loud) / 3);
     const far = Math.trunc((2 * loud) / 9);
-    sound(st, rnd, {
-      effect: named,
-      volume: sided || side ? 0 : loud,
-      pitch: pitch?.of ? 0 : pitch,
-    });
+    sound(st, rnd, { effect: named, volume: sided || side ? 0 : loud, pitch: to });
     const asked = st.sounds.at(-1);
     if (pitch?.of) asked.pitch = pitch.of[rnd() % pitch.of.length];
     if (sided) asked.sides = Array.isArray(left) ? [loud, loud] : [left, right];
