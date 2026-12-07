@@ -52,7 +52,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from oddmap import flight, flow, records, soundcalls  # noqa: E402
+from oddmap import flight, flow, records, soundcode  # noqa: E402
 from oddmap.disc import Disc  # noqa: E402
 from oddmap.fixed import FP, fpmul  # noqa: E402
 from oddmap.games import GAMES  # noqa: E402
@@ -146,8 +146,8 @@ class Console:
         self.m.stubs = stubs
 
     def gather(self, name):
-        handed = (soundcalls.HANDED[self.linked.key]["voice"].index("object") if name == "voice"
-                  else len(soundcalls.CALLS[self.linked.key].get(name) or soundcalls.PLAYERS.get(name) or ()))
+        handed = (soundcode.HANDED[self.linked.key]["voice"].index("object") if name == "voice"
+                  else len(soundcode.CALLS[self.linked.key].get(name) or soundcode.PLAYERS.get(name) or ()))
 
         def ask(m):
             self.asked.append((m.r32(self.frame), name, *(signed(v) for v in m.r[4:4 + handed])))
@@ -497,7 +497,7 @@ def main(argv=None):
         ap.error(f"no disc image: pass --disc or set ${env}")
     discs = [Disc(image) for image in images]
     linked = Linked.read(discs, args.game)
-    found, classes = soundcalls.tables(linked, soundcalls.HANDED[args.game])
+    found, classes = soundcode.tables(linked, soundcode.HANDED[args.game])
     voice = one({entry for (unit, entry) in classes["voice"].routines if unit == "EXE"}, "the voice's routine")
     places = sorted({256 * k // max(1, min(args.places, 256)) for k in range(max(1, min(args.places, 256)))})
     bursts = tables(linked, NAMES["burst"])

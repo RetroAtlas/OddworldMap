@@ -23,7 +23,7 @@ import math
 import re
 import struct
 
-from oddmap import objects, published, records, reverbcode, sequencer, sound, soundcalls, spu, voice, voicecode
+from oddmap import objects, published, records, reverbcode, sequencer, sound, soundcode, spu, voice, voicecode
 from oddmap.exe import Image, executable, one, stored
 from oddmap.paths import HERE, SITE
 
@@ -174,7 +174,7 @@ def note_of(calls, sid, asks):
 def class_tables(game_key, discs):
     """{a class's short name: its table as the discs hold it, at its
     length}, found in the game's linked code where the census finds it"""
-    return soundcalls.tables(objects.Linked.read(discs, game_key), soundcalls.HANDED[game_key])[1]
+    return soundcode.tables(objects.Linked.read(discs, game_key), soundcode.HANDED[game_key])[1]
 
 
 def census(game_key, game):

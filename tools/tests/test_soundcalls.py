@@ -15,10 +15,11 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).res
 
 import linked  # noqa: E402
 import sound_calls  # noqa: E402
-from oddmap import flow, objects, sound, soundcalls  # noqa: E402
+from oddmap import flow, objects, sound, soundcalls, soundcode  # noqa: E402
 from oddmap.exe import Image  # noqa: E402
 from oddmap.objects import Linked, Unit  # noqa: E402
-from oddmap.soundcalls import CALLS, HANDED, Census  # noqa: E402
+from oddmap.soundcalls import Census  # noqa: E402
+from oddmap.soundcode import CALLS, HANDED  # noqa: E402
 from linked import A0, A1, LOAD, OVERLAYS, V0, ZERO, routine  # noqa: E402
 from synthetic import jal, ori  # noqa: E402
 
@@ -46,8 +47,8 @@ class Routines(unittest.TestCase):
         struct.pack_into("<I", head, 0x18, LOAD)
         data = bytes(head) + text
         exe = Unit("EXE", Image(data))
-        return soundcalls.code(exe, linked.ROWS, linked.GAME["effect_row"], "AO",
-                               sound.sequences(data, linked.GAME["sequence_row"])), want
+        return soundcode.code(exe, linked.ROWS, linked.GAME["effect_row"], "AO",
+                              sound.sequences(data, linked.GAME["sequence_row"])), want
 
     def test_the_routines_that_play_an_effect_or_a_sequence_are_found_by_their_shape(self):
         code, want = self.found()
@@ -67,7 +68,7 @@ class Routines(unittest.TestCase):
             want["seqvolume"]: ("seqvolume", ("sequence", "left", "right"))})
         self.assertEqual((code.rows, code.width, code.sequences), (linked.ROWS, 20, ["OHM", "GUN", "WHISTLE1", "MYSTERY1"]))
         text, _want = linked.executable()
-        self.assertEqual(soundcalls.sequenced(Unit("EXE", Image(text, LOAD)), want["sequences"]), soundcalls.Sequenced(
+        self.assertEqual(soundcode.sequenced(Unit("EXE", Image(text, LOAD)), want["sequences"]), soundcode.Sequenced(
             want["loader"], want["kept"], want["seq"], want["seqsides"], want["seqstop"], want["seqvolume"]))
 
     def test_an_exoddus_call_ends_on_a_scale(self):
@@ -756,7 +757,7 @@ class Tool(unittest.TestCase):
                 mock.patch.object(sound_calls.Linked, "read", lambda discs, key: made or census()[0].linked), \
                 mock.patch.object(sound_calls, "held", lambda discs, linked: FILES), \
                 mock.patch.dict(sound_calls.os.environ, {"ODDWORLD_DISC_AO": ""}), \
-                mock.patch.dict(soundcalls.HANDED, {"AO": {}}), contextlib.redirect_stdout(out), \
+                mock.patch.dict(soundcode.HANDED, {"AO": {}}), contextlib.redirect_stdout(out), \
                 contextlib.redirect_stderr(out):
             sound_calls.main(["--game", "AO", *argv])
         return out.getvalue()

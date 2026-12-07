@@ -14,7 +14,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1])]
 from oddmap import sound, soundcalls  # noqa: E402
 from oddmap.games import GAMES, game_setup  # noqa: E402
 from oddmap.paths import HERE, SITE  # noqa: E402
-from oddmap.soundcalls import CALLS, HANDED, PLAYERS, SEQUENCED  # noqa: E402
+from oddmap.soundcode import CALLS, HANDED, PLAYERS, SEQUENCED  # noqa: E402
 
 
 class Committed(unittest.TestCase):

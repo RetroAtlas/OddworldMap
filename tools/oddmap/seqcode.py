@@ -8,7 +8,7 @@ import collections
 from oddmap import flow
 from oddmap.exe import argument, calls, end, entry, first_argument, one, references, words_loaded, A1
 from oddmap.objects import Unit
-from oddmap.soundcalls import sequenced
+from oddmap.soundcode import sequenced
 
 A2 = 6
 TICKING = 0x1000                    # the tick mode the game's start sets, the library's own count of blanks
@@ -58,7 +58,7 @@ def code(game, img, voices, table):
     voicecode.code finds of its voices and where its table of sequences
     lies.
 
-    The game's side is soundcalls.sequenced's: the loader of a level's
+    The game's side is soundcode.sequenced's: the loader of a level's
     sequences, whose first call is the hash it gives a record by its name,
     which makes one call, for the name's length, the word it keeps the
     table at, the two players, the game's stop and its change of a

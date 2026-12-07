@@ -40,7 +40,8 @@ from oddmap.fixed import s16, s32  # noqa: E402
 from oddmap.games import GAMES  # noqa: E402
 from oddmap.objects import RAM, Linked, Unit  # noqa: E402
 from oddmap.releases import load_releases, sha1_file  # noqa: E402
-from oddmap.soundcalls import SEQUENCED, Census  # noqa: E402
+from oddmap.soundcalls import Census  # noqa: E402
+from oddmap.soundcode import SEQUENCED  # noqa: E402
 
 OBJECT, OTHER = 0x801E0000, 0x801E8000  # the object that asks, and one that stands for the hero where it is not
 LIMIT = 200_000

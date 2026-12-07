@@ -26,7 +26,8 @@ from oddmap.games import GAMES  # noqa: E402
 from oddmap.objects import Linked  # noqa: E402
 from oddmap.paths import HERE  # noqa: E402
 from oddmap.releases import sha1_file  # noqa: E402
-from oddmap.soundcalls import HANDED, SEQUENCED, Census  # noqa: E402
+from oddmap.soundcalls import Census  # noqa: E402
+from oddmap.soundcode import HANDED, SEQUENCED  # noqa: E402
 from synthetic import lh, ori  # noqa: E402
 
 CLASSED = {short: HANDED["AO"][short] for short in ("voice", "slog")}
