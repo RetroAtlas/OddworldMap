@@ -590,6 +590,39 @@ test("soundcards: a bank the index says nothing of for a sound's call says nothi
   );
 });
 
+test("soundcards: a note with no row is voiced in the bank its call names from every place its type stands, heard through the bank of the place it is voiced as in, the level in view where it stands and else where most stand, and offered as no other recording", () => {
+  const hum = { bank: "BM", program: 0, note: 36, in: ["BM"], silent: [], recordings: [["BM"]] };
+  const sounds = { ...MADE, sounds: { ...MADE.sounds, "note/hum": hum }, unbuilt: {} };
+  const call = { call: "f@9", routine: "note", effect: "note/hum", volume: 90, hold: 60 };
+  const card = [{ id: "hum", label: "The hum", group: "Changing", calls: [call] }];
+  const levels = [level("A", 3), level("B", 1), level("D", 2)];
+  const voiced = (short) => cardSounds(card, sounds, levels, "Box", { short }, {});
+  assert.deepEqual(told(voiced("B")), [["hum", "BM", null, null]]);
+  assert.deepEqual(
+    voiced("B").map(({ through, also }) => [through, also]),
+    [["BB", []]],
+  );
+  assert.deepEqual(told(voiced("C")), [["hum", "BM", "Level A", null]], "where most stand");
+  assert.equal(voiced("C")[0].through, "BA");
+  assert.deepEqual(told(voiced("D")), [["hum", "BM", null, null]], "where its rows key nothing");
+  const [
+    {
+      sounds: [noted],
+    },
+  ] = cardList("AO", "Box", voiced("D"));
+  assert.deepEqual(noted.request, { bank: "BM", calls: [call], through: "BD" });
+  const [
+    {
+      sounds: [ticked],
+    },
+  ] = cardList("AO", "Box", cardSounds(TICK, sounds, levels, "Box", { short: "A" }, {}));
+  assert.deepEqual(
+    ticked.request,
+    { bank: "BA", calls: TICK[0].calls },
+    "a row's, through its own",
+  );
+});
+
 test("soundcards: a sound with a call whose effect the index carries nothing of is said to want the page reloaded, an index older than the catalogue, with no button", () => {
   const sounds = {
     levels: { AA: { bank: "BA" } },

@@ -35,7 +35,7 @@ class PortLiterals(Literals):
     MADE = 6                        # the calls it makes of a row of its own, a game's key in hand
     # how often the test asks each thing a model answers: once more is a run for a test here to make
     ASKED = {"asked": 6, "askedSides": 2, "balance": 1, "bend": 1, "clamp": 2, "gain": 2, "keyed": 32,
-             "keyedNote": 5, "keyedSides": 6, "main": 1, "pitch": 12,
+             "keyedLone": 1, "keyedNote": 5, "keyedSides": 6, "main": 1, "pitch": 12,
              "rate": 1, "repitch": 12, "sides": 9, "sounded": 12, "thirds": 1}
 
     def toned(self, *given):
@@ -101,7 +101,7 @@ class PortLiterals(Literals):
                     "under(row).map((bank) => {const voices = keyed(sounds, effect, BANKS[sounds.game][bank], 0); "
                     "return JSON.stringify([effect, bank, voices.map((v) => told(sounds, v))]);}));")
         self.stands(self.law, 'const rows = (sounds) => Object.entries(sounds.sounds).filter(([id]) => '
-                    '!id.startsWith("seq/"));')
+                    '!/^(seq|note)\\//.test(id));')
         self.stands(self.law, 'assert.equal(createHash("sha1").update(lines.join("\\n")).digest("hex"), '
                     "LAW[sounds.game]);")
         for key in self.games:
@@ -122,6 +122,19 @@ class PortLiterals(Literals):
             lines = [js([bank, held, n, [self.told(voice) for voice in voice_trace.note(
                 tables, bank, *map(int, held.split("/")), *note)]])
                 for bank in tables.keys for held in tables.keys[bank] for n, note in enumerate(notes)]
+            self.stands(self.law, f'{key}: "{digest(lines)}"')
+
+    def test_the_digest_the_test_holds_every_note_with_no_row_every_bank_keys_to_is_of_its_game_s_model_s_voices(self):
+        lones = self.rows(self.law, "const LONES = ", ";", 5)
+        self.stands(self.law, "const lone = (sounds) => Object.entries(BANKS[sounds.game]).flatMap(([bank, held]) => "
+                    'Object.keys(held.keys).flatMap((key) => {const [program, note] = key.split("/").map(Number); '
+                    "return LONES.map(([volume, to], n) => {const voices = keyedLone(sounds, held, {program, note}, "
+                    "volume, to); return JSON.stringify([bank, key, n, voices.map((v) => told(sounds, v))]);});}));")
+        for key in self.games:
+            tables = self.games[key]
+            lines = [js([bank, held, n, [self.told(voice) for voice in voice_trace.lone(
+                tables, bank, *map(int, held.split("/")), volume, to)]])
+                for bank in tables.keys for held in tables.keys[bank] for n, (volume, to) in enumerate(lones)]
             self.stands(self.law, f'{key}: "{digest(lines)}"')
 
     def test_a_note_the_test_keys_at_no_velocity_or_volume_keys_as_the_model_keys_it(self):

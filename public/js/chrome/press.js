@@ -291,7 +291,8 @@ const halved = (sounds, asked) =>
     : { ...asked, volume: askedOf(sounds, asked.effect, asked.volume, true) };
 
 // what a press of a card's sound plays in the bank it is voiced in, by the bank's file: its bus's
-// level, the reverb it is heard through, and the voices of what it asks on one pool of the library's,
+// level, the reverb it is heard through, at the depth of the bank it sounds through where it names
+// one, and the voices of what it asks on one pool of the library's,
 // a row's call's at full scale, or at half where the call says so, as the camera's own screen hears
 // it, each to be drawn at its own pitch
 // and played at a rate of one, a held or re-keyed call's keyed off at its frames, a call made some
@@ -301,7 +302,7 @@ const halved = (sounds, asked) =>
 // holding its place in the pool; each voice of a body the press holds with the frames it sounds for
 export const pressVoices = (request, rnd, held = new Map()) => drained(voicing(request, rnd, held));
 
-function* voicing({ sounds, bank, calls: stated }, rnd, held) {
+function* voicing({ sounds, bank, calls: stated, through }, rnd, held) {
   const calls = stated.flatMap((call) => Array(call.pieces ?? 1).fill(call));
   const plays = pressed(calls, rnd).flatMap((asked, n) => {
     if (!sounds.sounds[asked.effect]?.in?.includes(bank.bank)) return [];
@@ -346,7 +347,7 @@ function* voicing({ sounds, bank, calls: stated }, rnd, held) {
         wet: v.reverb,
       });
     }
-  const reverb = pressReverb(sounds, bank?.bank);
+  const reverb = pressReverb(sounds, through ?? bank?.bank);
   return { level: PREVIEW_GAIN, main: gain(main(sounds.volume)), reverb, voices: voiced };
 }
 

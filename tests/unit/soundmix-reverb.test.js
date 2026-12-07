@@ -70,6 +70,16 @@ test("soundmix: a press is heard through its reverb at the shipped share, in eve
     }
 });
 
+test("soundmix: a press keyed in one bank that sounds through another is heard at the depth of the one it sounds through, in every bank of both games", () => {
+  for (const [game, sounds] of Object.entries(INDEXES)) {
+    const [keyed] = Object.values(FILES[game]);
+    for (const bank of Object.keys(FILES[game])) {
+      const press = pressVoices({ sounds, bank: keyed, calls: [], through: bank }, () => 0);
+      assert.deepEqual(press.reverb, pressReverb(sounds, bank, REVERB_GAIN), bank);
+    }
+  }
+});
+
 test("soundmix: a press is heard through no reverb at a share of none, nor where the index carries no preset or the levels that load its bank name no one depth", () => {
   for (const [game, sounds] of Object.entries(INDEXES))
     for (const bank of Object.keys(FILES[game]))

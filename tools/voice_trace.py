@@ -80,7 +80,7 @@ from oddmap import spu, voice  # noqa: E402
 from oddmap.games import GAMES  # noqa: E402
 from oddmap.paths import SITE  # noqa: E402
 from oddmap.sound import PROGRAMS, Bank, Effect, Header, Program, Tone  # noqa: E402
-from oddmap.sounds import FORMAT, SEQUENCE  # noqa: E402
+from oddmap.sounds import FORMAT, NOTE, SEQUENCE  # noqa: E402
 
 GRID = 4                            # the frames to a sample the viewer draws a body at
 WHOLE = 127                         # a volume that lowers nothing
@@ -93,7 +93,7 @@ def committed(game_key):
     """the tables the viewer ships for a game: its main volume, each sound's
     row with the tones its index and its banks' files have it key by bank,
     none in a bank it is silent in, and every body its banks' files name, a
-    sequence being no row; each bank's tones by the program and note that
+    sequence and a note being no row; each bank's tones by the program and note that
     key them, as its file lists them; and the words of the executable's
     around the pitch table its tones read, by place. The index and every
     bank's file are to say they are the game's, and a file the bank its
@@ -111,7 +111,7 @@ def committed(game_key):
         banks[name] = held
     effects = {}
     for word, held in doc["sounds"].items():
-        if SEQUENCE.fullmatch(word):
+        if SEQUENCE.fullmatch(word) or NOTE.fullmatch(word):
             continue
         row = Effect(word, *(held[field] for field in Effect._fields[1:]))
         key = f"{row.program}/{row.note}"
@@ -186,6 +186,21 @@ def note(tables, name, program, key, velocity, pan, channel, left, right, finer=
     world = voice.World(tables.game, (), 0, tables.around)
     world.open(bank(row, ()))
     mask = world.key_on_note(0, world.open(bank(row, toned)), program, key, velocity, pan, channel, left, right)
+    return [{"file": toned[keyed.slot]["file"], "pitch": keyed.pitch, "left": keyed.left, "right": keyed.right,
+             "adsr1": keyed.adsr1, "adsr2": keyed.adsr2, "reverb": bool(world.reverb >> index & 1),
+             "priority": keyed.priority, **played(keyed, tables.volume, finer)}
+            for index, keyed in enumerate(world.voices) if mask > 0 and mask >> index & 1]
+
+
+def lone(tables, name, program, key, volume, to=None, finer=GRID):
+    """the voices the game's player of a note with no row keys of a program's note in a bank, in the key-on's
+    order, at a volume and changed to a pitch, or to none, as the bank's file lists the tones its program and
+    note key, the bank opened first as the game's loader opens the one the player keys in, in a library that
+    sounds nothing else"""
+    toned = tables.keys[name].get(f"{program}/{key}", [])
+    world = Rolled(tables.game, to, tables.around)
+    world.open(bank(Effect("", 0, program, key, 0, 0, 0), toned))
+    mask = world.play_note(0, program, key, volume, *(NONE if to is None else ROLLED))
     return [{"file": toned[keyed.slot]["file"], "pitch": keyed.pitch, "left": keyed.left, "right": keyed.right,
              "adsr1": keyed.adsr1, "adsr2": keyed.adsr2, "reverb": bool(world.reverb >> index & 1),
              "priority": keyed.priority, **played(keyed, tables.volume, finer)}

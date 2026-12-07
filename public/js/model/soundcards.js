@@ -208,6 +208,15 @@ function keys(entry, sounds, bank) {
   return held.includes(null) ? null : held.includes(true);
 }
 
+// a place as an entry keys its sound there: a note in the bank its call names, heard through the
+// place's, and else in the place's
+function keyedIn(entry, sounds) {
+  const [own] = entry.calls
+    .flatMap(effectsOf)
+    .flatMap((effect) => sounds.sounds[effect]?.bank ?? []);
+  return own ? (p) => ({ ...p, bank: own, through: p.bank }) : (p) => p;
+}
+
 const BYTES = Array.from({ length: 256 }, (_, b) => b);
 
 // the dice's bytes landing a call's pick on an effect given, null for a wide roll
@@ -270,7 +279,7 @@ export function cardSounds(entries, sounds, levels, type, lvl, path, stand = nul
     if (entry.pending) return { ...none, unplayed: "later" };
     if (entry.calls.flatMap(effectsOf).some((effect) => !sounds.sounds[effect]))
       return { ...none, unplayed: "updated" };
-    const places = placesOf(levels, sounds, type, entry, stand);
+    const places = placesOf(levels, sounds, type, entry, stand).map(keyedIn(entry, sounds));
     const here = places.find((p) => p.key === key) ?? null;
     const voice = voicing(entry.calls, record);
     const held = (p) => (voice ? voiced(heldIn(entry, p.key), voice) : heldIn(entry, p.key));
@@ -300,6 +309,7 @@ export function cardSounds(entries, sounds, levels, type, lvl, path, stand = nul
       alike,
       calls: held(at),
       bank: at.bank,
+      ...("through" in at && { through: at.through }),
       as: at === here ? null : named(at),
       silent: silent ? here.name : null,
       hushed: hushed && { ...hushed, in: at === here ? here.name : named(at) },
@@ -458,7 +468,7 @@ export function cardList(game, type, offer, host = "card") {
       sounds: sounds.map((sound) => {
         const { id, label, as, silent, hushed, map, alike, quiet, calls, bank, also, unplayed } =
           sound;
-        const { voice } = sound;
+        const { voice, through } = sound;
         const title = wordsOf(calls);
         const like = alike && offer.find((other) => other.id === alike)?.label;
         const heard = [
@@ -486,7 +496,7 @@ export function cardList(game, type, offer, host = "card") {
                 ? []
                 : heard
           ).filter(Boolean),
-          request: unplayed ? null : { bank, calls },
+          request: unplayed ? null : { bank, calls, ...(through !== undefined && { through }) },
           also: also.map((other) => ({
             key: at(other.bank),
             label: `Also as in ${other.name}`,

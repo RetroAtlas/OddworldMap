@@ -11,6 +11,7 @@ import {
   blank,
   gain as gainOf,
   keyed,
+  keyedLone,
   keyedSides,
   main,
   pool,
@@ -20,6 +21,7 @@ import {
 import { drawX, drawY, worldX, worldY } from "../model/geometry.js";
 import { cellAt } from "../model/model.js";
 import { UNPLAYED, soundless } from "../model/soundcards.js";
+import { soundId } from "../model/soundid.js";
 import { showing } from "../painter/artorder.js";
 import { buffer } from "../ui/audio.js";
 
@@ -173,14 +175,16 @@ export function asking(sounds, game, bank, types, held = null) {
 export const BLANKS = RATE / LOGIC_FPS; // the vertical blanks to a tick of the engine's
 export const BLANK = HERTZ / RATE; // the frames the SPU gives from one blank to the next
 
-// the voices to start for what a pass heard, by an index's rows and the tones a bank's file keys of
-// them
+// the voices to start for what a pass heard, by an index's rows and notes and the tones a bank's file
+// keys of them
 export function voices(heard, sounds, bank) {
   const out = [];
   for (const { record, effect, volume, sides, pitch } of heard)
     for (const voice of sides
       ? keyedSides(sounds, effect, bank, ...sides, pitch)
-      : keyed(sounds, effect, bank, volume, pitch))
+      : soundId(effect)?.kind === "note"
+        ? lone(sounds, effect, bank, volume, pitch)
+        : keyed(sounds, effect, bank, volume, pitch))
       out.push({
         record,
         file: voice.file,
@@ -193,6 +197,13 @@ export function voices(heard, sounds, bank) {
       });
   return out;
 }
+
+// the voices the player of a note with no row keys of a note an index carries in the bank its record
+// names, none of one it does not carry or in another bank
+const lone = (sounds, effect, bank, volume, pitch) =>
+  Object.hasOwn(sounds.sounds, effect) && bank?.bank === sounds.sounds[effect].bank
+    ? keyedLone(sounds, bank, sounds.sounds[effect], volume, pitch)
+    : [];
 
 // a body's bytes as what a voice of it plays: its grid, at the rate the SPU gives its frames
 export const bodyBuffer = (bytes) => buffer(grid(bytes, SOUND_GRID), HERTZ);

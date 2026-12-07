@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import {
   pressFrames,
+  pressReverb,
   pressSequence,
   pressTold,
   pressVoices,
@@ -12,7 +13,15 @@ import {
 import { voices } from "../../public/js/chrome/soundmix.js";
 import { LOGIC_FPS, PREVIEW_GAIN } from "../../public/js/config.js";
 import { HERTZ, heard, lasting } from "../../public/js/engine/spu.js";
-import { asked, askedSides, keyedSides, sounded, tones } from "../../public/js/engine/voice.js";
+import {
+  asked,
+  askedSides,
+  keyed,
+  keyedLone,
+  keyedSides,
+  sounded,
+  tones,
+} from "../../public/js/engine/voice.js";
 import { isDemoPath } from "../../public/js/model/demo.js";
 import { bankOf, effectsOf } from "../../public/js/model/soundcards.js";
 
@@ -546,6 +555,45 @@ test("soundmix: a press of a call at two sides plays what the player at two side
       [0, 4],
     ].map((dice) => pressed(said, rolls(dice)).map((c) => [c.volume, c.pitch])),
     [[[115, 456]], [[127, 584]], [[110, 200]]],
+  );
+});
+
+test("soundmix: a press of a call of the player of a note with no row plays what that player keys of its note in the bank its record names and in no other, its volume held from 10 where Exoddus's mono player holds one from 1, keyed off at its hold and heard at the depth of the bank it sounds through", () => {
+  const bank = BANKS.AE.MINES;
+  const { program, note } = INDEXES.AE.sounds.LCDScreen;
+  const hum = { bank: "MINES", program, note, in: ["MINES"], silent: [], recordings: [["MINES"]] };
+  const sounds = { ...INDEXES.AE, sounds: { ...INDEXES.AE.sounds, "note/hum": hum } };
+  const call = { call: "f@8", routine: "note", effect: "note/hum", volume: 3, hold: 60 };
+  assert.deepEqual(pressed([call], rolls([0])), [
+    { effect: "note/hum", tick: 0, volume: 3, pitch: null },
+  ]);
+  const request = { sounds, bank, calls: [call], through: "BARRACKS" };
+  const press = pressVoices(request, rolls([0]));
+  const want = keyedLone(sounds, bank, hum, 3);
+  assert.ok(want.length > 0);
+  assert.deepEqual(
+    press.voices.map((v) => [v.file, v.pitch, v.left, v.right, v.off]),
+    want.map((v) => {
+      const { left, right } = sounded(v, sounds.volume);
+      return [v.file, v.pitch, left, right, (60 * HERTZ) / LOGIC_FPS];
+    }),
+  );
+  const [mono] = keyed(sounds, "LCDScreen", bank, 3);
+  assert.ok(press.voices[0].left > sounded(mono, sounds.volume).left, "the mono player's at 3");
+  const unheld = { effect: "note/none", volume: 90, pitch: null };
+  assert.deepEqual(voices([unheld], sounds, bank), [], "a note the index does not carry");
+  const heard = { effect: "note/hum", volume: 3, pitch: null };
+  assert.deepEqual(
+    voices([heard], sounds, BANKS.AE.FEECO),
+    [],
+    "in a bank keying its note, not its own",
+  );
+  assert.deepEqual(press.reverb, pressReverb(sounds, "BARRACKS"));
+  assert.notDeepEqual(press.reverb, pressReverb(sounds, "MINES"));
+  assert.deepEqual(
+    pressVoices({ ...request, through: undefined }, rolls([0])).reverb,
+    pressReverb(sounds, "MINES"),
+    "its own bank's, where it sounds through no other",
   );
 });
 

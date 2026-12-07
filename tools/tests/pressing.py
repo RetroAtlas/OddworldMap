@@ -118,19 +118,22 @@ class Library(voice.World):
         return self.to
 
 
-ROWS, NOTES = 2, 1                  # the numbers a press opens a row's bank and a note's under
+ROWS, NOTES = 2, 1                  # the numbers a press opens a row's bank and a sequence's note's under
+LONE = 0                            # the number it opens a note with no row's under, as the game's loader does
 
 
 def press(game, plays, bodies=None, around=()):
     """[[(a voice's file, pitch, sides, envelope words, reverb, start, key-off, cut, and the frames it is drawn
     for)] of each call] of a press in a bank, on one library of the model's, each call made at its blank: a row
     called through the game's player at its volume or its two sides, for an object at half scale where it says
-    so, and the pitch the press settles, its tones
+    so, and the pitch the press settles, or a note with no row through the game's player of one at its volume
+    and that pitch, its tones
     keyed there and keyed off at its hold, or a sequence started there at its volumes under a kind of its own,
     the order it is called in, each tone of each note a key-on of its own at the blank the sequencer keys it at,
     keyed off at its note's key-off or the sequence's; the sequences already playing ticked at a blank ahead of
     the calls made at it, a pitch off the pitch table read at the words around it given. A call is a dict: a
-    row's `row`, `tones`, `volume`, `pitch`, `sides` and `half`, its `at` and `off_at` in blanks, or a sequence's `body`,
+    row's `row`, `tones`, `volume`, `pitch`, `sides` and `half`, its `at` and `off_at` in blanks, a note with no
+    row's `lone`, its program and note as a row, `tones`, `volume`, `pitch`, `at` and `off_at`, or a sequence's `body`,
     `sides`, `repeat`, `hold`, `keys` and `at`, its notes keying the tones `keys` lists for their program and
     note"""
     bodies = bodies or {}
@@ -192,6 +195,16 @@ def press(game, plays, bodies=None, around=()):
                 world.key_off(one["place"])
         for n, one in enumerate(plays):
             if one["at"] != at:
+                continue
+            if "lone" in one:
+                row, tones = one["lone"], one["tones"]
+                world.to, world.given = one["pitch"], []
+                world.banks[LONE] = voice_trace.bank(row, tones)
+                ends = voice_trace.NONE if one["pitch"] is None else voice_trace.ROLLED
+                world.play_note(LONE, row.program, row.note, one["volume"], *ends)
+                for place in world.given:
+                    if place is not None:
+                        key_on(n, tones[world.voices[place].slot]["file"], place, at, one["off_at"])
                 continue
             if "row" in one:
                 row, tones = one["row"], one["tones"]

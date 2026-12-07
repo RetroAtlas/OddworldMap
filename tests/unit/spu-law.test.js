@@ -11,6 +11,7 @@ import {
   clamp,
   gain,
   keyed,
+  keyedLone,
   keyedNote,
   keyedSides,
   main,
@@ -359,8 +360,8 @@ const swept = (sounds) =>
       return JSON.stringify([effect, bank, voices.map((v) => told(sounds, v))]);
     }),
   );
-// an index's sounds that are rows, a sequence being none
-const rows = (sounds) => Object.entries(sounds.sounds).filter(([id]) => !id.startsWith("seq/"));
+// an index's sounds that are rows, a sequence and a note with no row being none
+const rows = (sounds) => Object.entries(sounds.sounds).filter(([id]) => !/^(seq|note)\//.test(id));
 const LAW = {
   AO: "d56475e4928b1d75d0271c4b387a66779f3b14ce",
   AE: "72ae6124930fba5db6626c8311ec16635c225a45",
@@ -430,6 +431,42 @@ test("spu: every program and note a bank's file keys is keyed as a sequence's no
     const lines = noted(sounds);
     assert.ok(lines.length > 100, sounds.game);
     assert.equal(createHash("sha1").update(lines.join("\n")).digest("hex"), NOTED[sounds.game]);
+  }
+});
+
+// calls of the player of a note with no row: [the volume it is handed, the pitch its voices are
+// changed to], a volume under the least it holds, one past sixteen bits and one under none among them,
+// at no pitch, at one of 0 and three semitones and an octave up
+const LONES = [
+  [90, null],
+  [70, 0],
+  [3, null],
+  [0x10050, 384],
+  [-1, 1536],
+];
+// every program and note a bank's file keys, in every bank of an index, keyed by the player of a note
+// with no row at each of the calls above, a line each: the bank, the program and note, which call, and
+// the voices it keys, told as above
+const lone = (sounds) =>
+  Object.entries(BANKS[sounds.game]).flatMap(([bank, held]) =>
+    Object.keys(held.keys).flatMap((key) => {
+      const [program, note] = key.split("/").map(Number);
+      return LONES.map(([volume, to], n) => {
+        const voices = keyedLone(sounds, held, { program, note }, volume, to);
+        return JSON.stringify([bank, key, n, voices.map((v) => told(sounds, v))]);
+      });
+    }),
+  );
+const LONE = {
+  AO: "6ea74bd0eec9e204ff54ac305e0a873f4ec758be",
+  AE: "71534aacd297f91735c8e8e9f688eaef1d3a41bd",
+};
+
+test("spu: every program and note a bank's file keys is keyed as a note with no row by its own game's law, its volume held from 10 in both and read by its low sixteen bits, as a digest of a line a call", () => {
+  for (const sounds of [AO, AE]) {
+    const lines = lone(sounds);
+    assert.ok(lines.length > 100, sounds.game);
+    assert.equal(createHash("sha1").update(lines.join("\n")).digest("hex"), LONE[sounds.game]);
   }
 });
 

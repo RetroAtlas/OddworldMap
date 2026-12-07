@@ -1,5 +1,5 @@
-// How each game voices an effect's row and a sequence's note, which voice of the library's a tone is
-// given, and what a browser plays of a voice.
+// How each game voices an effect's row, a note with no row and a sequence's note, which voice of the
+// library's a tone is given, and what a browser plays of a voice.
 
 import { SOUND_GRID } from "../config.js";
 import { FASTEST, HERTZ } from "./spu.js";
@@ -185,6 +185,13 @@ export function keyedSides(sounds, effect, bank, left, right, to = null) {
   if (!Object.hasOwn(sounds.sounds, effect)) return [];
   const held = balance(clamp(s16(left)), clamp(s16(right)));
   return voiced(sounds, sounds.sounds[effect], bank, held, to);
+}
+
+// the voices the player of a note with no row keys of it in a bank, its volume held from 10 in both
+export function keyedLone(sounds, bank, { program, note }, volume, to = null) {
+  build(sounds.game);
+  const side = clamp(s16(volume));
+  return voiced(sounds, { program, note }, bank, balance(side, side), to);
 }
 
 // the voices the library's key-on of a sequence's note keys in a bank of an index's game, by the

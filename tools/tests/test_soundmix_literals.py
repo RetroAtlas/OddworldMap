@@ -20,6 +20,7 @@ import voice_trace  # noqa: E402
 from literals import LONGEST, Literals, digest, js, lasting, tones  # noqa: E402
 from oddmap import sequencer, sounds, spu, voice  # noqa: E402
 from oddmap.paths import ROOT  # noqa: E402
+from oddmap.sound import Effect  # noqa: E402
 
 TICKS = 30                          # the engine's ticks a second, which a held call's frames count
 SETTLED = 32                        # the frames by which a tone the map plays has its envelope come to rest
@@ -307,8 +308,8 @@ class PortLiterals(Literals):
     @classmethod
     def voiced(cls, game, bank, asked, calls):
         """the voices a press of an entry's calls plays in a bank on one library, as the test writes them: a row's
-        call's at full scale, or at half where the call says so, as the camera's own screen hears it, a held or
-        re-keyed one's keyed off at its frames,
+        call's at full scale, or at half where the call says so, as the camera's own screen hears it, and a note's
+        with no row, a held or re-keyed one's keyed off at its frames,
         and a sequence's, none keyed at a pitch of none or too slow to fall silent within the press's minute and
         none of a call whose effect the index does not carry in the bank"""
         tables, shipped = cls.games[game], cls.index(game)["sounds"]
@@ -325,15 +326,20 @@ class PortLiterals(Literals):
                               "hold": call.get("hold"), "keys": tables.keys[bank]})
                 continue
             keyed = call["hold"] if isinstance(call.get("hold"), int) else call.get("rekey")
+            off_at = None if keyed is None else at + keyed * pressing.BLANKS
+            if sounds.NOTE.fullmatch(effect):
+                program, note = shipped[effect]["program"], shipped[effect]["note"]
+                plays.append({"at": at, "off_at": off_at, "lone": Effect(effect, 0, program, note, 0, 0, 0),
+                              "tones": tables.keys[bank][f"{program}/{note}"], "volume": volume, "pitch": pitch})
+                continue
             row, banks = tables.effects[effect]
-            plays.append({"at": at, "off_at": None if keyed is None else at + keyed * pressing.BLANKS, "row": row,
-                          "tones": banks[bank], "volume": volume, "pitch": pitch, "sides": sides,
-                          "half": call.get("half", False)})
+            plays.append({"at": at, "off_at": off_at, "row": row, "tones": banks[bank], "volume": volume,
+                          "pitch": pitch, "sides": sides, "half": call.get("half", False)})
         over = voice.gain(voice.main(tables.volume))
         out = []
         for play, voices in zip(plays, pressing.press(game, plays, bodies, tables.around)):
             for file, pitch, left, right, adsr1, adsr2, reverb, start, off, cut, frames in voices:
-                rowed = "row" in play
+                rowed = "row" in play or "lone" in play
                 if not pitch or frames is not None and start + frames > LONGEST:
                     continue
                 out.append([file, pitch, adsr1, adsr2, off, ("voice", file, pitch, adsr1, adsr2, off, frames),
@@ -436,6 +442,19 @@ class PortLiterals(Literals):
         self.assertIsNone(lasting(body, 0x1000, self.hum["adsr1"], word))
         self.assertEqual(pressing.lasting(body, 0x1000, self.hum["adsr1"], word, off), frames)
         self.assertIsNone(pressing.lasting(body, 0x1000, self.hum["adsr1"], word))
+
+    def test_the_reference_presses_a_note_with_no_row_as_the_model_s_player_keys_it_and_keys_it_off_at_its_hold(self):
+        tables = self.games["AE"]
+        row = tables.effects["LCDScreen"][0]
+        tones = tables.keys["MINES"][f"{row.program}/{row.note}"]
+        for volume, pitch in ((3, None), (90, 16)):
+            play = {"at": 0, "off_at": 60 * pressing.BLANKS, "lone": row, "tones": tones, "volume": volume,
+                    "pitch": pitch}
+            (voices,) = pressing.press("AE", [play], {}, tables.around)
+            keyed = voice_trace.lone(tables, "MINES", row.program, row.note, volume, pitch)
+            self.assertEqual([line[:6] for line in voices], [[held[part] for part in (
+                "file", "pitch", "left", "right", "adsr1", "adsr2")] for held in keyed], (volume, pitch))
+            self.assertEqual({line[8] for line in voices}, {60 * pressing.BLANKS * pressing.BLANK})
 
     def test_the_reference_counts_a_voice_s_frames_off_its_envelope_s_steps_as_the_walk_counts_them_one_by_one(self):
         keys = self.games["AO"].keys["E1SNDFX"]

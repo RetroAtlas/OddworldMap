@@ -184,6 +184,27 @@ class Trace(unittest.TestCase):
         self.assertEqual(told("AO", 100, 64, 127, 127, 127, note=61), [])
         self.assertEqual(voice_trace.note(keyed, "ONE", 5, 60, 100, 64, 127, 127, 127, finer=2)[0]["rate"], 2.0)
 
+    def test_a_note_with_no_row_is_its_player_s_key_on_in_the_bank_opened_first_its_volume_held_from_10_in_both(self):
+        keyed = voice_trace.Tables("AO", 100, {"Bell": (ROW, {"ONE": ONE})}, {}, {"ONE": {"5/60": ONE}})
+
+        def lone(game, volume, to=None, note=60):
+            return voice_trace.lone(keyed._replace(game=game), "ONE", 5, note, volume, to)
+
+        def called(game, volume, to=None):
+            return voice_trace.call(keyed._replace(game=game), "Bell", "ONE", volume, to)
+        self.assertEqual(lone("AO", 50), [PLAIN, OTHER])
+        for game in ("AO", "AE"):
+            with self.subTest(game=game):
+                for to in (None, 0, 16, -40):
+                    self.assertEqual(lone(game, 50, to), called(game, 50, to), "the mono player's at a volume it keeps")
+                self.assertEqual(lone(game, 3), lone(game, 10), "a volume held from 10")
+                self.assertEqual(lone(game, 0x10032), lone(game, 50), "read by its low sixteen bits")
+                self.assertEqual(lone(game, 200), lone(game, 127))
+                self.assertEqual(lone(game, 50, note=61), [])
+        self.assertNotEqual(lone("AE", 3), called("AE", 3), "where Exoddus's mono player keeps a volume from 1")
+        self.assertEqual(lone("AO", 3), called("AO", 3), "as Oddysee's holds one from 10")
+        self.assertEqual(voice_trace.lone(keyed, "ONE", 5, 60, 50, finer=2)[0]["rate"], 2.0)
+
     def test_a_note_read_off_the_pitch_table_keys_at_the_word_the_index_carries_there_and_none_is_refused(self):
         low = [tone("sounds/zz/a.vb", centre=127)]
         keyed = voice_trace.Tables("AO", 100, {}, {}, {"ONE": {"5/0": low}}, {-112: 0x1234})
@@ -278,7 +299,7 @@ class Trace(unittest.TestCase):
         shipped = voice_trace.committed("AO")
         index = json.loads((voice_trace.SITE / "sounds_ao.json").read_text())
         self.assertEqual((shipped.game, shipped.volume, list(shipped.effects)),
-                         ("AO", 127, [sid for sid in index["sounds"] if not sid.startswith("seq/")]))
+                         ("AO", 127, [sid for sid in index["sounds"] if not sid.startswith(("seq/", "note/"))]))
         row, banks = shipped.effects["HintFly"]
         self.assertEqual(row, Effect("HintFly", 0, 27, 60, 50, -127, 127))
         self.assertEqual((len(banks), banks["D2ENDER"], len(banks["E1SNDFX"])), (7, [], 1))
@@ -422,6 +443,10 @@ class Trace(unittest.TestCase):
             (Path(bare) / "sounds_ao.json").write_text(json.dumps({**index, "game": "AO", "sounds": {"seq/GUN": tune}}))
             self.assertEqual(voice_trace.committed("AO"), voice_trace.Tables("AO", 100, {}, {}),
                              "a sequence is no row")
+            hum = {"bank": "MONK", "program": 0, "note": 36, "in": [], "silent": [], "recordings": []}
+            (Path(bare) / "sounds_ao.json").write_text(json.dumps({**index, "game": "AO", "sounds": {"note/hum": hum}}))
+            self.assertEqual(voice_trace.committed("AO"), voice_trace.Tables("AO", 100, {}, {}),
+                             "nor a note with no row")
             (Path(bare) / "sounds_ao.json").write_text(json.dumps({**index, "game": "AO", "around": {"-112": 4660}}))
             self.assertEqual(voice_trace.committed("AO").around, {-112: 4660}, "the words about the table by place")
 
