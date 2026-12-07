@@ -21,6 +21,7 @@ from oddmap.games import GAMES, game_setup  # noqa: E402
 from oddmap.paths import SITE  # noqa: E402
 
 MAIN = ("plain", "pitched", "sided", "camera")
+PLAYED = ("mono", "stereo")
 SEQUENCED = ("seq", "seqsides", "seqvolume")
 NOTED = ("note",)           # the player of a note with no row
 OWN = 0x7FFF                # an end of the pitch a player is handed that asks for its row's own
@@ -33,7 +34,7 @@ def runs(calls):
     one frame"""
     out = []
     for call in calls:
-        if call["routine"] in MAIN + SEQUENCED + NOTED:
+        if call["routine"] in MAIN + PLAYED + SEQUENCED + NOTED:
             continue
         key = (call["call"], json.dumps(call["word"]), json.dumps(call.get("given", {}), sort_keys=True),
                call.get("tick", 0))

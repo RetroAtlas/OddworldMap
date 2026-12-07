@@ -402,6 +402,63 @@ function noted(s, row, untold) {
   return orders.some((taken) => isDeepStrictEqual(taken, order));
 }
 
+// the classes' tables, by game and short name, each row's volume and the two ends of its own pitch
+const CLASSES = Object.fromEntries(
+  ["AO", "AE"].map((game) => [
+    game,
+    JSON.parse(
+      readFileSync(
+        new URL(`../../tools/data/sound_calls_${game.toLowerCase()}.json`, import.meta.url),
+        "utf8",
+      ),
+    ).classes,
+  ]),
+);
+const OWN = 32767; // an end of the pitch a player is handed that asks for its row's own end
+// a row by its id, its volume and the two ends of its own pitch: a class's row by its short name and place,
+// or the main table's by its word
+const rowOf = (game, id, effects) => {
+  const [, short, place] = /^([a-z]+)\/(\d+)$/.exec(id) ?? [];
+  return short ? CLASSES[game]?.[short]?.[Number(place)] : effects[id];
+};
+// whether a statement of a player's call is a row's: the row it is handed by its id, its volume or two
+// sides, one of 0 the row's own, and the ends of the pitch it rolls between, one of 32767 the row's own,
+// one way's values together where the row gives what its ways hand together, and its dice
+function played(s, row, effects, untold) {
+  const mine = rowOf(s.game, s.effect, effects);
+  if (!mine) return false;
+  // the mono player takes a volume of none for its row's own, and the player at two sides holds each
+  // side between 10 and 127
+  const loud = (v) =>
+    row.routine === "stereo" ? Math.min(Math.max(v, 10), 127) : v === 0 ? mine.volume : v;
+  const ends = (low, high) => [
+    low === OWN ? mine.pitch[0] : low,
+    high === OWN ? mine.pitch[1] : high,
+  ];
+  const pitched = ([low, high]) => (low === high ? low : [low, high]);
+  const sides = row.routine === "stereo" ? ["left", "right"] : ["volume"];
+  const ways = row.joint
+    ? row.joint.values.map((values) =>
+        Object.fromEntries(row.joint.of.map((w, k) => [w, values[k]])),
+      )
+    : [{}];
+  const fit = ways.some((way) => {
+    const at = (what) => oneOf(way[what] ?? row[what]);
+    return (
+      at("row").includes(s.effect) &&
+      sides.every((what) => at(what).some((v) => loud(v) === s[what])) &&
+      at("low").some((low) =>
+        at("high").some((high) => isDeepStrictEqual(pitched(ends(low, high)), s.pitch)),
+      )
+    );
+  });
+  if (!fit) return false;
+  const order = ordered(s.before ?? []);
+  const orders = "dice" in row ? row.dice : [[]];
+  if (orders === null) return untold && own(order, [row.row, row.volume, row.low, row.high]);
+  return orders.some((taken) => isDeepStrictEqual(taken, order));
+}
+
 // the calls that hand the player no pitch, which is then the effect's own row's
 const UNPITCHED = ["plain", "camera", "sided"];
 // the routines a brain's statement can be made through
@@ -524,6 +581,8 @@ export function fits(s, given, effects, untold = false) {
   if (["seq", "seqsides"].includes(s.routine))
     return row.routine === s.routine && sequenced(s, row, untold);
   if (s.routine === "note") return row.routine === "note" && noted(s, row, untold);
+  if (["mono", "stereo"].includes(s.routine))
+    return row.routine === s.routine && played(s, row, effects, untold);
   if (row.routine !== s.routine || !named(s, row)) return false;
   // a row's arithmetic of one roll, where a statement's roll is what it works out to at the roll's ends
   const reckoned = (what) =>

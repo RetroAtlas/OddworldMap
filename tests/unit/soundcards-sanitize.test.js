@@ -484,6 +484,38 @@ test("soundcards: the sanitizer keeps a call of a class's routine whole, its wor
   );
 });
 
+test("soundcards: the sanitizer keeps a call of a player whole, the row it plays, its sides or volume and its pitch, or drops the entry", () => {
+  const stereo = {
+    call: "f@8",
+    routine: "stereo",
+    effect: "scrab/8",
+    left: 110,
+    right: 110,
+    pitch: -1791,
+  };
+  const mono = { call: "f@9", routine: "mono", effect: "scrab/4", volume: 60, pitch: [-127, 127] };
+  const entry = (id, calls) => ({ ...ENTRY, id, label: id, calls });
+  const whole = { AO: { UXB: { sounds: [entry("played", [stereo, mono])] } } };
+  assert.deepEqual(sanitizeSoundCards(whole), whole);
+  const one = (call) => kept(entry("one", [call]), ENTRY);
+  for (const [call, why] of [
+    [{ ...stereo, word: 8 }, "a player handed a word"],
+    [{ ...stereo, given: { volume: 110 } }, "a player given"],
+    [{ ...stereo, left: undefined }, "one side"],
+    [{ ...stereo, volume: 110 }, "two sides and a volume"],
+    [{ ...stereo, left: [100, 110], right: [100, 110] }, "two sides rolled"],
+    [{ ...mono, volume: undefined }, "no volume"],
+    [{ ...mono, left: 60, right: 60 }, "the mono player at two sides"],
+    [{ ...stereo, pitch: { field: "voice_pitch", else: 0 } }, "a pitch a record's field holds"],
+    [{ ...stereo, half: true }, "at half scale"],
+    [{ ...mono, half: true }, "the mono player at half scale"],
+    [{ ...stereo, pitch: { from: [800, 1000], up: 100 } }, "a pitch rolled from its object's"],
+    [{ ...stereo, left: undefined, right: undefined, volume: 110 }, "a volume and no sides"],
+    [{ ...stereo, effect: "Scrab 8" }, "a row no sound's id"],
+  ])
+    assert.deepEqual(sanitizeSoundCards(one(call)), kept(ENTRY), why);
+});
+
 test("soundcards: the sanitizer keeps a call of a sequence's player whole, its sequence, the times it plays, a hold where it plays for good and its sides, and a class's call of a sequence with its times, or drops the entry", () => {
   const played = { call: "f@8", routine: "seq", effect: "seq/GUN", repeat: 1 };
   const looped = {

@@ -708,6 +708,78 @@ test("soundcalls: a call of a class's routine fits a row some of whose words its
   );
 });
 
+test("soundcalls: a call of a player fits a row by the row it is handed, its sides or volume and the ends of the pitch it rolls between, each the row's own where handed so, by one way's values together", () => {
+  const owners = ["MainMenuController: under update"];
+  const horned = {
+    owners,
+    routine: "stereo",
+    row: ["scrab/0", "scrab/8"],
+    left: [55, 110],
+    right: [55, 110],
+    low: 32767,
+    high: 32767,
+    joint: {
+      of: ["row", "left", "right"],
+      values: [
+        ["scrab/0", 55, 55],
+        ["scrab/8", 110, 110],
+      ],
+    },
+    dice: [[], ["roll(120, 450)"]],
+  };
+  const s = {
+    game: "AE",
+    object: "MainMenuController",
+    routine: "stereo",
+    effect: "scrab/8",
+    left: 110,
+    right: 110,
+    pitch: -1791,
+  };
+  const is = (statement, row, why) => assert.ok(fits(statement, row, {}), why);
+  const not = (statement, row, why) => assert.ok(!fits(statement, row, {}), why);
+  is(s, horned, "a row at the sides its way hands and its own pitch");
+  is({ ...s, effect: "scrab/0", left: 55, right: 55, pitch: 0 }, horned, "the other way's");
+  not({ ...s, left: 55, right: 55 }, horned, "one way's row at another's sides");
+  not({ ...s, pitch: 0 }, horned, "a pitch that is not the row's own");
+  not({ ...s, effect: "scrab/5", left: 90, right: 90, pitch: 0 }, horned, "a row it is handed not");
+  not({ ...s, routine: "mono" }, horned, "the other player");
+  not({ ...s, object: "Scrab" }, horned, "another object");
+  not({ ...s, before: [[0, 9]] }, horned, "dice its ways take not");
+  const spider = {
+    owners,
+    routine: "stereo",
+    row: ["paramite/0", "paramite/5"],
+    left: 127,
+    right: 127,
+    low: [64, 32767],
+    high: [64, 32767],
+    joint: {
+      of: ["row", "low", "high"],
+      values: [
+        ["paramite/0", 64, 64],
+        ["paramite/0", 32767, 32767],
+        ["paramite/5", 32767, 32767],
+      ],
+    },
+  };
+  const call = { ...s, effect: "paramite/0", left: 127, right: 127, pitch: 64 };
+  is(call, spider, "a row at the pitch its way hands");
+  is({ ...call, pitch: -520 }, spider, "and at its own");
+  not({ ...call, effect: "paramite/5" }, spider, "a row at another way's pitch");
+  const mono = { owners, routine: "mono", row: "scrab/4", volume: 0, low: 32767, high: 32767 };
+  const plain = { ...s, routine: "mono", effect: "scrab/4", left: undefined, right: undefined };
+  is(
+    { ...plain, volume: 60, pitch: [-127, 127] },
+    mono,
+    "a volume of 0 its row's own, and both its pitch's ends",
+  );
+  not({ ...plain, volume: 0, pitch: [-127, 127] }, mono, "a volume of none");
+  const apart = { ...horned, row: "scrab/8", left: 0, right: 90, joint: undefined, dice: [[]] };
+  is({ ...s, left: 10, right: 90 }, apart, "a side of none held at 10, the other its own");
+  not({ ...s, left: 10, right: 110 }, apart, "the other at the row's volume, which it reads not");
+});
+
 test("soundcalls: a call fits a row by the arithmetic it works out at what the statement's loads hold, the ends of a roll, quotients and remainders by numbers and the engine's 16.16 quotient and product among it, and a class's word a byte picks", () => {
   const health = "w[w[0x80082214]+0xf8]";
   const k = `(((0x10000 - ${health}) /. 9830) / 0x10000)`;

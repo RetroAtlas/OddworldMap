@@ -62,7 +62,7 @@ const loads = (v) =>
   Object.entries(v).every(([load, n]) => LOAD.test(load) && Number.isInteger(n));
 
 // the main table's calls for an effect, a sequence's players and the player of a note with no row;
-// any other routine is a class's
+// else a row's player or a class's
 const MAIN = ["plain", "pitched", "sided", "camera"];
 const SEQUENCED = ["seq", "seqsides"];
 const NOTED = "note";
@@ -155,14 +155,14 @@ function sanitizeCall(c) {
   if (direction !== undefined && !(routine === "camera" && sideways(direction))) return null;
   if (named !== undefined && !(word(named) && one)) return null;
   // a class's routine is handed a word, a roll of words or one a byte picks, and plays its rows through
-  // a player, at two sides that are one roll where its volume is rolled
-  const classed = !MAIN.includes(routine);
+  // a player, at two sides that are one roll where its volume is rolled; a player is handed its row
+  const classed = !MAIN.includes(routine) && !["mono", "stereo"].includes(routine);
   const listed = ends(said) ? said : pick(said) ? said.of : null;
   const words = byte(said) || (!!listed && listed.every(byte));
   if (classed ? !(CLASS.test(routine) && words) : said !== undefined) return null;
   if (also !== undefined && !(classed && handed(also))) return null;
   if (classed && sequence(effect) ? !times(repeat) || !repeat : repeat !== undefined) return null;
-  const sided = routine === "sided" || (classed && left !== undefined);
+  const sided = ["sided", "stereo"].includes(routine) || (classed && left !== undefined);
   const both = classed && ends(left) && ends(right) && left.every((v, k) => v === right[k]);
   if (
     sided
@@ -178,7 +178,7 @@ function sanitizeCall(c) {
   if (hold !== undefined && rekey !== undefined) return null;
   if (tick !== undefined && !span(tick)) return null;
   if (reads !== undefined && !loads(reads)) return null;
-  if (half !== undefined && !(half === true && !classed)) return null;
+  if (half !== undefined && !(half === true && MAIN.includes(routine))) return null;
   if (pieces !== undefined && !(Number.isInteger(pieces) && pieces > 1 && !classed)) return null;
   return {
     call,
