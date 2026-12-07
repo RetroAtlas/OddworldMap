@@ -16,10 +16,10 @@ SLTI, SLTIU = 10, 11                # the comparisons with a number
 ADDU, OR = 33, 37                   # the operations a register is copied by
 LH, LBU, LHU, SH, SW = 33, 36, 37, 41, 43     # the loads and stores a table or a word is told by
 
-Code = collections.namedtuple("Code", "table plain pitched sided camera mono stereo roll cursor enter change balance "
-                              "key_on banked key_off silence voice_off place_off stop tones allot assign noise pitch "
-                              "sides repitch pitches hush flush tick blank set_up count loader open send end event bank "
-                              "start main volumes levels kept changed pointers words")
+Code = collections.namedtuple("Code", "table plain pitched sided camera mono stereo note roll cursor enter change "
+                              "balance key_on banked key_off silence voice_off place_off stop tones allot assign noise "
+                              "pitch sides repitch pitches hush flush tick blank set_up count loader open send end "
+                              "event bank start main volumes levels kept changed pointers words")
 
 
 def _targets(img, start):
@@ -115,14 +115,15 @@ def code(game, exe, rows, fmt):
     make the same three calls: the roll of the dice calls nothing, the
     library's key-on makes one call and the change of pitch two, the one
     word they load is where the level's banks are listed, and the one half
-    the game's word for a varied pitch. The key-on's call is the routine
-    that makes a volume and a pan of two sides, and its one call the key-on
-    proper, which makes eight: the bank's set-up, which the change of pitch
-    calls too, the key-off of a note, the choice of tones, the allocator,
-    the sample and envelope, the noise, the pitch and the two sides. The
-    change of pitch's other call is its pitch, and the table of halves it
-    loads by an index, which the key-on's pitch loads too, is the pitch
-    table, held to the model's.
+    the game's word for a varied pitch. Of the key-on's other callers, the
+    one that rolls is the game's player of a note with no row. The key-on's
+    call is the routine that makes a volume and a pan of two sides, and its
+    one call the key-on proper, which makes eight: the bank's set-up, which
+    the change of pitch calls too, the key-off of a note, the choice of
+    tones, the allocator, the sample and envelope, the noise, the pitch and
+    the two sides. The change of pitch's other call is its pitch, and the
+    table of halves it loads by an index, which the key-on's pitch loads
+    too, is the pitch table, held to the model's.
 
     The key-off of a note makes two calls: the silencing of a voice of
     noise, which nothing else calls, and the key-off of a voice, which
@@ -189,6 +190,8 @@ def code(game, exe, rows, fmt):
     enter = one({target for target in made if len(calls(exe, target)) == 1},
                 "the library's key-on, a player's call that makes one")
     change = one(set(made) - {roll, enter}, "the change of pitch, a player's third call")
+    note = one({routine for routine in _makers(exe, enter) - {mono, stereo} if roll in _targets(exe, routine)},
+               "the player of a note with no row, the caller of the library's key-on besides the players that rolls")
     balance_ = _targets(exe, enter)[0]
     key_on = one(set(_targets(exe, balance_)), "the key-on proper, what the routine of the two sides calls")
     under = _targets(exe, key_on)
@@ -261,7 +264,7 @@ def code(game, exe, rows, fmt):
     if len(after) != 2:
         raise RuntimeError("the loading of a bank makes no two calls after its opening, to send and to wait")
     return Code(table=table, plain=plain, pitched=pitched, sided=sided, camera=camera, mono=mono, stereo=stereo,
-                roll=roll,
+                note=note, roll=roll,
                 cursor=one(bytes_loaded(exe, roll), "the dice's cursor, the byte the roll loads by name"),
                 enter=enter, change=change, balance=balance_, key_on=key_on, banked=banked, key_off=key_off,
                 silence=silence, voice_off=voice_off, place_off=place_off, stop=stop,

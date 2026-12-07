@@ -321,7 +321,7 @@ def opened(image, game_key):
     """a disc's reverb in a machine: (its executable's name, the reverb, the
     preset the start sets, the level records, the list of banks each
     names by its address, every bank of the disc's archives)"""
-    console, _, _, banks, _ = voice_verify.opened(image, game_key)
+    console, _, _, banks, *_ = voice_verify.opened(image, game_key)
     name, data = executable(Disc(image))
     exe = Image(data)
     found = reverbcode.code(exe, console.code)

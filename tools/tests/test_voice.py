@@ -264,6 +264,71 @@ class Players(unittest.TestCase):
         made.play_sides(HUM, 0, 300, 0, 0)
         self.assertEqual((words(made, 0)[:2], words(made, 1)[:2]), ((103, 0x3FFF), (26, 1073)))
 
+    def test_the_player_of_a_note_keys_its_bank_program_and_note_at_a_volume_held_between_10_and_127_and_none_too(self):
+        for volume, side in ((0, 101), (5, 101), (10, 101), (-3, 101), (126, 16126), (127, 0x3FFF), (300, 0x3FFF),
+                             (0x10000, 101), (0x10000 + 24, 585)):
+            made = world()
+            self.assertEqual((made.play_note(0, 2, 57, volume), words(made, 0)[:2]), (3, (side, side)), volume)
+
+    def test_the_player_of_a_note_rolls_where_an_end_is_not_none_in_its_low_sixteen_bits_and_takes_0x7fff_as_one(self):
+        made = world(9)
+        self.assertEqual((made.play_note(0, 2, 57, 24), made.cursor, words(made, 0), words(made, 1)),
+                         (3, 9, (585, 585, 861), (148, 38, 3469)))
+        made = world(9)
+        self.assertEqual((made.play_note(0, 2, 57, 24, 0x10000, 0x20000), made.cursor, words(made, 0)[2]), (3, 9, 861))
+        made = world(9)
+        self.assertEqual((made.play_note(0, 2, 57, 24, 300, 300), made.cursor, words(made, 0)[2], words(made, 1)[2]),
+                         (3, 9, 984, 3979))
+        made, plain = world(9), world(9)
+        made.play_note(0, 2, 57, 24, -127, 127)
+        plain.play(HUM, 24)
+        self.assertEqual((made.cursor, words(made, 0), words(made, 1)),
+                         (plain.cursor, words(plain, 0), words(plain, 1)))
+        made = world(9)
+        self.assertEqual((made.play_note(0, 2, 57, 24, 5, UNPITCHED), made.cursor, words(made, 0)[2]), (3, 11, 2444))
+        sharp = voice.World("AO", DICE)
+        sharp.open(BANK._replace(tones={**BANK.tones, 2: [FLY._replace(shift=255)] + BANK.tones[2][1:]}))
+        self.assertEqual((sharp.play_note(0, 2, 54, 24, 0x10000, 0), sharp.voices[0].pitch), (1, 764))
+        made = world(200)
+        self.assertEqual((made.play_note(0, 2, 57, 24, -0x8000, 0x7FFE), made.cursor, made.voices[0].pitch),
+                         (3, 202, 58880))
+
+    def test_the_player_of_a_note_hands_the_key_on_its_bank_above_its_program_and_changes_what_it_names(self):
+        made = voice.World("AO", DICE)
+        made.open(voice.made_up({0: (127, 64, 1, [dict()])}, (16,)))
+        made.open(BANK)
+        self.assertEqual((made.play_note(0, 0x102, 57, 24, 300, 300),
+                          [(held.bank, held.program, held.pitch) for held in made.voices[:2]]),
+                         (3, [(1, 2, 861), (1, 2, 3469)]))
+        self.assertEqual([world().play_note(number, program, 57, 24)
+                          for number, program in ((-1, 2), (0x10000, 2), (1, 2), (0, -1), (0, 0x200))],
+                         [-1, 3, -1, -1, -1])
+        made = world()
+        self.assertEqual((made.play_note(0, 2, 0x10000 + 57, 24, 300, 300),
+                          [(held.note, held.pitch) for held in made.voices[:2]]), (3, [(57, 984), (57, 3979)]))
+        for number, program, pitches in ((0x10001, 2, [984, 3979]), (1, 0x102, [861, 3469])):
+            made = voice.World("AO", DICE)
+            made.open(voice.made_up({0: (127, 64, 1, [dict()])}, (16,)))
+            made.open(BANK)
+            self.assertEqual((made.play_note(number, program, 57, 24, 300, 300),
+                              [held.pitch for held in made.voices[:2]]), (3, pitches), (number, program))
+
+    def test_the_player_of_a_note_answered_with_none_changes_every_voice_keyed_with_its_bank_program_and_note(self):
+        made = world()
+        made.play_note(0, 2, 57, 24)
+        made.blank([SOUNDING] * VOICES)
+        for held in made.voices:
+            held.on, held.level, held.priority = True, 1, 9
+        self.assertEqual(made.play_note(0, 2, 57, 24, 300, 300), -1)
+        self.assertEqual([(held.pitch, held.changed) for held in made.voices[:3]],
+                         [(984, {"pitch"}), (3979, {"pitch"}), (0, set())])
+
+    def test_the_player_of_a_note_neither_rolls_nor_changes_and_answers_nothing_where_the_varied_word_is_none(self):
+        made = world(9)
+        made.varied = 0
+        self.assertEqual((made.play_note(0, 2, 57, 24, -127, 127), made.cursor, words(made, 0)),
+                         (0, 9, (585, 585, 861)))
+
     def test_a_call_of_no_volume_for_an_object_at_half_scale_is_two_thirds_of_its_rows(self):
         for scale, volume, side in ((FP // 2, 0, 3656), (FP, 0, 8227), (0, 0, 8227), (FP + FP // 2, 0, 8227),
                                     (FP // 2, 12, 146), (FP // 2, 0x10000, 3656)):
@@ -734,6 +799,12 @@ class Exoddus(unittest.TestCase):
             self.assertEqual(words(made, 0)[:2], (side, side), volume)
         made = exoddus()
         self.assertEqual((made.play_sides(HUM, 5, 300, 0, 0), words(made, 0)[:2]), (3, (1300, 0x3FFF)))
+
+    def test_the_player_of_a_note_holds_a_volume_between_10_and_127_as_oddysees_does(self):
+        for volume, side in ((0, 1290), (1, 1290), (5, 1290), (126, 16254), (127, 0x3FFF), (0x10000, 1290),
+                             (0x10000 + 24, 3096)):
+            made = exoddus()
+            self.assertEqual((made.play_note(0, 2, 57, volume), words(made, 0)[:2]), (3, (side, side)), volume)
 
     def test_a_rows_volume_program_and_note_are_read_signed(self):
         for volume, side in ((200, 129), (128, 129), (127, 0x3FFF)):

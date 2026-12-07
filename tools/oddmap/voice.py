@@ -1,9 +1,10 @@
 """The PlayStation's voicing of an effect in Abe's Oddysee and in Abe's
 Exoddus: a model of a game's calls for an effect, of its players over a row
-of a table of effects and of the library beneath them, from the tones a note
-keys and the voice each is given to the words kept for the SPU's registers
-and what a vertical blank hands over. The two games link other builds of the
-sound library, and where the builds part the model takes the game.
+of a table of effects and of a note with no row and of the library beneath
+them, from the tones a note keys and the voice each is given to the words
+kept for the SPU's registers and what a vertical blank hands over. The two
+games link other builds of the sound library, and where the builds part the
+model takes the game.
 
 The model is the routines as the discs have them, which is not the decomp's
 PC code, and is right only as far as a disc's own code agrees with it. What
@@ -353,6 +354,28 @@ class World:
         and 127"""
         return self.keyed(row, clamp(s16(left)), clamp(s16(right)), low, high)
 
+    def play_note(self, number, program, note, volume, low=0, high=0):
+        """the game's player of a note with no row, in either game: the bank
+        by the number the library opened it under, handed the key-on above
+        the program, which a program past a byte runs into, and read there by
+        its low sixteen bits and signed, at a volume held between 10 and 127
+        for both sides, and then, where either end of its pitch is not none
+        in its low sixteen bits, each voice keyed changed in pitch by a roll
+        between them. The voices keyed, a bit each, or -1; where the game's
+        word for a varied pitch is none there is no roll and no change, and
+        the answer is nothing"""
+        word = (number << 8 | program) & M32
+        volume = clamp(s16(volume))
+        mask = self.key_on(s16(word >> 8), word & 0xFF, note, volume, volume)
+        if not self.varied:
+            return 0
+        if low & 0xFFFF or high & 0xFFFF:
+            semitones, fine = bend(s16(self.roll(s16(low), s16(high))))
+            for index in range(VOICES):
+                if mask >> index & 1:
+                    self.change(index, s16(number), s16(program), note, note + semitones, fine)
+        return mask
+
     def keyed(self, row, left, right, low, high):
         """a row keyed at two sides and then, where either end of its pitch
         is not zero, each voice keyed changed in pitch by a roll between
@@ -626,6 +649,13 @@ def by_hand(game, seed=1):
     player holds one to and past sixteen bits, at ends of a pitch that meet,
     lie the wrong way round, span 255, 256 and all of sixteen bits and reach
     the greatest and the least, and at every seventh pitch of two octaves;
+    the game's player of a note with no row, of every program and of none,
+    of a bank not open and of the one opened first, at numbers past a byte,
+    past sixteen bits and under none, a program past a byte running into the
+    bank, at a note past sixteen bits and at volumes either side of what it
+    holds one to and past sixteen bits, at ends that meet, lie the wrong way
+    round, span 255 and 256, come to none in their low sixteen bits alone and
+    reach the greatest and the least, and at every 49th pitch of two octaves;
     the library's key-on at sides apart either way, of none, past a byte and
     past sixteen bits, at both of none, which keys a note off, and at every
     note; its change of pitch at a voice past the last, at one of another
@@ -652,12 +682,14 @@ def by_hand(game, seed=1):
     and of an effect's; voices stood by hand before a key-on of the three
     tones, at every mix of on and off, of levels and priorities that tie and
     do not and of ages either side of sixteen bits' sign, then all on at the
-    two highest levels, and all at the highest and no older than none, each
-    table's voices then stopped as the player answered or one keyed off by
-    its place; blanks of silence run past a round after a key-on at each of
-    its places; and each of the words the law reads beside a call set to
-    one, to more and to none, under both players, the call at two sides, the
-    library's key-on and its key-on of a sequence's note.
+    two highest levels, and all at the highest and no older than none, a
+    fourth of them keyed two tones by the player of a note with no row
+    first, each table's voices then stopped as the player answered or one
+    keyed off by its place; blanks of silence run past a round after a
+    key-on at each of its places; and each of the words the law reads beside
+    a call set to one, to more and to none, under both players, the call at
+    two sides, the library's key-on, its key-on of a sequence's note and the
+    player of a note with no row.
 
     Then what the builds read apart: rows of a volume and a note past 127
     through both players, the tones of the program made for it keyed at
@@ -731,6 +763,20 @@ def by_hand(game, seed=1):
         steps += [("blank", silence)] * (ROUND + 1)
     for at in range(-1536, 1537, 7):
         steps += [("play", pair, 100, at, at), ("blank", silence if at % 5 else levels())]
+    for number, program, note in ((1, 0, 61), (1, 1, 66), (1, 2, 1), (1, 3, 60), (1, 5, 30), (0, 0, 36), (0, 0, 35),
+                                  (2, 0, 60), (0x101, 0, 61), (0x10001, 1, 66), (-1, 0, 61), (0x8001, 0, 61),
+                                  (1, 0x100, 66), (1, 0x200, 66), (1, -1, 66), (1, 1, 0x10142), (1, 120, 60)):
+        for volume in (0, 1, QUIET - 1, QUIET, 64, LOUD - 1, LOUD, LOUD + 1, -3, 0x10032):
+            steps += [("play_note", number, program, note, volume, 0, 0), ("blank", levels())]
+        steps += [("blank", silence)] * (ROUND + 1)
+    for low, high in ((5, 5), (-5, -5), (300, -300), (0, 255), (0, 256), (-128, 127), (UNPITCHED, UNPITCHED),
+                      (0x10000, 0), (0, 0x10000), (0x10005, 5), (-0x8000, 0x7FFE), (1, 0), (0, -1)):
+        steps += [("play_note", 1, 1, 66, 90, low, high), ("play_note", 1, 0, 61, 100, low, high),
+                  ("play_note", 2, 0, 60, 90, low, high), ("play_note", 0x10001, 1, 66, 90, low, high),
+                  ("play_note", 1, 0x101, 66, 90, low, high), ("blank", levels())]
+    steps += [("blank", silence)] * (ROUND + 1)
+    for at in range(-1536, 1537, 49):
+        steps += [("play_note", 1, 1, 66, 100, at, at), ("blank", silence if at % 5 else levels())]
     for left, right in ((127, 127), (127, 10), (10, 127), (64, 65), (65, 64), (0, 50), (50, 0), (300, 7), (7, 300),
                         (0x7FFF, 1), (1, 0xFFFF), (255, 255), (256, 256), (0x14D, 0x14D), (1, 1), (0x10005, 9),
                         (9, 0x10005), (0, 0), (0x10000, 0x20000)):
@@ -784,8 +830,9 @@ def by_hand(game, seed=1):
             ((True,), (0xFFFF,), (5, 9), (0, 0, 0x8000, 0xFFFF, 1), 60),
             ((True,), (0xFFFF,), (5,), (0, 0x8000, 0xFFFF), 20)):
         for table in range(tables):
-            steps += stood(on, level, priority, age) + [("play", three, 100, -1, 1)]
-            steps += [("stop", None) if table % 2 else ("key_off", table % (VOICES + 2)), ("blank", levels())]
+            steps += stood(on, level, priority, age) + [("play_note", 1, 0, 61, 100, -1, 1)] * (table % 4 == 0)
+            steps += [("play", three, 100, -1, 1), ("stop", None) if table % 2 else ("key_off", table % (VOICES + 2)),
+                      ("blank", levels())]
     for place in range(ROUND):
         steps += [("blank", silence)] * (ROUND + 1 + place) + [("play", three, 100, 0, 0)]
     steps += [("blank", silence)] * (2 * ROUND)
@@ -796,7 +843,8 @@ def by_hand(game, seed=1):
             steps += [("word", word, value), ("play", three, 100, -1, 1), ("play", three, 100, 0, 0),
                       ("play_sides", pair, 30, 90, UNPITCHED, 0), ("play", past, 100, -1, 1),
                       ("effect_sides", 1, 91, -300, HALF), ("key_on", 1, 1, 66, 15, 106),
-                      ("key_on_note", 7, 1, 0, 60, 100, 20, 127, 90, 30), ("blank", levels())]
+                      ("key_on_note", 7, 1, 0, 60, 100, 20, 127, 90, 30), ("play_note", 1, 1, 66, 90, -1, 1),
+                      ("blank", levels())]
             steps += [("blank", silence)] * (ROUND + 1)
     apart = [Effect("", 0, 5, note, volume, low, high) for note, volume, low, high in
              ((30, 200, 0, 0), (60, 128, -40, 40), (150, 255, 0, 0), (200, 100, -3, 300), (255, 127, 0, 0))]
