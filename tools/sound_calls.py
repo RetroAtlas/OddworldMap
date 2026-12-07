@@ -58,7 +58,8 @@ def main(argv=None):
     ap.add_argument("--out", type=Path, default=HERE / "data", help="the directory to write the table in "
                     "(default tools/data)")
     ap.add_argument("--table", nargs=3, metavar=("CALL", "FIRST", "LAST"), help="print, in each unit linking a "
-                    "call whose word is read out of a table of the unit, the bytes it holds from FIRST to LAST, "
+                    "call whose word is read out of a table of the unit, the bytes it holds from FIRST to LAST, or "
+                    "for a word read through a pointer an object keeps the values from its FIRST place to its LAST, "
                     "and write nothing")
     ap.add_argument("--where", nargs="+", metavar="WORD", help="print where the calls of these objects or "
                     "effects lie, and write nothing")

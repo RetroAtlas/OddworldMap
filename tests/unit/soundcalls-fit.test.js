@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { SOUNDS } from "../../public/js/engine/brains.js";
-import { FIELDS, fits, oneOf } from "./soundrows.js";
+import { FIELDS, fits, oneOf, wordsOf } from "./soundrows.js";
 
 // how a sound stated in the terms of a game's call fits a row of the table of the game's own calls
 
@@ -669,6 +669,43 @@ test("soundcalls: a call of a class's routine fits a row by its word, all else i
       ),
       `${g}: a Mudokon answers at its voice pitch, read where the census reads it`,
     );
+});
+
+test("soundcalls: a call of a class's routine fits a row some of whose words its object holds or reads through a pointer it keeps only at a word the row stands for", () => {
+  const row = {
+    owners: ["Mudokon: under update"],
+    routine: "voice",
+    word: [3, 7, "u8(h[arg0+0x160])", "u8(h[overlay + computed])"],
+    volume: 0,
+    pitch: 0,
+    object: "arg0",
+    function: "c41b2b4505d4",
+    at: 596,
+  };
+  const said = (word) => ({
+    game: "AE",
+    object: "Mudokon",
+    routine: "voice",
+    word,
+    volume: 127,
+    pitch: 0,
+  });
+  assert.ok(fits(said(3), row, {}, true), "a word the row lists");
+  assert.ok(fits(said(18), row, {}, true), "one its object's code stores in the field it reads");
+  assert.ok(fits(said(19), row, {}, true), "one of the table its pointer points into");
+  assert.ok(!fits(said(9), row, {}, true), "one of none of those");
+  assert.ok(
+    !fits(said(19), { ...row, word: row.word.slice(0, 3) }, {}, true),
+    "the table's where none is read",
+  );
+  const alone = { ...row, word: [3, "u8(h[overlay + computed])"] };
+  assert.ok(fits(said(19), alone, {}, true), "one of the table where the row reads it alone");
+  assert.ok(!fits(said(9), alone, {}, true), "not one of none of those where it does");
+  assert.deepEqual(
+    wordsOf("AE", "c41b2b4505d4@596", row.word).sort((a, b) => a - b),
+    [3, 5, 7, 10, 12, 13, 18, 19, 20, 21, 22, 23, 24, 28, 255],
+    "the words it lists, the field's and the table's, none's -1 cut to a byte as the load is",
+  );
 });
 
 test("soundcalls: a call fits a row by the arithmetic it works out at what the statement's loads hold, the ends of a roll, quotients and remainders by numbers and the engine's 16.16 quotient and product among it, and a class's word a byte picks", () => {

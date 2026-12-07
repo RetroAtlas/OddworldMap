@@ -14,6 +14,7 @@ import {
   reckons,
   rollsTo,
   scaled,
+  wordsOf,
 } from "./soundrows.js";
 
 // the census's rows that no entry names, each by why or by the same call elsewhere in its code that one
@@ -198,8 +199,11 @@ test("soundcards.json: every value a census row an entry names lists, as its obj
     for (const [key, calls] of made) {
       const row = rows.get(key);
       for (const f of ["effect", "word", "volume", "pitch", "left", "right"]) {
-        const set = f === "word" && SET_TO[game]?.[key];
-        const listed = set ? set.words : (row.constructed?.[f] ?? row[f]);
+        const words = f === "word" && row.word !== undefined && wordsOf(game, key, row.word);
+        const listed =
+          words && (Array.isArray(row.word) || words.length > 1)
+            ? words
+            : (row.constructed?.[f] ?? row[f]);
         if (!Array.isArray(listed)) continue;
         for (const v of listed) {
           // a class's routine is handed its word, volume and pitch, a record's field where its object

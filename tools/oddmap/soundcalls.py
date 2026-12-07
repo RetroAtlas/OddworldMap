@@ -9,8 +9,10 @@ A call is told apart by the words of the routine it lies in, what linking
 moves masked, and by its place in them, so that a routine linked into many
 overlays is one row naming them."""
 import collections
+import functools
 import itertools
 import json
+import math
 import struct
 
 from oddmap import flow, sound
@@ -74,7 +76,7 @@ class Census:
                 self.classes[name, entry] = short
         self._lead()
         self.dicing = self._dicing()
-        self._handed_to, self._made, self._recorded = {}, {}, {}
+        self._handed_to, self._made, self._recorded, self._pointed = {}, {}, {}, {}
 
     def _holder(self, name, target):
         """(the unit a unit's call lands in, the target), or None"""
@@ -320,12 +322,14 @@ class Census:
         return {site: (flow.argument(state, 0), flow.argument(state, 1))
                 for site, (target, state) in unit.flow(entry).calls.items() if target == self.code.roll}
 
-    def _handed(self, name, entry, k, deep=2, made=False):
+    def _handed(self, name, entry, k, deep=2, made=False, through=False):
         """what the callers of a routine hand it as its k-th argument: the
         numbers and the rolls between two numbers, and, for the fields of an
         object as it is made, a field of a caller's object as that object is
-        made, and the argument itself for whatever else a caller hands or
-        where nothing calls by name"""
+        made; where `through`, what a caller that hands the routine its own
+        object first loads through that object, as `_through` reads it; and
+        the argument itself for whatever else a caller hands or where nothing
+        calls by name"""
         out = None
         for other, caller in sorted(self._callers(name, entry)):
             unit = self.linked.units[other]
@@ -333,9 +337,11 @@ class Census:
             for site, (target, state) in sorted(walked.calls.items()):
                 if target != entry:
                     continue
+                own = through and flow.argument(state, 0) == ("arg", 0)
                 for value in flow.alternatives(flow.argument(state, k)):
                     cut, inner = (value[1], value[2]) if value[0] == "cut" else (None, value)
                     ends = rolls.get(inner[1]) if inner[0] == "ret" else None
+                    loaded = self._through(other, caller, inner) if own else None
                     if inner[0] == "lit":
                         got = inner
                     elif ends and ends[0][0] == ends[1][0] == "lit":
@@ -343,6 +349,8 @@ class Census:
                     elif made and inner[0] == "load" and inner[2] == ("arg", 0) and \
                             self.as_made(other, caller, inner[1], inner[3]) is not None:
                         got = self.as_made(other, caller, inner[1], inner[3])
+                    elif loaded is not None:
+                        got = loaded
                     elif inner[0] == "arg" and deep > 1:
                         got = None
                         for up in flow.alternatives(self._handed(other, caller, inner[1], deep - 1, made)):
@@ -354,15 +362,71 @@ class Census:
                     out = got if out is None else flow.join(out, got)
         return ("arg", k) if out is None else out
 
-    def followed(self, name, entry, value, made=False):
+    def _through(self, name, routine, value):
+        """what a routine loads through its object, as the object holds it: a
+        field of it, or a value read through a pointer the object keeps, out
+        of the table that pointer points into, `pointed`'s, at a place the
+        census leaves computed, a multiple of the bytes the table's places
+        lie apart; None for a value of any other shape or a pointer that
+        cannot be followed"""
+        if value[0] != "load":
+            return None
+        if value[2] == ("arg", 0):
+            return value
+        base = value[2]
+        if base[0] != "load" or base[1] != "w" or base[2] != ("arg", 0):
+            return None
+        table = self.pointed(name, routine, base[3])
+        return table and ("tab", value[1], table[0] + value[3], ("op", "*", flow.TOP, flow.lit(table[1])))
+
+    def pointed(self, name, routine, offset):
+        """(where the table a pointer an object keeps at `offset` points into
+        lies, the bytes its places lie apart), the object the one a routine of
+        a unit is handed: every store of the word there in the code of the
+        objects it is handed, in its unit and those it is loaded over, is
+        none, which nothing reads through, or what a routine that makes no
+        call and takes one path returns, an address one unit holds plus
+        arithmetic of the routine's own arguments; the table is at that
+        address, the same for every store, and its places as far apart as
+        the most the address moves by a step of each argument divides; or
+        None"""
+        words = frozenset(self.handed(name, routine) or ())
+        if (name, words, offset) in self._pointed:
+            return self._pointed[name, words, offset]
+        self._pointed[name, words, offset] = None
+        unit, found = self.linked.units[name], set()
+        while unit is not None and words:
+            stored = {unit.entry(unit.address(i)) for i, w in enumerate(unit.words)
+                      if w >> 26 == 43 and w & 0xFFFF == offset}
+            for entry in sorted(stored):
+                if not words & set(self.handed(unit.name, entry) or ()):
+                    continue
+                made = unit.flow(entry)
+                for base, at, value, width in made.stores.values():
+                    if base != ("arg", 0) or at != offset:
+                        continue
+                    for part in flow.alternatives(value):
+                        if part == flow.lit(0):
+                            continue
+                        target = made.calls.get(part[1], (None,))[0] if part[0] == "ret" else None
+                        held = target is not None and unit.returned(target)
+                        if not held:
+                            return None
+                        found.add(_indexing(unit, held))
+            unit = unit.under
+        self._pointed[name, words, offset] = found.pop() if len(found) == 1 else None
+        return self._pointed[name, words, offset]
+
+    def followed(self, name, entry, value, made=False, through=False):
         """a value with each argument of its routine's own that stands alone
         in it replaced by what the routine's callers hand it, a field of a
-        caller's object as that object is made where `made` holds"""
+        caller's object as that object is made where `made` holds, and what
+        a caller loads through its object where `through` does"""
         out = None
         for part in flow.alternatives(value):
             cut, inner = (part[1], part[2]) if part[0] == "cut" else (None, part)
             if inner[0] == "arg":
-                part = self._handed(name, entry, inner[1], made=made)
+                part = self._handed(name, entry, inner[1], made=made, through=through)
                 part = flow.cut(cut, part) if cut else part
             out = part if out is None else flow.join(out, part)
         return out
@@ -559,7 +623,7 @@ class Census:
         row = {"owners": self.owners(name, entry), "routine": role}
         built = {}
         for k, what in enumerate(handed):
-            value = self.followed(name, entry, flow.argument(state, k))
+            value = self.followed(name, entry, flow.argument(state, k), through=what == "word")
             if what == "word":
                 value = self.entries(name, entry, site, value) or value
             row[what] = self.said(name, value, named, what)
@@ -634,24 +698,27 @@ class Census:
         }
 
     def overlaid(self, key, first, last):
-        """(a unit, the bytes it holds from `first` to `last` of the table of its own a call reads its word
-        out of) for each unit linking the call, whose word is the first thing it is handed"""
+        """(a unit, what it holds from `first` to `last` of the table of its own a call reads its word
+        out of) for each unit linking the call, whose word is the first thing it is handed: the table's
+        bytes, or for a word its callers read through a pointer their object keeps (`_through`), the
+        values the word's load reads at the places the table's lie at"""
         function, at = key.split("@")
         for name, entry, site in self.places[function, int(at)]:
             unit = self.linked.units[name]
-            found = []
-
-            def look(value):
-                if isinstance(value, tuple) and value:
-                    if value[0] == "tab" and unit.img.holds(value[2]):
-                        found.append(value[2])
-                    for part in value[1:]:
-                        look(part)
-            look(flow.argument(unit.flow(entry).calls[site][1], 0))
-            if not found:
+            word = flow.argument(unit.flow(entry).calls[site][1], 0)
+            found = [part[2] for part in flow.leaves(word) if part[0] == "tab" and unit.img.holds(part[2])]
+            if found:
+                img = unit.img
+                yield name, [img.data[img.offset(found[0] + k)] for k in range(first, last + 1)]
+                continue
+            pointed = [part for part in flow.leaves(self.followed(name, entry, word, through=True))
+                       if part[0] == "tab" and part[3][0] == "op" and part[3][2] == flow.TOP]
+            if not pointed:
                 raise RuntimeError(f"{key}: in {name} its word is read out of no table of the unit's")
-            img = unit.img
-            yield name, [img.data[img.offset(found[0] + k)] for k in range(first, last + 1)]
+            (_tab, kind, table, (_op, _times, _place, stride)), home = pointed[0], unit
+            while not home.img.holds(table):
+                home = home.under
+            yield name, [_read(home.img, kind, table + stride[1] * k) for k in range(first, last + 1)]
 
     def where(self, words):
         """(a row, the places its call lies at) for the rows of a table
@@ -699,6 +766,23 @@ def _read(img, kind, at):
     """a byte or a half of an image, signed as a load of its kind reads it"""
     held = img.data[img.offset(at):img.offset(at) + WIDTHS[kind]]
     return int.from_bytes(held, "little", signed=kind in ("b", "h"))
+
+
+def _indexing(unit, value):
+    """(the address a unit holds that a value a routine returns adds
+    arithmetic of the routine's own arguments to, the most each step of an
+    argument moves it by divides), or None for a value of any other shape"""
+    parts = list(flow.leaves(value))
+    if any(part[0] not in ("lit", "arg", "op", "cut") for part in parts):
+        return None
+    args = sorted({part[1] for part in parts if part[0] == "arg"})
+    at = flow.substituted(value, lambda part: flow.lit(0) if part[0] == "arg" else None)
+    steps = [flow.substituted(value, lambda part, k=k: flow.lit(int(part[1] == k)) if part[0] == "arg" else None)
+             for k in args]
+    if at[0] != "lit" or not unit.holds(at[1]) or not steps or any(step[0] != "lit" for step in steps):
+        return None
+    stride = functools.reduce(math.gcd, (abs(flow.signed((step[1] - at[1]) & flow.M32)) for step in steps), 0)
+    return (at[1], stride) if stride else None
 
 
 def _coded(w):

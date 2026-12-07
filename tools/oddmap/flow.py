@@ -726,6 +726,23 @@ def ways(space, made, site, most=WAYS):
     return list(out.values())
 
 
+def returned(space, made):
+    """what a function the pass `made` returns, in its own arguments, where
+    each of its blocks leads one way at the most; else None"""
+    if any(len(leads) > 1 for leads in made.edges.values()):
+        return None
+    words = {a: space.word(a) for a in range(made.start, made.end + 8, 4)}
+    leaders, taken, state, first, seen = set(made.spans), set(made.taken), _entered(), made.start, set()
+    while first not in seen:
+        seen.add(first)
+        state, leads, _past, _calls, _stores, _loads = _walk(space, made.start, made.end, words, leaders, taken, first,
+                                                             state)
+        if not leads:
+            return state.get(2)
+        first = leads[0]
+    return None
+
+
 def text(value, named=lambda value: None):
     """a value as words, a part of it by what `named` answers for it where
     it answers; whatever holds more than the pass keeps is `computed`, but

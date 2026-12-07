@@ -199,6 +199,18 @@ class Units(unittest.TestCase):
         self.assertNotIn(second, made.flows, "a routine that calls is not read for what it keeps")
         self.assertEqual((made.kept(first), made.kept(second)), (None, None))
 
+    def test_what_a_routine_returns_is_read_where_it_makes_no_call_and_takes_one_path(self):
+        code = Assembly(LOAD, bytes(8))
+        indexing = code.emit(sll(V0, A0, 3), lui(A1, 0x8010), addu(V0, V0, A1), JR_RA, NOP)
+        calling = code.emit(*routine(jal(indexing), NOP))
+        branching = code.emit(*routine((A0, "out"), ori(V0, ZERO, 1), ori(V0, ZERO, 2)))
+        made = unit(code)
+        self.assertEqual(made.returned(indexing), ("op", "+", ("op", "<<", ("arg", 0), ("lit", 3)), ("lit", 0x80100000)))
+        for other in (calling, branching, LOAD + 0x1000):
+            self.assertIsNone(made.returned(other), hex(other))
+        above = unit(Assembly(OVERLAYS, struct.pack("<2I", jal(indexing), NOP)), "R1.OVL", made)
+        self.assertEqual(above.returned(indexing), made.returned(indexing), "a routine of the unit beneath is its own")
+
     def test_the_engines_quotient_is_kept_as_one_value_whatever_paths_it_takes(self):
         divu, bound = A1 << 21 | A2 << 16 | 27, (lui(V0, 0xFF), ori(V0, V0, 0xFFFF))
         code = Assembly(LOAD, bytes(8))

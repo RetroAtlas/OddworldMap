@@ -151,6 +151,19 @@ class Unit:
             return None
         return [(offset, value) for _at, (_base, offset, value, _width) in sorted(made.stores.items())] or None
 
+    def returned(self, target):
+        """what the routine at target returns, in its own arguments, where it
+        makes no call and takes one path; or None"""
+        unit = self
+        while unit is not None and not unit.img.holds(target):
+            unit = unit.under
+        if unit is None or unit.calls.get(target):
+            return None
+        try:
+            return flow.returned(unit, unit.flow(target))
+        except RuntimeError:
+            return None
+
     def builders(self, addr):
         """the routines that build an address whole"""
         return {self.entry(self.address(i)) for i in self.built.get(addr, ())}

@@ -14174,7 +14174,8 @@
     21,
     22,
     28,
-    "u8(arg1)"
+    "u8(h[arg0+0x160])",
+    "u8(h[overlay + computed])"
    ],
    "volume": [
     0,

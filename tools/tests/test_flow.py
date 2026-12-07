@@ -400,6 +400,24 @@ class Ways(unittest.TestCase):
         self.assertEqual(got, ([("computed", "1")], ["computed", "1"]), "as the pass has it, the address taken later")
 
 
+class Returned(unittest.TestCase):
+    def returned(self, *words, slot=NOP):
+        """what a function assembled at LOAD returns, `slot` in its return's delay slot"""
+        code = Image(struct.pack(f"<{len(words) + 2}I", *words, JR_RA, slot), LOAD)
+        return flow.returned(code, flow.run(code, LOAD, LOAD + 4 * len(words)))
+
+    def test_what_a_function_of_one_path_returns_is_read_in_its_own_arguments(self):
+        held = self.returned(sll(V0, A0, 3), addu(V0, V0, A1), lui(T0, 0x8010), addu(V0, V0, T0))
+        self.assertEqual(flow.text(held), "(((arg0 << 3) + arg1) + 0x80100000)")
+        self.assertEqual(flow.text(self.returned(sll(V0, A0, 3), slot=addiu(V0, V0, 100))), "((arg0 << 3) + 100)",
+                         "what the return's delay slot leaves")
+        self.assertEqual(flow.text(self.returned(ori(V0, ZERO, 7), j(LOAD + 16), NOP, NOP, addiu(V0, V0, 1))), "8",
+                         "a jump is one path")
+
+    def test_a_function_whose_blocks_lead_two_ways_returns_nothing_read(self):
+        self.assertIsNone(self.returned(bne(A0, ZERO, 2), ori(V0, ZERO, 1), ori(V0, ZERO, 2)))
+
+
 class Handed(unittest.TestCase):
     def test_a_literal_is_read_in_the_delay_slot_and_ahead_of_the_call(self):
         made, (site,) = passed(ori(A0, ZERO, 60), addiu(A2, ZERO, -127), jal(CALLED), ori(A1, ZERO, 35))

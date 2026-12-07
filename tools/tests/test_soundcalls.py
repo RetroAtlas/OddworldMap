@@ -689,6 +689,38 @@ class Classes(unittest.TestCase):
         (said,) = [row for row in made.table()["calls"] if row["routine"] == "voice" and row["linked"] == ["F1.OVL"]]
         self.assertRegex(said["word"], r"^bu\[overlay \+ ", "two halves of the entry read by its index, either the switch's")
 
+    def test_a_word_a_caller_reads_through_its_object_is_a_field_of_it_or_out_of_the_table_its_pointer_points_into(self):
+        made, _found = census(CLASSED, classes=True, overlays={**ALIKE, "F1.OVL": {"flies": False, "pointer": True}})
+        (said,) = [row for row in made.table()["calls"] if row["routine"] == "voice" and row["linked"] == ["F1.OVL"]]
+        self.assertEqual(said["word"], [11, "u8(arg1)", "u8(h[arg0+0x15a])", "u8(h[overlay + computed])"],
+                         "a field and a pointer of the object a caller hands it, and the argument its own where a "
+                         "caller hands another")
+        key = f"{said['function']}@{said['at']}"
+        self.assertEqual(list(made.overlaid(key, 0, 3)), [("F1.OVL", list(linked.ANSWERS))],
+                         "the half two bytes into each place of the table, its places eight bytes apart, the most "
+                         "the steps of the table's arguments, 24 and 16, divide")
+        unit = made.linked.units["F1.OVL"]
+        ((_name, spoken, _site),) = made.places[said["function"], said["at"]]
+        (update,) = {entry for entry, _site in unit.callers[spoken]}
+        table, stride = made.pointed("F1.OVL", update, 0x158)
+        self.assertEqual((stride, soundcalls._read(unit.img, "h", table + 8 + 2)), (8, linked.ANSWERS[1]))
+        self.assertIsNone(made.pointed("F1.OVL", update, 0x15C), "a field nothing stores a pointer at")
+        for shape, why in (("stray", "a pointer stored otherwise too"), ("far", "or so by the unit it is loaded over"),
+                           ("split", "one stored into another table too"), ("bare", "one made of no table's address"),
+                           ("half", "one stored into as a half too"), ("short", "one loaded as a half")):
+            made, _found = census(CLASSED, classes=True, overlays={**ALIKE, "F1.OVL": {"flies": False, "pointer": shape}})
+            (said,) = [row for row in made.table()["calls"] if row["routine"] == "voice" and row["linked"] == ["F1.OVL"]]
+            self.assertEqual(said["word"], [11, "u8(arg1)", "u8(h[arg0+0x15a])"], why)
+            with self.assertRaisesRegex(RuntimeError, "its word is read out of no table of the unit's"):
+                list(made.overlaid(f"{said['function']}@{said['at']}", 0, 3))
+
+    def test_the_bytes_a_word_is_read_out_of_are_the_tables_from_the_place_it_reads(self):
+        made, _found = census(CLASSED, classes=True, overlays={**ALIKE, "F1.OVL": {"flies": False, "menu": True}})
+        (said,) = [row for row in made.table()["calls"] if row["routine"] == "voice" and row["linked"] == ["F1.OVL"]]
+        held = [(name, bytes(values)) for name, values in made.overlaid(f"{said['function']}@{said['at']}", 0, 12)]
+        self.assertEqual(held, [("F1.OVL", struct.pack("<h8xhb", 3, 1, 5))],
+                         "the first entry's word, then the second's speaker and its word twelve bytes on")
+
     def test_a_word_a_classs_routine_is_handed_with_its_volume_by_each_way_is_read_with_it(self):
         made, found = self.made(paired=True)
         exe = made.linked.units["EXE"]
@@ -751,16 +783,25 @@ FILES = {"OHM.SEQ": ["R1SEQ.BSQ"]}     # the sequence files the tool is answered
 
 
 class Tool(unittest.TestCase):
-    def run_tool(self, *argv, made=None):
+    def run_tool(self, *argv, made=None, handing=None):
         out = io.StringIO()
         with mock.patch.object(sound_calls, "Disc", lambda image: image), \
                 mock.patch.object(sound_calls.Linked, "read", lambda discs, key: made or census()[0].linked), \
                 mock.patch.object(sound_calls, "held", lambda discs, linked: FILES), \
                 mock.patch.dict(sound_calls.os.environ, {"ODDWORLD_DISC_AO": ""}), \
-                mock.patch.dict(soundcode.HANDED, {"AO": {}}), contextlib.redirect_stdout(out), \
+                mock.patch.dict(soundcode.HANDED, {"AO": handing or {}}), contextlib.redirect_stdout(out), \
                 contextlib.redirect_stderr(out):
             sound_calls.main(["--game", "AO", *argv])
         return out.getvalue()
+
+    def test_table_prints_what_each_unit_linking_a_call_holds_of_the_table_its_word_is_read_out_of(self):
+        made = census(CLASSED, classes=True, overlays={**ALIKE, "F1.OVL": {"flies": False, "pointer": True}})[0]
+        (said,) = [row for row in made.table()["calls"] if row["routine"] == "voice" and row["linked"] == ["F1.OVL"]]
+        with tempfile.TemporaryDirectory() as tmp:
+            out = self.run_tool("--disc", "one.bin", "--out", tmp, "--table", f"{said['function']}@{said['at']}", "0",
+                                "3", made=made.linked, handing=CLASSED)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+        self.assertEqual(out, "F1.OVL 3 5 7 -1\n", "the half at each place of the table the word's pointer points into")
 
     def test_a_run_writes_the_games_table_and_says_what_it_counted(self):
         with tempfile.TemporaryDirectory() as tmp:

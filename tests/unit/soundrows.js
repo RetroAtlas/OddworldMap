@@ -122,8 +122,9 @@ export const OVERLAID = {
   },
 };
 // the words a class's call reads off its object, by the census's words for the load and the words every
-// store of the field in its object's code writes, but a saved game's restore, a possessed creature's
-// game speak buttons among them, read off the decomp and the discs' stores
+// store of the field in its object's code writes, but a saved game's restore and a store no way to the
+// call passes, a possessed creature's game speak buttons among them, read off the decomp and the discs'
+// stores
 export const SET_TO = {
   AO: {
     // Abe.cpp:1347, 1784, 2225, 2565 and 3551
@@ -138,8 +139,44 @@ export const SET_TO = {
     "02b8b6047f58@364": { load: "bu[arg0+0x17d]", words: [0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 12] },
     // Glukkon.cpp:2291 to 2323, handed 0, 5, 6 and 7 by its brains, and 2339 to 2371
     "47f241a1f6d6@224": { load: "bu[arg0+0x1ea]", words: [0, 1, 2, 3, 4, 5, 6, 7, 8] },
+    // Mudokon.cpp:5178, 5245 and 5343, an angry worker's answer by what it heard (B2.OVL 0x800db684)
+    "c41b2b4505d4@596": { load: "u8(h[arg0+0x160])", words: [5, 18, 21] },
   },
 };
+// the words a class's call reads through a pointer its object keeps, by the census's words for the load: the
+// table it points into as tools/sound_calls.py --table prints it, a row at each value of the field `index`
+export const POINTED = {
+  AE: {
+    // a Mudokon's answer by its mood, its pointer at 0x188 made at B2.OVL 0x800b2908 (Mudokon.cpp:255 to 399)
+    "c41b2b4505d4@596": {
+      load: "u8(h[overlay + computed])",
+      index: "h[arg0+0x180]",
+      rows: [
+        [3, 12, 12, 12, -1, 5, 23, 5, -1, 22, 10, 5, 10, 28, 22, 22, 22],
+        [18, 21, -1, 21, -1, 5, 5, 5, 12, 22, 10, 5, -1, 5, 22, 22, 5],
+        [18, 21, -1, 21, 5, 5, 5, 5, 12, 22, 10, 5, -1, 5, 22, 22, 5],
+        [20, 22, -1, 22, -1, 5, 22, 22, 12, 22, -1, 22, 22, 22, 22, 22, 22],
+        [20, 22, -1, 22, 28, 5, -1, 22, 22, 22, -1, 22, -1, -1, -1, -1, -1],
+        [19, 10, 12, 12, 13, 5, 10, 12, -1, 22, -1, 10, 10, 10, 22, 22, 10],
+        [19, 10, 12, 12, 13, 5, 10, 12, -1, -1, -1, 10, 10, 10, 22, 22, 10],
+        [24, 24, 24, 24, 24, -1, -1, 28, -1, -1, -1, -1, -1, -1, -1, 24, 24],
+      ],
+    },
+  },
+};
+// the words a row's word stands for: a field's load the words its object stores there, and a pointer's the
+// words of the table it points into, cut as the load is
+export const wordsOf = (game, key, held) => [
+  ...new Set(
+    oneOf(held).flatMap((v) => {
+      const set = SET_TO[game]?.[key];
+      const pointed = POINTED[game]?.[key];
+      if (set && v === set.load) return set.words;
+      if (pointed && v === pointed.load) return pointed.rows.flat().map((w) => w & 0xff);
+      return [v];
+    }),
+  ),
+];
 // whether a statement's word is the byte a row reads out of an overlay's table at what its loads hold
 const looks = (held, s, game, reads) =>
   oneOf(held).some((v) => {
@@ -393,9 +430,14 @@ const rises = (held, game, { from, up }) =>
       (hit) => hit && +hit[3] === up && isDeepStrictEqual(MADE[game]?.[hit[2]], { roll: from }),
     )?.[1];
 // whether a row's value is one the object holds, which a statement takes as the object's own, and
-// not one an overlay's table holds at a place the object's value points to
-const ownOf = (held) =>
-  oneOf(held).some((v) => typeof v === "string" && v.includes("arg0") && !v.includes("overlay"));
+// not one an overlay's table holds at a place the object's value points to, but for a pointer's whose
+// table's words a row's word stands for
+const ownOf = (held, game, key) =>
+  oneOf(held).some(
+    (v) =>
+      typeof v === "string" &&
+      ((v.includes("arg0") && !v.includes("overlay")) || v === POINTED[game]?.[key]?.load),
+  );
 // whether a statement of a class's routine is a row's call by its word, all else it is handed and its dice
 function classed(s, row, untold) {
   const reads = s.reads ?? {};
@@ -405,9 +447,13 @@ function classed(s, row, untold) {
     read(row.word, s.word) ||
     looks(row.word, s.word, s.game, reads) ||
     picks(row.word, s.word);
-  if (!word && (Array.isArray(s.word) || s.word?.of || s.reads || !ownOf(row.word))) return false;
-  const set = SET_TO[s.game]?.[`${row.function}@${row.at}`];
-  if (set && oneOf(row.word).includes(set.load) && !set.words.includes(s.word)) return false;
+  const key = `${row.function}@${row.at}`;
+  if (!word && (Array.isArray(s.word) || s.word?.of || s.reads || !ownOf(row.word, s.game, key)))
+    return false;
+  const readOff = [SET_TO, POINTED].some((held) =>
+    oneOf(row.word).includes(held[s.game]?.[key]?.load),
+  );
+  if (readOff && !wordsOf(s.game, key, row.word).includes(s.word)) return false;
   const given = s.given ?? {};
   const field = s.pitch?.field;
   const made =

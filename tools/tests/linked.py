@@ -21,6 +21,7 @@ PLACE = {row.name: place for place, row in enumerate(ROWS)}
 DICE = bytes([7, *range(1, 7), 0, *range(8, 256)])
 UXB, BAT, PAUSE = 99, 6, 61          # the types the decomp has for the classes that store one
 MENU = ((0, 3), (1, 5), (0, 7), (0, -1))  # a menu's entries, each a speaker and a word
+ANSWERS = (3, 5, 7, -1)              # the words of a table a pointer of the Mudokon's points into, an entry each
 UNNAMED = 9                         # a type of record the game has none of
 STATE, KEPT = 0x1E, 0x40            # where a UXB's record holds its start state and where its object keeps it
 SEQUENCES = (("OHM.SEQ", 127), ("GUN.SEQ", 40), ("WHISTLE1.SEQ", 90), ("MYSTERY1.SEQ", 60))  # each with its volume
@@ -257,6 +258,7 @@ def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, r
                                             "other", ori(A0, ZERO, 5), ori(A1, ZERO, 0), "call", ori(A2, ZERO, 0),
                                             jal(taken["speak"]), move(A3, ZERO)))
         taken["past"] = emit(*routine(*named(V0, voiced + len(rows("voice"))), lw(V0, 0, V0)))
+        taken["poke"] = emit(*routine(sw(A1, 0x158, A0)))
         taken["voiced"], taken["hero"], taken["map"] = voiced, hero, mapped
         if held == "class":
             code.data += struct.pack("<I", taken["speak"])
@@ -287,7 +289,7 @@ def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, r
 
 
 def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, far=False, orbs=False, balls=None,
-            classes=False, abe=None, menu=False):
+            classes=False, abe=None, menu=False, pointer=False):
     """(an overlay of the classes a level links, its factories by the type
     of record): the hint fly's class, whose update calls the routine that
     sounds, a class with a table of its own routines, one of which sounds,
@@ -320,7 +322,22 @@ def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, fa
     "tested" where the field by the other index is none, the index 2 or the
     word half -1, with -1 the first register, and on the entry's word half
     as 7 to where it leads either way and on its 3 where some way goes
-    around; and one that names the word past the table"""
+    around; and one that names the word past the table; and where
+    `pointer`, the Mudokon's class, whose update stores what a routine of
+    one path returns, a table's address plus 24 times its first argument
+    and sixteen times its second, as a pointer at 0x158 and 0x154 of its
+    object, with none stored at 0x158 as the object is made and an argument
+    by a routine nothing calls, and hands a routine of its object the half
+    two bytes past where that pointer points, the half at 0x15A, 11, a byte
+    of the table by the half at 0x15E and the half two bytes past where its
+    second argument's pointer at 0x154 points, and with no object the half
+    at 0x15C, which hands the executable's voice routine the low byte of
+    what it is handed; for "stray" storing its second argument there too,
+    for "far" having a routine of the executable's store one, for "split"
+    storing what another such routine returns, into another table, for
+    "bare" a routine that adds no table's address, for "half" storing a
+    half of its second argument there too and for "short" loading the
+    pointer from there as a half"""
     code = Assembly(OVERLAYS, bytes(16 + 4 * pad))
     emit = code.emit
     plain, pitched, roll, leaf, mono = (found[name] for name in ("plain", "pitched", "roll", "leaf", "mono"))
@@ -328,10 +345,13 @@ def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, fa
     orb = room(code, 6) if orbs else None
     ball = room(code, 4) if balls else None
     hut = room(code, 4) if balls == "hut" else None
+    mud = room(code, 6) if pointer else None
     slid = code.at + len(code.data) if classes else None
     code.data += (rows("slog") + bytes(8)) * bool(classes)
     framed = code.at + len(code.data) if menu else None
     code.data += (b"".join(struct.pack("<I4h", 0, speaker, word, 0, 0) for speaker, word in MENU) + bytes(16)) * bool(menu)
+    answers = code.at + len(code.data) if pointer else None
+    code.data += (b"".join(struct.pack("<4h", 0, word, 0, 0) for word in ANSWERS) + bytes(16)) * bool(pointer)
     struct.pack_into(GAME["effect_row"], code.data, sung - code.at, 0, 7, 62, 99, -2, 2)
     hum, factories = PLACE["HintFly"], {}
     factories["UXB"] = emit(*routine(jal(leaf), ori(A0, ZERO, 0x1B0), jal(found["built"]), move(A0, V0)))
@@ -409,6 +429,27 @@ def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, fa
         struct.pack_into("<2I", code.data, jumps - code.at, at + 4 * (switched.index(V0 << 21 | 8) + 2),
                          at + 4 * (len(switched) - 3))
         emit(*routine(*named(V0, framed + 12 * len(MENU)), lw(V0, 0, V0)))
+    if pointer:
+        based = () if pointer == "bare" else (addu(V0, V0, A1), *named(A1, answers))
+        index = emit(sll(V0, A0, 4), sll(T1, A0, 3), addu(V0, V0, T1), sll(A1, A1, 4), *based, JR_RA, addu(V0, V0, A1))
+        other = emit(sll(V0, A0, 3), *named(A1, answers + 16), JR_RA, addu(V0, V0, A1))
+        spoken = emit(*routine(andi(A0, A1, 0xFF), ori(A1, ZERO, 0), ori(A2, ZERO, 0), jal(found["speak"]),
+                               move(A3, ZERO)))
+        emit(*routine(sw(A1, 0x158, A0)))
+        stored = {"stray": (sw(A1, 0x158, S0),), "split": (jal(other), NOP, sw(V0, 0x158, S0)),
+                  "far": (jal(found["poke"]), move(A0, S0)), "half": (sh(S1, 0x158, S0),)}.get(pointer, ())
+        kept = lh if pointer == "short" else lw
+        update = emit(*routine(move(S0, A0), move(S1, A1), ori(A0, ZERO, 1), jal(index), ori(A1, ZERO, 0),
+                               sw(V0, 0x158, S0), sw(V0, 0x154, S0), *stored, lw(T0, 0x154, S1), NOP, lh(A1, 2, T0),
+                               jal(spoken), move(A0, S0),
+                               kept(T0, 0x158, S0), NOP, lh(A1, 2, T0), jal(spoken), move(A0, S0),
+                               lh(A1, 0x15A, S0), jal(spoken), move(A0, S0), ori(A1, ZERO, 11), jal(spoken),
+                               move(A0, S0), lh(A1, 0x15C, S0), jal(spoken), move(A0, ZERO), lh(T1, 0x15E, S0),
+                               lui(AT, (answers + 0x8000) >> 16), addu(AT, AT, T1), lbu(A1, answers, AT), jal(spoken),
+                               move(A0, S0)))
+        table(code, mud, [leaf, update])
+        born = maker(code, mud, kept=(sw(ZERO, 0x158, A0),))
+        factories["Mudokon"] = emit(*routine(jal(leaf), NOP, jal(born), move(A0, V0)))
     if abe:
         both = [(jal(leaf), NOP, jal(found["pauser"]), move(A0, V0)), (jal(leaf), NOP, jal(found["built"]), move(A0, V0))]
         factories["AbeStart"] = emit(*routine(*(w for part in (both[::-1] if abe == "late" else both) for w in part)))
