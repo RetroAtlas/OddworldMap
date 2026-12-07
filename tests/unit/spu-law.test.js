@@ -422,8 +422,8 @@ const noted = (sounds) =>
     }),
   );
 const NOTED = {
-  AO: "e2bad76b70d00802254ff85630ebd5c6a50b6112",
-  AE: "2c206f13a7448e38d19fe7941db99b68a07c9f79",
+  AO: "73cbba465c6271b55a844eb398bd2e71d17598bf",
+  AE: "0ed22edcd84c03864f99e6f19688c284a890fbca",
 };
 
 test("spu: every program and note a bank's file keys is keyed as a sequence's note by its own game's law, at five notes, a volume the key-on cuts to none and one it keeps in a byte among them, as a digest of a line a note", () => {
@@ -458,8 +458,8 @@ const lone = (sounds) =>
     }),
   );
 const LONE = {
-  AO: "6ea74bd0eec9e204ff54ac305e0a873f4ec758be",
-  AE: "71534aacd297f91735c8e8e9f688eaef1d3a41bd",
+  AO: "d865dc31f6d18aa88d93766f102fa6ed67ede58e",
+  AE: "0cf8c4a8d368b3e67097a99acc35a7d7d051511a",
 };
 
 test("spu: every program and note a bank's file keys is keyed as a note with no row by its own game's law, its volume held from 10 in both and read by its low sixteen bits, as a digest of a line a call", () => {

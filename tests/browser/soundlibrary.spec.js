@@ -59,7 +59,7 @@ test("the library opens in Settings' place, its makers Abe first and open and th
   await expect(page.locator("#settingsOverlay")).not.toHaveClass(/open/);
   await expect(page.locator("#soundLibraryTitle")).toHaveText("Sounds of Abe's Oddysee");
   const folds = page.locator(".lib-maker");
-  await expect(folds.first().locator("summary")).toHaveText(/^Abe · \d+, \d+ on the way$/);
+  await expect(folds.first().locator("summary")).toHaveText(/^Abe · \d+$/);
   await expect(folds.first()).toHaveJSProperty("open", true);
   await expect(folds.nth(1)).toHaveJSProperty("open", false);
   await expect(page.locator(".lib-head").first()).toHaveText("Mudokons");

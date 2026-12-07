@@ -40,7 +40,7 @@ class PortLiterals(Literals):
     # how often the test asks each thing a model answers: once more is a run for a test here to make
     ASKED = {"bodyBuffer": 1, "bodyFiles": 12, "grid": 1, "keyed": 4, "sounded": 4, "voices": 13}
     INDEXES = {"SOUNDS": "AO", "EXODDUS": "AE"}        # the test's name for each game's index
-    PRESSES = 8                     # the presses the test holds by their numbers beside the digest
+    PRESSES = 9                     # the presses the test holds by their numbers beside the digest
 
     @classmethod
     def setUpClass(cls):

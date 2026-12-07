@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { open, play, still, tick } from "../../public/js/engine/sequencer.js";
 import { decode } from "../../public/js/engine/spu.js";
-import { keyed, tones } from "../../public/js/engine/voice.js";
+import { keyed, keyedLone, tones } from "../../public/js/engine/voice.js";
 import {
   bankOf,
   cardList,
@@ -112,7 +112,7 @@ test("soundcards: every Exoddus path sounds through its level's bank, or its end
   });
 });
 
-test("soundcards: the indexes ask for every sound of the catalogue under each bank where its maker stands", () => {
+test("soundcards: the indexes ask for every sound of the catalogue under each bank where its maker stands, a note under the bank its call names", () => {
   for (const [game, types] of Object.entries(CARDS))
     for (const [type, { sounds: entries, stands }] of Object.entries(types))
       for (const entry of entries.filter((e) => !e.pending))
@@ -120,7 +120,8 @@ test("soundcards: the indexes ask for every sound of the catalogue under each ba
           for (const effect of entry.calls.flatMap(effectsOf)) {
             const sound = INDEXES[game].sounds[effect];
             const asked = [...(sound?.in ?? []), ...(sound?.silent ?? [])];
-            assert.ok(asked.includes(bank), `${game} ${type} ${key} ${effect} ${bank}`);
+            const under = sound?.bank ?? bank;
+            assert.ok(asked.includes(under), `${game} ${type} ${key} ${effect} ${under}`);
           }
 });
 
@@ -201,8 +202,14 @@ test("soundcards: a type's entries of the same calls are made in places apart or
 
 // what a type's card voices each sound as from a path, counted again from the census's built records
 // meeting the sound's condition in the places it is made in, each level's bank as the table above
-// names it and the port's own law of what a bank keys, a maker's by where it stands
+// names it, a note's the one its index record names, and the port's own law of what a bank keys, a
+// maker's by where it stands
 function recounted(game, type, lvl, path) {
+  const noted = (entry) =>
+    entry.calls
+      .flatMap(effectsOf)
+      .map((effect) => INDEXES[game].sounds[effect])
+      .find((s) => s?.bank);
   const { paths, builds } = CENSUS[game];
   const told = new Set(Object.values(builds).flat());
   const { stands } = CARDS[game][type];
@@ -228,7 +235,7 @@ function recounted(game, type, lvl, path) {
               ? Number(!stands.except.includes(key) && !entry.record && !places.has(key))
               : records.length + given;
         if (!n) continue;
-        const bank = BANKS[game][l.short].split(" ")[p.section ? 1 : 0];
+        const bank = noted(entry)?.bank ?? BANKS[game][l.short].split(" ")[p.section ? 1 : 0];
         const was = places.get(key) ?? { key, name: p.section || l.name, bank, n: 0 };
         places.set(key, { ...was, n: was.n + n });
       }
@@ -236,13 +243,13 @@ function recounted(game, type, lvl, path) {
   };
   // whether one of a sound's calls keys a tone in a bank, a sequence where the index says it does
   const sounds = (entry, bank) =>
-    entry.calls
-      .flatMap(effectsOf)
-      .some((effect) =>
-        INDEXES[game].sounds[effect]?.file !== undefined
-          ? INDEXES[game].sounds[effect].in.includes(bank)
-          : keyed(INDEXES[game], effect, FILES[game][bank], 0).length > 0,
-      );
+    entry.calls.flatMap(effectsOf).some((effect) => {
+      const sound = INDEXES[game].sounds[effect];
+      if (sound?.file !== undefined) return sound.in.includes(bank);
+      if (sound?.bank !== undefined)
+        return keyedLone(INDEXES[game], FILES[game][bank], sound, 0).length > 0;
+      return keyed(INDEXES[game], effect, FILES[game][bank], 0).length > 0;
+    });
   return CARDS[game][type].sounds.map((entry) => {
     const places = entry.pending ? new Map() : placed(entry);
     const here = places.get(path.section ? `${lvl.short} ender` : lvl.short) ?? null;

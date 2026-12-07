@@ -148,7 +148,19 @@ test("soundcards.json: every row of either game's census, whatever owns it, is a
           twin && owned(row).some((t) => named.get(k)?.includes(t)),
           `${where}: ${k} is no call of its type's entries`,
         );
-        for (const f of ["routine", "sequence", "volume", "pitch", "left", "right"])
+        for (const f of [
+          "routine",
+          "sequence",
+          "volume",
+          "pitch",
+          "left",
+          "right",
+          "bank",
+          "program",
+          "note",
+          "low",
+          "high",
+        ])
           assert.ok(isDeepStrictEqual(row[f], twin[f]), `${where}: its ${f} is not ${k}'s`);
       }
       for (const f of ["effect", "word"]) {

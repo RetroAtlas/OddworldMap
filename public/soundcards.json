@@ -2289,13 +2289,15 @@
     },
     {
      "id": "hum",
-     "label": "The hum at a new level or a door's movie",
+     "label": "The hum at a new level or via a movie",
      "group": "Changing screens",
-     "pending": "note",
      "calls": [
       {
        "call": "8dc5185cd509@664",
-       "routine": "note"
+       "routine": "note",
+       "effect": "note/hum",
+       "volume": 90,
+       "hold": 60
       }
      ]
     }
@@ -15486,17 +15488,15 @@
     },
     {
      "id": "hum",
-     "label": "The hum at a new level or a door's movie",
+     "label": "The hum at a new level or via a movie",
      "group": "Changing screens",
-     "pending": "note",
      "calls": [
       {
        "call": "40cecfd6a551@432",
-       "routine": "note"
-      },
-      {
-       "call": "ea7bf4534ed2@404",
-       "routine": "note"
+       "routine": "note",
+       "effect": "note/hum",
+       "volume": 70,
+       "hold": 60
       }
      ]
     }

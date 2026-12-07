@@ -125,6 +125,7 @@
   "FEECO": "sounds/ae/banks/FEECO.9d7a7862185e.json",
   "FEENDER": "sounds/ae/banks/FEENDER.8fdebcc04d63.json",
   "MINES": "sounds/ae/banks/MINES.3f926dfcf83d.json",
+  "MONK": "sounds/ae/banks/MONK.7595b0f1f94b.json",
   "NECRUM": "sounds/ae/banks/NECRUM.83b5d46d5ab5.json",
   "OPTION": "sounds/ae/banks/OPTION.bbeaa773b289.json",
   "PARVAULT": "sounds/ae/banks/PARVAULT.07ea41523f97.json",
@@ -4500,6 +4501,20 @@
      "PVENDER",
      "SCRVAULT",
      "SVENDER"
+    ]
+   ]
+  },
+  "note/hum": {
+   "bank": "MONK",
+   "program": 0,
+   "note": 36,
+   "in": [
+    "MONK"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "MONK"
     ]
    ]
   },

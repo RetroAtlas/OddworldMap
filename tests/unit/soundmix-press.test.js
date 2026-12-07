@@ -283,13 +283,14 @@ function scheduleOf(line) {
   const schedule = voiced.map((v) => [...v.slice(0, 5), ...v.slice(7)]);
   return JSON.stringify([game, type, id, bank, dice, asked, schedule]);
 }
-const SCHEDULED = "8c7ee2d3887b5e64a0ff6fd4fae87f9a1d3f3071";
-const PRESSED = "814be992a016f1955d2b5255286a190c51cc1731";
+const SCHEDULED = "a46ad0d17343dd22b28e0fb33d38648082c0bde7";
+const PRESSED = "30aaf78f4c6fffc73f84a38b1449d3d099838ac6";
 // presses chosen for what they exercise, each told as a line above: the hum at either end of its
 // rolls, in a bank that plays the long body and in the one that plays the short, a tick sent to the
 // reverb and one kept dry, Exoddus's blip, which asks for its row's own volume, a fire held for its
-// hold and its release, and Exoddus's claw's hum, at half scale as every claw stands, keyed off at
-// the orb's interval
+// hold and its release, Exoddus's claw's hum, at half scale as every claw stands, keyed off at the
+// orb's interval, and Oddysee's hum of a change of level, a note keyed in the bank the loader opens
+// first, whose body goes round until its hold keys it off
 // prettier-ignore
 const PRESSES = [
   ["AO", "HintFly", "circling", "E1SNDFX", [0, 0], [[18, -127]], [["sounds/ao/e65f2a6fe42f.vb", 966, 33023, 57312, null, 16691, "31b1a57031413f9f6d997fb3ab9ad864af14028b", 0.020079340785741806, 0.020079340785741806, true]]],
@@ -300,6 +301,7 @@ const PRESSES = [
   ["AE", "MotionDetector", "laser-stop", "MINES", [0], [[0, null]], [["sounds/ae/546ddd396871.vb", 525, 33023, 24523, null, 28744, "dbd565fa7b4c36179cab738b15334fcb15c10b9d", 0.15498138964176178, 0.15498138964176178, true]]],
   ["AO", "BackgroundAnimation", "its-fires-roar", "E1SNDFX", [0], [[0, -1]], [["sounds/ao/6838df052829.vb", 1020, 33023, 57328, 441000, 797186, "057484ef9d125e404bcbe561f32d65b5a66eb1ef", 0.2618858702480793, 0.2618858702480793, false]]],
   ["AE", "SecurityClaw", "as-it-hums-in-the-background", "BONEWERK", [0], [[35, 720]], [["sounds/ae/bd716604cb49.vb", 265, 33023, 52907, 19110, 28426, "5d1182e593d655cfd16652cbe531fc6d37c3412f", 0.14258287847042084, 0.14258287847042084, true]]],
+  ["AO", "AbeStart", "hum", "MONK", [0], [[90, null]], [["sounds/ao/689dc036b3ed.vb", 256, 48639, 57328, 88200, 419042, "152eb9d0d48d1fb729db9dec9b3b92bcfb619241", 0.5021055825054646, 0.5021055825054646, true]]],
 ];
 
 test("soundmix: a press plays each sound of the catalogue in every bank that keys it as the voice law has the call it rolls, its bus at the card's level, as a digest of a line a press", () => {

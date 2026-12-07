@@ -117,6 +117,7 @@
   "F2ENDER": "sounds/ao/banks/F2ENDER.aa6b523a5469.json",
   "F2SNDFX": "sounds/ao/banks/F2SNDFX.440640ab427a.json",
   "MLSNDFX": "sounds/ao/banks/MLSNDFX.656ef99dad68.json",
+  "MONK": "sounds/ao/banks/MONK.273653719c08.json",
   "OPTSNDFX": "sounds/ao/banks/OPTSNDFX.49332e46e2f8.json",
   "RFENDER": "sounds/ao/banks/RFENDER.1b0d5c4f4ae9.json",
   "RFSNDFX": "sounds/ao/banks/RFSNDFX.f2ee14296ad7.json"
@@ -3459,6 +3460,20 @@
      "F2ENDER",
      "F2SNDFX",
      "MLSNDFX"
+    ]
+   ]
+  },
+  "note/hum": {
+   "bank": "MONK",
+   "program": 0,
+   "note": 36,
+   "in": [
+    "MONK"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "MONK"
     ]
    ]
   },

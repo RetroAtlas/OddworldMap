@@ -39,19 +39,29 @@ const DEPTHS = {
 };
 const MAINS = { AO: 0x3fff / 0x4000, AE: 0x3264 / 0x4000 };
 
-test("soundmix: a press is heard through its game's preset at the depth the levels that load its bank name, under the main volume its voices carry, at its share and kept under its game and bank", () => {
+test("soundmix: a press is heard through its game's preset at the depth the levels that load its bank name, under the main volume its voices carry, at its share and kept under its game and bank, and through none in the bank no level loads, which a note keys in", () => {
   for (const [game, sounds] of Object.entries(INDEXES)) {
+    const named = new Set(
+      Object.values(sounds.levels).flatMap((level) =>
+        level ? [level.bank, level.ender?.bank] : [],
+      ),
+    );
+    const opened = Object.keys(FILES[game]).filter((bank) => !named.has(bank));
+    assert.deepEqual(opened, ["MONK"], game);
+    assert.equal(pressReverb(sounds, "MONK", 0.5), null, game);
     const heardAt = Object.fromEntries(
-      Object.keys(FILES[game]).map((bank) => {
-        const reverb = pressReverb(sounds, bank, 0.5);
-        assert.deepEqual(
-          [reverb.key, reverb.registers, reverb.start, reverb.main, reverb.share],
-          [`${game}/${bank}`, sounds.reverb.registers, sounds.reverb.start, MAINS[game], 0.5],
-          bank,
-        );
-        assert.equal(reverb.volumes[0], reverb.volumes[1], bank);
-        return [bank, reverb.volumes[0]];
-      }),
+      Object.keys(FILES[game])
+        .filter((bank) => named.has(bank))
+        .map((bank) => {
+          const reverb = pressReverb(sounds, bank, 0.5);
+          assert.deepEqual(
+            [reverb.key, reverb.registers, reverb.start, reverb.main, reverb.share],
+            [`${game}/${bank}`, sounds.reverb.registers, sounds.reverb.start, MAINS[game], 0.5],
+            bank,
+          );
+          assert.equal(reverb.volumes[0], reverb.volumes[1], bank);
+          return [bank, reverb.volumes[0]];
+        }),
     );
     assert.deepEqual(heardAt, DEPTHS[game], game);
   }

@@ -62,6 +62,8 @@ const TONE = [
   "reserved6",
 ];
 const ROW = ["block", "program", "note", "volume", "pitch_min", "pitch_max"];
+// what an index has of a note keyed with no row: the bank its call keys it in, its program and its note
+const NOTED = ["bank", "program", "note"];
 
 // the strings of a document that are paths under the site's sounds
 const named = (held) =>
@@ -162,7 +164,7 @@ const REGISTERS = [
   "vRIN",
 ];
 
-test("sounds: an index is its format, its game, the game's main volume, its reverb's preset, the words about the pitch table its tones read off it, each level's bank, each bank's file, each sound's row, or a sequence's file and volume, its banks and the recordings it is keyed as, and the paths the console builds none of a type on", () => {
+test("sounds: an index is its format, its game, the game's main volume, its reverb's preset, the words about the pitch table its tones read off it, each level's bank, each bank's file, each sound's row, a sequence's file and volume or a note's bank, program and note, its banks and the recordings it is keyed as, and the paths the console builds none of a type on", () => {
   for (const [game, index] of Object.entries(INDEXES)) {
     assert.deepEqual(
       Object.keys(index).filter((key) => key !== "around"),
@@ -205,14 +207,21 @@ test("sounds: an index is its format, its game, the game's main volume, its reve
       assert.ok(whole(record.reverb, 127), `${game} ${record.bank} reverb`);
     }
     const banks = new Set(records(index).map((record) => record.bank));
+    // a note keys in the bank its call names, which no level's record names
+    const opened = new Set(
+      Object.entries(index.sounds)
+        .filter(([id]) => soundId(id)?.kind === "note")
+        .map(([, sound]) => sound.bank),
+    );
     assert.deepEqual(Object.keys(index.banks), Object.keys(index.banks).sort(), game);
-    for (const bank of Object.keys(index.banks)) assert.ok(banks.has(bank), `${game} ${bank}`);
+    for (const bank of Object.keys(index.banks))
+      assert.ok(banks.has(bank) || opened.has(bank), `${game} ${bank}`);
     assert.ok(Object.keys(index.sounds).length, `${game} sounds`);
     assert.deepEqual(Object.keys(index.sounds), Object.keys(index.sounds).sort(), game);
     for (const [id, sound] of Object.entries(index.sounds)) {
       const kind = soundId(id)?.kind;
-      assert.ok(["row", "table", "seq"].includes(kind), `${game} ${id}`);
-      const own = kind === "seq" ? ["file", "volume"] : ROW;
+      assert.ok(["row", "table", "seq", "note"].includes(kind), `${game} ${id}`);
+      const own = kind === "seq" ? ["file", "volume"] : kind === "note" ? NOTED : ROW;
       assert.deepEqual(Object.keys(sound), [...own, "in", "silent", "recordings"], id);
       assert.deepEqual(
         sound.recordings.flat().sort(),
@@ -228,11 +237,15 @@ test("sounds: an index is its format, its game, the game's main volume, its reve
         assert.ok(Number.isInteger(sound.volume) && Math.abs(sound.volume) <= 128, `${id} volume`);
         if (sound.in.length) assert.match(sound.file, SEQUENCE(game), id);
         else assert.equal(sound.file, null, `${id} keys in no bank and names no file`);
+      } else if (kind === "note") {
+        assert.match(sound.bank, /^[A-Z0-9]+$/, id);
+        assert.ok(whole(sound.program, 127) && whole(sound.note, 127), id);
       } else for (const field of ROW) assert.ok(Number.isInteger(sound[field]), `${id} ${field}`);
       assert.ok(sound.in.length + sound.silent.length, `${id} is asked for under a bank`);
       for (const list of [sound.in, sound.silent]) assert.deepEqual(list, [...list].sort(), id);
       const asked = [...sound.in, ...sound.silent];
-      for (const bank of asked) assert.ok(banks.has(bank), `${id} ${bank}`);
+      for (const bank of asked)
+        assert.ok(kind === "note" ? bank === sound.bank : banks.has(bank), `${id} ${bank}`);
       assert.equal(new Set(asked).size, asked.length, `${id} in a bank twice`);
       if (kind === "seq") {
         for (const bank of sound.in) assert.ok(BANKS[game][bank], `${id} ${bank}`);

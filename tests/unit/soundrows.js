@@ -227,7 +227,7 @@ export const OWNED = {
     dcd633c6be31: "HoneySack", // the drip a hanging sack lets fall, HoneyDrip.cpp
     "59d8e883ed87": "camera swapper", // its box-out, CameraSwapper.cpp
     ce7befe146bd: "AbeStart", // the purple light of a change through a movie, Map.cpp
-    "8dc5185cd509": "AbeStart", // the hum the disc's map code keys at a change of level or a door's movie
+    "8dc5185cd509": "AbeStart", // the hum the disc's map code keys at a change of level or through a movie
   },
   AE: {
     a4a8c7077288: "grenade", // its bounces
@@ -248,8 +248,8 @@ export const OWNED = {
     "0d3800ac0577": "Slog", // its bite, a frame of its animation, Animation.cpp
     bf74f871faad: "camera swapper", // its box-out, CameraSwapper.cpp
     a86da87872a3: "AbeStart", // the purple light of a change through a movie, Map.cpp
-    "40cecfd6a551": "AbeStart", // the hum the disc's map code keys at a change of level or a door's movie
-    ea7bf4534ed2: "AbeStart", // the hum the disc's map code keys at a change of level or a door's movie
+    "40cecfd6a551": "AbeStart", // the hum the disc's map code keys at a change of level or through a movie
+    ea7bf4534ed2: "AbeStart", // the hum the disc's map code keys at a change of level or through a movie
   },
 };
 // the types whose records the routine that starts the next screens' sounds hands each game's call of

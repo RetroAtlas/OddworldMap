@@ -248,7 +248,7 @@ test("soundcards: a sound's title gives the game's word for each of its effects 
     assert.equal(title(odd), "", JSON.stringify(odd ?? null));
 });
 
-test("soundcards: from every path of both games a card lists each sound it offers once, under a key of its own, the request a press makes its offer's", () => {
+test("soundcards: from every path of both games a card lists each sound it offers once, under a key of its own, the request a press makes its offer's, a note's with the bank it sounds through", () => {
   for (const [game, types] of Object.entries(CARDS))
     for (const [type, { sounds: entries }] of Object.entries(types))
       for (const lvl of data[game].levels)
@@ -262,7 +262,9 @@ test("soundcards: from every path of both games a card lists each sound it offer
           assert.equal(new Set(rows.map((sound) => sound.key)).size, offer.length, where);
           assert.deepEqual(
             rows.map((sound) => sound.request),
-            listed.map(({ bank, calls, unplayed }) => (unplayed ? null : { bank, calls })),
+            listed.map(({ bank, calls, through, unplayed }) =>
+              unplayed ? null : { bank, calls, ...(through !== undefined && { through }) },
+            ),
             where,
           );
         }
