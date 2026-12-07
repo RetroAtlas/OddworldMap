@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { sanitizeSoundCards } from "../../public/js/model/soundcatalogue.js";
 import {
   cardsOf,
   entriesFor,
   makersOf,
   nameOf,
-  sanitizeSoundCards,
   setSoundCards,
   standsOf,
 } from "../../public/js/model/soundcards.js";

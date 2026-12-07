@@ -10,11 +10,11 @@ import {
   UNPLAYED,
   effectsOf,
   placesOf,
-  sanitizeSoundCards,
   soundless,
   soundsSummary,
   unlisted,
 } from "../../public/js/model/soundcards.js";
+import { sanitizeSoundCards } from "../../public/js/model/soundcatalogue.js";
 import { isDemoPath } from "../../public/js/model/demo.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
 import { CARDS, CENSUS, ENTRIES, INDEXES, data } from "./soundfiles.js";
