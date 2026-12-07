@@ -352,6 +352,19 @@ function sequenced(s, row, untold) {
   return orders.some((taken) => isDeepStrictEqual(taken, order));
 }
 
+// whether a statement of the player of a note with no row is a row's call: the volume it is handed
+// and the ends of the pitch it rolls to, both none where it rolls none, each the row's, and its dice,
+// a pitch at both ends rolling none; every roll it takes is the row's own, so a row whose dice the
+// census cannot tell fits it where `untold`
+function noted(s, row, untold) {
+  const [low, high] = Array.isArray(s.pitch) ? s.pitch : [s.pitch ?? 0, s.pitch ?? 0];
+  if (!says(row.volume, s.volume) || !says(row.low, low) || !says(row.high, high)) return false;
+  const orders = "dice" in row ? row.dice : [[]];
+  if (orders === null) return untold;
+  const order = ordered([s.volume, ...(low === high ? [] : [[low, high]])]);
+  return orders.some((taken) => isDeepStrictEqual(taken, order));
+}
+
 // the calls that hand the player no pitch, which is then the effect's own row's
 const UNPITCHED = ["plain", "camera", "sided"];
 // the routines a brain's statement can be made through
@@ -464,6 +477,7 @@ export function fits(s, given, effects, untold = false) {
   if (s.word !== undefined) return row.routine === s.routine && classed(s, row, untold);
   if (["seq", "seqsides"].includes(s.routine))
     return row.routine === s.routine && sequenced(s, row, untold);
+  if (s.routine === "note") return row.routine === "note" && noted(s, row, untold);
   if (row.routine !== s.routine || !named(s, row)) return false;
   // a row's arithmetic of one roll, where a statement's roll is what it works out to at the roll's ends
   const reckoned = (what) =>

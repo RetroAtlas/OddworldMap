@@ -549,6 +549,46 @@ test("soundcards: the sanitizer keeps a call of a sequence's player whole, its s
     );
 });
 
+test("soundcards: the sanitizer keeps a call of the player of a note with no row whole, its note, the volume it is handed, the pitch it rolls to, a hold and its frame, or drops the entry, one keying a note's id through another routine and one calling its player beside another among them", () => {
+  const hummed = { call: "f@8", routine: "note", effect: "note/hum", volume: 90, hold: 60 };
+  const rolled = { call: "f@9", routine: "note", effect: "note/hum", volume: [60, 80] };
+  Object.assign(rolled, { pitch: [-5, 5], tick: 4 });
+  const bare = { call: "f@10", routine: "note", effect: "note/level-change", volume: 70 };
+  const classed = { call: "f@11", routine: "voice", word: 1, volume: 127, pitch: 0 };
+  const entry = (id, calls) => ({ ...ENTRY, id, label: id, calls });
+  const whole = kept(
+    entry("one", [hummed]),
+    entry("two", [rolled]),
+    entry("three", [bare, hummed]),
+  );
+  assert.deepEqual(sanitizeSoundCards(whole), whole);
+  for (const [why, calls] of [
+    ["no volume", [{ ...hummed, volume: undefined }]],
+    ["a volume of words", [{ ...hummed, volume: "loud" }]],
+    ["a pitch picked by a byte", [{ ...hummed, pitch: { of: [1, 2] } }]],
+    ["a hold of none", [{ ...hummed, hold: 0 }]],
+    ["a hold past the most", [{ ...hummed, hold: 1501 }]],
+    ["a tick of none", [{ ...hummed, tick: 0 }]],
+    ["sides", [{ ...hummed, left: 90, right: 90 }]],
+    ["times", [{ ...hummed, repeat: 1 }]],
+    ["a word", [{ ...hummed, word: 1 }]],
+    ["no call", [{ ...hummed, call: undefined }]],
+    ["a row of the main table", [{ ...hummed, effect: "SligShoot" }]],
+    ["a sequence", [{ ...hummed, effect: "seq/GUN" }]],
+    ["a note's name in capitals", [{ ...hummed, effect: "note/Hum" }]],
+    ["a roll of notes", [{ ...hummed, effect: { roll: ["note/hum", "note/level-change"] } }]],
+    ["a note's id keyed by the mono player", [{ ...CALL, effect: "note/hum" }]],
+    ["a roll of a note and a row", [{ ...CALL, effect: { roll: ["Tick", "note/hum"] } }]],
+    ["a note's id handed a class's routine", [{ ...classed, effect: "note/hum" }]],
+    ["its player beside another's", [hummed, CALL]],
+  ])
+    assert.equal(
+      sanitizeSoundCards(kept(entry("one", calls))).AO,
+      undefined,
+      `a call of ${why} drops its entry`,
+    );
+});
+
 test("soundcards: the sanitizer keeps a pending entry's wait, the milestone that brings it or what the census or the emit is yet to read, with the calls it waits on by their rows alone, or drops the entry", () => {
   const waiting = {
     id: "waiting",

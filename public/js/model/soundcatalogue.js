@@ -61,10 +61,13 @@ const loads = (v) =>
   Object.keys(v).length > 0 &&
   Object.entries(v).every(([load, n]) => LOAD.test(load) && Number.isInteger(n));
 
-// the main table's calls for an effect and a sequence's players; any other routine is a class's
+// the main table's calls for an effect, a sequence's players and the player of a note with no row;
+// any other routine is a class's
 const MAIN = ["plain", "pitched", "sided", "camera"];
 const SEQUENCED = ["seq", "seqsides"];
+const NOTED = "note";
 const sequence = (v) => soundId(v)?.kind === "seq";
+const note = (v) => soundId(v)?.kind === "note";
 const times = (v) => Number.isInteger(v) && v >= 0 && v < 256;
 const CLASS = /^[a-z][a-z0-9]*$/;
 const byte = (v) => Number.isInteger(v) && v >= 0 && v < 256;
@@ -116,17 +119,38 @@ function sanitizeSequenced(c) {
   };
 }
 
+// a call of the player of a note with no row, its note, the volume it is handed and the pitch it
+// rolls to, a hold and the frame of its moment it is made on
+function sanitizeNoted(c) {
+  const { call, routine, effect, volume, pitch, hold, tick, ...rest } = c;
+  if (Object.keys(rest).length || !word(call) || !note(effect) || !given(volume)) return null;
+  if (pitch !== undefined && !given(pitch)) return null;
+  if ((hold !== undefined && !holds(hold)) || (tick !== undefined && !span(tick))) return null;
+  return {
+    call,
+    routine,
+    effect,
+    volume,
+    ...(pitch !== undefined && { pitch }),
+    ...(hold !== undefined && { hold }),
+    ...(tick !== undefined && { tick }),
+  };
+}
+
 // a call as a brain states one, naming the census's row it is, with a held voice's time, the frame of
 // its moment it is made on, what the fields its numbers are worked out of hold and whether its object
 // is drawn at half scale: or null
 function sanitizeCall(c) {
   if (!c || typeof c !== "object") return null;
   if (SEQUENCED.includes(c.routine)) return sanitizeSequenced(c);
+  if (c.routine === NOTED) return sanitizeNoted(c);
   const { call, routine, effect, picked, named, before, volume, left, right, pitch, direction } = c;
   const { hold, rekey, every, tick, reads, word: said, given: also, repeat, half, pieces } = c;
   if (before !== undefined && !(Array.isArray(before) && before.every(taken))) return null;
   const one = typeof effect === "string";
   if (![call, routine].every(word) || !(one ? soundId(effect) : among(effect, before))) return null;
+  // a note keyed with no row is its own player's alone
+  if ((one ? [effect] : (effect.roll ?? effect.of)).some(note)) return null;
   if (picked !== undefined && !(picked === true && one && direction === undefined)) return null;
   if (direction !== undefined && !(routine === "camera" && sideways(direction))) return null;
   if (named !== undefined && !(word(named) && one)) return null;
@@ -217,6 +241,9 @@ function sanitizeEntry(e) {
       : sanitizeCall(c),
   );
   if (kept.includes(null) || (!kept.length && !pending)) return null;
+  // a note keys in a bank of its own, so an entry that calls its player calls no other
+  const noted = kept.filter((one) => one.routine === NOTED).length;
+  if (noted && noted !== kept.length) return null;
   // the calls that take a record's field take one field, with one default
   const fields = kept.filter((one) => one.pitch?.field).map(({ pitch }) => JSON.stringify(pitch));
   if (new Set(fields).size > 1) return null;
