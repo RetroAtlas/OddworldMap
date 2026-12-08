@@ -75,7 +75,7 @@ test("soundcards.json: a maker no record places stands by every type whose recor
       assert.deepEqual([...stands.from].sort(), from.sort(), `${game} ${maker}`);
       // entries made by the same types part the places those stand in between them
       const parts = new Map();
-      for (const e of sounds.filter((one) => !one.pending)) {
+      for (const e of sounds) {
         const by = e.from ? JSON.stringify(e.from) : e.id;
         parts.set(by, [...(parts.get(by) ?? []), e]);
       }
@@ -267,7 +267,7 @@ test("soundcards.json: a maker's sounds are made where the records that give the
     const [game, ...words] = named.split(" ");
     const maker = words.join(" ");
     const { sounds: entries, stands } = CARDS[game][maker];
-    for (const entry of entries.filter((one) => !one.pending)) {
+    for (const entry of entries) {
       // a sound made for its maker at one scale is given by the records at that scale
       const { scale } = [entry.record ?? []].flat().find((set) => "scale" in set) ?? {};
       const giving = new Map();

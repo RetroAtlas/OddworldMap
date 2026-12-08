@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-08",
+   "tag": "improved",
+   "title": "A sound of an updated map says to reload",
+   "detail": "Where the map has been updated since its page was opened and a card cannot place one of its sounds in the files the page holds, the card now lists that sound in its own group with no button, saying to reload the page to hear it, where it listed it as on the way. No card and no list of every sound holds an On the way group any more."
+  },
+  {
+   "date": "2026-12-08",
    "tag": "new",
    "title": "Hear more bursts bounce",
    "detail": "In Oddysee a rolling ball's card now plays the stones it bursts into as it smashes, the cards of what makes an explosion the sparks it bursts into twice, and a mine's, a timed mine's and a UXB's the stones and sparks of its blast, and in Exoddus a slap lock's card the green sparks it bursts into as Abe slaps it open; in both games a bird portal's card plays the purple sparks the Shrykull bursts into what it zaps, in Oddysee in Monsaic Lines too. Each piece bounces as the game times it, from the side of the screen the game sends it to."

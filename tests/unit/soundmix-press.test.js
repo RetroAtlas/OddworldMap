@@ -238,10 +238,8 @@ function pressLines(cards) {
   const lines = [];
   for (const [game, types] of Object.entries(cards))
     for (const [type, { sounds: entries }] of Object.entries(types))
-      for (const whole of entries) {
-        const { id } = whole;
-        // a call waited on by its row alone presses as nothing
-        const entry = { ...whole, calls: whole.calls.filter((call) => call.effect !== undefined) };
+      for (const entry of entries) {
+        const { id } = entry;
         const sounds = INDEXES[game];
         const banks = new Set(
           entry.calls.flatMap(effectsOf).flatMap((effect) => sounds.sounds[effect]?.in ?? []),
@@ -392,7 +390,7 @@ test("soundmix: a press the cards call very quiet stays 9.5 dB under the UXB's t
   const levels = new Map();
   for (const [game, types] of Object.entries(pub("soundcards.json")))
     for (const [type, { sounds: entries }] of Object.entries(types))
-      for (const entry of entries.filter((one) => !one.pending)) {
+      for (const entry of entries) {
         const sounds = INDEXES[game];
         const banks = new Set(
           entry.calls.flatMap(effectsOf).flatMap((effect) => sounds.sounds[effect]?.in ?? []),

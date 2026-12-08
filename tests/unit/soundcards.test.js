@@ -17,7 +17,7 @@ import {
 import { sanitizeSoundCards } from "../../public/js/model/soundcatalogue.js";
 import { isDemoPath } from "../../public/js/model/demo.js";
 import { CARDS, CENSUS, ENTRIES, INDEXES, data } from "./soundfiles.js";
-import { fits, makes, oneOf } from "./soundrows.js";
+import { fits } from "./soundrows.js";
 
 // the words a row of a game's speech says, by the decomp's name for the row
 const SPOKEN = {
@@ -150,17 +150,6 @@ test("soundcards.json: every call of an entry is the census's row it names, ever
       const row = CENSUS[game].calls.find((r) => r.function === at && r.at === Number(offset));
       assert.ok(row, `${where}: no row ${call.call}`);
       assert.ok(!row.unreached, `${where}: ${call.call} lies in a routine no code reaches`);
-      if (call.effect === undefined) {
-        assert.ok(
-          entry.pending &&
-            call.routine === row.routine &&
-            makes({ game, object: type }, row) &&
-            (call.word === undefined ||
-              oneOf(row.word).some((v) => v === call.word || typeof v === "string")),
-          `${where}: waits on ${call.call}`,
-        );
-        continue;
-      }
       assert.ok(
         fits({ ...call, object: type, game }, row, CENSUS[game].effects, true),
         `${where}: ${call.call}`,
@@ -574,7 +563,7 @@ test("soundcards.json: a moment of Abe's made with a main table's call in a rout
           row.routine === "voice" &&
           [row.word].flat().includes(OUCH[game]),
       );
-      if (!cries || entry.pending) continue;
+      if (!cries) continue;
       const cry = entry.calls.find((call) => call.routine === "voice" && call.word === OUCH[game]);
       assert.ok(cry, `${game} ${entry.id}`);
       crying.push(`${game} ${entry.id}`);
@@ -712,7 +701,7 @@ const SAID_AT = {
 
 test("soundcards.json: a sound that says words of the game's speech quotes them in its label, and quotes no others, two of a card that quote the same words each its own calls", () => {
   const alike = new Map();
-  for (const { game, type, entry } of ENTRIES.filter(({ entry }) => !entry.pending)) {
+  for (const { game, type, entry } of ENTRIES) {
     const said = entry.calls.flatMap(effectsOf).flatMap((effect) => SPOKEN[game][effect] ?? []);
     const quoted = [...entry.label.matchAll(/“([^“”]+)”/g)].map((match) => match[1]);
     assert.deepEqual(new Set(quoted), new Set(said), `${game} ${type} "${entry.label}"`);

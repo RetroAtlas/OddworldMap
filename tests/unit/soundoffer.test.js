@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  ON_THE_WAY,
   UNPLAYED,
   cardList,
   cardSounds,
@@ -24,9 +23,9 @@ test("soundcards: the paths an index says the console builds none of a type on a
   for (const [game, types] of Object.entries(CARDS)) {
     const { paths, builds } = CENSUS[game];
     const told = new Set(Object.values(builds).flat());
-    const asking = Object.entries(types)
-      .filter(([, { sounds: entries }]) => !entries.every((e) => e.pending))
-      .flatMap(([type, { stands }]) => (stands?.except ? [] : (stands?.from ?? [type])));
+    const asking = Object.entries(types).flatMap(([type, { stands }]) =>
+      stands?.except ? [] : (stands?.from ?? [type]),
+    );
     for (const type of new Set(asking)) {
       const unbuilt = INDEXES[game].unbuilt[type] ?? {};
       const never = {};
@@ -330,12 +329,12 @@ test("soundcards: a sound every bank where its type stands is silent in is offer
     cardSounds(tock, unsaid, [level("A", 3), level("B", 1)], "Box", { short: "A" }, {}).map(
       (s) => s.unplayed,
     ),
-    ["later"],
-    "a sound the index says nothing of in a bank of its places, and none keys, is on its way",
+    ["updated"],
+    "a sound the index says nothing of in a bank of its places, and none keys, is of another build",
   );
 });
 
-test("soundcards: a sound a milestone is to bring, or one its own records' banks key nowhere and the index says nothing of in one, is on its way, listed after the rest with no button", () => {
+test("soundcards: a sound its own records' banks key nowhere and the index says nothing of in one is listed in its group with the line that the map has been updated and no button", () => {
   const boxes = (short, size) => ({
     short,
     name: `Level ${short}`,
@@ -359,26 +358,31 @@ test("soundcards: a sound a milestone is to bring, or one its own records' banks
   );
   assert.equal(
     unplayed({ record: { size: 2 } }),
-    "later",
+    "updated",
     "said nothing of where its records stand",
   );
-  assert.equal(unplayed({ pending: "M5", calls: [] }), "later", "a milestone's");
-  const later = { ...TICK[0], id: "later", label: "As it waits", group: "Waiting", pending: "M5" };
-  const offer = cardSounds([later, ...TICK], sounds, levels, "Box", { short: "A" }, {});
+  const unsaid = { ...TICK[0], id: "unsaid", label: "As it waits", group: "Waiting" };
+  const offer = cardSounds(
+    [{ ...unsaid, record: { size: 2 } }, ...TICK],
+    sounds,
+    levels,
+    "Box",
+    { short: "A" },
+    {},
+  );
   assert.deepEqual(
     cardList("AO", "Box", offer).map(({ name, sounds }) => [
       name,
       sounds.map(({ key, notes, request }) => [key, notes, request]),
     ]),
     [
+      ["Waiting", [["AO Box unsaid", [UNPLAYED.updated], null]]],
       ["Ticking", [["AO Box tick BA", [], { bank: "BA", calls: TICK[0].calls }]]],
-      [ON_THE_WAY, [["AO Box later", [], null]]],
     ],
   );
-  assert.equal(ON_THE_WAY, "On the way");
 });
 
-test("soundcards: a sound is voiced where the records it is made by stand, by their fields and the places it is made in, and one a milestone is to bring is voiced nowhere", () => {
+test("soundcards: a sound is voiced where the records it is made by stand, by their fields and the places it is made in", () => {
   const boxes = (short, ...sizes) => ({
     short,
     name: `Level ${short}`,
@@ -410,12 +414,6 @@ test("soundcards: a sound is voiced where the records it is made by stand, by th
   assert.deepEqual(at({ levels: ["B", "C"] }), [["tick", "BB", "Level B", null]]);
   assert.deepEqual(at({ except: ["A"] }), [["tick", "BB", "Level B", "Level D"]]);
   assert.deepEqual(at({ levels: ["E ender"] }), [["tick", "BB", "Level E Ender", null]]);
-  assert.deepEqual(at({ pending: "M5", calls: [] }), [["tick", null, null, null]]);
-  assert.deepEqual(
-    at({ pending: "M5" }),
-    [["tick", null, null, null]],
-    "though calls of its moment key a tone",
-  );
   assert.deepEqual(
     placesOf(levels, sounds, "Box", { record: { size: 2 } }).map((p) => [p.key, p.count]),
     [
@@ -550,7 +548,7 @@ test("soundcards: a hold of each place is its number where the card voices the s
     [90, [["BB", 120]]],
     "the place of most unnamed",
   );
-  assert.equal(offer({ D: 30 }).unplayed, "later");
+  assert.equal(offer({ D: 30 }).unplayed, "updated", "a hold naming no place it stands in");
 });
 
 test("soundcards: a path the console builds none of a type on stands for none of it, the level in view among them", () => {

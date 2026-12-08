@@ -495,21 +495,18 @@ test("a sound another level records apart has a button that plays that level's r
   await expect.poll(async () => (await preview(page)).started, POLL).toBe(1);
 });
 
-// the hint fly's card with a sound added that no level's sounds hold and one a milestone is to bring
+// the hint fly's card with a sound added that no level's sounds hold
 async function unplayed(page) {
   await page.route("**/soundcards.json", async (route) => {
     const response = await route.fetch();
     const cards = await response.json();
     const call = { call: "30c696f0842a@344", routine: "plain", volume: 10, pitch: 0 };
-    cards.AO.HintFly.sounds.push(
-      {
-        id: "unheard",
-        label: "As it waits",
-        group: "Humming",
-        calls: [{ ...call, effect: "Unheard" }],
-      },
-      { id: "later", label: "As it is to come", group: "Humming", pending: "M5", calls: [] },
-    );
+    cards.AO.HintFly.sounds.push({
+      id: "unheard",
+      label: "As it waits",
+      group: "Humming",
+      calls: [{ ...call, effect: "Unheard" }],
+    });
     await route.fulfill({ response, json: cards });
   });
   await page.route("**/sounds_ao.json", async (route) => {
@@ -523,7 +520,7 @@ async function unplayed(page) {
   await card(page, "HintFly", { folds: { sounds: true } });
 }
 
-test("a card lists the sounds of a maker that stands where its records do after its own, under the maker's keys, and theirs on the way last", async ({
+test("a card lists the sounds of a maker that stands where its records do after its own, under the maker's keys", async ({
   page,
 }) => {
   await page.route("**/soundcards.json", async (route) => {
@@ -533,23 +530,17 @@ test("a card lists the sounds of a maker that stands where its records do after 
     cards.AO["fly swarm"] = {
       name: "The swarm",
       stands: { from: ["HintFly"] },
-      sounds: [
-        { ...hum, id: "hums", label: "As it hums", group: "Swarming", map: false },
-        { id: "later", label: "As it is to come", group: "Swarming", pending: "M5", calls: [] },
-      ],
+      sounds: [{ ...hum, id: "hums", label: "As it hums", group: "Swarming", map: false }],
     };
     await route.fulfill({ response, json: cards });
   });
   await card(page, "HintFly", { folds: { sounds: true } });
-  await expect(page.locator(".tc-sounds summary")).toHaveText("Sounds · 4 in Oddysee");
-  await expect(page.locator(".sl-ghead")).toHaveText(["Humming", "Swarming", "On the way"]);
+  await expect(page.locator(".tc-sounds summary")).toHaveText("Sounds · 3 in Oddysee");
+  await expect(page.locator(".sl-ghead")).toHaveText(["Humming", "Swarming"]);
   await expect(page.locator(".sl-play")).toHaveCount(3);
   await expect(page.locator(".sl-play").last()).toHaveAttribute(
     "data-sound",
     "AO fly swarm hums E1SNDFX",
-  );
-  await expect(page.locator(".sl-group").last().locator(".sl-unplayed")).toHaveText(
-    "As it is to come",
   );
 });
 
@@ -617,16 +608,6 @@ test("a sound on no level's sounds is listed by its label and its note, with no 
   await expect(unheard.locator(".sl-unplayed")).toHaveText("As it waits");
   await expect(unheard.locator(".sl-note")).toHaveText("Called for, but no level's sounds hold it");
   await expect(unheard.locator("button")).toHaveCount(0);
-});
-
-test("a sound on its way is listed by its label under On the way, last and with no button", async ({
-  page,
-}) => {
-  await unplayed(page);
-  const later = page.locator(".sl-group").last();
-  await expect(later.locator(".sl-ghead")).toHaveText("On the way");
-  await expect(later.locator(".sl-unplayed")).toHaveText("As it is to come");
-  await expect(later.locator("button")).toHaveCount(0);
 });
 
 test("a press sets the browser's audio session to playback", async ({ page }) => {

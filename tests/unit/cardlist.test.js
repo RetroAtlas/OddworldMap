@@ -2,14 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   cardList,
-  cardLists,
   cardSounds,
   entriesFor,
   libraryAt,
   libraryOf,
   makersOf,
   makerSummary,
-  ON_THE_WAY,
   setSoundCards,
   standsOf,
   UNPLACED,
@@ -86,42 +84,19 @@ test("soundcards: a card lists its sounds by group, each under a key of its game
   ]);
 });
 
-test("soundcards: a card of several makers lists each one's groups in turn and every sound on its way after the rest, a silence a group shares kept under its heading", () => {
-  const group = (name, ...keys) => ({
-    name,
-    note: name === "Ticking" ? "silent in Level A, as in the game" : null,
-    sounds: keys.map((key) => ({ key })),
-  });
-  const own = [group("Ticking", "own-1", "own-2"), group(ON_THE_WAY, "own-3")];
-  const shot = [group("Its shots", "shot-1"), group(ON_THE_WAY, "shot-2", "shot-3")];
-  const rock = [group("Its rocks", "rock-1")];
-  assert.deepEqual(cardLists([own, shot, rock]), [
-    group("Ticking", "own-1", "own-2"),
-    group("Its shots", "shot-1"),
-    group("Its rocks", "rock-1"),
-    group(ON_THE_WAY, "own-3", "shot-2", "shot-3"),
-  ]);
-  assert.deepEqual(cardLists([own]), own);
-  assert.deepEqual(cardLists([rock, []]), rock, "a maker with nothing to list adds nothing");
-  assert.deepEqual(cardLists([[group(ON_THE_WAY, "one")], [group(ON_THE_WAY, "two")]]), [
-    group(ON_THE_WAY, "one", "two"),
-  ]);
-});
-
-// an entry of a made-up catalogue, and one a milestone is to bring
+// an entry of a made-up catalogue
 const sound = (id) => ({ id, label: `As ${id}`, group: "Sounding", calls: [CALL] });
-const later = (id) => ({ id, label: `As ${id}`, group: "Sounding", pending: "M5", calls: [] });
 
-test("soundcards: a game's library lists Abe first, then the types the map places by the sidebar's categories, each by name, a maker that stands by one type's records with no card of its own under that type's, then the makers no record places by name, an article aside, each with how many sounds it lists and how many are on their way", () => {
+test("soundcards: a game's library lists Abe first, then the types the map places by the sidebar's categories, each by name, a maker that stands by one type's records with no card of its own under that type's, then the makers no record places by name, an article aside, each with how many sounds it lists", () => {
   setSoundCards({
     AO: {
       UXB: { sounds: [sound("ticks")] },
       bullet: { name: "Bullets", stands: { from: ["Slig"] }, sounds: [sound("hits")] },
-      Slig: { sounds: [sound("shoots"), later("speaks")] },
+      Slig: { sounds: [sound("shoots"), sound("speaks")] },
       AbeStart: {
         name: "Abe",
         stands: { except: ["S1"] },
-        sounds: [sound("throws"), later("speaks")],
+        sounds: [sound("throws"), sound("speaks")],
       },
       "death bird": {
         name: "The death bird",
@@ -135,13 +110,13 @@ test("soundcards: a game's library lists Abe first, then the types the map place
       Door: { sounds: [sound("opens")] },
     },
   });
-  const maker = (type, name, count, later = 0) => ({ maker: type, name, count, later });
+  const maker = (type, name, count) => ({ maker: type, name, count });
   assert.deepEqual(libraryOf("AO"), [
-    { heading: null, makers: [maker("AbeStart", "Abe", 2, 1)] },
+    { heading: null, makers: [maker("AbeStart", "Abe", 2)] },
     { heading: "Doors / Transitions", makers: [maker("Door", "Door", 1)] },
     { heading: "Continue points", makers: [maker("elum", "Elum", 1)] },
     { heading: "Hazards", makers: [maker("Mine", "Mine", 1), maker("UXB", "UXB", 1)] },
-    { heading: "Enemies / spawners", makers: [maker("Slig", "Slig", 2, 1)] },
+    { heading: "Enemies / spawners", makers: [maker("Slig", "Slig", 2)] },
     {
       heading: UNPLACED,
       makers: [
@@ -153,10 +128,9 @@ test("soundcards: a game's library lists Abe first, then the types the map place
     },
   ]);
   assert.deepEqual(libraryOf("AE"), [], "a game the catalogue holds nothing of");
-  assert.equal(makerSummary(maker("AbeStart", "Abe", 28, 13)), "Abe · 28, 13 on the way");
-  assert.equal(makerSummary(maker("bullet", "Bullets", 4)), "Bullets · 4");
-  assert.equal(makerSummary(maker("AbeStart", "Abe", 28, 13), 3), "Abe · 3 of 28", "filtered");
-  assert.equal(makerSummary(maker("AbeStart", "Abe", 28, 13), 0), "Abe · 0 of 28");
+  assert.equal(makerSummary(maker("AbeStart", "Abe", 28)), "Abe · 28");
+  assert.equal(makerSummary(maker("AbeStart", "Abe", 28), 3), "Abe · 3 of 28", "filtered");
+  assert.equal(makerSummary(maker("AbeStart", "Abe", 28), 0), "Abe · 0 of 28");
   assert.equal(UNPLACED, "Not placed on the map");
   setSoundCards(CARDS);
   for (const game of ["AO", "AE"]) {
@@ -257,12 +231,10 @@ test("soundcards: from every path of both games a card lists each sound it offer
           const offer = cardSounds(entries, sounds, data[game].levels, type, lvl, path);
           const rows = cardList(game, type, offer).flatMap((group) => group.sounds);
           const where = `${game} ${type} ${lvl.short} P${path.id}`;
-          const later = offer.filter((sound) => sound.unplayed === "later");
-          const listed = [...offer.filter((sound) => !later.includes(sound)), ...later];
           assert.equal(new Set(rows.map((sound) => sound.key)).size, offer.length, where);
           assert.deepEqual(
             rows.map((sound) => sound.request),
-            listed.map(({ bank, calls, through, unplayed }) =>
+            offer.map(({ bank, calls, through, unplayed }) =>
               unplayed ? null : { bank, calls, ...(through !== undefined && { through }) },
             ),
             where,
@@ -655,7 +627,7 @@ test("soundcards: no card heads two groups alike, its makers' groups beside its 
           ),
         ),
       );
-      const names = cardLists(lists).map((group) => group.name);
+      const names = lists.flat().map((group) => group.name);
       assert.equal(new Set(names).size, names.length, `${game} ${type}: ${names.join(", ")}`);
     }
   setSoundCards(null);

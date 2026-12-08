@@ -57,8 +57,8 @@ test("soundcards.json: a drill is held for the median stroke of the drills a car
 
 const holdsByPlace = (hold) => !!hold && typeof hold === "object" && !Object.hasOwn(hold, "stroke");
 
-test("soundcards.json: an entry that plays names each call once a frame for what its loads hold, its moment one of the game's", () => {
-  for (const { game, type, entry } of ENTRIES.filter((one) => !one.entry.pending)) {
+test("soundcards.json: an entry names each call once a frame for what its loads hold, its moment one of the game's", () => {
+  for (const { game, type, entry } of ENTRIES) {
     // the calls of the players one call of a class's routine makes are that one call's
     const made = entry.calls
       .map(
@@ -186,9 +186,8 @@ const TIMED = {
 test("soundcards.json: a word Abe says on a timer comes as many frames after its moment as the game's timer counts", () => {
   for (const [said, ticks] of Object.entries(TIMED)) {
     const [game, call] = said.split(" ");
-    const timed = ENTRIES.filter((e) => e.game === game && !e.entry.pending).flatMap(
-      ({ type, entry }) =>
-        entry.calls.filter((c) => c.call === call).map((c) => [`${type} ${entry.id}`, c.tick]),
+    const timed = ENTRIES.filter((e) => e.game === game).flatMap(({ type, entry }) =>
+      entry.calls.filter((c) => c.call === call).map((c) => [`${type} ${entry.id}`, c.tick]),
     );
     const due = Object.entries(ticks).map(([id, frames]) => [`AbeStart ${id}`, frames]);
     assert.deepEqual(Object.fromEntries(timed), Object.fromEntries(due), said);

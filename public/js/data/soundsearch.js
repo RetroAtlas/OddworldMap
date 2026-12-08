@@ -14,7 +14,7 @@ const unquoted = (text) => text.replace(/["“”]/g, "").replace(/[‘’]/g, "
 export const soundCandidates = (game) =>
   libraryOf(game).flatMap(({ makers }) =>
     makers.flatMap(({ maker, name }) =>
-      cardsOf(game, maker).map(({ id, label, group, calls, pending }) => ({
+      cardsOf(game, maker).map(({ id, label, group, calls }) => ({
         game,
         maker,
         name,
@@ -22,7 +22,6 @@ export const soundCandidates = (game) =>
         label,
         group,
         entry: `${maker} ${id}`,
-        pending: !!pending,
         text: unquoted([label, group, name, maker, wordsOf(calls)].join(" ").toLowerCase()),
       })),
     ),
@@ -42,9 +41,9 @@ export function matchSounds(game, groups, terms) {
     .sort((a, b) => a.rank - b.rank);
 }
 
-// the sounds of the games named that a query matches for search, none on its way: those answering
-// it best first, and of those the game in hand's
+// the sounds of the games named that a query matches for search, those answering it best first, and
+// of those the game in hand's
 export const soundHits = (games, groups, terms, current) =>
   games
-    .flatMap((game) => matchSounds(game, groups, terms).filter((c) => !c.pending))
+    .flatMap((game) => matchSounds(game, groups, terms))
     .sort((a, b) => a.rank - b.rank || (b.game === current) - (a.game === current));

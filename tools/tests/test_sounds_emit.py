@@ -448,12 +448,12 @@ class Writing(unittest.TestCase):
             self.assertEqual(self.held(out), first)
             self.assertIn("removed from it: 0", said)
 
-    def test_a_sound_is_the_row_of_the_main_table_its_id_names_and_a_pending_entry_asks_for_none(self):
+    def test_a_sound_is_the_row_of_the_main_table_its_id_names(self):
         twice = sounds.Read({"SoundEffect": [HUM, ONCE, HUM._replace(note=60)]}, self.READ.banks, self.READ.levels,
                             100, PRESET)
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
-            self.write(out, {"Fly": [self.entry("Hi"), self.entry("Ho", pending="M5")]})
+            self.write(out, {"Fly": [self.entry("Hi")]})
             self.assertEqual(list(json.loads((out / "sounds_zz.json").read_text())["sounds"]), ["Hi"])
             self.write(out, {"Fly": [self.entry("Hum#2")]}, twice)
             self.assertEqual(json.loads((out / "sounds_zz.json").read_text())["sounds"]["Hum#2"]["note"], 60)
@@ -511,11 +511,10 @@ class Switch(unittest.TestCase):
         return calls, said.getvalue()
 
     def test_a_game_whose_catalogue_asks_for_no_sound_is_said_to_write_nothing_before_a_disc_is_asked_for(self):
-        pending = {"AE": {"Mine": [{"id": "later", "pending": "M5", "calls": [{"effect": "RedTick"}]}]}}
-        for cards in ({"AO": {"HintFly": [{"id": "hum", "calls": [{"effect": "HintFly"}]}]}}, pending):
-            calls, said = self.run_tool("--game", "AE", "--emit-sound", cards=cards)
-            self.assertEqual(calls, [])
-            self.assertEqual(said, "AE: soundcards.json lists no sound of it a card offers, so no sound is written\n")
+        cards = {"AO": {"HintFly": [{"id": "hum", "calls": [{"effect": "HintFly"}]}]}}
+        calls, said = self.run_tool("--game", "AE", "--emit-sound", cards=cards)
+        self.assertEqual(calls, [])
+        self.assertEqual(said, "AE: soundcards.json lists no sound of it a card offers, so no sound is written\n")
 
     def test_a_game_whose_catalogue_asks_for_a_sound_is_written_from_its_discs_and_nothing_else_is_built(self):
         with tempfile.TemporaryDirectory() as tmp:

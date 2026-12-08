@@ -367,8 +367,7 @@ class PortLiterals(Literals):
         for game, kinds in cards.items():
             tables = cls.games[game]
             for kind, held in kinds.items():
-                for whole in held["sounds"]:
-                    entry = {**whole, "calls": [call for call in whole["calls"] if "effect" in call]}
+                for entry in held["sounds"]:
                     shipped = cls.index(game)["sounds"]
                     banks = sorted({bank for call in entry["calls"] for effect in sounds.effects_of(call)
                                     for bank in ([bank for bank, toned in tables.effects[effect][1].items() if toned]

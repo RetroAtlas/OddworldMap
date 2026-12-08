@@ -115,7 +115,7 @@ test("soundcards: every Exoddus path sounds through its level's bank, or its end
 test("soundcards: the indexes ask for every sound of the catalogue under each bank where its maker stands, a note under the bank its call names", () => {
   for (const [game, types] of Object.entries(CARDS))
     for (const [type, { sounds: entries, stands }] of Object.entries(types))
-      for (const entry of entries.filter((e) => !e.pending))
+      for (const entry of entries)
         for (const { bank, key } of placesOf(data[game].levels, INDEXES[game], type, entry, stands))
           for (const effect of entry.calls.flatMap(effectsOf)) {
             const sound = INDEXES[game].sounds[effect];
@@ -129,10 +129,10 @@ test("soundcards: the indexes ask for every sound of the catalogue under each ba
 const madeIn = (entry, key) =>
   (entry.levels ?? [key]).includes(key) && !(entry.except ?? []).includes(key);
 
-test("soundcards: every entry but a pending one is made where its maker stands, by a record the console builds where one stands for it, in a place it is made in", () => {
+test("soundcards: every entry is made where its maker stands, by a record the console builds where one stands for it, in a place it is made in", () => {
   for (const [game, types] of Object.entries(CARDS))
     for (const [type, { sounds: entries, stands }] of Object.entries(types))
-      for (const entry of entries.filter((e) => !e.pending))
+      for (const entry of entries)
         assert.ok(
           placesOf(data[game].levels, INDEXES[game], type, entry, stands).length,
           `${game} ${type} "${entry.label}"`,
@@ -152,7 +152,7 @@ test("soundcards: a maker that stands where no record of it is placed makes its 
       for (const one of row.includes(" ") ? [] : [twin].flat())
         if (linked.has(one)) linked.get(one).push(...linked.get(row));
     for (const [type, { sounds: entries, stands }] of Object.entries(types))
-      for (const entry of stands ? entries.filter((e) => !e.pending) : [])
+      for (const entry of stands ? entries : [])
         for (const lvl of data[game].levels)
           for (const path of lvl.paths) {
             const key = path.section ? `${lvl.short} ender` : lvl.short;
@@ -185,15 +185,8 @@ test("soundcards: a type's entries of the same calls are made in places apart or
         for (const b of entries.slice(n + 1)) {
           const apart = a.from && b.from && !a.from.some((one) => b.from.includes(one));
           if (!a.calls.length || !isDeepStrictEqual(a.calls, b.calls) || apart) continue;
-          // a pending entry stands nowhere yet, so each is placed as if made
           const keys = (entry) =>
-            placesOf(
-              data[game].levels,
-              INDEXES[game],
-              type,
-              { ...entry, pending: null },
-              stands,
-            ).map((p) => p.key);
+            placesOf(data[game].levels, INDEXES[game], type, entry, stands).map((p) => p.key);
           const both = keys(a).filter((key) => keys(b).includes(key));
           assert.deepEqual(both, [], `${game} ${type} "${a.label}" and "${b.label}"`);
         }
@@ -251,7 +244,7 @@ function recounted(game, type, lvl, path) {
       return keyed(INDEXES[game], effect, FILES[game][bank], 0).length > 0;
     });
   return CARDS[game][type].sounds.map((entry) => {
-    const places = entry.pending ? new Map() : placed(entry);
+    const places = placed(entry);
     const here = places.get(path.section ? `${lvl.short} ender` : lvl.short) ?? null;
     const heard = [...places.values()].filter((p) => sounds(entry, p.bank));
     if (!heard.length) return [entry.id, null, null, null];

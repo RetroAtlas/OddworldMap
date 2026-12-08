@@ -104,16 +104,9 @@ test("soundsearch: an apostrophe typed curly, as a phone's punctuation types it,
   setSoundCards(null);
 });
 
-test("soundsearch: search's hits are the sounds of the games it reaches that a query matches, none on its way, those answering it best first and of those the game in hand's", () => {
-  const later = {
-    id: "later",
-    label: "As it is pulled again",
-    group: "Clicking",
-    pending: "M5",
-    calls: [],
-  };
+test("soundsearch: search's hits are the sounds of the games it reaches that a query matches, those answering it best first and of those the game in hand's", () => {
   setSoundCards({
-    AO: { Lever: { sounds: [entry("pulled", "As it is pulled", "Clicking", "LeverPull"), later] } },
+    AO: { Lever: { sounds: [entry("pulled", "As it is pulled", "Clicking", "LeverPull")] } },
     AE: {
       Lever: {
         sounds: [
@@ -138,6 +131,5 @@ test("soundsearch: search's hits are the sounds of the games it reaches that a q
     "AO Lever pulled",
   ]);
   assert.deepEqual(hits(["AO"], "pulled", "AO"), ["AO Lever pulled"], "the games it reaches alone");
-  assert.deepEqual(hits(["AO"], "again", "AO"), [], "none on its way");
   setSoundCards(null);
 });

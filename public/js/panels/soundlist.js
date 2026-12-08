@@ -10,7 +10,6 @@ import {
   STORE,
   UNPLAYED,
   cardList,
-  cardLists,
   cardSounds,
   cardsOf,
   entriesFor,
@@ -212,7 +211,7 @@ export function soundList(
   const fill = ({ sounds, offers, held }) => {
     why.textContent = "";
     for (const group of list.querySelectorAll(".sl-group")) group.remove();
-    const lists = cardLists(makers.map((maker, n) => cardList(G.id, maker, offers[n], host)));
+    const lists = makers.flatMap((maker, n) => cardList(G.id, maker, offers[n], host));
     why.before(...build(lists, sounds, held, quiet.id, id));
     filled?.(list);
   };

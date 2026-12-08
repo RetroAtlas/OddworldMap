@@ -288,27 +288,8 @@ class Shipped(unittest.TestCase):
             for kind, held in sorted(cards[game_key].items()):
                 values = placed_values(game_key, {kind, *held.get("stands", {}).get("from", [])})
                 for entry in held["sounds"]:
-                    if entry.get("pending"):
-                        continue
                     with self.subTest(game=game_key, kind=kind, entry=entry["id"]):
                         self.assertEqual(held_to(game_key, entry, tables, effects, values), [])
-
-
-    def test_a_pending_entry_waiting_on_m6_names_a_sequence_or_a_class_word_the_model_plays_as_one(self):
-        cards = json.loads((SITE / "soundcards.json").read_text())
-        for game_key in sorted(cards):
-            tables = class_trace.tables(game_key)
-            for kind, held in sorted(cards[game_key].items()):
-                for entry in held["sounds"]:
-                    if entry.get("pending") != "M6" or any(c["routine"] in SEQUENCED for c in entry["calls"]):
-                        continue
-                    with self.subTest(game=game_key, kind=kind, entry=entry["id"]):
-                        plays = [made for call in entry["calls"] if call["routine"] in tables[0]
-                                 for lid in (level_ids(game_key, entry) or [1])
-                                 for made in class_trace.trace(game_key, call["routine"], Call(
-                                     call["word"], 0, 0, hero=False, controlled=False, level=lid, speed=(0, 0),
-                                     steps=0, invisible=False), 0, tables)["calls"] or []]
-                        self.assertTrue(any("sequence" in made for made in plays), plays)
 
 
 class Silent(unittest.TestCase):

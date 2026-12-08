@@ -847,14 +847,12 @@ class Catalogue(unittest.TestCase):
                              [("Abe", {"except": ["AA"]}), ("Fly", {"from": ["Lamp"]})])
             self.assertEqual(sounds.stands("YY", Path(site)), {})
 
-    def test_each_sound_is_asked_for_by_the_entries_whose_calls_name_it_or_may_key_it_but_one_a_milestone_is_to_bring(self):
+    def test_each_sound_is_asked_for_by_the_entries_whose_calls_name_it_or_may_key_it(self):
         lamp = {"id": "once", "calls": [{"effect": "Once"}, {"effect": "Once"}]}
         fly = {"id": "both", "calls": [{"effect": "Once"}, {"effect": "Hum"}]}
-        later = {"id": "later", "pending": "M5", "calls": [{"effect": "Ho"}]}
-        self.assertEqual(sounds.asking({"Lamp": [lamp], "Fly": [fly, later]}),
+        self.assertEqual(sounds.asking({"Lamp": [lamp], "Fly": [fly]}),
                          {"Hum": [("Fly", fly)], "Once": [("Fly", fly), ("Lamp", lamp)]})
         self.assertEqual(list(sounds.asking({"Lamp": [lamp], "Fly": [fly]})), ["Hum", "Once"])
-        self.assertEqual(sounds.asking({"Fly": [later]}), {})
         bat = {"id": "flap", "calls": [{"effect": {"roll": ["Hum", "Ho"]}}, {"effect": {"of": ["Once", "Hum"]}}]}
         self.assertEqual(sounds.asking({"Bat": [bat]}), {"Ho": [("Bat", bat)], "Hum": [("Bat", bat)],
                                                          "Once": [("Bat", bat)]})

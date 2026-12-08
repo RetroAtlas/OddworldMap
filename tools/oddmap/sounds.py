@@ -66,7 +66,7 @@ def stands(game_key, site=SITE):
 
 def effects_of(call):
     """the sounds a call of an entry may key: its effect, those the dice
-    pick it among, or none for a call an entry waits on by its row alone"""
+    pick it among, or none for a call that names none"""
     effect = call.get("effect")
     if effect is None:
         return []
@@ -75,11 +75,11 @@ def effects_of(call):
 
 def asking(cards):
     """{a sound's id: [(a type, an entry)]}, by the sounds each call of an
-    entry names, for every entry a milestone is not to bring"""
+    entry names"""
     out = collections.defaultdict(list)
     for kind, entries in sorted(cards.items()):
         for entry in entries:
-            for call in [] if entry.get("pending") else entry["calls"]:
+            for call in entry["calls"]:
                 for sid in effects_of(call):
                     if (kind, entry) not in out[sid]:
                         out[sid].append((kind, entry))

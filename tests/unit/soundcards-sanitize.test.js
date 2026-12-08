@@ -39,12 +39,11 @@ test("soundcards: the catalogue's sanitizer keeps an entry whole or drops it, in
     levels: ["R1", "BA ender"],
     calls: [sided, picked],
   };
-  const pending = { id: "pending", label: "Later", group: "Ticking", pending: "M5", calls: [] };
   const elsewhere = { ...ENTRY, id: "elsewhere", label: "Elsewhere", except: ["D2"] };
   const like = { ...ENTRY, id: "like", label: "Like", alike: "tick" };
   const quiet = { ...ENTRY, id: "quiet", label: "Quiet", quiet: true };
   const whole = {
-    AO: { UXB: { sounds: [ENTRY, two, made, pending, elsewhere, like, quiet] } },
+    AO: { UXB: { sounds: [ENTRY, two, made, elsewhere, like, quiet] } },
     AE: { Mine: { sounds: [unmarked] } },
   };
   assert.deepEqual(sanitizeSoundCards(whole), whole);
@@ -85,14 +84,9 @@ test("soundcards: the catalogue's sanitizer keeps an entry whole or drops it, in
     [{ ...ENTRY, calls: [{ ...picked, pitch: { of: [200, 200] } }] }, "a pick of one twice"],
     [{ ...ENTRY, calls: [{ ...picked, pitch: { of: [200, 1.5] } }] }, "a pick of no whole number"],
     [{ ...ENTRY, calls: [{ ...picked, pitch: { of: [200, 328], by: 3 } }] }, "a pick of more"],
-    [{ ...pending, pending: "M10" }, "a milestone past nine"],
-    [{ ...pending, pending: "m5" }, "a milestone in lower case"],
-    [{ ...pending, pending: 5 }, "a milestone no word"],
-    [{ ...pending, map: true }, "a milestone's sound the map plays"],
     [{ ...quiet, quiet: false }, "a sound said not quiet"],
     [{ ...quiet, quiet: 1 }, "a quiet no truth"],
-    [{ ...pending, quiet: true }, "a milestone's sound said quiet"],
-    [{ ...pending, calls: undefined }, "no list of calls"],
+    [{ ...ENTRY, calls: undefined }, "no list of calls"],
     [{ ...made, levels: ["R1"], except: ["D2"] }, "the places it is made in and is not"],
     [{ ...made, levels: [] }, "no place"],
     [{ ...made, levels: ["R1+"] }, "a place by no level's key"],
@@ -676,35 +670,15 @@ test("soundcards: the sanitizer keeps a call of the player of a note with no row
     );
 });
 
-test("soundcards: the sanitizer keeps a pending entry's wait, the milestone that brings it or what the census or the emit is yet to read, with the calls it waits on by their rows alone, or drops the entry", () => {
-  const waiting = {
-    id: "waiting",
-    label: "Waiting",
-    group: "Ticking",
-    pending: "computed",
-    calls: [
-      { call: "f@8", routine: "voice" },
-      { call: "f@9", routine: "seq" },
-      { call: "f@8", routine: "voice", word: 16 },
-    ],
-  };
-  const waits = ["M6", "computed", "table", "made", "note"];
-  const whole = kept(
-    ENTRY,
-    ...waits.map((pending, n) => ({ ...waiting, id: `wait-${"abcde"[n]}`, pending })),
-  );
-  assert.deepEqual(sanitizeSoundCards(whole), whole);
+test("soundcards: the sanitizer drops an entry that carries pending, whatever it waits for and its calls are", () => {
+  const waiting = { ...ENTRY, id: "waiting", label: "Waiting" };
   for (const [bad, why] of [
-    [{ ...waiting, pending: "later" }, "a wait by no word the catalogue knows"],
-    [{ ...waiting, pending: "offtable" }, "a pitch read before the table, which the emit carries"],
-    [{ ...waiting, pending: undefined }, "calls by their rows alone in an entry that plays"],
-    [{ ...waiting, calls: [{ call: "f@8", routine: "voice", word: 300 }] }, "a word past a byte"],
+    [{ ...waiting, pending: "M6" }, "an entry whole but for its wait"],
     [
-      { ...waiting, calls: [{ call: "f@8", routine: "voice", volume: 3 }] },
-      "more than a row and a word",
+      { ...waiting, pending: "computed", calls: [{ call: "f@8", routine: "voice" }] },
+      "a call by its row alone",
     ],
-    [{ ...waiting, calls: [{ call: "f@8" }] }, "no routine"],
-    [{ ...waiting, calls: [{ call: "f@8", routine: "Voice" }] }, "a routine by no short name"],
+    [{ ...waiting, pending: null }, "a wait of none"],
   ])
     assert.deepEqual(sanitizeSoundCards(kept(bad, ENTRY)), kept(ENTRY), why);
 });

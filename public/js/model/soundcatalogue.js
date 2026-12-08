@@ -10,10 +10,6 @@ const word = (v) => typeof v === "string" && v !== "";
 const record = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 const some = (v, each) => Array.isArray(v) && v.length > 0 && v.every(each);
 const ID = /^[a-z]+(-[a-z]+)*$/;
-// what a pending entry waits for: the milestone that brings it, or what the census or the emit is yet
-// to read, a number the census leaves computed, a word or row read out of a table, a pitch rolled
-// about one its object rolls as it is made, or a note keyed with no row
-const WAITS = /^(M[1-9]|computed|table|made|note)$/;
 const PLACE = /^[A-Z0-9]{2}( ender)?$/;
 const LEVEL = /^[A-Z0-9]{2}$/;
 
@@ -210,14 +206,6 @@ function sanitizeCall(c) {
   };
 }
 
-// a call an entry waits on, by its row and routine alone, with the word it is handed where it names one
-const waits = (c) =>
-  record(c) &&
-  Object.keys(c).every((k) => ["call", "routine", "word"].includes(k)) &&
-  [c.call, c.routine].every(word) &&
-  CLASS.test(c.routine) &&
-  (c.word === undefined || byte(c.word));
-
 // a field's value a record is to hold, or one of several; a set of them, every one to be held; and
 // a record's condition, one set or any of several
 const holding = (v) => Number.isInteger(v) || some(v, Number.isInteger);
@@ -225,30 +213,23 @@ const fields = (v) => record(v) && Object.entries(v).length > 0 && Object.values
 const condition = (v) => fields(v) || some(v, fields);
 
 // an entry, one moment of the game with the calls its routine makes there, the records and places
-// it is made in where those are some, and the milestone that brings it where the port plays none
-// of it yet: kept whole, or null
+// it is made in where those are some: kept whole, or null, as is one pending
 function sanitizeEntry(e) {
-  if (!e || typeof e !== "object") return null;
-  const { id, label, group, map, pending, record: made, levels, except, alike, quiet, calls } = e;
+  if (!e || typeof e !== "object" || e.pending !== undefined) return null;
+  const { id, label, group, map, record: made, levels, except, alike, quiet, calls } = e;
   if (!(typeof id === "string" && ID.test(id))) return null;
-  if (quiet !== undefined && !(quiet === true && !pending)) return null;
+  if (quiet !== undefined && quiet !== true) return null;
   if (alike !== undefined && !(typeof alike === "string" && ID.test(alike) && alike !== id))
     return null;
   if (!word(label) || !word(group) || (map !== undefined && typeof map !== "boolean")) return null;
-  if (pending !== undefined && !(typeof pending === "string" && WAITS.test(pending))) return null;
-  if ((pending && map) || (levels && except) || (made !== undefined && !condition(made)))
-    return null;
+  if ((levels && except) || (made !== undefined && !condition(made))) return null;
   if ([levels, except].some((v) => v !== undefined && !some(v, (k) => PLACE.test(k)))) return null;
   if (e.from !== undefined && !(some(e.from, word) && new Set(e.from).size === e.from.length))
     return null;
   if (e.paths !== undefined && !onPaths(e.paths)) return null;
   if (!Array.isArray(calls)) return null;
-  const kept = calls.map((c) =>
-    pending && waits(c)
-      ? { call: c.call, routine: c.routine, ...(c.word !== undefined && { word: c.word }) }
-      : sanitizeCall(c),
-  );
-  if (kept.includes(null) || (!kept.length && !pending)) return null;
+  const kept = calls.map(sanitizeCall);
+  if (kept.includes(null) || !kept.length) return null;
   // a note keys in a bank of its own, so an entry that calls its player calls no other
   const noted = kept.filter((one) => one.routine === NOTED).length;
   if (noted && noted !== kept.length) return null;
@@ -265,7 +246,6 @@ function sanitizeEntry(e) {
     label,
     group,
     ...(map !== undefined && { map }),
-    ...(pending && { pending }),
     ...(made !== undefined && { record: made }),
     ...(levels && { levels }),
     ...(except && { except }),
