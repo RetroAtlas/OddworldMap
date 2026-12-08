@@ -175,16 +175,26 @@ function* standing(levels, sounds, type, entry, stand) {
     }
 }
 
+// the record's field a call's pitch takes: the one it is, or the one it is less
+const fieldOf = (pitch) => pitch?.field ?? pitch?.less;
+
 // the pitch a sound's calls take of a record's field: the opener's record's, else their default
 const voicing = (calls, record) => {
-  const { field, else: common } = calls.find((call) => call.pitch?.field)?.pitch ?? {};
-  if (!field) return null;
-  const own = record?.fields?.[field];
-  return Number.isInteger(own) ? { by: "record", pitch: own } : { by: "default", pitch: common };
+  const taken = calls.find((call) => fieldOf(call.pitch))?.pitch;
+  if (!taken) return null;
+  const own = record?.fields?.[fieldOf(taken)];
+  return Number.isInteger(own)
+    ? { by: "record", pitch: own }
+    : { by: "default", pitch: taken.else };
 };
 
 const voiced = (calls, voice) =>
-  calls.map((call) => (call.pitch?.field ? { ...call, pitch: voice.pitch } : call));
+  calls.map((call) => {
+    if (call.pitch?.field) return { ...call, pitch: voice.pitch };
+    if (!call.pitch?.less) return call;
+    const { roll, times } = call.pitch;
+    return { ...call, pitch: { ...(roll && { roll, times }), less: voice.pitch } };
+  });
 
 // an entry's calls as a place holds them: a hold of each place its number there, none where it
 // names no number for the place, and a median stroke its number, each saying what it is of
@@ -329,7 +339,7 @@ export const voiceOf = (game, makers, record) =>
     ...new Set(
       makers.flatMap((maker) =>
         cardsOf(game, maker).flatMap((entry) =>
-          entry.calls.flatMap((call) => (call.pitch?.field ? [call.pitch.field] : [])),
+          entry.calls.flatMap((call) => (fieldOf(call.pitch) ? [fieldOf(call.pitch)] : [])),
         ),
       ),
     ),

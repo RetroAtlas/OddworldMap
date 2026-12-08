@@ -242,3 +242,65 @@ test("soundcalls: a call of a class's routine fits a row some of whose words its
     "the words it lists, the field's and the table's, none's -1 cut to a byte as the load is",
   );
 });
+
+test("soundcalls: a call of a class's routine fits a row that rolls a pitch, steps it and takes from it what a field of its object holds, by the roll, the step and the field, its roll after the volume's, or that takes the field from none", () => {
+  const row = {
+    owners: ["Mudokon: under update"],
+    routine: "voice",
+    word: 24,
+    volume: "roll(55, 90)",
+    pitch: "s16(((roll(-5, 0) * 100) - hu[arg0+0x13c]))",
+    object: "arg0",
+    dice: [["roll(55, 90)", "roll(-5, 0)"]],
+  };
+  const sick = { roll: [-5, 0], times: 100, less: "voice_pitch", else: 0 };
+  const s = {
+    game: "AE",
+    object: "Mudokon",
+    routine: "voice",
+    word: 24,
+    given: { volume: [55, 90] },
+    effect: "voice/24",
+    volume: [55, 90],
+    pitch: sick,
+  };
+  const is = (statement, held, why) => assert.ok(fits(statement, held, {}), why);
+  const not = (statement, held, why) => assert.ok(!fits(statement, held, {}), why);
+  is(s, row, "the pitch the row works out of a roll and the field");
+  not({ ...s, game: "AO" }, row, "where the other game's object keeps the field elsewhere");
+  for (const [pitch, why] of [
+    [{ ...sick, roll: [-4, 0] }, "another roll"],
+    [{ ...sick, times: 10 }, "another step"],
+    [{ ...sick, less: "pitch" }, "another field"],
+    [{ field: "voice_pitch", else: 0 }, "the field alone"],
+  ])
+    not({ ...s, pitch }, row, why);
+  not({ ...s, given: undefined }, row, "the volume it is handed unsaid");
+  not(s, { ...row, dice: [["roll(-5, 0)", "roll(55, 90)"]] }, "its roll ahead of the volume's");
+  const sigh = {
+    ...row,
+    word: [3, 28],
+    volume: [0, "roll(60, 110)"],
+    pitch: ["h[arg0+0x13c]", row.pitch],
+    dice: [[], ["roll(55, 90)", "roll(-5, 0)", "roll(60, 110)", "roll(-5, 0)"]],
+  };
+  const after = { ...s, word: 28, given: { volume: [60, 110] }, volume: [60, 110] };
+  const before = [
+    [55, 90],
+    [-5, 0],
+  ];
+  is({ ...after, effect: "voice/28", before }, sigh, "a call after it, its rolls taken first");
+  not({ ...after, effect: "voice/28" }, sigh, "the rolls before it left out");
+  assert.ok(
+    calls.AE.calls.some(
+      (r) => r.function === "c41b2b4505d4" && r.at === 456 && r.pitch === row.pitch,
+    ),
+    "an Exoddus Mudokon's retch as it answers sick, read where the census reads it",
+  );
+  const negated = { ...sigh, pitch: [...sigh.pitch, "s16((0 - hu[arg0+0x13c]))"] };
+  const sighs = { ...after, effect: "voice/28", given: undefined, volume: 90 };
+  const less = { less: "voice_pitch", else: 0 };
+  is({ ...sighs, pitch: less }, negated, "a pitch of no roll, the field's negative");
+  not({ ...sighs, pitch: less }, sigh, "where the row voices none");
+  not({ ...sighs, pitch: { ...sick, roll: [0, 0] } }, negated, "a roll of none stated");
+});

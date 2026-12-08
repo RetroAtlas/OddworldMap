@@ -3,13 +3,15 @@ import assert from "node:assert/strict";
 import { isDeepStrictEqual } from "node:util";
 import { SOUNDS } from "../../public/js/engine/brains.js";
 import { effectsOf, placesOf } from "../../public/js/model/soundcards.js";
-import { CARDS, CENSUS, ENTRIES, INDEXES, data, json } from "./soundfiles.js";
+import { CARDS, CENSUS, ENTRIES, INDEXES, data, holds, json } from "./soundfiles.js";
 import {
   FIELDS,
+  MOOD,
   OWNED,
   POINTED,
   SET_TO,
   fits,
+  lessOf,
   oneOf,
   plays,
   reckons,
@@ -214,7 +216,9 @@ test("soundcards.json: every value a census row an entry names lists, as its obj
               ? c[f]
               : f === "pitch" && c.pitch?.field
                 ? FIELDS[game][c.pitch.field]
-                : (c.given?.[f] ?? 0);
+                : f === "pitch" && c.pitch?.less
+                  ? lessOf(game, c.pitch)
+                  : (c.given?.[f] ?? 0);
           const played = (c) =>
             f === "effect"
               ? effectsOf(c).includes(v)
@@ -330,6 +334,46 @@ test("soundcards.json: an Exoddus Mudokon's wired greeting is made in the places
         wired.add(path.section ? `${lvl.short} ender` : lvl.short);
   const entry = CARDS.AE.Mudokon.sounds.find((e) => e.id === "greets-wired");
   assert.deepEqual(entry.levels, [...wired]);
+});
+
+// the calls an Exoddus Mudokon's sound routine makes of its own in one mood, by the call, the mood
+// and the word it is handed or the pitch it voices any word at there (Mudokon.cpp:7095 to 7136, MI.OVL
+// 0x800b4b60): its retch as it answers sick, and on its own screen every other word sick, at its
+// voice's pitch's negative
+const OWN_MOOD = {
+  AE: [
+    { call: "c41b2b4505d4@456", mood: 7, word: 24 },
+    { call: "c41b2b4505d4@596", mood: 7, pitch: "s16((0 - hu[arg0+0x13c]))" },
+  ],
+};
+
+test("soundcards.json: an entry stating a call a Mudokon's sound routine makes of its own in one mood holds its records to those that start it in that mood, the one whose row of its table hands the word or in which the routine voices the pitch", () => {
+  for (const [game, made] of Object.entries(OWN_MOOD))
+    for (const { call, mood, word, pitch } of made) {
+      const { rows } = POINTED[game]["c41b2b4505d4@596"];
+      assert.ok(
+        word === undefined || rows.every((row, n) => (n === mood) === row.includes(word)),
+        `${call}: ${word} in a row other than the mood's`,
+      );
+      const states = (one) =>
+        one.call === call &&
+        (pitch === undefined ||
+          (one.pitch?.less !== undefined && lessOf(game, one.pitch) === pitch));
+      const stating = ENTRIES.filter((e) => e.game === game && e.entry.calls.some(states));
+      assert.ok(stating.length, call);
+      for (const { type, entry } of stating) {
+        const records = data[game].levels.flatMap((lvl) =>
+          lvl.paths.flatMap((path) => path.tlvs.filter((t) => t.name === type)),
+        );
+        const held = records.filter((t) => holds(entry, t));
+        assert.ok(held.length, `${type} ${entry.id}: no record`);
+        assert.deepEqual(
+          held,
+          records.filter((t) => MOOD[game](t.fields) === mood),
+          `${type} ${entry.id}: its records those that start it in mood ${mood}`,
+        );
+      }
+    }
 });
 
 test("soundcards.json: an entry naming a call the census reads as made under a condition on its object's record holds its records to it", () => {

@@ -59,6 +59,26 @@ test("soundmix: a press asks of a card's calls as their brains would, each volum
     ],
     "a moment of two calls rolls each in turn, the one at a pitch of none changing no voice",
   );
+  const sick = { roll: [-5, 0], times: 100, less: 222 };
+  const retch = { routine: "voice", word: 24, effect: "voice/24", volume: [55, 90], pitch: sick };
+  assert.deepEqual(
+    [dice(35, 2), dice(0, 5)].map((rolled) => pressed([retch], rolled)[0]),
+    [
+      { effect: "voice/24", tick: 0, volume: 90, pitch: -522 },
+      { effect: "voice/24", tick: 0, volume: 55, pitch: -222 },
+    ],
+    "a pitch rolled after the volume, stepped and less a field's value",
+  );
+  assert.deepEqual(
+    [222, 0, 32767].map((less) => pressed([{ ...retch, pitch: { ...sick, less } }], dice(0, 5))),
+    [-222, null, -32767].map((pitch) => [{ effect: "voice/24", tick: 0, volume: 55, pitch }]),
+    "each less the value it is handed, one of none changing no voice",
+  );
+  assert.equal(
+    pressed([{ ...retch, pitch: { ...sick, less: 32767 } }], dice(0, 0))[0].pitch,
+    32269,
+    "in sixteen bits",
+  );
 });
 
 test("soundmix: a press picks an effect the dice pick among several, by the engine's roll ahead of the volume's, a byte after it or the roll before the call, ahead of the pitch's roll", () => {
@@ -109,7 +129,7 @@ const rolls = (dice) => {
 // take them: the roll that parts two effects and the one between rows, the volume's, a byte naming
 // an effect, the byte sending a call by the camera to its first side and to the next, the quieter
 // and the louder, and the pitch's, a span past a byte taking two, the signed number of the span below
-// and above, and a pick of values the byte naming the last
+// and above, a pick of values the byte naming the last, and the roll a pitch is stepped from
 const spanned = ([a, b]) => {
   const span = Math.abs(b - a);
   if (span < 256) return [[0], [span]];
@@ -129,6 +149,7 @@ const ends = ({ effect, before, volume, left, pitch, direction }) => [
   ...[pitch].filter(ranged).map(spanned),
   ...(pitch?.of ? [picks(pitch.of)] : []),
   ...(pitch?.from ? [spanned([0, pitch.up])] : []),
+  ...(pitch?.roll === undefined ? [] : [spanned(pitch.roll)]),
 ];
 // a shipped body's bytes, each read once
 const bodies = new Map();
@@ -171,8 +192,8 @@ const BANKS = Object.fromEntries(
 // bank, the dice, the volume and the pitch each call asks, and the body, rate, sides and send of each
 // voice
 // a call as a press in a bank holds it: a hold of each place the one number it names for the places
-// played through the bank, a median stroke its number, and a pitch a record's field holds at the
-// default a card opened from no record voices it at
+// played through the bank, a median stroke its number, and a pitch a record's field holds, or one
+// stepped less what it holds, at the default a card opened from no record voices it at
 function heldThrough(game, entry, bank) {
   const keys = data[game].levels.flatMap((lvl) =>
     lvl.paths
@@ -180,7 +201,12 @@ function heldThrough(game, entry, bank) {
       .map((path) => (path.section ? `${lvl.short} ender` : lvl.short)),
   );
   return (made) => {
-    const call = made.pitch?.field ? { ...made, pitch: made.pitch.else } : made;
+    const { field, less, roll, times, else: common } = made.pitch ?? {};
+    const call = field
+      ? { ...made, pitch: common }
+      : less
+        ? { ...made, pitch: { ...(roll && { roll, times }), less: common } }
+        : made;
     const { hold } = call;
     if (hold === undefined || Number.isInteger(hold)) return call;
     if (Object.hasOwn(hold, "stroke")) return { ...call, hold: hold.stroke };
@@ -283,8 +309,8 @@ function scheduleOf(line) {
   const schedule = voiced.map((v) => [...v.slice(0, 5), ...v.slice(7)]);
   return JSON.stringify([game, type, id, bank, dice, asked, schedule]);
 }
-const SCHEDULED = "70aed2e14a2e090cdadbcef5b7171c680bd46e3a";
-const PRESSED = "0acf2eafedd54761bea401be178f8219b7dd752e";
+const SCHEDULED = "ce122c1ca8079167f465dd5d4cf7d1f9dff4b253";
+const PRESSED = "ecbb611f7c3df92b9699bacd2f2a752b12aabd3e";
 // presses chosen for what they exercise, each told as a line above: the hum at either end of its
 // rolls, in a bank that plays the long body and in the one that plays the short, a tick sent to the
 // reverb and one kept dry, Exoddus's blip, which asks for its row's own volume, a fire held for its

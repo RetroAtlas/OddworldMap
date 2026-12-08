@@ -392,6 +392,14 @@ test("soundcards: the sanitizer keeps a call of a class's routine whole, its wor
     pitch: risen,
   };
   const made = { ...spoken, routine: "sligspeak", pitch: { of: [-90, -45, 0, 45, 90] } };
+  const sick = { roll: [-5, 0], times: 100, less: "voice_pitch", else: 222 };
+  const retched = { ...spoken, word: 24, effect: "voice/24", pitch: sick };
+  const negated = {
+    ...spoken,
+    word: 28,
+    effect: "voice/28",
+    pitch: { less: "voice_pitch", else: 222 },
+  };
   const plain = { ...spoken, routine: "move", word: 9, effect: "AbeGenericMovement", volume: 35 };
   const entry = (id, calls) => ({ ...ENTRY, id, label: id, calls });
   const whole = {
@@ -410,6 +418,8 @@ test("soundcards: the sanitizer keeps a call of a class's routine whole, its wor
             plain,
             stepped,
             rising,
+            retched,
+            negated,
           ]),
         ],
       },
@@ -463,6 +473,21 @@ test("soundcards: the sanitizer keeps a call of a class's routine whole, its wor
     [{ ...answered, pitch: { field: "voice_pitch", else: "222" } }, "a default no number"],
     [{ ...answered, pitch: { field: 3, else: 222 } }, "a field no word"],
     [{ ...answered, pitch: { field: "voice_pitch", else: 222, by: 1 } }, "a field with more"],
+    [{ ...retched, pitch: { ...sick, roll: [-5] } }, "a pitch stepped from a roll of one end"],
+    [{ ...retched, pitch: { ...sick, times: 0 } }, "a pitch stepped by none"],
+    [{ ...retched, pitch: { ...sick, times: 1.5 } }, "a pitch stepped by no whole number"],
+    [{ ...retched, pitch: { ...sick, less: 3 } }, "a pitch less a field no word"],
+    [{ ...retched, pitch: { ...sick, else: undefined } }, "a pitch less a field with no default"],
+    [{ ...retched, pitch: { ...sick, by: 1 } }, "a stepped pitch with more"],
+    [{ ...negated, pitch: { ...negated.pitch, times: 100 } }, "a pitch stepped from no roll"],
+    [
+      { ...negated, pitch: { ...negated.pitch, roll: [-5, 0] } },
+      "a pitch rolled and stepped by nothing",
+    ],
+    [
+      { ...retched, routine: "plain", word: undefined, effect: "Hum" },
+      "a main table's call at a stepped pitch",
+    ],
     [{ ...spoken, half: true }, "a class's call at half scale"],
     [
       {
@@ -482,6 +507,22 @@ test("soundcards: the sanitizer keeps a call of a class's routine whole, its wor
     kept(ENTRY),
     "two calls at a record's field, each at a default of its own",
   );
+  const sighed = { ...retched, call: "f@9", word: 28, effect: "voice/28" };
+  assert.deepEqual(
+    sanitizeSoundCards(kept(entry("sick", [retched, sighed]))),
+    kept(entry("sick", [retched, sighed])),
+    "two calls stepped less one field, at one default",
+  );
+  for (const [call, why] of [
+    [{ ...sighed, pitch: { ...sick, less: "pitch" } }, "less another field"],
+    [{ ...sighed, pitch: { ...sick, else: 0 } }, "at another default"],
+    [other, "a field's call at another default"],
+  ])
+    assert.deepEqual(
+      sanitizeSoundCards(kept(entry("sick", [retched, call]), ENTRY)),
+      kept(ENTRY),
+      `a call stepped less a field and another ${why}`,
+    );
 });
 
 test("soundcards: the sanitizer keeps a call of a player whole, the row it plays, its sides or volume and its pitch, or drops the entry", () => {

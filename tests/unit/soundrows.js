@@ -164,6 +164,11 @@ export const POINTED = {
     },
   },
 };
+// the row of its table of responses an Exoddus Mudokon's record starts it in: its emotion's, by the table
+// its constructor reads, alike in all 35 overlays that link it (MI.OVL 0x800dc9d4,
+// TLV_Emo_To_Internal_Emo in the decomp), but an angry worker's, which starts angry whatever its
+// emotion (MI.OVL 0x800b3a40)
+export const MOOD = { AE: ({ emotion, state }) => (state === 2 ? 1 : [0, 1, 3, 6, 7][emotion]) };
 // the words a row's word stands for: a field's load the words its object stores there, and a pointer's the
 // words of the table it points into, cut as the load is
 export const wordsOf = (game, key, held) => [
@@ -468,6 +473,10 @@ export const FIELDS = {
   AO: { voice_pitch: "h[arg0+0x11c]" },
   AE: { voice_pitch: "h[arg0+0x13c]" },
 };
+// the census's words for a pitch a row rolls and steps, or takes none of, less what a field of its
+// object holds
+export const lessOf = (game, { roll, times, less }) =>
+  `s16((${roll ? `(roll(${roll[0]}, ${roll[1]}) * ${times})` : 0} - hu${FIELDS[game]?.[less]?.slice(1)}))`;
 // the pitch each game's object is made with, where it holds it: the values a byte of the dice picks
 // among, in the order the byte's remainder by their count names them, or the ends of the roll it is
 // made with
@@ -513,6 +522,7 @@ function classed(s, row, untold) {
   if (readOff && !wordsOf(s.game, key, row.word).includes(s.word)) return false;
   const given = s.given ?? {};
   const field = s.pitch?.field;
+  const stepped = s.pitch?.less !== undefined;
   const made =
     s.pitch?.of !== undefined &&
     oneOf(row.pitch).some((v) => isDeepStrictEqual(MADE[s.game]?.[v], s.pitch.of));
@@ -528,11 +538,13 @@ function classed(s, row, untold) {
   if (!takes("volume")) return false;
   const pitch = field
     ? oneOf(row.pitch).includes(FIELDS[s.game]?.[field])
-    : s.pitch?.of
-      ? made || byte
-      : given.pitch?.from
-        ? !!risen
-        : takes("pitch");
+    : stepped
+      ? oneOf(row.pitch).includes(lessOf(s.game, s.pitch))
+      : s.pitch?.of
+        ? made || byte
+        : given.pitch?.from
+          ? !!risen
+          : takes("pitch");
   if (!pitch) return false;
   if (row.joint) {
     const of = (what) => (what === "word" ? s.word : (given[what] ?? 0));
@@ -541,7 +553,7 @@ function classed(s, row, untold) {
     )
       return false;
   }
-  const rolled = [s.word, given.volume, given.pitch].filter(Array.isArray);
+  const rolled = [s.word, given.volume, given.pitch, stepped && s.pitch.roll].filter(Array.isArray);
   const order = [
     ...ordered([
       ...(s.before ?? []),

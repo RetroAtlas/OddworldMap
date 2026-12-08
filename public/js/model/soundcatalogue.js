@@ -91,6 +91,13 @@ const handed = (v) =>
 // a pitch the record a card is opened from holds in a field, else one a placed record holds
 const fielded = (v) =>
   record(v) && Object.keys(v).length === 2 && word(v.field) && Number.isInteger(v.else);
+// a pitch rolled between two ends and stepped by a number, or none, less what such a field holds
+const lessened = (v) =>
+  record(v) &&
+  (Object.keys(v).length === 2 ||
+    (Object.keys(v).length === 4 && ends(v.roll) && Number.isInteger(v.times) && v.times > 0)) &&
+  word(v.less) &&
+  Number.isInteger(v.else);
 // the sides of the screen a byte picks for a call by the camera, under each part's end the one before
 const sideways = (v) =>
   some(v?.of, (side) => [0, 3, 4].includes(side)) &&
@@ -171,7 +178,7 @@ function sanitizeCall(c) {
   )
     return null;
   if (!sided && (left !== undefined || right !== undefined)) return null;
-  const made = classed && (fielded(pitch) || rising(pitch));
+  const made = classed && (fielded(pitch) || rising(pitch) || lessened(pitch));
   if (pitch !== undefined && !given(pitch) && !pick(pitch) && !made) return null;
   if ((hold !== undefined && !holds(hold)) || (rekey !== undefined && !span(rekey))) return null;
   if (every !== undefined && !(span(every) && rekey !== undefined && every >= rekey)) return null;
@@ -245,7 +252,9 @@ function sanitizeEntry(e) {
   const noted = kept.filter((one) => one.routine === NOTED).length;
   if (noted && noted !== kept.length) return null;
   // the calls that take a record's field take one field, with one default
-  const fields = kept.filter((one) => one.pitch?.field).map(({ pitch }) => JSON.stringify(pitch));
+  const fields = kept
+    .filter((one) => one.pitch?.field ?? one.pitch?.less)
+    .map(({ pitch }) => JSON.stringify([pitch.field ?? pitch.less, pitch.else]));
   if (new Set(fields).size > 1) return null;
   // a field that names an effect is one the entry's records are held to
   for (const { named } of kept.filter((one) => one.named))

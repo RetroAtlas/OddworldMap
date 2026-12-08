@@ -456,7 +456,7 @@ test("soundcards: a sound the dice now and then leave wholly silent where it is 
   );
 });
 
-test("soundcards: a sound whose calls take a pitch of a record's field is voiced as the record its card is opened from holds it, from none or one holding no such field at the default its calls state, its line saying whose voice it is and its keys the voice's", () => {
+test("soundcards: a sound whose calls take a pitch of a record's field, or one stepped less what it holds, is voiced as the record its card is opened from holds it, from none or one holding no such field at the default its calls state, its line saying whose voice it is and its keys the voice's", () => {
   const row = { in: ["BA", "BB"], silent: [], recordings: [["BA"], ["BB"]] };
   const hum = { in: ["BA", "BB"], silent: [], recordings: [["BA", "BB"]] };
   const sounds = {
@@ -544,6 +544,38 @@ test("soundcards: a sound whose calls take a pitch of a record's field is voiced
   assert.equal(voiceOf("AO", ["Slig", "Mudokon"], record(300)), "300");
   assert.equal(voiceOf("AO", ["Mudokon"], null), "", "no record");
   assert.equal(voiceOf("AO", ["Slig"], record(300)), "", "makers whose sounds take no field");
+  const sick = { roll: [-5, 0], times: 100, less: "voice_pitch", else: 222 };
+  const answers = [
+    {
+      id: "answers",
+      label: "As it answers",
+      group: "Speaking",
+      calls: [{ ...hello, pitch: sick }],
+    },
+  ];
+  const stepped = (held) => {
+    const [[, note, [[, , calls, [[, also]]]]]] = listed(held, "card", answers);
+    return [note, calls, also];
+  };
+  assert.deepEqual(
+    [record(300), null].map(stepped),
+    [300, 222].map((less) => [
+      less === 300 ? "in this Mudokon's voice" : "in the commonest Mudokon voice",
+      [{ roll: [-5, 0], times: 100, less }],
+      [{ roll: [-5, 0], times: 100, less }],
+    ]),
+    "a pitch stepped less the field the record holds, else less the default",
+  );
+  const sighs = [
+    { ...answers[0], calls: [{ ...hello, pitch: { less: "voice_pitch", else: 222 } }] },
+  ];
+  assert.deepEqual(
+    [record(300), null].map((held) => listed(held, "card", sighs)[0][2][0][2]),
+    [[{ less: 300 }], [{ less: 222 }]],
+    "a pitch of no roll less the field the record holds, else less the default",
+  );
+  setSoundCards({ AO: { Mudokon: { sounds: answers } } });
+  assert.equal(voiceOf("AO", ["Mudokon"], record(300)), "300", "the field a stepped pitch is less");
   setSoundCards(null);
 });
 

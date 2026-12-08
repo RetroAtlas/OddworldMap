@@ -20310,20 +20310,87 @@
      "record": {
       "emotion": 4
      },
-     "pending": "table",
      "calls": [
       {
-       "call": "c41b2b4505d4@200",
-       "routine": "voice"
-      },
-      {
        "call": "c41b2b4505d4@456",
-       "routine": "voice"
+       "routine": "voice",
+       "word": 24,
+       "given": {
+        "volume": [
+         55,
+         90
+        ]
+       },
+       "effect": "voice/24",
+       "volume": [
+        55,
+        90
+       ],
+       "pitch": {
+        "roll": [
+         -5,
+         0
+        ],
+        "times": 100,
+        "less": "voice_pitch",
+        "else": 0
+       }
       },
       {
        "call": "c41b2b4505d4@596",
        "routine": "voice",
-       "word": 28
+       "word": 28,
+       "before": [
+        [
+         55,
+         90
+        ],
+        [
+         -5,
+         0
+        ]
+       ],
+       "given": {
+        "volume": [
+         60,
+         110
+        ]
+       },
+       "effect": "voice/28",
+       "volume": [
+        60,
+        110
+       ],
+       "pitch": {
+        "roll": [
+         -5,
+         0
+        ],
+        "times": 100,
+        "less": "voice_pitch",
+        "else": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "sighs-slapped-sick",
+     "label": "As it sighs, sick, as Abe slaps it",
+     "group": "Speaking",
+     "record": {
+      "emotion": 4
+     },
+     "calls": [
+      {
+       "call": "c41b2b4505d4@596",
+       "routine": "voice",
+       "word": 28,
+       "effect": "voice/28",
+       "volume": 90,
+       "pitch": {
+        "less": "voice_pitch",
+        "else": 0
+       }
       }
      ]
     },

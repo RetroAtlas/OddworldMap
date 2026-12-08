@@ -40,7 +40,8 @@ import { BLANK, BLANKS, voices } from "./soundmix.js";
 // the pitch their object is made with rolled before all else where one rises from it:
 // its effect where the dice pick it, the roll that parts two and the engine's roll between rows ahead
 // of the volume's and a byte after it, its volume rolled where it is a roll, the side of the screen
-// a byte picks for a call by the camera, then its pitch as the player settles it, or the one of its
+// a byte picks for a call by the camera, then its pitch as the player settles it, one stepped from a
+// roll, or from none, less a field's value rolled there, or the one of its
 // values a byte names, a call at two sides, a class's routine's at the player at two sides among
 // them, with its two sides, rolled once for both where they are a roll;
 // and a call of a sequence's player its sequence, its sides, or none for its table's volume, its times
@@ -89,7 +90,10 @@ export function pressed(calls, rnd) {
     // the camera's left and right sides, at two thirds and two ninths of the volume
     const near = Math.trunc((2 * loud) / 3);
     const far = Math.trunc((2 * loud) / 9);
-    sound(st, rnd, { effect: named, volume: sided || side ? 0 : loud, pitch: to });
+    // the routine hands the player such a pitch in sixteen bits
+    const step = to?.roll ? randomRange(st, rnd, ...to.roll) * to.times : 0;
+    const stepped = to?.less === undefined ? to : ((step - to.less) << 16) >> 16;
+    sound(st, rnd, { effect: named, volume: sided || side ? 0 : loud, pitch: stepped });
     const asked = st.sounds.at(-1);
     if (pitch?.of) asked.pitch = pitch.of[rnd() % pitch.of.length];
     if (sided) asked.sides = Array.isArray(left) ? [loud, loud] : [left, right];

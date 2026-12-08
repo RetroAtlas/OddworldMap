@@ -17,6 +17,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1])]
 
 import class_trace  # noqa: E402
 from oddmap.classes import Call  # noqa: E402
+from oddmap.fixed import s16  # noqa: E402
 from oddmap.games import GAMES, game_setup  # noqa: E402
 from oddmap.paths import SITE  # noqa: E402
 
@@ -66,7 +67,8 @@ def handed(run, held):
     """each way of what a run's routine is handed: its word, each end of a
     roll of it or each word a byte picks, each end of a roll of its volume
     or its pitch, and each value of a pitch the object holds, a record's
-    field at the values the records hold that `held` gives"""
+    field at the values the records hold that `held` gives, a pitch stepped
+    less one at each end of its roll"""
     first, given = run[0], run[0].get("given", {})
     word = first["word"]
     words = range(word[0], word[1] + 1) if isinstance(word, list) else word["of"] if isinstance(word, dict) \
@@ -78,6 +80,9 @@ def handed(run, held):
         pitches = pitch["of"]
     elif isinstance(pitch, dict) and "from" in pitch:
         pitches = [pitch["from"][0], pitch["from"][1] + pitch["up"]]
+    elif isinstance(pitch, dict) and "less" in pitch:
+        steps = [step * pitch["times"] for step in pitch["roll"]] if "roll" in pitch else [0]
+        pitches = sorted({s16(step - held_at) for step in steps for held_at in held(pitch["less"])})
     else:
         pitches = sorted(set(span(given.get("pitch", 0))))
     return [(w, v, p) for w in words for v in sorted(set(span(given.get("volume", 0)))) for p in pitches]

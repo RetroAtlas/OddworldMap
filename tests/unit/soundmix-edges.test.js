@@ -312,3 +312,12 @@ test("soundmix: a press of a call by the camera plays it from the side of the sc
     { ...left, sides: [7, 23] },
   ]);
 });
+
+test("soundmix: a press hands a pitch less a field's value with no roll as the value's negative, in sixteen bits, rolling none of the dice", () => {
+  const sigh = { routine: "voice", word: 28, effect: "voice/28", volume: 90 };
+  const none = () => assert.fail("a roll of the dice");
+  assert.deepEqual(
+    [450, 0, -32768].map((less) => pressed([{ ...sigh, pitch: { less } }], none)[0].pitch),
+    [-450, null, -32768],
+  );
+});

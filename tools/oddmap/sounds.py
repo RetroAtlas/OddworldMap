@@ -25,6 +25,7 @@ import struct
 
 from oddmap import objects, published, records, reverbcode, sequencer, sound, soundcode, spu, voice, voicecode
 from oddmap.exe import Image, executable, one, stored
+from oddmap.fixed import s16
 from oddmap.paths import HERE, SITE
 
 CATALOGUE = "soundcards.json"       # the site's file of the sounds each type's card offers
@@ -233,8 +234,9 @@ def handed(pitch):
     """the pitches a call hands its player, as an entry states them: a
     number, a roll's ends, which for a span of 256 or more reach as far under
     the low end as above it, the values a byte picks among, a record's
-    field's default, or a roll from a pitch its object is made with, itself
-    a roll, up to so much above it, none for a call that hands none"""
+    field's default, a roll from a pitch its object is made with, itself a
+    roll, up to so much above it, or a roll stepped, or none, less a record's
+    field's default, none for a call that hands none"""
     if pitch is None:
         return []
     if isinstance(pitch, int):
@@ -244,6 +246,9 @@ def handed(pitch):
         return range(low - (high - low) if high - low >= WIDE else low, high + 1)
     if "from" in pitch:
         return sorted({to for made in handed(pitch["from"]) for to in handed([made, made + pitch["up"]])})
+    if "less" in pitch:
+        steps = [step * pitch["times"] for step in handed(pitch["roll"])] if "roll" in pitch else [0]
+        return sorted({s16(step - pitch["else"]) for step in steps})
     return pitch["of"] if "of" in pitch else [pitch["else"]]
 
 

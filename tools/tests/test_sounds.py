@@ -194,6 +194,10 @@ class Around(unittest.TestCase):
         self.assertEqual((min(sounds.handed([0, 300])), max(sounds.handed([0, 300]))), (-300, 300))
         rising = [sounds.handed({"from": ends, "up": up}) for ends, up in (([10, 12], 2), ([0, 300], 1))]
         self.assertEqual((rising[0], min(rising[1]), max(rising[1])), ([10, 11, 12, 13, 14], -300, 301))
+        stepped = [sounds.handed({"roll": ends, "times": times, "less": "x", "else": held})
+                   for ends, times, held in (([-5, 0], 100, 22), ([0, 0], 1, -32768))]
+        self.assertEqual(stepped, [[-522, -422, -322, -222, -122, -22], [-32768]])
+        self.assertEqual([sounds.handed({"less": "x", "else": held}) for held in (450, -32768)], [[-450], [-32768]])
 
     def test_the_words_about_the_table_are_the_half_words_either_side_of_it_in_the_executable(self):
         start, count = 0x80010000, voice.BEFORE + len(voice.PITCHES) + voice.AFTER

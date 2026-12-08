@@ -140,7 +140,7 @@ test("soundcards.json: the sanitizer keeps it whole, it names the types its game
       else if (type !== "AbeStart") assert.ok(!placed(game, type), `${game} ${type} is placed`);
     }
   for (const s of statements) assert.ok(CARDS[s.game]?.[s.object], `${s.game} ${s.object}`);
-  assert.equal(ENTRIES.length, 1067);
+  assert.equal(ENTRIES.length, 1068);
 });
 
 test("soundcards.json: every call of an entry is the census's row it names, every number that row's", () => {
@@ -800,10 +800,10 @@ test("soundcards.json: a falling item's scraps of meat and the sticks after them
   assert.deepEqual(held.find((entry) => entry.id === "sticks-bounce").levels, falls.filter(bones));
 });
 
-test("soundcards.json: a pitch a record's field holds defaults to the value the most of the records the console builds of its type hold", () => {
+test("soundcards.json: a pitch a record's field holds, or one stepped less what it holds, takes the value the most of the records the console builds of its type hold for its default", () => {
   for (const { game, type, entry } of ENTRIES)
-    for (const call of entry.calls.filter((one) => one.pitch?.field)) {
-      const { field, else: common } = call.pitch;
+    for (const call of entry.calls.filter((one) => one.pitch?.field ?? one.pitch?.less)) {
+      const { field = call.pitch.less, else: common } = call.pitch;
       const counts = new Map();
       for (const lvl of data[game].levels)
         for (const path of lvl.paths.filter((p) => !isDemoPath(p)))

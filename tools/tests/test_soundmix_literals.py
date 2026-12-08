@@ -19,6 +19,7 @@ import reverb_trace  # noqa: E402
 import voice_trace  # noqa: E402
 from literals import LONGEST, Literals, digest, js, lasting, tones  # noqa: E402
 from oddmap import sequencer, sounds, spu, voice  # noqa: E402
+from oddmap.fixed import s16  # noqa: E402
 from oddmap.paths import ROOT  # noqa: E402
 from oddmap.sound import Effect  # noqa: E402
 
@@ -185,7 +186,8 @@ class PortLiterals(Literals):
         call's in the order its rolls take them: the roll that parts two effects and the one between rows, the
         volume's, a byte naming an effect, the byte sending a call by the camera to its first side and to the
         next, the quieter and the louder, and the pitch's, two bytes for a span past a byte, the span's signed
-        number below and above, and for a pick of values the byte naming the last"""
+        number below and above, for a pick of values the byte naming the last, and the roll a pitch is stepped
+        from"""
         def spanned(ends):
             span = abs(ends[1] - ends[0])
             return ([0], [span]) if span < sounds.WIDE else ([-span >> 8 & 255, -span & 255], [span >> 8, span & 255])
@@ -201,14 +203,16 @@ class PortLiterals(Literals):
             ([([0], [call["direction"]["parted"][0]])] if "direction" in call else []) + \
             [spanned(v) for v in [pitch] if ranged(v)] + \
             ([([0], [len(pitch["of"]) - 1])] if isinstance(pitch, dict) and "of" in pitch else []) + \
-            ([spanned([0, pitch["up"]])] if isinstance(pitch, dict) and "from" in pitch else [])
+            ([spanned([0, pitch["up"]])] if isinstance(pitch, dict) and "from" in pitch else []) + \
+            ([spanned(pitch["roll"])] if isinstance(pitch, dict) and "less" in pitch and "roll" in pitch else [])
 
     @classmethod
     def pressed(cls, calls, dice):
         """[(the effect, the volume, the pitch or None, the sides or None)] a press asks of an entry's calls on
         dice of its own, each volume rolled where it is a roll, the side of the screen the next byte picks for a
         call by the camera, its left or right at two thirds and two ninths of the volume, and then its pitch as
-        the player settles it, or the one of its values the next byte names, a call at two sides, a class's
+        the player settles it, one stepped from a roll, or none, less a field's value rolled there, or the one of its
+        values the next byte names, a call at two sides, a class's
         routine's among them, with its sides, rolled once for both where they are a roll, and a sequence's
         player its sequence and its sides, none for its table's volume"""
         dice = itertools.cycle(dice)
@@ -243,6 +247,9 @@ class PortLiterals(Literals):
             near, far = int(2 * loud / 3), int(2 * loud / 9)
             if isinstance(pitch, dict) and "from" in pitch:
                 to = cls.rolled(made, made + pitch["up"], dice)
+            elif isinstance(pitch, dict) and "less" in pitch:
+                step = cls.rolled(*pitch["roll"], dice) * pitch["times"] if "roll" in pitch else 0
+                to = s16(step - pitch["less"]) or None
             elif isinstance(pitch, dict):
                 to = pitch["of"][next(dice) % len(pitch["of"])]
             else:
@@ -283,13 +290,16 @@ class PortLiterals(Literals):
     @classmethod
     def held_through(cls, game, bank):
         """a call as a press in a bank holds it: a hold of each place the one number it names for the places played
-        through the bank, a median stroke its number, and a pitch a record's field holds at the default a card
-        opened from no record voices it at"""
+        through the bank, a median stroke its number, and a pitch a record's field holds, or one stepped less
+        what it holds, at the default a card opened from no record voices it at"""
         keys = cls.places(game)[bank]
 
         def held(call):
             if isinstance(call.get("pitch"), dict) and "field" in call["pitch"]:
                 call = {**call, "pitch": call["pitch"]["else"]}
+            elif isinstance(call.get("pitch"), dict) and "less" in call["pitch"]:
+                pitch = call["pitch"]
+                call = {**call, "pitch": {**{k: pitch[k] for k in ("roll", "times") if k in pitch}, "less": pitch["else"]}}
             hold = call.get("hold")
             if not isinstance(hold, dict):
                 return call
