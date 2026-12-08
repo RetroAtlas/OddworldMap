@@ -1,6 +1,6 @@
 # The viewer
 
-What the map under [public/](../public/) does for whoever is looking at it, control by control. How each area of it is built, and the traps in it, are in [viewer-boot.md](viewer-boot.md), [viewer-navigation.md](viewer-navigation.md), [viewer-geometry.md](viewer-geometry.md), [viewer-sound.md](viewer-sound.md), [viewer-panels.md](viewer-panels.md) and [viewer-editing.md](viewer-editing.md); the formats it draws are in [format-gotchas.md](format-gotchas.md), the names it shows in [curated-data.md](curated-data.md), and the level editor's JSON it exports in [relive.md](relive.md).
+What the map under [public/](../public/) does for whoever is looking at it, control by control, then the overlays, the ruler and the route planner, the numbers panel, the world graph, editing objects, sharing and embedding, and the settings. How each area of it is built, and the traps in it, are in [viewer-boot.md](viewer-boot.md), [viewer-navigation.md](viewer-navigation.md), [viewer-geometry.md](viewer-geometry.md), [viewer-sound.md](viewer-sound.md), [viewer-panels.md](viewer-panels.md) and [viewer-editing.md](viewer-editing.md); the formats it draws are in [format-gotchas.md](format-gotchas.md), the names it shows in [curated-data.md](curated-data.md), and the level editor's JSON it exports in [relive.md](relive.md).
 
 ## Controls
 

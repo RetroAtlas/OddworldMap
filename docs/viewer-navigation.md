@@ -1,5 +1,7 @@
 # Viewer: navigation, routes and the world graph
 
+The order a level's paths are listed in, the screen a path is entered on, how a path opens, routes and what keeps one alive, permalinks and why every coordinate one carries is a world one, and the world graph.
+
 ## The order a level's paths are listed in
 
 - `visiblePaths` in [js/navigation/navigate.js](../public/js/navigation/navigate.js) is the one place a level's path order is decided *for the buttons* — the path buttons, the path a level opens on and the `[` / `]` stepping all read it, so an order that reaches one reaches all three. The world graph is the exception and says so on its own bullet: its rows are the walk itself, whatever the setting, because there the order is geometry rather than a listing. The "Paths in play order" setting routes it through [js/model/pathorder.js](../public/js/model/pathorder.js), which returns a permutation of what it was handed and never filters: visibility and `revealPath` stay the caller's business, which is what keeps the module clear of `pathvisible.js`.

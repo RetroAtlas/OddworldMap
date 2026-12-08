@@ -1,5 +1,7 @@
 # The relive_api export
 
+The level editor's JSON export: the `relive_export_*` sidecar the page builds a document from, the `tools/data/{relive,lines}_*` caches it draws on, the exporter with what it withholds, what it fills in and how a reference export is known to differ, the digests that hold the page's port to it, and the oracle the export answers to, relive_api's own reader.
+
 - `relive_export_{ao,ae}.json`: generated **and committed** viewer sidecar carrying everything the page needs to build a relive_api document itself — relive's schema and the collision links verbatim from their `tools/data` caches, the payload layouts the archive's field names join through, the pinned export fallbacks, and (Exoddus alone reading them from data rather than a constant) its Abe starts and mud table.
   - The schema, the layouts and Exoddus's tables come from the committed caches, which is why `--emit-field-data` can write it; the links come from the directory the build in hand has just written them to, the cache itself for the site build, so a scratch `--out` build's sidecar carries that build's links. A test compares both halves against the caches they copy: a served copy that drifted would export documents the builder cannot reproduce.
   - `enum_values` repeats the enum tables as ordered arrays because JS reorders an object's integer-like keys, so the order `schema_blob` reads out of `enums` has to be carried rather than inferred — `Enum_LevelIds` opens at `-1` and would otherwise come back last.

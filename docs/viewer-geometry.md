@@ -1,6 +1,6 @@
 # Viewer: geometry, rendering and interaction
 
-A camera's cell, its 368×240 window and the slack between windows are defined in [docs/format-gotchas.md](format-gotchas.md), and drawing code reads them off `geometry` and `LAYOUT`, never from per-game literals. Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
+The canvas's touch and keys, the minimap and the export controls; the one painter and the whole-path export; the gaps toggle and the cell grid; what draws solid and what dotted; barrier posts, pens and switch wiring; the objects as sprites, from where each is placed, scaled and tinted to the clock, the cycles and the brains that move them, with what the rules leave out; and the four alignment anchors to check a geometry change against. A camera's cell, its 368×240 window and the slack between windows are defined in [docs/format-gotchas.md](format-gotchas.md), and drawing code reads them off `geometry` and `LAYOUT`, never from per-game literals. Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
 
 ## The canvas, the minimap and the export controls
 

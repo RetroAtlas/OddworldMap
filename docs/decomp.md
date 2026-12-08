@@ -1,5 +1,7 @@
 # The decomp: pinning, caches, field types and labels
 
+The pinned checkout of the decompilation and the caches parsed from it, the path tables, the objects' field layouts, the enums and the tables of sound effects, with what a re-pin takes; the `field_types_*` and `enum_labels_*` sidecars emitted from them; the override and correction tables; what is read off a path chunk where the decomp's tables, the PC build's, say nothing of a level or the chunk contradicts them; and the second pin `paths.py` holds, `NUGGET_COMMIT`.
+
 - `field_types_{ao,ae}.json`: generated **and committed** viewer sidecar mapping each object type to its enum-typed fields' game types (`{"Slig": {"start_state": "Path_Slig::StartState", …}}`).
   - Derived from the decomp alone (no disc) via `build_map.py --emit-field-data`, and re-emitted on every normal build so it stays in sync.
   - The viewer loads it at boot (`setFieldTypes` in [js/model/fields.js](../public/js/model/fields.js)) and keys value transforms by a field's game type — a value's text written once per type and shared across every object that carries it (Slig/SligSpawner/SligGetPants all share `Path_Slig::StartState`) while an unrelated same-named field stays separate (a Door's `start_state` is `DoorStates`, its own key).
