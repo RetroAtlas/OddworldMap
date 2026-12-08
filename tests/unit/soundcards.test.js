@@ -909,6 +909,8 @@ const SAID_AT = {
   "AE AbeStart says-oops": ["30de72a23014@3616 14"],
   "AE AbeStart says-oops-as-another-dies": ["5c5a2b779055@1564 14"],
   "AE CrawlingSlig cries-help": ["0e1ec0e363b9@628 10"],
+  "AE Mudokon greets-sadly": ["c41b2b4505d4@596 20"],
+  "AE Mudokon greets-wired": ["c41b2b4505d4@596 19"],
   "AE FlyingSlig says-freeze": ["000a9fd02553@68 8"],
   "AE FlyingSlig says-freeze-and-waits": ["02b8b6047f58@364 8"],
   "AE FlyingSlig cries-help-panicking": ["02b8b6047f58@364 10"],

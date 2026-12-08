@@ -20329,30 +20329,42 @@
     },
     {
      "id": "greets-wired",
-     "label": "As it greets Abe, happy or wired",
+     "label": "As it says “Hi”, wired",
      "group": "Speaking",
-     "record": {
-      "emotion": 3
-     },
-     "pending": "table",
+     "levels": [
+      "MI",
+      "BA",
+      "BR"
+     ],
      "calls": [
       {
        "call": "c41b2b4505d4@596",
        "routine": "voice",
-       "word": 19
+       "word": 19,
+       "effect": "voice/19",
+       "volume": 127,
+       "pitch": {
+        "field": "voice_pitch",
+        "else": 0
+       }
       }
      ]
     },
     {
      "id": "answers-a-fart",
-     "label": "As it answers a fart",
+     "label": "As it steps back from a fart beside it",
      "group": "Speaking",
-     "pending": "table",
      "calls": [
       {
        "call": "c41b2b4505d4@596",
        "routine": "voice",
-       "word": 23
+       "word": 23,
+       "effect": "voice/23",
+       "volume": 127,
+       "pitch": {
+        "field": "voice_pitch",
+        "else": 0
+       }
       }
      ]
     }

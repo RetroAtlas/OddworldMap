@@ -7,6 +7,7 @@ import { CARDS, CENSUS, ENTRIES, INDEXES, data, json } from "./soundfiles.js";
 import {
   FIELDS,
   OWNED,
+  POINTED,
   SET_TO,
   fits,
   oneOf,
@@ -286,6 +287,49 @@ test("soundcards.json: a class's call fits a row that reads its word off its obj
   const said = (word) => ({ ...s, word, effect: `glukspeak/${word}`, reads: { [row.word]: word } });
   assert.ok(fits(said(3), row, CENSUS.AE.effects), "a word its possession sets");
   assert.ok(!fits(said(9), row, CENSUS.AE.effects), "a word nothing stores there");
+});
+
+// the place of a table of responses' rows an entry playing a word only that table hands answers by, the
+// answer its label names
+const ANSWERING = {
+  AE: {
+    "Mudokon greets-wired": 0, // a greeting (MudAction eHelloOrAllYa_0 in the decomp)
+    "Mudokon answers-a-fart": 6, // a fart (eFart_6)
+  },
+};
+
+test("soundcards.json: an entry playing a word only the table a pointer points into hands plays one a row of the table holds at the answer its label names", () => {
+  const held = [];
+  for (const { game, type, entry } of ENTRIES.filter(({ entry }) => !entry.pending))
+    for (const call of entry.calls) {
+      const pointed = POINTED[game]?.[call.call];
+      if (!pointed || call.word === undefined) continue;
+      const row = CENSUS[game].calls.find((r) => `${r.function}@${r.at}` === call.call);
+      const own = [...oneOf(row.word), ...(SET_TO[game]?.[call.call]?.words ?? [])];
+      if (own.includes(call.word)) continue;
+      const where = `${game} ${type} ${entry.id}`;
+      held.push(where);
+      const at = ANSWERING[game]?.[`${type} ${entry.id}`];
+      assert.ok(
+        pointed.rows.some((answers) => (answers[at] & 0xff) === call.word),
+        `${where}: its word at answer ${at} of no row`,
+      );
+    }
+  assert.deepEqual(held, ["AE Mudokon greets-wired", "AE Mudokon answers-a-fart"]);
+});
+
+test("soundcards.json: an Exoddus Mudokon's wired greeting is made in the places where a record or laughing gas wires one", () => {
+  const wired = new Set();
+  for (const lvl of data.AE.levels)
+    for (const path of lvl.paths)
+      if (
+        path.tlvs.some(
+          (t) => t.name === "LaughingGas" || (t.name === "Mudokon" && t.fields.emotion === 3),
+        )
+      )
+        wired.add(path.section ? `${lvl.short} ender` : lvl.short);
+  const entry = CARDS.AE.Mudokon.sounds.find((e) => e.id === "greets-wired");
+  assert.deepEqual(entry.levels, [...wired]);
 });
 
 test("soundcards.json: an entry naming a call the census reads as made under a condition on its object's record holds its records to it", () => {

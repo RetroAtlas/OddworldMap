@@ -116,22 +116,22 @@
   }
  },
  "banks": {
-  "BAENDER": "sounds/ae/banks/BAENDER.68f47de4bf53.json",
-  "BARRACKS": "sounds/ae/banks/BARRACKS.6b1da8bd956d.json",
-  "BONEWERK": "sounds/ae/banks/BONEWERK.6d3086cf4643.json",
-  "BRENDER": "sounds/ae/banks/BRENDER.f6e55249c92b.json",
-  "BREWERY": "sounds/ae/banks/BREWERY.68a3d109fbfe.json",
-  "BWENDER": "sounds/ae/banks/BWENDER.c52c12205bfd.json",
-  "FEECO": "sounds/ae/banks/FEECO.9d7a7862185e.json",
-  "FEENDER": "sounds/ae/banks/FEENDER.8fdebcc04d63.json",
-  "MINES": "sounds/ae/banks/MINES.3f926dfcf83d.json",
+  "BAENDER": "sounds/ae/banks/BAENDER.591c5104c195.json",
+  "BARRACKS": "sounds/ae/banks/BARRACKS.a1cd47a4419c.json",
+  "BONEWERK": "sounds/ae/banks/BONEWERK.03aa85eaafbd.json",
+  "BRENDER": "sounds/ae/banks/BRENDER.02d97b579fa7.json",
+  "BREWERY": "sounds/ae/banks/BREWERY.774e7b428812.json",
+  "BWENDER": "sounds/ae/banks/BWENDER.745c09107faa.json",
+  "FEECO": "sounds/ae/banks/FEECO.3a7b6fa87482.json",
+  "FEENDER": "sounds/ae/banks/FEENDER.963ee90a60dd.json",
+  "MINES": "sounds/ae/banks/MINES.0fd8c9adc622.json",
   "MONK": "sounds/ae/banks/MONK.7595b0f1f94b.json",
-  "NECRUM": "sounds/ae/banks/NECRUM.83b5d46d5ab5.json",
+  "NECRUM": "sounds/ae/banks/NECRUM.f630d00795ff.json",
   "OPTION": "sounds/ae/banks/OPTION.e0c34021460f.json",
-  "PARVAULT": "sounds/ae/banks/PARVAULT.07ea41523f97.json",
+  "PARVAULT": "sounds/ae/banks/PARVAULT.e3daf67a2d76.json",
   "PVENDER": "sounds/ae/banks/PVENDER.0778e2a423de.json",
-  "SCRVAULT": "sounds/ae/banks/SCRVAULT.148f4664b1c3.json",
-  "SVENDER": "sounds/ae/banks/SVENDER.a05b8d9c084f.json"
+  "SCRVAULT": "sounds/ae/banks/SCRVAULT.99d74ce2c4c3.json",
+  "SVENDER": "sounds/ae/banks/SVENDER.079e711a14e8.json"
  },
  "sounds": {
   "AbeDove": {
@@ -7155,6 +7155,47 @@
    "block": 0,
    "program": 23,
    "note": 73,
+   "volume": 127,
+   "pitch_min": 0,
+   "pitch_max": 0,
+   "in": [
+    "BAENDER",
+    "BARRACKS",
+    "BONEWERK",
+    "BRENDER",
+    "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "FEENDER",
+    "MINES",
+    "NECRUM",
+    "PARVAULT",
+    "SCRVAULT",
+    "SVENDER"
+   ],
+   "silent": [],
+   "recordings": [
+    [
+     "BAENDER",
+     "BARRACKS",
+     "BONEWERK",
+     "BRENDER",
+     "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "FEENDER",
+     "MINES",
+     "NECRUM",
+     "PARVAULT",
+     "SCRVAULT",
+     "SVENDER"
+    ]
+   ]
+  },
+  "voice/23": {
+   "block": 0,
+   "program": 23,
+   "note": 58,
    "volume": 127,
    "pitch_min": 0,
    "pitch_max": 0,
