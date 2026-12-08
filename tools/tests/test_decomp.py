@@ -97,7 +97,7 @@ class PinnedCheckout(unittest.TestCase):
 
     def test_a_checkout_with_no_commit_is_refused(self):
         d = Path(tempfile.mkdtemp(prefix="pin-"))
-        self.addCleanup(shutil.rmtree, d)
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
         subprocess.run(["git", "-C", str(d), "init", "-q"], check=True)
         with mock.patch.object(decomp, "REPO", d), self.assertRaisesRegex(RuntimeError, "no commit checked out"):
             decomp.pinned_checkout()
