@@ -64,7 +64,7 @@ Held across them all:
 
 ## Unverified
 
-- Nothing was heard, no browser or phone was run and no sequence's note has run through the key-on. Of the SPU, on neither disc, the decoder and the interpolator are a model held to a console's captures ([109](item-109-sound-effects.md)), and the envelope and the reverb network its published description. Which gestures wake a kept setting was measured for the effects', whose listeners the music is to share ([109](item-109-sound-effects.md)), in two desktop browsers and on no phone.
+- Nothing was heard and no browser or phone was run. A sequence's note runs through the key-on beside both discs for the sequences the census names ([111](item-111-every-sound-on-demand.md)), none of the music's own among them. Of the SPU, on neither disc, the decoder, the interpolator and the envelope are a model held to a console's captures and to the asserts of its envelope's tests ([109](item-109-sound-effects.md), [111](item-111-every-sound-on-demand.md)), and the reverb's network is its published description alone. Which gestures wake a kept setting was measured for the effects', whose listeners the music is to share ([109](item-109-sound-effects.md)), in two desktop browsers and on no phone.
 - The controller has run nowhere: its routines and `BackgroundMusic` were read on both discs, the level change on neither, and every creature's call but the Exoddus Slig's walk and the Oddysee Slog's idle is the PC build's.
 - No release's disc was read: whether the stages of the ten at 25 frames a second stretch is open.
 - The menu drives its music from code that was not read; it and the credits keep the loop alone.
