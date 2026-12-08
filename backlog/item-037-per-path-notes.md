@@ -30,6 +30,6 @@ A curated name says what a place is called. A note says what is odd about it —
 
 Three commits. **The level note first** — a field that had shipped in `annotations.json` when the annotations plumbing landed and had never reached a screen, because the off-map destination tooltip showed the level's name and dropped its note. AO's `S1` pair now says what the menu level is.
 
-Then **the path shape**, and then **thirteen notes**: the zulag 13/14 signage slip in both halves, nine secret areas built from another level's artwork, the Mines' pixel-identical escape route, and FeeCo's unnumbered terminal. Two more followed on 2026-07-30.
+Then **the path shape**, and then **thirteen notes**: the zulag 13/14 signage slip in both halves, nine secret areas built from another level's artwork, the Mines' pixel-identical escape route, and FeeCo's unnumbered terminal. Two more followed.
 
 The research the curated names were derived from is spent as far as notes go: everything in it that justified one has landed or been ruled out, so a further batch needs fresh work rather than a second pass over the same material. AO is the obvious gap: it has no notes at all, and its curated names come from walkthroughs rather than from artwork.

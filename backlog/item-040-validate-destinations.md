@@ -28,7 +28,7 @@ A TLV whose destination *level* field was never set stores a 1, which reads as N
 
 ## Findings
 
-Measured over the shipped data, 2026-07-28. Entry slots went AO 18 → 17 and AE 21 → 14. In Exoddus 61 objects outside the Mines named the Mines: 23 halves naming `MI P0`, 28 the opening screen. Only `WellExpress` objects changed destination — no door, teleporter, portal or transition moved, which matters because `destOf`'s new preference is general and could have disturbed them.
+Measured over the shipped data. Entry slots went AO 18 → 17 and AE 21 → 14. In Exoddus 61 objects outside the Mines named the Mines: 23 halves naming `MI P0`, 28 the opening screen. Only `WellExpress` objects changed destination — no door, teleporter, portal or transition moved, which matters because `destOf`'s new preference is general and could have disturbed them.
 
 **The 79 launcher flips are a delta, not a population** (22 Oddysee + 57 Exoddus): objects whose `destOf` result went from carrying no target to carrying one, measured against the parent commit. A current-tree count of wells that resolve a partner gives 82 instead, which is why the figure looks unreproducible unless you know what it counts.
 

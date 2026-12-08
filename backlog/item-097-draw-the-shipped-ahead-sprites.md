@@ -8,7 +8,7 @@
 
 Each sheet rebuild re-packs and re-encodes the whole PNG, every version of which history keeps, and every visitor storing artwork downloads it again, so the sheets took 37 animations in one rebuild before any code draws them: 25 for Exoddus and 12 for Oddysee. `SHIPPED_AHEAD` in `tests/unit/sprites.test.js` names them per game; the test fails a listed animation that something draws, so each group below takes its names off the list in the commit that draws them, and the list ends empty. The file, resource id and ordinal of each is in `tools/data/sprite_anims.json`.
 
-Every behaviour below is the decomp's, read under the no-player reading [94](item-094-live-map.md) shipped: nobody in the world, a fresh game's switches (1 on, 0 and 2 to 255 off). Reach was measured 2026-10-08 over the shipped data, with the map's own patrol walk instrumented where a brain decides it.
+Every behaviour below is the decomp's, read under the no-player reading [94](item-094-live-map.md) shipped: nobody in the world, a fresh game's switches (1 on, 0 and 2 to 255 off). Reach was measured over the shipped data, with the map's own patrol walk instrumented where a brain decides it.
 
 ## The work, by what draws it
 
@@ -40,7 +40,7 @@ Every behaviour below is the decomp's, read under the no-player reading [94](ite
 
 **A claw carrying motion detectors** (`Security_Claw_Upper_NoRotation`; Oddysee). A claw whose camera holds motion detectors stops rotating and takes them: each detector's flare draws at the claw, a unit left and eleven up, every tick. 3 claws in E2 (P2 at (406,159), P4 at (429,186) and (3476,149)) carrying 8 detectors. The claw's bob, 8 units on a cosine and a quarter of that on a sine, two angle steps a tick, needs no art and goes with it.
 
-**Two single objects in F1 P2** (`Mudokon_WalkBegin`, `Mudokon_Walk`, `Slig_StandToRun`, `Slig_Running`; Oddysee, shipped ahead 2026-10-13 in the rebuild that brought the Oddysee rocks' art). The lift Mudokon walks 64 units in 120 ticks after its camera loads (`ABEBSIC1.BAN` 55, ordinals 1 and 3), and the slig placed to chase and disappear runs off its screen at load and is removed (`SLIG.BND` 412, ordinals 11 and 1).
+**Two single objects in F1 P2** (`Mudokon_WalkBegin`, `Mudokon_Walk`, `Slig_StandToRun`, `Slig_Running`; Oddysee, shipped ahead in the rebuild that brought the Oddysee rocks' art). The lift Mudokon walks 64 units in 120 ticks after its camera loads (`ABEBSIC1.BAN` 55, ordinals 1 and 3), and the slig placed to chase and disappear runs off its screen at load and is removed (`SLIG.BND` 412, ordinals 11 and 1).
 
 ## Shipped (2026-10-13)
 
@@ -108,6 +108,6 @@ The rebuild that added the Oddysee rocks' waiting art (`AO_FallingRock_Waiting`,
 
 ## Grown since filing
 
-Since 2026-10-14 the sheets are one per family ([99](item-099-sprite-sheets-per-family.md)), so a rebuild re-packs only the sheets of the families it changes, and the cost that had these animations ship ahead is a family's sheet rather than the whole game's.
+Since [99](item-099-sprite-sheets-per-family.md) the sheets are one per family, so a rebuild re-packs only the sheets of the families it changes, and the cost that had these animations ship ahead is a family's sheet rather than the whole game's.
 
 The angry worker and the status lights have a plan of their own, undecided ([110](item-110-switches-come-alive.md)), on a switch table a path's objects share: the worker's pull and wheel take their eight names off `SHIPPED_AHEAD` in its second slice and the lights `Status_Light_Green` in its third. Read with that table, BR P25's is not the one light lit with nobody playing: the wheel PV P15's worker turns sets id 23, the own id of six of that path's nine lights, which show green four ticks in eight from then on.

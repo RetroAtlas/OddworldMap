@@ -12,7 +12,7 @@ Fourteen releases are too many to carry by hand, and an overlay assembled by han
 
 ## Every release
 
-Redump's PlayStation list, read 2026-10-20, holds these retail releases, demos left out. A reissue (Platinum, Best of Infogrames, a Greatest Hits beside an original) shares its edition's dump and is no release of its own; Oddysee's US pressings are the exception, three different images under one serial. Each SHA-1 is that of the single raw track of 2352-byte sectors the builder reads, and is the Redump entry's.
+Redump's PlayStation list holds these retail releases, demos left out. A reissue (Platinum, Best of Infogrames, a Greatest Hits beside an original) shares its edition's dump and is no release of its own; Oddysee's US pressings are the exception, three different images under one serial. Each SHA-1 is that of the single raw track of 2352-byte sectors the builder reads, and is the Redump entry's.
 
 | Game | Code | Release | Language | Executable | Redump | SHA-1 of each disc |
 |---|---|---|---|---|---|---|
@@ -35,7 +35,7 @@ Redump's PlayStation list, read 2026-10-20, holds these retail releases, demos l
 
 ## Census
 
-Measured 2026-10-20 against every release in the table, with throwaway scripts that were the mechanism's prototype; `build_map.py --census` runs it again and reproduces every count below the comparison it makes (the path lineage aside, which it does not report), the code figures being its own.
+Measured against every release in the table, with throwaway scripts that were the mechanism's prototype; `build_map.py --census` runs it again and reproduces every count below the comparison it makes (the path lineage aside, which it does not report), the code figures being its own.
 
 - **Archives:** every member of every level archive hashed, taking the largest copy of each level across a game's discs as the builder does.
 - **Paths:** each `Path` chunk decoded with the builder's own `resolve_path_meta`, `tlv_header_ok` and `object_fields`. Objects were grouped by camera through the index table at the chunk's end, the filing the game itself builds from, then aligned per camera by type with a longest-common-run diff. A matched pair counts as changed where its rect or a field differs; the TLV header's end-of-list bit is left out, since it only follows the list's length. Collision lines were aligned the same way on their coordinates and type.
@@ -201,7 +201,7 @@ Without discs: the release table's shape; each overlay's shape; every key resolv
 ## Slices
 
 1. **The mechanism**, on the disc machine.
-   - **The base first.** The release build reaches code the base build runs too (`executable()`, the message tables found by shape rather than by an English anchor, `gather_chunks`' first-copy rule), and an overlay is only as trustworthy as the base under it. So a full scratch rebuild of both base games has to match all 3,305 committed files byte for byte (Oddysee 1,073, Exoddus 2,232, counted 2026-10-20), compared both ways as [docs/builder.md](../docs/builder.md) describes, once the builder changes land and again before the slice closes.
+   - **The base first.** The release build reaches code the base build runs too (`executable()`, the message tables found by shape rather than by an English anchor, `gather_chunks`' first-copy rule), and an overlay is only as trustworthy as the base under it. So a full scratch rebuild of both base games has to match all 3,305 committed files byte for byte (Oddysee 1,073, Exoddus 2,232), compared both ways as [docs/builder.md](../docs/builder.md) describes, once the builder changes land and again before the slice closes.
    - **The release table and the census,** which has to reproduce this item's census for all fourteen releases.
    - **The build, one release at a time:** Exoddus `eu` first, its overlay being its identity, clock and note alone, the cleanest test of the plumbing and the disc identities; then Oddysee `eu`, the first overlay of data, its objects, lines and 10 regional cameras; then the two Japanese releases, the gate and its margin test arriving with Exoddus `jp`.
 2. **The release in the viewer:** the materialization over the base, the switch, the token, the clock, the mark and its toggle, every release's glyphs on the screens and the European text, the per-release edit stores, the worker's rule for regional art, the docs, and the What's New entry.
@@ -274,8 +274,8 @@ Where the slice drifted from the design:
 
 ## Grown since filing
 
-Since 2026-11-22 one brain takes a release's own numbers. Each Oddysee disc's hint fly code has run beside a model of it ([docs/ps1-code.md](../docs/ps1-code.md)): seven of the eight releases have the base's, and Abe a GoGo's lays a word out and holds it by three numbers of its own, a step of a letter's grid, a letter's cell and the hold. The build reads them off that code into the overlay, beside the alphabet, and the hint flies spell by them; every other brain runs as the base has it in every release.
+One brain takes a release's own numbers. Each Oddysee disc's hint fly code has run beside a model of it ([docs/ps1-code.md](../docs/ps1-code.md)): seven of the eight releases have the base's, and Abe a GoGo's lays a word out and holds it by three numbers of its own, a step of a letter's grid, a letter's cell and the hold. The build reads them off that code into the overlay, beside the alphabet, and the hint flies spell by them; every other brain runs as the base has it in every release.
 
-Since 2026-11-22 the census counts the overlays an Exoddus path loads, as it does Oddysee's. An Exoddus path's record names four, a byte each into the executable's table of the disc's files, and the one overlay none names is disc 1's `TL.OVL`, the test level's, which alone makes the wide ranges of *At a glance*. Over the 190 the paths load, 0 to 2 functions of an overlay differ in `eu`, 0 to 6 in `fr` and in `it`, 0 to 3 in `de`, 0 to 5 in `es` and 0 to 20 in `jp`.
+The census counts the overlays an Exoddus path loads, as it does Oddysee's. An Exoddus path's record names four, a byte each into the executable's table of the disc's files, and the one overlay none names is disc 1's `TL.OVL`, the test level's, which alone makes the wide ranges of *At a glance*. Over the 190 the paths load, 0 to 2 functions of an overlay differ in `eu`, 0 to 6 in `fr` and in `it`, 0 to 3 in `de`, 0 to 5 in `es` and 0 to 20 in `jp`.
 
-Since 2026-11-22 the code behind two more of the brains is known to be the base's in every release. Every disc of both games has run its own falling item's constructor, the render its items are drawn by and its wells with their leaves beside the models of them ([docs/ps1-code.md](../docs/ps1-code.md)), and each agrees.
+The code behind two more of the brains is known to be the base's in every release. Every disc of both games has run its own falling item's constructor, the render its items are drawn by and its wells with their leaves beside the models of them ([docs/ps1-code.md](../docs/ps1-code.md)), and each agrees.

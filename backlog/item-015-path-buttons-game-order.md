@@ -28,7 +28,7 @@ Both preconditions this needed have cleared: [40](item-040-validate-destinations
 
 **The decomp agrees where it speaks.** `AliveLibAO/MainMenu.cpp`'s `sLevelList_4D0300` gives Rupture Farms Return four rows, Rescue Zulag 1 to 4 in order, each naming a representative path: 19, 1, 13, 14. Those are exactly the four area heads the walk produces, in that order. Exoddus has no equivalent — `gPerLvlData_561700` is one row per level and per ender, giving each level's entry path and nothing about the order inside it.
 
-**Read back against published routes, level by level (2026-08-21).** Six Exoddus levels have a documented route detailed enough to compare path for path — the Mines, Necrum, both vaults, the Slig Barracks and the Brewery — and the walk matches all six exactly, the Mudomo Vault's pocket included. Every remaining disagreement is inside an area or is the ender tail, never the order of the areas themselves: FeeCo's and Bonewerkz' ender halves, which the tail move is deliberately overriding, and the spokes of the two temples' hubs and of Rupture Farms Return's Zulags 2 and 3, where the routes disagree with each other as well — the two fullest Oddysee walkthroughs give Zulag 2's three doors in opposite orders.
+**Read back against published routes, level by level.** Six Exoddus levels have a documented route detailed enough to compare path for path — the Mines, Necrum, both vaults, the Slig Barracks and the Brewery — and the walk matches all six exactly, the Mudomo Vault's pocket included. Every remaining disagreement is inside an area or is the ender tail, never the order of the areas themselves: FeeCo's and Bonewerkz' ender halves, which the tail move is deliberately overriding, and the spokes of the two temples' hubs and of Rupture Farms Return's Zulags 2 and 3, where the routes disagree with each other as well — the two fullest Oddysee walkthroughs give Zulag 2's three doors in opposite orders.
 
 ## Ruled out
 
@@ -36,9 +36,9 @@ Both preconditions this needed have cleared: [40](item-040-validate-destinations
 
 **"Entry paths first."** `computeEntryPaths` is the wrong set to start the walk from, not merely a loose one — it carries later levels' return legs and start markers that are not entrances. A walk multi-sourced on it reads Rupture Farms as `15, 20, 16, 19, 18`; sourced on arrivals alone, exactly backwards.
 
-**The id-order fallback for what the walk cannot reach.** Unneeded: the 25 Exoddus demo paths and `CR P2` are the only unreachable paths (counted 2026-08-21), and 22 of the demos name an area a reachable path also names, so the walk places them without ever travelling to them. The other three — the Mines' `[Demo] Tunnel 5: Blind Mudokons`, FeeCo's `[Demo] Baggage Claim` and Bonewerkz' `[Demo] Glukkon` — are areas of their own and land by the rule any untravelled area does: a numbered one slots into its run, the rest go to the tail. `CR P2` is a second credits path with no name and no links, and lands where the disc keeps it.
+**The id-order fallback for what the walk cannot reach.** Unneeded: the 25 Exoddus demo paths and `CR P2` are the only unreachable paths, and 22 of the demos name an area a reachable path also names, so the walk places them without ever travelling to them. The other three — the Mines' `[Demo] Tunnel 5: Blind Mudokons`, FeeCo's `[Demo] Baggage Claim` and Bonewerkz' `[Demo] Glukkon` — are areas of their own and land by the rule any untravelled area does: a numbered one slots into its run, the rest go to the tail. `CR P2` is a second credits path with no name and no links, and lands where the disc keeps it.
 
-**The directed skeleton.** The obvious way to find a direction in the graph, and it is an artifact: the within-level transitions are 98% reciprocated in AO (120 of 122) and 77% in AE (136 of 177), and of the 43 edges with no reciprocal, 23 leave a demo path — nothing enters one, so its exit can never be reciprocated — while 9 of the remaining 20 point back at a path the walk has already listed. A topological order over what is left puts 245 of the 559 numbered pairs the wrong way round, worse than the order the discs store (measured 2026-08-21).
+**The directed skeleton.** The obvious way to find a direction in the graph, and it is an artifact: the within-level transitions are 98% reciprocated in AO (120 of 122) and 77% in AE (136 of 177), and of the 43 edges with no reciprocal, 23 leave a demo path — nothing enters one, so its exit can never be reciprocated — while 9 of the remaining 20 point back at a path the walk has already listed. A topological order over what is left puts 245 of the 559 numbered pairs the wrong way round, worse than the order the discs store.
 
 ## Findings
 
@@ -54,4 +54,4 @@ The setting's README bullets, a `changelog.json` entry tagged `improved`, and a 
 
 ## Grown since filing
 
-**On by default, 2026-10-11.** The order a player meets a level's paths in is the order the game plays them, so it is what the buttons show unless the setting is turned off.
+**On by default.** The order a player meets a level's paths in is the order the game plays them, so it is what the buttons show unless the setting is turned off.

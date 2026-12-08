@@ -16,7 +16,7 @@ Both games address cameras on a grid coarser than the screen, and the map lays t
 
 The slack is not level the player ever occupies. A camera change teleports the character across it with the within-cell offset preserved (`VOnPathTransition_401470` in AO, `vOnPathTransition_408320` in AE), so nothing walks it and the games render none of it. Folding it away is a truthful compaction, not a lie, and the map is far more readable for it.
 
-**Ruled out: laying the screens out at their true world pitch as the default.** Measured 2026-08-14 over the shipped data: AO's largest path, `C1 P1`, goes from 3680x2400 draw units to 10240x4800, 5.6x the area, nearly all of it empty. AE barely moves, 1.1x, its slack being 7x20 against AO's 656x240. A default that makes Oddysee five times emptier to browse buys back space no one can stand in.
+**Ruled out: laying the screens out at their true world pitch as the default.** Measured over the shipped data: AO's largest path, `C1 P1`, goes from 3680x2400 draw units to 10240x4800, 5.6x the area, nearly all of it empty. AE barely moves, 1.1x, its slack being 7x20 against AO's 656x240. A default that makes Oddysee five times emptier to browse buys back space no one can stand in.
 
 It shipped as a Display toggle instead, off by default. See *Shipped: the spacing toggle* below.
 
@@ -67,7 +67,7 @@ The one part that did need building is the round trip, because it is the only pl
 
 In *Bucket a screen's objects by the cell they are authored in*, with the tap rule beside it in *A tap on an object opens the screen it belongs to*. The verdict is a third answer the sketch never weighed: not the drawn centre and not coverage but the world cell. A screen is a cell — the camera window plus the slack around it — and an object belongs to the cell its authored top-left sits in, which is `tlvCell`, the same cell rule destination resolution has always used. Every marker resolves to exactly one cell, so the double-counting fork the sketch worried over never existed to need a verdict.
 
-Re-measured 2026-08-30 against the shipped helpers, the swap moves 631 of AO's 5623 markers and 869 of AE's 10602, and gives the 415 whose drawn centre lands outside the grid the home they never had — a different predicate from the figure above, which counts markers listed under a screen they cover no part of. Not one of AO's 111 DeathDrops was filed under its own screen; 108 now are. The count also stops moving with the pitch: the old rule re-bucketed 631 AO markers whenever the spacing toggle flipped, where `tlvCell` reads only world units.
+Re-measured against the shipped helpers, the swap moves 631 of AO's 5623 markers and 869 of AE's 10602, and gives the 415 whose drawn centre lands outside the grid the home they never had — a different predicate from the figure above, which counts markers listed under a screen they cover no part of. Not one of AO's 111 DeathDrops was filed under its own screen; 108 now are. The count also stops moving with the pitch: the old rule re-bucketed 631 AO markers whenever the spacing toggle flipped, where `tlvCell` reads only world units.
 
 The tag and the count now say the same thing, which is what the *Watch out* asked for: a row is filed under the screen its object belongs to, and `offscreen` says why nothing of it is visible there.
 

@@ -42,7 +42,7 @@ A check that `sw.js`'s stamp matches the committed `cams/` tree was first dismis
 
 Two guards the sketch did not ask for. The rewrite fails the build when it finds no line of that exact shape, since silently stamping nothing is the failure this item exists to kill; and a scratch `--out` holds no `sw.js`, so a verification build stamps nothing and stays side-effect-free. Hashing 2,846 files costs well under a second — the sketch budgeted seconds.
 
-Measured 2026-08-07: the committed tree stamps `cams-520477b56197`. Re-running the same build, building the other game, and a `--levels R2` subset all reproduce it and leave `sw.js` untouched; changing one byte of one PNG moves it to `cams-fa4e46304413` and restoring the byte returns it, which is the content-addressing the ordering trap needs. Unit tests cover the bytes-and-path sensitivity, the single-line rewrite and the loud failure.
+Measured: the committed tree stamps `cams-520477b56197`. Re-running the same build, building the other game, and a `--levels R2` subset all reproduce it and leave `sw.js` untouched; changing one byte of one PNG moves it to `cams-fa4e46304413` and restoring the byte returns it, which is the content-addressing the ordering trap needs. Unit tests cover the bytes-and-path sensitivity, the single-line rewrite and the loud failure.
 
 ## Verify
 

@@ -30,5 +30,5 @@ The trap had a catcher after all, one layer up from where the finding looked: `t
 
 ## Grown since filing
 
-**The union's arms resolved, 2026-09-19.** [92](item-092-member-type-parser-blind-spots.md)'s arm walk is the second parser this item declined to write, and it arrived for the nine sub-struct scales rather than for these two fields: the sweep follows a data struct's aggregates wherever they are declared, and an ADD is typed by the arm it ends on, so `WellExpress.off_level` reads as a level name. `WellLocal.disabled_xpos` reads the same inherited word as the union's `dx` and stays raw, the arm being what decides.
+**The union's arms resolved.** [92](item-092-member-type-parser-blind-spots.md)'s arm walk is the second parser this item declined to write, and it arrived for the nine sub-struct scales rather than for these two fields: the sweep follows a data struct's aggregates wherever they are declared, and an ADD is typed by the arm it ends on, so `WellExpress.off_level` reads as a level name. `WellLocal.disabled_xpos` reads the same inherited word as the union's `dx` and stays raw, the arm being what decides.
 

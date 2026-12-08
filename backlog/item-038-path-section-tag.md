@@ -18,6 +18,6 @@ The override rule could not tell them apart, so thirteen curated names had to sw
 
 **The override rule needed no weakening at all.** It is conditional on the path having a disc name, so it simply stops applying to Exoddus while still guarding Oddysee's eighteen. That is the evidence the split cut where the defect actually was: a fix that needs the rule relaxed would have been cutting somewhere else.
 
-Verified over the shipped data, 2026-07-29: all thirteen ender paths carry `section` and none keeps `name`, AO's eighteen are untouched, and no path has both (pinned as an assertion, not a count). Shortening created no in-level name collisions in either game, which was the real risk once the qualifier came off. The longest chip label fell from 48 characters to 30, which moved CLAUDE.md's geometry anchor to AE `BA P4`.
+Verified over the shipped data: all thirteen ender paths carry `section` and none keeps `name`, AO's eighteen are untouched, and no path has both (pinned as an assertion, not a count). Shortening created no in-level name collisions in either game, which was the real risk once the qualifier came off. The longest chip label fell from 48 characters to 30, which moved CLAUDE.md's geometry anchor to AE `BA P4`.
 
 AE-only rebuild: the data diff is exactly thirteen `"name"` → `"section"` lines, the sidecars byte-unchanged, AO untouched.

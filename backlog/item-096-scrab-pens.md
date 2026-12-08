@@ -12,7 +12,7 @@ That reasoning holds for the Slig alone. A Slig's constructor pairs it with its 
 
 ## Findings
 
-Measured 2026-10-08 over the shipped data. Each patrolling Scrab's posts were taken as the nearest of each side whose rectangle its own game's probe reaches at its floor (Oddysee's the floor point, Exoddus's the grid above it), and its walk was resolved over two minutes of patrol ticks:
+Measured over the shipped data. Each patrolling Scrab's posts were taken as the nearest of each side whose rectangle its own game's probe reaches at its floor (Oddysee's the floor point, Exoddus's the grid above it), and its walk was resolved over two minutes of patrol ticks:
 
 - All 28 of Oddysee's patrolling Scrabs, and 26 of Exoddus's 35, have a left and a right post on their floor, and each of the 54 walks between its two, passing a post by no more than a stride, the overshoot a run carries.
 - Exoddus's other nine, all in the Scrabanian Vaults (SV P2, P5, P6 and P13), have no Scrab post on their floor at all. Walls and slam doors turn them, and SV P2's at (53,550) also meets the end of its floor, one of the falls at a line's end that the patrol sweep in `tests/unit/sprites.test.js` lists.

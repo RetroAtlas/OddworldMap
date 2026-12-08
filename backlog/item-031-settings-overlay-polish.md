@@ -26,7 +26,7 @@ A reset-all button. It would have to decide whether to discard the Fields picker
 
 The item's own worry about lopsided buckets came from a cut that included sidebar Display toggles (connection arrows, ruler, route) rather than settings, and left full-names and demo-paths unplaced. The real eight divide evenly, and [15](item-015-path-buttons-game-order.md)'s path-button order and [28](item-028-readable-units.md)'s units toggle each have an obvious home.
 
-Verified 2026-07-29: the marks appear on exactly the changed rows and clear on flip-back; Tab reaches exactly the nine controls; at 390px no row wraps even with all eight marked, the tightest being "Remember display & object filters" beside "on by default". The dim text is 5.04:1 against the dialog, which clears AA for small text.
+Verified: the marks appear on exactly the changed rows and clear on flip-back; Tab reaches exactly the nine controls; at 390px no row wraps even with all eight marked, the tightest being "Remember display & object filters" beside "on by default". The dim text is 5.04:1 against the dialog, which clears AA for small text.
 
 **One thing worth knowing rather than fixing:** because the mark sits inside the `<label>`, it joins the checkbox's accessible name — the tree reads `name: "Show demo paths off by default", checked: true`. That is accurate and better than hiding it from assistive tech, but the textbook shape is `aria-describedby`, which would announce it after the state and keep the name stable as the value flips.
 

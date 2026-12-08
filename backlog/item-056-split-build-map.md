@@ -4,7 +4,7 @@
 
 ## Symptom
 
-[tools/build_map.py](../tools/build_map.py) is 1,536 lines (measured 2026-08-26) carrying seven unrelated concerns: ISO9660/LVL disc access, three separate C++-source parsers against the decomp, TLV payload decoding, the message-table extraction, MDEC/FG1 image assembly, PNG encoding, and the CLI. Navigating it means scrolling past four subsystems, and no concern can be taken on its own.
+[tools/build_map.py](../tools/build_map.py) is 1,536 lines carrying seven unrelated concerns: ISO9660/LVL disc access, three separate C++-source parsers against the decomp, TLV payload decoding, the message-table extraction, MDEC/FG1 image assembly, PNG encoding, and the CLI. Navigating it means scrolling past four subsystems, and no concern can be taken on its own.
 
 What is missing is addressability rather than importability. The module imports cleanly with no side effects, and [tools/tests/test_build_map.py](../tools/tests/test_build_map.py) already reaches its 79 top-level names that way. So a test of one parser loads the disc reader, the image codecs and the CLI along with it, and nothing can borrow a piece without taking all of it.
 

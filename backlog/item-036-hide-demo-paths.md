@@ -32,7 +32,7 @@ So the marker stays written into the string, and the coupling test is what keeps
 
 ## Findings
 
-Measured 2026-07-29 and re-derived independently: the `DemoSpawnPoint` set and the 25 hand-curated `[Demo]` names agree **exactly**, with nothing in either that isn't in the other. Those two sets were produced months apart by completely different means — one read off disc TLVs, one written by hand against the decomp's demo table — so their agreement is the strongest available evidence that both are right.
+Measured and re-derived independently: the `DemoSpawnPoint` set and the 25 hand-curated `[Demo]` names agree **exactly**, with nothing in either that isn't in the other. Those two sets were produced months apart by completely different means — one read off disc TLVs, one written by hand against the decomp's demo table — so their agreement is the strongest available evidence that both are right.
 
 No level *opens* on a demo path and no level is emptied by hiding the class, so the hidden state can never strand a visitor on a level with no buttons. The distribution: MI 4, NE 1, PV 2, SV 3, FD 4, BA 2, BW 2, BR 7.
 
@@ -44,4 +44,4 @@ A "Show demo paths" setting, off by default. The screen list needs no filtering 
 
 ## Grown since filing
 
-**The rule became a leaf, 2026-09-28.** Once `levelWiring` asked it, `js/demo.js` carried `settings.js` into `model.js` and closed an import cycle, `settings.js` reading the permalink parser there. The listing half, `pathVisible` and `revealPath`, lives in `js/pathvisible.js` instead, so `isDemoPath` imports nothing and the second count above has lost its premise: reaching the rule from `annotations.js` would drag nothing in behind it. The first and third counts decide the question on their own, and the marker stays in the file.
+**The rule became a leaf.** Once `levelWiring` asked it, `js/demo.js` carried `settings.js` into `model.js` and closed an import cycle, `settings.js` reading the permalink parser there. The listing half, `pathVisible` and `revealPath`, lives in `js/pathvisible.js` instead, so `isDemoPath` imports nothing and the second count above has lost its premise: reaching the rule from `annotations.js` would drag nothing in behind it. The first and third counts decide the question on their own, and the marker stays in the file.

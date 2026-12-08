@@ -12,8 +12,8 @@ Small viewer polish worth doing when a change was already in the neighbourhood: 
 
 ## Shipped
 
-**Connection arrows on by default, 2026-07-24.** Flipped through the `tConn` HTML `checked` attribute, so a remembered display snapshot still overrides it. The trade-off was a richer first impression against a busier initial view for a new visitor; the toggle and the `a` shortcut still turn it off.
+**Connection arrows on by default.** Flipped through the `tConn` HTML `checked` attribute, so a remembered display snapshot still overrides it. The trade-off was a richer first impression against a busier initial view for a new visitor; the toggle and the `a` shortcut still turn it off.
 
-**`m` arms the ruler, 2026-07-24.** `r` was already the route planner, so the ruler took `m` for "measure" as a peer. It reuses the existing ruler toggle, so the route/ruler mutual exclusion holds without a second code path.
+**`m` arms the ruler.** `r` was already the route planner, so the ruler took `m` for "measure" as a peer. It reuses the existing ruler toggle, so the route/ruler mutual exclusion holds without a second code path.
 
-**Off-screen tab stops, 2026-07-27.** The collapsed drawer slid off-screen with roughly 50 controls still focusable, so Tab crossed all of them before reaching the map. `syncMenu` now sets `sidebar.inert` alongside the menu-button state, and moves focus to the menu button when the drawer closes underneath it — focus inside an inert subtree is otherwise lost to `body`. `/` had to start opening the drawer before focusing search, since focus cannot enter an inert subtree.
+**Off-screen tab stops.** The collapsed drawer slid off-screen with roughly 50 controls still focusable, so Tab crossed all of them before reaching the map. `syncMenu` now sets `sidebar.inert` alongside the menu-button state, and moves focus to the menu button when the drawer closes underneath it — focus inside an inert subtree is otherwise lost to `body`. `/` had to start opening the drawer before focusing search, since focus cannot enter an inert subtree.

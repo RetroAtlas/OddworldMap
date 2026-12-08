@@ -12,7 +12,7 @@ A note is not the answer, and [37](item-037-per-path-notes.md) already establish
 
 ## The set
 
-The Oddworld Wiki's SoulStorm Brewery article names each zulag as a "sector". Nine of the fourteen describe something the shipped data confirms, three do not, and two were never assessed. Reviewed 2026-08-04 against `map_data_ae.json` and against the artwork in the viewer; every count below re-derives from the shipped data, so recompute rather than trusting the figure.
+The Oddworld Wiki's SoulStorm Brewery article names each zulag as a "sector". Nine of the fourteen describe something the shipped data confirms, three do not, and two were never assessed. Reviewed against `map_data_ae.json` and against the artwork in the viewer; every count below re-derives from the shipped data, so recompute rather than trusting the figure.
 
 Holds up, by counting:
 
@@ -48,8 +48,8 @@ Folding it into `name` was considered and does not work. Every colon name in the
 Undecided, and deliberately left so. Three surfaces were discussed and none is ruled out:
 
 - **The path button face, with full names on.** The only surface that answers the scanning case the item exists for, and the only one carrying layout risk. Check the longest line the level would produce before committing to it.
-- **The button tooltip.** Free, and currently wasted: measured 2026-08-04, 20 of 21 Brewery path buttons and 7 of 11 Mudanchee Vault ones have a `title` that repeats the button's own label verbatim once full names are on. Only the entry points and the ender halves add anything. Desktop only, so it cannot be the sole home.
-- **Search**, through [60](item-060-search-place-names.md). Measured 2026-08-04 in Chrome against the dev server: `tear`, `x-tractor`, `high security` and `monsaic` return nothing, while `slig`, `drill`, `electric wall` and `blind` all hit. The gap is precisely between the player's vocabulary and the developers': a tear extractor is stored as `TorturedMudokon`, and "high security" is not an object at all. Note that `slig` returns 819 object hits, so a place row is only useful in the separate Places group that [60](item-060-search-place-names.md) already specifies, never mixed in.
+- **The button tooltip.** Free, and currently wasted: 20 of 21 Brewery path buttons and 7 of 11 Mudanchee Vault ones have a `title` that repeats the button's own label verbatim once full names are on. Only the entry points and the ender halves add anything. Desktop only, so it cannot be the sole home.
+- **Search**, through [60](item-060-search-place-names.md). Measured in Chrome against the dev server: `tear`, `x-tractor`, `high security` and `monsaic` return nothing, while `slig`, `drill`, `electric wall` and `blind` all hit. The gap is precisely between the player's vocabulary and the developers': a tear extractor is stored as `TorturedMudokon`, and "high security" is not an object at all. Note that `slig` returns 819 object hits, so a place row is only useful in the separate Places group that [60](item-060-search-place-names.md) already specifies, never mixed in.
 
 One trap worth naming: searching `zulag 2` today returns **Zulag 12's** status boards, because `LCDStatusBoard` carries a `zulag_number` field and 12 contains a 2. The one place-shaped query that works today is wrong.
 
@@ -59,7 +59,7 @@ One trap worth naming: searching `zulag 2` today returns **Zulag 12's** status b
 
 ## What the working notes held
 
-The reasoning behind roughly 160 curated path names lived in an uncommitted scratch file while this was being decided. Most of it has a destination already: per-path evidence has become notes, and the nickname list has become this item. Three things had none, and were confirmed on 2026-08-04 to appear in no committed file:
+The reasoning behind roughly 160 curated path names lived in an uncommitted scratch file while this was being decided. Most of it has a destination already: per-path evidence has become notes, and the nickname list has become this item. Three things had none, and were confirmed to appear in no committed file:
 
 - **The three-tier source hierarchy** the AE names were derived under: the camera art first (the recurring status board prints the local number, "EMPLOYEES THIS ZULAG n", "EMPLOYEES THIS TUNNEL n", "VOLUNTEERS THIS BLOCK n", "ATTENDANTS THIS TERMINAL n", alongside the arch signs and FeeCo's departures wall map), then the decompilation's own tables, then a walkthrough checked section by section against the object census.
 - **The naming conventions**: a second or third stretch of one named place takes a roman numeral (`Mudomo Vaults II`), a distinct sub-place inside one takes a colon (`Tunnel 1: Secret Area`), a demo copy is `[Demo] <the path it copies>: <the demo's title in the decomp table>`, and a level's own name is never repeated in its path names.

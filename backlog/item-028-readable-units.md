@@ -4,11 +4,11 @@
 
 ## What and why
 
-Most enum fields now render as words, but bare-int numeric fields still show raw: ~40–60 timer/delay fields per game as of 2026-07 (`shoot_on_sight_delay`, `pause_time`, `panic_timeout`, `chase_delay`, …), a few percentages (`percent_say_what`, `percent_beat_mudokon`), a few distances (`noise_wake_up_distance`, `grid_spacing`). They carry **no game type**, so the type-keyed transform layer (`TRANSFORM` / `enum_labels`) can't reach them.
+Most enum fields now render as words, but bare-int numeric fields still show raw: ~40–60 timer/delay fields per game (`shoot_on_sight_delay`, `pause_time`, `panic_timeout`, `chase_delay`, …), a few percentages (`percent_say_what`, `percent_beat_mudokon`), a few distances (`noise_wake_up_distance`, `grid_spacing`). They carry **no game type**, so the type-keyed transform layer (`TRANSFORM` / `enum_labels`) can't reach them.
 
 ## Findings
 
-**What the decomp gives (checked 2026-07):** units are *not* systematically annotated — only a handful of ADD display names carry one (`(Grids)` on `noise_wake_up_distance` and `patrol_range`, `(Seconds)` on exactly one field, `mines_alarm_countdown`); the rest are unlabelled. And there is **no fixed logic frame rate** — `Calculate_FPS_495250` *measures* elapsed time (a debug counter), not a constant. The timers are frame counts, decremented per game loop (15/30/60/90 patterns), but "how many equal one second" is not in the source.
+**What the decomp gives:** units are *not* systematically annotated — only a handful of ADD display names carry one (`(Grids)` on `noise_wake_up_distance` and `patrol_range`, `(Seconds)` on exactly one field, `mines_alarm_countdown`); the rest are unlabelled. And there is **no fixed logic frame rate** — `Calculate_FPS_495250` *measures* elapsed time (a debug counter), not a constant. The timers are frame counts, decremented per game loop (15/30/60/90 patterns), but "how many equal one second" is not in the source.
 
 ## Sketch
 

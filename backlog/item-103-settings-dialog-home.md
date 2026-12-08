@@ -20,4 +20,4 @@ Cut the dialog's wiring, `markDefault`, `initSettings`, `workerRegistered`, `mar
 
 ## Shipped
 
-Landed 2026-11-11 as sketched: `chrome/settingsdialog.js` holds `MARKER_CACHE`, `markDefault`, `initSettings`, `workerRegistered`, `markerReady` and `applyCacheMap` verbatim but for the two clears, the store gained `clearStoredView` beside `clearStoredLocation`, `main.js` and `offline.js` take the dialog module's exports, `tests/unit/settings.test.js` reads the dialog module for its `bind` calls, and `data/`'s row names `ui/searchquery.js` alone among the primitives.
+Landed as sketched: `chrome/settingsdialog.js` holds `MARKER_CACHE`, `markDefault`, `initSettings`, `workerRegistered`, `markerReady` and `applyCacheMap` verbatim but for the two clears, the store gained `clearStoredView` beside `clearStoredLocation`, `main.js` and `offline.js` take the dialog module's exports, `tests/unit/settings.test.js` reads the dialog module for its `bind` calls, and `data/`'s row names `ui/searchquery.js` alone among the primitives.
