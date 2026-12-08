@@ -143,6 +143,23 @@ class Bomb(unittest.TestCase):
         world = flight.World("AE", DICE, 0, 0)
         self.assertEqual(run(world, flight.Bomb(world)), 8 + 91 + 1)
 
+    def test_oddysee_s_explosion_makes_20_sparks_at_twice_its_size_on_the_fourth_and_ninth_frames_after_and_no_stones(self):
+        world = flight.World("AO", DICE, 0, 0)
+        explosion = flight.Explosion(world, FP // 2)
+        self.assertEqual((explosion.bursts, world.cursor), ([], 0))
+        made = {}
+        for world.frame in range(12):
+            cursor, before = world.cursor, len(explosion.bursts)
+            explosion.update(world)
+            if len(explosion.bursts) > before:
+                made[world.frame] = cursor
+        self.assertEqual(list(made), [4, 9])
+        for burst, cursor in zip(explosion.bursts, made.values()):
+            sparks = flight.Burst(flight.World("AO", DICE, cursor), 20, flight.SPARKS, scale=FP)
+            self.assertEqual([abs(v) for v in burst.speeds], [abs(v) for v in sparks.speeds])
+        world = flight.World("AO", DICE, 0, 0)
+        self.assertEqual(run(world, flight.Explosion(world)), 9 + 91 + 1)
+
 
 class Fart(unittest.TestCase):
     def test_let_out_it_counts_down_at_each_fifty_under_251_and_blows_up_as_its_timer_runs_out(self):
@@ -281,6 +298,10 @@ BURSTS = {
     ("AO", "sticks-and-stones-bounce"): (0, lambda w: [flight.Burst(w, 25, flight.STONES),
                                                       flight.Burst(w, 25, flight.STICKS)]),
     ("AO", "sticks-bounce"): (4 * 25, lambda w: [flight.Burst(w, 25, flight.STICKS)]),  # after its meat's pieces
+    ("AO", "rolling-ball-stones-bounce"): (0, lambda w: [flight.Burst(w, 150, flight.STONES)]),
+    ("AO", "shrykull-sparks-bounce"): (0, lambda w: [flight.Burst(w, 20, flight.PURPLE)]),
+    ("AO", "sparks-bounce"): (0, lambda w: [flight.Explosion(w)]),
+    ("AO", "blast-bounces"): (0, lambda w: [flight.Bomb(w)]),
     ("AE", "sparks-bounce"): (0, lambda w: [flight.Burst(w, 20, flight.SPARKS)]),
     ("AE", "small-sparks-bounce"): (0, lambda w: [flight.Burst(w, 6, flight.SPARKS, 11)]),
     ("AE", "zap-sparks-bounce"): (0, lambda w: [flight.Burst(w, 10, flight.SPARKS, 11),
@@ -288,6 +309,8 @@ BURSTS = {
     ("AE", "blast-bounces"): (0, lambda w: [flight.Bomb(w)]),
     ("AE", "stones-bounce"): (0, lambda w: [flight.Burst(w, 25, flight.STONES)]),
     ("AE", "sticks-bounce"): (0, lambda w: [flight.Burst(w, 20, flight.STICKS)]),
+    ("AE", "slap-lock-sparks-bounce"): (0, lambda w: [flight.Burst(w, 15, flight.GREEN, 11)]),
+    ("AE", "shrykull-sparks-bounce"): (0, lambda w: [flight.Burst(w, 20, flight.PURPLE)]),
 }
 ROW = {"AO": ("w[arg0+0xe8]", "w[0x8008220c]"), "AE": ("w[arg0+0x100]", "w[0x8007e3f8]")}
 

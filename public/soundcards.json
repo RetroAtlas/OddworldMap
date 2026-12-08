@@ -11414,7 +11414,17 @@
    "name": "Bursts of meat",
    "stands": {
     "from": [
-     "FallingItem"
+     "BirdPortal",
+     "BoomMachine",
+     "FallingItem",
+     "Glukkon",
+     "Mine",
+     "MovingBomb",
+     "RollingBall",
+     "SecurityClaw",
+     "SecurityOrb",
+     "TimedMine",
+     "UXB"
     ]
    },
    "sounds": [
@@ -11422,6 +11432,9 @@
      "id": "bounces",
      "label": "As its scraps of meat bounce",
      "group": "Bursting",
+     "from": [
+      "FallingItem"
+     ],
      "levels": [
       "R1",
       "R2"
@@ -11443,6 +11456,9 @@
      "id": "sticks-bounce",
      "label": "As its sticks bounce",
      "group": "Bursting",
+     "from": [
+      "FallingItem"
+     ],
      "levels": [
       "R1",
       "R2"
@@ -11628,6 +11644,9 @@
      "id": "sticks-and-stones-bounce",
      "label": "As its sticks and stones bounce",
      "group": "Bursting",
+     "from": [
+      "FallingItem"
+     ],
      "levels": [
       "L1",
       "F2",
@@ -12090,6 +12109,2508 @@
        "reads": {
         "w[arg0+0xe8]": 91,
         "w[0x8008220c]": 76
+       }
+      }
+     ]
+    },
+    {
+     "id": "rolling-ball-stones-bounce",
+     "label": "As a rolling ball's stones bounce",
+     "group": "Bursting",
+     "from": [
+      "RollingBall"
+     ],
+     "calls": [
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        47,
+        67
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 18
+       },
+       "pieces": 8
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        46,
+        66
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 2,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 20
+       },
+       "pieces": 11
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        45,
+        65
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 3,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 21
+       },
+       "pieces": 3
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        45,
+        65
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 4,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 22
+       },
+       "pieces": 2
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        44,
+        64
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 6,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 24
+       },
+       "pieces": 5
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        43,
+        63
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 8,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 26
+       },
+       "pieces": 2
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        43,
+        63
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 9,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 27
+       },
+       "pieces": 2
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        42,
+        62
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 10,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 28
+       },
+       "pieces": 3
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        40,
+        60
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 16,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 34
+       },
+       "pieces": 3
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        39,
+        59
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 17,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 35
+       },
+       "pieces": 3
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        38,
+        58
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 19,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 37
+       },
+       "pieces": 2
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        38,
+        58
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 20,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 38
+       },
+       "pieces": 2
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        35,
+        55
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 26,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 44
+       },
+       "pieces": 2
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        32,
+        52
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 33,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 51
+       },
+       "pieces": 2
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        30,
+        50
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 37,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 55
+       },
+       "pieces": 2
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        29,
+        49
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 39,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 57
+       },
+       "pieces": 2
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        29,
+        49
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 40,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 58
+       },
+       "pieces": 2
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        28,
+        48
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 42,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 60
+       },
+       "pieces": 2
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        27,
+        47
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 45,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 63
+       },
+       "pieces": 2
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        21,
+        41
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 58,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 76
+       },
+       "pieces": 3
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        15,
+        35
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 73,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 91
+       },
+       "pieces": 2
+      }
+     ]
+    },
+    {
+     "id": "shrykull-sparks-bounce",
+     "label": "As the Shrykull's sparks bounce",
+     "group": "Bursting",
+     "record": {
+      "portal_type": 2
+     },
+     "from": [
+      "BirdPortal"
+     ],
+     "paths": {
+      "L1": [
+       3,
+       5,
+       6
+      ]
+     },
+     "calls": [
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        47,
+        67
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 18
+       },
+       "pieces": 2
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        45,
+        65
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 3,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 21
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        44,
+        64
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 6,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 24
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        42,
+        62
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 10,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 28
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        40,
+        60
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 16,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 34
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        39,
+        59
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 17,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 35
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        21,
+        41
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 58,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 76
+       }
+      }
+     ]
+    },
+    {
+     "id": "sparks-bounce",
+     "label": "As an explosion's sparks bounce",
+     "group": "Bursting",
+     "except": [
+      "L1",
+      "F1",
+      "F2"
+     ],
+     "from": [
+      "BoomMachine",
+      "Glukkon",
+      "MovingBomb",
+      "SecurityClaw",
+      "SecurityOrb"
+     ],
+     "calls": [
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        51,
+        71
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "reads": {
+        "w[arg0+0xe8]": 95,
+        "w[0x8008220c]": 13
+       },
+       "pieces": 2
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        50,
+        70
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 1,
+       "reads": {
+        "w[arg0+0xe8]": 95,
+        "w[0x8008220c]": 14
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        49,
+        69
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 3,
+       "reads": {
+        "w[arg0+0xe8]": 95,
+        "w[0x8008220c]": 16
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        48,
+        68
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 5,
+       "reads": {
+        "w[arg0+0xe8]": 95,
+        "w[0x8008220c]": 18
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        51,
+        71
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 5,
+       "reads": {
+        "w[arg0+0xe8]": 100,
+        "w[0x8008220c]": 18
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        50,
+        70
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 6,
+       "reads": {
+        "w[arg0+0xe8]": 100,
+        "w[0x8008220c]": 19
+       },
+       "pieces": 4
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        47,
+        67
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 8,
+       "reads": {
+        "w[arg0+0xe8]": 95,
+        "w[0x8008220c]": 21
+       },
+       "pieces": 2
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        49,
+        69
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 8,
+       "reads": {
+        "w[arg0+0xe8]": 100,
+        "w[0x8008220c]": 21
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        47,
+        67
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 14,
+       "reads": {
+        "w[arg0+0xe8]": 100,
+        "w[0x8008220c]": 27
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        43,
+        63
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 23,
+       "reads": {
+        "w[arg0+0xe8]": 100,
+        "w[0x8008220c]": 36
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        42,
+        62
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 25,
+       "reads": {
+        "w[arg0+0xe8]": 100,
+        "w[0x8008220c]": 38
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        41,
+        61
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 26,
+       "reads": {
+        "w[arg0+0xe8]": 100,
+        "w[0x8008220c]": 39
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        38,
+        58
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 29,
+       "reads": {
+        "w[arg0+0xe8]": 95,
+        "w[0x8008220c]": 42
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        33,
+        53
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 45,
+       "reads": {
+        "w[arg0+0xe8]": 100,
+        "w[0x8008220c]": 58
+       }
+      }
+     ]
+    },
+    {
+     "id": "blast-bounces",
+     "label": "As a blast's stones and sparks bounce",
+     "group": "Bursting",
+     "from": [
+      "Mine",
+      "TimedMine",
+      "UXB"
+     ],
+     "calls": [
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        51,
+        71
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "reads": {
+        "w[arg0+0xe8]": 95,
+        "w[0x8008220c]": 11
+       },
+       "pieces": 2
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        51,
+        71
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 1,
+       "reads": {
+        "w[arg0+0xe8]": 95,
+        "w[0x8008220c]": 12
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        51,
+        71
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 2,
+       "reads": {
+        "w[arg0+0xe8]": 95,
+        "w[0x8008220c]": 13
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        52,
+        72
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 3,
+       "reads": {
+        "w[arg0+0xe8]": 99,
+        "w[0x8008220c]": 14
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        51,
+        71
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 4,
+       "reads": {
+        "w[arg0+0xe8]": 99,
+        "w[0x8008220c]": 15
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        51,
+        71
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 5,
+       "reads": {
+        "w[arg0+0xe8]": 99,
+        "w[0x8008220c]": 16
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        47,
+        67
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 7,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 18
+       },
+       "pieces": 3
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        48,
+        68
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 7,
+       "reads": {
+        "w[arg0+0xe8]": 95,
+        "w[0x8008220c]": 18
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        50,
+        70
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 7,
+       "reads": {
+        "w[arg0+0xe8]": 99,
+        "w[0x8008220c]": 18
+       },
+       "pieces": 2
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        46,
+        66
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 9,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 20
+       },
+       "pieces": 3
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        49,
+        69
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 9,
+       "reads": {
+        "w[arg0+0xe8]": 99,
+        "w[0x8008220c]": 20
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        45,
+        65
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 10,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 21
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        47,
+        67
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 11,
+       "reads": {
+        "w[arg0+0xe8]": 95,
+        "w[0x8008220c]": 22
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        44,
+        64
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 13,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 24
+       },
+       "pieces": 2
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        46,
+        66
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 13,
+       "reads": {
+        "w[arg0+0xe8]": 95,
+        "w[0x8008220c]": 24
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        47,
+        67
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 13,
+       "reads": {
+        "w[arg0+0xe8]": 99,
+        "w[0x8008220c]": 24
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        42,
+        62
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 17,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 28
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        46,
+        66
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 17,
+       "reads": {
+        "w[arg0+0xe8]": 99,
+        "w[0x8008220c]": 28
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        44,
+        64
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 20,
+       "reads": {
+        "w[arg0+0xe8]": 99,
+        "w[0x8008220c]": 31
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        40,
+        60
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 23,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 34
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        39,
+        59
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 24,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 35
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        38,
+        58
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 26,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 37
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        40,
+        60
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 26,
+       "reads": {
+        "w[arg0+0xe8]": 95,
+        "w[0x8008220c]": 37
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        29,
+        49
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 47,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 58
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        28,
+        48
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 49,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 60
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        21,
+        41
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 65,
+       "reads": {
+        "w[arg0+0xe8]": 91,
+        "w[0x8008220c]": 76
+       }
+      },
+      {
+       "call": "617e3504a580@804",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        15,
+        35
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 85,
+       "reads": {
+        "w[arg0+0xe8]": 95,
+        "w[0x8008220c]": 96
        }
       }
      ]
@@ -25057,6 +27578,7 @@
    "name": "Bursts of debris",
    "stands": {
     "from": [
+     "BirdPortal",
      "BoomMachine",
      "BrewMachine",
      "ExplosionSet",
@@ -25071,6 +27593,7 @@
      "MovingBomb",
      "SecurityClaw",
      "SecurityOrb",
+     "SlapLock",
      "UXB"
     ]
    },
@@ -26760,6 +29283,378 @@
      ],
      "from": [
       "FallingItem"
+     ],
+     "calls": [
+      {
+       "call": "837953e82adf@748",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        47,
+        67
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "reads": {
+        "w[arg0+0x100]": 91,
+        "w[0x8007e3f8]": 18
+       },
+       "pieces": 2
+      },
+      {
+       "call": "837953e82adf@748",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        45,
+        65
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 3,
+       "reads": {
+        "w[arg0+0x100]": 91,
+        "w[0x8007e3f8]": 21
+       }
+      },
+      {
+       "call": "837953e82adf@748",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        44,
+        64
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 6,
+       "reads": {
+        "w[arg0+0x100]": 91,
+        "w[0x8007e3f8]": 24
+       }
+      },
+      {
+       "call": "837953e82adf@748",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        42,
+        62
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 10,
+       "reads": {
+        "w[arg0+0x100]": 91,
+        "w[0x8007e3f8]": 28
+       }
+      },
+      {
+       "call": "837953e82adf@748",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        40,
+        60
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 16,
+       "reads": {
+        "w[arg0+0x100]": 91,
+        "w[0x8007e3f8]": 34
+       }
+      },
+      {
+       "call": "837953e82adf@748",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        39,
+        59
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 17,
+       "reads": {
+        "w[arg0+0x100]": 91,
+        "w[0x8007e3f8]": 35
+       }
+      },
+      {
+       "call": "837953e82adf@748",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        21,
+        41
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 58,
+       "reads": {
+        "w[arg0+0x100]": 91,
+        "w[0x8007e3f8]": 76
+       }
+      }
+     ]
+    },
+    {
+     "id": "slap-lock-sparks-bounce",
+     "label": "As a slap lock's sparks bounce",
+     "group": "Bursting",
+     "from": [
+      "SlapLock"
+     ],
+     "calls": [
+      {
+       "call": "837953e82adf@748",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        22,
+        42
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "reads": {
+        "w[arg0+0x100]": 91,
+        "w[0x8007e3f8]": 73
+       }
+      },
+      {
+       "call": "837953e82adf@748",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        22,
+        42
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 1,
+       "reads": {
+        "w[arg0+0x100]": 91,
+        "w[0x8007e3f8]": 74
+       }
+      },
+      {
+       "call": "837953e82adf@748",
+       "routine": "camera",
+       "effect": "ParticleBurst",
+       "before": [
+        [
+         -64,
+         46
+        ]
+       ],
+       "direction": {
+        "of": [
+         3,
+         0,
+         4
+        ],
+        "parted": [
+         43,
+         85
+        ]
+       },
+       "volume": [
+        18,
+        38
+       ],
+       "pitch": [
+        -1,
+        1
+       ],
+       "tick": 11,
+       "reads": {
+        "w[arg0+0x100]": 91,
+        "w[0x8007e3f8]": 84
+       }
+      }
+     ]
+    },
+    {
+     "id": "shrykull-sparks-bounce",
+     "label": "As the Shrykull's sparks bounce",
+     "group": "Bursting",
+     "record": {
+      "portal_type": 2
+     },
+     "from": [
+      "BirdPortal"
      ],
      "calls": [
       {

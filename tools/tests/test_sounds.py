@@ -528,6 +528,10 @@ class Standing(unittest.TestCase):
         self.assertEqual(asked({"record": {"job": 9}}, {"from": ["Fly"], "paths": {"AA": [2]}}), ["SOFT"],
                          "a given path whatever its condition, its ender's part's bank")
         self.assertEqual(asked({"except": ["DD"]}, {"paths": {"DD": [1]}}), [], "a given path it is not made in")
+        self.assertEqual(asked({"from": ["Fly"]}, {"from": ["Fly", "Lamp"]}), ["LOUD"], "an entry's own types alone")
+        self.assertEqual(asked({"from": ["Lamp"]}, {"from": ["Fly"]}), ["LOUD", "SOFT"], "though its maker's are others")
+        self.assertEqual(asked({"from": ["Moth"], "paths": {"AA": [2]}}, {"from": ["Fly"], "paths": {"DD": [1]}}),
+                         ["SOFT"], "an entry's own paths in place of its maker's")
         self.assertEqual(sounds.asked(data, self.ENDED, census(data), [("Maker", {})]), ["LOUD"],
                          "a maker of no stand by its own records")
         untold = census(data)

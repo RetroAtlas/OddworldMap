@@ -170,7 +170,7 @@ function* standing(levels, sounds, type, entry, stand) {
       const records = path.tlvs.filter(
         (t) => kinds.includes(t.name) && built(t, lvl, path) && meets(entry?.record, t),
       );
-      if (stand?.paths?.[lvl.short]?.includes(path.id)) records.push(null);
+      if ((entry?.paths ?? stand?.paths)?.[lvl.short]?.includes(path.id)) records.push(null);
       if (records.length) yield { key, lvl, path, records };
     }
 }

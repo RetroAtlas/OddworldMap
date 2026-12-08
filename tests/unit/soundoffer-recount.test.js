@@ -227,7 +227,7 @@ function recounted(game, type, lvl, path) {
             (made.includes(t.name) || !told.has(t.name)) &&
             holds(entry, t),
         );
-        const given = Number(!!stands?.paths?.[l.short]?.includes(p.id));
+        const given = Number(!!(entry.paths ?? stands?.paths)?.[l.short]?.includes(p.id));
         const n =
           !madeIn(entry, key) || demo
             ? 0

@@ -111,9 +111,9 @@
   "D1SNDFX": "sounds/ao/banks/D1SNDFX.dc25f6620ce8.json",
   "D2ENDER": "sounds/ao/banks/D2ENDER.dffc06d72eb6.json",
   "D2SNDFX": "sounds/ao/banks/D2SNDFX.bdae8ed51dbb.json",
-  "E1SNDFX": "sounds/ao/banks/E1SNDFX.085d77bef1db.json",
-  "E2SNDFX": "sounds/ao/banks/E2SNDFX.ca00c6d27b8e.json",
-  "F1SNDFX": "sounds/ao/banks/F1SNDFX.a153cf5e8d85.json",
+  "E1SNDFX": "sounds/ao/banks/E1SNDFX.fa29ff15fc7b.json",
+  "E2SNDFX": "sounds/ao/banks/E2SNDFX.0700f102cafc.json",
+  "F1SNDFX": "sounds/ao/banks/F1SNDFX.03097f1bd7b3.json",
   "F2ENDER": "sounds/ao/banks/F2ENDER.aa6b523a5469.json",
   "F2SNDFX": "sounds/ao/banks/F2SNDFX.440640ab427a.json",
   "MLSNDFX": "sounds/ao/banks/MLSNDFX.656ef99dad68.json",
@@ -1689,16 +1689,24 @@
     "D1SNDFX",
     "D2ENDER",
     "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F1SNDFX",
     "F2SNDFX",
     "MLSNDFX",
     "RFSNDFX"
    ],
-   "silent": [],
+   "silent": [
+    "RFENDER"
+   ],
    "recordings": [
     [
      "D1SNDFX",
      "D2ENDER",
      "D2SNDFX",
+     "E1SNDFX",
+     "E2SNDFX",
+     "F1SNDFX",
      "F2SNDFX",
      "MLSNDFX",
      "RFSNDFX"

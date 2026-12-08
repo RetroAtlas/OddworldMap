@@ -363,7 +363,7 @@ const swept = (sounds) =>
 // an index's sounds that are rows, a sequence and a note with no row being none
 const rows = (sounds) => Object.entries(sounds.sounds).filter(([id]) => !/^(seq|note)\//.test(id));
 const LAW = {
-  AO: "d56475e4928b1d75d0271c4b387a66779f3b14ce",
+  AO: "43a724500224bc11d157f87b6c97891384250100",
   AE: "b146ae3f3f6aebf6089b33d00b6cb8a8bd2c1d82",
 };
 // pairs chosen for what they exercise, each told as above, or none where the row keys nothing: a hum
@@ -422,7 +422,7 @@ const noted = (sounds) =>
     }),
   );
 const NOTED = {
-  AO: "73cbba465c6271b55a844eb398bd2e71d17598bf",
+  AO: "bfdc8f9028e87cc9fd96858d21e66f002d219c42",
   AE: "bfa97c3178b9c8f3ebbab600b8006b2998c4ddf2",
 };
 
@@ -458,7 +458,7 @@ const lone = (sounds) =>
     }),
   );
 const LONE = {
-  AO: "d865dc31f6d18aa88d93766f102fa6ed67ede58e",
+  AO: "9530a0008b84e6fb242ddaa891f606c7722e4b41",
   AE: "461ffcf9672e27bfcdd9ec08058c58318fc9bcda",
 };
 

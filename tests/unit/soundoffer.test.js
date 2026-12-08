@@ -164,7 +164,7 @@ const TICK = [
 const offer = (levels, short, { card = TICK, sounds = MADE, unbuilt } = {}) =>
   told(cardSounds(card, { ...sounds, unbuilt: { Box: unbuilt } }, levels, "Box", { short }, {}));
 
-test("soundcards: a maker that stands in every place but some stands once in each other, one that stands where other types' records do counts theirs the console builds, of an entry made by some of them theirs alone, and one its level's code makes on a path one there, each in the places it is made in", () => {
+test("soundcards: a maker that stands in every place but some stands once in each other, one that stands where other types' records do counts theirs the console builds, of an entry made by some of them theirs alone, and one its level's code makes on a path one there, an entry's own paths in place of its maker's, each in the places it is made in", () => {
   const box = (fields) => ({ name: "Box", ...(fields && { fields }) });
   const levels = [
     {
@@ -239,6 +239,16 @@ test("soundcards: a maker that stands in every place but some stands once in eac
     "one on each such path whatever the condition holds, beside the records meeting it",
   );
   assert.deepEqual(where({ paths: { B: [1, 3] } }, { except: ["B ender"] }), [["B", "BB", 1]]);
+  assert.deepEqual(
+    where(from, { from: ["Crate"], paths: { A: [1] } }),
+    [["A", "BA", 1], ...where({ from: ["Crate"] })],
+    "an entry's own paths beside the records of the types it is made by",
+  );
+  assert.deepEqual(
+    where({ ...from, paths: { C: [1] } }, { from: ["Crate"], paths: { A: [1] } }),
+    [["A", "BA", 1], ...where({ from: ["Crate"] })],
+    "in place of its maker's",
+  );
 });
 
 test("soundcards: a maker's sound is voiced in the level in view where it stands there and the bank keys it, else where most of it stand, and with no level of its game in view where most stand, never silent", () => {

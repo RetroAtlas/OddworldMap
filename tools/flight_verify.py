@@ -10,23 +10,25 @@ for, with what the call is handed, the dice's cursor, and whether it is gone.
     python3 tools/flight_verify.py --game AE --overlay F2.OVL --places 16
 
 --disc defaults to $ODDWORLD_DISC_AO or $ODDWORLD_DISC_AE, the latter holding
-both of Exoddus's images. The bursts are a falling item's, as its update
-makes them: in Oddysee one of stones and one of sticks after it, of 25 pieces
-each, and in Exoddus one of 25 stones, or of 20 sticks in the Bonewerkz; and
-in Exoddus an explosion's of 20 sparks, a small explosion's of 6 and the two
-of 10 a Greeter's zap makes, the last two shifting a byte of their speeds by
-11 where the rest shift it by 13, and a mine's blast beside the model of it,
-its 35 stones as it is made and 20 sparks on each frame it bursts into them;
-each at full scale and at half. An evil fart is run as Abe lets it out, and
-as he takes it over, by the routine of its table that does so, and then at
-rest or steered each way of the pad, held until its speed is the top and let
-go. A whirlwind is a slap lock's, sent to the lock's door and setting its
-switch, its constructor finding the door's own record under a path of one
-camera whose list holds it, and its orb and the orb's spirits made and
-updated by their own routines after it in the engine's list: each lock the
-game places with a ghost once, and the first of an overlay's from every
-place. Each runs from --places places of the dice spread over the 256, 16 by
-default.
+both of Exoddus's images. The bursts are a falling item's, as its update makes
+them: in Oddysee one of stones and one of sticks after it, of 25 pieces each,
+and in Exoddus one of 25 stones, or of 20 sticks in the Bonewerkz; the
+Shrykull's of 20 purple sparks in both games; Oddysee's rolling ball's of 150
+stones and its explosion's two of 20 sparks beside the model of it, each on
+the frame it bursts into them; in Exoddus a slap lock's of 15 green sparks, an
+explosion's of 20 sparks, a small explosion's of 6 and the two of 10 a
+Greeter's zap makes, the slap lock's and the last two shifting a byte of their
+speeds by 11 where the rest shift it by 13; and in both games a mine's blast
+beside the model of it, its 35 stones as it is made and 20 sparks on each
+frame it bursts into them; each at full scale and at half. An evil fart is run
+as Abe lets it out, and as he takes it over, by the routine of its table that
+does so, and then at rest or steered each way of the pad, held until its speed
+is the top and let go. A whirlwind is a slap lock's, sent to the lock's door
+and setting its switch, its constructor finding the door's own record under a
+path of one camera whose list holds it, and its orb and the orb's spirits made
+and updated by their own routines after it in the engine's list: each lock the
+game places with a ghost once, and the first of an overlay's from every place.
+Each runs from --places places of the dice spread over the 256, 16 by default.
 
 What else an object's routines call is the engine's, and is answered: what an
 update asks of the events, nothing; an allocation, a block of its own; the
@@ -67,19 +69,29 @@ NAMES = {"burst": "particle burst", "fart": "evil fart", "whirl": "slap lock orb
 # what an object bursts into, by the game: each burst the frame after the object is made that it is
 # made on, its pieces, its kind, how far it shifts a byte of its speeds and the share of the object's
 # scale it flies at
-BLAST = "a blast's"
+BLAST, TWICE = "a blast's", "an explosion's two"
 BURSTS = {
-    "AO": {"a falling item's": ((0, 25, 0, 13, FP), (0, 25, 1, 13, FP))},
+    "AO": {
+        "a falling item's": ((0, 25, 0, 13, FP), (0, 25, 1, 13, FP)),
+        "a rolling ball's": ((0, 150, flight.STONES, 13, FP),),
+        "the Shrykull's": ((0, 20, flight.PURPLE, 13, FP),),
+        TWICE: tuple((at, 20, flight.SPARKS, 13, flight.DRAWN) for at in flight.EXPLODED),
+        BLAST: ((0, flight.BOMB, flight.STONES, 13, FP),
+                *((at, 20, flight.SPARKS, 13, flight.BLAST) for at in flight.SPARKED)),
+    },
     "AE": {
         "a falling item's stones": ((0, 25, 0, 13, FP),),
         "a falling item's sticks": ((0, 20, 1, 13, FP),),
         "an explosion's": ((0, 20, 3, 13, FP),),
         "a small explosion's": ((0, 6, 3, 11, FP),),
         "a Greeter's zap's": ((0, 10, 3, 11, FP), (0, 10, 3, 11, FP)),
+        "a slap lock's": ((0, 15, flight.GREEN, 11, FP),),
+        "the Shrykull's": ((0, 20, flight.PURPLE, 13, FP),),
         BLAST: ((0, flight.BOMB, flight.STONES, 13, FP),
                 *((at, 20, flight.SPARKS, 13, flight.BLAST) for at in flight.SPARKED)),
     },
 }
+MODELS = {BLAST: flight.Bomb, TWICE: flight.Explosion}  # the objects a model bursts over frames, as their updates do
 SPIRIT = "ChantOrb_Particle"        # the animation a spirit is drawn in
 WAYS = ("right", "left", "down", "up")
 LW, LH, LHU, ORI, ADDIU = 35, 33, 37, 13, 9
@@ -228,8 +240,9 @@ def through(unit, routine, ops):
 
 
 def run_bursts(console, made, places):
-    """a game's bursts, from each place of the dice, a blast's beside the
-    model of it and the rest beside the model's bursts"""
+    """a game's bursts, from each place of the dice, a blast's and Oddysee's
+    explosion's beside the models of them and the rest beside the model's
+    bursts"""
     construct, update, _held = made
     console.stub([construct, update])
     runs, calls, lasted = 0, 0, collections.Counter()
@@ -248,8 +261,8 @@ def run_bursts(console, made, places):
                             disc.append(slot)
 
                 burst(START)
-                if name == BLAST:
-                    bomb = flight.Bomb(world, scale)
+                if name in MODELS:
+                    bomb = MODELS[name](world, scale)
                     ours, turn = lambda: bomb.bursts, bomb.update
                 else:
                     made_ = [flight.Burst(world, pieces, kind, shift, fpmul(share, scale))
@@ -438,8 +451,8 @@ def one(found, what):
 
 
 def compare(where, console, world, model, disc, steps):
-    """an object run frame by frame on both sides until it is gone: the
-    frames it lasted"""
+    """an object run frame by frame on both sides until it is gone, which
+    one that has made nothing yet is not: the frames it lasted"""
     for frame in range(START, START + LONGEST):
         console.m.w32(console.frame, frame)
         world.frame = frame
@@ -454,7 +467,7 @@ def compare(where, console, world, model, disc, steps):
         gone, ours = disc(), model()
         if gone != ours:
             raise Differs(f"{where}, frame {frame - START}: gone on the disc {gone}, in the model {ours}")
-        if all(gone):
+        if gone and all(gone):
             return frame - START
     raise Differs(f"{where}: still there {LONGEST} frames on")
 

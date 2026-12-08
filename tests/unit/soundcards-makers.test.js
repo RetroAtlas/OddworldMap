@@ -1,12 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { isDeepStrictEqual } from "node:util";
 import { isDemoPath } from "../../public/js/model/demo.js";
 import { placesOf } from "../../public/js/model/soundcards.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
-import { CARDS, CENSUS, INDEXES, data } from "./soundfiles.js";
+import { CARDS, CENSUS, INDEXES, data, json } from "./soundfiles.js";
 
 // the makers no record places: what makes each, the records that give their sounds, the bursts they
-// make and what their labels name
+// make, the code that makes each sound and what their labels name
 
 // what makes each maker no record places: the objects of the decomp whose code makes it, each by the
 // types whose records build that object
@@ -20,6 +21,13 @@ const MADE_BY = {
       SecurityOrb: ["SecurityOrb"],
     },
     "base bomb": { Mine: ["Mine"], TimedMine: ["TimedMine"], UXB: ["UXB"] },
+    "particle burst": {
+      BaseBomb: ["Mine", "TimedMine", "UXB"],
+      Explosion: ["BoomMachine", "Glukkon", "MovingBomb", "SecurityClaw", "SecurityOrb"],
+      FallingItem: ["FallingItem"],
+      RollingBall: ["RollingBall"],
+      Shrykull: ["BirdPortal"], // from a portal of its kind
+    },
   },
   AE: {
     explosion: {
@@ -51,6 +59,8 @@ const MADE_BY = {
       Glukkon: ["Glukkon"],
       Greeter: ["Greeter"],
       MineCar: ["MineCar"],
+      Shrykull: ["BirdPortal"], // from a portal of its kind
+      SlapLock: ["SlapLock"],
     },
   },
 };
@@ -69,7 +79,11 @@ test("soundcards.json: a maker no record places stands by every type whose recor
         const by = e.from ? JSON.stringify(e.from) : e.id;
         parts.set(by, [...(parts.get(by) ?? []), e]);
       }
-      for (const part of parts.values())
+      for (const part of parts.values()) {
+        const code =
+          maker === "particle burst"
+            ? burstCode(game, part[0])
+            : part[0].calls.map(({ call }) => linked.get(call));
         for (const lvl of data[game].levels)
           for (const path of lvl.paths.filter((p) => !isDemoPath(p))) {
             const key = path.section ? `${lvl.short} ender` : lvl.short;
@@ -77,9 +91,7 @@ test("soundcards.json: a maker no record places stands by every type whose recor
             const stood = path.tlvs.some(
               (t) => (part[0].from ?? from).includes(t.name) && builds[factories].includes(t.name),
             );
-            const loaded = part[0].calls.every(({ call }) =>
-              ["EXE", classes].some((unit) => linked.get(call).includes(unit)),
-            );
+            const loaded = code.every((units) => ["EXE", classes].some((u) => units.includes(u)));
             const offered = part.some((entry) =>
               entry.levels ? entry.levels.includes(key) : !entry.except?.includes(key),
             );
@@ -87,55 +99,137 @@ test("soundcards.json: a maker no record places stands by every type whose recor
             if (stood && loaded)
               assert.ok(offered, `${game} ${maker} ${ids} on ${lvl.short} P${path.id}`);
           }
+      }
     }
   }
 });
 
-// the objects of the decomp whose code makes the burst each entry of Exoddus's card states, each by
+// the objects of the decomp whose code makes the burst each entry of a game's card states, each by
 // the types whose records build it, and those whose bursts, at a shift of 9, reach no floor
 const BURST_OF = {
-  "sparks-bounce": {
-    Explosion: [
-      "BoomMachine",
-      "BrewMachine",
-      "ExplosionSet",
-      "Greeter",
-      "MovingBomb",
-      "SecurityClaw",
-      "SecurityOrb",
-    ],
+  AO: {
+    bounces: { FallingItem: ["FallingItem"] },
+    "sticks-bounce": { FallingItem: ["FallingItem"] },
+    "sticks-and-stones-bounce": { FallingItem: ["FallingItem"] },
+    "rolling-ball-stones-bounce": { RollingBall: ["RollingBall"] },
+    "shrykull-sparks-bounce": { Shrykull: ["BirdPortal"] },
+    "sparks-bounce": {
+      Explosion: ["BoomMachine", "Glukkon", "MovingBomb", "SecurityClaw", "SecurityOrb"],
+    },
+    "blast-bounces": { BaseBomb: ["Mine", "TimedMine", "UXB"] },
   },
-  "small-sparks-bounce": { Explosion: ["FlyingSlig", "FlyingSligSpawner"] }, // a Slog's bite or its grenade
-  "zap-sparks-bounce": { Greeter: ["Greeter"] },
-  "blast-bounces": { BaseBomb: ["Mine", "UXB"] },
-  "stones-bounce": { FallingItem: ["FallingItem"] },
-  "sticks-bounce": { FallingItem: ["FallingItem"] },
+  AE: {
+    "sparks-bounce": {
+      Explosion: [
+        "BoomMachine",
+        "BrewMachine",
+        "ExplosionSet",
+        "Greeter",
+        "MovingBomb",
+        "SecurityClaw",
+        "SecurityOrb",
+      ],
+    },
+    "small-sparks-bounce": { Explosion: ["FlyingSlig", "FlyingSligSpawner"] }, // a Slog's bite or its grenade
+    "zap-sparks-bounce": { Greeter: ["Greeter"] },
+    "blast-bounces": { BaseBomb: ["Mine", "UXB"] },
+    "stones-bounce": { FallingItem: ["FallingItem"] },
+    "sticks-bounce": { FallingItem: ["FallingItem"] },
+    "slap-lock-sparks-bounce": { SlapLock: ["SlapLock"] },
+    "shrykull-sparks-bounce": { Shrykull: ["BirdPortal"] },
+  },
 };
+// the makers no record places that make a burst, by the decomp's object
+const MAKERS = { Shrykull: "shrykull" };
 const UNBOUNCED = {
-  FlyingSlig: ["FlyingSlig", "FlyingSligSpawner"],
-  FootSwitch: ["FootSwitch"],
-  Glukkon: ["Glukkon"],
-  MineCar: ["MineCar"],
+  AO: {},
+  AE: {
+    FlyingSlig: ["FlyingSlig", "FlyingSligSpawner"],
+    FootSwitch: ["FootSwitch"],
+    Glukkon: ["Glukkon"],
+    MineCar: ["MineCar"],
+  },
 };
 
-test("soundcards.json: each burst of Exoddus's card is made by the types whose records build what makes it, and every object making one makes one of them or bursts at a shift that reaches no floor", () => {
-  const { sounds } = CARDS.AE["particle burst"];
-  const made = MADE_BY.AE["particle burst"];
-  assert.deepEqual(Object.keys(BURST_OF).sort(), sounds.map((entry) => entry.id).sort());
-  for (const entry of sounds) {
-    const objects = BURST_OF[entry.id];
-    const types = [...new Set(Object.values(objects).flat())];
-    assert.deepEqual([...entry.from].sort(), types.sort(), entry.id);
-    for (const [object, by] of Object.entries(objects))
-      assert.ok(
-        by.every((type) => made[object]?.includes(type)),
-        `${entry.id}: ${object}`,
-      );
+test("soundcards.json: each burst of a game's card is made by the types whose records build what makes it, one of a maker no record places where that maker stands, and every object making one makes one of them or bursts at a shift that reaches no floor", () => {
+  for (const game of ["AO", "AE"]) {
+    const { sounds } = CARDS[game]["particle burst"];
+    const made = MADE_BY[game]["particle burst"];
+    const bursts = BURST_OF[game];
+    assert.deepEqual(Object.keys(bursts).sort(), sounds.map((entry) => entry.id).sort(), game);
+    for (const entry of sounds) {
+      const objects = bursts[entry.id];
+      const types = [...new Set(Object.values(objects).flat())];
+      assert.deepEqual([...entry.from].sort(), types.sort(), `${game} ${entry.id}`);
+      for (const [object, by] of Object.entries(objects))
+        assert.ok(
+          by.every((type) => made[object]?.includes(type)),
+          `${game} ${entry.id}: ${object}`,
+        );
+    }
+    for (const [object, types] of Object.entries(made)) {
+      const stated = Object.values(bursts).flatMap((objects) => objects[object] ?? []);
+      const all = [...new Set([...stated, ...(UNBOUNCED[game][object] ?? [])])];
+      assert.deepEqual(all.sort(), [...types].sort(), `${game} ${object}`);
+    }
+    // a burst of a maker no record places stands where it does, for the records that make it
+    for (const entry of sounds)
+      for (const maker of Object.keys(bursts[entry.id]).map((object) => MAKERS[object]))
+        if (maker) {
+          const { stands, sounds: own } = CARDS[game][maker];
+          const where = `${game} ${entry.id}`;
+          assert.deepEqual([entry.from, entry.paths], [stands.from, stands.paths], where);
+          assert.ok(
+            own.every(({ record }) => isDeepStrictEqual(record, entry.record)),
+            where,
+          );
+        }
   }
-  for (const [object, types] of Object.entries(made)) {
-    const stated = Object.values(BURST_OF).flatMap((objects) => objects[object] ?? []);
-    const all = [...new Set([...stated, ...(UNBOUNCED[object] ?? [])])];
-    assert.deepEqual(all.sort(), [...types].sort(), object);
+});
+
+// the census's word for each object of the decomp that makes a burst and is no type placed
+const WORDS = { BaseBomb: "base bomb", Explosion: "explosion", Shrykull: "shrykull" };
+
+// the units the code of each object that makes a burst is linked in, where the rows it owns are
+function burstCode(game, entry) {
+  return Object.keys(BURST_OF[game][entry.id]).map((object) =>
+    CENSUS[game].calls
+      .filter((r) => (r.owners ?? []).some((o) => o.split(":")[0] === (WORDS[object] ?? object)))
+      .flatMap((r) => r.linked),
+  );
+}
+
+// the units the code of a call is linked in: its row's and those of the rows standing out as the same
+// call elsewhere
+function linkedOf(game) {
+  const linked = new Map(CENSUS[game].calls.map((r) => [`${r.function}@${r.at}`, [...r.linked]]));
+  for (const [row, twin] of Object.entries(json("tools/data/soundcards_out.json")[game]))
+    for (const one of row.includes(" ") ? [] : [twin].flat())
+      if (linked.has(one)) linked.get(one).push(...linked.get(row));
+  return linked;
+}
+
+test("soundcards.json: a maker no record places makes each sound only on paths that load the code making it, a burst on those that load the code of what makes it, its bounces' call played by the executable whatever makes it", () => {
+  for (const [game, types] of Object.entries(CARDS)) {
+    const { paths } = CENSUS[game];
+    const linked = linkedOf(game);
+    for (const [maker, { stands, sounds }] of Object.entries(types))
+      for (const entry of stands?.from ? sounds : []) {
+        const code =
+          maker === "particle burst"
+            ? burstCode(game, entry)
+            : entry.calls.map(({ call }) => linked.get(call));
+        for (const lvl of data[game].levels)
+          for (const path of lvl.paths) {
+            const one = [{ ...lvl, paths: [path] }];
+            if (!placesOf(one, INDEXES[game], maker, entry, stands).length) continue;
+            const { classes } = paths[lvl.short][path.id];
+            assert.ok(
+              code.every((units) => ["EXE", classes].some((u) => units.includes(u))),
+              `${game} ${maker} ${entry.id} on ${lvl.short} P${path.id}, which loads none of the code making it`,
+            );
+          }
+      }
   }
 });
 

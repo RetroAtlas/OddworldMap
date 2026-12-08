@@ -439,11 +439,13 @@ def places(data, levels, calls, asks, stood=None):
     condition in a place it is made in, and for an entry the map plays,
     those under which the map places a record of its type at all, as the
     map's own brains sound every one. A maker that stands where other types'
-    records do is asked for under theirs, a type the census cannot tell the
-    building of taken as built wherever placed, one a level's own code makes
-    on some of its paths under each of those it is made in, whatever its
-    condition, and one that stands in every place but some under every other
-    place it is made in, where no record's field can meet a condition"""
+    records do is asked for under theirs, an entry naming types or paths of
+    its own under those in place of its maker's, a type the census cannot
+    tell the building of taken as built wherever placed, one a level's own
+    code makes on some of its paths under each of those it is made in,
+    whatever its condition, and one that stands in every place but some under
+    every other place it is made in, where no record's field can meet a
+    condition"""
     out, told = collections.defaultdict(set), tracked(calls)
     for level in data["levels"]:
         short = level["short"]
@@ -458,10 +460,10 @@ def places(data, levels, calls, asks, stood=None):
                     if key not in stand["except"] and made_in(entry, key) and "record" not in entry:
                         out[bank_of(levels, short, path)].add(key)
                     continue
-                if made_in(entry, key) and path["id"] in stand.get("paths", {}).get(short, ()):
+                if made_in(entry, key) and path["id"] in entry.get("paths", stand.get("paths", {})).get(short, ()):
                     out[bank_of(levels, short, path)].add(key)
                     continue
-                kinds = stand.get("from", [] if "paths" in stand else [kind])
+                kinds = entry.get("from", stand.get("from", [] if "paths" in stand else [kind]))
                 placed = [record for record in path["tlvs"] if record["name"] in kinds]
                 if placed and (entry.get("map") or made_in(entry, key) and any(
                         (record["name"] in built or record["name"] not in told) and meets(entry.get("record"), record)

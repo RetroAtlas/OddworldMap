@@ -210,11 +210,25 @@ test("soundcards: the sanitizer keeps a maker's name and where it stands whole, 
   assert.deepEqual([standsOf("AO", "AbeStart"), makersOf("AO", "Slig")], [null, ["Slig"]]);
 });
 
-test("soundcards: the sanitizer keeps an entry made by some of the types its maker stands by, or drops it, and a card lists of a maker standing by its type the entries its type makes", () => {
+test("soundcards: the sanitizer keeps an entry made by some of the types its maker stands by, and on paths of its own, or drops it, and a card lists of a maker standing by its type the entries its type makes", () => {
   const fired = { ...ENTRY, id: "fired", label: "As a Slig fires", from: ["Slig"] };
   const shot = { stands: { from: ["Slig", "SlingMudokon"] }, sounds: [ENTRY, fired] };
   const whole = { AO: { bullet: shot, Slig: { sounds: [ENTRY] } } };
   assert.deepEqual(sanitizeSoundCards(whole), whole);
+  const along = { ...fired, paths: { L1: [3, 5] } };
+  const both = { AO: { ...whole.AO, bullet: { ...shot, sounds: [ENTRY, along] } } };
+  assert.deepEqual(sanitizeSoundCards(both), both, "an entry made on paths of its own too");
+  for (const [paths, why] of [
+    [{}, "on no level's paths"],
+    [{ L1: [] }, "a level of no path"],
+    [{ L1: [3, 3] }, "a path named twice"],
+    [{ "L1 ender": [3] }, "paths by a part of a level"],
+  ]) {
+    const held = sanitizeSoundCards({
+      AO: { bullet: { ...shot, sounds: [ENTRY, { ...along, paths }] } },
+    });
+    assert.deepEqual(held.AO.bullet.sounds, [ENTRY], why);
+  }
   for (const [from, why] of [
     [["Mudokon"], "a type its maker stands by none of"],
     [[], "made by no type"],

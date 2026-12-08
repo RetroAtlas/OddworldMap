@@ -1,13 +1,13 @@
-"""Four of a game's objects whose updates time the sounds they make, each as
+"""Five of a game's objects whose updates time the sounds they make, each as
 its constructor leaves it and its update steps it, with what it asks the
 engine to sound on each frame, over the dice the engine rolls: the pieces of a
 burst bouncing off the floor of the screen's depth, a mine's blast bursting
-into stones and then sparks, the evil fart counting down and drifting, and a
-slap lock's whirlwind of spirits gathering and then whirling away to a door. A
-model keeps what decides a sound and its frame alone: a piece's depth and its
-speed into the screen, the frame a blast was made on, the fart's timer, its
-state and its speed, and the whirlwind's wait, its orb's state and each
-spirit's timer.
+into stones and then sparks, Oddysee's explosion bursting into sparks twice,
+the evil fart counting down and drifting, and a slap lock's whirlwind of
+spirits gathering and then whirling away to a door. A model keeps what decides
+a sound and its frame alone: a piece's depth and its speed into the screen,
+the frame a blast or an explosion was made on, the fart's timer, its state and
+its speed, and the whirlwind's wait, its orb's state and each spirit's timer.
 
 The engine updates every object once a frame, in the order of its list, an
 object made during a pass having its turn in that pass; a model's `update` is
@@ -19,12 +19,15 @@ DEPTH, FLOOR = 300 * FP, 15 * FP    # a piece bounces once its depth and the fir
 FALL = 0x4000                       # what a piece's speed down gains a frame
 SPAN, SCALE = 40, 25                # a bounce's volume: the share of the burst's life left of the span, and more
 STONES, SPARKS = 0, 3               # the kinds of a burst of stones and of one of sparks
+PURPLE, GREEN = 2, 5                # the kinds of the Shrykull's sparks and of a slap lock's
 MEAT = 4                            # Oddysee's burst of meat, whose bounces are another sound
 STICKS, SLOWER = 1, 0x6666          # Oddysee's burst of sticks, which flies at this share of a burst's speed
 LEFT, CURRENT, RIGHT = 3, 0, 4      # the sides of the screen a call by the camera is heard from
 BURST = {"AO": 32, "AE": 27}        # the effect a piece bounces with
 BOMB, SPARKED = 35, (4, 8)          # a blast's stones, and the frames after it that it bursts into 20 sparks
 BLAST = 0x2C000                     # the share of a blast's scale its sparks fly at
+EXPLODED = (4, 9)                   # the frames after it that Oddysee's explosion bursts into 20 sparks
+DRAWN = 0x20000                     # the share of an Oddysee explosion's size it is drawn at, which its sparks fly at
 FART = 7                            # the voice's word the evil fart sounds in
 LET, POSSESSED = 220, 900           # the evil fart's timer as it is let out and as Abe takes it over
 COUNTED, EVERY = 251, 50            # it counts down under the first, at each multiple of the second
@@ -121,20 +124,31 @@ class Bomb:
     its animation, a frame long each, stands on its fourth frame and on its
     eighth, which it does the fourth and the eighth frame after it is made,
     its first turn coming before its animation's first"""
+    stones, sparked, share = BOMB, SPARKED, BLAST
+
     def __init__(self, world, scale=FP):
         self.made, self.scale, self.dead = world.frame, scale, False
-        self.bursts = [Burst(world, BOMB, STONES, scale=scale)]
+        self.bursts = [Burst(world, self.stones, STONES, scale=scale)] if self.stones else []
 
     def update(self, world):
         """a frame's turn: sparks made on a frame it bursts into them, then
         each burst's turn in the order they were made, the blast gone once
         it has burst for the last time and every burst is"""
-        if world.frame - self.made in SPARKED:
-            self.bursts.append(Burst(world, 20, SPARKS, scale=fpmul(BLAST, self.scale)))
+        if world.frame - self.made in self.sparked:
+            self.bursts.append(Burst(world, 20, SPARKS, scale=fpmul(self.share, self.scale)))
         for burst in self.bursts:
             if not burst.dead:
                 burst.update(world)
-        self.dead = world.frame - self.made >= SPARKED[-1] and all(burst.dead for burst in self.bursts)
+        self.dead = world.frame - self.made >= self.sparked[-1] and all(burst.dead for burst in self.bursts)
+
+
+class Explosion(Bomb):
+    """Oddysee's explosion as its constructor leaves it, bursting into nothing
+    as it is made, and its update bursting into sparks at the scale it is drawn
+    at, twice its size, as its animation, a frame long each, stands on its
+    fourth frame and on its ninth, the fourth and the ninth frame after it is
+    made"""
+    stones, sparked, share = 0, EXPLODED, DRAWN
 
 
 class Fart:

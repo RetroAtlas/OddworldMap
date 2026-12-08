@@ -241,6 +241,7 @@ function sanitizeEntry(e) {
   if ([levels, except].some((v) => v !== undefined && !some(v, (k) => PLACE.test(k)))) return null;
   if (e.from !== undefined && !(some(e.from, word) && new Set(e.from).size === e.from.length))
     return null;
+  if (e.paths !== undefined && !onPaths(e.paths)) return null;
   if (!Array.isArray(calls)) return null;
   const kept = calls.map((c) =>
     pending && waits(c)
@@ -269,6 +270,7 @@ function sanitizeEntry(e) {
     ...(levels && { levels }),
     ...(except && { except }),
     ...(e.from && { from: e.from }),
+    ...(e.paths && { paths: e.paths }),
     ...(alike && { alike }),
     ...(quiet && { quiet }),
     calls: kept,
