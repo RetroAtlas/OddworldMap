@@ -30,6 +30,7 @@ Item-specific reasoning and cross-references stay inside this folder. An item ma
 
 - [111. Every sound on demand](item-111-every-sound-on-demand.md): the seven milestones stand, heard against the game as remembered; the checkpoint is next, where the live map's next sounds, the releases' sound and the level's music are planned.
 - [112. The ports' runs as fixtures the models write](item-112-port-runs-as-fixtures.md): the sequencer's tie first, which is nearest, then the sound's others and the presses' snapshot, before another port is tied by its test's text.
+- [114. The disc checks run as one](item-114-disc-checks-run-as-one.md): the driver and its record of what ran first, over the base discs, then the census held to the pinned decomp's calls.
 - [105. Purge the edge's copies of the code after each deploy](item-105-purge-edge-at-deploy.md): the zone id and a purge token as secrets, then the step and one deploy watched.
 - [109. Sound effects on the live map](item-109-sound-effects.md): its two slices heard beside the game, `SOUND_GAIN` standing at 1, and the map's sound beside a press heard; what follows them on the live map planned once every sound is on demand, with a first class's cost measured.
 
@@ -53,6 +54,7 @@ Item-specific reasoning and cross-references stay inside this folder. An item ma
 
 - [**105.** Purge the edge's copies of the code after each deploy](item-105-purge-edge-at-deploy.md): Cloudflare keeps the modules and the partials for the origin's 600 s, so a deploy is seen as a mix of two until every file has expired, which broke the live page twice on 2026-11-10; one step after the Pages deploy purges the `.js` and `.css` files by URL, skipped without the two secrets, the artwork left where it is. _Small; needs the zone id and a purge token as secrets._
 - [**112.** The ports' runs as fixtures the models write](item-112-port-runs-as-fixtures.md): a port's unit test holds its numbers as literals and digests pasted from a model's runs, and twelve classes of the builder's suite read the test's source to find them, half that suite's time and an edit whenever a test's text moves; each trace writes its runs as a file the unit test reads and a builder test writes again and compares, the presses a line each. _Small a port; the press's medium._
+- [**114.** The disc checks run as one](item-114-disc-checks-run-as-one.md): the checks that run a disc's own code beside the models, the census and the emit are run by hand, one tool and one set of discs at a time, so a check a commit breaks stays broken unseen, and no test holds a row of the census to anything but the census; one driver over every check and the discs it finds, with what ran written down, and one test of the census's rows of numbers against the pinned decomp's calls. _Small each; a disc machine for the driver._
 
 ## Moonshot
 
