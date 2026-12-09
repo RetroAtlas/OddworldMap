@@ -13,6 +13,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).res
 
 import voice_trace  # noqa: E402
 from oddmap import sounds, spu, voice  # noqa: E402
+from oddmap.paths import ROOT  # noqa: E402
 from oddmap.sound import Effect  # noqa: E402
 
 ROW = Effect("Bell", 0, 5, 60, 50, -8, 8)
@@ -378,6 +379,18 @@ class Trace(unittest.TestCase):
         self.assertEqual(got, read(voice_trace.body(shipped, long, [0x400], [4], (0xB0FF, 0xDFE6, None, 0, 9000))))
         got = self.printed("AO", long, "--at", "0x400", "--envelope", "0x80ff,0xdfe0", "--frames", "99", "--clock", "2")
         self.assertEqual(got, read(voice_trace.body(shipped, long, [0x400], [4], (0x80FF, 0xDFE0, 99, 2, None))))
+
+    def test_the_runs_a_port_is_held_to_take_no_game_go_by_their_file_s_name_and_are_the_files_committed(self):
+        for name in voice_trace.PORTS:
+            with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+                voice_trace.main(["--fixture", str(Path(tmp) / name)])
+                fresh = (Path(tmp) / name).read_bytes()
+            self.assertEqual(fresh, (ROOT / "tests/fixtures" / name).read_bytes(),
+                             f"{name} differs from a fresh run: rerun "
+                             f"`python3 tools/voice_trace.py --fixture tests/fixtures/{name}`")
+        self.assertIn("--fixture takes a file named roll-runs.json", self.refused("--fixture", "runs.json"))
+        self.assertIn("a game comes first", self.refused("--volume", "5"))
+        self.assertEqual(voice_trace.rolled()["rolls"][-1], {"low": 5, "high": 5, "dice": [], "rolled": 5, "moved": 0})
 
     def test_the_trace_refuses_what_is_no_run_of_the_models(self):
         call, held = ("AO", "HintFly", "E1SNDFX"), ("AO", "sounds/ao/e65f2a6fe42f.vb")

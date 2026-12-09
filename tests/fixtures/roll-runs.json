@@ -1,0 +1,15 @@
+{
+ "rolls": [
+  {"low": 0, "high": 1000, "dice": [18, 52], "rolled": 656, "moved": 2},
+  {"low": 0, "high": 1000, "dice": [146, 52], "rolled": -80, "moved": 2},
+  {"low": -255, "high": 255, "dice": [255, 255], "rolled": -256, "moved": 2},
+  {"low": -255, "high": 255, "dice": [127, 255], "rolled": -192, "moved": 2},
+  {"low": 2667, "high": 3175, "dice": [128, 0], "rolled": 2475, "moved": 2},
+  {"low": 300, "high": -300, "dice": [254, 0], "rolled": -812, "moved": 2},
+  {"low": -500, "high": 500, "dice": [192, 1], "rolled": -867, "moved": 2},
+  {"low": 0, "high": 256, "dice": [1, 1], "rolled": 0, "moved": 2},
+  {"low": 0, "high": 255, "dice": [255], "rolled": 255, "moved": 1},
+  {"low": 0, "high": 100, "dice": [55], "rolled": 55, "moved": 1},
+  {"low": 5, "high": 5, "dice": [], "rolled": 5, "moved": 0}
+ ]
+}

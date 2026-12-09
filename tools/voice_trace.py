@@ -12,6 +12,7 @@ viewer's port of the two to.
     python3 tools/voice_trace.py AO sounds/ao/e65f2a6fe42f.vb --at 0x3c6,0x438 --grid 4,2
     python3 tools/voice_trace.py AO --envelope 0x80ff,0xdfe0 --frames 2000 --off 1500 --clock 3
     python3 tools/voice_trace.py AO sounds/ao/e65f2a6fe42f.vb --at 0x400 --envelope 0x80ff,0xdfe0
+    python3 tools/voice_trace.py --fixture tests/fixtures/roll-runs.json
 
 A game, then one of three. Nothing, for every effect in every bank, at its
 row's own volume with its voices left as keyed, and every body. An effect's
@@ -34,6 +35,11 @@ frames, and with a body's file, its voice at each --at pitch heard at those
 levels, as far as its end or for --frames frames. --off is the frame a key-off
 reaches the voice at (default none) and --clock where the clock every voice's
 steps fall by stands at its first step (default 0).
+
+--fixture takes no game and writes into the file named the runs a port of the
+viewer's is held to, which the file's name chooses: `roll-runs.json`, the
+engine's roll between two ends on dice made up, with how far it moves the
+dice's cursor.
 
 Four readings in it are the map's and live here, not in the models. A bank is
 what a bank's file carries of one: the row's program alone, counting the tones
@@ -76,7 +82,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from oddmap import spu, voice  # noqa: E402
+from oddmap import fixture, spu, voice  # noqa: E402
 from oddmap.games import GAMES  # noqa: E402
 from oddmap.paths import SITE  # noqa: E402
 from oddmap.sound import PROGRAMS, Bank, Effect, Header, Program, Tone  # noqa: E402
@@ -85,6 +91,11 @@ from oddmap.sounds import FORMAT, NOTE, SEQUENCE  # noqa: E402
 GRID = 4                            # the frames to a sample the viewer draws a body at
 WHOLE = 127                         # a volume that lowers nothing
 NONE, ROLLED = (0, 0), (0, 1)       # the ends of a pitch a player changes no voice at, and ends it rolls between
+
+# the rolls a port is held to: the two ends and the dice from the cursor on
+ROLLS = ((0, 1000, (0x12, 0x34)), (0, 1000, (0x92, 0x34)), (-255, 255, (0xFF, 0xFF)), (-255, 255, (0x7F, 0xFF)),
+         (2667, 3175, (0x80, 0x00)), (300, -300, (0xFE, 0x00)), (-500, 500, (0xC0, 0x01)), (0, 256, (0x01, 0x01)),
+         (0, 255, (0xFF,)), (0, 100, (0x37,)), (5, 5, ()))
 
 Tables = collections.namedtuple("Tables", "game volume effects bodies keys around", defaults=({}, {}))
 
@@ -272,9 +283,24 @@ def sweep(tables, finer=GRID):
             "bodies": {file: sampled(data, grids=(finer,)) for file, data in tables.bodies.items()}}
 
 
+def rolled():
+    """the engine's roll over each of ROLLS: its ends, the dice from the cursor
+    on, what it comes to and how far it moves the cursor"""
+    out = []
+    for low, high, dice in ROLLS:
+        world = voice.World("AO", [*dice] + [0] * (256 - len(dice)))
+        out.append({"low": low, "high": high, "dice": list(dice), "rolled": world.roll(low, high),
+                    "moved": world.cursor})
+    return {"rolls": out}
+
+
+# the files of runs a port is held to, each by its name
+PORTS = {"roll-runs.json": rolled}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("game", choices=sorted(GAMES))
+    ap.add_argument("game", nargs="?", choices=sorted(GAMES))
     ap.add_argument("what", nargs="*", help="an effect's word and a bank, or a body's file")
     ap.add_argument("--volume", default="")
     ap.add_argument("--pitch", default="")
@@ -286,7 +312,16 @@ def main(argv=None):
     ap.add_argument("--frames", default="")
     ap.add_argument("--off", default="")
     ap.add_argument("--clock", default="")
+    ap.add_argument("--fixture", metavar="FILE", help="write the runs a port is held to that the file's name chooses")
     args = ap.parse_args(argv)
+    if args.fixture:
+        if Path(args.fixture).name not in PORTS:
+            ap.error(f"--fixture takes a file named {' or '.join(PORTS)}")
+        fixture.write(args.fixture, PORTS[Path(args.fixture).name]())
+        print(f"a port's runs -> {args.fixture}")
+        return
+    if not args.game:
+        ap.error("a game comes first")
 
     def numbers(option):
         out = []

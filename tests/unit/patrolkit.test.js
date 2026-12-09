@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { resolveRecord } from "../../public/js/engine/motion.js";
 import { randomRange } from "../../public/js/engine/patrolkit.js";
 import {
@@ -13,23 +14,14 @@ import {
   world,
 } from "./creatures.js";
 
-// [the ends, the dice from the cursor on, what the roll comes to, how far the cursor moves]
-const ROLLS = [
-  [0, 1000, [0x12, 0x34], 656, 2],
-  [0, 1000, [0x92, 0x34], -80, 2],
-  [-255, 255, [0xff, 0xff], -256, 2],
-  [-255, 255, [0x7f, 0xff], -192, 2],
-  [2667, 3175, [0x80, 0x00], 2475, 2],
-  [300, -300, [0xfe, 0x00], -812, 2],
-  [-500, 500, [0xc0, 0x01], -867, 2],
-  [0, 256, [0x01, 0x01], 0, 2],
-  [0, 255, [0xff], 255, 1],
-  [0, 100, [0x37], 55, 1],
-  [5, 5, [], 5, 0],
-];
+// the engine's roll as the model has it, each by its ends and the dice from the cursor on, a file
+// tools/voice_trace.py writes
+const { rolls: ROLLS } = JSON.parse(
+  readFileSync(new URL("../fixtures/roll-runs.json", import.meta.url), "utf8"),
+);
 
 test("roll: a span past a byte takes two bytes, read as one signed number whose remainder keeps its sign", () => {
-  for (const [low, high, taken, rolled, moved] of ROLLS) {
+  for (const { low, high, dice: taken, rolled, moved } of ROLLS) {
     const st = { seed: 0, dice: [...taken, ...new Array(256 - taken.length).fill(0)] };
     const got = randomRange(st, () => st.dice[st.seed++ & 255], low, high);
     assert.deepEqual([got, st.seed], [rolled, moved], `${low}..${high} on ${taken}`);

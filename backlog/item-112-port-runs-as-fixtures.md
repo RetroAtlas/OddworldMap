@@ -37,6 +37,8 @@ What it costs, at the catalogue's 1,054 entries:
 
 **The allocator's port.** A trace of its own, `tools/pool_trace.py`, keeps the 56 runs of a pool with the step language they are written in, which the test's class had read out of the test's source, prints a run given on its command line, and writes `tests/fixtures/pool-runs.json` with `--fixture`: each run by what it is handed, what its steps answer and every voice's record as it leaves them, where a digest of the records stood, with the library as each game's set-up leaves it, the games it is refused for and two pools given voices apart. `tests/unit/spu-pool.test.js` reads it, 101 lines where it was 716, and `tools/tests/test_pool_trace.py` writes it again and compares its bytes; `test_spu_pool_literals.py` is gone with its 152 lines, the whole of the test's `run` it matched as text among them.
 
+**The brain kit's roll.** `tools/voice_trace.py --fixture` writes `tests/fixtures/roll-runs.json`, the engine's roll over eleven pairs of ends on dice made up, which `tests/unit/patrolkit.test.js` reads and `tools/tests/test_voice_trace.py` writes again and compares; `test_patrolkit_literals.py` is gone. The trace's `--fixture` takes the file by its name.
+
 Where it parted from the sketch:
 
 - A case carries everything its run is handed, the blank a sequence is played again or stopped at among it, so the unit test makes no plan of its own and works out no half of a lap. What it still holds of its own is how a run is made of the port's calls.
