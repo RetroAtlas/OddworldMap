@@ -1,311 +1,29 @@
 {
  "entries": [
   {
-   "date": "2026-12-08",
-   "tag": "improved",
-   "title": "A sound of an updated map says to reload",
-   "detail": "Where the map has been updated since its page was opened and a card cannot place one of its sounds in the files the page holds, the card now lists that sound in its own group with no button, saying to reload the page to hear it, where it listed it as on the way. No card and no list of every sound holds an On the way group any more."
-  },
-  {
-   "date": "2026-12-08",
-   "tag": "new",
-   "title": "Hear more bursts bounce",
-   "detail": "In Oddysee a rolling ball's card now plays the stones it bursts into as it smashes, the cards of what makes an explosion the sparks it bursts into twice, and a mine's, a timed mine's and a UXB's the stones and sparks of its blast, and in Exoddus a slap lock's card the green sparks it bursts into as Abe slaps it open; in both games a bird portal's card plays the purple sparks the Shrykull bursts into what it zaps, in Oddysee in Monsaic Lines too. Each piece bounces as the game times it, from the side of the screen the game sends it to."
-  },
-  {
-   "date": "2026-12-08",
-   "tag": "new",
-   "title": "Hear a sick Mudokon answer",
-   "detail": "In Exoddus a Mudokon's card now plays the retch and the sigh a sick Mudokon answers Abe with, each at a pitch the game rolls afresh, which the card had listed as on the way, and the sigh it gives as Abe slaps it, each in the voice of the Mudokon the card is opened from."
-  },
-  {
-   "date": "2026-12-08",
-   "tag": "new",
-   "title": "Hear a Mudokon say “Hi” wired and answer a fart",
-   "detail": "In Exoddus a Mudokon's card now plays the “Hi” it greets Abe with when wired, by its record or by laughing gas in its screen, in the Mines, the Slig Barracks and the Brewery, and the puh it steps back with from a fart Abe makes beside it, each in the voice of the Mudokon the card is opened from; the card had listed both as on the way."
-  },
-  {
-   "date": "2026-12-08",
-   "tag": "new",
-   "title": "Hear the beasts of Exoddus's game speak pages",
-   "detail": "Exoddus's main menu card now plays the words of its horned beast's game speak page, its howl and its roar to shred, and of its spider beast's, its greeting, its beckoning, its bidding another stay, its urging another on and its call of an attack, each at the volume and pitch the menu plays it at; the card had listed both pages as on the way."
-  },
-  {
-   "date": "2026-12-07",
-   "tag": "new",
-   "title": "Hear the hum of a new level",
-   "detail": "In both games Abe's encyclopedia card and the list of every sound now play the hum the game sounds as he comes into another level, the credits aside, or is taken on through a movie, by a door, a well or a bird portal, held for two seconds where the game holds it while the next screen loads; in Exoddus, where the movie plays before the next screen loads, it starts again once the movie has played. The cards had listed it as on the way."
-  },
-  {
-   "date": "2026-12-07",
-   "tag": "new",
-   "title": "Hear a tortured Mudokon cry out",
-   "detail": "In Exoddus the card of a tortured Mudokon now plays its two cries as it is zapped and its sad refusal between zaps, each at a pitch rolled from the one the game gives that Mudokon as it is made, as the game does; the card had listed them as on the way."
-  },
-  {
-   "date": "2026-12-07",
-   "tag": "new",
-   "title": "Hear bursts of debris, the evil fart and a whirlwind of spirits",
-   "detail": "In Oddysee a falling item's sticks and stones now bounce on the card of its bursts, and in Rupture Farms its sticks after its meat, and in Exoddus each burst that bounces does on the cards of what makes it, an explosion's sparks, a Greeter's zap's, a mine's blast's stones and sparks and a falling item's stones, or its sticks in the Bonewerkz, each piece as the game times it and from the side of the screen it sends it to; the evil fart's card plays it counting down to its blast, let out or taken over, and drifting at rest or steered, and a slap lock's whirlwind card plays its spirits whirling away to their door; the cards had listed them as on the way."
-  },
-  {
-   "date": "2026-12-06",
-   "tag": "new",
-   "title": "Hear Abe bitten, Mudokons hurt and a shell's first hits",
-   "detail": "In Exoddus, Abe now cries out as a Fleech first bites him, a Mudokon's card plays its two cries as a bite or a slap first hurts it and as it slaps its own head, and the Slig's card plays a spent shell's first and second hits on the floor; the cards had listed them as on the way."
-  },
-  {
-   "date": "2026-12-06",
-   "tag": "new",
-   "title": "Hear Abe stung by a swarm and a spent shell's first hits",
-   "detail": "In Oddysee, Abe now cries out or struggles as a swarm stings him, each cry pitched up by the health he has lost, on his card and among the bee swarms' sounds, and the Slig's card plays a spent shell's first and second hits on the floor, at a greater volume than the hits it bounces to rest with; the cards had listed them as on the way."
-  },
-  {
-   "date": "2026-12-06",
-   "tag": "new",
-   "title": "Hear a Glukkon struck down and a flying Slig's propeller",
-   "detail": "The encyclopedia card of Oddysee's Glukkons now plays the line each says as the Shrykull strikes it down, one of two, and the card of Exoddus's flying Sligs plays their propeller whirring as they hover, any of its three whirs; the cards had listed both as on the way."
-  },
-  {
-   "date": "2026-12-06",
-   "tag": "new",
-   "title": "Very quiet sounds say so",
-   "detail": "A sound on an encyclopedia card that plays so quietly at the game's own level that it may pass for nothing, as a Slig's spent shell bouncing to rest, an LCD screen's tick or an Exoddus Paramite's panting, now says it is very quiet, as in the game."
-  },
-  {
-   "date": "2026-12-06",
-   "tag": "new",
-   "title": "Hear what stands in the background",
-   "detail": "The encyclopedia cards now play the sounds the games make otherwise for what stands in the background, each where such things stand: a security orb's hum, quieter and higher, as most of Exoddus's orbs hum it, a creature's death smoke, lower, a Slig shooting or blown apart, its bullets hitting, ricocheting and whistling past, Oddysee's doors with their shot in Rupture Farms and a Mudokon starting its chant again, and Exoddus's wells' leaves and a falling item's rumble, fall and landing; and, quieter, as Exoddus plays them there, an orb's or a claw's zap, a bird portal's doves and sparks and its opening and closing, an electric wall, a Greeter, a flying Slig blowing up, a Glukkon killed, a Mudokon chiselling, a slap lock slapped open and Abe stepping out of a teleporter."
-  },
-  {
-   "date": "2026-12-06",
-   "tag": "improved",
-   "title": "Exoddus's loudest sounds a little quieter at their peaks",
-   "detail": "Exoddus plays its sound under a main volume a little below full. The map turned every voice down by it before holding the mix to what the PlayStation's sound chip can put out, so the loudest of Exoddus's sounds you play from an encyclopedia card, the list of every sound or search, a falling item landing in Bonewerkz among them, came out louder and cleaner than the DuckStation emulator plays them. The map now holds the mix first and turns it down after, in the emulator's order, which takes a little off those peaks. That order is the emulator's reading of the console's; Oddysee plays at full volume, where the two orders agree."
-  },
-  {
-   "date": "2026-12-06",
-   "tag": "new",
-   "title": "Hear Exoddus's pause screen and more",
-   "detail": "Exoddus's list of every sound now holds its pause screen: the game pausing and going on, the path starting over, the cursor moving, a page opening and a save it cannot load turned down. Its door flames have a card of their own, listing their fire, which the game calls for and no level's sounds hold, and its encyclopedia cards play a Slig's spent shell bouncing to rest, a Slog's bite and, on the main menu, a save turned down and the fade to another page, a door's or a teleporter's card the screen boxing out as Abe goes through it, where its change of screen does, and Abe's card the creatures in view vanishing in purple light as a door, a well or a portal takes him on through a movie. The hum as Abe comes into another level, or through a door's movie onto another screen, a spent shell's first hits on the floor and the pieces of a burst of debris bouncing are listed as on the way."
-  },
-  {
-   "date": "2026-12-06",
-   "tag": "new",
-   "title": "Hear Oddysee's pause screen and more",
-   "detail": "Oddysee's list of every sound now holds its pause screen: the game pausing and going on, the cursor moving and a page opening. Its encyclopedia cards play a Slig's spent shell bouncing to rest, a Slog's bite, a honey sack's drip, a chiming bell song stone's song and the main menu's fade to another page, a door's card the screen boxing out as Abe goes through it, where its change of screen does, and Abe's card the creatures in view vanishing in purple light as a door, a well or a portal takes him on through a movie. The hum as Abe comes into another level, or through a door's movie onto another screen, and a spent shell's first hits on the floor are listed as on the way."
-  },
-  {
-   "date": "2026-12-05",
-   "tag": "new",
-   "title": "Hear Abe touch a hand stone",
-   "detail": "Abe's card in both games now plays his touch of a hand stone, the game's transition and the swell it brings in far down, which the cards had listed as on the way. A voice of the swell that the PlayStation plays too slowly to be heard plays nothing on the card, as it sounds on unheard on the console."
-  },
-  {
-   "date": "2026-12-05",
-   "tag": "new",
-   "title": "Hear Exoddus's chants, tunes and explosions",
-   "detail": "Exoddus's encyclopedia cards now play its tunes too, each note at its time and pitch as the PlayStation's sound library plays it: Abe's chant, on his card and on the main menu's game speak page, his “Oops” at an electric wall and after a Mudokon dies, his “Stop it”, which the main menu's game speak pages play too with the spider beast's call to the others, and the tune as his turn of a work wheel moves the Mines on; Abe killed by a long fall or a knock, Abe, a Mudokon or a Paramite hitting the bottom of a pit and a Slig or a crawling Slig crying “Help” down one; the Mudokons' chant and the tune as one is saved; a Slig landing from a fall and the note as it stops shooting; the drums as a Paramite or a Scrab is killed, a Paramite's call to the others and its panting, and a Slog's scratching; the doves of Necrum; the tunes of a door its hubs open, of a bird portal handing over the Shrykull, of a security door taking its password and of a Glukkon switch taking the word; Abe's “Oops” as a motion detector spots him; the squeak of a work wheel, on a card of its own; and every explosion, an evil fart's among them, and the blast of a mine or a UXB, from either of two sequences of the same notes. From the next screen plays a Slig's patrol tune and its sleep, a Paramite's panting and a Fleech asleep or hanging, from above or below and from either side, for ten seconds; a Slog's panting and its loops from the next screen are listed as called for, but held by no level's sounds."
-  },
-  {
-   "date": "2026-12-05",
-   "tag": "new",
-   "title": "Hear Oddysee's chants, whistles and explosions",
-   "detail": "Oddysee's encyclopedia cards now play the sounds the game plays as tunes, each note at its time and pitch as the PlayStation's sound library plays it: Abe's chant and his whistles high and low, on his card and on the main menu's game speak page, and his “Oops” at an electric wall and after a Mudokon dies; the Mudokons' whistles, their chant and the tune as one is saved, the whistles in a ring or lift Mudokon's song and a sling Mudokon's code, and the whistles and fart of a bell song stone's song; Abe landing at the foot of a long drop, Abe or a Mudokon hitting the bottom of a pit, a Slig crying “Help” down one and a Slig landing from a fall; the note as a Slig stops shooting; the Slogs' and Paramites' panting and the Slogs' and the Elum's scratching; the doves cooing, a bat's squeak and a bell hammer's song; the tunes of a security door taking its password, of a door its hubs open and of a light glowing for a possessed creature; Abe's “Oops” as a motion detector spots him; a door in Rupture Farms opening or shutting with a shot, a falling item smashing out of view, the rolling ball smashing, and every explosion and the blast of a mine, a timed mine or a UXB, which the game plays from either of two sequences of the same notes in turn. A new group, From the next screen, plays a Slig's patrol tune and its sleep, a Slog awake or asleep, a Paramite's panting and a meat saw's grinding as the game plays them from the screen above or below, and from the screen to either side, louder on that side. A sound the game plays on and on, these and the chants and the doves among them, plays for ten seconds and then dies away."
-  },
-  {
-   "date": "2026-12-05",
-   "tag": "new",
-   "title": "Exoddus's grenades land, bounce and tick",
-   "detail": "Exoddus's grenade machines now drop a grenade on their encyclopedia card and pop when there is none to give, as Oddysee's do, and Exoddus's grenades have sounds of their own: landing, bouncing to rest and off a bomb, and counting down, played on the cards of the grenade machines and of the flying Sligs that throw them."
-  },
-  {
-   "date": "2026-12-05",
-   "tag": "new",
-   "title": "Hear the Fleeches and the Glukkons",
-   "detail": "Exoddus's Fleeches now have sounds on their encyclopedia card: crawling, crying out on patrol, shrieking in fright, licking and devouring their prey, burping, snoring asleep or hanging, and falling to their death. The Glukkon's card plays its footsteps, its “Hey” as it spots Abe, its laugh and chuckle, its chuckle as it gets up, its “Hey” or “Help” when slapped, its “Help” as it panics, its knock as a beast kills it and, once Abe takes one over, its “Commere”, “Stay here”, “Do it” and “Kill 'em” and its call to everyone, and the Glukkon switch's card its “Hey”, its “What” and its laugh."
-  },
-  {
-   "date": "2026-12-05",
-   "tag": "new",
-   "title": "Exoddus's Slogs, Scrabs and Paramites growl and howl",
-   "detail": "The encyclopedia cards of Exoddus's Slogs, Scrabs and Paramites now play them on the move and in a fight, as Oddysee's do: a Slog's barks, growls, yips and snores, a Scrab's steps, howl, shriek and stamp, a Paramite's calls, hisses, squawks and soft and heavy steps, Abe's cry as a Scrab or a Paramite gets him, and how a Slog and a Scrab die; their panting, scratching and drums are listed as on the way."
-  },
-  {
-   "date": "2026-12-05",
-   "tag": "new",
-   "title": "Exoddus's Sligs, flying, crawling and in doors",
-   "detail": "The encyclopedia cards of Exoddus's Sligs now play them walking, running, reloading and snoring, knocked back and smashed down, spotting Abe with a “Freeze”, saying “Here boy”, “Hi”, “Get him” and “Look out”, laughing, scoffing and crying “Help”, crying “Help” as Abe takes one over and then saying “Hi” or laughing, and falling to their death; the flying Slig's “Freeze”, “What”, panicking “Help”, its “Got ya” once Abe is dead, its grenade, laugh and crash into a wall, crying out, and what Abe has it say once he takes one over; the crawling Slig crawling, snoring, crying out and saying “What”, and what Abe has it say once he takes one over; a Greeter's “Hi”, “Here boy”, “Get him”, “What” and laugh as it zaps; and the security door's greeting and the password it scoffs and laughs out; each walking Slig in one of the five voices the game gives it, the doors and the crawling Sligs in their one. A flying Slig's propeller, a fall to the bottom of a pit, the note as a Slig stops shooting and its tune heard from nearby are listed as on the way."
-  },
-  {
-   "date": "2026-12-04",
-   "tag": "new",
-   "title": "Exoddus's Mudokons speak in their own voices",
-   "detail": "A Mudokon's encyclopedia card now plays Exoddus's Mudokons too: walking, running and sneaking, greeting Abe, angrily or sadly as their mood may have it, saying “Okay” or refusing him, laughing and giggling, sighing at their work when sad, crying out into a wall, farting when sick, knocked back and forward, choking in gas, killed by a falling rock, a cart or a beast, and falling to their death, bitten or slapped to it, each line in the voice of the Mudokon you opened the card from: opened from a Mudokon on the map, from its row in the screen list or from the edit panel, the card speaks in that Mudokon's voice, and opened from anywhere else, in the voice most Mudokons have. The tortured Mudokons' card plays them being zapped. Their answers when wired or sick, their chant, their tune as they are saved and the tortured Mudokons' cries are listed as on the way."
-  },
-  {
-   "date": "2026-12-04",
-   "tag": "new",
-   "title": "Hear Exoddus's Abe move, speak and fall",
-   "detail": "Abe's encyclopedia card and the list of every sound now play Exoddus's Abe too: walking, running, sneaking, leaping, landing, rolling and climbing, knocked back and landing so, saying “Hello”, or “Hi” as more Mudokons are saved than lost or more lost than saved, “Follow me”, “Wait”, “Work” and “Sorry”, sighing sorry to no one and as he first sees the sick, speaking angrily, calling out to everyone, farting and giggling, and dying shot, in a fall, crushed, mauled, bitten or slapped to death, zapped by a Greeter and in the gas; his “Oops”, his “Stop it”, his chant and a hand stone are listed as on the way. The main menu's card plays the words of Abe's, a guard's and a boss's game speak pages and the cursor moving, and lists its horned beast's and spider beast's pages as on the way."
-  },
-  {
-   "date": "2026-12-04",
-   "tag": "new",
-   "title": "Hear the Elum",
-   "detail": "The card of the Elum's start now plays Oddysee's Elum walking and running, skidding from a run, howling and grunting back at Abe, sniffing out and licking up something sweet, and how it dies, its scratching listed as on the way, and Abe's card plays each step of him climbing onto the Elum and off it. In the list of every sound the Elum stands under its start's category, where its start's card opens the list."
-  },
-  {
-   "date": "2026-12-04",
-   "tag": "new",
-   "title": "Oddysee's Slogs, Scrabs and Paramites growl and howl",
-   "detail": "The encyclopedia cards of Oddysee's Slogs, Scrabs and Paramites now play them on the move and in a fight: a Slog's barks, growls and snores and its growl as it lowers its head, a Scrab's steps, howl, shriek and stamp, a Paramite's calls, hisses and soft and heavy steps, Abe's cry as a Scrab or a Paramite gets him, and how each of them dies; a Slog's panting and scratching and a Paramite's panting are listed as on the way."
-  },
-  {
-   "date": "2026-12-04",
-   "tag": "new",
-   "title": "Oddysee's Sligs talk back",
-   "detail": "A Slig's encyclopedia card now plays Oddysee's Sligs walking, running, getting up and snoring, being knocked back and smashed down, and every line Abe can make a Slig say once he takes it over, “Hi”, “Here boy”, “Get him”, “Freeze” and the rest, each in one of the five voices the game gives a Slig, picked afresh at every press. The security door's card plays its greeting and the password it scoffs out, in a Slig's voice; a Slig's fall to the bottom of a pit, the note as it stops shooting and its tune heard from nearby are listed as on the way."
-  },
-  {
-   "date": "2026-12-04",
-   "tag": "new",
-   "title": "Oddysee's Mudokons speak in their own voices",
-   "detail": "A Mudokon's encyclopedia card now plays Oddysee's Mudokons walking, running and sneaking, greeting Abe, saying “Okay”, laughing, shrugging and farting as he speaks to them, crying out when hurt, stung or crushed and falling dead, each line in the voice of the Mudokon you opened the card from: opened from a Mudokon on the map, from its row in the screen list or from the edit panel, the card speaks in that Mudokon's voice, and opened from anywhere else, in the voice most Mudokons have. The ring and lift Mudokons greet Abe and fart in their song or ask for the password, and the sling Mudokons fart in the code they give and answer what Abe gives back; the whistles of their songs and codes, a Mudokon's whistles and chant and its tune as it is saved are listed as on the way."
-  },
-  {
-   "date": "2026-12-04",
-   "tag": "new",
-   "title": "Hear Oddysee's Abe move, speak and fall",
-   "detail": "Abe's encyclopedia card and the list of every sound now play Oddysee's Abe walking, running and sneaking, skidding, turning and leaping, landing, rolling, catching hold of a ledge and heaving himself up, and pushing against a wall; saying “Hello”, “Follow me” and “Wait”, speaking angrily, laughing, farting and shrugging; knocked back and landing so, laughing after a fart and speaking angrily after a knock; and dying shot, in a fall, to a bat, to a swarm, crushed and mauled and in the gas, and hopping or leaping into a bell, each as the game voices it. His “Oops”, his whistles and chant, a swarm's sting, the bottom of a pit and a hand stone are listed as on the way. The main menu's card plays Abe greeting you as the game opens, his “Follow me” as a game begins, his “Okay” as one of its pages opens, every word of its game speak page, “Goodbye” as you leave it among them, and the cursor moving. In the list of every sound, Abe's open fold keeps its head at the top as his sounds scroll by."
-  },
-  {
-   "date": "2026-12-04",
-   "tag": "improved",
-   "title": "A grenade machine's drop",
-   "detail": "Oddysee's grenade machines now drop a grenade on their encyclopedia card, and pop when there is none to give."
-  },
-  {
-   "date": "2026-12-04",
-   "tag": "improved",
-   "title": "A bullet's ricochet and hit, and sounds still to come",
-   "detail": "Exoddus's bullets now ricochet on their encyclopedia card, the game picking one of its two takes, and a bullet shot across the screen hits as one shot into it does. And the cards of the doors, the doves, the bats, the bells, the falling items, the rolling ball, the security doors and the bird portals list under On the way the tunes and sequences they play, which come with the sequenced sounds, and the cards of Oddysee's background Glukkon and bursts and of Exoddus's slap lock whirlwind a sound each whose numbers the map is yet to work out."
-  },
-  {
-   "date": "2026-12-03",
-   "tag": "improved",
-   "title": "A card says when a sound falls silent now and then",
-   "detail": "Where the game picks one of several takes of a sound and the level it is voiced in holds only some of them, its encyclopedia card now says how often it falls silent there, as it does in the game: in Monsaic Lines, whose sounds hold one of the Shrykull's two roars, Oddysee's Shrykull roars only one time in two."
-  },
-  {
-   "date": "2026-12-03",
-   "tag": "new",
-   "title": "Sound on and off from the map",
-   "detail": "A speaker under the menu button turns the map's sound effects on and off without a trip to Settings, showing waves while they are on and a slash while they are off. It is the same switch as \"Sound effects on the map\" in Settings, so each follows the other, and an encyclopedia card still plays its sounds on a press either way."
-  },
-  {
-   "date": "2026-12-03",
-   "tag": "improved",
-   "title": "The sounds you play ring on in their level's reverb",
-   "detail": "Each sound you play from an encyclopedia card, from the list of every sound or from search now rings on in the reverb the game gives the level it is voiced in, at that level's depth, from the light echo of Rupture Farms and the Brewery Ender to the deep one of Necrum Mines and the SoulStorm Brewery. The game sends most of these sounds to it, but few of the Stock Yards', Paramonia's and Scrabania's, which stay dry as the game's banks have them. A browser without audio worklets, or one that runs its audio at another rate than the game's, plays the sounds dry."
-  },
-  {
-   "date": "2026-12-03",
-   "tag": "improved",
-   "title": "A game's download keeps its sounds",
-   "detail": "With \"Keep the map on this device\" on, a game's download in Settings now stores every sound the encyclopedia cards play beside its artwork, under a megabyte more, so they all play with no connection. A game stored before counts as not quite complete until its sounds are in."
-  },
-  {
    "date": "2026-12-03",
    "tag": "new",
    "title": "Sounds in search",
-   "detail": "The search box finds sounds as well as objects and places: \"picks up\", \"ticks down\" or \"shrykull\" lists what the game does as it makes one, in a Sounds group under the objects it finds, each with a ▶ that plays it right there, as the level you are looking at has it. Clicking a sound opens the encyclopedia card of what makes it at that sound, or, for what the map places nowhere and for the other game's sounds, that game's list of every sound the cards play, once the game has loaded."
-  },
-  {
-   "date": "2026-12-03",
-   "tag": "improved",
-   "title": "Filter the list of every sound",
-   "detail": "A box at the head of the list of a game's sounds narrows it as the search box does: \"zap\" leaves what zaps, from the switches and the electric walls to the Shrykull, each opened at those sounds alone, and \"slig, slog\" what either makes and what the game names after them. Escape clears the box, and clearing it puts the list back as it was."
-  },
-  {
-   "date": "2026-12-03",
-   "tag": "improved",
-   "title": "From an object's sounds to every sound of its game",
-   "detail": "The foot of an encyclopedia card's Sounds opens the list of every sound the cards play in the card's place, at that kind's own sounds with Abe's open beside them, or for a kind that only makes something else, as an Oddysee Slig spawner its bullets, at what it makes. The back button closes the list with the view where it was."
+   "detail": "The search box finds sounds as well as objects and places: \"scrubbing\", \"ticks down\" or \"shrykull\" lists what the game does as it makes one, in a Sounds group under the objects it finds. Each has a ▶ that plays it right there, as the level you are looking at has it. Clicking a sound opens the encyclopedia card of what makes it at that sound. For what the map places nowhere and for the other game's sounds, it opens that game's list of every sound the cards play, once the game has loaded."
   },
   {
    "date": "2026-12-02",
    "tag": "new",
-   "title": "Every sound the cards play, in one list",
-   "detail": "Settings' Sound section now opens a list of every sound the cards play in the game you are in: Abe's first, then every kind of object the map places that makes a sound of its own, under the sidebar's categories, then what the game makes that the map places nowhere, from the bullets and the Shrykull to a sleeper's Zs. Each kind is a fold saying how many sounds it has and how many are on the way, and plays them as its card does, as in the level you are looking at, whether or not the map's own sound is on."
-  },
-  {
-   "date": "2026-12-02",
-   "tag": "new",
-   "title": "Abe's own sounds, and what Exoddus's objects make through another, on the cards",
-   "detail": "In Exoddus too the encyclopedia card of Abe's start plays Abe: picking something up and throwing it, jumping into a well and out of one, a brew machine serving him or found empty and his drinking the brew, his chant taking hold of a mind and his gasps in the gas, his deaths, footsteps and game speak listed as on the way. And a card plays what its object makes through another: a Slig's bullets hitting, a rock sack's rocks, a bone bag's bones and a meat sack's meat landing, the fart a brew machine lets Abe make, the countdown a meter starts in the Mines, the power rings a slap lock or one of the Brewery's healing Mudokons gives off and the whirlwind of spirits a slap lock does, a sleeper's Zs, and on a bird portal's card the Shrykull."
-  },
-  {
-   "date": "2026-12-02",
-   "tag": "new",
-   "title": "Abe's own sounds, and what Oddysee's objects make through another, on the cards",
-   "detail": "In Oddysee the encyclopedia card of Abe's start plays Abe himself: picking something up and throwing it, jumping into a well and out of one, touching a bell song stone, his chant taking hold of a mind, grabbing a ring, the doves that bring him back and his gasps in the Board Room's gas, his deaths, footsteps and game speak listed as on the way. And a card plays what its object makes through another: a Slig's bullets hitting and ricocheting, a rock sack's rocks and a meat sack's meat landing, a boom machine's grenades bouncing and counting down, a chime lock's bells, each striking as many times as the game's, the siren a motion detector sets off, a ring Mudokon's power rings, the bees a honey sack lets loose, a sleeper's Zs popping, and on a bird portal's card the Shrykull, as it takes Abe's place, roars, zaps and turns back."
-  },
-  {
-   "date": "2026-12-01",
-   "tag": "new",
-   "title": "Exoddus's gas emitters and Paramite webs on their encyclopedia cards",
-   "detail": "An Exoddus gas emitter's card plays its gas hissing out, held for ten seconds and then dying away, and a Paramite web's plays a drop running down it, each press picking one of the game's two takes at a level the game rolls afresh."
-  },
-  {
-   "date": "2026-12-01",
-   "tag": "new",
-   "title": "Fires, bird portals, security orbs and more play on their encyclopedia cards",
-   "detail": "Forty sounds that were waiting under On the way now play: the fires roaring and the flint locks lighting, the bird portals as they open and stand open, the security orbs, claws and moving bombs humming, the Scrabs, Slogs and Paramites eating and falling items landing, Oddysee's gas emitters and its bell-hammer and orb levers, and Exoddus's drills, mine cars, waterfalls, slap locks, Slurgs, Slig shots and the levers and pull rings at its wells. Every sound now swells, fades and rings out as the PlayStation's sound chip shapes it; a sound the game holds plays for the time its card says, then dies away as the game lets it go, and a hum the game starts again and again plays one start of it."
-  },
-  {
-   "date": "2026-12-01",
-   "tag": "improved",
-   "title": "A card's sounds play at the exact pitch the game asks for",
-   "detail": "Each sound an encyclopedia card plays is now drawn voice by voice at the exact pitch the game hands the PlayStation's sound chip, where it was read off the live map's shared table of pitches at the nearest it held."
-  },
-  {
-   "date": "2026-11-30",
-   "tag": "new",
-   "title": "A bat's call and a rolling ball's rumble on their encyclopedia cards",
-   "detail": "Oddysee's bats call as they fly and its rolling balls rumble as they roll, each press picking one of the game's two takes of the sound as the game does."
-  },
-  {
-   "date": "2026-11-30",
-   "tag": "new",
-   "title": "Exoddus's encyclopedia cards play the sounds its objects make",
-   "detail": "The Sounds section now reaches Exoddus's objects as well: doors, levers and pull rings, lifts, trapdoors and wells, the drills, the mine cars, the Greeters rolling along, the Slurgs bursting underfoot, the spawners sending out their Sligs, Scrabs and Slogs, the Glukkons appearing in a flash, the Mudokons scrubbing, chiselling and choking on gas, and the Sligs, Scrabs and Paramites. A lever sounds the door, lift or electric wall it is wired to from the side the game plays it, and a security door's siren, an electric wall's zap and a Mudokon's choking each have a second button where another level records or tunes them apart. The falling items' two rumbles are called for but held by no level's sounds, and a sound the map cannot play yet, as the creatures' footsteps, is listed under On the way."
-  },
-  {
-   "date": "2026-11-30",
-   "tag": "new",
-   "title": "Oddysee's encyclopedia cards play the sounds its objects make",
-   "detail": "The Sounds section is now on the encyclopedia cards of Oddysee's objects, with the sounds each makes in the game: doors opening and shutting, levers and pull rings, lifts stopping and their wheels turning, trapdoors, wells blowing out their leaves, bells and chimes, the meat saws, the rock and meat sacks swinging, the electric walls and the security orbs zapping, the security doors' sirens, the bird portals' doves, the Mudokons scrubbing, the Sligs, and the Glukkons, whose four lines and laugh each have a button. A lever or a pull ring sounds what it is wired to, a well, a door or an electric wall, from the side the game plays it, so a lever with its well on the left has a button for that. Each sound plays as the level you are looking at records it, and where another level records or tunes it apart, as Rupture Farms, Scrabania and Paramonia each do for a lift stopping, a second button plays that one. A sound the game calls for that no level's sounds hold says so, and a sound the map cannot play yet, as the creatures' footsteps and the tunes, is listed under On the way."
+   "title": "Every sound a game makes, in one list",
+   "detail": "Settings' Sound section opens a list of every sound the cards play in the game you are in. Abe's sounds come first, then every kind of object the map places that makes a sound of its own, under the sidebar's categories. Last comes what the game makes that the map places nowhere, from the bullets and the Shrykull to a sleeper's Zs and the pause menu. Each kind is a fold that says how many sounds it has and plays them as its card does, as in the level you are looking at, whether or not the map's own sound is on. A box at the head of the list narrows it as the search box does: \"zap\" leaves what zaps, from the switches and the electric walls to the Shrykull, each opened at those sounds alone. Typing \"slig, slog\" leaves what either makes and what the game names after them. Escape clears the box, and clearing it puts the list back as it was. The foot of a card's Sounds opens the list at that kind's own sounds, and the back button closes it with the view where it was."
   },
   {
    "date": "2026-11-29",
    "tag": "improved",
-   "title": "The map kept on your device keeps the sounds you have heard",
-   "detail": "With \"Keep the map on this device\" on in Settings, the sounds the map or an encyclopedia card has played are kept as well, so offline the map sounds what you heard on an earlier visit and a card plays the sounds you pressed before; a sound you never played still waits for a connection, and the card says so. Turning the setting off clears them with the rest.",
-   "tiny": true
+   "title": "The map kept on your device keeps its sounds",
+   "detail": "With \"Keep the map on this device\" on in Settings, the sounds the map or an encyclopedia card has played are kept as well. Offline, the map sounds what you heard on an earlier visit and a card plays the sounds you pressed before; a sound you never played waits for a connection, and the card says so. A game's download in Settings stores every sound the cards play beside its artwork, under two megabytes more, so they all play with no connection. A game stored before counts as not quite complete until its sounds are in. Turning the setting off clears them with the rest."
   },
   {
    "date": "2026-11-29",
    "tag": "new",
-   "title": "Press to hear an object's sounds on its encyclopedia card",
-   "detail": "The encyclopedia card of every kind of object the map sounds, the ⓘ beside an object in a screen's list, now has a Sounds section under its counts: open it and press a sound to hear it as the game's own call plays it, at the level and pitch the PlayStation gives it, whether or not \"Sound effects on the map\" is on. It holds twelve sounds over nine cards, the hum of Oddysee's hint flies and the ticks and blips of both games' UXBs, mines, LCD screens and motion detectors, each under a plain name, and the game's own word for it when you hover. One sound plays at a time: press it again, close the card or its Sounds, or leave the tab, and it stops, and the map's own sounds fall silent while it plays. A sound is voiced as in the level you are looking at, or as in the level where the game builds most of its kind, which the card names, and it says where the game itself is silent, as Oddysee's hint flies are in Scrabania Escape. Once you open the section it stays open on every card, on later visits too. The Settings switch for the map's own sounds now reads \"Sound effects on the map\"."
-  },
-  {
-   "date": "2026-11-28",
-   "tag": "new",
-   "title": "UXBs, mines, LCD screens and motion detectors can be heard, in both games",
-   "detail": "With \"Sound effects\" on in Settings, four more kinds of object sound on the map as they do on the PlayStation, and Exoddus is heard for the first time. An armed UXB ticks as its light comes on, five times every two seconds, with one tick for a red light and another for a green, so its pattern can be heard as well as seen: 16 UXBs in Oddysee and 62 in Exoddus. A mine ticks in bursts of four, a thirtieth of a second apart, nearly four bursts a second. Only one mine on a screen ticks, the first the game builds there, as in the game itself, so the seventeen on one screen of Zulag 13 sound like one; 54 screens in Oddysee and 62 in Exoddus hold mines. An LCD screen ticks as the letters of its message come in at the right edge of its panel, at each letter in Oddysee and at every other character in Exoddus, and not for a space: 24 screens in Oddysee and 60 in Exoddus. A motion detector blips each time its laser comes to rest at an end of its sweep, on all 30 that sweep. Each sound plays from the disc's own sample at the pitch and the level its game gives it, and Exoddus gives its effects more level than Oddysee does. As with the hint flies' hum, you hear one screen at a time, the one nearest the middle of the view, quieter as you zoom out, and nothing in the other releases or in an embedded map. The setting's own description names what sounds."
+   "flagship": true,
+   "title": "Every sound of both games, at a press",
+   "detail": "The encyclopedia card of every kind of object that makes a sound, the ⓘ beside an object in a screen's list, now has a Sounds section. Press a sound to hear it as the game's own call plays it, at the PlayStation's volume and pitch, in the reverb of the level it is voiced in, whether or not the map's own sound is on. Between them the cards and the list of every sound hold more than a thousand moments, 470 in Oddysee and 604 in Exoddus. Abe moves, speaks, chants and dies, and the Mudokons, Sligs, Slogs, Scrabs, Paramites, Fleeches, Glukkons and the Elum are heard on the move, in a fight and in their own words. So are the doors, levers, lifts, wells, bells, bombs and machines, and the tunes the game plays note by note, from Abe's whistles to every explosion. A Mudokon's card speaks in the voice of the Mudokon you opened it from, and a Slig's in one of the five voices the game gives a Slig. Each sound plays as the level you are looking at records it, with a second button where another level records or tunes it apart. Where the game sounds a thing otherwise, because it stands in the background or is heard from the next screen, the card plays that too. A sound the game plays on and on plays for ten seconds and dies away. A card says where a sound is very quiet in the game, falls silent now and then or is held by no level's sounds. One sound plays at a time, the map's own falling silent under it."
   },
   {
    "date": "2026-11-27",
@@ -324,8 +42,9 @@
   {
    "date": "2026-11-27",
    "tag": "new",
-   "title": "The hint flies hum",
-   "detail": "The map can be heard. Settings has a new group, Sound, with one switch in it, \"Sound effects\", off until you turn it on. With it on, and \"Objects as themselves\" animating, Oddysee's hint flies hum: 27 of its 28 swarms, the one in Scrabania Escape standing in a level whose sounds hold no hum. A swarm at rest asks for its hum six or seven times a second, each time at a pitch the game rolls, and the map plays each one at the pitch and the level the PlayStation would, from the disc's own sample. Rest the pointer on a swarm and it hums more, and louder, while it spells. You hear one screen at a time, as the game does: the one nearest the middle of the view, at full strength from the artwork's own size up and quieter the further you zoom out. Nothing sounds before your first click or key press of a visit, which is every browser's rule, and nothing in the other releases or in an embedded map; where nothing can sound, the switch's row says why. The hum is the first of the map's sounds, carried the whole way from the disc."
+   "flagship": true,
+   "title": "The map can be heard",
+   "detail": "Settings has a new group, Sound, with one switch in it, \"Sound effects on the map\", off until you turn it on; a speaker under the menu button is the same switch. With it on, and \"Objects as themselves\" animating, five kinds of object sound on the map as they do on the PlayStation, each from the disc's own sample at the pitch and the volume its game gives it. Oddysee's hint flies hum, 27 of its 28 swarms, more and louder while a swarm spells under the pointer. An armed UXB ticks as its light comes on, with one tick for a red light and another for a green, so its pattern can be heard as well as seen: 16 UXBs in Oddysee and 62 in Exoddus. A mine ticks in bursts of four, only the first the game builds on a screen, and an LCD screen ticks as the letters of its message come in. A motion detector blips each time its laser comes to rest at an end of its sweep. You hear one screen at a time, as the game does: the one nearest the middle of the view, quieter the further you zoom out. Nothing sounds before your first click or key press of a visit, which is every browser's rule, and nothing in the other releases or in an embedded map; where nothing can sound, the switch's row says why."
   },
   {
    "date": "2026-11-26",
