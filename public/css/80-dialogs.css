@@ -484,7 +484,8 @@ kbd {
   display: none;
 }
 /* a list of sounds: a group's name over its sounds and any silence they share, each a toggle
-   with its notes after, wrapping, or its label where none plays, and whether more are to come */
+   with its other recordings dim beside it and its notes after, wrapping, or its label where none
+   plays, and whether more are to come */
 .sl-ghead {
   margin: 9px 0 4px;
   color: var(--dim);
@@ -527,6 +528,26 @@ kbd {
 .sl-play[aria-pressed="true"] .sl-glyph {
   font-size: 13px;
 }
+.sl-also {
+  display: flex;
+  align-items: baseline;
+}
+.sl-lead {
+  margin-right: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.sl-takes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2px;
+}
+.sl-take {
+  padding: 4px 6px;
+  background: none;
+  border-color: transparent;
+  color: var(--dim);
+}
 .sl-group > .sl-note {
   display: block;
   margin-bottom: 4px;
@@ -536,6 +557,7 @@ kbd {
   font-size: 12px;
 }
 .sl-named,
+.sl-lead,
 .sl-note,
 .sl-why {
   color: var(--dim);

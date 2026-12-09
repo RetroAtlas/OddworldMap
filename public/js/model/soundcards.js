@@ -485,7 +485,7 @@ export function cardList(game, type, offer, host = "card") {
           key: unplayed ? `${game} ${type} ${id}` : at(bank),
           entry: `${type} ${id}`,
           label,
-          as: as && `(as in ${as})`,
+          as,
           title,
           voiced: (!unplayed && voiceOf(sound)) || null,
           notes: (unplayed === "nowhere"
@@ -497,8 +497,8 @@ export function cardList(game, type, offer, host = "card") {
           request: unplayed ? null : { bank, calls, ...(through !== undefined && { through }) },
           also: also.map((other) => ({
             key: at(other.bank),
-            label: `Also as in ${other.name}`,
-            named: `${label}, also as in ${other.name}`,
+            label: other.name,
+            named: `${label}, also in ${other.name}`,
             title,
             request: { bank: other.bank, calls: other.calls },
           })),

@@ -43,7 +43,7 @@ test("soundcards: a card lists its sounds by group, each under a key of its game
   const hum = (id, label) => [
     `AO HintFly ${id} E1SNDFX`,
     label,
-    "(as in Stock Yards)",
+    "Stock Yards",
     "HintFly",
     ["heard on the map"],
     "E1SNDFX",
@@ -63,7 +63,7 @@ test("soundcards: a card lists its sounds by group, each under a key of its game
         [
           "AO LCDScreen scrolling RFSNDFX",
           "As its message scrolls in",
-          "(as in Rupture Farms)",
+          "Rupture Farms",
           "LCDScreen",
           ["heard on the map", "very quiet, as in the game"],
           "RFSNDFX",
@@ -340,12 +340,9 @@ test("soundcards: a sound the dice now and then leave wholly silent where it is 
     half,
     "sounds as “As the Shrykull roars” does",
   ]);
-  assert.deepEqual([roar(null).as, roar(null).notes], ["(as in Monsaic Lines)", [half]]);
+  assert.deepEqual([roar(null).as, roar(null).notes], ["Monsaic Lines", [half]]);
   const away = roar("R2", 1);
-  assert.deepEqual(
-    [away.notes, away.also.map(({ label }) => label)],
-    [[], ["Also as in Monsaic Lines"]],
-  );
+  assert.deepEqual([away.notes, away.also.map(({ label }) => label)], [[], ["Monsaic Lines"]]);
   const row = (keyed) => ({ in: keyed ? ["BA"] : [], silent: keyed ? [] : ["BA"], recordings: [] });
   const keyed = [..."ABCDEFGHIJKLMNO"].map((id) => [id, row(true)]);
   const sounds = {

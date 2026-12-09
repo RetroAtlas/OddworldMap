@@ -480,8 +480,8 @@ test("soundcards: a sound is voiced as the recording the bank it is voiced in ho
   assert.deepEqual(listed.sounds[0].also, [
     {
       key: "AO Box tick BB",
-      label: "Also as in Level B",
-      named: "As it ticks, also as in Level B",
+      label: "Level B",
+      named: "As it ticks, also in Level B",
       title: "Tick",
       request: { bank: "BB", calls: TICK[0].calls },
     },

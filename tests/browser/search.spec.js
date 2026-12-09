@@ -495,7 +495,7 @@ test("a row's press plays from where the map stands as it is pressed, naming the
     "AO AbeStart picks-up E1SNDFX",
   );
   await expect(press(page, "AE · Abe")).toHaveText("\u25B6");
-  await expect(press(page, "AE · Abe")).toHaveAccessibleName(/ \(as in .+\)$/);
+  await expect(press(page, "AE · Abe")).toHaveAccessibleName(/, as in .+$/);
   await expect(press(page, "AE · Abe")).toHaveAttribute("title", /^Play as in [^·]+ · /);
   await page.evaluate(() => (location.hash = "#AO/R1/15"));
   await settle(page, { game: "AO", level: "R1", path: 15 });

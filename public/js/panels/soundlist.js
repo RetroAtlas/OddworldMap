@@ -100,13 +100,27 @@ function button({ key, label, named, as, title }, request, described) {
   if (as) {
     const level = document.createElement("span");
     level.className = "sl-named";
-    level.textContent = ` ${as}`;
+    level.textContent = ` · ${as}`;
     made.append(level);
   }
   if (named) made.setAttribute("aria-label", named);
   made.setAttribute("aria-describedby", described.join(" "));
   shown(made);
   made.onclick = () => press(made, request);
+  return made;
+}
+
+// where a sound's other recordings stand beside it, each by its level's name after one lead-in
+function others() {
+  const made = document.createElement("span");
+  made.className = "sl-also";
+  const lead = document.createElement("span");
+  lead.className = "sl-lead";
+  lead.setAttribute("aria-hidden", "true");
+  lead.textContent = "also in";
+  const takes = document.createElement("span");
+  takes.className = "sl-takes";
+  made.append(lead, takes);
   return made;
 }
 
@@ -139,13 +153,17 @@ function build(groups, sounds, held, quiet, id) {
           ? null
           : noted(failing(sounds.game, UNPLAYED.unfiled), id);
       unfiled?.classList.add("sl-unfiled");
-      for (const one of ones) {
+      const also = ones.length > 1 ? others() : null;
+      for (const [at, one] of ones.entries()) {
         const banked = one.request.bank;
         const described = [own, held.has(banked) ? null : unfiled, shared].filter(Boolean);
         const request = { sounds, ...one.request, named: banked, bank: held.get(banked) };
         const by = described.length ? described.map((n) => n.id) : [quiet];
-        row.append(button(one, request, by));
+        const made = button(one, request, by);
+        made.classList.toggle("sl-take", at > 0);
+        (at ? also.lastChild : row).append(made);
       }
+      if (also) row.append(also);
       if (!sound.request) {
         const unplayed = document.createElement("span");
         unplayed.className = "sl-unplayed";
@@ -305,9 +323,9 @@ export function soundPress(G, maker, entry, at, holder) {
       return null;
     }
     made.dataset.sound = sound.key;
-    const play = sound.as ? `Play ${sound.as.slice(1, -1)}` : "Play";
+    const play = sound.as ? `Play as in ${sound.as}` : "Play";
     made.title = [play, sound.title, sound.voiced].filter(Boolean).join(" · ");
-    made.setAttribute("aria-label", sound.as ? `${sound.label} ${sound.as}` : sound.label);
+    made.setAttribute("aria-label", sound.as ? `${sound.label}, as in ${sound.as}` : sound.label);
     shown(made);
     if (made.parentNode !== press) press.replaceChildren(made);
     return sound;

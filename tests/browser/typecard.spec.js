@@ -123,7 +123,7 @@ test("a card's Sounds show the list its model says from the place in view", asyn
       note,
       sounds: sounds.map(({ key, label, as, title, notes }) => ({
         key,
-        text: [label, as].filter(Boolean).join(" "),
+        text: [label, as].filter(Boolean).join(" · "),
         title,
         notes,
       })),
@@ -484,8 +484,9 @@ test("a sound another level records apart has a button that plays that level's r
   });
   await card(page, "HintFly", { folds: { sounds: true } });
   const other = sound(page, "AO HintFly circling MLSNDFX");
-  await expect(other).toContainText("Also as in Monsaic Lines");
-  await expect(other).toHaveAccessibleName("While it circles, also as in Monsaic Lines");
+  await expect(other).toHaveText(/Monsaic Lines$/);
+  await expect(page.locator(".sl-also", { has: other })).toContainText("also in");
+  await expect(other).toHaveAccessibleName("While it circles, also in Monsaic Lines");
   await expect(page.locator(".sl-unfiled")).toHaveCount(0);
   const asked = page.waitForRequest((request) =>
     request.url().endsWith("/sounds/ao/70dce2fd71b6.vb"),
