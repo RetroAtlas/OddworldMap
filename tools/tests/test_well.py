@@ -1,13 +1,14 @@
 """The wells' and the leaves' model over records and dice worked by hand, its
 routines found in a synthetic overlay, what the two tools add to the model,
-and the numbers the viewer's test holds its leaves to: stdlib only, no disc."""
+and the file of runs the viewer's test holds its leaves to: stdlib only, no
+disc."""
 
 import contextlib
 import io
 import json
-import re
 import struct
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -20,7 +21,6 @@ from synthetic import (JR_RA, NOP, Assembly, addiu, addu, jal, lb, lbu, lui, nam
                        word_at)
 from oddmap import collide, fixed, render, well  # noqa: E402
 from oddmap.exe import Image  # noqa: E402
-from oddmap.fallingitem import DOWN  # noqa: E402
 from oddmap.fixed import FP  # noqa: E402
 from oddmap.games import game_setup  # noqa: E402
 from oddmap.paths import ROOT  # noqa: E402
@@ -771,70 +771,24 @@ class Trace(unittest.TestCase):
         self.assertEqual(refused.exception.code, "L1 P1 holds no camera whose wells at [99] all let leaves go")
 
 
-class PortLiterals(unittest.TestCase):
-    """the numbers the viewer's tests hold its wells' leaves to are the
-    model's, over the tables the viewer ships"""
+class Port(unittest.TestCase):
+    def test_the_runs_the_viewer_s_tests_read_are_the_models_over_the_tables_the_viewer_ships_as_committed(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            well_trace.main(["--fixture", str(Path(tmp) / "well-runs.json")])
+            fresh = (Path(tmp) / "well-runs.json").read_bytes()
+        self.assertEqual(fresh, (ROOT / "tests/fixtures/well-runs.json").read_bytes(),
+                         "well-runs.json differs from a fresh run: rerun "
+                         "`python3 tools/well_trace.py --fixture tests/fixtures/well-runs.json`")
+        held = json.loads(fresh)
+        self.assertEqual([swept["made"] for swept in held["sweep"]], [swept["wells"] * 40 for swept in held["sweep"]])
+        self.assertEqual([len(quiet["leaves"]) for quiet in held["quiet"]], [0, 0])
 
-    @classmethod
-    def setUpClass(cls):
-        text = " ".join((ROOT / "tests" / "unit" / "well.test.js").read_text().split())
-        for old, new in (("[ ", "["), (", ]", "]"), ("{ ", "{"), (", }", "}"), (" }", "}"), ("( ", "("), (", )", ")")):
-            text = text.replace(old, new)
-        text = re.sub(r"(\d+) \* FP - (\d+)", lambda m: str(int(m[1]) * FP - int(m[2])), text)
-        cls.source = re.sub(r"(\d+) \* FP\b", lambda m: str(int(m[1]) * FP), text)
-        cls.tables = {game: well_trace.committed(game) for game in ("AO", "AE")}
-
-    def stands(self, literal):
-        self.assertEqual(self.source.count(literal), 1, f"{literal} in the test's source")
-
-    def test_the_counts_the_sweeps_hold_are_the_models_over_every_camera(self):
-        got = {game: well_trace.sweep(self.tables[game], game) for game in ("AO", "AE")}
-        ao, ae = got["AO"], got["AE"]
-        self.stands(f"const TURNS = {well_trace.TICKS};")
-        self.stands(f"assert.deepEqual(wells, {{AO: {ao['wells']}, AE: {ae['wells']}}});")
-        self.stands(f"assert.deepEqual([cameras.AO.size, cameras.AE.size], [{ao['cameras']}, {ae['cameras']}]);")
-        self.assertEqual((ao["made"], ae["made"]), (ao["wells"] * 40, ae["wells"] * 40))
-        self.stands(f"assert.deepEqual(made, {{AO: {ao['wells']} * 40, AE: {ae['wells']} * 40}},")
-        self.stands(f"{json.dumps([list(pair) for pair in zip(ao['screens'], ae['screens'])])}, "
-                    '"the screens of one well, two, three and four"')
-        self.stands(f"assert.deepEqual(never, {json.dumps(ao['never'] + ae['never'])},")
-        self.stands(f"assert.deepEqual(down, {json.dumps(ao['down'] + ae['down'])});")
-        self.stands(f"assert.deepEqual(grounded, {json.dumps(ao['grounded'] + ae['grounded'])},")
-        self.stands(f"assert.deepEqual(flew, {{AO: {json.dumps(ao['flown'])}, AE: {json.dumps(ae['flown'])}}});")
-
-    def well(self, name):
-        """the game, level, path and place of the well the test calls by a name or makes in place"""
-        made = re.search(rf'const {name} = wellAt\("(A[OE])", "(\w+)", (\d+), (\d+)\);', self.source) \
-            or re.fullmatch(r'wellAt\("(A[OE])", "(\w+)", (\d+), (\d+)\)', name)
-        game, short, path, place = made.groups()
-        return game, short, int(path), int(place)
-
-    def test_the_flights_held_move_by_move_are_the_models(self):
-        runs = re.findall(r'first\((\w+|wellAt\([^)]*\)), "A[OE]", (\[[\d, ]+\])\), (\[\[.*?\]\]),', self.source)
-        self.assertEqual((len(runs), self.source.count("first(")), (5, 5))
-        for name, ticks, held in runs:
-            game, short, path, place = self.well(name)
-            got = well_trace.trace(self.tables[game], game, short, path, [place], json.loads(ticks))
-            self.assertEqual([leaves[place][0] for leaves in got["leaves"].values()], json.loads(held),
-                             (name, ticks))
-        quiet = re.findall(r"flying\((\w+), sheets\.A[OE], (\d+)\), \[\]\);", self.source)
-        self.assertEqual(len(quiet), 2)
-        for name, tick in quiet:
-            game, short, path, place = self.well(name)
-            got = well_trace.trace(self.tables[game], game, short, path, [place], [int(tick), int(tick) + 1])
-            self.assertEqual([len(leaves[place]) for leaves in got["leaves"].values()], [0, 1], name)
-        game, short, path, place = self.well("ao")
-        (x, y), = well_trace.trace(self.tables[game], game, short, path, [place], [17])["leaves"][17][place]
-        self.stands(f"assert.deepEqual(drawn(ao, sheets.AO, 17), [[{x}, {y} + {DOWN['AO'] * FP}]]);")
-
-    def test_the_sums_held_of_a_camera_of_several_are_the_models(self):
-        ticks = [300, 600, 1024]
-        self.stands(f"{json.dumps(ticks)}.map((tick) =>")
-        runs = re.findall(r'sums\("(A[OE])", "(\w+)", (\d+), (\[[\d, ]+\])\), (\[\[.*?\]\]),', self.source)
-        self.assertEqual(len(runs), 2)
-        for game, short, path, places, held in runs:
-            got = well_trace.trace(self.tables[game], game, short, int(path), json.loads(places), ticks)
-            self.assertEqual(list(got["sums"].values()), json.loads(held), (game, short, path))
+    def test_a_port_s_runs_go_by_their_file_s_name_and_take_no_game(self):
+        for argv, why in ((["--fixture", "runs.json"], "--fixture takes a file named well-runs.json or collide-runs.json"),
+                          (["--ticks", "5"], "a game comes first")):
+            with contextlib.redirect_stderr(io.StringIO()) as said, self.assertRaises(SystemExit):
+                well_trace.main(argv)
+            self.assertIn(why, said.getvalue())
 
 
 if __name__ == "__main__":

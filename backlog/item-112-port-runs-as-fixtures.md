@@ -41,6 +41,8 @@ What it costs, at the catalogue's 1,054 entries:
 
 **The raycast.** `tools/well_trace.py --fixture` writes `tests/fixtures/collide-runs.json`, the lines and the 24 rays of the first group set by hand with where the model has each cross, which the `raycastFixed` test of `tests/unit/collide.test.js` reads and `tools/tests/test_collide.py` writes again and compares. The rays lose the comment each carried in the test; `collide.by_hand` says what each is for.
 
+**The wells' port.** `tools/well_trace.py --fixture` writes `tests/fixtures/well-runs.json`: each game's sweep of every camera, the five flights held move by move with the tick before two wells' first leaf, the place a leaf of Oddysee's is drawn at, and the sums of two cameras of several wells, the wells and ticks the trace's (`FLIGHTS`, `QUIET`, `DRAWN`, `SUMS`). The tests of `tests/unit/well.test.js` over the shipped data read it and `tools/tests/test_well.py` writes it again and compares; its `PortLiterals` is gone with the products of `FP` it multiplied out of the test's source.
+
 Where it parted from the sketch:
 
 - A case carries everything its run is handed, the blank a sequence is played again or stopped at among it, so the unit test makes no plan of its own and works out no half of a lap. What it still holds of its own is how a run is made of the port's calls.

@@ -526,8 +526,15 @@ function wellAt(g, lv, pid, index) {
   return leafBrain(spriteDraws(data[g], lvl, path, path.tlvs[index], sheets[g]));
 }
 
+// the model's runs over the shipped data, a file tools/well_trace.py writes: each game's cameras
+// watched, flights move by move and the leaves of cameras of several wells summed
+const RUNS = JSON.parse(
+  readFileSync(new URL("../fixtures/well-runs.json", import.meta.url), "utf8"),
+);
+const SWEPT = Object.fromEntries(RUNS.sweep.map((swept) => [swept.game, swept]));
+const each = (count) => ({ AO: SWEPT.AO[count], AE: SWEPT.AE[count] });
 // four turns of the dice, the run the PlayStation's own code was held beside
-const TURNS = 1024;
+const TURNS = RUNS.turns;
 
 // each well's rolls due to let a leaf go over the run, and every leaf its brain flew
 const flown = {};
@@ -597,23 +604,19 @@ test("wells: every well that lets leaves go lets one go on each of its rolls und
       if (!born.length) never.push(where);
       else assert.deepEqual(born, due, `${where} lets go`);
     }
-  assert.deepEqual(wells, { AO: 49, AE: 170 });
-  assert.deepEqual([cameras.AO.size, cameras.AE.size], [38, 126]);
-  assert.deepEqual(made, { AO: 49 * 40, AE: 170 * 40 }, "ten rolls in 256, a well a roll a tick");
+  assert.deepEqual(wells, each("wells"));
+  assert.deepEqual({ AO: cameras.AO.size, AE: cameras.AE.size }, each("cameras"));
+  assert.deepEqual(made, each("made"), "ten rolls in 256, a well a roll a tick");
   const shares = (g, n) => [...cameras[g].values()].filter((mates) => mates.length === n).length;
-  assert.deepEqual(
-    [1, 2, 3, 4].map((n) => [shares("AO", n), shares("AE", n)]),
-    [
-      [28, 93],
-      [9, 25],
-      [1, 5],
-      [0, 3],
-    ],
-    "the screens of one well, two, three and four",
-  );
+  for (const g of GAMES)
+    assert.deepEqual(
+      [1, 2, 3, 4].map((n) => shares(g, n)),
+      SWEPT[g].screens,
+      `${g}: the screens of one well, two, three and four`,
+    );
   assert.deepEqual(
     never,
-    ["AO D2 P3 (300,1056)"],
+    GAMES.flatMap((g) => SWEPT[g].never),
     "a well in a ceiling lets its leaves go 24 above its screen, each lost on its first move",
   );
 });
@@ -663,10 +666,13 @@ test("wells: every leaf rises from a well that leads up, stays on its screen, an
         lost[g][edge ? 0 : 1]++;
       }
     }
-  assert.deepEqual(down, ["AO D1 P1 (4665,720)", "AO D2 P3 (300,1056)"]);
+  assert.deepEqual(
+    down,
+    GAMES.flatMap((g) => SWEPT[g].down),
+  );
   assert.deepEqual(
     grounded,
-    ["AE PV P4 (600,995)"],
+    GAMES.flatMap((g) => SWEPT[g].grounded),
     "a well whose leaves start on its floor's own line: each rests where it is let go, and sinks",
   );
   assert.ok(
@@ -678,94 +684,35 @@ test("wells: every leaf rises from a well that leads up, stays on its screen, an
 
 // raw 16.16 as each game's own code flies them on the PlayStation, from the map's seed
 test("wells: a leaf of each game, held to the PlayStation's run of it move by move", () => {
-  const first = (r, g, ticks) => ticks.map((tick) => flying(r, sheets[g], tick)[0]);
-  const ao = wellAt("AO", "L1", 1, 3);
-  assert.deepEqual(flying(ao, sheets.AO, 16), []);
-  assert.deepEqual(
-    first(ao, "AO", [17, 18, 19, 20]),
-    [
-      [365984549, 18838130],
-      [366003216, 18087434],
-      [365934181, 17418892],
-      [365975209, 17007560],
-    ],
-    "Monsaic Lines' first well lets its first leaf go on tick 17, which moves at once",
-  );
-  assert.deepEqual(
-    first(ao, "AO", [52, 53, 54, 55]),
-    [
-      [366643255, 20627971],
-      [366626560, 320 * FP - 256],
-      [366743296, 20956518],
-      [366963659, 20878775],
-    ],
-    "onto the floor at 320 and through it",
-  );
-  assert.deepEqual(drawn(ao, sheets.AO, 17), [[365984549, 18838130 + 5 * FP]]);
-  const ae = wellAt("AE", "MI", 1, 50);
-  assert.deepEqual(flying(ae, sheets.AE, 2), []);
-  assert.deepEqual(
-    first(ae, "AE", [3, 4, 5, 6]),
-    [
-      [887 * FP, 945 * FP],
-      [58360216, 60784246],
-      [58506152, 59814830],
-      [58694579, 59078835],
-    ],
-    "the Mines' first express well lets one go on tick 3, where it stands that tick",
-  );
-  assert.deepEqual(
-    first(ae, "AE", [37, 38, 39, 40]),
-    [
-      [61403635, 62812853],
-      [61433088, 960 * FP - 256],
-      [61346048, 62877030],
-      [61338881, 62847825],
-    ],
-    "onto the floor at 960 and through it",
-  );
-  assert.deepEqual(
-    first(wellAt("AE", "PV", 4, 25), "AE", [89, 90, 91]),
-    [
-      [612 * FP, 1000 * FP],
-      [612 * FP, 1000 * FP],
-      [40145920, 65434214],
-    ],
-    "a Mudomo Vault well stands five above its floor's line: its leaf rests where it is let go",
-  );
+  const at = ({ game, level, path, place }) => wellAt(game, level, path, place);
+  for (const quiet of RUNS.quiet)
+    assert.deepEqual(flying(at(quiet), sheets[quiet.game], quiet.tick), quiet.leaves);
+  for (const flight of RUNS.flights)
+    assert.deepEqual(
+      flight.ticks.map((tick) => flying(at(flight), sheets[flight.game], tick)[0]),
+      flight.leaves,
+      flight.for,
+    );
+  const lower = RUNS.drawn;
+  assert.deepEqual(drawn(at(lower), sheets[lower.game], lower.tick), [lower.at]);
 });
 
 test("wells: the leaves of a camera of several, summed at three ticks of the PlayStation's run", () => {
-  const sums = (g, lv, pid, wells) =>
-    [300, 600, 1024].map((tick) => {
-      const all = wells.flatMap((index) => flying(wellAt(g, lv, pid, index), sheets[g], tick));
-      return [all.length, all.reduce((s, q) => s + q[0], 0), all.reduce((s, q) => s + q[1], 0)];
-    });
-  assert.deepEqual(
-    sums("AE", "SV", 1, [43, 44, 49, 50]),
-    [
-      [13, 1767683106, 339174475],
-      [15, 2053813742, 394136582],
-      [14, 1897298865, 355972023],
-    ],
-    "four wells on a screen of Mudanchee Vault's first path",
-  );
-  assert.deepEqual(
-    sums("AO", "D2", 9, [37, 39, 41]),
-    [
-      [9, 874401502, 709423424],
-      [9, 839259848, 717735717],
-      [9, 864411496, 720986658],
-    ],
-    "three on a screen of the Scrabanian Temple's ninth",
-  );
+  for (const { for: why, game, level, path, places, ticks, sums } of RUNS.sums)
+    assert.deepEqual(
+      ticks.map((tick) => {
+        const all = places.flatMap((index) =>
+          flying(wellAt(game, level, path, index), sheets[game], tick),
+        );
+        return [all.length, all.reduce((s, q) => s + q[0], 0), all.reduce((s, q) => s + q[1], 0)];
+      }),
+      sums,
+      why,
+    );
 });
 
 test("wells: every leaf at every tick of the PlayStation's run, counted and its place summed", () => {
   const flew = { AO: [0, 0, 0], AE: [0, 0, 0] };
   for (const g of GAMES) for (const { sum } of flights(g)) sum.forEach((v, k) => (flew[g][k] += v));
-  assert.deepEqual(flew, {
-    AO: [139005, 27361925135795, 8317431355601],
-    AE: [540965, 44781249267503, 28674884991801],
-  });
+  assert.deepEqual(flew, each("flown"));
 });

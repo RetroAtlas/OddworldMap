@@ -6,6 +6,7 @@ shipped data hold the viewer's leaves to.
     python3 tools/well_trace.py AE
     python3 tools/well_trace.py AO L1 1 3 --ticks 17,18,19,20
     python3 tools/well_trace.py AE SV 1 43,44,49,50 --ticks 300,600,1024
+    python3 tools/well_trace.py --fixture tests/fixtures/well-runs.json
     python3 tools/well_trace.py --fixture tests/fixtures/collide-runs.json
 
 A game, then either nothing, for every camera whose wells let leaves go, or a
@@ -34,10 +35,14 @@ and y in 16.16, in the order of the game's list; and `sums`, by tick, how many
 those are and the sums of their x and y.
 
 --fixture takes no game and writes into the file named the runs a port of the
-viewer's is held to, which the file's name chooses: `collide-runs.json`, the
-rays set by hand over lines of their own that a check asks both games'
-executables for, the first group, each with the kinds of line it asks for
-and where the model's raycast has it cross.
+viewer's is held to, which the file's name chooses. `well-runs.json`: each
+game's cameras watched as above, five flights of a well's first leaf move by
+move, the last tick two wells fly none at, the place a leaf of Oddysee's is
+drawn at, lower than it flies, and the leaves of two cameras of several wells
+summed at three ticks. `collide-runs.json`: the rays set by hand over lines of
+their own that a check asks both games' executables for, the first group,
+each with the kinds of line it asks for and where the model's raycast has it
+cross.
 """
 import argparse
 import collections
@@ -49,11 +54,34 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from oddmap import collide, fixture, render, well  # noqa: E402
+from oddmap.fallingitem import DOWN  # noqa: E402
+from oddmap.fixed import FP  # noqa: E402
 from oddmap.games import GAMES  # noqa: E402
 from oddmap.paths import SITE  # noqa: E402
 from oddmap.tlv import filed_cell  # noqa: E402
 
 TICKS = 1024
+
+# the flights the port is held to move by move: what each shows, the well's game, level, path and place among
+# its path's objects, and the ticks its first leaf is read at
+FLIGHTS = (
+    ("Monsaic Lines' first well lets its first leaf go on tick 17, which moves at once",
+     "AO", "L1", 1, 3, (17, 18, 19, 20)),
+    ("onto the floor at 320 and through it", "AO", "L1", 1, 3, (52, 53, 54, 55)),
+    ("the Mines' first express well lets one go on tick 3, where it stands that tick",
+     "AE", "MI", 1, 50, (3, 4, 5, 6)),
+    ("onto the floor at 960 and through it", "AE", "MI", 1, 50, (37, 38, 39, 40)),
+    ("a Mudomo Vault well stands five above its floor's line: its leaf rests where it is let go",
+     "AE", "PV", 4, 25, (89, 90, 91)),
+)
+# the last tick a well flies no leaf at, and the tick a leaf of Oddysee's is drawn at: each the well and the tick
+QUIET = (("AO", "L1", 1, 3, 16), ("AE", "MI", 1, 50, 2))
+DRAWN = ("AO", "L1", 1, 3, 17)
+# the cameras of several wells whose leaves are summed at each of SUMMED: what each is, its game, level and
+# path, and its wells' places
+SUMS = (("four wells on a screen of Mudanchee Vault's first path", "AE", "SV", 1, (43, 44, 49, 50)),
+        ("three on a screen of the Scrabanian Temple's ninth", "AO", "D2", 9, (37, 39, 41)))
+SUMMED = (300, 600, 1024)
 
 Tables = collections.namedtuple("Tables", "screens dice abe")
 
@@ -163,8 +191,40 @@ def rays():
     return {"lines": [list(line) for line in floors], "rays": out}
 
 
+def flights():
+    """the wells' runs the viewer's port is held to: each game's cameras
+    watched for TICKS ticks, each of FLIGHTS by its first leaf at each tick,
+    each of QUIET by the leaves it flies, the leaf of DRAWN where it is drawn,
+    which is its game's offset down from where it flies, and each of SUMS by
+    how many leaves its wells fly at each of SUMMED and the sums of their x
+    and y"""
+    tables = {game: committed(game) for game in GAMES}
+
+    def flown(game, short, path, places, ticks):
+        return trace(tables[game], game, short, path, list(places), list(ticks))
+
+    def named(game, short, path):
+        return {"game": game, "level": short, "path": path}
+
+    game, short, path, place, tick = DRAWN
+    (x, y), = flown(game, short, path, [place], [tick])["leaves"][tick][place]
+    return {
+        "turns": TICKS,
+        "sweep": [{"game": game_key, **sweep(tables[game_key], game_key)} for game_key in GAMES],
+        "flights": [{"for": why, **named(*well_at), "place": at, "ticks": list(ticks),
+                     "leaves": [leaves[at][0] for leaves in flown(*well_at, [at], ticks)["leaves"].values()]}
+                    for why, *well_at, at, ticks in FLIGHTS],
+        "quiet": [{**named(*well_at), "place": at, "tick": still,
+                   "leaves": flown(*well_at, [at], [still])["leaves"][still][at]}
+                  for *well_at, at, still in QUIET],
+        "drawn": {**named(game, short, path), "place": place, "tick": tick, "at": [x, y + DOWN[game] * FP]},
+        "sums": [{"for": why, **named(*camera_at), "places": list(places), "ticks": list(SUMMED),
+                  "sums": list(flown(*camera_at, places, SUMMED)["sums"].values())}
+                 for why, *camera_at, places in SUMS]}
+
+
 # the files of runs a port is held to, each by its name
-PORTS = {"collide-runs.json": rays}
+PORTS = {"well-runs.json": flights, "collide-runs.json": rays}
 
 
 def main(argv=None):
