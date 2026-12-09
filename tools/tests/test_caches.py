@@ -176,8 +176,8 @@ class PinnedRevision(unittest.TestCase):
         self.assertIn(DECOMP_COMMIT[:9], doc)
         self.assertIn(AO_COMMIT[:9], doc)
 
-    def test_the_ps1_code_doc_names_the_captures_pin(self):
-        self.assertIn(NUGGET_COMMIT[:9], (HERE.parent / "docs" / "ps1-code.md").read_text())
+    def test_the_spu_doc_names_the_captures_pin(self):
+        self.assertIn(NUGGET_COMMIT[:9], (HERE.parent / "docs" / "ps1-spu.md").read_text())
 
     def test_the_builder_doc_names_the_oxipng_pin(self):
         self.assertIn(image.OXIPNG_VERSION, (HERE.parent / "docs" / "builder.md").read_text())

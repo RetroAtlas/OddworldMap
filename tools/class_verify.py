@@ -19,7 +19,7 @@ the volumes each executable's voice
 routine plays a sequence at read off its code, and a line for each that is
 not the base discs', a difference on a base disc. A class with no run is a
 difference, and so is a word the model answers with nothing below the one
-`classes.UNSET` names; docs/ps1-code.md has what a run compares and what it
+`classes.UNSET` names; docs/ps1-classes.md has what a run compares and what it
 leaves open.
 """
 import argparse
