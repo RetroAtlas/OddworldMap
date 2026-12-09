@@ -21,11 +21,11 @@ async function opened(page, type) {
 }
 
 // the first request a glob matches, held until let go and then failed as offline, the rest let through
-function holdFirst(context, glob) {
+async function holdFirst(context, glob) {
   let release;
   const held = new Promise((r) => (release = r));
   let first = true;
-  context.route(glob, async (route) => {
+  await context.route(glob, async (route) => {
     if (!first) return route.fallback();
     first = false;
     await held;
@@ -44,17 +44,21 @@ const catalogued = (page) =>
     )
     .toBe(true);
 
-// the page's next games-changed, as the other game's dataset settles
-const changed = (page) =>
-  page.evaluate(
-    () => new Promise((r) => window.addEventListener("games-changed", () => r(), { once: true })),
-  );
+// the page's next games-changed, listened for before the test lets the other game's dataset go
+async function changed(page) {
+  await page.evaluate(() => {
+    window.__changed = new Promise((r) =>
+      window.addEventListener("games-changed", () => r(), { once: true }),
+    );
+  });
+  return () => page.evaluate(() => window.__changed);
+}
 
 test("offline, a press's line stands as the other game's dataset settles", async ({
   page,
   context,
 }) => {
-  const other = holdFirst(context, "**/map_data_ae.json");
+  const other = await holdFirst(context, "**/map_data_ae.json");
   await page.addInitScript(() => {
     localStorage.setItem("owm:settings", JSON.stringify({ sound: false, cacheMap: true }));
     localStorage.setItem("owm:folds", JSON.stringify({ sounds: true }));
@@ -66,9 +70,9 @@ test("offline, a press's line stands as the other game's dataset settles", async
   await context.setOffline(true);
   await sound(page, RED_TICK).click();
   await expect(line(page)).toHaveText(KEPT);
-  const rebuilt = changed(page);
+  const rebuilt = await changed(page);
   other();
-  await rebuilt;
+  await rebuilt();
   await expect(line(page)).toHaveText(KEPT);
 });
 
@@ -76,7 +80,7 @@ test("back online, a card that waited offline as the other game's dataset settle
   page,
   context,
 }) => {
-  const other = holdFirst(context, "**/map_data_ae.json");
+  const other = await holdFirst(context, "**/map_data_ae.json");
   await page.addInitScript(() =>
     localStorage.setItem("owm:folds", JSON.stringify({ sounds: true })),
   );
@@ -89,10 +93,10 @@ test("back online, a card that waited offline as the other game's dataset settle
     `These sounds aren't on this device yet. They list once you're back online. ${UNKEPT}`,
   );
   // the rebuild's own asking of the index still out as the connection comes back
-  const index = holdFirst(context, "**/sounds_ao.json");
-  const rebuilt = changed(page);
+  const index = await holdFirst(context, "**/sounds_ao.json");
+  const rebuilt = await changed(page);
   other();
-  await rebuilt;
+  await rebuilt();
   await context.setOffline(false);
   index();
   await expect(sound(page, RED_TICK)).toBeVisible();
@@ -103,7 +107,7 @@ test("offline, a press's line in the library stands as the other game's dataset 
   page,
   context,
 }) => {
-  const other = holdFirst(context, "**/map_data_ae.json");
+  const other = await holdFirst(context, "**/map_data_ae.json");
   await page.addInitScript(() =>
     localStorage.setItem("owm:settings", JSON.stringify({ sound: false, cacheMap: true })),
   );
@@ -120,8 +124,8 @@ test("offline, a press's line in the library stands as the other game's dataset 
   await sound(page, RED_TICK).click();
   const why = page.locator('.lib-maker[data-maker="UXB"] .sl-why');
   await expect(why).toHaveText(KEPT);
-  const rebuilt = changed(page);
+  const rebuilt = await changed(page);
   other();
-  await rebuilt;
+  await rebuilt();
   await expect(why).toHaveText(KEPT);
 });
