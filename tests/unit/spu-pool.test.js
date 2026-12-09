@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import {
   SOUNDING,
   allot,
@@ -12,26 +12,29 @@ import {
   stop,
 } from "../../public/js/engine/voice.js";
 
-// the SHA-1 of numbers written out with commas between
-const digest = (words) => createHash("sha1").update(words.join(",")).digest("hex");
+// the model's runs the port is held to, a file tools/pool_trace.py writes
+const RUNS = JSON.parse(
+  readFileSync(new URL("../fixtures/pool-runs.json", import.meta.url), "utf8"),
+);
 
 // every voice of a pool, end to end: whether it is on, its level, its priority and its age
 const told = (kept) =>
   kept.voices.flatMap((voice) => [voice.on ? 1 : 0, voice.level, voice.priority, voice.age]);
 
-// a pool of a game's with voices stood by hand, put through steps: [the pool, what each step answers].
-// A step is a tone's priority, answered by the place it was given, after `@` the kind, the program and
-// the note it is keyed under; `x` and a place, the library's key-off of the voice there, answered too;
-// `n` and a kind, a program and a note, its key-off of the note, answered by how many voices it keys
-// off; `k` and a kind, its key-off of a sequence's voices; `m` and in hexadecimal a mask, the voices
-// kept from the library from then on; `s` and in hexadecimal a mask, the game's stop of its voices; or
-// a blank: `~` and in hexadecimal the voices it finds sounding, a bit each, the rest silent, then `@`
-// and their level where it is not the one a voice is keyed at, then `*` and how many such blanks run
+// a pool of a game's with the voices `mask` sets kept from the library, every voice not named stood
+// as `rest` has it and each named in `stood` as it has it, put through steps, as the trace runs one:
+// [the pool, what each step answers]. A step is a tone's priority, answered by the place it was
+// given, after `@` the kind, the program and the note it is keyed under; `x` and a place, the
+// library's key-off of the voice there, answered too; `n` and a kind, a program and a note, its
+// key-off of the note, answered by how many voices it keys off; `k` and a kind, its key-off of a
+// sequence's voices; `m` and in hexadecimal a mask, the voices kept from the library from then on; `s`
+// and in hexadecimal a mask, the game's stop of its voices; or a blank: `~` and in hexadecimal the
+// voices it finds sounding, a bit each, the rest silent, then `@` and their level where it is not the
+// one a voice is keyed at, then `*` and how many such blanks run
 function run(game, mask, rest, stood, steps) {
   const kept = pool({ game });
   if (mask) kept.reserved = mask;
-  const named = new Map();
-  for (let at = 0; at < stood.length; at += 5) named.set(stood[at], stood.slice(at + 1, at + 5));
+  const named = new Map(stood.map(([place, ...fields]) => [place, fields]));
   kept.voices.forEach((voice, place) => {
     const [on, level, priority, age] = named.get(place) ?? rest ?? [];
     if (on !== undefined) Object.assign(voice, { on: on === 1, level, priority, age });
@@ -62,655 +65,37 @@ function run(game, mask, rest, stood, steps) {
   return [kept, given];
 }
 
-// [what a run shows, its game, the voices kept from the library, a bit each, every voice not named
-// as it is on, its level, its priority and its age, or none for the set-up's own, the voices named,
-// each its place and those four, end to end, the steps, what each step answers, the voices left on, a
-// bit each, and the digest of every voice]
-const RUNS = [
-  [
-    "a key-off of a note keys off every voice keyed under its kind, its program and its note",
-    "AO",
-    0,
-    null,
-    [],
-    "5@0/64/60 5@0/64/60 5@0/65/60 5@1/64/60 7@0/66/61 n0/64/60 ~1f",
-    [0, 1, 2, 3, 4, 2],
-    28,
-    "5651bf66f0bc7c1401f6f5a811ebcbb82456c6aa",
-  ],
-  [
-    "a key-off of a note tells a kind, a program and a note by their low sixteen bits",
-    "AE",
-    0,
-    null,
-    [],
-    "5@0/64/60 5@256/64/60 n256/65600/60 n0/64/65596 n0/64/60",
-    [0, 1, 1, 1, 1],
-    0,
-    "f7fb341d10ba96e6c0a472072df2479bb8924138",
-  ],
-  [
-    "a key-off of a sequence's voices keys off every voice keyed under its kind, by its low sixteen bits",
-    "AO",
-    0,
-    null,
-    [],
-    "5@0/64/60 5@256/64/61 5@1/64/62 5 k0 ~f k65792",
-    [0, 1, 2, 3],
-    12,
-    "10c3498ecdfef36e6263bb7b1ef01a93fa63e553",
-  ],
-  [
-    "a voice keeps the kind and the program it is keyed under by their low sixteen bits, so that a key-off by those finds it",
-    "AO",
-    0,
-    null,
-    [],
-    "5@65536/64/60 5@0/65600/60 k0 n0/64/60",
-    [0, 1, 2],
-    0,
-    "f7fb341d10ba96e6c0a472072df2479bb8924138",
-  ],
-  [
-    "Exoddus's key-offs of a note and of a sequence's voices pass over the voices kept from the library",
-    "AE",
-    0,
-    null,
-    [],
-    "5@0/64/60 5@0/64/60 5@3/64/60 m5 n0/64/60 k3 ~7",
-    [0, 1, 2, 1],
-    5,
-    "65a828151f89e7866416d83ac3fb0905e7b65a06",
-  ],
-  [
-    "a pool as the set-up leaves it gives its voices in their order",
-    "AO",
-    0,
-    null,
-    [],
-    "5 127 0",
-    [0, 1, 2],
-    7,
-    "d4cf48eae9be1a4fbfd40dc682d7eb08027c0bc5",
-  ],
-  [
-    "the first voice that is off and silent is given, whatever ranks lower",
-    "AO",
-    0,
-    [1, 9, 0, 5],
-    [4, 1, 0, 0, 5, 6, 0, 9, 0, 5, 9, 0, 0, 0, 5, 12, 0, 0, 0, 5],
-    "3",
-    [9],
-    16773055,
-    "2f829e78aa29626e1098c58a1f29ba7d04b505b6",
-  ],
-  [
-    "of the voices that rank no higher than a tone it is given the lowest in priority, then in level, then the oldest",
-    "AO",
-    0,
-    [1, 32767, 5, 3],
-    [7, 1, 32767, 2, 3, 9, 1, 256, 2, 3, 11, 1, 256, 2, 9, 13, 1, 256, 2, 9],
-    "2 5 5 200",
-    [11, 13, 9, 7],
-    16777215,
-    "41c7a26bdc050543f0443a0db34f066205e8c2a6",
-  ],
-  [
-    "a tone that every voice ranks higher than is given none, and ages none",
-    "AO",
-    0,
-    [1, 32767, 5, 3],
-    [7, 1, 32767, 2, 3, 9, 1, 256, 2, 3],
-    "1",
-    [null],
-    16777215,
-    "7cf5edac85370b4f44f4a3ce1f8401720e79ba62",
-  ],
-  [
-    "a voice of a lower priority is taken with its own level, whatever went before",
-    "AO",
-    0,
-    [1, 256, 5, 3],
-    [7, 1, 32767, 2, 3, 9, 1, 512, 2, 3],
-    "5",
-    [9],
-    16777215,
-    "e981d7cf13b7ddc3e8971ed349f41bdc5cda68aa",
-  ],
-  [
-    "a voice of a lower priority is taken with its own age, whatever went before",
-    "AO",
-    0,
-    [1, 256, 5, 9],
-    [7, 1, 256, 2, 3, 9, 1, 256, 2, 5],
-    "5",
-    [9],
-    16777215,
-    "af20a3a91a73f6d184aefea2e45dd5205a21c48f",
-  ],
-  [
-    "voices at the tone's own priority are told apart by their level, whatever their age",
-    "AO",
-    0,
-    [1, 32767, 5, 3],
-    [20, 1, 32766, 5, 3, 4, 1, 32767, 5, 4, 22, 1, 32767, 5, 9],
-    "5 5",
-    [20, 22],
-    16777215,
-    "b048647b48990bc24d6fcffb126fbe5def5dde03",
-  ],
-  [
-    "voices at the tone's own priority and one level are told apart by their age",
-    "AO",
-    0,
-    [1, 32767, 5, 3],
-    [4, 1, 32767, 5, 4],
-    "5 5 5",
-    [4, 0, 1],
-    16777215,
-    "85156ef8824af9635043ade82573799662230a37",
-  ],
-  [
-    "every voice ages by a tone given a voice, an age coming round past sixteen bits",
-    "AO",
-    0,
-    null,
-    [5, 0, 0, 0, 65535],
-    "0",
-    [0],
-    1,
-    "a5eda709ef86bec85b57c2c7b26793dd40e7ae4f",
-  ],
-  [
-    "an age past fifteen bits is older than none",
-    "AO",
-    0,
-    [1, 32767, 9, 3],
-    [0, 1, 32767, 4, 32768, 1, 1, 32767, 4, 5],
-    "4",
-    [0],
-    16777215,
-    "09f97c0cb0264628a0c9f69efd16999b69e2eb80",
-  ],
-  [
-    "an age past fifteen bits is older than none where its voice ranks lower than the tone too",
-    "AO",
-    0,
-    [1, 32767, 9, 3],
-    [0, 1, 32767, 4, 32768, 1, 1, 32767, 4, 5],
-    "5",
-    [0],
-    16777215,
-    "5240a68d2f64ea951187a5e93b8eddac1c3daa84",
-  ],
-  [
-    "an age past fifteen bits is younger than any",
-    "AO",
-    0,
-    [1, 32767, 9, 3],
-    [0, 1, 32767, 4, 5, 1, 1, 32767, 4, 32768],
-    "4",
-    [0],
-    16777215,
-    "decf152506f813bab9bbff6b1bc5b13fe71ce8ab",
-  ],
-  [
-    "the oldest age is the greatest of fifteen bits",
-    "AO",
-    0,
-    [1, 32767, 9, 3],
-    [0, 1, 32767, 4, 5, 1, 1, 32767, 4, 32767],
-    "4",
-    [1],
-    16777215,
-    "1f5e07b162fcf6cee052795a70e8af020ac8fefa",
-  ],
-  [
-    "an age of sixteen bits set is younger than none",
-    "AO",
-    0,
-    [1, 32767, 9, 3],
-    [0, 1, 32767, 4, 0, 1, 1, 32767, 4, 65535],
-    "4",
-    [0],
-    16777215,
-    "5b7221a212ab4f1d9eb2422e87ad46b9969ac482",
-  ],
-  [
-    "of voices alike the first is given",
-    "AO",
-    0,
-    [1, 32767, 9, 3],
-    [0, 1, 32767, 4, 0, 1, 1, 32767, 4, 0],
-    "4",
-    [0],
-    16777215,
-    "89c11204f506a43b713275c04963a5ee3b05fa4d",
-  ],
-  [
-    "a voice at the highest level and of no age is not taken at the tone's own priority",
-    "AO",
-    0,
-    [1, 65535, 4, 0],
-    [],
-    "4",
-    [null],
-    16777215,
-    "cea2b879b68813bd5f9b364dd633f14c07517f81",
-  ],
-  [
-    "a voice at the highest level is taken at the tone's own priority once it has an age",
-    "AO",
-    0,
-    [1, 65535, 4, 0],
-    [3, 1, 65535, 4, 1],
-    "4",
-    [3],
-    16777215,
-    "bbd50a56d1a4a1a9453c54b552fdfa19fd86c95f",
-  ],
-  [
-    "a voice the mask keeps is passed over and does not age",
-    "AE",
-    5,
-    null,
-    [],
-    "7 7",
-    [1, 3],
-    10,
-    "daac47540e06e9089275285a8b5817bc26382754",
-  ],
-  [
-    "a mask of every voice gives none",
-    "AE",
-    16777215,
-    null,
-    [],
-    "7",
-    [null],
-    0,
-    "414f7ca9b6339a9ed10b550f9684bf5a152e1925",
-  ],
-  [
-    "a mask's bit past the last voice keeps none",
-    "AE",
-    16777216,
-    null,
-    [],
-    "7",
-    [0],
-    1,
-    "8922987babe570f7dd039681df05e6d5aaf84052",
-  ],
-  [
-    "a mask set in a pool of Oddysee's is kept as Exoddus's is",
-    "AO",
-    5,
-    null,
-    [],
-    "7 7",
-    [1, 3],
-    10,
-    "daac47540e06e9089275285a8b5817bc26382754",
-  ],
-  [
-    "a voice the mask keeps is passed over though it ranks lowest, and the places count it",
-    "AE",
-    128,
-    [1, 32767, 5, 3],
-    [7, 1, 32767, 0, 9, 9, 1, 32767, 2, 3],
-    "5 5",
-    [9, 0],
-    16777215,
-    "f24075f32d88951106dde66c37a779fe365f51a9",
-  ],
-  [
-    "Exoddus's reads a tone's priority signed, and one past 127 ranks above every voice",
-    "AE",
-    0,
-    [1, 32767, 127, 3],
-    [],
-    "128 127 200 0",
-    [0, 1, 2, 3],
-    16777215,
-    "6349fea177628bb640150f861436a2d9ec462ab3",
-  ],
-  [
-    "Oddysee's reads a tone's priority as it is",
-    "AO",
-    0,
-    [1, 32767, 127, 3],
-    [],
-    "128 127 200 0",
-    [0, 1, 2, null],
-    16777215,
-    "481c6d8cf798e5ad49f4c1b0ca2ac4d24033204f",
-  ],
-  [
-    "a priority under none is a bar every voice after it ranks under",
-    "AE",
-    0,
-    [1, 32767, 250, 3],
-    [7, 1, 32767, -1, 3],
-    "200 0 128 128",
-    [8, 9, 9, 10],
-    16777215,
-    "a7b4d56d1776b9b32f5b7f436626fccd49265c29",
-  ],
-  [
-    "a priority under none is a bar every voice after it ranks under, in Oddysee's pool too",
-    "AO",
-    0,
-    [1, 32767, 250, 3],
-    [7, 1, 32767, -1, 3],
-    "200 0 128 128",
-    [8, 8, 8, 8],
-    16777215,
-    "386568793fcb96a668ff1e5a4ef5f443fc193049",
-  ],
-  [
-    "a priority is read by its low byte",
-    "AO",
-    0,
-    null,
-    [],
-    "456 456",
-    [0, 1],
-    3,
-    "e6d9b456e919b4c9a188238569ad9213bc680826",
-  ],
-  [
-    "a priority is read by its low byte, signed in Exoddus's",
-    "AE",
-    0,
-    null,
-    [],
-    "456 456",
-    [0, 1],
-    3,
-    "de2adecf99b7aee38817edac7e75122ed2117b17",
-  ],
-  [
-    "a voice silent at fifteen blanks running is still held",
-    "AO",
-    0,
-    null,
-    [],
-    "0 ~0*15",
-    [0],
-    1,
-    "7960c6098a7e23ed709b69a411c1eda99e01c7ae",
-  ],
-  [
-    "a voice silent at sixteen blanks running is let go",
-    "AO",
-    0,
-    null,
-    [],
-    "0 ~0*16",
-    [0],
-    0,
-    "998faaf7815f3c9af2918ba84925bd7247419ee3",
-  ],
-  [
-    "every voice silent at sixteen blanks running is let go, whatever its place",
-    "AO",
-    0,
-    null,
-    [],
-    "0 0 ~0*16",
-    [0, 1],
-    0,
-    "ea96e3fe9098010b3df268e407ef5a3e9ecb41b1",
-  ],
-  [
-    "a voice keyed at the round's fifteenth place is still held at fourteen blanks of silence",
-    "AO",
-    0,
-    null,
-    [],
-    "~0*14 0 ~0*14",
-    [0],
-    1,
-    "7960c6098a7e23ed709b69a411c1eda99e01c7ae",
-  ],
-  [
-    "a voice keyed at the round's fifteenth place is let go at fifteen blanks of silence",
-    "AO",
-    0,
-    null,
-    [],
-    "~0*14 0 ~0*15",
-    [0],
-    0,
-    "998faaf7815f3c9af2918ba84925bd7247419ee3",
-  ],
-  [
-    "a voice that sounds at a blank is held until it has stood silent at every place but the last again",
-    "AO",
-    0,
-    null,
-    [],
-    "0 ~0*10 ~1 ~0*15",
-    [0],
-    1,
-    "7960c6098a7e23ed709b69a411c1eda99e01c7ae",
-  ],
-  [
-    "a voice that sounded at a blank is let go a round of silence later",
-    "AO",
-    0,
-    null,
-    [],
-    "0 ~0*10 ~1 ~0*16",
-    [0],
-    0,
-    "998faaf7815f3c9af2918ba84925bd7247419ee3",
-  ],
-  [
-    "a voice that sounds at the round's first place is held until it has stood silent there again",
-    "AO",
-    0,
-    null,
-    [],
-    "0 ~0*14 ~1 ~0*15",
-    [0],
-    1,
-    "7960c6098a7e23ed709b69a411c1eda99e01c7ae",
-  ],
-  [
-    "a place of the round a voice sounds at forgets its silence there a round before",
-    "AO",
-    0,
-    null,
-    [],
-    "0 0 ~0*14 ~2*15 ~0*3",
-    [0, 1],
-    2,
-    "2b7859499a2eb33d038dc47e325be9541093b1fa",
-  ],
-  [
-    "a voice let go is given again, off and silent",
-    "AO",
-    0,
-    null,
-    [],
-    "0 0 ~2*16 9",
-    [0, 1, 0],
-    3,
-    "ede4f7b0ee195b939eb99fd91b5f82a058286a0e",
-  ],
-  [
-    "a tone given a voice leaves every other voice its silence",
-    "AO",
-    0,
-    null,
-    [],
-    "0 ~0*10 9 ~0*6",
-    [0, 1],
-    2,
-    "b03528dd5de634c58f58115735909d47829cf20f",
-  ],
-  [
-    "a voice given again begins its silence again",
-    "AO",
-    0,
-    [1, 32767, 9, 3],
-    [0, 1, 32767, 0, 3],
-    "~fffffe*12 0 ~fffffe*15",
-    [0],
-    16777215,
-    "427f87d8e64d35f3a42d9fcd955795502aa34c15",
-  ],
-  [
-    "a voice given again is let go a round of silence after it",
-    "AO",
-    0,
-    [1, 32767, 9, 3],
-    [0, 1, 32767, 0, 3],
-    "~fffffe*12 0 ~fffffe*16",
-    [0],
-    16777214,
-    "52543d67f39bbc5c433362f0ea17ac99d004535f",
-  ],
-  [
-    "a blank says the level each voice stands at, which the next tone weighs",
-    "AO",
-    0,
-    [1, 32767, 5, 3],
-    [],
-    "~ffffff@256 ~fffffb@256 5 5",
-    [2, 0],
-    16777215,
-    "ba684c2b4b149e66b75fe17b1e6759560a78aff3",
-  ],
-  [
-    "a voice silent at a blank and still held is not the first off and silent",
-    "AO",
-    0,
-    [1, 32767, 5, 3],
-    [],
-    "~fffdff 3",
-    [null],
-    16777215,
-    "445f94433347ca70cfb00b0b19dba710720d4b68",
-  ],
-  [
-    "a voice kept by the mask is let go as any other",
-    "AE",
-    1,
-    null,
-    [0, 1, 0, 3, 5],
-    "~0*16 7",
-    [1],
-    2,
-    "0edee0704836232912c800de9b335596d7e59259",
-  ],
-  [
-    "a voice keyed off is no longer on, and is given again only once the blanks have let it go",
-    "AO",
-    0,
-    null,
-    [],
-    "5 5 5 x1 5 ~d*16 5",
-    [0, 1, 2, 0, 3, 1],
-    15,
-    "8d3401e6fd7195c12353ec4f84a1654fe38c30a0",
-  ],
-  [
-    "a key-off past the last voice keys none off, and one past sixteen bits keys off the voice its low sixteen name",
-    "AO",
-    0,
-    null,
-    [],
-    "5 5 x24 x65537 x65560 5",
-    [0, 1, -1, 0, -1, 2],
-    5,
-    "65a828151f89e7866416d83ac3fb0905e7b65a06",
-  ],
-  [
-    "a voice keyed off and still sounding ranks by its priority, its level and its age as one on does",
-    "AE",
-    0,
-    [1, 32767, 5, 3],
-    [3, 1, 32767, 5, 9],
-    "x7 5",
-    [0, 3],
-    16777087,
-    "196ebc2bd491eced94652a4975207734f2992a2d",
-  ],
-  [
-    "the game's stop keys off every voice its mask sets, and a bit past the last voice none",
-    "AO",
-    0,
-    null,
-    [],
-    "5 5 5 5 s1000005 ~a*16 5 5 5",
-    [0, 1, 2, 3, 0, 2, 4],
-    31,
-    "7a216fc0af485eca6a1ed5c1796b2f16e2546cb7",
-  ],
-  [
-    "Exoddus's key-off by place and its stop key off the voices its mask keeps",
-    "AE",
-    6,
-    [1, 32767, 5, 3],
-    [],
-    "x1 s4",
-    [0],
-    16777209,
-    "eb725c00b5327862cab6ac9240e5e2806f9f0719",
-  ],
-  [
-    "a voice keyed off again answers none and stays off",
-    "AO",
-    0,
-    null,
-    [],
-    "5 x0 x0 ~0*16 5",
-    [0, 0, 0, 0],
-    1,
-    "f5af3ad2d9fc18f971d4d17174dff12018ce3cf2",
-  ],
-  [
-    "the game's stop of every voice keys each off, the last among them",
-    "AO",
-    0,
-    [1, 32767, 5, 3],
-    [],
-    "sffffff",
-    [],
-    0,
-    "f741ac9a181f55aad51ac6e138cc9ef77d58ab9e",
-  ],
-];
-
-for (const [title, game, mask, rest, stood, steps, answers, on, sha] of RUNS)
+for (const { for: title, game, mask, rest, stood, steps, answers, voices } of RUNS.runs)
   test(`spu: ${title}`, () => {
     const [kept, given] = run(game, mask, rest, stood, steps);
     assert.deepEqual(given, answers);
-    assert.equal(
-      kept.voices.reduce((held, voice, place) => held | (voice.on << place), 0),
-      on,
-    );
-    assert.equal(digest(told(kept)), sha, JSON.stringify(told(kept)));
+    assert.deepEqual(told(kept), voices);
   });
 
 test("spu: a pool is the library's voices as its set-up leaves them, for the game its index says", () => {
-  assert.equal(SOUNDING, 32767);
-  for (const game of ["AO", "AE"]) {
+  assert.equal(SOUNDING, RUNS.sounding);
+  for (const { game, voices } of RUNS.idle) {
     const kept = pool({ game });
     assert.equal(kept.game, game);
-    assert.deepEqual(told(kept), Array(24).fill([0, 0, 0, 24]).flat(), game);
+    assert.deepEqual(told(kept), voices, game);
   }
-  for (const game of [undefined, "ae", "ZZ", "constructor"])
-    assert.throws(() => pool({ game }), /no build of the library/, `${game}`);
+  const { games, refused } = RUNS.unbuilt;
+  for (const game of games)
+    assert.throws(
+      () => pool({ game: game ?? undefined }),
+      (error) => error.message.includes(refused),
+      `${game}`,
+    );
 });
 
 test("spu: a pool's voices are its own, whatever another pool is given", () => {
-  const [effects, music] = [pool({ game: "AE" }), pool({ game: "AE" })];
-  assert.deepEqual([allot(effects, 127), allot(effects, 0), allot(music, 5)], [0, 1, 0]);
-  blank(effects, Array(24).fill(0));
-  assert.deepEqual(told(effects).slice(0, 12), [1, 0, 127, 1, 1, 0, 0, 0, 0, 0, 0, 26]);
-  assert.deepEqual(told(music).slice(0, 8), [1, SOUNDING, 5, 0, 0, 0, 0, 25]);
+  const { game, tones, answers, effects: ours, music: theirs } = RUNS.apart;
+  const [effects, music] = [pool({ game }), pool({ game })];
+  assert.deepEqual(
+    [allot(effects, tones[0]), allot(effects, tones[1]), allot(music, tones[2])],
+    answers,
+  );
+  blank(effects, Array(effects.voices.length).fill(0));
+  assert.deepEqual(told(effects).slice(0, ours.length), ours);
+  assert.deepEqual(told(music).slice(0, theirs.length), theirs);
 });
