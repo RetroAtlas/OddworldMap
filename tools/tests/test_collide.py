@@ -1,15 +1,18 @@
 """The engine's test of a ray against a path's lines over rays worked by
 hand, among them the ones a check asks both games' executables for and the
-viewer's test holds its raycast to: stdlib only, no disc."""
+viewer's test holds its raycast to, a file the wells' trace writes: stdlib
+only, no disc."""
 
-import json
-import re
+import contextlib
+import io
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import well_trace  # noqa: E402
 from oddmap.collide import Hit, by_hand, raycast  # noqa: E402
 from oddmap.paths import ROOT  # noqa: E402
 
@@ -53,25 +56,18 @@ class Raycast(unittest.TestCase):
         self.assertEqual(raycast(LINES, 50 * FP, 70 * FP, 60 * FP, 80 * FP, BOTH), Hit(1, 60 * FP, 80 * FP))
 
 
-class PortLiterals(unittest.TestCase):
-    """the rays the viewer's test holds its raycast to are the first group
-    set by hand, which a check asks both games' executables for, each
-    answered as the model answers it"""
-
-    def test_each_ray_its_kinds_and_its_crossing_stand_in_the_ports_test(self):
-        text = " ".join((ROOT / "tests" / "unit" / "collide.test.js").read_text().split())
-        for old, new in (("[ ", "["), (", ]", "]"), ("{ ", "{"), (", }", "}"), (" }", "}")):
-            text = text.replace(old, new)
+class Port(unittest.TestCase):
+    def test_the_rays_the_viewer_s_test_reads_are_the_first_group_set_by_hand_as_the_file_committed_has_them(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            well_trace.main(["--fixture", str(Path(tmp) / "collide-runs.json")])
+            fresh = (Path(tmp) / "collide-runs.json").read_bytes()
+        self.assertEqual(fresh, (ROOT / "tests/fixtures/collide-runs.json").read_bytes(),
+                         "collide-runs.json differs from a fresh run: rerun "
+                         "`python3 tools/well_trace.py --fixture tests/fixtures/collide-runs.json`")
         floors, rays = by_hand()[0]
-        asked = {BOTH: "both", FRONT: "[0]"}
-        self.assertEqual(text.count(f"const lines = {json.dumps([list(line) for line in floors])};"), 1)
-        self.assertEqual(text.count("const both = [0, 4];"), 1)
-        for ray, kinds in rays:
-            hit = raycast(floors, *ray, kinds)
-            answer = "null" if hit is None else f"{{line: {hit.line}, x: {hit.x}, y: {hit.y}}}"
-            literal = f"[{json.dumps(list(ray))}, {asked[kinds]}, {answer}]"
-            self.assertEqual(text.count(literal), 1, f"{literal} in the test's source")
-        self.assertEqual(len(re.findall(r"\[\[-?\d+(?:, -?\d+){3}\], (?:both|\[0\]), ", text)), len(rays))
+        held = well_trace.rays()
+        self.assertEqual((held["lines"], len(held["rays"])), ([list(line) for line in floors], len(rays)))
+        self.assertEqual({tuple(ray["kinds"]) for ray in held["rays"]}, {(0, 4), (0,)})
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@ shipped data hold the viewer's leaves to.
     python3 tools/well_trace.py AE
     python3 tools/well_trace.py AO L1 1 3 --ticks 17,18,19,20
     python3 tools/well_trace.py AE SV 1 43,44,49,50 --ticks 300,600,1024
+    python3 tools/well_trace.py --fixture tests/fixtures/collide-runs.json
 
 A game, then either nothing, for every camera whose wells let leaves go, or a
 level, a path and the places of wells among that path's objects, for those
@@ -31,6 +32,12 @@ the others one of whose leaves never rises above where it is let go. For
 wells: `leaves`, by tick and then by well, each of the well's own leaves as x
 and y in 16.16, in the order of the game's list; and `sums`, by tick, how many
 those are and the sums of their x and y.
+
+--fixture takes no game and writes into the file named the runs a port of the
+viewer's is held to, which the file's name chooses: `collide-runs.json`, the
+rays set by hand over lines of their own that a check asks both games'
+executables for, the first group, each with the kinds of line it asks for
+and where the model's raycast has it cross.
 """
 import argparse
 import collections
@@ -41,7 +48,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from oddmap import render, well  # noqa: E402
+from oddmap import collide, fixture, render, well  # noqa: E402
 from oddmap.games import GAMES  # noqa: E402
 from oddmap.paths import SITE  # noqa: E402
 from oddmap.tlv import filed_cell  # noqa: E402
@@ -143,12 +150,38 @@ def trace(tables, game_key, short, path, places, ticks):
             "leaves": leaves, "sums": sums}
 
 
+def rays():
+    """the first group of rays set by hand over lines of their own: the lines,
+    and each ray by its two ends in 16.16, the kinds of line it asks for and
+    where the model's raycast has it cross, or None"""
+    floors, asked = collide.by_hand()[0]
+    out = []
+    for ray, kinds in asked:
+        hit = collide.raycast(floors, *ray, kinds)
+        out.append({"ray": list(ray), "kinds": [kind for kind in range(32) if kinds >> kind & 1],
+                    "hit": hit and {"line": hit.line, "x": hit.x, "y": hit.y}})
+    return {"lines": [list(line) for line in floors], "rays": out}
+
+
+# the files of runs a port is held to, each by its name
+PORTS = {"collide-runs.json": rays}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("game", choices=sorted(GAMES))
+    ap.add_argument("game", nargs="?", choices=sorted(GAMES))
     ap.add_argument("well", nargs="*", help="a level, a path and the places of wells among its objects, by commas")
     ap.add_argument("--ticks", default="")
+    ap.add_argument("--fixture", metavar="FILE", help="write the runs a port is held to that the file's name chooses")
     args = ap.parse_args(argv)
+    if args.fixture:
+        if Path(args.fixture).name not in PORTS:
+            ap.error(f"--fixture takes a file named {' or '.join(PORTS)}")
+        fixture.write(args.fixture, PORTS[Path(args.fixture).name]())
+        print(f"a port's runs -> {args.fixture}")
+        return
+    if not args.game:
+        ap.error("a game comes first")
 
     def numbers(text, what):
         try:

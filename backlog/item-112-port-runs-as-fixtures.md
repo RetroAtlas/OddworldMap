@@ -39,6 +39,8 @@ What it costs, at the catalogue's 1,054 entries:
 
 **The brain kit's roll.** `tools/voice_trace.py --fixture` writes `tests/fixtures/roll-runs.json`, the engine's roll over eleven pairs of ends on dice made up, which `tests/unit/patrolkit.test.js` reads and `tools/tests/test_voice_trace.py` writes again and compares; `test_patrolkit_literals.py` is gone. The trace's `--fixture` takes the file by its name.
 
+**The raycast.** `tools/well_trace.py --fixture` writes `tests/fixtures/collide-runs.json`, the lines and the 24 rays of the first group set by hand with where the model has each cross, which the `raycastFixed` test of `tests/unit/collide.test.js` reads and `tools/tests/test_collide.py` writes again and compares. The rays lose the comment each carried in the test; `collide.by_hand` says what each is for.
+
 Where it parted from the sketch:
 
 - A case carries everything its run is handed, the blank a sequence is played again or stopped at among it, so the unit test makes no plan of its own and works out no half of a lap. What it still holds of its own is how a run is made of the port's calls.
