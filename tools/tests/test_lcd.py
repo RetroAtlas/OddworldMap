@@ -1,13 +1,13 @@
 """The LCD screens' model over a font and messages of its own, its routines
 found in a synthetic overlay, what the two tools add to the model, and the
-numbers the viewer's test holds its screens to: stdlib only, no disc."""
+file of runs the viewer's test holds its screens to: stdlib only, no disc."""
 
 import contextlib
 import io
 import json
-import re
 import struct
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -900,46 +900,20 @@ class Trace(unittest.TestCase):
                          "a screen the map draws none of")
 
 
-class PortLiterals(unittest.TestCase):
-    """the numbers tests/unit/lcd.test.js holds the viewer's screens to are
-    the model's, over what the site ships"""
-    # a run the test makes: its game, level, path, place and ticks
-    RUNS = [("AO", "R1", 15, 3, 1000), ("AO", "R1", 15, 211, 1000), ("AE", "MI", 1, 19, 1000),
-            ("AE", "BW", 7, 55, 1000)]
-    SWEEPS = [("AO", 1500), ("AE", 1500)]
-
-    @classmethod
-    def setUpClass(cls):
-        cls.source = " ".join((ROOT / "tests" / "unit" / "lcd.test.js").read_text().split())
-        cls.shipped = {game: lcd_trace.committed(game) for game in ("AO", "AE")}
-
-    def stands(self, literal):
-        return len(re.findall(r"(?<![\d\w])" + re.escape(literal) + r"(?!\d)", self.source))
-
-    def test_every_run_the_ports_test_makes_of_a_screen_is_the_models(self):
-        self.assertEqual(len(re.findall(r"\brun\(\"", self.source)), len(self.RUNS))
-        seen = []
-        for game, short, path, place, ticks in self.RUNS:
-            held, screens = self.shipped[game]
-            record = next(record for *named, record in screens if named == [short, path, place])
-            got = lcd_trace.trace(game, held, place, record, ticks)
-            literals = [f'run("{game}", "{short}", {path}, {place}, {ticks})', f'messages: "{got["messages"]}"',
-                        f'sum: {got["sum"]}, rolls: {got["rolls"]}, dice: {got["dice"]}',
-                        *(f'{effect}: "{said}"' for effect, said in got["sounds"].items())]
-            self.assertEqual(len(got["sounds"]), 1)
-            for literal in literals:
-                with self.subTest(game=game, short=short, path=path, place=place, literal=literal[:60]):
-                    self.assertEqual((self.stands(literal), literal in seen), (1, False))
-                seen.append(literal)
-
-    def test_every_sweep_the_ports_test_makes_is_the_models_over_every_screen(self):
-        self.assertEqual(len(re.findall(r"\bsweep\(\"", self.source)), len(self.SWEEPS))
-        for game, ticks in self.SWEEPS:
-            got = lcd_trace.sweep(game, *self.shipped[game], ticks)
-            for literal in (f'sweep("{game}", {ticks})', f'screens: {got["screens"]}, dark: {got["dark"]}, '
-                            f'asked: {got["asked"]}, sum: {got["sum"]}'):
-                with self.subTest(game=game, literal=literal):
-                    self.assertEqual(self.stands(literal), 1)
+class Port(unittest.TestCase):
+    def test_the_runs_the_viewer_s_tests_read_take_no_game_and_are_the_file_committed(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            lcd_trace.main(["--fixture", str(Path(tmp) / "lcd-runs.json")])
+            fresh = (Path(tmp) / "lcd-runs.json").read_bytes()
+        self.assertEqual(fresh, (ROOT / "tests/fixtures/lcd-runs.json").read_bytes(),
+                         "lcd-runs.json differs from a fresh run: rerun "
+                         "`python3 tools/lcd_trace.py --fixture tests/fixtures/lcd-runs.json`")
+        held = json.loads(fresh)
+        self.assertEqual([len(run["sounds"]) for run in held["runs"]], [1] * len(lcd_trace.RUNS))
+        self.assertEqual([swept["ticks"] for swept in held["sweeps"]], [lcd_trace.SWEPT] * 2)
+        with contextlib.redirect_stderr(io.StringIO()) as said, self.assertRaises(SystemExit):
+            lcd_trace.main(["--ticks", "5"])
+        self.assertIn("a game comes first", said.getvalue())
 
 
 if __name__ == "__main__":

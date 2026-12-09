@@ -5,6 +5,7 @@ shipped data hold the viewer's screens to.
 
     python3 tools/lcd_trace.py AE
     python3 tools/lcd_trace.py AO R1 15 3 --ticks 600
+    python3 tools/lcd_trace.py --fixture tests/fixtures/lcd-runs.json
 
 A game, then either nothing, for every screen the game places that shows
 anything, or a level, a path and a screen's place among that path's objects.
@@ -32,6 +33,10 @@ game's call is handed. For a game: `ticks`; `screens`, how many show
 anything, and `dark`, how many show nothing, which the map draws none of;
 `asked`, the askings of them all; and `sum`, folded over every asking's tick
 and then each screen's count of them, in the order the map holds the screens.
+
+--fixture takes no game and writes the runs the viewer's port is held to into
+the file named: four screens' runs, each by what it shows, and each game's
+screens watched for 1,500 ticks.
 """
 import argparse
 import json
@@ -41,13 +46,23 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from oddmap import lcd  # noqa: E402
+from oddmap import fixture, lcd  # noqa: E402
 from oddmap.games import GAMES  # noqa: E402
 from oddmap.messages import MESSAGE_LEAD  # noqa: E402
 from oddmap.paths import SITE  # noqa: E402
 from oddmap.sound import load_effects  # noqa: E402
 
 TICKS = 2400
+
+# the screens' runs the port is held to: what each shows, its game, level, path and place among its path's
+# objects, and the ticks it is watched for
+RUNS = (
+    ("a Rupture Farms screen whose message names a button, then its one other message", "AO", "R1", 15, 3, 1000),
+    ("one whose fixed message is blank, over the picks its dice make of eleven", "AO", "R1", 15, 211, 1000),
+    ("the Mines board, its second message behind a switch that reads off", "AE", "MI", 1, 19, 1000),
+    ("a Bonewerkz one, blank by turns with a pick of sixteen", "AE", "BW", 7, 55, 1000),
+)
+SWEPT = 1500                        # the ticks each game's screens are watched for in the port's file
 PLACE = 0x80100000                  # where the first message is laid
 
 
@@ -130,12 +145,33 @@ def sweep(game_key, tables, screens, ticks=TICKS):
     return {"ticks": ticks, "screens": lit, "dark": dark, "asked": asked, "sum": total}
 
 
+def port_runs():
+    """the runs the viewer's port is held to: each of RUNS with what the model
+    makes of its screen, and each game's screens watched for SWEPT ticks"""
+    shipped = {game_key: committed(game_key) for game_key in GAMES}
+    runs = []
+    for why, game_key, short, path, place, ticks in RUNS:
+        tables, screens = shipped[game_key]
+        record = next(record for *named, record in screens if named == [short, path, place])
+        runs.append({"for": why, "game": game_key, "level": short, "path": path, "place": place, "ticks": ticks,
+                     **trace(game_key, tables, place, record, ticks)})
+    return {"runs": runs,
+            "sweeps": [{"game": game_key, **sweep(game_key, *shipped[game_key], SWEPT)} for game_key in GAMES]}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("game", choices=sorted(GAMES))
+    ap.add_argument("game", nargs="?", choices=sorted(GAMES))
     ap.add_argument("screen", nargs="*", help="a level, a path and a screen's place among the path's objects")
     ap.add_argument("--ticks", type=int, default=TICKS)
+    ap.add_argument("--fixture", metavar="FILE", help="write the runs the viewer's port is held to")
     args = ap.parse_args(argv)
+    if args.fixture:
+        fixture.write(args.fixture, port_runs())
+        print(f"the port's runs -> {args.fixture}")
+        return
+    if not args.game:
+        ap.error("a game comes first")
     if args.ticks < 1:
         ap.error("--ticks is at least one")
     tables, screens = committed(args.game)

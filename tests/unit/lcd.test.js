@@ -338,6 +338,12 @@ test("lcd: the Mines board's first letter reaches its right edge on tick 36", ()
   assert.deepEqual([first.g, first.x], [glyphOf(84), 1361]);
 });
 
+// the model's runs over the shipped data, a file tools/lcd_trace.py writes: four screens' runs and
+// each game's screens watched
+const RUNS = JSON.parse(
+  readFileSync(new URL("../fixtures/lcd-runs.json", import.meta.url), "utf8"),
+);
+
 // a shipped screen's run: the messages it shows, each by the first id of its
 // text and the ticks it lasts, a sum over its step and its place in the message
 // after every tick, another over its dice cursor, where that ends, and every
@@ -368,50 +374,8 @@ function run(g, short, id, place, ticks) {
 }
 
 test("lcd: a shipped screen steps, picks and ticks as the PlayStation's update does", () => {
-  // a Rupture Farms screen whose message names a button, then its one other message
-  assert.deepEqual(run("AO", "R1", 15, 3, 1000), {
-    messages: "66x412 80x423 66x165",
-    sum: 3835660282,
-    rolls: 3979670717,
-    dice: 202,
-    sounds: {
-      LCDScreen:
-        "12:0 17:0 27:0 32:0 38:0 43:0 51:0 56:0 61:0 66:0 76:0 87:0 92:0 98:0 103:0 105:0 114:0 119:0 124:0 134:0 139:0 144:0 150:0 155:0 165:0 176:0 181:0 184:0 188:0 193:0 197:0 205:0 210:0 221:0 230:0 237:0 242:0 245:0 251:0 253:0 258:0 263:0 268:0 271:0 424:0 429:0 435:0 440:0 448:0 453:0 458:0 463:0 479:0 484:0 489:0 499:0 504:0 509:0 514:0 516:0 526:0 531:0 536:0 541:0 551:0 556:0 561:0 567:0 572:0 576:0 587:0 592:0 602:0 607:0 612:0 618:0 623:0 633:0 638:0 643:0 653:0 658:0 668:0 673:0 678:0 680:0 685:0 691:0 696:0 848:0 853:0 863:0 868:0 874:0 879:0 886:0 891:0 897:0 902:0 911:0 922:0 927:0 933:0 939:0 941:0 950:0 955:0 960:0 970:0 975:0 980:0 986:0 990:0 1000:0",
-    },
-  });
-  // one whose fixed message is blank, over the picks its dice make of eleven
-  assert.deepEqual(run("AO", "R1", 15, 211, 1000), {
-    messages: "0x5 10x351 0x5 1x297 0x5 9x291 0x5 2x41",
-    sum: 117173769,
-    rolls: 1757009713,
-    dice: 67,
-    sounds: {
-      LCDScreen:
-        "1:0 70:0 75:0 81:0 86:0 97:0 102:0 107:0 112:0 118:0 125:0 130:0 135:0 142:0 147:0 152:0 157:0 162:0 167:0 174:0 179:0 185:0 193:0 198:0 203:0 208:0 212:0 217:0 222:0 227:0 236:0 241:0 246:0 252:0 254:0 259:0 264:0 269:0 357:0 426:0 431:0 436:0 446:0 451:0 456:0 462:0 467:0 471:0 473:0 483:0 488:0 493:0 498:0 503:0 508:0 510:0 520:0 525:0 530:0 540:0 545:0 550:0 554:0 559:0 565:0 570:0 659:0 728:0 733:0 738:0 742:0 747:0 752:0 757:0 759:0 764:0 769:0 774:0 776:0 786:0 791:0 796:0 801:0 810:0 815:0 820:0 830:0 835:0 842:0 847:0 853:0 858:0 862:0 867:0 955:0",
-    },
-  });
-  // the Mines board, its second message behind a switch that reads off
-  assert.deepEqual(run("AE", "MI", 1, 19, 1000), {
-    messages: "53x280 0x3 53x280 0x3 53x280 0x4 53x150",
-    sum: 599350075,
-    rolls: 2098487769,
-    dice: 76,
-    sounds: {
-      LCDScreen:
-        "33:0 46:0 53:0 66:0 73:0 80:0 86:0 93:0 100:0 106:0 112:0 124:0 130:0 139:0 146:0 153:0 163:0 170:0 175:0 181:0 188:0 195:0 201:0 208:0 281:0 320:0 326:0 333:0 340:0 346:0 353:0 366:0 380:0 386:0 392:0 397:0 404:0 410:0 415:0 419:0 426:0 450:0 457:0 468:0 481:0 488:0 494:0 600:0 613:0 620:0 633:0 640:0 646:0 653:0 660:0 666:0 672:0 679:0 690:0 697:0 706:0 713:0 719:0 730:0 737:0 742:0 748:0 755:0 761:0 768:0 775:0 847:0 886:0 893:0 900:0 906:0 913:0 920:0 933:0 946:0 953:0 959:0 963:0 970:0 977:0 981:0 986:0 993:0",
-    },
-  });
-  // a Bonewerkz one, blank by turns with a pick of sixteen
-  assert.deepEqual(run("AE", "BW", 7, 55, 1000), {
-    messages: "0x3 5x209 0x4 5x209 0x3 15x239 0x4 9x277 0x3 0x3 0x4 3x42",
-    sum: 151164819,
-    rolls: 3105740305,
-    dice: 43,
-    sounds: {
-      LCDScreen:
-        "1:0 38:0 45:0 51:0 58:0 65:0 71:0 77:0 81:0 87:0 93:0 107:0 114:0 122:0 129:0 136:0 142:0 213:0 251:0 258:0 264:0 271:0 278:0 284:0 289:0 293:0 299:0 306:0 320:0 327:0 334:0 341:0 349:0 355:0 426:0 464:0 470:0 476:0 482:0 489:0 495:0 507:0 515:0 528:0 534:0 540:0 553:0 560:0 567:0 573:0 580:0 587:0 593:0 600:0 709:0 715:0 728:0 734:0 741:0 747:0 754:0 761:0 768:0 775:0 780:0 784:0 797:0 805:0 809:0 814:0 818:0 824:0 837:0 842:0 848:0 852:0 857:0 864:0 870:0 876:0 882:0 996:0",
-    },
-  });
+  for (const { for: why, game, level, path, place, ticks, ...made } of RUNS.runs)
+    assert.deepEqual(run(game, level, path, place, ticks), made, why);
 });
 
 // every shipped screen's run: how many show anything and how many nothing, the
@@ -435,8 +399,8 @@ function sweep(g, ticks) {
 }
 
 test("lcd: every shipped screen ticks where the PlayStation's update asks for its sound", () => {
-  assert.deepEqual(sweep("AO", 1500), { screens: 25, dark: 20, asked: 4337, sum: 2915660428 });
-  assert.deepEqual(sweep("AE", 1500), { screens: 60, dark: 4, asked: 7793, sum: 4096058624 });
+  for (const { game, ticks, ...swept } of RUNS.sweeps)
+    assert.deepEqual(sweep(game, ticks), swept, game);
 });
 
 test("lcd: the raw table is on hand for the painter and null before it lands", () => {

@@ -43,6 +43,8 @@ What it costs, at the catalogue's 1,054 entries:
 
 **The wells' port.** `tools/well_trace.py --fixture` writes `tests/fixtures/well-runs.json`: each game's sweep of every camera, the five flights held move by move with the tick before two wells' first leaf, the place a leaf of Oddysee's is drawn at, and the sums of two cameras of several wells, the wells and ticks the trace's (`FLIGHTS`, `QUIET`, `DRAWN`, `SUMS`). The tests of `tests/unit/well.test.js` over the shipped data read it and `tools/tests/test_well.py` writes it again and compares; its `PortLiterals` is gone with the products of `FP` it multiplied out of the test's source.
 
+**The LCD screens' port.** `tools/lcd_trace.py --fixture` writes `tests/fixtures/lcd-runs.json`, four screens' runs and each game's screens watched for 1,500 ticks, the screens the trace's (`RUNS`); the tests of `tests/unit/lcd.test.js` over the shipped data read it, and `tools/tests/test_lcd.py` writes it again and compares, its `PortLiterals` gone.
+
 Where it parted from the sketch:
 
 - A case carries everything its run is handed, the blank a sequence is played again or stopped at among it, so the unit test makes no plan of its own and works out no half of a lap. What it still holds of its own is how a run is made of the port's calls.
