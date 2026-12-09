@@ -313,6 +313,7 @@ test("soundcards: a sound every bank where its type stands is silent in is offer
             title: "Tock",
             voiced: null,
             notes: ["Called for, but no level's sounds hold it"],
+            marks: [],
             request: null,
             also: [],
           },

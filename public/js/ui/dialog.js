@@ -46,6 +46,7 @@ export function refocus(opener, standIn = null) {
 
 export function closeDialog(overlay) {
   overlay.classList.remove("open");
+  window.dispatchEvent(new Event("dialog-closed"));
   if (!dialogClose) return;
   dialogClose = null;
   // spent while it is still the entry on top, so the next back press is the

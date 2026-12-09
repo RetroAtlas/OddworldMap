@@ -87,6 +87,21 @@ function noted(text, id) {
   return note;
 }
 
+// where a sound's button stands before its notes as marks, each saying its note where it is pointed at
+function marked({ marks, notes }) {
+  const made = document.createElement("span");
+  made.className = "sl-marked";
+  for (const [at, mark] of marks.entries()) {
+    const one = document.createElement("span");
+    one.className = "sl-mark";
+    one.setAttribute("aria-hidden", "true");
+    one.dataset.tip = notes[at];
+    one.textContent = mark;
+    made.append(one);
+  }
+  return made;
+}
+
 function button({ key, label, named, as, title }, request, described) {
   const made = document.createElement("button");
   made.type = "button";
@@ -146,6 +161,8 @@ function build(groups, sounds, held, quiet, id) {
       row.className = "sl-sound";
       row.dataset.entry = sound.entry;
       const own = sound.notes.length ? noted(sound.notes.join(" · "), id) : null;
+      const marks = sound.marks.length ? marked(sound) : null;
+      if (marks) own.classList.add("sl-said");
       const ones = sound.request ? [sound, ...sound.also] : [];
       // offline, the list says once what the device keeps none of
       const unfiled =
@@ -161,8 +178,11 @@ function build(groups, sounds, held, quiet, id) {
         const by = described.length ? described.map((n) => n.id) : [quiet];
         const made = button(one, request, by);
         made.classList.toggle("sl-take", at > 0);
-        (at ? also.lastChild : row).append(made);
+        if (at) also.lastChild.append(made);
+        else if (marks) marks.prepend(made);
+        else row.append(made);
       }
+      if (marks) row.append(marks);
       if (also) row.append(also);
       if (!sound.request) {
         const unplayed = document.createElement("span");

@@ -484,8 +484,8 @@ kbd {
   display: none;
 }
 /* a list of sounds: a group's name over its sounds and any silence they share, each a toggle
-   with its other recordings dim beside it and its notes after, wrapping, or its label where none
-   plays, and whether more are to come */
+   with its notes as marks after it and its other recordings dim beside it, wrapping, or its label
+   and its note where none plays, and whether more are to come */
 .sl-ghead {
   margin: 9px 0 4px;
   color: var(--dim);
@@ -547,6 +547,36 @@ kbd {
   background: none;
   border-color: transparent;
   color: var(--dim);
+}
+.sl-marked {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sl-marked > .sl-play {
+  margin-right: 4px;
+}
+.sl-mark {
+  position: relative;
+  flex: none;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--dim);
+  font-size: 10px;
+  cursor: help;
+}
+/* a finger's reach around a mark */
+.sl-mark::after {
+  content: "";
+  position: absolute;
+  inset: -9px -2px;
+}
+.sl-said {
+  display: none;
+}
+.sl-sound:has(.sl-play:focus-visible) > .sl-said {
+  display: inline;
 }
 .sl-group > .sl-note {
   display: block;

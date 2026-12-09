@@ -451,9 +451,9 @@ export const wordsOf = (calls) =>
 
 // what a card or the list `host` names lists of what it offers, group by group: each sound's button
 // by its key, its label, the level it is voiced as in, the game's words for its effects, whose voice
-// it takes and the notes beside it, the request a press of it makes, none for a sound unplayed, and a
-// button for each other recording; a silence or a voice every sound of a group shares is said once,
-// under its heading
+// it takes and the notes beside it, each under the mark of its kind where the sound plays, the
+// request a press of it makes, none for a sound unplayed, and a button for each other recording; a
+// silence or a voice every sound of a group shares is said once, under its heading
 export function cardList(game, type, offer, host = "card") {
   const groups = new Map();
   for (const sound of offer) groups.set(sound.group, [...(groups.get(sound.group) ?? []), sound]);
@@ -471,15 +471,19 @@ export function cardList(game, type, offer, host = "card") {
         const { voice, through } = sound;
         const title = wordsOf(calls);
         const like = alike && offer.find((other) => other.id === alike)?.label;
+        const [held, keyed] = holdsOf(calls);
         const heard = [
-          map && "heard on the map",
-          quiet && VERY_QUIET,
-          !shared && silent && silentIn(silent),
-          hushed && hushedIn(hushed),
-          !voiced && voiceOf(sound),
-          ...holdsOf(calls),
-          like && `the same sound as ${quoted(like)}`,
-        ];
+          map && ["map", "heard on the map"],
+          quiet && ["quiet", VERY_QUIET],
+          !shared && silent && ["silent", silentIn(silent)],
+          hushed && ["sometimes silent", hushedIn(hushed)],
+          !voiced && voiceOf(sound) && ["voice", voiceOf(sound)],
+          held && ["held", held],
+          keyed && ["repeats", keyed],
+          like && ["same", `the same sound as ${quoted(like)}`],
+        ].filter(Boolean);
+        const plain =
+          unplayed === "nowhere" ? [NOWHERE] : unplayed === "updated" ? [UNPLAYED.updated] : null;
         const at = (held) => `${game} ${type} ${id} ${held}${voice ? ` ${voice.pitch}` : ""}`;
         return {
           key: unplayed ? `${game} ${type} ${id}` : at(bank),
@@ -488,12 +492,8 @@ export function cardList(game, type, offer, host = "card") {
           as,
           title,
           voiced: (!unplayed && voiceOf(sound)) || null,
-          notes: (unplayed === "nowhere"
-            ? [NOWHERE]
-            : unplayed === "updated"
-              ? [UNPLAYED.updated]
-              : heard
-          ).filter(Boolean),
+          notes: plain ?? heard.map(([, note]) => note),
+          marks: plain ? [] : heard.map(([mark]) => mark),
           request: unplayed ? null : { bank, calls, ...(through !== undefined && { through }) },
           also: also.map((other) => ({
             key: at(other.bank),

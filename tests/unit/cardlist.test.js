@@ -222,7 +222,20 @@ test("soundcards: a sound's title gives the game's word for each of its effects 
     assert.equal(title(odd), "", JSON.stringify(odd ?? null));
 });
 
-test("soundcards: from every path of both games a card lists each sound it offers once, under a key of its own, the request a press makes its offer's, a note's with the bank it sounds through", () => {
+// the mark a list shows for each kind of note a played sound carries
+const MARKS = {
+  map: /^heard on the map$/,
+  quiet: /^very quiet, /,
+  silent: /^silent in (?!.* times? in ).+, as in the game$/,
+  "sometimes silent": /^now and then silent in |^silent in .+ times? in /,
+  voice: / voice$/,
+  held: /^the game holds it /,
+  repeats: /^the game starts it again /,
+  same: /^the same sound as /,
+};
+
+test("soundcards: from every path of both games a card lists each sound it offers once, under a key of its own, the request a press makes its offer's, a note's with the bank it sounds through, and each note of a sound that plays under the mark of its kind", () => {
+  const marked = new Set();
   for (const [game, types] of Object.entries(CARDS))
     for (const [type, { sounds: entries }] of Object.entries(types))
       for (const lvl of data[game].levels)
@@ -239,7 +252,17 @@ test("soundcards: from every path of both games a card lists each sound it offer
             ),
             where,
           );
+          for (const { marks, notes, request } of rows) {
+            assert.equal(marks.length, request ? notes.length : 0, where);
+            for (const [at, mark] of marks.entries()) {
+              assert.match(notes[at], MARKS[mark], `${where}: ${mark}`);
+              marked.add(mark);
+            }
+          }
         }
+  // the Shrykull's alone is sometimes silent, and a maker is handed no stand here
+  const met = Object.keys(MARKS).filter((mark) => mark !== "sometimes silent");
+  assert.deepEqual([...marked].sort(), met.sort());
 });
 
 test("soundcards: a silence every sound of a group shares is said once under its heading, and one they part on beside each sound it is of, the groups and their sounds in the order offered", () => {
@@ -336,6 +359,8 @@ test("soundcards: a sound the dice now and then leave wholly silent where it is 
   };
   const half = "silent in Monsaic Lines one time in two, as in the game";
   assert.deepEqual(roar("L1", 3).notes, [half]);
+  assert.match(half, MARKS["sometimes silent"]);
+  assert.deepEqual(roar("L1", 3).marks, ["sometimes silent"]);
   assert.deepEqual(roar("L1", 3, "The Shrykull roars over a kill").notes, [
     half,
     "the same sound as “The Shrykull roars”",

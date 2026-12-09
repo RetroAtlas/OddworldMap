@@ -78,6 +78,7 @@ export function initAnchorTip() {
   });
   document.addEventListener("scroll", hide, true); // scroll doesn't bubble: only capture sees a host scroll
   window.addEventListener("resize", hide);
+  window.addEventListener("dialog-closed", hide); // its anchors go with no pointer to say so
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") hide();
   });

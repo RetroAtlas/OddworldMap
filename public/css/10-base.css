@@ -29,8 +29,8 @@
   --z-scrim: 12;
   --z-drawer: 15;
   --z-map-chrome: 21;
-  --z-anchor-tip: 22;
   --z-modal: 25;
+  --z-anchor-tip: 26;
   --sidebar-w: 250px;
   --corner-w: 98px; /* the map's top-right buttons: what anything crossing that edge must leave them */
   --tip-max-w: 340px;
