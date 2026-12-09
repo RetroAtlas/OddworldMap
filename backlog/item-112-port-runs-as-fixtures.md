@@ -29,6 +29,16 @@ What it costs, at the catalogue's 1,054 entries:
 - The three sweeps take one path a place, the offer made once for the three, with one test that a path's offer is its place's.
 - docs/ps1-code.md's procedure for each port and its `PortLiterals` paragraphs say so; [docs/testing.md](../docs/testing.md) names the folder; CLAUDE.md's list of what is generated and committed gains it.
 
+## Shipped
+
+**The sequencer's port.** `tools/sequencer_trace.py --fixture` writes `tests/fixtures/sequencer-runs.json` through `tools/oddmap/fixture.py`, which sets a case a line under each list's name: the four timings, the chunk cut short of its track's end with the words it is refused in, the 25 chunks made up, the 84 runs by hand over them, four runs beside those, and the 37 sequences the site ships run the seven ways an exemplar is, 259 runs where one digest and a count stood. `tests/unit/sequencer.test.js` reads the file and makes every run in it, 112 lines where it was 269, and holds that the file leaves out no sequence the site's indexes name; `tools/tests/test_sequencer_trace.py` writes the file again and compares its bytes, and `test_sequencer_literals.py` is gone with its 102 lines.
+
+Where it parted from the sketch:
+
+- A case carries everything its run is handed, the blank a sequence is played again or stopped at among it, so the unit test makes no plan of its own and works out no half of a lap. What it still holds of its own is how a run is made of the port's calls.
+- The four runs the unit test made of its own are the trace's (`BESIDE`), a file the test reads having nowhere to keep a test's own.
+- A case is one line where the sketch had `indent=1` throughout: the 347 runs, the timings and the chunks are 389 lines, and a diff names the case that moved by its line.
+
 ## To weigh
 
 - A hand-worked case that says what the code does, such as the hint fly's runs over a three-letter alphabet, reads better as literals and stays one. What a file replaces is the copied output.

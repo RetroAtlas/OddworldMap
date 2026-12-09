@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -14,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import sequencer_trace  # noqa: E402
 from oddmap import sequencer  # noqa: E402
+from oddmap.paths import ROOT  # noqa: E402
 
 TWO = sequencer.chunk(sequencer.notes(2))
 CALLS = [[0, "key_on", 0, 48, 100, 64], [7, "key_off", 0, 48], [14, "key_on", 0, 49, 100, 64], [22, "key_off", 0, 49],
@@ -61,6 +63,27 @@ class Runs(unittest.TestCase):
         self.assertEqual(got["for good"]["calls"][-2:], [[75, "off"], [75, "off"]])
         self.assertEqual(sequencer_trace.exemplar("AE", TWO)["played again"]["blanks"], 83,
                          "Exoddus's play putting the read position back")
+
+    def test_the_ways_an_exemplar_is_run_are_what_each_run_is_handed(self):
+        handed, ways = sequencer_trace.handed, dict(sequencer_trace.ways("AO", TWO))
+        self.assertEqual(handed(), {"repeat": 1, "left": 127, "right": 127, "rate": 60, "hand": (), "later": (),
+                                    "limit": 1_000_000})
+        self.assertEqual(ways, {
+            "plain": handed(), "twice": handed(2), "played again": handed(2, later=((15, "play", 2),)),
+            "stopped and played": handed(later=((15, "stop", None), (15, "play", 1))),
+            "for good": handed(0, later=((75, "stop", None),)), "PAL": handed(rate=50),
+            "past a byte": handed(left=0x10000, right=300)})
+        self.assertEqual(sequencer_trace.exemplar("AE", TWO)["PAL"], sequencer_trace.run("AE", TWO, **ways["PAL"]))
+
+    def test_a_case_is_a_run_by_what_it_is_handed_with_what_is_said_of_it_and_its_calls_by_their_count(self):
+        made = sequencer_trace.handed(2, 90, 40, 50, ((("pan", 3), 20), ("mute", 4)), ((5, "stop", None),), 4000)
+        ran = sequencer_trace.run("AO", TWO, **made)
+        self.assertEqual(sequencer_trace.case("a stop", "AO", {"chunk": 3}, made, TWO, refusal=None), {
+            "for": "a stop", "game": "AO", "chunk": 3, "repeat": 2, "left": 90, "right": 40, "rate": 50,
+            "hand": [["pan", 3, 20], ["mute", 4]], "later": [[5, "stop", None]], "limit": 4000, "refusal": None,
+            "run": {**ran, "calls": len(ran["calls"])}})
+        cut = sequencer_trace.case("cut short", "AE", {"file": "a.seq"}, sequencer_trace.handed(), TWO[:-4])
+        self.assertEqual((list(cut)[:3], cut["run"]), (["for", "game", "file"], {"refused": sequencer.RUN_OUT}))
 
     def test_the_runs_by_hand_are_each_plan_over_each_chunk_made_up_with_what_it_is_for(self):
         got = sequencer_trace.by_hand("AO")
@@ -128,6 +151,17 @@ class Tool(unittest.TestCase):
                 contextlib.redirect_stderr(io.StringIO()) as said, self.assertRaises(SystemExit):
             sequencer_trace.main(["--game", "AO"])
         self.assertIn("no disc image: pass --disc or set $ODDWORLD_DISC_AO", said.getvalue())
+
+    def test_the_runs_the_port_is_held_to_need_neither_a_game_nor_a_disc_and_the_rest_ask_for_a_game(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            sequencer_trace.main(["--fixture", str(Path(tmp) / "runs.json")])
+            fresh = (Path(tmp) / "runs.json").read_bytes()
+        self.assertEqual(fresh, (ROOT / "tests/fixtures/sequencer-runs.json").read_bytes(),
+                         "sequencer-runs.json differs from a fresh run: rerun "
+                         "`python3 tools/sequencer_trace.py --fixture tests/fixtures/sequencer-runs.json`")
+        with contextlib.redirect_stderr(io.StringIO()) as said, self.assertRaises(SystemExit):
+            sequencer_trace.main(["--hand"])
+        self.assertIn("no game: pass --game", said.getvalue())
 
     def test_a_sequence_whose_bytes_differ_from_disc_to_disc_is_refused(self):
         with mock.patch.object(sequencer_trace, "held", side_effect=[{"GUN": TWO}, {"GUN": TWO + b"\0"}]), \
