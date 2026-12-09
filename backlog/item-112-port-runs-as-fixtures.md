@@ -47,6 +47,8 @@ What it costs, at the catalogue's 1,054 entries:
 
 **The falling item's port.** `tools/fallingitem_trace.py --fixture` writes `tests/fixtures/fallingitem-runs.json`: each game's sweep, where two items wait, how far down each game draws one, and the gates the render makes of an item made up, which the test's class had run over constants of its own. The sweep of `tests/unit/sprites.test.js` and the gate's test of `tests/unit/fallingitem.test.js` read it, the second holding that its item is the one the file was made over, and `tools/tests/test_fallingitem.py` writes it again and compares, its `PortLiterals` gone.
 
+**The hint fly's port.** `tools/hintfly_trace.py --fixture` writes `tests/fixtures/hintfly-runs.json`, the thirteen runs the test's class had listed beside the test, each by what it is for. `tests/unit/hintfly.test.js` holds the port's run of each to the file whole, where it had held the parts each test named, 238 lines where it was 354, and `tools/tests/test_hintfly.py` writes the file again and compares, its `PortLiterals` gone.
+
 Where it parted from the sketch:
 
 - A case carries everything its run is handed, the blank a sequence is played again or stopped at among it, so the unit test makes no plan of its own and works out no half of a lap. What it still holds of its own is how a run is made of the port's calls.

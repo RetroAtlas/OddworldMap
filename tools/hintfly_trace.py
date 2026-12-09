@@ -8,6 +8,7 @@ viewer's hint flies to.
     python3 tools/hintfly_trace.py 1 200 --chant 2 --seed 136
     python3 tools/hintfly_trace.py 5 300 --at 6,4 --shots 1,64,300
     python3 tools/hintfly_trace.py 23 260 --chant 10 --release jp
+    python3 tools/hintfly_trace.py --fixture tests/fixtures/hintfly-runs.json
 
 A message id and a count of ticks, then: --chant, the ticks the chant flips
 on, rising from 2, the first the map can hear one on; --shots, the ticks to
@@ -31,6 +32,11 @@ after every tick; `own` and `dice`, where the two cursors end; `shots`; and
 `sounds`, under the word the flies' sound goes by, every asking of it: its
 tick, the volume the engine's player is handed and, where the player changes
 its voice's pitch, the pitch.
+
+--fixture takes no message and writes the runs the viewer's port is held to
+into the file named: each by what it is for and what it is run under, a hint
+with no message, a release's tables and a number of the base's changed among
+them, with its words by the tick each forms on.
 """
 import argparse
 import json
@@ -40,7 +46,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from oddmap import hintfly  # noqa: E402
+from oddmap import fixture, hintfly  # noqa: E402
 from oddmap.disc import Disc  # noqa: E402
 from oddmap.exe import Image, executable  # noqa: E402
 from oddmap.games import GAMES  # noqa: E402
@@ -58,6 +64,26 @@ def committed(release=None):
         dice, messages = overlay.get("dice", dice), {**messages, **overlay.get("messages", {})}
     return hintfly.Tables(dice, [bytes.fromhex(dots) for dots in messages["alphabet"]], messages["hintfly"],
                           hintfly.BASE_SPELLING._replace(**messages.get("spelling", {})))
+
+
+# the runs the port is held to: what a run is for, its message, none for a hint with none, its ticks, the ticks
+# its chant flips on, the ticks its corners are read at, its seed, the hint's point on its screen, and the
+# release whose tables it spells by or the numbers it spells the base's by
+RUNS = (
+    ("a swarm at rest", 5, 300, (), (1, 64, 300), 37, (180, 120), None),
+    ("a swarm at rest by its screen's corner", 5, 300, (), (1, 64, 300), 37, (6, 4), None),
+    ("DROP IN, spelled a word at a time", 10, 150, (10,), (54, 120), 37, (180, 120), None),
+    ("DROP IN, three times round", 10, 400, (10,), (), 37, (180, 120), None),
+    ("YOU CAN HOIST WHERE YOU SEE FALLING DEBRIS, twice", 14, 900, (5,), (), 37, (180, 120), None),
+    ("a chant that breaks", 5, 220, (10, 70), (60, 75, 110), 37, (180, 120), None),
+    ("a chant that comes back", 5, 200, (10, 70, 95), (), 37, (180, 120), None),
+    ("flies a pixel short across", 29, 150, (10,), (), 37, (180, 120), None),
+    ("flies a pixel short down", 1, 200, (2,), (), 136, (180, 120), None),
+    ("a chant that breaks on the tick its message is spelled", 10, 220, (10, 122, 130), (), 37, (180, 120), None),
+    ("a hint with no message", None, 100, (10,), (), 37, (180, 120), None),
+    ("a release's own numbers", 23, 260, (10,), (60, 155), 37, (180, 120), "jp"),
+    ("a number a release leaves alone", 10, 200, (10,), (), 37, (180, 120), {"hold": 75}),
+)
 
 
 def effect():
@@ -100,10 +126,28 @@ def trace(tables, message, ticks, flips=(), shots=(), seed=37, at=(180, 120)):
             "own": world.own, "dice": world.dice, "shots": shot, "sounds": {effect(): " ".join(asked)} if asked else {}}
 
 
+def port_runs():
+    """the runs the viewer's port is held to: each of RUNS by what it is run
+    under and what the model makes of it, its words by the tick each forms on"""
+    runs = []
+    for why, message, ticks, flips, shots, seed, at, by in RUNS:
+        tables = committed(by if isinstance(by, str) else None)
+        if isinstance(by, dict):
+            tables = tables._replace(spelling=tables.spelling._replace(**by))
+        if message is None:
+            tables = tables._replace(messages=[""])
+        got = trace(tables, message or 0, ticks, flips, shots, seed, at)
+        runs.append({"for": why, "message": message, "ticks": ticks, "flips": list(flips), "seed": seed,
+                     "at": list(at), "by": by, "line": got["line"], "words": [frame for frame, _ in got["words"]],
+                     "shots": got["shots"], "sum": got["sum"], "rolls": got["rolls"], "own": got["own"],
+                     "dice": got["dice"], "sounds": got["sounds"]})
+    return {"runs": runs}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("message", type=int)
-    ap.add_argument("ticks", type=int)
+    ap.add_argument("message", type=int, nargs="?")
+    ap.add_argument("ticks", type=int, nargs="?")
     ap.add_argument("--chant", default="")
     ap.add_argument("--shots", default="")
     ap.add_argument("--seed", type=int, default=37)
@@ -111,7 +155,14 @@ def main(argv=None):
     ap.add_argument("--release", help="the code of an Oddysee release to take the viewer's tables for")
     ap.add_argument("--disc", help="an Oddysee disc image to read the tables off, in place of the viewer's")
     ap.add_argument("--overlay", help="with --disc, the overlay to read them off")
+    ap.add_argument("--fixture", metavar="FILE", help="write the runs the viewer's port is held to")
     args = ap.parse_args(argv)
+    if args.fixture:
+        fixture.write(args.fixture, port_runs())
+        print(f"the port's runs -> {args.fixture}")
+        return
+    if args.message is None or args.ticks is None:
+        ap.error("a message's id and a count of ticks")
 
     def numbers(option):
         try:

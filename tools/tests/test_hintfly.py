@@ -754,52 +754,25 @@ class Tools(unittest.TestCase):
                          ("E1.OVL: its alphabet spells none of its messages", False))
 
 
-class PortLiterals(unittest.TestCase):
-    """the numbers tests/unit/hintfly.test.js holds the viewer's hint flies to
-    are the model's, over the tables the viewer ships"""
-    # a run the test makes: its message, ticks, flips, shots, seed and point, and what of it the test holds; then the
-    # release whose tables it spells by, or numbers it spells the base's by
-    RUNS = [
-        (5, 300, [], [1, 64, 300], 37, (180, 120), "shots"),
-        (5, 300, [], [1, 64, 300], 37, (6, 4), "shots"),
-        (10, 150, [10], [54, 120], 37, (180, 120), "line words shots sounds"),
-        (10, 400, [10], [], 37, (180, 120), "words ends sounds"),
-        (14, 900, [5], [], 37, (180, 120), "words ends sounds"),
-        (5, 220, [10, 70], [60, 75, 110], 37, (180, 120), "line shots ends sounds"),
-        (5, 200, [10, 70, 95], [], 37, (180, 120), "line words ends sounds"),
-        (29, 150, [10], [], 37, (180, 120), "words ends sounds"),
-        (1, 200, [2], [], 136, (180, 120), "words ends sounds"),
-        (10, 220, [10, 122, 130], [], 37, (180, 120), "words ends sounds"),
-        (None, 100, [10], [], 37, (180, 120), "line sounds"),
-        (23, 260, [10], [60, 155], 37, (180, 120), "line words shots ends sounds", "jp"),
-        (10, 200, [10], [], 37, (180, 120), "words ends sounds", {"hold": 75}),
-    ]
+class Port(unittest.TestCase):
+    """the runs tests/unit/hintfly.test.js holds the viewer's hint flies to are
+    the model's, over the tables the viewer ships"""
 
-    def tables(self, message, by=None):
-        shipped = hintfly_trace.committed(None if isinstance(by, dict) else by)
-        if isinstance(by, dict):
-            return shipped._replace(spelling=shipped.spelling._replace(**by)), message
-        return (shipped._replace(messages=[""]), 0) if message is None else (shipped, message)
-
-    def test_every_run_the_ports_test_makes_is_the_models(self):
-        source = " ".join((ROOT / "tests" / "unit" / "hintfly.test.js").read_text().split())
-        source = source.replace("[ ", "[").replace(", ]", "]")
-        self.assertEqual(len(re.findall(r"\brun\(hint\(", source)), sum(1 for run in self.RUNS if run[2]))
-        self.assertEqual(len(re.findall(r"\.sounds, \{", source)), sum("sounds" in run[6].split() for run in self.RUNS))
-        seen = []
-        for message, ticks, flips, shots, seed, at, held, *by in self.RUNS:
-            got = hintfly_trace.trace(*self.tables(message, *by), ticks, flips, shots, seed, at)
-            literals = {"line": [f'"{got["line"]}"'], "words": [str([tick for tick, _ in got["words"]])],
-                        "shots": [f'"{corners}"' for corners in got["shots"].values()],
-                        "ends": [f'{got["sum"]}, {got["rolls"]}, {got["own"]}, {got["dice"]}'],
-                        "sounds": [f'{effect}: "{asked}"' for effect, asked in got["sounds"].items()]}
-            self.assertEqual((len(got["shots"]), len(got["sounds"])), (len(shots), 1))
-            for part in held.split():
-                for literal in literals[part]:
-                    found = len(re.findall(r"(?<!\d)" + re.escape(literal) + r"(?!\d)", source))
-                    with self.subTest(message=message, ticks=ticks, flips=flips, seed=seed, at=at, part=part, by=by):
-                        self.assertEqual((found, literal in seen), (1, False), f"{literal[:70]} in the test's source")
-                    seen.append(literal)
+    def test_the_runs_the_viewer_s_test_reads_take_no_message_and_are_the_file_committed(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            hintfly_trace.main(["--fixture", str(Path(tmp) / "hintfly-runs.json")])
+            fresh = (Path(tmp) / "hintfly-runs.json").read_bytes()
+        self.assertEqual(fresh, (ROOT / "tests/fixtures/hintfly-runs.json").read_bytes(),
+                         "hintfly-runs.json differs from a fresh run: rerun "
+                         "`python3 tools/hintfly_trace.py --fixture tests/fixtures/hintfly-runs.json`")
+        runs = json.loads(fresh)["runs"]
+        self.assertEqual(len({run["for"] for run in runs}), len(hintfly_trace.RUNS))
+        self.assertEqual([len(run["sounds"]) for run in runs], [1] * len(runs))
+        self.assertEqual([(len(run["shots"]), run["by"]) for run in runs if run["by"]],
+                         [(2, "jp"), (0, {"hold": 75})])
+        with contextlib.redirect_stderr(io.StringIO()) as said, self.assertRaises(SystemExit):
+            hintfly_trace.main(["--chant", "10"])
+        self.assertIn("a message's id and a count of ticks", said.getvalue())
 
     def test_the_shipped_tables_are_a_game_of_letters_and_messages(self):
         shipped = hintfly_trace.committed()
