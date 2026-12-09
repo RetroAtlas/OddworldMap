@@ -1,6 +1,6 @@
 # 111. Every sound on demand
 
-**Status:** open · the seven milestones stand: every sound both games' code reaches but the levels' ambiences plays at a press as the console plays it, from its maker's card, a library a game and search, or is listed as on no level's sounds · **Effort:** large, in seven milestones one after another · **Where:** a disc machine for the reads, runs and emits of M2 to M7, with the checkout of the console's captures for M3, then the viewer; M1 the viewer alone
+**Status:** shipped 2026-12-09 · every sound both games' code reaches but the levels' ambiences plays at a press as the console plays it, from its maker's card, a library a game and search, or is listed as on no level's sounds · **Effort:** large, in seven milestones one after another · **Where:** a disc machine for the reads, runs and emits of M2 to M7, with the checkout of the console's captures for M3, then the viewer; M1 the viewer alone
 
 **Filed:** 2026-11-28, from an inventory of 2026-11-28 of every sound both games' code can make, read off the base discs through the tree's readers and census with the pinned decomp for who makes each call, and a read of the type card for a section that plays them.
 
