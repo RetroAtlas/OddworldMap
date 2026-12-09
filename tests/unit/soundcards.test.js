@@ -607,9 +607,11 @@ test("soundcards.json: a pitch a record's field holds, or one stepped less what 
     }
 });
 
-test("soundcards.json: labels, groups and makers' names read as plain words with no game's word, a type's labels and ids each its own", () => {
+test("soundcards.json: labels, groups and makers' names read as plain words with no game's word, a label opening on what happens, a type's labels and ids each its own", () => {
   for (const [game, types] of Object.entries(CARDS))
     for (const [type, { name, sounds }] of Object.entries(types)) {
+      for (const { label } of sounds)
+        assert.doesNotMatch(label, /^(As|When) /, `${game} ${type} "${label}"`);
       for (const { label, group } of [...sounds, ...(name ? [{ label: name, group: name }] : [])])
         for (const words of [label, group]) {
           const where = `${game} ${type} "${words}"`;

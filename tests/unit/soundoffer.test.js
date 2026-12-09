@@ -158,7 +158,7 @@ const level = (short, ...counts) => ({
   })),
 });
 const TICK = [
-  { id: "tick", label: "As it ticks", group: "Ticking", calls: [{ ...CALL, effect: "Tick" }] },
+  { id: "tick", label: "Ticks", group: "Ticking", calls: [{ ...CALL, effect: "Tick" }] },
 ];
 const offer = (levels, short, { card = TICK, sounds = MADE, unbuilt } = {}) =>
   told(cardSounds(card, { ...sounds, unbuilt: { Box: unbuilt } }, levels, "Box", { short }, {}));
@@ -308,7 +308,7 @@ test("soundcards: a sound every bank where its type stands is silent in is offer
           {
             key: "AO Box tock",
             entry: "Box tock",
-            label: "As it ticks",
+            label: "Ticks",
             as: null,
             title: "Tock",
             voiced: null,
@@ -361,7 +361,7 @@ test("soundcards: a sound its own records' banks key nowhere and the index says 
     "updated",
     "said nothing of where its records stand",
   );
-  const unsaid = { ...TICK[0], id: "unsaid", label: "As it waits", group: "Waiting" };
+  const unsaid = { ...TICK[0], id: "unsaid", label: "Waits", group: "Waiting" };
   const offer = cardSounds(
     [{ ...unsaid, record: { size: 2 } }, ...TICK],
     sounds,
@@ -481,7 +481,7 @@ test("soundcards: a sound is voiced as the recording the bank it is voiced in ho
     {
       key: "AO Box tick BB",
       label: "Level B",
-      named: "As it ticks, also in Level B",
+      named: "Ticks, also in Level B",
       title: "Tick",
       request: { bank: "BB", calls: TICK[0].calls },
     },
@@ -639,10 +639,10 @@ test("soundcards: a sound with a call whose effect the index carries nothing of 
   };
   const world = [{ short: "AA", name: "Level A", paths: [{ id: 1, tlvs: [{ name: "Box" }] }] }];
   const entries = [
-    { id: "ticks", label: "As it ticks", group: "Ticking", calls: [CALL] },
+    { id: "ticks", label: "Ticks", group: "Ticking", calls: [CALL] },
     {
       id: "tocks",
-      label: "As it tocks",
+      label: "Tocks",
       group: "Ticking",
       calls: [CALL, { ...CALL, effect: "Tock" }],
     },

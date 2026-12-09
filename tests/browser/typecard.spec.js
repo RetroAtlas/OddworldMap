@@ -504,7 +504,7 @@ async function unplayed(page) {
     const call = { call: "30c696f0842a@344", routine: "plain", volume: 10, pitch: 0 };
     cards.AO.HintFly.sounds.push({
       id: "unheard",
-      label: "As it waits",
+      label: "Waits",
       group: "Humming",
       calls: [{ ...call, effect: "Unheard" }],
     });
@@ -531,7 +531,7 @@ test("a card lists the sounds of a maker that stands where its records do after 
     cards.AO["fly swarm"] = {
       name: "The swarm",
       stands: { from: ["HintFly"] },
-      sounds: [{ ...hum, id: "hums", label: "As it hums", group: "Swarming", map: false }],
+      sounds: [{ ...hum, id: "hums", label: "Hums", group: "Swarming", map: false }],
     };
     await route.fulfill({ response, json: cards });
   });
@@ -605,8 +605,8 @@ test("a sound on no level's sounds is listed by its label and its note, with no 
   page,
 }) => {
   await unplayed(page);
-  const unheard = page.locator(".sl-sound", { hasText: "As it waits" });
-  await expect(unheard.locator(".sl-unplayed")).toHaveText("As it waits");
+  const unheard = page.locator(".sl-sound", { hasText: "Waits" });
+  await expect(unheard.locator(".sl-unplayed")).toHaveText("Waits");
   await expect(unheard.locator(".sl-note")).toHaveText("Called for, but no level's sounds hold it");
   await expect(unheard.locator("button")).toHaveCount(0);
 });

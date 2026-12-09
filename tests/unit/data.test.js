@@ -355,7 +355,7 @@ test("a game's index held is the one the last ask of it that brought one answere
 
 test("loadSoundCards asks for the catalogue once it is in, again after an ask that brought none, and sets it for the cards", async () => {
   const calls = [{ call: "f@8", routine: "plain", effect: "HintFly", volume: 35, pitch: 0 }];
-  const card = { id: "humming", label: "As it hums", group: "Humming", calls };
+  const card = { id: "humming", label: "Hums", group: "Humming", calls };
   const answers = [null, { AO: { HintFly: { sounds: [card] } } }];
   const fetched = [];
   const was = globalThis.fetch;

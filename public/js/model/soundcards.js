@@ -478,7 +478,7 @@ export function cardList(game, type, offer, host = "card") {
           hushed && hushedIn(hushed),
           !voiced && voiceOf(sound),
           ...holdsOf(calls),
-          like && `sounds as ${quoted(like)} does`,
+          like && `the same sound as ${quoted(like)}`,
         ];
         const at = (held) => `${game} ${type} ${id} ${held}${voice ? ` ${voice.pitch}` : ""}`;
         return {

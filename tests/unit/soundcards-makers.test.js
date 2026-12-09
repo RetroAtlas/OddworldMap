@@ -307,7 +307,7 @@ test("soundcards.json: a falling item's scraps of meat and the sticks after them
 });
 
 // the makers standing by another type's records that are the object a record of it makes, or a part
-// of it, so that a label's "it" is the card's own object
+// of it, so that a label that says "it", or names no maker, means the card's own object
 const ITSELF = [
   "AO base bomb", // a mine's, a timed mine's or a UXB's blast
   "AO elum", // the Elum its start makes
@@ -319,7 +319,8 @@ const ITSELF = [
 ];
 
 test("soundcards.json: a maker standing by another type's records names itself in its labels, but where it is the object a record of that type makes or a part of it", () => {
-  const leans = ({ label }) => /\b(it|its)\b/i.test(label);
+  const leans = ({ label }) =>
+    /\b(it|its)\b/i.test(label) || !/^(A|An|The|Abe|One|Each)\b/.test(label);
   const bare = [];
   for (const [game, types] of Object.entries(CARDS))
     for (const [maker, { stands, sounds }] of Object.entries(types)) {

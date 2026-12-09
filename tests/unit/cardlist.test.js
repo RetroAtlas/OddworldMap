@@ -52,7 +52,7 @@ test("soundcards: a card lists its sounds by group, each under a key of its game
     [
       "Humming",
       "silent in Scrabania Escape, as in the game",
-      [hum("circling", "While it circles"), hum("spelling", "As it spells a word")],
+      [hum("circling", "While it circles"), hum("spelling", "Spells a word")],
     ],
   ]);
   assert.deepEqual(listed("AO", "LCDScreen", "E1", 6), [
@@ -62,7 +62,7 @@ test("soundcards: a card lists its sounds by group, each under a key of its game
       [
         [
           "AO LCDScreen scrolling RFSNDFX",
-          "As its message scrolls in",
+          "Its message scrolls in",
           "Rupture Farms",
           "LCDScreen",
           ["heard on the map", "very quiet, as in the game"],
@@ -73,7 +73,7 @@ test("soundcards: a card lists its sounds by group, each under a key of its game
   ]);
   const tick = (id, light, effect) => [
     `AO UXB ${id} RFSNDFX`,
-    `As its ${light} light comes on`,
+    `Its ${light} light comes on`,
     null,
     effect,
     ["heard on the map"],
@@ -85,7 +85,7 @@ test("soundcards: a card lists its sounds by group, each under a key of its game
 });
 
 // an entry of a made-up catalogue
-const sound = (id) => ({ id, label: `As ${id}`, group: "Sounding", calls: [CALL] });
+const sound = (id) => ({ id, label: `${id}`, group: "Sounding", calls: [CALL] });
 
 test("soundcards: a game's library lists Abe first, then the types the map places by the sidebar's categories, each by name, a maker that stands by one type's records with no card of its own under that type's, then the makers no record places by name, an article aside, each with how many sounds it lists", () => {
   setSoundCards({
@@ -166,11 +166,11 @@ test("soundcards: a sound the game makes as it makes another says so, by the oth
   });
   const [{ sounds }] = cardList("AO", "Box", [
     sound("open", "While it stands open"),
-    sound("out", "As it opens", "open"),
+    sound("out", "Opens", "open"),
   ]);
   assert.deepEqual(
     sounds.map(({ notes }) => notes),
-    [[], ["sounds as “While it stands open” does"]],
+    [[], ["the same sound as “While it stands open”"]],
   );
   for (const game of ["AO", "AE"]) {
     const lvl = data[game].levels.find((l) =>
@@ -179,8 +179,8 @@ test("soundcards: a sound the game makes as it makes another says so, by the oth
     const path = lvl.paths.find((p) => p.tlvs.some((t) => t.name === "BirdPortal"));
     const out = cardList(game, "BirdPortal", offered(game, "BirdPortal", lvl.short, path.id))
       .flatMap((group) => group.sounds)
-      .find(({ label }) => label === "As it opens to let Abe out");
-    assert.ok(out.notes.includes("sounds as “While it stands open” does"), game);
+      .find(({ label }) => label === "Opens to let Abe out");
+    assert.ok(out.notes.includes("the same sound as “While it stands open”"), game);
   }
 });
 
@@ -245,7 +245,7 @@ test("soundcards: from every path of both games a card lists each sound it offer
 test("soundcards: a silence every sound of a group shares is said once under its heading, and one they part on beside each sound it is of, the groups and their sounds in the order offered", () => {
   const sound = (id, group, silent, map = false) => ({
     id,
-    label: "As it ticks",
+    label: "Ticks",
     group,
     map,
     calls: [CALL],
@@ -326,7 +326,7 @@ test("soundcards: a silence every sound of a group shares is said once under its
 });
 
 test("soundcards: a sound the dice now and then leave wholly silent where it is voiced says so, how often where it is one call whose pick a byte makes at a share of a small count, and another recording's button says nothing of it", () => {
-  const roar = (short, id, called = "As the Shrykull roars") => {
+  const roar = (short, id, called = "The Shrykull roars") => {
     const { lvl, path } = short ? place("AO", short, id) : { lvl: null, path: null };
     const { sounds, stands } = CARDS.AO.shrykull;
     const offer = cardSounds(sounds, INDEXES.AO, data.AO.levels, "shrykull", lvl, path, stands);
@@ -336,9 +336,9 @@ test("soundcards: a sound the dice now and then leave wholly silent where it is 
   };
   const half = "silent in Monsaic Lines one time in two, as in the game";
   assert.deepEqual(roar("L1", 3).notes, [half]);
-  assert.deepEqual(roar("L1", 3, "As the Shrykull roars over a kill").notes, [
+  assert.deepEqual(roar("L1", 3, "The Shrykull roars over a kill").notes, [
     half,
-    "sounds as “As the Shrykull roars” does",
+    "the same sound as “The Shrykull roars”",
   ]);
   assert.deepEqual([roar(null).as, roar(null).notes], ["Monsaic Lines", [half]]);
   const away = roar("R2", 1);
@@ -352,7 +352,7 @@ test("soundcards: a sound the dice now and then leave wholly silent where it is 
   };
   const world = [{ short: "AA", name: "Level A", paths: [{ id: 1, tlvs: [{ name: "Box" }] }] }];
   const notes = (...calls) => {
-    const entry = { id: "it", label: "As it sounds", group: "Sounding", calls };
+    const entry = { id: "it", label: "Sounds", group: "Sounding", calls };
     const offer = cardSounds([entry], sounds, world, "Box", world[0], world[0].paths[0]);
     return cardList("AO", "Box", offer)[0].sounds[0].notes;
   };
@@ -410,7 +410,7 @@ test("soundcards: a sound the dice now and then leave wholly silent where it is 
   };
   const entry = {
     id: "it",
-    label: "As it sounds",
+    label: "Sounds",
     group: "Sounding",
     calls: [call({ of: ["A", "Q"] })],
   };
@@ -449,8 +449,8 @@ test("soundcards: a sound whose calls take a pitch of a record's field, or one s
     pitch: field,
   };
   const entries = [
-    { id: "hello", label: "As it says hello", group: "Speaking", calls: [hello, CALL] },
-    { id: "tick", label: "As it ticks", group: "Ticking", calls: [CALL] },
+    { id: "hello", label: "Says hello", group: "Speaking", calls: [hello, CALL] },
+    { id: "tick", label: "Ticks", group: "Ticking", calls: [CALL] },
   ];
   const listed = (record, host, among = entries) =>
     cardList(
@@ -499,7 +499,7 @@ test("soundcards: a sound whose calls take a pitch of a record's field, or one s
     voiced(300, "in the voice of the Mudokon the card was opened from"),
     "a list a card opened",
   );
-  const grunt = { id: "grunt", label: "As it grunts", group: "Speaking", calls: [CALL] };
+  const grunt = { id: "grunt", label: "Grunts", group: "Speaking", calls: [CALL] };
   const [speaking] = listed(record(300), "card", [entries[0], grunt]);
   assert.deepEqual(
     [speaking[1], speaking[2].map(([, notes]) => notes)],
@@ -517,7 +517,7 @@ test("soundcards: a sound whose calls take a pitch of a record's field, or one s
   const answers = [
     {
       id: "answers",
-      label: "As it answers",
+      label: "Answers",
       group: "Speaking",
       calls: [{ ...hello, pitch: sick }],
     },
@@ -553,7 +553,7 @@ test("soundcards: a card says how long the game holds a sound and how long the c
     cardList("AO", "Box", [
       {
         id: "tick",
-        label: "As it ticks",
+        label: "Ticks",
         group: "Ticking",
         map: false,
         calls: calls.map((call) => ({ ...CALL, ...call })),
@@ -588,7 +588,7 @@ test("soundcards: a card says how long the game holds a sound and how long the c
   assert.deepEqual(listed([{}]).notes, []);
 });
 
-test("soundcards: a note that a sound sounds as another does quotes the other's label, its speech's quotes turned single", () => {
+test("soundcards: a note that a sound is the same as another quotes the other's label, its speech's quotes turned single", () => {
   const sounds = {
     levels: { AA: { bank: "BA" } },
     unbuilt: {},
@@ -597,12 +597,12 @@ test("soundcards: a note that a sound sounds as another does quotes the other's 
   const world = [{ short: "AA", name: "Level A", paths: [{ id: 1, tlvs: [{ name: "Box" }] }] }];
   const entry = (id, label, alike) => ({ id, label, group: "Ticking", alike, calls: [CALL] });
   const notes = (first) => {
-    const entries = [entry("one", first), entry("two", "As it ticks again", "one")];
+    const entries = [entry("one", first), entry("two", "Ticks again", "one")];
     const offer = cardSounds(entries, sounds, world, "Box", world[0], world[0].paths[0]);
     return cardList("AO", "Box", offer)[0].sounds[1].notes;
   };
-  assert.deepEqual(notes("As it ticks"), ["sounds as “As it ticks” does"]);
-  assert.deepEqual(notes("As it says “Tick”"), ["sounds as ‘As it says “Tick”’ does"]);
+  assert.deepEqual(notes("Ticks"), ["the same sound as “Ticks”"]);
+  assert.deepEqual(notes("Says “Tick”"), ["the same sound as ‘Says “Tick”’"]);
 });
 
 test("soundcards: no card heads two groups alike, its makers' groups beside its type's", () => {

@@ -13,17 +13,17 @@ const ask = (game, query) =>
 test("soundsearch: a query matches a sound by its label, its group, its maker's name and type and the game's words for its effects, by search's grammar, those whose label or maker's name answers it best first", () => {
   setSoundCards({
     AO: {
-      Lever: { sounds: [entry("pulled", "As it is pulled", "Clicking", "LeverPull")] },
+      Lever: { sounds: [entry("pulled", "Clunks as it is pulled", "Clicking", "LeverPull")] },
       bullet: {
         name: "Bullets",
         stands: { from: ["Slig"] },
-        sounds: [entry("hits", "As one hits", "Hitting", "Bullet1")],
+        sounds: [entry("hits", "One hits", "Hitting", "Bullet1")],
       },
-      Slig: { sounds: [entry("shoots", "As it shoots a lever", "Shooting", "SligShoot")] },
+      Slig: { sounds: [entry("shoots", "Shoots a lever", "Shooting", "SligShoot")] },
       "death bird": {
         name: "The omen",
         stands: { except: ["S1"] },
-        sounds: [entry("rises", "As it rises", "Rising", "Bird")],
+        sounds: [entry("rises", "Rises", "Rising", "Bird")],
       },
     },
   });
@@ -35,7 +35,7 @@ test("soundsearch: a query matches a sound by its label, its group, its maker's 
   assert.deepEqual(ask("AO", "bullet1"), ["bullet hits"], "by the game's word, of a maker");
   assert.deepEqual(ask("AO", "lever"), ["Lever pulled", "Slig shoots"], "a name first");
   assert.deepEqual(ask("AO", "pulled, slig"), ["Slig shoots", "Lever pulled"], "any group");
-  assert.deepEqual(ask("AO", "as hits"), ["bullet hits"], "every term of a group");
+  assert.deepEqual(ask("AO", "one hits"), ["bullet hits"], "every term of a group");
   assert.deepEqual(ask("AO", "rings"), []);
   assert.deepEqual(ask("AE", "lever"), [], "a game's own sounds alone");
   assert.equal(UNMATCHED, "No sound by that name.");
@@ -59,16 +59,13 @@ test("soundsearch: a sound of a sequence is matched by the sequence's name, and 
   setSoundCards({
     AO: {
       Mine: {
-        sounds: [
-          played("blows", "As it blows", "seq/SLIGBOMB"),
-          played("bangs", "As it bangs", "seq/GUN"),
-        ],
+        sounds: [played("blows", "Blows", "seq/SLIGBOMB"), played("bangs", "Bangs", "seq/GUN")],
       },
     },
   });
   assert.deepEqual(ask("AO", "sligbomb"), ["Mine blows"], "by its sequence's name");
   assert.deepEqual(ask("AO", "gun"), ["Mine bangs"], "and another's");
-  setSoundCards({ AO: { Mine: { sounds: [played("odd", "As it is odd", { seq: "OOPS" })] } } });
+  setSoundCards({ AO: { Mine: { sounds: [played("odd", "Odd", { seq: "OOPS" })] } } });
   assert.deepEqual(
     soundCandidates("AO"),
     [],
@@ -82,8 +79,8 @@ test("soundsearch: speech typed in double quotes, straight or curly, matches a l
     AO: {
       Lever: {
         sounds: [
-          entry("hello", "As it says “Hello”", "Speaking", "LeverPull"),
-          entry("pulled", "As it is pulled to say hello", "Clicking", "LeverPull"),
+          entry("hello", "Says “Hello”", "Speaking", "LeverPull"),
+          entry("pulled", "Pulled to say hello", "Clicking", "LeverPull"),
         ],
       },
     },
@@ -97,7 +94,7 @@ test("soundsearch: speech typed in double quotes, straight or curly, matches a l
 
 test("soundsearch: an apostrophe typed curly, as a phone's punctuation types it, matches a label's straight one", () => {
   setSoundCards({
-    AE: { Slig: { sounds: [entry("snores", "As a sleeper's Zs pop", "Sleeping", "SligSnore")] } },
+    AE: { Slig: { sounds: [entry("snores", "A sleeper's Zs pop", "Sleeping", "SligSnore")] } },
   });
   for (const query of ["sleeper's", "sleeper’s", "sleeper‘s"])
     assert.deepEqual(ask("AE", query), ["Slig snores"], query);
@@ -106,11 +103,11 @@ test("soundsearch: an apostrophe typed curly, as a phone's punctuation types it,
 
 test("soundsearch: search's hits are the sounds of the games it reaches that a query matches, those answering it best first and of those the game in hand's", () => {
   setSoundCards({
-    AO: { Lever: { sounds: [entry("pulled", "As it is pulled", "Clicking", "LeverPull")] } },
+    AO: { Lever: { sounds: [entry("pulled", "Clunks as it is pulled", "Clicking", "LeverPull")] } },
     AE: {
       Lever: {
         sounds: [
-          entry("pulled", "As it is pulled", "Clicking", "LeverPull"),
+          entry("pulled", "Clunks as it is pulled", "Clicking", "LeverPull"),
           entry("yanked", "Pulled", "Clicking", "LeverPull"),
         ],
       },

@@ -211,7 +211,7 @@ test("a sound's hit of a type the map places opens its card with the keyboard on
   page,
 }) => {
   await search(page, "ticks down");
-  await hit(page, "As it ticks down").first().click();
+  await hit(page, "Ticks down").first().click();
   await expect(page.locator("#typeCardOverlay")).toHaveClass(/open/);
   await expect(
     page.locator('#typeCard [data-sound^="AO TimedMine as-it-ticks-down"]'),
@@ -220,7 +220,7 @@ test("a sound's hit of a type the map places opens its card with the keyboard on
 
 test("Enter on a sound's hit opens its card at the sound and plays nothing", async ({ page }) => {
   await search(page, "ticks down");
-  await expect(press(page, "As it ticks down")).toBeVisible();
+  await expect(press(page, "Ticks down")).toBeVisible();
   await page.locator("#searchInput").press("Enter");
   await expect(
     page.locator('#typeCard [data-sound^="AO TimedMine as-it-ticks-down"]'),
@@ -233,7 +233,7 @@ test("a card a sound's hit opens keeps its Sounds closed for its next showing", 
   page,
 }) => {
   await search(page, "ticks down");
-  await hit(page, "As it ticks down").first().click();
+  await hit(page, "Ticks down").first().click();
   await expect(
     page.locator('#typeCard [data-sound^="AO TimedMine as-it-ticks-down"]'),
   ).toBeFocused();
@@ -249,7 +249,7 @@ test("a card a sound's hit opens keeps its Sounds open and the keyboard on the s
 }) => {
   const land = hold(page, "map_data_ae.json");
   await search(page, "ticks down", { both: false });
-  await hit(page, "As it ticks down").first().click();
+  await hit(page, "Ticks down").first().click();
   const sound = page.locator('#typeCard [data-sound^="AO TimedMine as-it-ticks-down"]');
   await expect(sound).toBeFocused();
   land();
@@ -261,13 +261,13 @@ test("a card a sound's hit opens keeps its Sounds open and the keyboard on the s
 test("a card's press plays on as search runs again behind it", async ({ page }) => {
   const land = hold(page, "map_data_ae.json");
   await search(page, "ticks down", { both: false });
-  await hit(page, "As it ticks down").first().click();
+  await hit(page, "Ticks down").first().click();
   // a sound of the card's that no row of the results is the press of
   await page.locator('#typeCard [data-sound^="AO TimedMine as-it-is-armed"]').click();
   await expect.poll(async () => (await preview(page)).sounding, POLL).toBe(1);
   land();
   await expect.poll(() => games(page), POLL).toBe(2);
-  await expect(press(page, "As it ticks down")).toBeVisible();
+  await expect(press(page, "Ticks down")).toBeVisible();
   expect(await preview(page)).toMatchObject({ cut: 0, sounding: 1 });
 });
 
@@ -276,7 +276,7 @@ test("a card a sound's hit opens keeps its Sounds as the visitor left them as a 
 }) => {
   const land = hold(page, "map_data_ae.json");
   await search(page, "ticks down", { both: false });
-  await hit(page, "As it ticks down").first().click();
+  await hit(page, "Ticks down").first().click();
   await expect(page.locator(".tc-sounds")).toHaveJSProperty("open", true);
   await page.locator(".tc-sounds > summary").click();
   await expect(page.locator(".tc-sounds")).toHaveJSProperty("open", false);
@@ -290,12 +290,12 @@ test("closing a card a sound's hit opened puts the keyboard back on the hit, tho
 }) => {
   const land = hold(page, "map_data_ae.json");
   await search(page, "ticks down", { both: false });
-  await hit(page, "As it ticks down").first().click();
+  await hit(page, "Ticks down").first().click();
   await expect(page.locator("#typeCardOverlay")).toHaveClass(/open/);
   land();
   await expect.poll(() => games(page), POLL).toBe(2);
   await page.keyboard.press("Escape");
-  await expect(hit(page, "As it ticks down").first()).toBeFocused();
+  await expect(hit(page, "Ticks down").first()).toBeFocused();
 });
 
 test("a card a sound's hit opens leaves the keyboard where the visitor took it as its list is built again", async ({
@@ -303,7 +303,7 @@ test("a card a sound's hit opens leaves the keyboard where the visitor took it a
 }) => {
   const land = hold(page, "map_data_ae.json");
   await search(page, "ticks down", { both: false });
-  await hit(page, "As it ticks down").first().click();
+  await hit(page, "Ticks down").first().click();
   await expect(
     page.locator('#typeCard [data-sound^="AO TimedMine as-it-ticks-down"]'),
   ).toBeFocused();
@@ -318,19 +318,19 @@ test("closing a library a sound's hit opened puts the keyboard back on the hit, 
 }) => {
   const land = hold(page, "map_data_ae.json");
   await search(page, "shrykull", { both: false });
-  await hit(page, "As the Shrykull zaps a foe").first().click();
+  await hit(page, "The Shrykull zaps a foe").first().click();
   await expect(page.locator("#soundLibraryOverlay")).toHaveClass(/open/);
   land();
   await expect.poll(() => games(page), POLL).toBe(2);
   await page.keyboard.press("Escape");
-  await expect(hit(page, "As the Shrykull zaps a foe").first()).toBeFocused();
+  await expect(hit(page, "The Shrykull zaps a foe").first()).toBeFocused();
 });
 
 test("closing a card whose hit search no longer lists puts the keyboard in the search box", async ({
   page,
 }) => {
   await search(page, "ticks down");
-  await hit(page, "As it ticks down").first().click();
+  await hit(page, "Ticks down").first().click();
   await expect(page.locator("#typeCardOverlay")).toHaveClass(/open/);
   await page.evaluate(() => {
     const box = document.getElementById("searchInput");
@@ -346,7 +346,7 @@ test("a sound's hit of a maker no record places opens the library with the keybo
   page,
 }) => {
   await search(page, "shrykull");
-  await hit(page, "As the Shrykull zaps a foe").first().click();
+  await hit(page, "The Shrykull zaps a foe").first().click();
   await expect(page.locator("#soundLibraryOverlay")).toHaveClass(/open/);
   await expect(page.locator('.lib-maker[data-maker="shrykull"]')).toHaveJSProperty("open", true);
   await expect(page.locator('#soundLibrary [data-sound^="AO shrykull zaps"]')).toBeFocused();
@@ -529,7 +529,7 @@ test("on a release a sound's hit offers nothing to play", async ({ page }) => {
     hash: "/#AO/R1/15/9781/786/1.00/jp",
     at: { game: "AO", level: "R1", path: 15 },
   });
-  await expect(hit(page, "As he picks something up").first()).toBeVisible();
+  await expect(hit(page, "Picks something up").first()).toBeVisible();
   await expect(
     page.locator("#searchResults .sh-sound", { hasText: "AO · Abe" }).locator(".sl-press"),
   ).toHaveCount(0);
@@ -596,7 +596,7 @@ test("a sound no level's sounds hold is listed once in search, with why none pla
   const row = page.locator("#searchResults .sh-sound").first();
   await expect(row.locator(".sl-note")).toHaveText("Called for, but no level's sounds hold it");
   await expect(row.locator(".sl-play")).toHaveCount(0);
-  expect((await row.textContent()).split("As it draws its sling").length).toBe(2);
+  expect((await row.textContent()).split("Draws its sling").length).toBe(2);
 });
 
 test("offline, search's sounds say once that they are not on this device", async ({ page }) => {
@@ -635,7 +635,7 @@ test("a card a hit opens before its sounds are in puts the keyboard on the sound
   await page.goto("/#AO/E1/1");
   await settle(page, ZONE);
   await page.locator("#searchInput").fill("ticks down");
-  await hit(page, "As it ticks down").first().click();
+  await hit(page, "Ticks down").first().click();
   await expect(page.locator(".tc-sounds > summary")).toBeFocused();
   land();
   await expect(
@@ -655,7 +655,7 @@ test("a library a hit opens before its sounds are in puts the keyboard on the so
   await page.goto("/#AO/E1/1");
   await settle(page, ZONE);
   await page.locator("#searchInput").fill("shrykull");
-  await hit(page, "As the Shrykull zaps a foe").first().click();
+  await hit(page, "The Shrykull zaps a foe").first().click();
   await expect(page.locator("#soundLibraryOverlay")).toHaveClass(/open/);
   land();
   await expect(page.locator('#soundLibrary [data-sound^="AO shrykull zaps"]')).toBeFocused();

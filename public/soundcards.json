@@ -11,7 +11,7 @@
    "sounds": [
     {
      "id": "picks-up",
-     "label": "As he picks something up",
+     "label": "Picks something up",
      "group": "Picking up",
      "levels": [
       "R1",
@@ -36,7 +36,7 @@
     },
     {
      "id": "throws",
-     "label": "As he throws",
+     "label": "Throws",
      "group": "Picking up",
      "levels": [
       "R1",
@@ -61,7 +61,7 @@
     },
     {
      "id": "into-a-well",
-     "label": "As he jumps into a well",
+     "label": "Jumps into a well",
      "group": "Wells",
      "levels": [
       "L1",
@@ -87,7 +87,7 @@
     },
     {
      "id": "out-of-a-well",
-     "label": "As he comes out of a well",
+     "label": "Comes out of a well",
      "group": "Wells",
      "levels": [
       "L1",
@@ -113,7 +113,7 @@
     },
     {
      "id": "touches-a-song-stone",
-     "label": "As he touches a bell song stone",
+     "label": "Touches a bell song stone",
      "group": "Stones",
      "levels": [
       "L1",
@@ -134,7 +134,7 @@
     },
     {
      "id": "leaves-a-stone",
-     "label": "As a stone's vision lets him go",
+     "label": "A stone's vision lets him go",
      "group": "Stones",
      "levels": [
       "R1",
@@ -157,7 +157,7 @@
     },
     {
      "id": "touches-a-hand-stone",
-     "label": "As he touches a hand stone",
+     "label": "Touches a hand stone",
      "group": "Stones",
      "levels": [
       "R1",
@@ -188,7 +188,7 @@
     },
     {
      "id": "chant-finds",
-     "label": "As his chant finds a mind",
+     "label": "His chant finds a mind",
      "group": "Chanting",
      "levels": [
       "R1",
@@ -214,7 +214,7 @@
     },
     {
      "id": "takes-over",
-     "label": "As he takes over a mind",
+     "label": "Takes over a mind",
      "group": "Chanting",
      "levels": [
       "R1",
@@ -240,7 +240,7 @@
     },
     {
      "id": "power-pulses",
-     "label": "As a power he holds pulses",
+     "label": "A power he holds pulses",
      "group": "Chanting",
      "levels": [
       "L1",
@@ -261,7 +261,7 @@
     },
     {
      "id": "chants",
-     "label": "As he chants",
+     "label": "Chants",
      "group": "Chanting",
      "calls": [
       {
@@ -275,7 +275,7 @@
     },
     {
      "id": "grabs-a-ring",
-     "label": "As he grabs a ring to pull",
+     "label": "Grabs a ring to pull",
      "group": "Pulling",
      "levels": [
       "R1",
@@ -297,7 +297,7 @@
     },
     {
      "id": "doves-gather",
-     "label": "As doves gather to bring him back",
+     "label": "Doves gather to bring him back",
      "group": "Coming back",
      "calls": [
       {
@@ -311,7 +311,7 @@
     },
     {
      "id": "comes-back",
-     "label": "As he comes back to life",
+     "label": "Comes back to life",
      "group": "Coming back",
      "calls": [
       {
@@ -325,7 +325,7 @@
     },
     {
      "id": "gas-starts",
-     "label": "As he starts to gasp in gas",
+     "label": "Starts to gasp in gas",
      "group": "Dying",
      "levels": [
       "R6"
@@ -342,7 +342,7 @@
     },
     {
      "id": "gas-chokes",
-     "label": "As he gasps in gas",
+     "label": "Gasps in gas",
      "group": "Dying",
      "levels": [
       "R6"
@@ -359,7 +359,7 @@
     },
     {
      "id": "gas-last",
-     "label": "As he gasps his last in gas",
+     "label": "Gasps his last in gas",
      "group": "Dying",
      "levels": [
       "R6"
@@ -376,7 +376,7 @@
     },
     {
      "id": "shot",
-     "label": "As a bullet hits him",
+     "label": "A bullet hits him",
      "group": "Dying",
      "calls": [
       {
@@ -436,7 +436,7 @@
     },
     {
      "id": "screams-shot",
-     "label": "As he screams, shot down",
+     "label": "Screams, shot down",
      "group": "Dying",
      "calls": [
       {
@@ -451,7 +451,7 @@
     },
     {
      "id": "falls-to-his-death",
-     "label": "As he falls to his death",
+     "label": "Falls to his death",
      "group": "Dying",
      "alike": "screams-shot",
      "calls": [
@@ -467,7 +467,7 @@
     },
     {
      "id": "killed-by-a-bat",
-     "label": "As a bat's bite kills him",
+     "label": "A bat's bite kills him",
      "group": "Dying",
      "levels": [
       "E1",
@@ -503,7 +503,7 @@
     },
     {
      "id": "stung-to-death",
-     "label": "As a swarm stings him to death",
+     "label": "A swarm stings him to death",
      "group": "Dying",
      "levels": [
       "F1",
@@ -539,7 +539,7 @@
     },
     {
      "id": "gas-knees",
-     "label": "As his knees hit the floor in gas",
+     "label": "His knees hit the floor in gas",
      "group": "Dying",
      "levels": [
       "R6"
@@ -563,7 +563,7 @@
     },
     {
      "id": "gas-falls",
-     "label": "As he falls flat in gas",
+     "label": "Falls flat in gas",
      "group": "Dying",
      "levels": [
       "R6"
@@ -588,7 +588,7 @@
     },
     {
      "id": "gas-rests",
-     "label": "As he comes to rest in gas",
+     "label": "Comes to rest in gas",
      "group": "Dying",
      "levels": [
       "R6"
@@ -613,7 +613,7 @@
     },
     {
      "id": "crushed",
-     "label": "As a falling rock crushes him",
+     "label": "A falling rock crushes him",
      "group": "Dying",
      "levels": [
       "L1",
@@ -665,7 +665,7 @@
     },
     {
      "id": "crushed-in-the-factory",
-     "label": "As falling meat crushes him",
+     "label": "Falling meat crushes him",
      "group": "Dying",
      "levels": [
       "R1",
@@ -714,7 +714,7 @@
     },
     {
      "id": "mauled",
-     "label": "As a beast mauls him",
+     "label": "A beast mauls him",
      "group": "Dying",
      "levels": [
       "E1",
@@ -775,7 +775,7 @@
     },
     {
      "id": "mauled-in-the-factory",
-     "label": "As a beast mauls him in the factory",
+     "label": "A beast mauls him in the factory",
      "group": "Dying",
      "levels": [
       "R2"
@@ -830,7 +830,7 @@
     },
     {
      "id": "long-drop",
-     "label": "As he lands at the foot of a long drop",
+     "label": "Lands at the foot of a long drop",
      "group": "Dying",
      "calls": [
       {
@@ -852,7 +852,7 @@
     },
     {
      "id": "hits-the-bottom-of-a-pit",
-     "label": "As he hits the bottom of a pit",
+     "label": "Hits the bottom of a pit",
      "group": "Dying",
      "calls": [
       {
@@ -867,7 +867,7 @@
     },
     {
      "id": "says-oops",
-     "label": "As he says “Oops” at an electric wall",
+     "label": "Says “Oops” at an electric wall",
      "group": "Dying",
      "calls": [
       {
@@ -889,7 +889,7 @@
     },
     {
      "id": "stung",
-     "label": "As a swarm stings him, crying out",
+     "label": "A swarm stings him, crying out",
      "group": "Dying",
      "levels": [
       "F1",
@@ -1025,7 +1025,7 @@
     },
     {
      "id": "stung-struggling",
-     "label": "As a swarm stings him, struggling",
+     "label": "A swarm stings him, struggling",
      "group": "Dying",
      "levels": [
       "F1",
@@ -1161,7 +1161,7 @@
     },
     {
      "id": "onto-the-elum",
-     "label": "As he climbs onto the Elum",
+     "label": "Climbs onto the Elum",
      "group": "Moving",
      "calls": [
       {
@@ -1196,7 +1196,7 @@
     },
     {
      "id": "off-the-elum",
-     "label": "As he climbs off the Elum",
+     "label": "Climbs off the Elum",
      "group": "Moving",
      "calls": [
       {
@@ -1217,7 +1217,7 @@
     },
     {
      "id": "walks",
-     "label": "As he walks",
+     "label": "Walks",
      "group": "Moving",
      "calls": [
       {
@@ -1247,7 +1247,7 @@
     },
     {
      "id": "runs",
-     "label": "As he runs",
+     "label": "Runs",
      "group": "Moving",
      "calls": [
       {
@@ -1277,7 +1277,7 @@
     },
     {
      "id": "sneaks",
-     "label": "As he sneaks",
+     "label": "Sneaks",
      "group": "Moving",
      "calls": [
       {
@@ -1298,7 +1298,7 @@
     },
     {
      "id": "skids-to-a-stop",
-     "label": "As a step ends his skid to a stop",
+     "label": "A step ends his skid to a stop",
      "group": "Moving",
      "calls": [
       {
@@ -1319,7 +1319,7 @@
     },
     {
      "id": "skids-round",
-     "label": "As he skids from a run",
+     "label": "Skids from a run",
      "group": "Moving",
      "calls": [
       {
@@ -1340,7 +1340,7 @@
     },
     {
      "id": "turns",
-     "label": "As he turns around",
+     "label": "Turns around",
      "group": "Moving",
      "calls": [
       {
@@ -1361,7 +1361,7 @@
     },
     {
      "id": "leaps",
-     "label": "As he leaps from a run",
+     "label": "Leaps from a run",
      "group": "Moving",
      "alike": "turns",
      "calls": [
@@ -1383,7 +1383,7 @@
     },
     {
      "id": "lands-from-a-leap",
-     "label": "As he lands from a running leap",
+     "label": "Lands from a running leap",
      "group": "Moving",
      "calls": [
       {
@@ -1404,7 +1404,7 @@
     },
     {
      "id": "lands-after-a-fall",
-     "label": "As he lands after a fall",
+     "label": "Lands after a fall",
      "group": "Moving",
      "calls": [
       {
@@ -1436,7 +1436,7 @@
     },
     {
      "id": "lands",
-     "label": "As he lands from a jump",
+     "label": "Lands from a jump",
      "group": "Moving",
      "alike": "lands-from-a-leap",
      "calls": [
@@ -1458,7 +1458,7 @@
     },
     {
      "id": "rolls",
-     "label": "As he rolls",
+     "label": "Rolls",
      "group": "Moving",
      "calls": [
       {
@@ -1479,7 +1479,7 @@
     },
     {
      "id": "catches-a-ledge",
-     "label": "As he catches hold of a ledge",
+     "label": "Catches hold of a ledge",
      "group": "Moving",
      "calls": [
       {
@@ -1509,7 +1509,7 @@
     },
     {
      "id": "teeters",
-     "label": "As he teeters on a ledge",
+     "label": "Teeters on a ledge",
      "group": "Moving",
      "alike": "catches-a-ledge",
      "calls": [
@@ -1540,7 +1540,7 @@
     },
     {
      "id": "grunts-teetering",
-     "label": "As he grunts, teetering on a ledge",
+     "label": "Grunts, teetering on a ledge",
      "group": "Moving",
      "calls": [
       {
@@ -1559,7 +1559,7 @@
     },
     {
      "id": "heaves-up",
-     "label": "As he heaves himself up a ledge",
+     "label": "Heaves himself up a ledge",
      "group": "Moving",
      "calls": [
       {
@@ -1580,7 +1580,7 @@
     },
     {
      "id": "climbs-up",
-     "label": "As he climbs up onto a ledge",
+     "label": "Climbs up onto a ledge",
      "group": "Moving",
      "alike": "turns",
      "calls": [
@@ -1602,7 +1602,7 @@
     },
     {
      "id": "pushes-a-wall",
-     "label": "As he pushes against a wall",
+     "label": "Pushes against a wall",
      "group": "Moving",
      "alike": "heaves-up",
      "calls": [
@@ -1627,7 +1627,7 @@
     },
     {
      "id": "reaches-for-the-elum",
-     "label": "As he reaches up to the Elum",
+     "label": "Reaches up to the Elum",
      "group": "Moving",
      "levels": [
       "F1",
@@ -1648,7 +1648,7 @@
     },
     {
      "id": "heaves-onto-the-elum",
-     "label": "As he heaves himself up the Elum",
+     "label": "Heaves himself up the Elum",
      "group": "Moving",
      "levels": [
       "F1",
@@ -1674,7 +1674,7 @@
     },
     {
      "id": "takes-his-seat",
-     "label": "As the Elum takes his weight",
+     "label": "The Elum takes his weight",
      "group": "Moving",
      "levels": [
       "F1",
@@ -1699,7 +1699,7 @@
     },
     {
      "id": "settles-on-the-elum",
-     "label": "As he settles on the Elum",
+     "label": "Settles on the Elum",
      "group": "Moving",
      "levels": [
       "F1",
@@ -1724,7 +1724,7 @@
     },
     {
      "id": "swings-off-the-elum",
-     "label": "As he swings off the Elum",
+     "label": "Swings off the Elum",
      "group": "Moving",
      "levels": [
       "F1",
@@ -1746,7 +1746,7 @@
     },
     {
      "id": "heaves-off-the-elum",
-     "label": "As he heaves himself off the Elum",
+     "label": "Heaves himself off the Elum",
      "group": "Moving",
      "levels": [
       "F1",
@@ -1772,7 +1772,7 @@
     },
     {
      "id": "drops-off-the-elum",
-     "label": "As he drops off the Elum",
+     "label": "Drops off the Elum",
      "group": "Moving",
      "levels": [
       "F1",
@@ -1798,7 +1798,7 @@
     },
     {
      "id": "knocked-back",
-     "label": "As he is knocked back",
+     "label": "Knocked back",
      "group": "Moving",
      "levels": [
       "E1",
@@ -1856,7 +1856,7 @@
     },
     {
      "id": "knocked-back-in-the-factory",
-     "label": "As he is knocked back in the factory",
+     "label": "Knocked back in the factory",
      "group": "Moving",
      "levels": [
       "R1",
@@ -1908,7 +1908,7 @@
     },
     {
      "id": "lands-knocked-back",
-     "label": "As he lands, knocked back",
+     "label": "Lands, knocked back",
      "group": "Moving",
      "levels": [
       "R1",
@@ -1935,7 +1935,7 @@
     },
     {
      "id": "hops-into-a-bell",
-     "label": "As he hops into a bell",
+     "label": "Hops into a bell",
      "group": "Moving",
      "levels": [
       "F1",
@@ -1993,7 +1993,7 @@
     },
     {
      "id": "leaps-into-a-bell",
-     "label": "As he leaps into a bell",
+     "label": "Leaps into a bell",
      "group": "Moving",
      "levels": [
       "F1",
@@ -2051,7 +2051,7 @@
     },
     {
      "id": "says-hello",
-     "label": "As he says “Hello”",
+     "label": "Says “Hello”",
      "group": "Speaking",
      "calls": [
       {
@@ -2066,7 +2066,7 @@
     },
     {
      "id": "says-follow-me",
-     "label": "As he says “Follow me”",
+     "label": "Says “Follow me”",
      "group": "Speaking",
      "calls": [
       {
@@ -2081,7 +2081,7 @@
     },
     {
      "id": "says-wait",
-     "label": "As he says “Wait”",
+     "label": "Says “Wait”",
      "group": "Speaking",
      "calls": [
       {
@@ -2096,7 +2096,7 @@
     },
     {
      "id": "speaks-angrily",
-     "label": "As he speaks angrily",
+     "label": "Speaks angrily",
      "group": "Speaking",
      "calls": [
       {
@@ -2111,7 +2111,7 @@
     },
     {
      "id": "laughs",
-     "label": "As he laughs",
+     "label": "Laughs",
      "group": "Speaking",
      "levels": [
       "R1",
@@ -2141,7 +2141,7 @@
     },
     {
      "id": "laughs-back-home",
-     "label": "As he laughs, back at Rupture Farms",
+     "label": "Laughs, back at Rupture Farms",
      "group": "Speaking",
      "levels": [
       "R2",
@@ -2163,7 +2163,7 @@
     },
     {
      "id": "farts",
-     "label": "As he farts",
+     "label": "Farts",
      "group": "Speaking",
      "calls": [
       {
@@ -2187,7 +2187,7 @@
     },
     {
      "id": "says-oops-as-another-dies",
-     "label": "As he says “Oops” as another dies",
+     "label": "Says “Oops” as another dies",
      "group": "Speaking",
      "levels": [
       "R1",
@@ -2215,7 +2215,7 @@
     },
     {
      "id": "shrugs",
-     "label": "As he shrugs",
+     "label": "Shrugs",
      "group": "Speaking",
      "calls": [
       {
@@ -2230,7 +2230,7 @@
     },
     {
      "id": "whistles",
-     "label": "As he whistles high",
+     "label": "Whistles high",
      "group": "Speaking",
      "calls": [
       {
@@ -2246,7 +2246,7 @@
     },
     {
      "id": "whistles-low",
-     "label": "As he whistles low",
+     "label": "Whistles low",
      "group": "Speaking",
      "calls": [
       {
@@ -2262,7 +2262,7 @@
     },
     {
      "id": "creatures-vanish",
-     "label": "As creatures vanish in purple light",
+     "label": "Creatures vanish in purple light",
      "group": "Changing screens",
      "levels": [
       "R1",
@@ -2358,7 +2358,7 @@
     },
     {
      "id": "as-it-squeaks",
-     "label": "As it squeaks",
+     "label": "Squeaks",
      "group": "Calling",
      "calls": [
       {
@@ -2375,7 +2375,7 @@
    "sounds": [
     {
      "id": "as-it-strikes-the-bell",
-     "label": "As it strikes the bell",
+     "label": "Strikes the bell",
      "group": "Striking",
      "calls": [
       {
@@ -2406,7 +2406,7 @@
    "sounds": [
     {
      "id": "whistles-its-song",
-     "label": "As it whistles high in its song",
+     "label": "Whistles high in its song",
      "group": "Singing",
      "record": {
       "type": 0
@@ -2424,7 +2424,7 @@
     },
     {
      "id": "whistles-its-song-low",
-     "label": "As it whistles low in its song",
+     "label": "Whistles low in its song",
      "group": "Singing",
      "record": {
       "type": 0
@@ -2442,7 +2442,7 @@
     },
     {
      "id": "farts-in-its-song",
-     "label": "As it farts in its song",
+     "label": "Farts in its song",
      "group": "Singing",
      "record": {
       "type": 0
@@ -2460,7 +2460,7 @@
     },
     {
      "id": "chimes-low",
-     "label": "As it chimes low in its song",
+     "label": "Chimes low in its song",
      "group": "Singing",
      "record": {
       "type": 1
@@ -2477,7 +2477,7 @@
     },
     {
      "id": "chimes-in-the-middle",
-     "label": "As it chimes in the middle of its song",
+     "label": "Chimes in the middle of its song",
      "group": "Singing",
      "record": {
       "type": 1
@@ -2494,7 +2494,7 @@
     },
     {
      "id": "chimes-high",
-     "label": "As it chimes high in its song",
+     "label": "Chimes high in its song",
      "group": "Singing",
      "record": {
       "type": 1
@@ -2515,7 +2515,7 @@
    "sounds": [
     {
      "id": "as-its-doves-coo-while-it-waits",
-     "label": "As its doves coo while it waits",
+     "label": "Its doves coo while it waits",
      "group": "Doves",
      "calls": [
       {
@@ -2529,7 +2529,7 @@
     },
     {
      "id": "as-its-doves-take-flight",
-     "label": "As its doves take flight",
+     "label": "Its doves take flight",
      "group": "Doves",
      "calls": [
       {
@@ -2543,7 +2543,7 @@
     },
     {
      "id": "as-it-sparks",
-     "label": "As it sparks",
+     "label": "Sparks",
      "group": "Portal",
      "calls": [
       {
@@ -2560,7 +2560,7 @@
     },
     {
      "id": "as-it-closes-behind",
-     "label": "As it closes behind Abe",
+     "label": "Closes behind Abe",
      "group": "Portal",
      "calls": [
       {
@@ -2574,7 +2574,7 @@
     },
     {
      "id": "as-abe-or-the-last-leaps-in",
-     "label": "As Abe or the last rescued leaps into it",
+     "label": "Abe or the last rescued leaps into it",
      "group": "Portal",
      "calls": [
       {
@@ -2588,7 +2588,7 @@
     },
     {
      "id": "as-it-opens",
-     "label": "As it opens",
+     "label": "Opens",
      "group": "Portal",
      "calls": [
       {
@@ -2625,7 +2625,7 @@
     },
     {
      "id": "as-it-opens-to-let-abe-out",
-     "label": "As it opens to let Abe out",
+     "label": "Opens to let Abe out",
      "group": "Portal",
      "alike": "while-it-stands-open",
      "calls": [
@@ -2645,7 +2645,7 @@
    "sounds": [
     {
      "id": "as-its-button-lights",
-     "label": "As its button lights",
+     "label": "Its button lights",
      "group": "Ticking",
      "calls": [
       {
@@ -2659,7 +2659,7 @@
     },
     {
      "id": "drops-a-grenade",
-     "label": "As it drops a grenade",
+     "label": "Drops a grenade",
      "group": "Dropping",
      "calls": [
       {
@@ -2673,7 +2673,7 @@
     },
     {
      "id": "pops-with-none",
-     "label": "As it pops with no grenade to give",
+     "label": "Pops with no grenade to give",
      "group": "Dropping",
      "calls": [
       {
@@ -2691,7 +2691,7 @@
    "sounds": [
     {
      "id": "as-abe-lets-go-of-it",
-     "label": "As Abe lets go of it",
+     "label": "Abe lets go of it",
      "group": "Possession",
      "calls": [
       {
@@ -2705,7 +2705,7 @@
     },
     {
      "id": "when-the-tune-is-wrong",
-     "label": "When the tune is wrong",
+     "label": "The tune is wrong",
      "group": "Bells",
      "calls": [
       {
@@ -2741,7 +2741,7 @@
    "sounds": [
     {
      "id": "as-it-opens-or-shuts",
-     "label": "As it opens or shuts",
+     "label": "Opens or shuts",
      "group": "Opening",
      "record": {
       "start_state": 0,
@@ -2770,7 +2770,7 @@
     },
     {
      "id": "as-one-that-starts-shut-opens-or-shuts",
-     "label": "As a shut or background one moves",
+     "label": "A shut or background one moves",
      "group": "Opening",
      "record": [
       {
@@ -2806,7 +2806,7 @@
     },
     {
      "id": "as-it-opens-or-shuts-with-a-shot",
-     "label": "As it opens or shuts with a shot",
+     "label": "Opens or shuts with a shot",
      "group": "Opening",
      "record": {
       "scale": 0
@@ -2842,7 +2842,7 @@
     },
     {
      "id": "as-it-opens-or-shuts-with-a-shot-in-the-background",
-     "label": "As a background one moves with a shot",
+     "label": "A background one moves with a shot",
      "group": "Opening",
      "record": {
       "scale": 1
@@ -2920,7 +2920,7 @@
    "sounds": [
     {
      "id": "as-the-flock-flies-off",
-     "label": "As the flock flies off",
+     "label": "The flock flies off",
      "group": "Doves",
      "calls": [
       {
@@ -2934,7 +2934,7 @@
     },
     {
      "id": "as-its-flock-coos",
-     "label": "As its flock coos",
+     "label": "Its flock coos",
      "group": "Doves",
      "calls": [
       {
@@ -2952,7 +2952,7 @@
    "sounds": [
     {
      "id": "as-it-sparks",
-     "label": "As it sparks",
+     "label": "Sparks",
      "group": "Electricity",
      "calls": [
       {
@@ -2969,7 +2969,7 @@
     },
     {
      "id": "as-something-comes-near",
-     "label": "As something comes near",
+     "label": "Something comes near",
      "group": "Electricity",
      "calls": [
       {
@@ -2986,7 +2986,7 @@
     },
     {
      "id": "as-it-zaps-what-touches-it",
-     "label": "As it zaps what touches it",
+     "label": "Zaps what touches it",
      "group": "Electricity",
      "calls": [
       {
@@ -3043,7 +3043,7 @@
     },
     {
      "id": "as-it-starts-to-fall",
-     "label": "As it starts to fall",
+     "label": "Starts to fall",
      "group": "Falling",
      "calls": [
       {
@@ -3057,7 +3057,7 @@
     },
     {
      "id": "as-it-falls-near-abe",
-     "label": "As it falls near Abe",
+     "label": "Falls near Abe",
      "group": "Falling",
      "calls": [
       {
@@ -3071,7 +3071,7 @@
     },
     {
      "id": "as-it-smashes",
-     "label": "As it smashes",
+     "label": "Smashes",
      "group": "Falling",
      "levels": [
       "R1",
@@ -3096,7 +3096,7 @@
     },
     {
      "id": "as-it-lands",
-     "label": "As it lands",
+     "label": "Lands",
      "group": "Falling",
      "except": [
       "R1",
@@ -3121,7 +3121,7 @@
     },
     {
      "id": "as-it-smashes-out-of-view",
-     "label": "As it smashes out of view",
+     "label": "Smashes out of view",
      "group": "Falling",
      "levels": [
       "R1",
@@ -3165,7 +3165,7 @@
    "sounds": [
     {
      "id": "as-it-is-lit",
-     "label": "As it is lit",
+     "label": "Lit",
      "group": "Burning",
      "calls": [
       {
@@ -3205,7 +3205,7 @@
    "sounds": [
     {
      "id": "as-it-is-stepped-on",
-     "label": "As it is stepped on",
+     "label": "Stepped on",
      "group": "Switching",
      "calls": [
       {
@@ -3223,7 +3223,7 @@
    "sounds": [
     {
      "id": "as-it-lets-out-gas",
-     "label": "As it lets out gas",
+     "label": "Lets out gas",
      "group": "Gas",
      "calls": [
       {
@@ -3249,7 +3249,7 @@
    "sounds": [
     {
      "id": "says-a-line",
-     "label": "As it says a line",
+     "label": "Says a line",
      "group": "Speaking",
      "calls": [
       {
@@ -3274,7 +3274,7 @@
     },
     {
      "id": "says-another-line",
-     "label": "As it says another line",
+     "label": "Says another line",
      "group": "Speaking",
      "calls": [
       {
@@ -3299,7 +3299,7 @@
     },
     {
      "id": "says-a-third-line",
-     "label": "As it says a third line",
+     "label": "Says a third line",
      "group": "Speaking",
      "calls": [
       {
@@ -3324,7 +3324,7 @@
     },
     {
      "id": "says-a-fourth-line",
-     "label": "As it says a fourth line",
+     "label": "Says a fourth line",
      "group": "Speaking",
      "calls": [
       {
@@ -3349,7 +3349,7 @@
     },
     {
      "id": "laughs",
-     "label": "As it laughs",
+     "label": "Laughs",
      "group": "Speaking",
      "calls": [
       {
@@ -3455,7 +3455,7 @@
     },
     {
      "id": "spelling",
-     "label": "As it spells a word",
+     "label": "Spells a word",
      "group": "Humming",
      "map": true,
      "calls": [
@@ -3483,7 +3483,7 @@
    "sounds": [
     {
      "id": "as-it-lands",
-     "label": "As it lands",
+     "label": "Lands",
      "group": "Falling",
      "calls": [
       {
@@ -3515,7 +3515,7 @@
     },
     {
      "id": "drips",
-     "label": "As it drips",
+     "label": "Drips",
      "group": "Dripping",
      "calls": [
       {
@@ -3536,7 +3536,7 @@
    "sounds": [
     {
      "id": "scrolling",
-     "label": "As its message scrolls in",
+     "label": "Its message scrolls in",
      "group": "Ticking",
      "map": true,
      "quiet": true,
@@ -3556,7 +3556,7 @@
    "sounds": [
     {
      "id": "glows-for-a-creature",
-     "label": "As it lights up for a possessed creature",
+     "label": "Lights up for a possessed creature",
      "group": "Lighting up",
      "record": {
       "type": 3
@@ -3578,7 +3578,7 @@
    "sounds": [
     {
      "id": "as-it-stops",
-     "label": "As it stops",
+     "label": "Stops",
      "group": "Moving",
      "calls": [
       {
@@ -3602,7 +3602,7 @@
     },
     {
      "id": "as-its-wheel-turns",
-     "label": "As its wheel turns",
+     "label": "Its wheel turns",
      "group": "Moving",
      "calls": [
       {
@@ -3623,7 +3623,7 @@
    "sounds": [
     {
      "id": "as-it-swings-after-a-hit",
-     "label": "As it swings after a hit",
+     "label": "Swings after a hit",
      "group": "Swinging",
      "calls": [
       {
@@ -3643,7 +3643,7 @@
     },
     {
      "id": "as-it-is-hit",
-     "label": "As it is hit",
+     "label": "Hit",
      "group": "Swinging",
      "calls": [
       {
@@ -3678,7 +3678,7 @@
    "sounds": [
     {
      "id": "as-it-grinds-something",
-     "label": "As it grinds something",
+     "label": "Grinds something",
      "group": "Grinding",
      "calls": [
       {
@@ -3727,7 +3727,7 @@
     },
     {
      "id": "as-it-swings-down",
-     "label": "As it swings down",
+     "label": "Swings down",
      "group": "Motor",
      "calls": [
       {
@@ -3741,7 +3741,7 @@
     },
     {
      "id": "as-it-swings-up",
-     "label": "As it swings up",
+     "label": "Swings up",
      "group": "Motor",
      "calls": [
       {
@@ -3807,7 +3807,7 @@
    "sounds": [
     {
      "id": "flashing",
-     "label": "As its light flashes",
+     "label": "Its light flashes",
      "group": "Ticking",
      "map": true,
      "calls": [
@@ -3826,7 +3826,7 @@
    "sounds": [
     {
      "id": "laser-stop",
-     "label": "As its laser stops at an end",
+     "label": "Its laser stops at an end",
      "group": "Blipping",
      "map": true,
      "calls": [
@@ -3855,7 +3855,7 @@
     },
     {
      "id": "abe-says-oops",
-     "label": "As Abe says “Oops” as it spots him",
+     "label": "Abe says “Oops” as it spots him",
      "group": "Beam",
      "calls": [
       {
@@ -3875,7 +3875,7 @@
    "sounds": [
     {
      "id": "as-it-is-set-off",
-     "label": "As it is set off",
+     "label": "Set off",
      "group": "Ticking",
      "calls": [
       {
@@ -3889,7 +3889,7 @@
     },
     {
      "id": "as-it-hums",
-     "label": "As it hums",
+     "label": "Hums",
      "group": "Humming",
      "calls": [
       {
@@ -3904,7 +3904,7 @@
     },
     {
      "id": "as-it-hums-while-it-waits",
-     "label": "As it hums while it waits",
+     "label": "Hums while it waits",
      "group": "Humming",
      "calls": [
       {
@@ -3923,7 +3923,7 @@
    "sounds": [
     {
      "id": "as-it-leaps-into-a-bird-portal",
-     "label": "As it leaps into a bird portal",
+     "label": "Leaps into a bird portal",
      "group": "Possession",
      "calls": [
       {
@@ -4017,7 +4017,7 @@
     },
     {
      "id": "falls-to-its-death",
-     "label": "As it falls to its death",
+     "label": "Falls to its death",
      "group": "Dying",
      "calls": [
       {
@@ -4032,7 +4032,7 @@
     },
     {
      "id": "cries-hurt",
-     "label": "As it cries out, hurt",
+     "label": "Cries out, hurt",
      "group": "Dying",
      "calls": [
       {
@@ -4315,7 +4315,7 @@
     },
     {
      "id": "struggles-hurt",
-     "label": "As it struggles, hurt",
+     "label": "Struggles, hurt",
      "group": "Dying",
      "calls": [
       {
@@ -4598,7 +4598,7 @@
     },
     {
      "id": "falls-dead",
-     "label": "As it falls dead",
+     "label": "Falls dead",
      "group": "Dying",
      "levels": [
       "E1",
@@ -4626,7 +4626,7 @@
     },
     {
      "id": "falls-dead-in-rupture-farms",
-     "label": "As it falls dead in the factory",
+     "label": "Falls dead in the factory",
      "group": "Dying",
      "levels": [
       "R1",
@@ -4653,7 +4653,7 @@
     },
     {
      "id": "hits-the-floor-dead",
-     "label": "As it hits the floor, dead",
+     "label": "Hits the floor, dead",
      "group": "Dying",
      "levels": [
       "R1",
@@ -4681,7 +4681,7 @@
     },
     {
      "id": "screams-at-an-electric-wall",
-     "label": "As it screams at an electric wall",
+     "label": "Screams at an electric wall",
      "group": "Dying",
      "calls": [
       {
@@ -4696,7 +4696,7 @@
     },
     {
      "id": "crushed",
-     "label": "As a falling rock crushes it",
+     "label": "A falling rock crushes it",
      "group": "Dying",
      "calls": [
       {
@@ -4720,7 +4720,7 @@
     },
     {
      "id": "stung-to-death",
-     "label": "As a swarm stings it to death",
+     "label": "A swarm stings it to death",
      "group": "Dying",
      "calls": [
       {
@@ -4752,7 +4752,7 @@
     },
     {
      "id": "cries-stung",
-     "label": "As it cries out, stung",
+     "label": "Cries out, stung",
      "group": "Dying",
      "calls": [
       {
@@ -5032,7 +5032,7 @@
     },
     {
      "id": "struggles-stung",
-     "label": "As it struggles, stung",
+     "label": "Struggles, stung",
      "group": "Dying",
      "calls": [
       {
@@ -5312,7 +5312,7 @@
     },
     {
      "id": "hits-the-bottom-of-a-pit",
-     "label": "As it hits the bottom of a pit",
+     "label": "Hits the bottom of a pit",
      "group": "Dying",
      "calls": [
       {
@@ -5327,7 +5327,7 @@
     },
     {
      "id": "its-footsteps",
-     "label": "As it walks",
+     "label": "Walks",
      "group": "Moving",
      "calls": [
       {
@@ -5357,7 +5357,7 @@
     },
     {
      "id": "runs",
-     "label": "As it runs",
+     "label": "Runs",
      "group": "Moving",
      "calls": [
       {
@@ -5387,7 +5387,7 @@
     },
     {
      "id": "skids",
-     "label": "As it skids from a run",
+     "label": "Skids from a run",
      "group": "Moving",
      "calls": [
       {
@@ -5408,7 +5408,7 @@
     },
     {
      "id": "sneaks",
-     "label": "As it sneaks",
+     "label": "Sneaks",
      "group": "Moving",
      "calls": [
       {
@@ -5429,7 +5429,7 @@
     },
     {
      "id": "turns",
-     "label": "As it turns around",
+     "label": "Turns around",
      "group": "Moving",
      "calls": [
       {
@@ -5450,7 +5450,7 @@
     },
     {
      "id": "leaps",
-     "label": "As it leaps from a run",
+     "label": "Leaps from a run",
      "group": "Moving",
      "alike": "turns",
      "calls": [
@@ -5472,7 +5472,7 @@
     },
     {
      "id": "lands",
-     "label": "As it lands from a jump",
+     "label": "Lands from a jump",
      "group": "Moving",
      "calls": [
       {
@@ -5493,7 +5493,7 @@
     },
     {
      "id": "lands-after-a-fall",
-     "label": "As it lands after a fall",
+     "label": "Lands after a fall",
      "group": "Moving",
      "calls": [
       {
@@ -5525,7 +5525,7 @@
     },
     {
      "id": "knocked-back",
-     "label": "As it is knocked back",
+     "label": "Knocked back",
      "group": "Moving",
      "levels": [
       "E1",
@@ -5552,7 +5552,7 @@
     },
     {
      "id": "knocked-back-in-rupture-farms",
-     "label": "As it is knocked back in the factory",
+     "label": "Knocked back in the factory",
      "group": "Moving",
      "levels": [
       "R1",
@@ -5579,7 +5579,7 @@
     },
     {
      "id": "lands-knocked-back",
-     "label": "As it lands, knocked back",
+     "label": "Lands, knocked back",
      "group": "Moving",
      "levels": [
       "R1",
@@ -5621,7 +5621,7 @@
     },
     {
      "id": "says-hello",
-     "label": "As it says “Hello” to Abe",
+     "label": "Says “Hello” to Abe",
      "group": "Speaking",
      "calls": [
       {
@@ -5639,7 +5639,7 @@
     },
     {
      "id": "says-hello-back",
-     "label": "As it says “Hello” back",
+     "label": "Says “Hello” back",
      "group": "Speaking",
      "alike": "says-hello",
      "calls": [
@@ -5658,7 +5658,7 @@
     },
     {
      "id": "says-okay",
-     "label": "As it says “Okay”",
+     "label": "Says “Okay”",
      "group": "Speaking",
      "calls": [
       {
@@ -5676,7 +5676,7 @@
     },
     {
      "id": "refuses",
-     "label": "As it refuses",
+     "label": "Refuses",
      "group": "Speaking",
      "calls": [
       {
@@ -5694,7 +5694,7 @@
     },
     {
      "id": "laughs-at-abe",
-     "label": "As it laughs at Abe knocked down",
+     "label": "Laughs at Abe knocked down",
      "group": "Speaking",
      "calls": [
       {
@@ -5712,7 +5712,7 @@
     },
     {
      "id": "laughs-at-a-fart",
-     "label": "As it laughs at a fart",
+     "label": "Laughs at a fart",
      "group": "Speaking",
      "calls": [
       {
@@ -5730,7 +5730,7 @@
     },
     {
      "id": "shrugs",
-     "label": "As it shrugs at Abe's anger",
+     "label": "Shrugs at Abe's anger",
      "group": "Speaking",
      "calls": [
       {
@@ -5748,7 +5748,7 @@
     },
     {
      "id": "speaks-angrily",
-     "label": "As it speaks angrily, told to wait",
+     "label": "Speaks angrily, told to wait",
      "group": "Speaking",
      "calls": [
       {
@@ -5766,7 +5766,7 @@
     },
     {
      "id": "farts",
-     "label": "As it farts at Abe's laugh",
+     "label": "Farts at Abe's laugh",
      "group": "Speaking",
      "calls": [
       {
@@ -5784,7 +5784,7 @@
     },
     {
      "id": "whistles-back",
-     "label": "As it whistles back high",
+     "label": "Whistles back high",
      "group": "Speaking",
      "calls": [
       {
@@ -5797,7 +5797,7 @@
     },
     {
      "id": "whistles-back-low",
-     "label": "As it whistles back low",
+     "label": "Whistles back low",
      "group": "Speaking",
      "calls": [
       {
@@ -5810,7 +5810,7 @@
     },
     {
      "id": "chants",
-     "label": "As it chants",
+     "label": "Chants",
      "group": "Speaking",
      "calls": [
       {
@@ -5824,7 +5824,7 @@
     },
     {
      "id": "chants-again",
-     "label": "As its chant starts again",
+     "label": "Its chant starts again",
      "group": "Speaking",
      "calls": [
       {
@@ -5839,7 +5839,7 @@
     },
     {
      "id": "chants-again-crouched",
-     "label": "As its chant starts again, crouching",
+     "label": "Its chant starts again, crouching",
      "group": "Speaking",
      "record": {
       "scale": 0
@@ -5858,7 +5858,7 @@
     },
     {
      "id": "chants-again-crouched-in-the-background",
-     "label": "As its background chant starts again",
+     "label": "Its background chant starts again",
      "group": "Speaking",
      "record": {
       "scale": 1
@@ -5880,7 +5880,7 @@
    "sounds": [
     {
      "id": "as-it-runs",
-     "label": "As it runs",
+     "label": "Runs",
      "group": "Moving",
      "calls": [
       {
@@ -5894,7 +5894,7 @@
     },
     {
      "id": "steps-at-a-run",
-     "label": "As it steps at a run",
+     "label": "Steps at a run",
      "group": "Moving",
      "calls": [
       {
@@ -5925,7 +5925,7 @@
     },
     {
      "id": "steps-softly",
-     "label": "As it steps softly",
+     "label": "Steps softly",
      "group": "Moving",
      "calls": [
       {
@@ -5941,7 +5941,7 @@
     },
     {
      "id": "steps-hard",
-     "label": "As it steps hard",
+     "label": "Steps hard",
      "group": "Moving",
      "calls": [
       {
@@ -5957,7 +5957,7 @@
     },
     {
      "id": "turns",
-     "label": "As it turns",
+     "label": "Turns",
      "group": "Moving",
      "alike": "steps-softly",
      "calls": [
@@ -5974,7 +5974,7 @@
     },
     {
      "id": "climbs-its-web",
-     "label": "As it climbs its web",
+     "label": "Climbs its web",
      "group": "Moving",
      "calls": [
       {
@@ -5990,7 +5990,7 @@
     },
     {
      "id": "drops-from-its-web",
-     "label": "As it drops from its web",
+     "label": "Drops from its web",
      "group": "Moving",
      "calls": [
       {
@@ -6012,7 +6012,7 @@
     },
     {
      "id": "as-it-struggles",
-     "label": "As it struggles",
+     "label": "Struggles",
      "group": "Fighting",
      "calls": [
       {
@@ -6026,7 +6026,7 @@
     },
     {
      "id": "as-it-attacks",
-     "label": "As it attacks",
+     "label": "Attacks",
      "group": "Fighting",
      "calls": [
       {
@@ -6048,7 +6048,7 @@
     },
     {
      "id": "hisses",
-     "label": "As it hisses",
+     "label": "Hisses",
      "group": "Fighting",
      "calls": [
       {
@@ -6064,7 +6064,7 @@
     },
     {
      "id": "lunges",
-     "label": "As it lunges",
+     "label": "Lunges",
      "group": "Fighting",
      "calls": [
       {
@@ -6094,7 +6094,7 @@
     },
     {
      "id": "dies",
-     "label": "As it dies",
+     "label": "Dies",
      "group": "Dying",
      "calls": [
       {
@@ -6110,7 +6110,7 @@
     },
     {
      "id": "as-it-eats",
-     "label": "As it eats",
+     "label": "Eats",
      "group": "Eating",
      "calls": [
       {
@@ -6132,7 +6132,7 @@
     },
     {
      "id": "calls-out",
-     "label": "As it calls out",
+     "label": "Calls out",
      "group": "Calling",
      "calls": [
       {
@@ -6148,7 +6148,7 @@
     },
     {
      "id": "spots-meat",
-     "label": "As it spots meat",
+     "label": "Spots meat",
      "group": "Calling",
      "calls": [
       {
@@ -6164,7 +6164,7 @@
     },
     {
      "id": "pants",
-     "label": "As it pants",
+     "label": "Pants",
      "group": "Calling",
      "calls": [
       {
@@ -6229,7 +6229,7 @@
    "sounds": [
     {
      "id": "as-it-is-pulled",
-     "label": "As it is pulled",
+     "label": "Pulled",
      "group": "Pulling",
      "calls": [
       {
@@ -6344,7 +6344,7 @@
    "sounds": [
     {
      "id": "as-it-swings-after-a-hit",
-     "label": "As it swings after a hit",
+     "label": "Swings after a hit",
      "group": "Swinging",
      "calls": [
       {
@@ -6364,7 +6364,7 @@
     },
     {
      "id": "as-it-is-hit",
-     "label": "As it is hit",
+     "label": "Hit",
      "group": "Swinging",
      "calls": [
       {
@@ -6399,7 +6399,7 @@
    "sounds": [
     {
      "id": "as-it-rolls",
-     "label": "As it rolls",
+     "label": "Rolls",
      "group": "Rolling",
      "calls": [
       {
@@ -6418,7 +6418,7 @@
     },
     {
      "id": "as-it-smashes",
-     "label": "As it smashes",
+     "label": "Smashes",
      "group": "Rolling",
      "calls": [
       {
@@ -6444,7 +6444,7 @@
    "sounds": [
     {
      "id": "as-it-moves-aside",
-     "label": "As it moves aside",
+     "label": "Moves aside",
      "group": "Moving",
      "calls": [
       {
@@ -6469,7 +6469,7 @@
    "sounds": [
     {
      "id": "as-it-leaps",
-     "label": "As it leaps",
+     "label": "Leaps",
      "group": "Moving",
      "calls": [
       {
@@ -6483,7 +6483,7 @@
     },
     {
      "id": "lands",
-     "label": "As it lands from a leap",
+     "label": "Lands from a leap",
      "group": "Moving",
      "calls": [
       {
@@ -6505,7 +6505,7 @@
     },
     {
      "id": "walks",
-     "label": "As it walks",
+     "label": "Walks",
      "group": "Moving",
      "calls": [
       {
@@ -6537,7 +6537,7 @@
     },
     {
      "id": "runs",
-     "label": "As it runs",
+     "label": "Runs",
      "group": "Moving",
      "calls": [
       {
@@ -6569,7 +6569,7 @@
     },
     {
      "id": "when-it-is-killed",
-     "label": "When it is killed",
+     "label": "Killed",
      "group": "Dying",
      "calls": [
       {
@@ -6624,7 +6624,7 @@
     },
     {
      "id": "dies-in-a-fight",
-     "label": "As it dies in a fight",
+     "label": "Dies in a fight",
      "group": "Dying",
      "calls": [
       {
@@ -6669,7 +6669,7 @@
     },
     {
      "id": "falls-to-its-death",
-     "label": "As it falls to its death",
+     "label": "Falls to its death",
      "group": "Dying",
      "calls": [
       {
@@ -6689,7 +6689,7 @@
     },
     {
      "id": "as-it-stamps",
-     "label": "As it stamps",
+     "label": "Stamps",
      "group": "Fighting",
      "calls": [
       {
@@ -6740,7 +6740,7 @@
     },
     {
      "id": "as-it-attacks",
-     "label": "As it attacks",
+     "label": "Attacks",
      "group": "Fighting",
      "calls": [
       {
@@ -6762,7 +6762,7 @@
     },
     {
      "id": "howls",
-     "label": "As it howls",
+     "label": "Howls",
      "group": "Fighting",
      "calls": [
       {
@@ -6787,7 +6787,7 @@
     },
     {
      "id": "shrieks",
-     "label": "As it shrieks",
+     "label": "Shrieks",
      "group": "Fighting",
      "calls": [
       {
@@ -6806,7 +6806,7 @@
     },
     {
      "id": "fights-its-kind",
-     "label": "As it fights another of its kind",
+     "label": "Fights another of its kind",
      "group": "Fighting",
      "calls": [
       {
@@ -6832,7 +6832,7 @@
     },
     {
      "id": "as-it-eats",
-     "label": "As it eats",
+     "label": "Eats",
      "group": "Eating",
      "calls": [
       {
@@ -6865,7 +6865,7 @@
    "sounds": [
     {
      "id": "as-its-claw-lowers",
-     "label": "As its claw lowers",
+     "label": "Its claw lowers",
      "group": "Claw",
      "calls": [
       {
@@ -6886,7 +6886,7 @@
     },
     {
      "id": "as-its-claw-closes",
-     "label": "As its claw closes",
+     "label": "Its claw closes",
      "group": "Claw",
      "calls": [
       {
@@ -6900,7 +6900,7 @@
     },
     {
      "id": "as-it-zaps",
-     "label": "As it zaps",
+     "label": "Zaps",
      "group": "Zapping",
      "calls": [
       {
@@ -6914,7 +6914,7 @@
     },
     {
      "id": "as-its-zap-ends",
-     "label": "As its zap ends",
+     "label": "Its zap ends",
      "group": "Zapping",
      "calls": [
       {
@@ -6928,7 +6928,7 @@
     },
     {
      "id": "as-it-hums",
-     "label": "As it hums",
+     "label": "Hums",
      "group": "Humming",
      "calls": [
       {
@@ -6947,7 +6947,7 @@
    "sounds": [
     {
      "id": "sounds-its-siren",
-     "label": "As it sounds its siren",
+     "label": "Sounds its siren",
      "group": "Password",
      "calls": [
       {
@@ -6961,7 +6961,7 @@
     },
     {
      "id": "laughs-at-a-wrong-password",
-     "label": "As it laughs at a wrong password",
+     "label": "Laughs at a wrong password",
      "group": "Password",
      "calls": [
       {
@@ -6975,7 +6975,7 @@
     },
     {
      "id": "grunts-as-it-lets-abe-by",
-     "label": "As it grunts, letting Abe by",
+     "label": "Grunts, letting Abe by",
      "group": "Password",
      "calls": [
       {
@@ -6989,7 +6989,7 @@
     },
     {
      "id": "says-hi",
-     "label": "As it says “Hi”",
+     "label": "Says “Hi”",
      "group": "Password",
      "calls": [
       {
@@ -7008,7 +7008,7 @@
     },
     {
      "id": "scoffs-in-the-password",
-     "label": "As it scoffs in the password",
+     "label": "Scoffs in the password",
      "group": "Password",
      "calls": [
       {
@@ -7046,7 +7046,7 @@
     },
     {
      "id": "when-the-password-is-right",
-     "label": "When the password is right",
+     "label": "The password is right",
      "group": "Password",
      "calls": [
       {
@@ -7065,7 +7065,7 @@
    "sounds": [
     {
      "id": "as-it-zaps",
-     "label": "As it zaps",
+     "label": "Zaps",
      "group": "Zapping",
      "calls": [
       {
@@ -7079,7 +7079,7 @@
     },
     {
      "id": "as-its-zap-ends",
-     "label": "As its zap ends",
+     "label": "Its zap ends",
      "group": "Zapping",
      "calls": [
       {
@@ -7093,7 +7093,7 @@
     },
     {
      "id": "as-it-hums",
-     "label": "As it hums",
+     "label": "Hums",
      "group": "Humming",
      "record": {
       "scale": 0
@@ -7112,7 +7112,7 @@
     },
     {
      "id": "as-it-hums-in-the-background",
-     "label": "As it hums in the background",
+     "label": "Hums in the background",
      "group": "Humming",
      "record": {
       "scale": 1
@@ -7135,7 +7135,7 @@
    "sounds": [
     {
      "id": "as-abe-leaves-it",
-     "label": "As Abe leaves it",
+     "label": "Abe leaves it",
      "group": "Possession",
      "calls": [
       {
@@ -7149,7 +7149,7 @@
     },
     {
      "id": "as-it-swings-to-strike",
-     "label": "As it swings to strike",
+     "label": "Swings to strike",
      "group": "Fighting",
      "calls": [
       {
@@ -7163,7 +7163,7 @@
     },
     {
      "id": "as-its-blow-lands",
-     "label": "As its blow lands",
+     "label": "Its blow lands",
      "group": "Fighting",
      "calls": [
       {
@@ -7177,7 +7177,7 @@
     },
     {
      "id": "as-it-shoots",
-     "label": "As it shoots",
+     "label": "Shoots",
      "group": "Fighting",
      "record": {
       "scale": 0
@@ -7197,7 +7197,7 @@
     },
     {
      "id": "as-it-shoots-in-the-background",
-     "label": "As it shoots in the background",
+     "label": "Shoots in the background",
      "group": "Fighting",
      "record": {
       "scale": 1
@@ -7217,7 +7217,7 @@
     },
     {
      "id": "stops-shooting",
-     "label": "As it stops shooting",
+     "label": "Stops shooting",
      "group": "Fighting",
      "calls": [
       {
@@ -7230,7 +7230,7 @@
     },
     {
      "id": "shell-hits-the-floor",
-     "label": "As a spent shell first hits the floor",
+     "label": "A spent shell first hits the floor",
      "group": "Spent shells",
      "calls": [
       {
@@ -7250,7 +7250,7 @@
     },
     {
      "id": "shell-hits-the-floor-again",
-     "label": "As a spent shell hits the floor again",
+     "label": "A spent shell hits the floor again",
      "group": "Spent shells",
      "calls": [
       {
@@ -7270,7 +7270,7 @@
     },
     {
      "id": "shell-bounces-to-rest",
-     "label": "As a spent shell bounces to rest",
+     "label": "A spent shell bounces to rest",
      "group": "Spent shells",
      "quiet": true,
      "calls": [
@@ -7288,7 +7288,7 @@
     },
     {
      "id": "when-it-is-killed",
-     "label": "When it is killed",
+     "label": "Killed",
      "group": "Dying",
      "calls": [
       {
@@ -7309,7 +7309,7 @@
     },
     {
      "id": "when-it-is-blown-apart",
-     "label": "When it is blown apart",
+     "label": "Blown apart",
      "group": "Dying",
      "record": {
       "scale": 0
@@ -7333,7 +7333,7 @@
     },
     {
      "id": "when-it-is-blown-apart-in-the-background",
-     "label": "When it is blown apart in the background",
+     "label": "Blown apart in the background",
      "group": "Dying",
      "record": {
       "scale": 1
@@ -7357,7 +7357,7 @@
     },
     {
      "id": "as-it-is-torn-apart",
-     "label": "As it is torn apart",
+     "label": "Torn apart",
      "group": "Dying",
      "calls": [
       {
@@ -7405,7 +7405,7 @@
     },
     {
      "id": "falls-to-its-death",
-     "label": "As it falls to its death crying “Help”",
+     "label": "Falls to its death crying “Help”",
      "group": "Dying",
      "alike": "cries-help",
      "calls": [
@@ -7429,7 +7429,7 @@
     },
     {
      "id": "as-it-lands-from-a-fall",
-     "label": "As it lands from a fall",
+     "label": "Lands from a fall",
      "group": "Dying",
      "calls": [
       {
@@ -7451,7 +7451,7 @@
     },
     {
      "id": "hits-the-bottom-of-a-pit",
-     "label": "As it cries “Help” down a pit",
+     "label": "Cries “Help” down a pit",
      "group": "Dying",
      "calls": [
       {
@@ -7539,7 +7539,7 @@
     },
     {
      "id": "its-footsteps",
-     "label": "As it walks",
+     "label": "Walks",
      "group": "Moving",
      "calls": [
       {
@@ -7555,7 +7555,7 @@
     },
     {
      "id": "runs",
-     "label": "As it runs",
+     "label": "Runs",
      "group": "Moving",
      "calls": [
       {
@@ -7571,7 +7571,7 @@
     },
     {
      "id": "turns",
-     "label": "As it turns around",
+     "label": "Turns around",
      "group": "Moving",
      "calls": [
       {
@@ -7587,7 +7587,7 @@
     },
     {
      "id": "gets-up",
-     "label": "As it gets up",
+     "label": "Gets up",
      "group": "Moving",
      "calls": [
       {
@@ -7612,7 +7612,7 @@
     },
     {
      "id": "skids",
-     "label": "As a step ends its skid to a stop",
+     "label": "A step ends its skid to a stop",
      "group": "Moving",
      "calls": [
       {
@@ -7633,7 +7633,7 @@
     },
     {
      "id": "lands",
-     "label": "As it lands",
+     "label": "Lands",
      "group": "Moving",
      "calls": [
       {
@@ -7654,7 +7654,7 @@
     },
     {
      "id": "knocked-back",
-     "label": "As it is knocked back",
+     "label": "Knocked back",
      "group": "Moving",
      "levels": [
       "E1",
@@ -7684,7 +7684,7 @@
     },
     {
      "id": "knocked-back-in-rupture-farms",
-     "label": "As it is knocked back in the factory",
+     "label": "Knocked back in the factory",
      "group": "Moving",
      "levels": [
       "R1",
@@ -7710,7 +7710,7 @@
     },
     {
      "id": "smashed",
-     "label": "As it is smashed to the floor",
+     "label": "Smashed to the floor",
      "group": "Moving",
      "calls": [
       {
@@ -7732,7 +7732,7 @@
     },
     {
      "id": "hits-the-floor-knocked-back",
-     "label": "As it hits the floor, knocked back",
+     "label": "Hits the floor, knocked back",
      "group": "Moving",
      "levels": [
       "R1",
@@ -7759,7 +7759,7 @@
     },
     {
      "id": "snores-in",
-     "label": "As it snores in",
+     "label": "Snores in",
      "group": "Sleeping",
      "record": {
       "start_state": 2
@@ -7778,7 +7778,7 @@
     },
     {
      "id": "snores-out",
-     "label": "As it snores out",
+     "label": "Snores out",
      "group": "Sleeping",
      "record": {
       "start_state": 2
@@ -7797,7 +7797,7 @@
     },
     {
      "id": "says-hi",
-     "label": "As it says “Hi”",
+     "label": "Says “Hi”",
      "group": "Speaking",
      "calls": [
       {
@@ -7820,7 +7820,7 @@
     },
     {
      "id": "says-here-boy",
-     "label": "As it says “Here boy”",
+     "label": "Says “Here boy”",
      "group": "Speaking",
      "calls": [
       {
@@ -7843,7 +7843,7 @@
     },
     {
      "id": "says-get-him",
-     "label": "As it says “Get him”",
+     "label": "Says “Get him”",
      "group": "Speaking",
      "calls": [
       {
@@ -7866,7 +7866,7 @@
     },
     {
      "id": "says-stay",
-     "label": "As it says “Stay”",
+     "label": "Says “Stay”",
      "group": "Speaking",
      "calls": [
       {
@@ -7889,7 +7889,7 @@
     },
     {
      "id": "scoffs",
-     "label": "As it scoffs",
+     "label": "Scoffs",
      "group": "Speaking",
      "calls": [
       {
@@ -7912,7 +7912,7 @@
     },
     {
      "id": "says-look-out",
-     "label": "As it says “Look out”",
+     "label": "Says “Look out”",
      "group": "Speaking",
      "calls": [
       {
@@ -7958,7 +7958,7 @@
     },
     {
      "id": "laughs",
-     "label": "As it laughs",
+     "label": "Laughs",
      "group": "Speaking",
      "calls": [
       {
@@ -7981,7 +7981,7 @@
     },
     {
      "id": "says-freeze",
-     "label": "As it says “Freeze”",
+     "label": "Says “Freeze”",
      "group": "Speaking",
      "calls": [
       {
@@ -8004,7 +8004,7 @@
     },
     {
      "id": "says-what",
-     "label": "As it says “What”",
+     "label": "Says “What”",
      "group": "Speaking",
      "calls": [
       {
@@ -8027,7 +8027,7 @@
     },
     {
      "id": "cries-help",
-     "label": "As it cries “Help”",
+     "label": "Cries “Help”",
      "group": "Speaking",
      "calls": [
       {
@@ -8050,7 +8050,7 @@
     },
     {
      "id": "splutters",
-     "label": "As it splutters",
+     "label": "Splutters",
      "group": "Speaking",
      "calls": [
       {
@@ -8073,7 +8073,7 @@
     },
     {
      "id": "cries-help-taken-over",
-     "label": "As it cries “Help”, taken over",
+     "label": "Cries “Help”, taken over",
      "group": "Taken over",
      "alike": "cries-help",
      "calls": [
@@ -8097,7 +8097,7 @@
     },
     {
      "id": "says-hi-taken-over",
-     "label": "As it says “Hi” once taken over",
+     "label": "Says “Hi” once taken over",
      "group": "Taken over",
      "calls": [
       {
@@ -8123,7 +8123,7 @@
     },
     {
      "id": "laughs-taken-over",
-     "label": "As it laughs once taken over",
+     "label": "Laughs once taken over",
      "group": "Taken over",
      "calls": [
       {
@@ -8267,7 +8267,7 @@
    "sounds": [
     {
      "id": "as-it-appears",
-     "label": "As it appears",
+     "label": "Appears",
      "group": "Appearing",
      "calls": [
       {
@@ -8281,7 +8281,7 @@
     },
     {
      "id": "as-it-fires-its-sling",
-     "label": "As it fires its sling",
+     "label": "Fires its sling",
      "group": "Fighting",
      "calls": [
       {
@@ -8295,7 +8295,7 @@
     },
     {
      "id": "as-it-draws-its-sling",
-     "label": "As it draws its sling",
+     "label": "Draws its sling",
      "group": "Fighting",
      "calls": [
       {
@@ -8309,7 +8309,7 @@
     },
     {
      "id": "gets-angry",
-     "label": "As it gets angry",
+     "label": "Gets angry",
      "group": "Fighting",
      "calls": [
       {
@@ -8327,7 +8327,7 @@
     },
     {
      "id": "as-it-turns-into-doves",
-     "label": "As it turns into doves",
+     "label": "Turns into doves",
      "group": "Vanishing",
      "calls": [
       {
@@ -8355,7 +8355,7 @@
     },
     {
      "id": "farts-the-code",
-     "label": "As it farts in the code it gives",
+     "label": "Farts in the code it gives",
      "group": "Singing",
      "calls": [
       {
@@ -8373,7 +8373,7 @@
     },
     {
      "id": "says-okay",
-     "label": "As it says “Okay” to the code",
+     "label": "Says “Okay” to the code",
      "group": "Singing",
      "calls": [
       {
@@ -8391,7 +8391,7 @@
     },
     {
      "id": "refuses",
-     "label": "As it refuses a wrong code",
+     "label": "Refuses a wrong code",
      "group": "Singing",
      "calls": [
       {
@@ -8409,7 +8409,7 @@
     },
     {
      "id": "whistles-the-code",
-     "label": "As it whistles high in the code",
+     "label": "Whistles high in the code",
      "group": "Singing",
      "calls": [
       {
@@ -8422,7 +8422,7 @@
     },
     {
      "id": "whistles-the-code-low",
-     "label": "As it whistles low in the code",
+     "label": "Whistles low in the code",
      "group": "Singing",
      "calls": [
       {
@@ -8453,7 +8453,7 @@
     },
     {
      "id": "dies",
-     "label": "As it dies",
+     "label": "Dies",
      "group": "Dying",
      "calls": [
       {
@@ -8472,7 +8472,7 @@
     },
     {
      "id": "as-it-eats",
-     "label": "As it eats",
+     "label": "Eats",
      "group": "Eating",
      "calls": [
       {
@@ -8494,7 +8494,7 @@
     },
     {
      "id": "growls-over-its-food",
-     "label": "As it growls over its food",
+     "label": "Growls over its food",
      "group": "Eating",
      "alike": "growls",
      "calls": [
@@ -8521,7 +8521,7 @@
     },
     {
      "id": "runs",
-     "label": "As it runs",
+     "label": "Runs",
      "group": "Moving",
      "calls": [
       {
@@ -8544,7 +8544,7 @@
     },
     {
      "id": "skids-round",
-     "label": "As it skids round",
+     "label": "Skids round",
      "group": "Moving",
      "calls": [
       {
@@ -8560,7 +8560,7 @@
     },
     {
      "id": "lands",
-     "label": "As it lands",
+     "label": "Lands",
      "group": "Moving",
      "calls": [
       {
@@ -8576,7 +8576,7 @@
     },
     {
      "id": "leaps",
-     "label": "As it leaps",
+     "label": "Leaps",
      "group": "Moving",
      "calls": [
       {
@@ -8595,7 +8595,7 @@
     },
     {
      "id": "jumps-up",
-     "label": "As it jumps up at Abe",
+     "label": "Jumps up at Abe",
      "group": "Moving",
      "calls": [
       {
@@ -8611,7 +8611,7 @@
     },
     {
      "id": "barks-on-the-run",
-     "label": "As it barks on the run",
+     "label": "Barks on the run",
      "group": "Barking",
      "calls": [
       {
@@ -8630,7 +8630,7 @@
     },
     {
      "id": "barks",
-     "label": "As it barks",
+     "label": "Barks",
      "group": "Barking",
      "calls": [
       {
@@ -8649,7 +8649,7 @@
     },
     {
      "id": "barks-angrily",
-     "label": "As it barks angrily",
+     "label": "Barks angrily",
      "group": "Barking",
      "alike": "barks-on-the-run",
      "calls": [
@@ -8669,7 +8669,7 @@
     },
     {
      "id": "raises-its-head",
-     "label": "As it raises its head",
+     "label": "Raises its head",
      "group": "Barking",
      "alike": "barks",
      "calls": [
@@ -8689,7 +8689,7 @@
     },
     {
      "id": "growls",
-     "label": "As it growls",
+     "label": "Growls",
      "group": "Barking",
      "calls": [
       {
@@ -8705,7 +8705,7 @@
     },
     {
      "id": "lowers-its-head",
-     "label": "As it lowers its head, growling",
+     "label": "Lowers its head, growling",
      "group": "Barking",
      "calls": [
       {
@@ -8721,7 +8721,7 @@
     },
     {
      "id": "pants",
-     "label": "As it pants",
+     "label": "Pants",
      "group": "Barking",
      "calls": [
       {
@@ -8734,7 +8734,7 @@
     },
     {
      "id": "wakes-up",
-     "label": "As it wakes up",
+     "label": "Wakes up",
      "group": "Sleeping",
      "calls": [
       {
@@ -8750,7 +8750,7 @@
     },
     {
      "id": "snores",
-     "label": "As it snores",
+     "label": "Snores",
      "group": "Sleeping",
      "record": {
       "asleep": 1
@@ -8769,7 +8769,7 @@
     },
     {
      "id": "snores-again",
-     "label": "As it snores again",
+     "label": "Snores again",
      "group": "Sleeping",
      "record": {
       "asleep": 1
@@ -8788,7 +8788,7 @@
     },
     {
      "id": "scratches",
-     "label": "As it scratches",
+     "label": "Scratches",
      "group": "Sleeping",
      "calls": [
       {
@@ -8915,7 +8915,7 @@
     },
     {
      "id": "bite-lands",
-     "label": "As its bite lands",
+     "label": "Its bite lands",
      "group": "Fighting",
      "calls": [
       {
@@ -8936,7 +8936,7 @@
    "sounds": [
     {
      "id": "as-it-is-pulled",
-     "label": "As it is pulled",
+     "label": "Pulled",
      "group": "Pulling",
      "calls": [
       {
@@ -9234,7 +9234,7 @@
    "sounds": [
     {
      "id": "as-it-is-armed",
-     "label": "As it is armed",
+     "label": "Armed",
      "group": "Ticking",
      "calls": [
       {
@@ -9248,7 +9248,7 @@
     },
     {
      "id": "as-it-ticks-down",
-     "label": "As it ticks down",
+     "label": "Ticks down",
      "group": "Ticking",
      "calls": [
       {
@@ -9266,7 +9266,7 @@
    "sounds": [
     {
      "id": "as-it-opens",
-     "label": "As it opens",
+     "label": "Opens",
      "group": "Opening",
      "calls": [
       {
@@ -9297,7 +9297,7 @@
     },
     {
      "id": "as-it-shuts",
-     "label": "As it shuts",
+     "label": "Shuts",
      "group": "Opening",
      "calls": [
       {
@@ -9332,7 +9332,7 @@
    "sounds": [
     {
      "id": "red",
-     "label": "As its red light comes on",
+     "label": "Its red light comes on",
      "group": "Ticking",
      "map": true,
      "calls": [
@@ -9347,7 +9347,7 @@
     },
     {
      "id": "green",
-     "label": "As its green light comes on",
+     "label": "Its green light comes on",
      "group": "Ticking",
      "map": true,
      "calls": [
@@ -9366,7 +9366,7 @@
    "sounds": [
     {
      "id": "leaves",
-     "label": "As its leaves blow out",
+     "label": "Its leaves blow out",
      "group": "Leaves",
      "record": {
       "emit_leaves": 1
@@ -9393,7 +9393,7 @@
    "sounds": [
     {
      "id": "leaves",
-     "label": "As its leaves blow out",
+     "label": "Its leaves blow out",
      "group": "Leaves",
      "record": {
       "emit_leaves": 1
@@ -9420,7 +9420,7 @@
    "sounds": [
     {
      "id": "as-the-centre-ball-swings",
-     "label": "As the centre ball swings",
+     "label": "The centre ball swings",
      "group": "Swinging",
      "record": {
       "start_position": 0
@@ -9437,7 +9437,7 @@
     },
     {
      "id": "as-the-centre-ball-swings-back",
-     "label": "As the centre ball swings back",
+     "label": "The centre ball swings back",
      "group": "Swinging",
      "record": {
       "start_position": 0
@@ -9454,7 +9454,7 @@
     },
     {
      "id": "as-an-outer-ball-swings",
-     "label": "As an outer ball swings",
+     "label": "An outer ball swings",
      "group": "Swinging",
      "record": {
       "start_position": 1
@@ -9481,7 +9481,7 @@
    "sounds": [
     {
      "id": "sent-out",
-     "label": "As one is sent out",
+     "label": "One is sent out",
      "group": "Rings",
      "record": {
       "action": 1
@@ -9498,7 +9498,7 @@
     },
     {
      "id": "reaches-abe",
-     "label": "As one reaches Abe",
+     "label": "One reaches Abe",
      "group": "Rings",
      "record": {
       "action": 1
@@ -9527,7 +9527,7 @@
    "sounds": [
     {
      "id": "sounds",
-     "label": "As the siren wails",
+     "label": "The siren wails",
      "group": "Siren",
      "calls": [
       {
@@ -9553,7 +9553,7 @@
    "sounds": [
     {
      "id": "goes-off",
-     "label": "As it goes off",
+     "label": "Goes off",
      "group": "Exploding",
      "calls": [
       {
@@ -9577,7 +9577,7 @@
    "sounds": [
     {
      "id": "chase",
-     "label": "As a swarm gives chase",
+     "label": "A swarm gives chase",
      "group": "Buzzing",
      "calls": [
       {
@@ -9608,7 +9608,7 @@
     },
     {
      "id": "swarm",
-     "label": "As a swarm buzzes about",
+     "label": "A swarm buzzes about",
      "group": "Buzzing",
      "calls": [
       {
@@ -9639,7 +9639,7 @@
     },
     {
      "id": "sting",
-     "label": "As a swarm stings Abe, who cries out",
+     "label": "A swarm stings Abe, who cries out",
      "group": "Stinging",
      "calls": [
       {
@@ -10275,7 +10275,7 @@
     },
     {
      "id": "sting-struggling",
-     "label": "As a swarm stings Abe, who struggles",
+     "label": "A swarm stings Abe, who struggles",
      "group": "Stinging",
      "calls": [
       {
@@ -10921,7 +10921,7 @@
    "sounds": [
     {
      "id": "low",
-     "label": "As the low bell rings",
+     "label": "The low bell rings",
      "group": "Chimes",
      "calls": [
       {
@@ -10935,7 +10935,7 @@
     },
     {
      "id": "middle",
-     "label": "As the middle bell rings",
+     "label": "The middle bell rings",
      "group": "Chimes",
      "calls": [
       {
@@ -10963,7 +10963,7 @@
     },
     {
      "id": "high",
-     "label": "As the high bell rings",
+     "label": "The high bell rings",
      "group": "Chimes",
      "calls": [
       {
@@ -11014,7 +11014,7 @@
    "sounds": [
     {
      "id": "hits",
-     "label": "As a bullet hits",
+     "label": "A bullet hits",
      "group": "Shots",
      "record": {
       "scale": 0
@@ -11057,7 +11057,7 @@
     },
     {
      "id": "hits-in-the-background",
-     "label": "As a background bullet hits",
+     "label": "A background bullet hits",
      "group": "Shots",
      "record": {
       "scale": 1
@@ -11100,7 +11100,7 @@
     },
     {
      "id": "hits-from-behind",
-     "label": "As a shot from the background hits",
+     "label": "A shot from the background hits",
      "group": "Shots",
      "alike": "hits",
      "calls": [
@@ -11141,7 +11141,7 @@
     },
     {
      "id": "ricochets",
-     "label": "As a bullet ricochets",
+     "label": "A bullet ricochets",
      "group": "Shots",
      "record": {
       "scale": 0
@@ -11158,7 +11158,7 @@
     },
     {
      "id": "ricochets-in-the-background",
-     "label": "As a background bullet ricochets",
+     "label": "A background bullet ricochets",
      "group": "Shots",
      "record": {
       "scale": 1
@@ -11175,7 +11175,7 @@
     },
     {
      "id": "whistles-past",
-     "label": "As a bullet whistles past",
+     "label": "A bullet whistles past",
      "group": "Shots",
      "record": {
       "scale": 0
@@ -11192,7 +11192,7 @@
     },
     {
      "id": "whistles-past-in-the-background",
-     "label": "As a background bullet whistles past",
+     "label": "A background bullet whistles past",
      "group": "Shots",
      "record": {
       "scale": 1
@@ -11219,7 +11219,7 @@
    "sounds": [
     {
      "id": "boxes-out",
-     "label": "As the screen boxes out",
+     "label": "The screen boxes out",
      "group": "Changing screens",
      "record": {
       "wipe_effect": 5
@@ -11247,7 +11247,7 @@
    "sounds": [
     {
      "id": "rises",
-     "label": "As a bird rises from where he fell",
+     "label": "A bird rises from where he fell",
      "group": "Rising",
      "calls": [
       {
@@ -11271,7 +11271,7 @@
    "sounds": [
     {
      "id": "fades",
-     "label": "As the screen fades to another page",
+     "label": "The screen fades to another page",
      "group": "Fading",
      "calls": [
       {
@@ -11299,7 +11299,7 @@
    "sounds": [
     {
      "id": "goes-off",
-     "label": "As an explosion goes off",
+     "label": "An explosion goes off",
      "group": "Exploding",
      "except": [
       "L1",
@@ -11327,7 +11327,7 @@
    "sounds": [
     {
      "id": "lands",
-     "label": "As a grenade lands",
+     "label": "A grenade lands",
      "group": "Landing",
      "calls": [
       {
@@ -11341,7 +11341,7 @@
     },
     {
      "id": "comes-to-rest",
-     "label": "As a grenade bounces to rest",
+     "label": "A grenade bounces to rest",
      "group": "Landing",
      "calls": [
       {
@@ -11355,7 +11355,7 @@
     },
     {
      "id": "bounces-off-a-bomb",
-     "label": "As a grenade bounces off a bomb",
+     "label": "A grenade bounces off a bomb",
      "group": "Landing",
      "calls": [
       {
@@ -11372,7 +11372,7 @@
     },
     {
      "id": "counts-down",
-     "label": "As a grenade counts down",
+     "label": "A grenade counts down",
      "group": "Counting down",
      "calls": [
       {
@@ -11396,7 +11396,7 @@
    "sounds": [
     {
      "id": "lands",
-     "label": "As a piece of meat lands",
+     "label": "A piece of meat lands",
      "group": "Landing",
      "calls": [
       {
@@ -11430,7 +11430,7 @@
    "sounds": [
     {
      "id": "bounces",
-     "label": "As its scraps of meat bounce",
+     "label": "Its scraps of meat bounce",
      "group": "Bursting",
      "from": [
       "FallingItem"
@@ -11454,7 +11454,7 @@
     },
     {
      "id": "sticks-bounce",
-     "label": "As its sticks bounce",
+     "label": "Its sticks bounce",
      "group": "Bursting",
      "from": [
       "FallingItem"
@@ -11642,7 +11642,7 @@
     },
     {
      "id": "sticks-and-stones-bounce",
-     "label": "As its sticks and stones bounce",
+     "label": "Its sticks and stones bounce",
      "group": "Bursting",
      "from": [
       "FallingItem"
@@ -12115,7 +12115,7 @@
     },
     {
      "id": "rolling-ball-stones-bounce",
-     "label": "As a rolling ball's stones bounce",
+     "label": "A rolling ball's stones bounce",
      "group": "Bursting",
      "from": [
       "RollingBall"
@@ -12880,7 +12880,7 @@
     },
     {
      "id": "shrykull-sparks-bounce",
-     "label": "As the Shrykull's sparks bounce",
+     "label": "The Shrykull's sparks bounce",
      "group": "Bursting",
      "record": {
       "portal_type": 2
@@ -13145,7 +13145,7 @@
     },
     {
      "id": "sparks-bounce",
-     "label": "As an explosion's sparks bounce",
+     "label": "An explosion's sparks bounce",
      "group": "Bursting",
      "except": [
       "L1",
@@ -13656,7 +13656,7 @@
     },
     {
      "id": "blast-bounces",
-     "label": "As a blast's stones and sparks bounce",
+     "label": "A blast's stones and sparks bounce",
      "group": "Bursting",
      "from": [
       "Mine",
@@ -14628,7 +14628,7 @@
    "sounds": [
     {
      "id": "pauses",
-     "label": "As the game pauses",
+     "label": "The game pauses",
      "group": "Pausing",
      "calls": [
       {
@@ -14642,7 +14642,7 @@
     },
     {
      "id": "goes-on",
-     "label": "As the game goes on",
+     "label": "The game goes on",
      "group": "Pausing",
      "alike": "pauses",
      "calls": [
@@ -14657,7 +14657,7 @@
     },
     {
      "id": "moves",
-     "label": "As the cursor moves to another choice",
+     "label": "The cursor moves to another choice",
      "group": "Choosing",
      "calls": [
       {
@@ -14671,7 +14671,7 @@
     },
     {
      "id": "opens-a-page",
-     "label": "As a page opens",
+     "label": "A page opens",
      "group": "Choosing",
      "calls": [
       {
@@ -14695,7 +14695,7 @@
    "sounds": [
     {
      "id": "lands",
-     "label": "As a rock lands",
+     "label": "A rock lands",
      "group": "Landing",
      "calls": [
       {
@@ -14712,7 +14712,7 @@
     },
     {
      "id": "comes-to-rest",
-     "label": "As a rock bounces to rest",
+     "label": "A rock bounces to rest",
      "group": "Landing",
      "calls": [
       {
@@ -14729,7 +14729,7 @@
     },
     {
      "id": "bounces-off-a-bomb",
-     "label": "As a rock bounces off a bomb",
+     "label": "A rock bounces off a bomb",
      "group": "Landing",
      "calls": [
       {
@@ -14763,7 +14763,7 @@
    "sounds": [
     {
      "id": "abe-turns",
-     "label": "As Abe turns into the Shrykull",
+     "label": "Abe turns into the Shrykull",
      "group": "Changing",
      "record": {
       "portal_type": 2
@@ -14794,7 +14794,7 @@
     },
     {
      "id": "roars",
-     "label": "As the Shrykull roars",
+     "label": "The Shrykull roars",
      "group": "Roaring",
      "record": {
       "portal_type": 2
@@ -14816,7 +14816,7 @@
     },
     {
      "id": "zaps",
-     "label": "As the Shrykull zaps a foe",
+     "label": "The Shrykull zaps a foe",
      "group": "Zapping",
      "record": {
       "portal_type": 2
@@ -14840,7 +14840,7 @@
     },
     {
      "id": "roars-over",
-     "label": "As the Shrykull roars over a kill",
+     "label": "The Shrykull roars over a kill",
      "group": "Roaring",
      "record": {
       "portal_type": 2
@@ -14863,7 +14863,7 @@
     },
     {
      "id": "turns-back",
-     "label": "As the Shrykull turns back into Abe",
+     "label": "The Shrykull turns back into Abe",
      "group": "Changing",
      "record": {
       "portal_type": 2
@@ -14898,7 +14898,7 @@
    "sounds": [
     {
      "id": "pops",
-     "label": "As a sleeper's Z pops",
+     "label": "A sleeper's Z pops",
      "group": "Snoozing",
      "record": [
       {
@@ -14924,7 +14924,7 @@
    "sounds": [
     {
      "id": "hello",
-     "label": "As Abe says “Hello” as the game opens",
+     "label": "Abe says “Hello” as the game opens",
      "group": "Speaking",
      "calls": [
       {
@@ -14939,7 +14939,7 @@
     },
     {
      "id": "follow-me",
-     "label": "As Abe says “Follow me” as a game begins",
+     "label": "Abe says “Follow me” as a game begins",
      "group": "Speaking",
      "calls": [
       {
@@ -14954,7 +14954,7 @@
     },
     {
      "id": "okay",
-     "label": "As Abe says “Okay”, opening a page",
+     "label": "Abe says “Okay”, opening a page",
      "group": "Speaking",
      "calls": [
       {
@@ -14969,7 +14969,7 @@
     },
     {
      "id": "moves",
-     "label": "As the cursor moves to another choice",
+     "label": "The cursor moves to another choice",
      "group": "Choosing",
      "calls": [
       {
@@ -14983,7 +14983,7 @@
     },
     {
      "id": "page-follow-me",
-     "label": "As Abe says “Follow me”",
+     "label": "Abe says “Follow me”",
      "group": "Abe's words",
      "calls": [
       {
@@ -14998,7 +14998,7 @@
     },
     {
      "id": "page-wait",
-     "label": "As Abe says “Wait”",
+     "label": "Abe says “Wait”",
      "group": "Abe's words",
      "calls": [
       {
@@ -15013,7 +15013,7 @@
     },
     {
      "id": "page-hello",
-     "label": "As Abe says “Hello”",
+     "label": "Abe says “Hello”",
      "group": "Abe's words",
      "calls": [
       {
@@ -15028,7 +15028,7 @@
     },
     {
      "id": "page-angry",
-     "label": "As Abe speaks angrily",
+     "label": "Abe speaks angrily",
      "group": "Abe's words",
      "calls": [
       {
@@ -15043,7 +15043,7 @@
     },
     {
      "id": "page-laughs",
-     "label": "As Abe laughs",
+     "label": "Abe laughs",
      "group": "Abe's words",
      "calls": [
       {
@@ -15058,7 +15058,7 @@
     },
     {
      "id": "page-farts",
-     "label": "As Abe farts",
+     "label": "Abe farts",
      "group": "Abe's words",
      "calls": [
       {
@@ -15073,7 +15073,7 @@
     },
     {
      "id": "page-goodbye",
-     "label": "As Abe says “Goodbye”",
+     "label": "Abe says “Goodbye”",
      "group": "Abe's words",
      "calls": [
       {
@@ -15088,7 +15088,7 @@
     },
     {
      "id": "page-whistles",
-     "label": "As Abe whistles high",
+     "label": "Abe whistles high",
      "group": "Abe's words",
      "calls": [
       {
@@ -15104,7 +15104,7 @@
     },
     {
      "id": "page-whistles-low",
-     "label": "As Abe whistles low",
+     "label": "Abe whistles low",
      "group": "Abe's words",
      "calls": [
       {
@@ -15120,7 +15120,7 @@
     },
     {
      "id": "page-chants",
-     "label": "As Abe chants",
+     "label": "Abe chants",
      "group": "Abe's words",
      "calls": [
       {
@@ -15138,7 +15138,7 @@
    "sounds": [
     {
      "id": "says-hello",
-     "label": "As it says “Hello”",
+     "label": "Says “Hello”",
      "group": "Speaking",
      "record": {
       "give_ring_without_password": 0
@@ -15159,7 +15159,7 @@
     },
     {
      "id": "asks-for-the-password",
-     "label": "As it asks for the password",
+     "label": "Asks for the password",
      "group": "Speaking",
      "record": {
       "give_password": 1,
@@ -15181,7 +15181,7 @@
     },
     {
      "id": "says-okay-to-the-password",
-     "label": "As it says “Okay” to the password",
+     "label": "Says “Okay” to the password",
      "group": "Speaking",
      "record": {
       "give_password": 1,
@@ -15203,7 +15203,7 @@
     },
     {
      "id": "laughs-at-a-wrong-password",
-     "label": "As it laughs at a wrong password",
+     "label": "Laughs at a wrong password",
      "group": "Speaking",
      "record": {
       "give_password": 1,
@@ -15228,7 +15228,7 @@
     },
     {
      "id": "refuses-a-wrong-password",
-     "label": "As it refuses a wrong password",
+     "label": "Refuses a wrong password",
      "group": "Speaking",
      "record": {
       "give_password": 1,
@@ -15253,7 +15253,7 @@
     },
     {
      "id": "farts-in-its-song",
-     "label": "As it farts in its song",
+     "label": "Farts in its song",
      "group": "Singing",
      "record": {
       "give_password": 0,
@@ -15275,7 +15275,7 @@
     },
     {
      "id": "says-okay-to-the-song",
-     "label": "As it says “Okay” to its song sung back",
+     "label": "Says “Okay” to its song sung back",
      "group": "Singing",
      "record": {
       "give_password": 0,
@@ -15297,7 +15297,7 @@
     },
     {
      "id": "refuses-the-song",
-     "label": "As it refuses its song sung wrong",
+     "label": "Refuses its song sung wrong",
      "group": "Singing",
      "record": {
       "give_password": 0,
@@ -15319,7 +15319,7 @@
     },
     {
      "id": "whistles-its-song",
-     "label": "As it whistles high in its song",
+     "label": "Whistles high in its song",
      "group": "Singing",
      "calls": [
       {
@@ -15332,7 +15332,7 @@
     },
     {
      "id": "whistles-its-song-low",
-     "label": "As it whistles low in its song",
+     "label": "Whistles low in its song",
      "group": "Singing",
      "calls": [
       {
@@ -15349,7 +15349,7 @@
    "sounds": [
     {
      "id": "walks",
-     "label": "As it walks",
+     "label": "Walks",
      "group": "Moving",
      "calls": [
       {
@@ -15379,7 +15379,7 @@
     },
     {
      "id": "says-hello",
-     "label": "As it says “Hello”",
+     "label": "Says “Hello”",
      "group": "Speaking",
      "calls": [
       {
@@ -15397,7 +15397,7 @@
     },
     {
      "id": "farts-in-its-song",
-     "label": "As it farts in its song",
+     "label": "Farts in its song",
      "group": "Singing",
      "calls": [
       {
@@ -15415,7 +15415,7 @@
     },
     {
      "id": "says-okay-to-the-song",
-     "label": "As it says “Okay” to its song sung back",
+     "label": "Says “Okay” to its song sung back",
      "group": "Singing",
      "calls": [
       {
@@ -15433,7 +15433,7 @@
     },
     {
      "id": "refuses-the-song",
-     "label": "As it refuses its song sung wrong",
+     "label": "Refuses its song sung wrong",
      "group": "Singing",
      "calls": [
       {
@@ -15451,7 +15451,7 @@
     },
     {
      "id": "whistles-its-song",
-     "label": "As it whistles high in its song",
+     "label": "Whistles high in its song",
      "group": "Singing",
      "calls": [
       {
@@ -15464,7 +15464,7 @@
     },
     {
      "id": "whistles-its-song-low",
-     "label": "As it whistles low in its song",
+     "label": "Whistles low in its song",
      "group": "Singing",
      "calls": [
       {
@@ -15487,7 +15487,7 @@
    "sounds": [
     {
      "id": "walks",
-     "label": "As it walks",
+     "label": "Walks",
      "group": "Moving",
      "calls": [
       {
@@ -15514,7 +15514,7 @@
     },
     {
      "id": "runs",
-     "label": "As it runs",
+     "label": "Runs",
      "group": "Moving",
      "calls": [
       {
@@ -15541,7 +15541,7 @@
     },
     {
      "id": "turns",
-     "label": "As it turns around",
+     "label": "Turns around",
      "group": "Moving",
      "calls": [
       {
@@ -15570,7 +15570,7 @@
     },
     {
      "id": "stops",
-     "label": "As it stops walking",
+     "label": "Stops walking",
      "group": "Moving",
      "calls": [
       {
@@ -15605,7 +15605,7 @@
     },
     {
      "id": "skids-round",
-     "label": "As it skids from a run",
+     "label": "Skids from a run",
      "group": "Moving",
      "levels": [
       "F1",
@@ -15627,7 +15627,7 @@
     },
     {
      "id": "lands",
-     "label": "As it lands from a jump",
+     "label": "Lands from a jump",
      "group": "Moving",
      "calls": [
       {
@@ -15642,7 +15642,7 @@
     },
     {
      "id": "knocked-back",
-     "label": "As it is knocked back",
+     "label": "Knocked back",
      "group": "Moving",
      "levels": [
       "F1",
@@ -15668,7 +15668,7 @@
     },
     {
      "id": "skids-into-a-wall",
-     "label": "As it skids into a wall",
+     "label": "Skids into a wall",
      "group": "Moving",
      "levels": [
       "F1",
@@ -15705,7 +15705,7 @@
     },
     {
      "id": "howls",
-     "label": "As it howls",
+     "label": "Howls",
      "group": "Calling",
      "calls": [
       {
@@ -15721,7 +15721,7 @@
     },
     {
      "id": "howls-back",
-     "label": "As it howls back at Abe",
+     "label": "Howls back at Abe",
      "group": "Calling",
      "calls": [
       {
@@ -15742,7 +15742,7 @@
     },
     {
      "id": "grunts-back",
-     "label": "As it grunts back at Abe",
+     "label": "Grunts back at Abe",
      "group": "Calling",
      "calls": [
       {
@@ -15763,7 +15763,7 @@
     },
     {
      "id": "smells-something-sweet",
-     "label": "As it smells something sweet",
+     "label": "Smells something sweet",
      "group": "Feeding",
      "calls": [
       {
@@ -15778,7 +15778,7 @@
     },
     {
      "id": "licks-something-sweet",
-     "label": "As it licks up something sweet",
+     "label": "Licks up something sweet",
      "group": "Feeding",
      "calls": [
       {
@@ -15802,7 +15802,7 @@
     },
     {
      "id": "falls-to-its-death",
-     "label": "As it falls to its death",
+     "label": "Falls to its death",
      "group": "Dying",
      "alike": "howls",
      "calls": [
@@ -15819,7 +15819,7 @@
     },
     {
      "id": "is-killed",
-     "label": "As it is killed",
+     "label": "Killed",
      "group": "Dying",
      "calls": [
       {
@@ -15841,7 +15841,7 @@
     },
     {
      "id": "scratches",
-     "label": "As it scratches",
+     "label": "Scratches",
      "group": "Waiting",
      "calls": [
       {
@@ -15867,7 +15867,7 @@
    "sounds": [
     {
      "id": "picks-up",
-     "label": "As he picks something up",
+     "label": "Picks something up",
      "group": "Picking up",
      "levels": [
       "MI",
@@ -15889,7 +15889,7 @@
     },
     {
      "id": "throws",
-     "label": "As he throws",
+     "label": "Throws",
      "group": "Picking up",
      "levels": [
       "MI",
@@ -15911,7 +15911,7 @@
     },
     {
      "id": "into-a-well",
-     "label": "As he jumps into a well",
+     "label": "Jumps into a well",
      "group": "Wells",
      "levels": [
       "MI",
@@ -15943,7 +15943,7 @@
     },
     {
      "id": "out-of-a-well",
-     "label": "As he comes out of a well",
+     "label": "Comes out of a well",
      "group": "Wells",
      "levels": [
       "MI",
@@ -15975,7 +15975,7 @@
     },
     {
      "id": "leaves-a-stone",
-     "label": "As a stone's vision lets him go",
+     "label": "A stone's vision lets him go",
      "group": "Stones",
      "levels": [
       "MI",
@@ -16004,7 +16004,7 @@
     },
     {
      "id": "touches-a-hand-stone",
-     "label": "As he touches a hand stone",
+     "label": "Touches a hand stone",
      "group": "Stones",
      "levels": [
       "MI",
@@ -16041,7 +16041,7 @@
     },
     {
      "id": "brew-served",
-     "label": "As a brew machine serves him",
+     "label": "A brew machine serves him",
      "group": "Brewing",
      "levels": [
       "FD",
@@ -16059,7 +16059,7 @@
     },
     {
      "id": "brew-empty",
-     "label": "As he finds a brew machine empty",
+     "label": "Finds a brew machine empty",
      "group": "Brewing",
      "levels": [
       "MI",
@@ -16079,7 +16079,7 @@
     },
     {
      "id": "drinks",
-     "label": "As he drinks his brew",
+     "label": "Drinks his brew",
      "group": "Brewing",
      "levels": [
       "FD",
@@ -16170,7 +16170,7 @@
     },
     {
      "id": "chant-finds",
-     "label": "As his chant finds a mind",
+     "label": "His chant finds a mind",
      "group": "Chanting",
      "calls": [
       {
@@ -16184,7 +16184,7 @@
     },
     {
      "id": "takes-over",
-     "label": "As he takes over a mind",
+     "label": "Takes over a mind",
      "group": "Chanting",
      "calls": [
       {
@@ -16198,7 +16198,7 @@
     },
     {
      "id": "power-pulses",
-     "label": "As a power he holds pulses",
+     "label": "A power he holds pulses",
      "group": "Chanting",
      "levels": [
       "NE",
@@ -16224,7 +16224,7 @@
     },
     {
      "id": "chants",
-     "label": "As he chants",
+     "label": "Chants",
      "group": "Chanting",
      "calls": [
       {
@@ -16238,7 +16238,7 @@
     },
     {
      "id": "gas-starts",
-     "label": "As he starts to gasp in gas",
+     "label": "Starts to gasp in gas",
      "group": "Dying",
      "levels": [
       "FD ender",
@@ -16258,7 +16258,7 @@
     },
     {
      "id": "gas-chokes",
-     "label": "As he gasps in gas",
+     "label": "Gasps in gas",
      "group": "Dying",
      "levels": [
       "FD ender",
@@ -16278,7 +16278,7 @@
     },
     {
      "id": "gas-last",
-     "label": "As he gasps his last in gas",
+     "label": "Gasps his last in gas",
      "group": "Dying",
      "levels": [
       "FD ender",
@@ -16298,7 +16298,7 @@
     },
     {
      "id": "shot",
-     "label": "As a bullet hits him",
+     "label": "A bullet hits him",
      "group": "Dying",
      "calls": [
       {
@@ -16358,7 +16358,7 @@
     },
     {
      "id": "falls-to-his-death",
-     "label": "As he falls to his death",
+     "label": "Falls to his death",
      "group": "Dying",
      "calls": [
       {
@@ -16373,7 +16373,7 @@
     },
     {
      "id": "screams-shot",
-     "label": "As he screams, shot down",
+     "label": "Screams, shot down",
      "group": "Dying",
      "alike": "falls-to-his-death",
      "calls": [
@@ -16389,7 +16389,7 @@
     },
     {
      "id": "zapped",
-     "label": "As a zap kills him",
+     "label": "A zap kills him",
      "group": "Dying",
      "levels": [
       "NE",
@@ -16424,7 +16424,7 @@
     },
     {
      "id": "gas-knees",
-     "label": "As his knees hit the floor in gas",
+     "label": "His knees hit the floor in gas",
      "group": "Dying",
      "levels": [
       "FD ender",
@@ -16451,7 +16451,7 @@
     },
     {
      "id": "gas-falls",
-     "label": "As he falls flat in gas",
+     "label": "Falls flat in gas",
      "group": "Dying",
      "levels": [
       "FD ender",
@@ -16479,7 +16479,7 @@
     },
     {
      "id": "gas-rests",
-     "label": "As he comes to rest in gas",
+     "label": "Comes to rest in gas",
      "group": "Dying",
      "levels": [
       "FD ender",
@@ -16507,7 +16507,7 @@
     },
     {
      "id": "killed-by-a-fleech",
-     "label": "As a bite kills him",
+     "label": "A bite kills him",
      "group": "Dying",
      "levels": [
       "BR"
@@ -16573,7 +16573,7 @@
     },
     {
      "id": "killed-by-a-fleech-in-the-vaults",
-     "label": "As a bite kills him outside the works",
+     "label": "A bite kills him outside the works",
      "group": "Dying",
      "levels": [
       "NE",
@@ -16643,7 +16643,7 @@
     },
     {
      "id": "slapped-to-death",
-     "label": "As a slap kills him",
+     "label": "A slap kills him",
      "group": "Dying",
      "levels": [
       "MI",
@@ -16713,7 +16713,7 @@
     },
     {
      "id": "slapped-to-death-in-the-vaults",
-     "label": "As a slap kills him outside the works",
+     "label": "A slap kills him outside the works",
      "group": "Dying",
      "levels": [
       "NE",
@@ -16786,7 +16786,7 @@
     },
     {
      "id": "crushed",
-     "label": "As a falling rock crushes him",
+     "label": "A falling rock crushes him",
      "group": "Dying",
      "levels": [
       "FD",
@@ -16835,7 +16835,7 @@
     },
     {
      "id": "crushed-in-a-vault",
-     "label": "As a rock crushes him outside the works",
+     "label": "A rock crushes him outside the works",
      "group": "Dying",
      "levels": [
       "PV",
@@ -16884,7 +16884,7 @@
     },
     {
      "id": "mauled",
-     "label": "As a beast mauls him",
+     "label": "A beast mauls him",
      "group": "Dying",
      "levels": [
       "MI",
@@ -16942,7 +16942,7 @@
     },
     {
      "id": "mauled-in-a-vault",
-     "label": "As a beast mauls him outside the works",
+     "label": "A beast mauls him outside the works",
      "group": "Dying",
      "levels": [
       "PV",
@@ -17001,7 +17001,7 @@
     },
     {
      "id": "long-fall",
-     "label": "As he dies from a long fall",
+     "label": "Dies from a long fall",
      "group": "Dying",
      "calls": [
       {
@@ -17023,7 +17023,7 @@
     },
     {
      "id": "says-oops",
-     "label": "As he says “Oops” at an electric wall",
+     "label": "Says “Oops” at an electric wall",
      "group": "Dying",
      "levels": [
       "MI",
@@ -17049,7 +17049,7 @@
     },
     {
      "id": "dies-knocked-back",
-     "label": "As a knock kills him",
+     "label": "A knock kills him",
      "group": "Dying",
      "calls": [
       {
@@ -17086,7 +17086,7 @@
     },
     {
      "id": "hits-the-bottom-of-a-pit",
-     "label": "As he hits the bottom of a pit",
+     "label": "Hits the bottom of a pit",
      "group": "Dying",
      "calls": [
       {
@@ -17108,7 +17108,7 @@
     },
     {
      "id": "bitten-by-a-fleech",
-     "label": "As he is bitten",
+     "label": "Bitten",
      "group": "Dying",
      "levels": [
       "NE",
@@ -17143,7 +17143,7 @@
     },
     {
      "id": "walks",
-     "label": "As he walks",
+     "label": "Walks",
      "group": "Moving",
      "calls": [
       {
@@ -17173,7 +17173,7 @@
     },
     {
      "id": "runs",
-     "label": "As he runs",
+     "label": "Runs",
      "group": "Moving",
      "calls": [
       {
@@ -17203,7 +17203,7 @@
     },
     {
      "id": "sneaks",
-     "label": "As he sneaks",
+     "label": "Sneaks",
      "group": "Moving",
      "calls": [
       {
@@ -17224,7 +17224,7 @@
     },
     {
      "id": "skids-to-a-stop",
-     "label": "As a step ends his skid to a stop",
+     "label": "A step ends his skid to a stop",
      "group": "Moving",
      "calls": [
       {
@@ -17245,7 +17245,7 @@
     },
     {
      "id": "skids-round",
-     "label": "As he skids from a run",
+     "label": "Skids from a run",
      "group": "Moving",
      "calls": [
       {
@@ -17266,7 +17266,7 @@
     },
     {
      "id": "turns",
-     "label": "As he turns around",
+     "label": "Turns around",
      "group": "Moving",
      "calls": [
       {
@@ -17287,7 +17287,7 @@
     },
     {
      "id": "leaps",
-     "label": "As he leaps from a run",
+     "label": "Leaps from a run",
      "group": "Moving",
      "alike": "turns",
      "calls": [
@@ -17309,7 +17309,7 @@
     },
     {
      "id": "lands-from-a-leap",
-     "label": "As he lands from a running leap",
+     "label": "Lands from a running leap",
      "group": "Moving",
      "calls": [
       {
@@ -17330,7 +17330,7 @@
     },
     {
      "id": "lands-after-a-fall",
-     "label": "As he lands after a fall",
+     "label": "Lands after a fall",
      "group": "Moving",
      "calls": [
       {
@@ -17362,7 +17362,7 @@
     },
     {
      "id": "lands",
-     "label": "As he lands from a jump",
+     "label": "Lands from a jump",
      "group": "Moving",
      "alike": "lands-from-a-leap",
      "calls": [
@@ -17384,7 +17384,7 @@
     },
     {
      "id": "rolls",
-     "label": "As he rolls",
+     "label": "Rolls",
      "group": "Moving",
      "calls": [
       {
@@ -17405,7 +17405,7 @@
     },
     {
      "id": "catches-a-ledge",
-     "label": "As he catches hold of a ledge",
+     "label": "Catches hold of a ledge",
      "group": "Moving",
      "calls": [
       {
@@ -17435,7 +17435,7 @@
     },
     {
      "id": "teeters",
-     "label": "As he teeters on a ledge",
+     "label": "Teeters on a ledge",
      "group": "Moving",
      "alike": "catches-a-ledge",
      "calls": [
@@ -17466,7 +17466,7 @@
     },
     {
      "id": "grunts-teetering",
-     "label": "As he grunts, teetering on a ledge",
+     "label": "Grunts, teetering on a ledge",
      "group": "Moving",
      "calls": [
       {
@@ -17485,7 +17485,7 @@
     },
     {
      "id": "heaves-up",
-     "label": "As he heaves himself up a ledge",
+     "label": "Heaves himself up a ledge",
      "group": "Moving",
      "calls": [
       {
@@ -17506,7 +17506,7 @@
     },
     {
      "id": "climbs-up",
-     "label": "As he climbs up onto a ledge",
+     "label": "Climbs up onto a ledge",
      "group": "Moving",
      "alike": "turns",
      "calls": [
@@ -17528,7 +17528,7 @@
     },
     {
      "id": "pushes-a-wall",
-     "label": "As he pushes against a wall",
+     "label": "Pushes against a wall",
      "group": "Moving",
      "alike": "heaves-up",
      "calls": [
@@ -17553,7 +17553,7 @@
     },
     {
      "id": "knocked-back",
-     "label": "As he is knocked back",
+     "label": "Knocked back",
      "group": "Moving",
      "levels": [
       "MI",
@@ -17607,7 +17607,7 @@
     },
     {
      "id": "knocked-back-in-the-vaults",
-     "label": "As he is knocked back outside the works",
+     "label": "Knocked back outside the works",
      "group": "Moving",
      "levels": [
       "NE",
@@ -17665,7 +17665,7 @@
     },
     {
      "id": "lands-knocked-back",
-     "label": "As he lands, knocked back",
+     "label": "Lands, knocked back",
      "group": "Moving",
      "levels": [
       "MI",
@@ -17694,7 +17694,7 @@
     },
     {
      "id": "says-hello",
-     "label": "As he says “Hello”, the tally even",
+     "label": "Says “Hello”, the tally even",
      "group": "Speaking",
      "calls": [
       {
@@ -17709,7 +17709,7 @@
     },
     {
      "id": "says-follow-me",
-     "label": "As he says “Follow me”",
+     "label": "Says “Follow me”",
      "group": "Speaking",
      "calls": [
       {
@@ -17724,7 +17724,7 @@
     },
     {
      "id": "says-wait",
-     "label": "As he says “Wait”",
+     "label": "Says “Wait”",
      "group": "Speaking",
      "calls": [
       {
@@ -17739,7 +17739,7 @@
     },
     {
      "id": "says-work",
-     "label": "As he says “Work”",
+     "label": "Says “Work”",
      "group": "Speaking",
      "calls": [
       {
@@ -17754,7 +17754,7 @@
     },
     {
      "id": "calls-to-all",
-     "label": "As he calls out to everyone",
+     "label": "Calls out to everyone",
      "group": "Speaking",
      "calls": [
       {
@@ -17769,7 +17769,7 @@
     },
     {
      "id": "speaks-angrily",
-     "label": "As he speaks angrily",
+     "label": "Speaks angrily",
      "group": "Speaking",
      "calls": [
       {
@@ -17784,7 +17784,7 @@
     },
     {
      "id": "says-sorry",
-     "label": "As he says “Sorry”",
+     "label": "Says “Sorry”",
      "group": "Speaking",
      "calls": [
       {
@@ -17799,7 +17799,7 @@
     },
     {
      "id": "farts",
-     "label": "As he farts",
+     "label": "Farts",
      "group": "Speaking",
      "calls": [
       {
@@ -17814,7 +17814,7 @@
     },
     {
      "id": "giggles",
-     "label": "As he giggles",
+     "label": "Giggles",
      "group": "Speaking",
      "calls": [
       {
@@ -17829,7 +17829,7 @@
     },
     {
      "id": "giggles-as-a-foe-dies",
-     "label": "As he giggles as a foe dies",
+     "label": "Giggles as a foe dies",
      "group": "Speaking",
      "levels": [
       "MI",
@@ -17858,7 +17858,7 @@
     },
     {
      "id": "says-hello-happy",
-     "label": "As he says “Hi”, more saved than lost",
+     "label": "Says “Hi”, more saved than lost",
      "group": "Speaking",
      "calls": [
       {
@@ -17873,7 +17873,7 @@
     },
     {
      "id": "says-hello-sad",
-     "label": "As he says “Hi”, more lost than saved",
+     "label": "Says “Hi”, more lost than saved",
      "group": "Speaking",
      "calls": [
       {
@@ -17888,7 +17888,7 @@
     },
     {
      "id": "says-hello-in-the-mines",
-     "label": "As he says “Hello” on reaching the Mines",
+     "label": "Says “Hello” on reaching the Mines",
      "group": "Speaking",
      "levels": [
       "MI"
@@ -17907,7 +17907,7 @@
     },
     {
      "id": "sighs-at-the-sick",
-     "label": "As he sighs, first seeing the sick",
+     "label": "Sighs, first seeing the sick",
      "group": "Speaking",
      "levels": [
       "MI",
@@ -17931,7 +17931,7 @@
     },
     {
      "id": "sighs-sorry-alone",
-     "label": "As he sighs, sorry with no one there",
+     "label": "Sighs, sorry with no one there",
      "group": "Speaking",
      "calls": [
       {
@@ -17946,7 +17946,7 @@
     },
     {
      "id": "says-stop-it",
-     "label": "As he says “Stop it”",
+     "label": "Says “Stop it”",
      "group": "Speaking",
      "calls": [
       {
@@ -17962,7 +17962,7 @@
     },
     {
      "id": "says-oops-as-another-dies",
-     "label": "As he says “Oops” as another dies",
+     "label": "Says “Oops” as another dies",
      "group": "Speaking",
      "levels": [
       "MI",
@@ -17995,7 +17995,7 @@
     },
     {
      "id": "creatures-vanish",
-     "label": "As creatures vanish in purple light",
+     "label": "Creatures vanish in purple light",
      "group": "Changing screens",
      "calls": [
       {
@@ -18027,7 +18027,7 @@
    "sounds": [
     {
      "id": "as-its-light-flashes",
-     "label": "As its light flashes",
+     "label": "Its light flashes",
      "group": "Flashing",
      "calls": [
       {
@@ -18045,7 +18045,7 @@
    "sounds": [
     {
      "id": "as-its-doves-coo-while-it-waits",
-     "label": "As its doves coo while it waits",
+     "label": "Its doves coo while it waits",
      "group": "Doves",
      "record": {
       "scale": 0
@@ -18062,7 +18062,7 @@
     },
     {
      "id": "as-its-doves-coo-while-it-waits-in-the-background",
-     "label": "As a background one's doves coo, waiting",
+     "label": "A background one's doves coo, waiting",
      "group": "Doves",
      "record": {
       "scale": 1
@@ -18080,7 +18080,7 @@
     },
     {
      "id": "as-its-doves-take-flight",
-     "label": "As its doves take flight",
+     "label": "Its doves take flight",
      "group": "Doves",
      "record": {
       "scale": 0
@@ -18097,7 +18097,7 @@
     },
     {
      "id": "as-its-doves-take-flight-in-the-background",
-     "label": "As a background one's doves take flight",
+     "label": "A background one's doves take flight",
      "group": "Doves",
      "record": {
       "scale": 1
@@ -18115,7 +18115,7 @@
     },
     {
      "id": "as-it-sparks",
-     "label": "As it sparks",
+     "label": "Sparks",
      "group": "Portal",
      "record": {
       "scale": 0
@@ -18135,7 +18135,7 @@
     },
     {
      "id": "as-it-sparks-in-the-background",
-     "label": "As it sparks in the background",
+     "label": "Sparks in the background",
      "group": "Portal",
      "record": {
       "scale": 1
@@ -18156,7 +18156,7 @@
     },
     {
      "id": "as-it-closes-behind",
-     "label": "As it closes behind Abe",
+     "label": "Closes behind Abe",
      "group": "Portal",
      "record": {
       "scale": 0
@@ -18173,7 +18173,7 @@
     },
     {
      "id": "as-it-closes-behind-in-the-background",
-     "label": "As a background one closes behind Abe",
+     "label": "A background one closes behind Abe",
      "group": "Portal",
      "record": {
       "scale": 1
@@ -18191,7 +18191,7 @@
     },
     {
      "id": "as-abe-or-the-last-leaps-in",
-     "label": "As Abe or the last rescued leaps into it",
+     "label": "Abe or the last rescued leaps into it",
      "group": "Portal",
      "record": {
       "scale": 0
@@ -18208,7 +18208,7 @@
     },
     {
      "id": "as-abe-or-the-last-leaps-in-in-the-background",
-     "label": "As a background one takes in its last",
+     "label": "A background one takes in its last",
      "group": "Portal",
      "record": {
       "scale": 1
@@ -18226,7 +18226,7 @@
     },
     {
      "id": "as-it-opens",
-     "label": "As it opens",
+     "label": "Opens",
      "group": "Portal",
      "record": {
       "scale": 0
@@ -18251,7 +18251,7 @@
     },
     {
      "id": "as-it-opens-in-the-background",
-     "label": "As it opens in the background",
+     "label": "Opens in the background",
      "group": "Portal",
      "record": {
       "scale": 1
@@ -18293,7 +18293,7 @@
     },
     {
      "id": "as-it-opens-to-let-abe-out",
-     "label": "As it opens to let Abe out",
+     "label": "Opens to let Abe out",
      "group": "Portal",
      "alike": "while-it-stands-open",
      "calls": [
@@ -18331,7 +18331,7 @@
    "sounds": [
     {
      "id": "as-it-swings-after-a-hit",
-     "label": "As it swings after a hit",
+     "label": "Swings after a hit",
      "group": "Swinging",
      "calls": [
       {
@@ -18351,7 +18351,7 @@
     },
     {
      "id": "as-it-is-hit",
-     "label": "As it is hit",
+     "label": "Hit",
      "group": "Swinging",
      "calls": [
       {
@@ -18386,7 +18386,7 @@
    "sounds": [
     {
      "id": "as-its-button-lights",
-     "label": "As its button lights",
+     "label": "Its button lights",
      "group": "Ticking",
      "calls": [
       {
@@ -18400,7 +18400,7 @@
     },
     {
      "id": "drops-a-grenade",
-     "label": "As it drops a grenade",
+     "label": "Drops a grenade",
      "group": "Dropping",
      "calls": [
       {
@@ -18414,7 +18414,7 @@
     },
     {
      "id": "pops-with-none",
-     "label": "As it pops with no grenade to give",
+     "label": "Pops with no grenade to give",
      "group": "Dropping",
      "calls": [
       {
@@ -18432,7 +18432,7 @@
    "sounds": [
     {
      "id": "as-it-reaches-the-locker",
-     "label": "As it reaches the locker",
+     "label": "Reaches the locker",
      "group": "Changing",
      "calls": [
       {
@@ -18446,7 +18446,7 @@
     },
     {
      "id": "as-it-gets-its-pants",
-     "label": "As it gets its pants",
+     "label": "Gets its pants",
      "group": "Changing",
      "calls": [
       {
@@ -18460,7 +18460,7 @@
     },
     {
      "id": "as-it-gets-its-wings",
-     "label": "As it gets its wings",
+     "label": "Gets its wings",
      "group": "Changing",
      "calls": [
       {
@@ -18474,7 +18474,7 @@
     },
     {
      "id": "as-abe-leaves-it",
-     "label": "As Abe leaves it",
+     "label": "Abe leaves it",
      "group": "Possession",
      "calls": [
       {
@@ -18488,7 +18488,7 @@
     },
     {
      "id": "when-it-is-killed",
-     "label": "When it is killed",
+     "label": "Killed",
      "group": "Dying",
      "calls": [
       {
@@ -18523,7 +18523,7 @@
     },
     {
      "id": "cries-help",
-     "label": "As it cries “Help”",
+     "label": "Cries “Help”",
      "group": "Dying",
      "calls": [
       {
@@ -18539,7 +18539,7 @@
     },
     {
      "id": "hits-the-bottom-of-a-pit",
-     "label": "As it cries “Help” down a pit",
+     "label": "Cries “Help” down a pit",
      "group": "Dying",
      "calls": [
       {
@@ -18609,7 +18609,7 @@
     },
     {
      "id": "crawls",
-     "label": "As it crawls",
+     "label": "Crawls",
      "group": "Moving",
      "calls": [
       {
@@ -18634,7 +18634,7 @@
     },
     {
      "id": "cries-out",
-     "label": "As it cries out",
+     "label": "Cries out",
      "group": "Speaking",
      "calls": [
       {
@@ -18658,7 +18658,7 @@
     },
     {
      "id": "says-what",
-     "label": "As it says “What”",
+     "label": "Says “What”",
      "group": "Speaking",
      "calls": [
       {
@@ -18677,7 +18677,7 @@
     },
     {
      "id": "cries-help-panicking",
-     "label": "As it cries “Help”, panicking",
+     "label": "Cries “Help”, panicking",
      "group": "Speaking",
      "calls": [
       {
@@ -18696,7 +18696,7 @@
     },
     {
      "id": "says-hi-taken-over",
-     "label": "As it says “Hi” once taken over",
+     "label": "Says “Hi” once taken over",
      "group": "Taken over",
      "calls": [
       {
@@ -18715,7 +18715,7 @@
     },
     {
      "id": "says-here-boy-taken-over",
-     "label": "As it says “Here boy” once taken over",
+     "label": "Says “Here boy” once taken over",
      "group": "Taken over",
      "calls": [
       {
@@ -18734,7 +18734,7 @@
     },
     {
      "id": "says-get-him-taken-over",
-     "label": "As it says “Get him” once taken over",
+     "label": "Says “Get him” once taken over",
      "group": "Taken over",
      "calls": [
       {
@@ -18753,7 +18753,7 @@
     },
     {
      "id": "says-freeze-taken-over",
-     "label": "As it says “Freeze” once taken over",
+     "label": "Says “Freeze” once taken over",
      "group": "Taken over",
      "calls": [
       {
@@ -18772,7 +18772,7 @@
     },
     {
      "id": "scoffs-taken-over",
-     "label": "As it scoffs once taken over",
+     "label": "Scoffs once taken over",
      "group": "Taken over",
      "calls": [
       {
@@ -18791,7 +18791,7 @@
     },
     {
      "id": "says-look-out-taken-over",
-     "label": "As it says “Look out” once taken over",
+     "label": "Says “Look out” once taken over",
      "group": "Taken over",
      "calls": [
       {
@@ -18829,7 +18829,7 @@
     },
     {
      "id": "laughs-taken-over",
-     "label": "As it laughs once taken over",
+     "label": "Laughs once taken over",
      "group": "Taken over",
      "calls": [
       {
@@ -18848,7 +18848,7 @@
     },
     {
      "id": "snores-in",
-     "label": "As it snores in",
+     "label": "Snores in",
      "group": "Sleeping",
      "calls": [
       {
@@ -18864,7 +18864,7 @@
     },
     {
      "id": "snores-out",
-     "label": "As it snores out",
+     "label": "Snores out",
      "group": "Sleeping",
      "calls": [
       {
@@ -18884,7 +18884,7 @@
    "sounds": [
     {
      "id": "as-it-is-pressed",
-     "label": "As it is pressed",
+     "label": "Pressed",
      "group": "Pressing",
      "calls": [
       {
@@ -18902,7 +18902,7 @@
    "sounds": [
     {
      "id": "as-it-opens-or-shuts",
-     "label": "As it opens or shuts",
+     "label": "Opens or shuts",
      "group": "Opening",
      "record": {
       "door_type": 0
@@ -18926,7 +18926,7 @@
     },
     {
      "id": "as-it-opens-or-shuts-for-a-task",
-     "label": "As it opens or shuts for a task",
+     "label": "Opens or shuts for a task",
      "group": "Opening",
      "record": {
       "door_type": [
@@ -18975,7 +18975,7 @@
    "sounds": [
     {
      "id": "as-it-unlocks",
-     "label": "As it unlocks",
+     "label": "Unlocks",
      "group": "Opening",
      "calls": [
       {
@@ -19019,7 +19019,7 @@
    "sounds": [
     {
      "id": "as-the-flock-flies-off",
-     "label": "As the flock flies off",
+     "label": "The flock flies off",
      "group": "Doves",
      "calls": [
       {
@@ -19033,7 +19033,7 @@
     },
     {
      "id": "as-its-flock-coos",
-     "label": "As its flock coos",
+     "label": "Its flock coos",
      "group": "Cooing",
      "calls": [
       {
@@ -19065,7 +19065,7 @@
     },
     {
      "id": "as-it-grinds-what-it-touches",
-     "label": "As it grinds what it touches",
+     "label": "Grinds what it touches",
      "group": "Drilling",
      "calls": [
       {
@@ -19093,7 +19093,7 @@
     },
     {
      "id": "as-it-moves",
-     "label": "As it moves",
+     "label": "Moves",
      "group": "Drilling",
      "calls": [
       {
@@ -19114,7 +19114,7 @@
    "sounds": [
     {
      "id": "as-it-sparks",
-     "label": "As it sparks",
+     "label": "Sparks",
      "group": "Electricity",
      "record": {
       "scale": 0
@@ -19134,7 +19134,7 @@
     },
     {
      "id": "as-it-sparks-in-the-background",
-     "label": "As it sparks in the background",
+     "label": "Sparks in the background",
      "group": "Electricity",
      "record": {
       "scale": 1
@@ -19155,7 +19155,7 @@
     },
     {
      "id": "as-something-comes-near",
-     "label": "As something comes near",
+     "label": "Something comes near",
      "group": "Electricity",
      "record": {
       "scale": 0
@@ -19175,7 +19175,7 @@
     },
     {
      "id": "as-something-comes-near-in-the-background",
-     "label": "As something comes near a background one",
+     "label": "Something comes near a background one",
      "group": "Electricity",
      "record": {
       "scale": 1
@@ -19196,7 +19196,7 @@
     },
     {
      "id": "as-it-zaps-what-touches-it",
-     "label": "As it zaps what touches it",
+     "label": "Zaps what touches it",
      "group": "Electricity",
      "record": {
       "scale": 0
@@ -19216,7 +19216,7 @@
     },
     {
      "id": "as-it-zaps-what-touches-it-in-the-background",
-     "label": "As a background one zaps what touches it",
+     "label": "A background one zaps what touches it",
      "group": "Electricity",
      "record": {
       "scale": 1
@@ -19241,7 +19241,7 @@
    "sounds": [
     {
      "id": "as-it-starts-to-fall",
-     "label": "As it starts to fall",
+     "label": "Starts to fall",
      "group": "Falling",
      "record": {
       "scale": 0
@@ -19258,7 +19258,7 @@
     },
     {
      "id": "as-it-starts-to-fall-in-the-background",
-     "label": "As it starts to fall in the background",
+     "label": "Starts to fall in the background",
      "group": "Falling",
      "record": {
       "scale": 1
@@ -19275,7 +19275,7 @@
     },
     {
      "id": "as-it-falls-near-abe",
-     "label": "As it falls near Abe",
+     "label": "Falls near Abe",
      "group": "Falling",
      "record": {
       "scale": 0
@@ -19292,7 +19292,7 @@
     },
     {
      "id": "as-it-falls-near-abe-in-the-background",
-     "label": "As it falls near Abe in the background",
+     "label": "Falls near Abe in the background",
      "group": "Falling",
      "record": {
       "scale": 1
@@ -19309,7 +19309,7 @@
     },
     {
      "id": "as-it-lands",
-     "label": "As it lands",
+     "label": "Lands",
      "group": "Falling",
      "record": {
       "scale": 0
@@ -19333,7 +19333,7 @@
     },
     {
      "id": "as-it-lands-in-the-background",
-     "label": "As it lands in the background",
+     "label": "Lands in the background",
      "group": "Falling",
      "record": {
       "scale": 1
@@ -19430,7 +19430,7 @@
    "sounds": [
     {
      "id": "as-abe-leaves-it",
-     "label": "As Abe leaves it",
+     "label": "Abe leaves it",
      "group": "Possession",
      "calls": [
       {
@@ -19444,7 +19444,7 @@
     },
     {
      "id": "as-it-blows-up",
-     "label": "As it blows up",
+     "label": "Blows up",
      "group": "Dying",
      "record": {
       "scale": 0
@@ -19468,7 +19468,7 @@
     },
     {
      "id": "as-it-blows-up-in-the-background",
-     "label": "As it blows up in the background",
+     "label": "Blows up in the background",
      "group": "Dying",
      "record": {
       "scale": 1
@@ -19494,7 +19494,7 @@
     },
     {
      "id": "says-freeze",
-     "label": "As it spots Abe and says “Freeze”",
+     "label": "Spots Abe and says “Freeze”",
      "group": "Speaking",
      "record": {
       "pre_chase_delay": 0
@@ -19521,7 +19521,7 @@
     },
     {
      "id": "says-here-boy",
-     "label": "As it says “Here boy”",
+     "label": "Says “Here boy”",
      "group": "Speaking",
      "calls": [
       {
@@ -19545,7 +19545,7 @@
     },
     {
      "id": "laughs",
-     "label": "As it laughs",
+     "label": "Laughs",
      "group": "Speaking",
      "calls": [
       {
@@ -19565,7 +19565,7 @@
     },
     {
      "id": "says-freeze-and-waits",
-     "label": "As it says “Freeze” and waits",
+     "label": "Says “Freeze” and waits",
      "group": "Speaking",
      "calls": [
       {
@@ -19585,7 +19585,7 @@
     },
     {
      "id": "says-what",
-     "label": "As it says “What”",
+     "label": "Says “What”",
      "group": "Speaking",
      "calls": [
       {
@@ -19605,7 +19605,7 @@
     },
     {
      "id": "cries-help-panicking",
-     "label": "As it cries “Help”, panicking",
+     "label": "Cries “Help”, panicking",
      "group": "Speaking",
      "calls": [
       {
@@ -19625,7 +19625,7 @@
     },
     {
      "id": "says-got-ya",
-     "label": "As it says “Got ya” once Abe is dead",
+     "label": "Says “Got ya” once Abe is dead",
      "group": "Speaking",
      "calls": [
       {
@@ -19645,7 +19645,7 @@
     },
     {
      "id": "cries-help-taken-over",
-     "label": "As it cries “Help”, taken over",
+     "label": "Cries “Help”, taken over",
      "group": "Taken over",
      "calls": [
       {
@@ -19669,7 +19669,7 @@
     },
     {
      "id": "says-hi-as-it-is-taken-over",
-     "label": "As it says “Hi” as it is taken over",
+     "label": "Says “Hi” as it is taken over",
      "group": "Taken over",
      "calls": [
       {
@@ -19692,7 +19692,7 @@
     },
     {
      "id": "says-hi-taken-over",
-     "label": "As it says “Hi” once taken over",
+     "label": "Says “Hi” once taken over",
      "group": "Taken over",
      "calls": [
       {
@@ -19712,7 +19712,7 @@
     },
     {
      "id": "says-here-boy-taken-over",
-     "label": "As it says “Here boy” once taken over",
+     "label": "Says “Here boy” once taken over",
      "group": "Taken over",
      "calls": [
       {
@@ -19732,7 +19732,7 @@
     },
     {
      "id": "says-get-him-taken-over",
-     "label": "As it says “Get him” once taken over",
+     "label": "Says “Get him” once taken over",
      "group": "Taken over",
      "calls": [
       {
@@ -19752,7 +19752,7 @@
     },
     {
      "id": "scoffs-taken-over",
-     "label": "As it scoffs once taken over",
+     "label": "Scoffs once taken over",
      "group": "Taken over",
      "calls": [
       {
@@ -19772,7 +19772,7 @@
     },
     {
      "id": "says-look-out-taken-over",
-     "label": "As it says “Look out” once taken over",
+     "label": "Says “Look out” once taken over",
      "group": "Taken over",
      "calls": [
       {
@@ -19812,7 +19812,7 @@
     },
     {
      "id": "throws-a-grenade",
-     "label": "As it throws a grenade",
+     "label": "Throws a grenade",
      "group": "Fighting",
      "calls": [
       {
@@ -19837,7 +19837,7 @@
     },
     {
      "id": "crashes",
-     "label": "As it crashes into a wall, crying out",
+     "label": "Crashes into a wall, crying out",
      "group": "Flying",
      "calls": [
       {
@@ -19919,7 +19919,7 @@
     },
     {
      "id": "its-propeller",
-     "label": "As its propeller whirs, hovering",
+     "label": "Its propeller whirs, hovering",
      "group": "Flying",
      "calls": [
       {
@@ -19954,7 +19954,7 @@
    "sounds": [
     {
      "id": "as-it-sends-one-out",
-     "label": "As it sends one out",
+     "label": "Sends one out",
      "group": "Spawning",
      "calls": [
       {
@@ -19972,7 +19972,7 @@
    "sounds": [
     {
      "id": "as-it-is-stepped-on",
-     "label": "As it is stepped on",
+     "label": "Stepped on",
      "group": "Switching",
      "except": [
       "MI",
@@ -20043,7 +20043,7 @@
    "sounds": [
     {
      "id": "as-it-lets-out-gas",
-     "label": "As it lets out gas",
+     "label": "Lets out gas",
      "group": "Gas",
      "calls": [
       {
@@ -20069,7 +20069,7 @@
    "sounds": [
     {
      "id": "as-it-appears-in-a-flash",
-     "label": "As it appears in a flash",
+     "label": "Appears in a flash",
      "group": "Appearing",
      "record": {
       "spawn_type": 3
@@ -20086,7 +20086,7 @@
     },
     {
      "id": "as-it-appears-with-a-laugh",
-     "label": "As it appears with a laugh",
+     "label": "Appears with a laugh",
      "group": "Appearing",
      "record": {
       "spawn_switch_id": 153,
@@ -20108,7 +20108,7 @@
     },
     {
      "id": "as-it-jumps",
-     "label": "As it jumps",
+     "label": "Jumps",
      "group": "Moving",
      "calls": [
       {
@@ -20122,7 +20122,7 @@
     },
     {
      "id": "its-footsteps",
-     "label": "As it walks",
+     "label": "Walks",
      "group": "Moving",
      "calls": [
       {
@@ -20138,7 +20138,7 @@
     },
     {
      "id": "lands",
-     "label": "As it lands",
+     "label": "Lands",
      "group": "Moving",
      "calls": [
       {
@@ -20157,7 +20157,7 @@
     },
     {
      "id": "knocked-back",
-     "label": "As it is knocked back",
+     "label": "Knocked back",
      "group": "Moving",
      "calls": [
       {
@@ -20176,7 +20176,7 @@
     },
     {
      "id": "as-abe-leaves-it",
-     "label": "As Abe leaves it",
+     "label": "Abe leaves it",
      "group": "Possession",
      "calls": [
       {
@@ -20190,7 +20190,7 @@
     },
     {
      "id": "as-it-falls-to-its-death",
-     "label": "As it falls to its death",
+     "label": "Falls to its death",
      "group": "Dying",
      "calls": [
       {
@@ -20212,7 +20212,7 @@
     },
     {
      "id": "when-it-is-killed",
-     "label": "When it is killed",
+     "label": "Killed",
      "group": "Dying",
      "record": {
       "scale": 0
@@ -20236,7 +20236,7 @@
     },
     {
      "id": "when-it-is-killed-in-the-background",
-     "label": "When it is killed in the background",
+     "label": "Killed in the background",
      "group": "Dying",
      "record": {
       "scale": 1
@@ -20296,7 +20296,7 @@
     },
     {
      "id": "killed-by-a-slog",
-     "label": "As a beast kills it",
+     "label": "A beast kills it",
      "group": "Dying",
      "levels": [
       "MI",
@@ -20324,7 +20324,7 @@
     },
     {
      "id": "killed-by-a-slog-outside-the-works",
-     "label": "As a beast kills it outside the works",
+     "label": "A beast kills it outside the works",
      "group": "Dying",
      "levels": [
       "FD ender",
@@ -20350,7 +20350,7 @@
     },
     {
      "id": "killed-by-an-electric-wall",
-     "label": "As an electric wall kills it",
+     "label": "An electric wall kills it",
      "group": "Dying",
      "calls": [
       {
@@ -20368,7 +20368,7 @@
     },
     {
      "id": "chuckles-getting-up",
-     "label": "As it chuckles, getting up",
+     "label": "Chuckles, getting up",
      "group": "Speaking",
      "calls": [
       {
@@ -20383,7 +20383,7 @@
     },
     {
      "id": "cries-help-slapped",
-     "label": "As it cries “Help”, slapped",
+     "label": "Cries “Help”, slapped",
      "group": "Speaking",
      "calls": [
       {
@@ -20401,7 +20401,7 @@
     },
     {
      "id": "says-hey-slapped",
-     "label": "As it says “Hey”, slapped",
+     "label": "Says “Hey”, slapped",
      "group": "Speaking",
      "calls": [
       {
@@ -20419,7 +20419,7 @@
     },
     {
      "id": "groans-slapped",
-     "label": "As it is slapped, saying nothing",
+     "label": "Slapped, saying nothing",
      "group": "Speaking",
      "calls": [
       {
@@ -20437,7 +20437,7 @@
     },
     {
      "id": "says-hey",
-     "label": "As it spots Abe and says “Hey”",
+     "label": "Spots Abe and says “Hey”",
      "group": "Speaking",
      "calls": [
       {
@@ -20455,7 +20455,7 @@
     },
     {
      "id": "says-heh",
-     "label": "As it chuckles",
+     "label": "Chuckles",
      "group": "Speaking",
      "calls": [
       {
@@ -20473,7 +20473,7 @@
     },
     {
      "id": "laughs",
-     "label": "As it laughs",
+     "label": "Laughs",
      "group": "Speaking",
      "calls": [
       {
@@ -20491,7 +20491,7 @@
     },
     {
      "id": "cries-help-panicking",
-     "label": "As it cries “Help”, panicking",
+     "label": "Cries “Help”, panicking",
      "group": "Speaking",
      "calls": [
       {
@@ -20509,7 +20509,7 @@
     },
     {
      "id": "says-commere-taken-over",
-     "label": "As it says “Commere” once taken over",
+     "label": "Says “Commere” once taken over",
      "group": "Taken over",
      "calls": [
       {
@@ -20527,7 +20527,7 @@
     },
     {
      "id": "says-stay-here-taken-over",
-     "label": "As it says “Stay here” once taken over",
+     "label": "Says “Stay here” once taken over",
      "group": "Taken over",
      "calls": [
       {
@@ -20545,7 +20545,7 @@
     },
     {
      "id": "says-do-it-taken-over",
-     "label": "As it says “Do it” once taken over",
+     "label": "Says “Do it” once taken over",
      "group": "Taken over",
      "calls": [
       {
@@ -20563,7 +20563,7 @@
     },
     {
      "id": "says-kill-em-taken-over",
-     "label": "As it says “Kill 'em” once taken over",
+     "label": "Says “Kill 'em” once taken over",
      "group": "Taken over",
      "calls": [
       {
@@ -20581,7 +20581,7 @@
     },
     {
      "id": "calls-out-to-all-taken-over",
-     "label": "As it calls out to all once taken over",
+     "label": "Calls out to all once taken over",
      "group": "Taken over",
      "calls": [
       {
@@ -20603,7 +20603,7 @@
    "sounds": [
     {
      "id": "as-it-rolls-along",
-     "label": "As it rolls along",
+     "label": "Rolls along",
      "group": "Moving",
      "record": {
       "scale": 0
@@ -20623,7 +20623,7 @@
     },
     {
      "id": "as-it-rolls-along-in-the-background",
-     "label": "As it rolls along in the background",
+     "label": "Rolls along in the background",
      "group": "Moving",
      "record": {
       "scale": 1
@@ -20644,7 +20644,7 @@
     },
     {
      "id": "as-it-lands",
-     "label": "As it lands",
+     "label": "Lands",
      "group": "Moving",
      "record": {
       "scale": 0
@@ -20661,7 +20661,7 @@
     },
     {
      "id": "as-it-lands-in-the-background",
-     "label": "As it lands in the background",
+     "label": "Lands in the background",
      "group": "Moving",
      "record": {
       "scale": 1
@@ -20679,7 +20679,7 @@
     },
     {
      "id": "when-a-shot-knocks-it-back",
-     "label": "When a shot knocks it back",
+     "label": "A shot knocks it back",
      "group": "Fighting",
      "record": {
       "scale": 0
@@ -20696,7 +20696,7 @@
     },
     {
      "id": "when-a-shot-knocks-it-back-in-the-background",
-     "label": "When a shot knocks a background one back",
+     "label": "A shot knocks a background one back",
      "group": "Fighting",
      "record": {
       "scale": 1
@@ -20714,7 +20714,7 @@
     },
     {
      "id": "as-it-zaps-and-laughs",
-     "label": "As it zaps and laughs",
+     "label": "Zaps and laughs",
      "group": "Zapping",
      "record": {
       "scale": 0
@@ -20751,7 +20751,7 @@
     },
     {
      "id": "as-it-zaps-and-laughs-in-the-background",
-     "label": "As it zaps and laughs in the background",
+     "label": "Zaps and laughs in the background",
      "group": "Zapping",
      "record": {
       "scale": 1
@@ -20790,7 +20790,7 @@
     },
     {
      "id": "says-hi",
-     "label": "As it says “Hi”",
+     "label": "Says “Hi”",
      "group": "Speaking",
      "calls": [
       {
@@ -20810,7 +20810,7 @@
     },
     {
      "id": "says-what",
-     "label": "As it says “What”",
+     "label": "Says “What”",
      "group": "Speaking",
      "calls": [
       {
@@ -20830,7 +20830,7 @@
     },
     {
      "id": "says-here-boy",
-     "label": "As it says “Here boy”",
+     "label": "Says “Here boy”",
      "group": "Speaking",
      "calls": [
       {
@@ -20853,7 +20853,7 @@
     },
     {
      "id": "says-get-him",
-     "label": "As it says “Get him”",
+     "label": "Says “Get him”",
      "group": "Speaking",
      "calls": [
       {
@@ -20880,7 +20880,7 @@
    "sounds": [
     {
      "id": "scrolling",
-     "label": "As its message scrolls in",
+     "label": "Its message scrolls in",
      "group": "Ticking",
      "map": true,
      "quiet": true,
@@ -20900,7 +20900,7 @@
    "sounds": [
     {
      "id": "as-it-is-pulled",
-     "label": "As it is pulled",
+     "label": "Pulled",
      "group": "Pulling",
      "calls": [
       {
@@ -21300,7 +21300,7 @@
    "sounds": [
     {
      "id": "as-it-stops",
-     "label": "As it stops",
+     "label": "Stops",
      "group": "Moving",
      "calls": [
       {
@@ -21324,7 +21324,7 @@
     },
     {
      "id": "as-its-wheel-turns",
-     "label": "As its wheel turns",
+     "label": "Its wheel turns",
      "group": "Moving",
      "calls": [
       {
@@ -21345,7 +21345,7 @@
    "sounds": [
     {
      "id": "leaves",
-     "label": "As its leaves blow out",
+     "label": "Its leaves blow out",
      "group": "Leaves",
      "record": {
       "emit_leaves": 1,
@@ -21369,7 +21369,7 @@
     },
     {
      "id": "leaves-in-the-background",
-     "label": "As its leaves blow out in the background",
+     "label": "Its leaves blow out in the background",
      "group": "Leaves",
      "record": {
       "emit_leaves": 1,
@@ -21397,7 +21397,7 @@
    "sounds": [
     {
      "id": "as-it-swings-after-a-hit",
-     "label": "As it swings after a hit",
+     "label": "Swings after a hit",
      "group": "Swinging",
      "calls": [
       {
@@ -21417,7 +21417,7 @@
     },
     {
      "id": "as-it-is-hit",
-     "label": "As it is hit",
+     "label": "Hit",
      "group": "Swinging",
      "calls": [
       {
@@ -21452,7 +21452,7 @@
    "sounds": [
     {
      "id": "flashing",
-     "label": "As its light flashes",
+     "label": "Its light flashes",
      "group": "Ticking",
      "map": true,
      "calls": [
@@ -21471,7 +21471,7 @@
    "sounds": [
     {
      "id": "as-abe-climbs-in-or-out",
-     "label": "As Abe climbs in or out",
+     "label": "Abe climbs in or out",
      "group": "Riding",
      "calls": [
       {
@@ -21485,7 +21485,7 @@
     },
     {
      "id": "as-it-stops",
-     "label": "As it stops",
+     "label": "Stops",
      "group": "Riding",
      "calls": [
       {
@@ -21499,7 +21499,7 @@
     },
     {
      "id": "as-it-lands-hard",
-     "label": "As it lands hard",
+     "label": "Lands hard",
      "group": "Riding",
      "calls": [
       {
@@ -21520,7 +21520,7 @@
     },
     {
      "id": "as-it-lands",
-     "label": "As it lands",
+     "label": "Lands",
      "group": "Riding",
      "calls": [
       {
@@ -21541,7 +21541,7 @@
     },
     {
      "id": "as-it-hits-the-ground-falling",
-     "label": "As it hits the ground falling",
+     "label": "Hits the ground falling",
      "group": "Riding",
      "calls": [
       {
@@ -21555,7 +21555,7 @@
     },
     {
      "id": "as-it-rolls",
-     "label": "As it rolls",
+     "label": "Rolls",
      "group": "Moving",
      "calls": [
       {
@@ -21570,7 +21570,7 @@
     },
     {
      "id": "as-it-is-stuck",
-     "label": "As it is stuck",
+     "label": "Stuck",
      "group": "Moving",
      "calls": [
       {
@@ -21591,7 +21591,7 @@
    "sounds": [
     {
      "id": "laser-stop",
-     "label": "As its laser stops at an end",
+     "label": "Its laser stops at an end",
      "group": "Blipping",
      "map": true,
      "calls": [
@@ -21620,7 +21620,7 @@
     },
     {
      "id": "abe-says-oops",
-     "label": "As Abe says “Oops” as it spots him",
+     "label": "Abe says “Oops” as it spots him",
      "group": "Beam",
      "calls": [
       {
@@ -21640,7 +21640,7 @@
    "sounds": [
     {
      "id": "as-it-is-set-off",
-     "label": "As it is set off",
+     "label": "Set off",
      "group": "Ticking",
      "calls": [
       {
@@ -21654,7 +21654,7 @@
     },
     {
      "id": "as-it-hums",
-     "label": "As it hums",
+     "label": "Hums",
      "group": "Humming",
      "calls": [
       {
@@ -21669,7 +21669,7 @@
     },
     {
      "id": "as-it-hums-while-it-waits",
-     "label": "As it hums while it waits",
+     "label": "Hums while it waits",
      "group": "Humming",
      "calls": [
       {
@@ -21688,7 +21688,7 @@
    "sounds": [
     {
      "id": "as-it-leaps-into-a-bird-portal",
-     "label": "As it leaps into a bird portal",
+     "label": "Leaps into a bird portal",
      "group": "Possession",
      "calls": [
       {
@@ -21742,7 +21742,7 @@
     },
     {
      "id": "as-it-chisels",
-     "label": "As it chisels",
+     "label": "Chisels",
      "group": "Working",
      "record": {
       "state": 0,
@@ -21763,7 +21763,7 @@
     },
     {
      "id": "as-it-chisels-in-the-background",
-     "label": "As it chisels in the background",
+     "label": "Chisels in the background",
      "group": "Working",
      "record": {
       "state": 0,
@@ -21785,7 +21785,7 @@
     },
     {
      "id": "sighs-at-work",
-     "label": "As it sighs at its work, sad",
+     "label": "Sighs at its work, sad",
      "group": "Working",
      "record": {
       "emotion": 2
@@ -21806,7 +21806,7 @@
     },
     {
      "id": "when-it-is-killed",
-     "label": "When it is killed",
+     "label": "Killed",
      "group": "Dying",
      "calls": [
       {
@@ -21827,7 +21827,7 @@
     },
     {
      "id": "as-it-chokes-on-gas",
-     "label": "As it chokes on gas",
+     "label": "Chokes on gas",
      "group": "Dying",
      "calls": [
       {
@@ -21841,7 +21841,7 @@
     },
     {
      "id": "killed-by-a-rock-or-a-beast",
-     "label": "As a rock, a cart or a beast kills it",
+     "label": "A rock, a cart or a beast kills it",
      "group": "Dying",
      "levels": [
       "MI",
@@ -21909,7 +21909,7 @@
     },
     {
      "id": "falls-to-its-death",
-     "label": "As it falls to its death",
+     "label": "Falls to its death",
      "group": "Dying",
      "calls": [
       {
@@ -21924,7 +21924,7 @@
     },
     {
      "id": "killed-by-a-fleech",
-     "label": "As a bite kills it",
+     "label": "A bite kills it",
      "group": "Dying",
      "calls": [
       {
@@ -21942,7 +21942,7 @@
     },
     {
      "id": "slapped-to-death",
-     "label": "As a slap kills it",
+     "label": "A slap kills it",
      "group": "Dying",
      "calls": [
       {
@@ -21974,7 +21974,7 @@
     },
     {
      "id": "hits-the-bottom-of-a-pit",
-     "label": "As it hits the bottom of a pit",
+     "label": "Hits the bottom of a pit",
      "group": "Dying",
      "calls": [
       {
@@ -21989,7 +21989,7 @@
     },
     {
      "id": "hurt-by-a-bite",
-     "label": "As a bite hurts it",
+     "label": "A bite hurts it",
      "group": "Dying",
      "levels": [
       "NE",
@@ -22071,7 +22071,7 @@
     },
     {
      "id": "hurt-by-a-slap",
-     "label": "As a slap hurts it",
+     "label": "A slap hurts it",
      "group": "Dying",
      "calls": [
       {
@@ -22137,7 +22137,7 @@
     },
     {
      "id": "slaps-its-own-head",
-     "label": "As it slaps its own head",
+     "label": "Slaps its own head",
      "group": "Dying",
      "calls": [
       {
@@ -22203,7 +22203,7 @@
     },
     {
      "id": "walks",
-     "label": "As it walks",
+     "label": "Walks",
      "group": "Moving",
      "calls": [
       {
@@ -22233,7 +22233,7 @@
     },
     {
      "id": "runs",
-     "label": "As it runs",
+     "label": "Runs",
      "group": "Moving",
      "calls": [
       {
@@ -22263,7 +22263,7 @@
     },
     {
      "id": "skids",
-     "label": "As it skids from a run",
+     "label": "Skids from a run",
      "group": "Moving",
      "calls": [
       {
@@ -22284,7 +22284,7 @@
     },
     {
      "id": "sneaks",
-     "label": "As it sneaks",
+     "label": "Sneaks",
      "group": "Moving",
      "calls": [
       {
@@ -22305,7 +22305,7 @@
     },
     {
      "id": "turns",
-     "label": "As it turns around",
+     "label": "Turns around",
      "group": "Moving",
      "calls": [
       {
@@ -22326,7 +22326,7 @@
     },
     {
      "id": "leaps",
-     "label": "As it leaps from a run",
+     "label": "Leaps from a run",
      "group": "Moving",
      "alike": "turns",
      "calls": [
@@ -22348,7 +22348,7 @@
     },
     {
      "id": "lands",
-     "label": "As it lands from a jump",
+     "label": "Lands from a jump",
      "group": "Moving",
      "calls": [
       {
@@ -22369,7 +22369,7 @@
     },
     {
      "id": "lands-after-a-fall",
-     "label": "As it lands after a fall",
+     "label": "Lands after a fall",
      "group": "Moving",
      "calls": [
       {
@@ -22401,7 +22401,7 @@
     },
     {
      "id": "knocked-back",
-     "label": "As it is knocked back",
+     "label": "Knocked back",
      "group": "Moving",
      "levels": [
       "MI",
@@ -22429,7 +22429,7 @@
     },
     {
      "id": "knocked-back-in-the-vaults",
-     "label": "As it is knocked back outside the works",
+     "label": "Knocked back outside the works",
      "group": "Moving",
      "levels": [
       "NE",
@@ -22460,7 +22460,7 @@
     },
     {
      "id": "lands-knocked-back",
-     "label": "As it lands, knocked back",
+     "label": "Lands, knocked back",
      "group": "Moving",
      "levels": [
       "MI",
@@ -22489,7 +22489,7 @@
     },
     {
      "id": "knocked-forward",
-     "label": "As it is knocked forward",
+     "label": "Knocked forward",
      "group": "Moving",
      "levels": [
       "NE",
@@ -22520,7 +22520,7 @@
     },
     {
      "id": "knocked-forward-in-the-works",
-     "label": "As it is knocked forward and lands",
+     "label": "Knocked forward and lands",
      "group": "Moving",
      "levels": [
       "MI",
@@ -22563,7 +22563,7 @@
     },
     {
      "id": "cries-into-a-wall",
-     "label": "As it cries out, running into a wall",
+     "label": "Cries out, running into a wall",
      "group": "Moving",
      "calls": [
       {
@@ -22596,7 +22596,7 @@
     },
     {
      "id": "says-hello",
-     "label": "As it says “Hello”",
+     "label": "Says “Hello”",
      "group": "Speaking",
      "calls": [
       {
@@ -22614,7 +22614,7 @@
     },
     {
      "id": "greets-angrily",
-     "label": "As it greets Abe angrily",
+     "label": "Greets Abe angrily",
      "group": "Speaking",
      "calls": [
       {
@@ -22632,7 +22632,7 @@
     },
     {
      "id": "greets-sadly",
-     "label": "As it says “Hi” sadly",
+     "label": "Says “Hi” sadly",
      "group": "Speaking",
      "calls": [
       {
@@ -22650,7 +22650,7 @@
     },
     {
      "id": "speaks-angrily",
-     "label": "As it speaks angrily",
+     "label": "Speaks angrily",
      "group": "Speaking",
      "calls": [
       {
@@ -22668,7 +22668,7 @@
     },
     {
      "id": "says-okay",
-     "label": "As it says “Okay”",
+     "label": "Says “Okay”",
      "group": "Speaking",
      "calls": [
       {
@@ -22686,7 +22686,7 @@
     },
     {
      "id": "refuses",
-     "label": "As it refuses",
+     "label": "Refuses",
      "group": "Speaking",
      "calls": [
       {
@@ -22704,7 +22704,7 @@
     },
     {
      "id": "refuses-angrily",
-     "label": "As it refuses angrily",
+     "label": "Refuses angrily",
      "group": "Speaking",
      "calls": [
       {
@@ -22722,7 +22722,7 @@
     },
     {
      "id": "refuses-sadly",
-     "label": "As it refuses sadly",
+     "label": "Refuses sadly",
      "group": "Speaking",
      "calls": [
       {
@@ -22740,7 +22740,7 @@
     },
     {
      "id": "laughs",
-     "label": "As it laughs",
+     "label": "Laughs",
      "group": "Speaking",
      "calls": [
       {
@@ -22758,7 +22758,7 @@
     },
     {
      "id": "giggles",
-     "label": "As it giggles",
+     "label": "Giggles",
      "group": "Speaking",
      "calls": [
       {
@@ -22776,7 +22776,7 @@
     },
     {
      "id": "farts",
-     "label": "As it farts, sick, getting up",
+     "label": "Farts, sick, getting up",
      "group": "Speaking",
      "record": {
       "emotion": 4
@@ -22797,7 +22797,7 @@
     },
     {
      "id": "chants",
-     "label": "As it chants",
+     "label": "Chants",
      "group": "Speaking",
      "calls": [
       {
@@ -22811,7 +22811,7 @@
     },
     {
      "id": "chants-again",
-     "label": "As its chant starts again",
+     "label": "Its chant starts again",
      "group": "Speaking",
      "calls": [
       {
@@ -22826,7 +22826,7 @@
     },
     {
      "id": "answers-sick",
-     "label": "As it answers, sick",
+     "label": "Answers, sick",
      "group": "Speaking",
      "record": {
       "emotion": 4
@@ -22896,7 +22896,7 @@
     },
     {
      "id": "sighs-slapped-sick",
-     "label": "As it sighs, sick, as Abe slaps it",
+     "label": "Sighs, sick, as Abe slaps it",
      "group": "Speaking",
      "record": {
       "emotion": 4
@@ -22917,7 +22917,7 @@
     },
     {
      "id": "greets-wired",
-     "label": "As it says “Hi”, wired",
+     "label": "Says “Hi”, wired",
      "group": "Speaking",
      "levels": [
       "MI",
@@ -22940,7 +22940,7 @@
     },
     {
      "id": "answers-a-fart",
-     "label": "As it steps back from a fart beside it",
+     "label": "Steps back from a fart beside it",
      "group": "Speaking",
      "calls": [
       {
@@ -22962,7 +22962,7 @@
    "sounds": [
     {
      "id": "as-it-runs",
-     "label": "As it runs",
+     "label": "Runs",
      "group": "Moving",
      "calls": [
       {
@@ -22976,7 +22976,7 @@
     },
     {
      "id": "as-it-hops",
-     "label": "As it hops",
+     "label": "Hops",
      "group": "Moving",
      "calls": [
       {
@@ -22990,7 +22990,7 @@
     },
     {
      "id": "steps-softly",
-     "label": "As it steps softly",
+     "label": "Steps softly",
      "group": "Moving",
      "calls": [
       {
@@ -23006,7 +23006,7 @@
     },
     {
      "id": "steps-hard",
-     "label": "As it steps hard",
+     "label": "Steps hard",
      "group": "Moving",
      "calls": [
       {
@@ -23022,7 +23022,7 @@
     },
     {
      "id": "turns",
-     "label": "As it turns",
+     "label": "Turns",
      "group": "Moving",
      "alike": "steps-softly",
      "calls": [
@@ -23039,7 +23039,7 @@
     },
     {
      "id": "steps-at-a-run",
-     "label": "As it steps at a run",
+     "label": "Steps at a run",
      "group": "Moving",
      "calls": [
       {
@@ -23070,7 +23070,7 @@
     },
     {
      "id": "lands-from-a-hop",
-     "label": "As it lands from a hop",
+     "label": "Lands from a hop",
      "group": "Moving",
      "calls": [
       {
@@ -23101,7 +23101,7 @@
     },
     {
      "id": "climbs-its-web",
-     "label": "As it climbs its web",
+     "label": "Climbs its web",
      "group": "Moving",
      "calls": [
       {
@@ -23117,7 +23117,7 @@
     },
     {
      "id": "lands-knocked-back",
-     "label": "As it lands, knocked back",
+     "label": "Lands, knocked back",
      "group": "Moving",
      "calls": [
       {
@@ -23139,7 +23139,7 @@
     },
     {
      "id": "as-it-appears",
-     "label": "As it appears",
+     "label": "Appears",
      "group": "Spawning",
      "record": {
       "entrance_type": [
@@ -23160,7 +23160,7 @@
     },
     {
      "id": "as-abe-leaves-it",
-     "label": "As Abe leaves it",
+     "label": "Abe leaves it",
      "group": "Possession",
      "calls": [
       {
@@ -23208,7 +23208,7 @@
     },
     {
      "id": "hits-the-bottom-of-a-pit",
-     "label": "As it hits the bottom of a pit",
+     "label": "Hits the bottom of a pit",
      "group": "Dying",
      "calls": [
       {
@@ -23238,7 +23238,7 @@
     },
     {
      "id": "as-it-attacks",
-     "label": "As it attacks",
+     "label": "Attacks",
      "group": "Fighting",
      "calls": [
       {
@@ -23260,7 +23260,7 @@
     },
     {
      "id": "hisses",
-     "label": "As it hisses",
+     "label": "Hisses",
      "group": "Fighting",
      "calls": [
       {
@@ -23276,7 +23276,7 @@
     },
     {
      "id": "squawks",
-     "label": "As it squawks",
+     "label": "Squawks",
      "group": "Fighting",
      "calls": [
       {
@@ -23292,7 +23292,7 @@
     },
     {
      "id": "lunges",
-     "label": "As it lunges",
+     "label": "Lunges",
      "group": "Fighting",
      "calls": [
       {
@@ -23308,7 +23308,7 @@
     },
     {
      "id": "as-it-eats",
-     "label": "As it eats",
+     "label": "Eats",
      "group": "Eating",
      "calls": [
       {
@@ -23330,7 +23330,7 @@
     },
     {
      "id": "calls-out",
-     "label": "As it calls out",
+     "label": "Calls out",
      "group": "Calling",
      "calls": [
       {
@@ -23346,7 +23346,7 @@
     },
     {
      "id": "spots-meat",
-     "label": "As it spots meat",
+     "label": "Spots meat",
      "group": "Calling",
      "calls": [
       {
@@ -23362,7 +23362,7 @@
     },
     {
      "id": "calls-to-the-others",
-     "label": "As it calls out to the others",
+     "label": "Calls out to the others",
      "group": "Calling",
      "calls": [
       {
@@ -23378,7 +23378,7 @@
     },
     {
      "id": "pants",
-     "label": "As it pants",
+     "label": "Pants",
      "group": "Calling",
      "quiet": true,
      "calls": [
@@ -23447,7 +23447,7 @@
    "sounds": [
     {
      "id": "as-a-drop-runs-down-it",
-     "label": "As a drop runs down it",
+     "label": "A drop runs down it",
      "group": "Dripping",
      "calls": [
       {
@@ -23476,7 +23476,7 @@
    "sounds": [
     {
      "id": "as-it-is-pulled",
-     "label": "As it is pulled",
+     "label": "Pulled",
      "group": "Pulling",
      "calls": [
       {
@@ -23593,7 +23593,7 @@
    "sounds": [
     {
      "id": "as-it-swings-after-a-hit",
-     "label": "As it swings after a hit",
+     "label": "Swings after a hit",
      "group": "Swinging",
      "calls": [
       {
@@ -23613,7 +23613,7 @@
     },
     {
      "id": "as-it-is-hit",
-     "label": "As it is hit",
+     "label": "Hit",
      "group": "Swinging",
      "calls": [
       {
@@ -23648,7 +23648,7 @@
    "sounds": [
     {
      "id": "as-it-leaps",
-     "label": "As it leaps",
+     "label": "Leaps",
      "group": "Moving",
      "calls": [
       {
@@ -23662,7 +23662,7 @@
     },
     {
      "id": "lands",
-     "label": "As it lands from a leap",
+     "label": "Lands from a leap",
      "group": "Moving",
      "calls": [
       {
@@ -23684,7 +23684,7 @@
     },
     {
      "id": "lands-from-a-fall",
-     "label": "As it lands from a fall",
+     "label": "Lands from a fall",
      "group": "Moving",
      "calls": [
       {
@@ -23721,7 +23721,7 @@
     },
     {
      "id": "walks",
-     "label": "As it walks",
+     "label": "Walks",
      "group": "Moving",
      "calls": [
       {
@@ -23753,7 +23753,7 @@
     },
     {
      "id": "as-abe-leaves-it",
-     "label": "As Abe leaves it",
+     "label": "Abe leaves it",
      "group": "Possession",
      "calls": [
       {
@@ -23767,7 +23767,7 @@
     },
     {
      "id": "as-it-is-eaten",
-     "label": "As it is eaten",
+     "label": "Eaten",
      "group": "Dying",
      "calls": [
       {
@@ -23781,7 +23781,7 @@
     },
     {
      "id": "when-it-is-killed",
-     "label": "When it is killed",
+     "label": "Killed",
      "group": "Dying",
      "calls": [
       {
@@ -23836,7 +23836,7 @@
     },
     {
      "id": "dies-in-a-fight",
-     "label": "As it dies in a fight",
+     "label": "Dies in a fight",
      "group": "Dying",
      "calls": [
       {
@@ -23881,7 +23881,7 @@
     },
     {
      "id": "falls-to-its-death",
-     "label": "As it falls to its death",
+     "label": "Falls to its death",
      "group": "Dying",
      "calls": [
       {
@@ -23916,7 +23916,7 @@
     },
     {
      "id": "as-it-stamps",
-     "label": "As it stamps",
+     "label": "Stamps",
      "group": "Fighting",
      "calls": [
       {
@@ -23967,7 +23967,7 @@
     },
     {
      "id": "as-it-attacks",
-     "label": "As it attacks",
+     "label": "Attacks",
      "group": "Fighting",
      "calls": [
       {
@@ -23989,7 +23989,7 @@
     },
     {
      "id": "howls",
-     "label": "As it howls",
+     "label": "Howls",
      "group": "Fighting",
      "calls": [
       {
@@ -24014,7 +24014,7 @@
     },
     {
      "id": "shrieks",
-     "label": "As it shrieks",
+     "label": "Shrieks",
      "group": "Fighting",
      "calls": [
       {
@@ -24033,7 +24033,7 @@
     },
     {
      "id": "fights-its-kind",
-     "label": "As it fights another of its kind",
+     "label": "Fights another of its kind",
      "group": "Fighting",
      "calls": [
       {
@@ -24059,7 +24059,7 @@
     },
     {
      "id": "as-it-eats",
-     "label": "As it eats",
+     "label": "Eats",
      "group": "Eating",
      "calls": [
       {
@@ -24085,7 +24085,7 @@
    "sounds": [
     {
      "id": "as-it-sends-one-out",
-     "label": "As it sends one out",
+     "label": "Sends one out",
      "group": "Spawning",
      "calls": [
       {
@@ -24103,7 +24103,7 @@
    "sounds": [
     {
      "id": "as-it-zaps-in-the-background",
-     "label": "As it zaps in the background",
+     "label": "Zaps in the background",
      "group": "Zapping",
      "record": {
       "scale": 1
@@ -24121,7 +24121,7 @@
     },
     {
      "id": "as-its-zap-ends-in-the-background",
-     "label": "As its zap ends in the background",
+     "label": "Its zap ends in the background",
      "group": "Zapping",
      "record": {
       "scale": 1
@@ -24139,7 +24139,7 @@
     },
     {
      "id": "as-it-hums-in-the-background",
-     "label": "As it hums in the background",
+     "label": "Hums in the background",
      "group": "Humming",
      "record": {
       "scale": 1
@@ -24163,7 +24163,7 @@
    "sounds": [
     {
      "id": "sounds-its-siren",
-     "label": "As it sounds its siren",
+     "label": "Sounds its siren",
      "group": "Password",
      "calls": [
       {
@@ -24177,7 +24177,7 @@
     },
     {
      "id": "laughs-at-a-wrong-password",
-     "label": "As it laughs at a wrong password",
+     "label": "Laughs at a wrong password",
      "group": "Password",
      "calls": [
       {
@@ -24191,7 +24191,7 @@
     },
     {
      "id": "grunts-as-it-lets-abe-by",
-     "label": "As it grunts, letting Abe by",
+     "label": "Grunts, letting Abe by",
      "group": "Password",
      "calls": [
       {
@@ -24205,7 +24205,7 @@
     },
     {
      "id": "says-hi",
-     "label": "As it says “Hi”",
+     "label": "Says “Hi”",
      "group": "Password",
      "calls": [
       {
@@ -24225,7 +24225,7 @@
     },
     {
      "id": "scoffs-in-the-password",
-     "label": "As it scoffs in the password",
+     "label": "Scoffs in the password",
      "group": "Password",
      "calls": [
       {
@@ -24265,7 +24265,7 @@
     },
     {
      "id": "laughs-in-the-password",
-     "label": "As it laughs in the password",
+     "label": "Laughs in the password",
      "group": "Password",
      "calls": [
       {
@@ -24285,7 +24285,7 @@
     },
     {
      "id": "when-the-password-is-right",
-     "label": "When the password is right",
+     "label": "The password is right",
      "group": "Password",
      "calls": [
       {
@@ -24304,7 +24304,7 @@
    "sounds": [
     {
      "id": "as-it-zaps",
-     "label": "As it zaps",
+     "label": "Zaps",
      "group": "Zapping",
      "record": {
       "scale": 0
@@ -24321,7 +24321,7 @@
     },
     {
      "id": "as-it-zaps-in-the-background",
-     "label": "As it zaps in the background",
+     "label": "Zaps in the background",
      "group": "Zapping",
      "record": {
       "scale": 1
@@ -24339,7 +24339,7 @@
     },
     {
      "id": "as-its-zap-ends",
-     "label": "As its zap ends",
+     "label": "Its zap ends",
      "group": "Zapping",
      "record": {
       "scale": 0
@@ -24356,7 +24356,7 @@
     },
     {
      "id": "as-its-zap-ends-in-the-background",
-     "label": "As its zap ends in the background",
+     "label": "Its zap ends in the background",
      "group": "Zapping",
      "record": {
       "scale": 1
@@ -24374,7 +24374,7 @@
     },
     {
      "id": "as-it-hums",
-     "label": "As it hums",
+     "label": "Hums",
      "group": "Humming",
      "record": {
       "scale": 0
@@ -24393,7 +24393,7 @@
     },
     {
      "id": "as-it-hums-in-the-background",
-     "label": "As it hums in the background",
+     "label": "Hums in the background",
      "group": "Humming",
      "record": {
       "scale": 1
@@ -24417,7 +24417,7 @@
    "sounds": [
     {
      "id": "as-it-slams",
-     "label": "As it slams",
+     "label": "Slams",
      "group": "Opening",
      "calls": [
       {
@@ -24442,7 +24442,7 @@
    "sounds": [
     {
      "id": "as-it-is-slapped-open",
-     "label": "As it is slapped open",
+     "label": "Slapped open",
      "group": "Lock",
      "record": {
       "scale": 0
@@ -24459,7 +24459,7 @@
     },
     {
      "id": "as-it-is-slapped-open-in-the-background",
-     "label": "As it is slapped open in the background",
+     "label": "Slapped open in the background",
      "group": "Lock",
      "record": {
       "scale": 1
@@ -24477,7 +24477,7 @@
     },
     {
      "id": "as-it-shakes",
-     "label": "As it shakes",
+     "label": "Shakes",
      "group": "Shaking",
      "calls": [
       {
@@ -24498,7 +24498,7 @@
    "sounds": [
     {
      "id": "as-abe-leaves-it",
-     "label": "As Abe leaves it",
+     "label": "Abe leaves it",
      "group": "Possession",
      "calls": [
       {
@@ -24512,7 +24512,7 @@
     },
     {
      "id": "as-it-swings-to-strike",
-     "label": "As it swings to strike",
+     "label": "Swings to strike",
      "group": "Fighting",
      "calls": [
       {
@@ -24526,7 +24526,7 @@
     },
     {
      "id": "as-its-blow-lands",
-     "label": "As its blow lands",
+     "label": "Its blow lands",
      "group": "Fighting",
      "calls": [
       {
@@ -24540,7 +24540,7 @@
     },
     {
      "id": "reloads",
-     "label": "As it reloads its gun",
+     "label": "Reloads its gun",
      "group": "Fighting",
      "calls": [
       {
@@ -24556,7 +24556,7 @@
     },
     {
      "id": "cocks-its-gun",
-     "label": "As it cocks its gun",
+     "label": "Cocks its gun",
      "group": "Fighting",
      "calls": [
       {
@@ -24572,7 +24572,7 @@
     },
     {
      "id": "when-it-is-killed",
-     "label": "When it is killed",
+     "label": "Killed",
      "group": "Dying",
      "calls": [
       {
@@ -24593,7 +24593,7 @@
     },
     {
      "id": "when-it-is-blown-apart",
-     "label": "When it is blown apart",
+     "label": "Blown apart",
      "group": "Dying",
      "record": {
       "scale": 0
@@ -24617,7 +24617,7 @@
     },
     {
      "id": "when-it-is-blown-apart-in-the-background",
-     "label": "When it is blown apart in the background",
+     "label": "Blown apart in the background",
      "group": "Dying",
      "record": {
       "scale": 1
@@ -24641,7 +24641,7 @@
     },
     {
      "id": "as-it-is-torn-apart",
-     "label": "As it is torn apart",
+     "label": "Torn apart",
      "group": "Dying",
      "calls": [
       {
@@ -24689,7 +24689,7 @@
     },
     {
      "id": "falls-to-its-death",
-     "label": "As it falls to its death crying “Help”",
+     "label": "Falls to its death crying “Help”",
      "group": "Dying",
      "alike": "cries-help-taken-over",
      "calls": [
@@ -24714,7 +24714,7 @@
     },
     {
      "id": "killed-by-a-slog",
-     "label": "As a beast kills it",
+     "label": "A beast kills it",
      "group": "Dying",
      "levels": [
       "MI",
@@ -24742,7 +24742,7 @@
     },
     {
      "id": "killed-by-a-slog-in-a-vault",
-     "label": "As a beast kills it outside the works",
+     "label": "A beast kills it outside the works",
      "group": "Dying",
      "levels": [
       "NE",
@@ -24773,7 +24773,7 @@
     },
     {
      "id": "hits-the-bottom-of-a-pit",
-     "label": "As it cries “Help” down a pit",
+     "label": "Cries “Help” down a pit",
      "group": "Dying",
      "calls": [
       {
@@ -24864,7 +24864,7 @@
     },
     {
      "id": "as-it-shoots",
-     "label": "As it shoots",
+     "label": "Shoots",
      "group": "Shooting",
      "record": {
       "scale": 0
@@ -24884,7 +24884,7 @@
     },
     {
      "id": "as-it-shoots-in-the-background",
-     "label": "As it shoots in the background",
+     "label": "Shoots in the background",
      "group": "Shooting",
      "record": {
       "scale": 1
@@ -24904,7 +24904,7 @@
     },
     {
      "id": "stops-shooting",
-     "label": "As it stops shooting",
+     "label": "Stops shooting",
      "group": "Shooting",
      "calls": [
       {
@@ -24917,7 +24917,7 @@
     },
     {
      "id": "shell-hits-the-floor",
-     "label": "As a spent shell first hits the floor",
+     "label": "A spent shell first hits the floor",
      "group": "Spent shells",
      "calls": [
       {
@@ -24937,7 +24937,7 @@
     },
     {
      "id": "shell-hits-the-floor-again",
-     "label": "As a spent shell hits the floor again",
+     "label": "A spent shell hits the floor again",
      "group": "Spent shells",
      "calls": [
       {
@@ -24957,7 +24957,7 @@
     },
     {
      "id": "shell-bounces-to-rest",
-     "label": "As a spent shell bounces to rest",
+     "label": "A spent shell bounces to rest",
      "group": "Spent shells",
      "calls": [
       {
@@ -24974,7 +24974,7 @@
     },
     {
      "id": "knocked-back",
-     "label": "As it is knocked back",
+     "label": "Knocked back",
      "group": "Falling",
      "levels": [
       "MI",
@@ -25002,7 +25002,7 @@
     },
     {
      "id": "knocked-back-in-the-vaults",
-     "label": "As it is knocked back outside the works",
+     "label": "Knocked back outside the works",
      "group": "Falling",
      "levels": [
       "NE",
@@ -25033,7 +25033,7 @@
     },
     {
      "id": "hits-the-floor-knocked-back",
-     "label": "As it hits the floor, knocked back",
+     "label": "Hits the floor, knocked back",
      "group": "Falling",
      "calls": [
       {
@@ -25055,7 +25055,7 @@
     },
     {
      "id": "smashed",
-     "label": "As it is smashed to the floor",
+     "label": "Smashed to the floor",
      "group": "Falling",
      "calls": [
       {
@@ -25077,7 +25077,7 @@
     },
     {
      "id": "as-it-lands-from-a-fall",
-     "label": "As it lands from a fall",
+     "label": "Lands from a fall",
      "group": "Falling",
      "calls": [
       {
@@ -25099,7 +25099,7 @@
     },
     {
      "id": "its-footsteps",
-     "label": "As it walks",
+     "label": "Walks",
      "group": "Moving",
      "calls": [
       {
@@ -25115,7 +25115,7 @@
     },
     {
      "id": "runs",
-     "label": "As it runs",
+     "label": "Runs",
      "group": "Moving",
      "calls": [
       {
@@ -25131,7 +25131,7 @@
     },
     {
      "id": "turns",
-     "label": "As it turns around",
+     "label": "Turns around",
      "group": "Moving",
      "calls": [
       {
@@ -25147,7 +25147,7 @@
     },
     {
      "id": "gets-up",
-     "label": "As it gets up",
+     "label": "Gets up",
      "group": "Moving",
      "calls": [
       {
@@ -25172,7 +25172,7 @@
     },
     {
      "id": "skids",
-     "label": "As a step ends its skid to a stop",
+     "label": "A step ends its skid to a stop",
      "group": "Moving",
      "calls": [
       {
@@ -25193,7 +25193,7 @@
     },
     {
      "id": "lands",
-     "label": "As it lands",
+     "label": "Lands",
      "group": "Moving",
      "calls": [
       {
@@ -25214,7 +25214,7 @@
     },
     {
      "id": "snores-in",
-     "label": "As it snores in",
+     "label": "Snores in",
      "group": "Sleeping",
      "record": {
       "start_state": 2
@@ -25233,7 +25233,7 @@
     },
     {
      "id": "snores-out",
-     "label": "As it snores out",
+     "label": "Snores out",
      "group": "Sleeping",
      "record": {
       "start_state": 2
@@ -25252,7 +25252,7 @@
     },
     {
      "id": "says-what",
-     "label": "As it says “What”",
+     "label": "Says “What”",
      "group": "Speaking",
      "calls": [
       {
@@ -25276,7 +25276,7 @@
     },
     {
      "id": "splutters",
-     "label": "As it splutters",
+     "label": "Splutters",
      "group": "Speaking",
      "calls": [
       {
@@ -25300,7 +25300,7 @@
     },
     {
      "id": "says-freeze",
-     "label": "As it spots Abe and says “Freeze”",
+     "label": "Spots Abe and says “Freeze”",
      "group": "Speaking",
      "calls": [
       {
@@ -25327,7 +25327,7 @@
     },
     {
      "id": "says-here-boy",
-     "label": "As it says “Here boy”",
+     "label": "Says “Here boy”",
      "group": "Speaking",
      "calls": [
       {
@@ -25354,7 +25354,7 @@
     },
     {
      "id": "says-hi",
-     "label": "As it says “Hi”",
+     "label": "Says “Hi”",
      "group": "Speaking",
      "calls": [
       {
@@ -25381,7 +25381,7 @@
     },
     {
      "id": "says-get-him",
-     "label": "As it says “Get him”",
+     "label": "Says “Get him”",
      "group": "Speaking",
      "calls": [
       {
@@ -25408,7 +25408,7 @@
     },
     {
      "id": "laughs",
-     "label": "As it laughs",
+     "label": "Laughs",
      "group": "Speaking",
      "calls": [
       {
@@ -25435,7 +25435,7 @@
     },
     {
      "id": "scoffs",
-     "label": "As it scoffs",
+     "label": "Scoffs",
      "group": "Speaking",
      "calls": [
       {
@@ -25462,7 +25462,7 @@
     },
     {
      "id": "says-look-out",
-     "label": "As it says “Look out”",
+     "label": "Says “Look out”",
      "group": "Speaking",
      "calls": [
       {
@@ -25516,7 +25516,7 @@
     },
     {
      "id": "cries-help",
-     "label": "As it cries “Help”",
+     "label": "Cries “Help”",
      "group": "Speaking",
      "calls": [
       {
@@ -25543,7 +25543,7 @@
     },
     {
      "id": "cries-help-taken-over",
-     "label": "As it cries “Help”, taken over",
+     "label": "Cries “Help”, taken over",
      "group": "Taken over",
      "calls": [
       {
@@ -25567,7 +25567,7 @@
     },
     {
      "id": "says-hi-taken-over",
-     "label": "As it says “Hi” once taken over",
+     "label": "Says “Hi” once taken over",
      "group": "Taken over",
      "calls": [
       {
@@ -25594,7 +25594,7 @@
     },
     {
      "id": "laughs-taken-over",
-     "label": "As it laughs once taken over",
+     "label": "Laughs once taken over",
      "group": "Taken over",
      "calls": [
       {
@@ -25739,7 +25739,7 @@
    "sounds": [
     {
      "id": "as-its-locker-opens",
-     "label": "As its locker opens",
+     "label": "Its locker opens",
      "group": "Changing",
      "calls": [
       {
@@ -25757,7 +25757,7 @@
    "sounds": [
     {
      "id": "as-its-locker-opens",
-     "label": "As its locker opens",
+     "label": "Its locker opens",
      "group": "Changing",
      "calls": [
       {
@@ -25775,7 +25775,7 @@
    "sounds": [
     {
      "id": "as-it-sends-one-out",
-     "label": "As it sends one out",
+     "label": "Sends one out",
      "group": "Spawning",
      "calls": [
       {
@@ -25827,7 +25827,7 @@
     },
     {
      "id": "dies",
-     "label": "As it dies",
+     "label": "Dies",
      "group": "Dying",
      "calls": [
       {
@@ -25846,7 +25846,7 @@
     },
     {
      "id": "as-it-eats",
-     "label": "As it eats",
+     "label": "Eats",
      "group": "Eating",
      "calls": [
       {
@@ -25868,7 +25868,7 @@
     },
     {
      "id": "growls-over-its-food",
-     "label": "As it growls over its food",
+     "label": "Growls over its food",
      "group": "Eating",
      "alike": "growls",
      "calls": [
@@ -25895,7 +25895,7 @@
     },
     {
      "id": "walks",
-     "label": "As it walks",
+     "label": "Walks",
      "group": "Moving",
      "calls": [
       {
@@ -25914,7 +25914,7 @@
     },
     {
      "id": "runs",
-     "label": "As it runs",
+     "label": "Runs",
      "group": "Moving",
      "calls": [
       {
@@ -25933,7 +25933,7 @@
     },
     {
      "id": "skids-to-a-stop",
-     "label": "As it skids to a stop",
+     "label": "Skids to a stop",
      "group": "Moving",
      "calls": [
       {
@@ -25949,7 +25949,7 @@
     },
     {
      "id": "lands",
-     "label": "As it lands",
+     "label": "Lands",
      "group": "Moving",
      "calls": [
       {
@@ -25965,7 +25965,7 @@
     },
     {
      "id": "leaps",
-     "label": "As it leaps",
+     "label": "Leaps",
      "group": "Moving",
      "calls": [
       {
@@ -25984,7 +25984,7 @@
     },
     {
      "id": "yips-jumping-up",
-     "label": "As it yips, jumping up at Abe",
+     "label": "Yips, jumping up at Abe",
      "group": "Moving",
      "calls": [
       {
@@ -26003,7 +26003,7 @@
     },
     {
      "id": "bites-jumping-up",
-     "label": "As it bites, jumping up at Abe",
+     "label": "Bites, jumping up at Abe",
      "group": "Moving",
      "calls": [
       {
@@ -26019,7 +26019,7 @@
     },
     {
      "id": "barks-on-the-run",
-     "label": "As it barks on the run",
+     "label": "Barks on the run",
      "group": "Barking",
      "calls": [
       {
@@ -26038,7 +26038,7 @@
     },
     {
      "id": "barks",
-     "label": "As it barks",
+     "label": "Barks",
      "group": "Barking",
      "calls": [
       {
@@ -26057,7 +26057,7 @@
     },
     {
      "id": "barks-angrily",
-     "label": "As it barks angrily",
+     "label": "Barks angrily",
      "group": "Barking",
      "alike": "barks-on-the-run",
      "calls": [
@@ -26077,7 +26077,7 @@
     },
     {
      "id": "raises-its-head",
-     "label": "As it raises its head",
+     "label": "Raises its head",
      "group": "Barking",
      "alike": "barks",
      "calls": [
@@ -26097,7 +26097,7 @@
     },
     {
      "id": "lowers-its-head",
-     "label": "As it lowers its head, growling",
+     "label": "Lowers its head, growling",
      "group": "Barking",
      "calls": [
       {
@@ -26119,7 +26119,7 @@
     },
     {
      "id": "growls",
-     "label": "As it growls",
+     "label": "Growls",
      "group": "Barking",
      "calls": [
       {
@@ -26135,7 +26135,7 @@
     },
     {
      "id": "growls-giving-chase",
-     "label": "As it growls, giving chase",
+     "label": "Growls, giving chase",
      "group": "Barking",
      "alike": "leaps",
      "calls": [
@@ -26161,7 +26161,7 @@
     },
     {
      "id": "pants",
-     "label": "As it pants",
+     "label": "Pants",
      "group": "Barking",
      "calls": [
       {
@@ -26174,7 +26174,7 @@
     },
     {
      "id": "wakes-up",
-     "label": "As it wakes up",
+     "label": "Wakes up",
      "group": "Sleeping",
      "alike": "lowers-its-head",
      "calls": [
@@ -26191,7 +26191,7 @@
     },
     {
      "id": "snores",
-     "label": "As it snores",
+     "label": "Snores",
      "group": "Sleeping",
      "record": {
       "asleep": 1
@@ -26210,7 +26210,7 @@
     },
     {
      "id": "snores-again",
-     "label": "As it snores again",
+     "label": "Snores again",
      "group": "Sleeping",
      "record": {
       "asleep": 1
@@ -26229,7 +26229,7 @@
     },
     {
      "id": "scratches",
-     "label": "As it scratches",
+     "label": "Scratches",
      "group": "Sleeping",
      "calls": [
       {
@@ -26356,7 +26356,7 @@
     },
     {
      "id": "bite-lands",
-     "label": "As its bite lands",
+     "label": "Its bite lands",
      "group": "Fighting",
      "calls": [
       {
@@ -26377,7 +26377,7 @@
    "sounds": [
     {
      "id": "as-it-sends-one-out",
-     "label": "As it sends one out",
+     "label": "Sends one out",
      "group": "Spawning",
      "calls": [
       {
@@ -26398,7 +26398,7 @@
    "sounds": [
     {
      "id": "as-it-bursts-underfoot",
-     "label": "As it bursts underfoot",
+     "label": "Bursts underfoot",
      "group": "Bursting",
      "calls": [
       {
@@ -26415,7 +26415,7 @@
     },
     {
      "id": "as-it-stops",
-     "label": "As it stops",
+     "label": "Stops",
      "group": "Moving",
      "calls": [
       {
@@ -26436,7 +26436,7 @@
    "sounds": [
     {
      "id": "as-abe-steps-in",
-     "label": "As Abe steps in",
+     "label": "Abe steps in",
      "group": "Teleporting",
      "calls": [
       {
@@ -26450,7 +26450,7 @@
     },
     {
      "id": "as-abe-steps-out",
-     "label": "As Abe steps out",
+     "label": "Abe steps out",
      "group": "Teleporting",
      "record": {
       "scale": 0
@@ -26467,7 +26467,7 @@
     },
     {
      "id": "as-abe-steps-out-in-the-background",
-     "label": "As Abe steps out in the background",
+     "label": "Abe steps out in the background",
      "group": "Teleporting",
      "record": {
       "scale": 1
@@ -26489,7 +26489,7 @@
    "sounds": [
     {
      "id": "as-it-starts-to-open",
-     "label": "As it starts to open",
+     "label": "Starts to open",
      "group": "Opening",
      "levels": [
       "MI",
@@ -26521,7 +26521,7 @@
     },
     {
      "id": "as-it-opens",
-     "label": "As it opens",
+     "label": "Opens",
      "group": "Opening",
      "calls": [
       {
@@ -26538,7 +26538,7 @@
     },
     {
      "id": "as-it-starts-to-shut",
-     "label": "As it starts to shut",
+     "label": "Starts to shut",
      "group": "Opening",
      "levels": [
       "MI",
@@ -26570,7 +26570,7 @@
     },
     {
      "id": "as-it-shuts",
-     "label": "As it shuts",
+     "label": "Shuts",
      "group": "Opening",
      "calls": [
       {
@@ -26591,7 +26591,7 @@
    "sounds": [
     {
      "id": "red",
-     "label": "As its red light comes on",
+     "label": "Its red light comes on",
      "group": "Ticking",
      "map": true,
      "calls": [
@@ -26606,7 +26606,7 @@
     },
     {
      "id": "green",
-     "label": "As its green light comes on",
+     "label": "Its green light comes on",
      "group": "Ticking",
      "map": true,
      "calls": [
@@ -26625,7 +26625,7 @@
    "sounds": [
     {
      "id": "as-it-starts-to-fall",
-     "label": "As it starts to fall",
+     "label": "Starts to fall",
      "group": "Falling",
      "calls": [
       {
@@ -26639,7 +26639,7 @@
     },
     {
      "id": "as-it-stops",
-     "label": "As it stops",
+     "label": "Stops",
      "group": "Falling",
      "calls": [
       {
@@ -26675,7 +26675,7 @@
    "sounds": [
     {
      "id": "leaves",
-     "label": "As its leaves blow out",
+     "label": "Its leaves blow out",
      "group": "Leaves",
      "record": {
       "emit_leaves": 1,
@@ -26699,7 +26699,7 @@
     },
     {
      "id": "leaves-in-the-background",
-     "label": "As its leaves blow out in the background",
+     "label": "Its leaves blow out in the background",
      "group": "Leaves",
      "record": {
       "emit_leaves": 1,
@@ -26727,7 +26727,7 @@
    "sounds": [
     {
      "id": "squeaks",
-     "label": "As it squeaks round",
+     "label": "Squeaks round",
      "group": "Turning",
      "calls": [
       {
@@ -26759,7 +26759,7 @@
    "sounds": [
     {
      "id": "sent-out",
-     "label": "As one is sent out",
+     "label": "One is sent out",
      "group": "Rings",
      "record": [
       {
@@ -26784,7 +26784,7 @@
     },
     {
      "id": "reaches-abe",
-     "label": "As one reaches Abe",
+     "label": "One reaches Abe",
      "group": "Rings",
      "record": [
       {
@@ -26820,7 +26820,7 @@
    "sounds": [
     {
      "id": "goes-off",
-     "label": "As it goes off",
+     "label": "Goes off",
      "group": "Exploding",
      "calls": [
       {
@@ -26843,7 +26843,7 @@
    "sounds": [
     {
      "id": "lands",
-     "label": "As a bone lands",
+     "label": "A bone lands",
      "group": "Landing",
      "calls": [
       {
@@ -26860,7 +26860,7 @@
     },
     {
      "id": "comes-to-rest",
-     "label": "As a bone bounces to rest",
+     "label": "A bone bounces to rest",
      "group": "Landing",
      "calls": [
       {
@@ -26877,7 +26877,7 @@
     },
     {
      "id": "bounces-off-a-bomb",
-     "label": "As a bone bounces off a bomb",
+     "label": "A bone bounces off a bomb",
      "group": "Landing",
      "calls": [
       {
@@ -26905,7 +26905,7 @@
    "sounds": [
     {
      "id": "hits",
-     "label": "As a bullet shot through the screen hits",
+     "label": "A bullet shot through the screen hits",
      "group": "Shots",
      "calls": [
       {
@@ -26945,7 +26945,7 @@
     },
     {
      "id": "ricochets",
-     "label": "As a bullet ricochets",
+     "label": "A bullet ricochets",
      "group": "Shots",
      "record": {
       "scale": 0
@@ -26967,7 +26967,7 @@
     },
     {
      "id": "ricochets-in-the-background",
-     "label": "As a background bullet ricochets",
+     "label": "A background bullet ricochets",
      "group": "Shots",
      "record": {
       "scale": 1
@@ -26989,7 +26989,7 @@
     },
     {
      "id": "hits-across",
-     "label": "As a bullet shot across the screen hits",
+     "label": "A bullet shot across the screen hits",
      "group": "Shots",
      "record": {
       "scale": 0
@@ -27026,7 +27026,7 @@
     },
     {
      "id": "hits-across-in-the-background",
-     "label": "As a background bullet shot across hits",
+     "label": "A background bullet shot across hits",
      "group": "Shots",
      "record": {
       "scale": 1
@@ -27074,7 +27074,7 @@
    "sounds": [
     {
      "id": "boxes-out",
-     "label": "As the screen boxes out",
+     "label": "The screen boxes out",
      "group": "Changing screens",
      "record": [
       {
@@ -27107,7 +27107,7 @@
    "sounds": [
     {
      "id": "rises",
-     "label": "As a bird rises from where he fell",
+     "label": "A bird rises from where he fell",
      "group": "Rising",
      "calls": [
       {
@@ -27131,7 +27131,7 @@
    "sounds": [
     {
      "id": "let-go",
-     "label": "As Abe lets go of the evil fart",
+     "label": "Abe lets go of the evil fart",
      "group": "Possession",
      "record": {
       "brew_count": [
@@ -27156,7 +27156,7 @@
     },
     {
      "id": "counts-down",
-     "label": "As the evil fart counts down, let out",
+     "label": "The evil fart counts down, let out",
      "group": "Drifting",
      "record": {
       "brew_count": [
@@ -27233,7 +27233,7 @@
     },
     {
      "id": "counts-down-taken-over",
-     "label": "As the evil fart counts down, taken over",
+     "label": "The evil fart counts down, taken over",
      "group": "Drifting",
      "record": {
       "brew_count": [
@@ -27325,7 +27325,7 @@
     },
     {
      "id": "drifts-at-rest",
-     "label": "As the evil fart drifts at rest",
+     "label": "The evil fart drifts at rest",
      "group": "Drifting",
      "record": {
       "brew_count": [
@@ -27361,7 +27361,7 @@
     },
     {
      "id": "drifts-steered",
-     "label": "As the evil fart drifts, steered",
+     "label": "The evil fart drifts, steered",
      "group": "Drifting",
      "record": {
       "brew_count": [
@@ -27406,7 +27406,7 @@
    "sounds": [
     {
      "id": "lands",
-     "label": "As a grenade lands",
+     "label": "A grenade lands",
      "group": "Landing",
      "calls": [
       {
@@ -27423,7 +27423,7 @@
     },
     {
      "id": "comes-to-rest",
-     "label": "As a grenade bounces to rest",
+     "label": "A grenade bounces to rest",
      "group": "Landing",
      "calls": [
       {
@@ -27437,7 +27437,7 @@
     },
     {
      "id": "bounces-off-a-bomb",
-     "label": "As a grenade bounces off a bomb",
+     "label": "A grenade bounces off a bomb",
      "group": "Landing",
      "calls": [
       {
@@ -27454,7 +27454,7 @@
     },
     {
      "id": "counts-down",
-     "label": "As a grenade counts down",
+     "label": "A grenade counts down",
      "group": "Counting down",
      "calls": [
       {
@@ -27486,7 +27486,7 @@
    "sounds": [
     {
      "id": "goes-off",
-     "label": "As an explosion goes off",
+     "label": "An explosion goes off",
      "group": "Exploding",
      "calls": [
       {
@@ -27509,7 +27509,7 @@
    "sounds": [
     {
      "id": "fades",
-     "label": "As the screen fades to another page",
+     "label": "The screen fades to another page",
      "group": "Fading",
      "calls": [
       {
@@ -27533,7 +27533,7 @@
    "sounds": [
     {
      "id": "lands",
-     "label": "As a piece of meat lands",
+     "label": "A piece of meat lands",
      "group": "Landing",
      "calls": [
       {
@@ -27600,7 +27600,7 @@
    "sounds": [
     {
      "id": "sparks-bounce",
-     "label": "As an explosion's sparks bounce",
+     "label": "An explosion's sparks bounce",
      "group": "Bursting",
      "from": [
       "BoomMachine",
@@ -27861,7 +27861,7 @@
     },
     {
      "id": "small-sparks-bounce",
-     "label": "As a small explosion's sparks bounce",
+     "label": "A small explosion's sparks bounce",
      "group": "Bursting",
      "from": [
       "FlyingSlig",
@@ -27906,7 +27906,7 @@
     },
     {
      "id": "zap-sparks-bounce",
-     "label": "As the sparks of a Greeter's zap bounce",
+     "label": "The sparks of a Greeter's zap bounce",
      "group": "Bursting",
      "from": [
       "Greeter"
@@ -28020,7 +28020,7 @@
     },
     {
      "id": "blast-bounces",
-     "label": "As a blast's stones and sparks bounce",
+     "label": "A blast's stones and sparks bounce",
      "group": "Bursting",
      "from": [
       "Mine",
@@ -28980,7 +28980,7 @@
     },
     {
      "id": "stones-bounce",
-     "label": "As its stones bounce",
+     "label": "Its stones bounce",
      "group": "Bursting",
      "levels": [
       "PV",
@@ -29276,7 +29276,7 @@
     },
     {
      "id": "sticks-bounce",
-     "label": "As its sticks bounce",
+     "label": "Its sticks bounce",
      "group": "Bursting",
      "levels": [
       "BW"
@@ -29534,7 +29534,7 @@
     },
     {
      "id": "slap-lock-sparks-bounce",
-     "label": "As a slap lock's sparks bounce",
+     "label": "A slap lock's sparks bounce",
      "group": "Bursting",
      "from": [
       "SlapLock"
@@ -29648,7 +29648,7 @@
     },
     {
      "id": "shrykull-sparks-bounce",
-     "label": "As the Shrykull's sparks bounce",
+     "label": "The Shrykull's sparks bounce",
      "group": "Bursting",
      "record": {
       "portal_type": 2
@@ -29917,7 +29917,7 @@
    "sounds": [
     {
      "id": "pauses",
-     "label": "As the game pauses",
+     "label": "The game pauses",
      "group": "Pausing",
      "calls": [
       {
@@ -29931,7 +29931,7 @@
     },
     {
      "id": "goes-on",
-     "label": "As the game goes on",
+     "label": "The game goes on",
      "group": "Pausing",
      "alike": "pauses",
      "calls": [
@@ -29946,7 +29946,7 @@
     },
     {
      "id": "starts-over",
-     "label": "As the path starts over",
+     "label": "The path starts over",
      "group": "Pausing",
      "calls": [
       {
@@ -29960,7 +29960,7 @@
     },
     {
      "id": "moves",
-     "label": "As the cursor moves to another choice",
+     "label": "The cursor moves to another choice",
      "group": "Choosing",
      "calls": [
       {
@@ -29974,7 +29974,7 @@
     },
     {
      "id": "opens-a-page",
-     "label": "As a page opens",
+     "label": "A page opens",
      "group": "Choosing",
      "calls": [
       {
@@ -29988,7 +29988,7 @@
     },
     {
      "id": "turns-down-a-save",
-     "label": "As it turns down a save it cannot load",
+     "label": "Turns down a save it cannot load",
      "group": "Choosing",
      "calls": [
       {
@@ -30012,7 +30012,7 @@
    "sounds": [
     {
      "id": "lands",
-     "label": "As a rock lands",
+     "label": "A rock lands",
      "group": "Landing",
      "calls": [
       {
@@ -30029,7 +30029,7 @@
     },
     {
      "id": "comes-to-rest",
-     "label": "As a rock bounces to rest",
+     "label": "A rock bounces to rest",
      "group": "Landing",
      "calls": [
       {
@@ -30046,7 +30046,7 @@
     },
     {
      "id": "bounces-off-a-bomb",
-     "label": "As a rock bounces off a bomb",
+     "label": "A rock bounces off a bomb",
      "group": "Landing",
      "calls": [
       {
@@ -30073,7 +30073,7 @@
    "sounds": [
     {
      "id": "abe-turns",
-     "label": "As Abe turns into the Shrykull",
+     "label": "Abe turns into the Shrykull",
      "group": "Changing",
      "record": {
       "portal_type": 2
@@ -30104,7 +30104,7 @@
     },
     {
      "id": "roars",
-     "label": "As the Shrykull roars",
+     "label": "The Shrykull roars",
      "group": "Roaring",
      "record": {
       "portal_type": 2
@@ -30126,7 +30126,7 @@
     },
     {
      "id": "zaps",
-     "label": "As the Shrykull zaps a foe",
+     "label": "The Shrykull zaps a foe",
      "group": "Zapping",
      "record": {
       "portal_type": 2
@@ -30150,7 +30150,7 @@
     },
     {
      "id": "roars-over",
-     "label": "As the Shrykull roars over a kill",
+     "label": "The Shrykull roars over a kill",
      "group": "Roaring",
      "record": {
       "portal_type": 2
@@ -30195,7 +30195,7 @@
     },
     {
      "id": "turns-back",
-     "label": "As the Shrykull turns back into Abe",
+     "label": "The Shrykull turns back into Abe",
      "group": "Changing",
      "record": {
       "portal_type": 2
@@ -30263,7 +30263,7 @@
     },
     {
      "id": "whirls-away",
-     "label": "As its spirits whirl away",
+     "label": "Its spirits whirl away",
      "group": "Spirits",
      "record": {
       "has_ghost": 1
@@ -30382,7 +30382,7 @@
    "sounds": [
     {
      "id": "pops",
-     "label": "As a sleeper's Z pops",
+     "label": "A sleeper's Z pops",
      "group": "Snoozing",
      "record": [
       {
@@ -30426,7 +30426,7 @@
    "sounds": [
     {
      "id": "abe-hello",
-     "label": "As Abe says “Hello”",
+     "label": "Abe says “Hello”",
      "group": "Abe's words",
      "calls": [
       {
@@ -30441,7 +30441,7 @@
     },
     {
      "id": "abe-follow-me",
-     "label": "As Abe says “Follow me”",
+     "label": "Abe says “Follow me”",
      "group": "Abe's words",
      "calls": [
       {
@@ -30456,7 +30456,7 @@
     },
     {
      "id": "abe-wait",
-     "label": "As Abe says “Wait”",
+     "label": "Abe says “Wait”",
      "group": "Abe's words",
      "calls": [
       {
@@ -30471,7 +30471,7 @@
     },
     {
      "id": "abe-work",
-     "label": "As Abe says “Work”",
+     "label": "Abe says “Work”",
      "group": "Abe's words",
      "calls": [
       {
@@ -30486,7 +30486,7 @@
     },
     {
      "id": "abe-angry",
-     "label": "As Abe speaks angrily",
+     "label": "Abe speaks angrily",
      "group": "Abe's words",
      "calls": [
       {
@@ -30501,7 +30501,7 @@
     },
     {
      "id": "abe-all",
-     "label": "As Abe calls out to everyone",
+     "label": "Abe calls out to everyone",
      "group": "Abe's words",
      "calls": [
       {
@@ -30516,7 +30516,7 @@
     },
     {
      "id": "abe-sorry",
-     "label": "As Abe says “Sorry”",
+     "label": "Abe says “Sorry”",
      "group": "Abe's words",
      "calls": [
       {
@@ -30531,7 +30531,7 @@
     },
     {
      "id": "abe-goodbye",
-     "label": "As Abe says “Goodbye”",
+     "label": "Abe says “Goodbye”",
      "group": "Abe's words",
      "calls": [
       {
@@ -30546,7 +30546,7 @@
     },
     {
      "id": "abe-okay",
-     "label": "As Abe says “Okay”",
+     "label": "Abe says “Okay”",
      "group": "Abe's words",
      "calls": [
       {
@@ -30561,7 +30561,7 @@
     },
     {
      "id": "abe-stop-it",
-     "label": "As Abe says “Stop it”",
+     "label": "Abe says “Stop it”",
      "group": "Abe's words",
      "calls": [
       {
@@ -30577,7 +30577,7 @@
     },
     {
      "id": "abe-chants",
-     "label": "As Abe chants",
+     "label": "Abe chants",
      "group": "Abe's words",
      "calls": [
       {
@@ -30591,7 +30591,7 @@
     },
     {
      "id": "moves",
-     "label": "As the cursor moves to another choice",
+     "label": "The cursor moves to another choice",
      "group": "Choosing",
      "calls": [
       {
@@ -30605,7 +30605,7 @@
     },
     {
      "id": "turns-down-a-save",
-     "label": "As it turns down a save it cannot load",
+     "label": "Turns down a save it cannot load",
      "group": "Choosing",
      "calls": [
       {
@@ -30619,7 +30619,7 @@
     },
     {
      "id": "guard-hi",
-     "label": "As a guard says “Hi”",
+     "label": "A guard says “Hi”",
      "group": "A guard's words",
      "calls": [
       {
@@ -30635,7 +30635,7 @@
     },
     {
      "id": "guard-here-boy",
-     "label": "As a guard says “Here boy”",
+     "label": "A guard says “Here boy”",
      "group": "A guard's words",
      "calls": [
       {
@@ -30651,7 +30651,7 @@
     },
     {
      "id": "guard-freeze",
-     "label": "As a guard says “Freeze”",
+     "label": "A guard says “Freeze”",
      "group": "A guard's words",
      "calls": [
       {
@@ -30667,7 +30667,7 @@
     },
     {
      "id": "guard-get-him",
-     "label": "As a guard says “Get him”",
+     "label": "A guard says “Get him”",
      "group": "A guard's words",
      "calls": [
       {
@@ -30683,7 +30683,7 @@
     },
     {
      "id": "guard-scoffs",
-     "label": "As a guard scoffs",
+     "label": "A guard scoffs",
      "group": "A guard's words",
      "calls": [
       {
@@ -30715,7 +30715,7 @@
     },
     {
      "id": "guard-look-out",
-     "label": "As a guard says “Look out”",
+     "label": "A guard says “Look out”",
      "group": "A guard's words",
      "calls": [
       {
@@ -30731,7 +30731,7 @@
     },
     {
      "id": "guard-laughs",
-     "label": "As a guard laughs",
+     "label": "A guard laughs",
      "group": "A guard's words",
      "calls": [
       {
@@ -30747,7 +30747,7 @@
     },
     {
      "id": "boss-hey",
-     "label": "As a boss says “Hey”",
+     "label": "A boss says “Hey”",
      "group": "A boss's words",
      "calls": [
       {
@@ -30762,7 +30762,7 @@
     },
     {
      "id": "boss-commere",
-     "label": "As a boss says “Commere”",
+     "label": "A boss says “Commere”",
      "group": "A boss's words",
      "calls": [
       {
@@ -30777,7 +30777,7 @@
     },
     {
      "id": "boss-stay-here",
-     "label": "As a boss says “Stay here”",
+     "label": "A boss says “Stay here”",
      "group": "A boss's words",
      "calls": [
       {
@@ -30792,7 +30792,7 @@
     },
     {
      "id": "boss-do-it",
-     "label": "As a boss says “Do it”",
+     "label": "A boss says “Do it”",
      "group": "A boss's words",
      "calls": [
       {
@@ -30807,7 +30807,7 @@
     },
     {
      "id": "boss-kill-em",
-     "label": "As a boss says “Kill 'em”",
+     "label": "A boss says “Kill 'em”",
      "group": "A boss's words",
      "calls": [
       {
@@ -30822,7 +30822,7 @@
     },
     {
      "id": "boss-all",
-     "label": "As a boss calls out to everyone",
+     "label": "A boss calls out to everyone",
      "group": "A boss's words",
      "calls": [
       {
@@ -30837,7 +30837,7 @@
     },
     {
      "id": "boss-help",
-     "label": "As a boss says “Help”",
+     "label": "A boss says “Help”",
      "group": "A boss's words",
      "calls": [
       {
@@ -30852,7 +30852,7 @@
     },
     {
      "id": "boss-laughs",
-     "label": "As a boss laughs",
+     "label": "A boss laughs",
      "group": "A boss's words",
      "calls": [
       {
@@ -30867,7 +30867,7 @@
     },
     {
      "id": "horned-beast-howls",
-     "label": "As a horned beast howls",
+     "label": "A horned beast howls",
      "group": "A horned beast's words",
      "calls": [
       {
@@ -30882,7 +30882,7 @@
     },
     {
      "id": "horned-beast-roars-to-shred",
-     "label": "As a horned beast roars to shred",
+     "label": "A horned beast roars to shred",
      "group": "A horned beast's words",
      "calls": [
       {
@@ -30897,7 +30897,7 @@
     },
     {
      "id": "spider-beast-greets",
-     "label": "As a spider beast greets",
+     "label": "A spider beast greets",
      "group": "A spider beast's words",
      "calls": [
       {
@@ -30912,7 +30912,7 @@
     },
     {
      "id": "spider-beast-beckons",
-     "label": "As a spider beast beckons",
+     "label": "A spider beast beckons",
      "group": "A spider beast's words",
      "calls": [
       {
@@ -30927,7 +30927,7 @@
     },
     {
      "id": "spider-beast-bids-another-stay",
-     "label": "As a spider beast bids another stay",
+     "label": "A spider beast bids another stay",
      "group": "A spider beast's words",
      "calls": [
       {
@@ -30942,7 +30942,7 @@
     },
     {
      "id": "spider-beast-urges-another-on",
-     "label": "As a spider beast urges another on",
+     "label": "A spider beast urges another on",
      "group": "A spider beast's words",
      "calls": [
       {
@@ -30957,7 +30957,7 @@
     },
     {
      "id": "spider-beast-calls-an-attack",
-     "label": "As a spider beast calls an attack",
+     "label": "A spider beast calls an attack",
      "group": "A spider beast's words",
      "calls": [
       {
@@ -30972,7 +30972,7 @@
     },
     {
      "id": "paramite-all",
-     "label": "As a spider beast calls to the others",
+     "label": "A spider beast calls to the others",
      "group": "A spider beast's words",
      "calls": [
       {
@@ -30991,7 +30991,7 @@
    "sounds": [
     {
      "id": "lands",
-     "label": "As it lands",
+     "label": "Lands",
      "group": "Moving",
      "calls": [
       {
@@ -31010,7 +31010,7 @@
     },
     {
      "id": "climbs",
-     "label": "As it climbs",
+     "label": "Climbs",
      "group": "Moving",
      "alike": "lands",
      "calls": [
@@ -31030,7 +31030,7 @@
     },
     {
      "id": "hoists-itself-up",
-     "label": "As its tongue hoists it up a ledge",
+     "label": "Its tongue hoists it up a ledge",
      "group": "Moving",
      "calls": [
       {
@@ -31046,7 +31046,7 @@
     },
     {
      "id": "crawls",
-     "label": "As it crawls",
+     "label": "Crawls",
      "group": "Moving",
      "calls": [
       {
@@ -31077,7 +31077,7 @@
     },
     {
      "id": "cries-on-patrol",
-     "label": "As it cries out on patrol",
+     "label": "Cries out on patrol",
      "group": "Calling",
      "calls": [
       {
@@ -31096,7 +31096,7 @@
     },
     {
      "id": "shrieks",
-     "label": "As it shrieks in fright",
+     "label": "Shrieks in fright",
      "group": "Calling",
      "calls": [
       {
@@ -31115,7 +31115,7 @@
     },
     {
      "id": "licks-its-prey",
-     "label": "As it licks its prey",
+     "label": "Licks its prey",
      "group": "Feeding",
      "calls": [
       {
@@ -31131,7 +31131,7 @@
     },
     {
      "id": "devours-its-prey",
-     "label": "As it devours its prey",
+     "label": "Devours its prey",
      "group": "Feeding",
      "calls": [
       {
@@ -31150,7 +31150,7 @@
     },
     {
      "id": "digests",
-     "label": "As it digests",
+     "label": "Digests",
      "group": "Feeding",
      "calls": [
       {
@@ -31166,7 +31166,7 @@
     },
     {
      "id": "burps",
-     "label": "As it burps",
+     "label": "Burps",
      "group": "Feeding",
      "calls": [
       {
@@ -31182,7 +31182,7 @@
     },
     {
      "id": "snores-in",
-     "label": "As it snores in",
+     "label": "Snores in",
      "group": "Sleeping",
      "record": {
       "asleep": 1,
@@ -31202,7 +31202,7 @@
     },
     {
      "id": "snores-out",
-     "label": "As it snores out",
+     "label": "Snores out",
      "group": "Sleeping",
      "record": {
       "asleep": 1,
@@ -31222,7 +31222,7 @@
     },
     {
      "id": "snores-in-hanging",
-     "label": "As it snores in, hanging",
+     "label": "Snores in, hanging",
      "group": "Sleeping",
      "record": {
       "hanging": 1
@@ -31242,7 +31242,7 @@
     },
     {
      "id": "snores-out-hanging",
-     "label": "As it snores out, hanging",
+     "label": "Snores out, hanging",
      "group": "Sleeping",
      "record": {
       "hanging": 1
@@ -31262,7 +31262,7 @@
     },
     {
      "id": "wakes-up",
-     "label": "As it wakes up",
+     "label": "Wakes up",
      "group": "Sleeping",
      "calls": [
       {
@@ -31281,7 +31281,7 @@
     },
     {
      "id": "falls-to-its-death",
-     "label": "As it falls to its death",
+     "label": "Falls to its death",
      "group": "Dying",
      "calls": [
       {
@@ -31309,7 +31309,7 @@
     },
     {
      "id": "torn-apart",
-     "label": "As it is torn apart",
+     "label": "Torn apart",
      "group": "Dying",
      "calls": [
       {
@@ -31401,7 +31401,7 @@
    "sounds": [
     {
      "id": "says-hey",
-     "label": "As it says “Hey”",
+     "label": "Says “Hey”",
      "group": "Speaking",
      "calls": [
       {
@@ -31420,7 +31420,7 @@
     },
     {
      "id": "says-what",
-     "label": "As it says “What”",
+     "label": "Says “What”",
      "group": "Speaking",
      "calls": [
       {
@@ -31439,7 +31439,7 @@
     },
     {
      "id": "grunts-and-laughs",
-     "label": "As it grunts and laughs",
+     "label": "Grunts and laughs",
      "group": "Speaking",
      "calls": [
       {
@@ -31465,7 +31465,7 @@
     },
     {
      "id": "chuckles",
-     "label": "As it chuckles",
+     "label": "Chuckles",
      "group": "Speaking",
      "calls": [
       {
@@ -31503,7 +31503,7 @@
    "sounds": [
     {
      "id": "zapped",
-     "label": "As it is zapped",
+     "label": "Zapped",
      "group": "Suffering",
      "calls": [
       {
@@ -31520,7 +31520,7 @@
     },
     {
      "id": "cries",
-     "label": "As it cries out, zapped",
+     "label": "Cries out, zapped",
      "group": "Suffering",
      "calls": [
       {
@@ -31602,7 +31602,7 @@
     },
     {
      "id": "refuses-sadly",
-     "label": "As it refuses sadly",
+     "label": "Refuses sadly",
      "group": "Suffering",
      "calls": [
       {

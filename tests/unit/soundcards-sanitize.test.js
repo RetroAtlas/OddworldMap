@@ -11,7 +11,7 @@ import {
 } from "../../public/js/model/soundcards.js";
 
 const CALL = { call: "f@8", routine: "plain", effect: "Tick", volume: 35, pitch: 0 };
-const ENTRY = { id: "tick", label: "As it ticks", group: "Ticking", map: true, calls: [CALL] };
+const ENTRY = { id: "tick", label: "Ticks", group: "Ticking", map: true, calls: [CALL] };
 const kept = (...sounds) => ({ AO: { UXB: { sounds } } });
 
 test("soundcards: the catalogue's sanitizer keeps an entry whole or drops it, in its type's order", () => {
@@ -205,7 +205,7 @@ test("soundcards: the sanitizer keeps a maker's name and where it stands whole, 
 });
 
 test("soundcards: the sanitizer keeps an entry made by some of the types its maker stands by, and on paths of its own, or drops it, and a card lists of a maker standing by its type the entries its type makes", () => {
-  const fired = { ...ENTRY, id: "fired", label: "As a Slig fires", from: ["Slig"] };
+  const fired = { ...ENTRY, id: "fired", label: "A Slig fires", from: ["Slig"] };
   const shot = { stands: { from: ["Slig", "SlingMudokon"] }, sounds: [ENTRY, fired] };
   const whole = { AO: { bullet: shot, Slig: { sounds: [ENTRY] } } };
   assert.deepEqual(sanitizeSoundCards(whole), whole);

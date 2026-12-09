@@ -662,7 +662,7 @@ test("soundmix: a press asks a call made for an object drawn at half scale as th
 test("soundmix: a press of a sound at a record's field takes the default a card opened from no record voices it at", () => {
   const hum = { call: "f@8", routine: "voice", word: 3, effect: "HintFly", volume: 127 };
   const pitch = { field: "voice_pitch", else: 222 };
-  const entry = { id: "hums", label: "As it hums", group: "Humming", calls: [{ ...hum, pitch }] };
+  const entry = { id: "hums", label: "Hums", group: "Humming", calls: [{ ...hum, pitch }] };
   const lines = pressLines({ AO: { HintFly: { sounds: [entry] } } }).map(JSON.parse);
   assert.ok(lines.length);
   for (const line of lines) assert.deepEqual(line[5], [[127, 222]], line[3]);
