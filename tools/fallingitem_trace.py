@@ -6,6 +6,7 @@ hold the viewer's items to.
 
     python3 tools/fallingitem_trace.py AE
     python3 tools/fallingitem_trace.py AO --ticks 64 --items
+    python3 tools/fallingitem_trace.py --fixture tests/fixtures/fallingitem-runs.json
 
 A game, then: --ticks, how long a fresh game is watched (default 64, two rounds
 of the longest standing art); --items, to print each item beside the totals.
@@ -25,6 +26,13 @@ waiting item is drawn on, with how many; `gone`, each item drawn on some ticks
 of its wait and not on others, with those; and with --items `items`, each with
 its screen, the point it waits at, its scale, and for each of its two arts the
 rows of its screen each frame fills, `-` where the render hands over nothing.
+
+--fixture takes no game and writes the runs the viewer's port is held to into
+the file named: the ticks watched, how far down each game draws an item, each
+game's totals as above, where two items wait, and over an item made up the
+gates the render makes of a frame's bounding rect, the last place along each
+edge it is drawn at and the next, with the frames sixteen ticks show of an art
+whose third frame's rect ends a unit short.
 """
 import argparse
 import collections
@@ -35,7 +43,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from oddmap import fallingitem, render  # noqa: E402
+from oddmap import fallingitem, fixture, render  # noqa: E402
 from oddmap.fixed import FP  # noqa: E402
 from oddmap.games import GAMES  # noqa: E402
 from oddmap.paths import SITE  # noqa: E402
@@ -48,6 +56,14 @@ ARTS = {"AE": (("AE_FallingRock_Falling", "AE_FallingRock_Waiting"), ("FallingCr
                {"BW"}),
         "AO": (("AO_FallingRock_Falling", "AO_FallingRock_Waiting"), ("FallingMeat_Falling", "FallingMeat_Waiting"),
                {"R1", "R2"})}
+
+# the items the port's file says the wait of: a game, a level, a path and the corner of the item's rect
+PINNED = (("AE", "PV", 5, 1237, 276), ("AE", "BW", 4, 563, 789))
+# an item made up for the gates the render makes of a frame's bounding rect: the rect, the window of its screen,
+# its place, and the edges asked of it, each what it is, its axis, its step outward and the item's scale
+RECT, WINDOW, PLACE = (-10, -30, 10, -5), (0, -5, 368, 235), {"x": 100, "y": 0}
+EDGES = (("the top", "y", -1, 1), ("the bottom", "y", 1, 1), ("the left", "x", -1, 1), ("the right", "x", 1, 1),
+         ("half the rect, cut toward zero", "y", -1, 0.5))
 
 Tables = collections.namedtuple("Tables", "items arts")
 Item = collections.namedtuple("Item", "short level path record screen left top")
@@ -119,12 +135,55 @@ def trace(tables, game_key, ticks=TICKS, detail=False):
     return dict(out, items=items) if detail else out
 
 
+def gates():
+    """what the render makes of the item made up: along each of EDGES the last
+    place it is drawn at and the next, the foot of a rect a unit short of
+    RECT's, and of an art whose third frame has that rect the frame each of
+    sixteen ticks shows, none where the render hands over nothing"""
+    frame, stage = render.Frame(1, 1, 0, 0, RECT), render.Stage(*WINDOW[:2])
+    edges = []
+    for why, axis, step, scale in EDGES:
+        place = dict(PLACE)
+        while render.render(frame, render.Sprite(place["x"] * FP, place["y"] * FP, int(scale * FP)), stage):
+            place[axis] += step
+        edges.append({"for": why, "axis": axis, "scale": scale, "on": place[axis] - step, "off": place[axis]})
+    short = frame._replace(rect=RECT[:3] + (RECT[3] - 1,))
+    art, sprite = Art(4, 0, [frame, frame, short, frame]), render.Sprite(PLACE["x"] * FP, PLACE["y"] * FP)
+    shown = [at if render.render(art.frames[at], sprite, stage) else None
+             for at in (frame_at(art, tick) for tick in range(1, 17))]
+    return {"rect": list(RECT), "window": list(WINDOW), "at": PLACE, "edges": edges, "short": short.rect[3],
+            "frames": shown}
+
+
+def port_runs():
+    """the runs the viewer's port is held to: the ticks watched, how far down
+    each game draws an item, each game's totals, where each of PINNED waits,
+    and the gates of the item made up"""
+    got = {game_key: trace(committed(game_key), game_key, detail=True) for game_key in GAMES}
+    waits = {item["at"]: item["waits"] for run in got.values() for item in run["items"]}
+    return {
+        "ticks": TICKS, "down": dict(fallingitem.DOWN),
+        "sweep": [{"game": game_key, "placed": run["placed"], "screens": run["screens"],
+                   "gone": [[where, ticks] for where, ticks in run["gone"].items()]} for game_key, run in got.items()],
+        "pinned": [{"game": game_key, "level": short, "path": path, "x": x, "y": y,
+                    "waits": [int(part) for part in waits[f"{game_key} {short} P{path} ({x},{y})"].split(",")]}
+                   for game_key, short, path, x, y in PINNED],
+        "gates": gates()}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("game", choices=sorted(GAMES))
+    ap.add_argument("game", nargs="?", choices=sorted(GAMES))
     ap.add_argument("--ticks", type=int, default=TICKS)
     ap.add_argument("--items", action="store_true")
+    ap.add_argument("--fixture", metavar="FILE", help="write the runs the viewer's port is held to")
     args = ap.parse_args(argv)
+    if args.fixture:
+        fixture.write(args.fixture, port_runs())
+        print(f"the port's runs -> {args.fixture}")
+        return
+    if not args.game:
+        ap.error("a game comes first")
     if args.ticks < 1:
         ap.error("--ticks is at least one")
     print(json.dumps(trace(committed(args.game), args.game, args.ticks, args.items), indent=1))

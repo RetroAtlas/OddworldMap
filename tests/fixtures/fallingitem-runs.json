@@ -1,0 +1,13 @@
+{
+ "ticks": 64,
+ "down": {"AO": 5, "AE": 0},
+ "sweep": [
+  {"game": "AO", "placed": 21, "screens": {"F2P02C09": 1}, "gone": [["AO F2 P2 (2386,128)", [9, 10, 11, 12, 41, 42, 43, 44]]]},
+  {"game": "AE", "placed": 93, "screens": {"PVP05C03": 2, "PVP05C04": 2, "PVP05C05": 2, "FDP11C04": 9, "FDP13C04": 9, "BWP03C12": 2, "BWP03C11": 1, "BWP04C17": 1, "BWP04C03": 2}, "gone": []}
+ ],
+ "pinned": [
+  {"game": "AE", "level": "PV", "path": 5, "x": 1237, "y": 276, "waits": [1237, 276]},
+  {"game": "AE", "level": "BW", "path": 4, "x": 563, "y": 789, "waits": [563, 789]}
+ ],
+ "gates": {"rect": [-10, -30, 10, -5], "window": [0, -5, 368, 235], "at": {"x": 100, "y": 0}, "edges": [{"for": "the top", "axis": "y", "scale": 1, "on": 0, "off": -1}, {"for": "the bottom", "axis": "y", "scale": 1, "on": 265, "off": 266}, {"for": "the left", "axis": "x", "scale": 1, "on": -10, "off": -11}, {"for": "the right", "axis": "x", "scale": 1, "on": 378, "off": 379}, {"for": "half the rect, cut toward zero", "axis": "y", "scale": 0.5, "on": -3, "off": -4}], "short": -6, "frames": [0, 0, 0, 0, 1, 1, 1, 1, null, null, null, null, 3, 3, 3, 3]}
+}

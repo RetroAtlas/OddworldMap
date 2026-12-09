@@ -12,6 +12,10 @@ import { cameraOf, frameRect } from "../../public/js/painter/placement.js";
 
 const pub = (f) => JSON.parse(readFileSync(new URL(`../../public/${f}`, import.meta.url), "utf8"));
 const GAMES = ["AO", "AE"];
+// the models' runs of the falling items the games place, a file tools/fallingitem_trace.py writes
+const ITEMS = JSON.parse(
+  readFileSync(new URL("../fixtures/fallingitem-runs.json", import.meta.url), "utf8"),
+);
 const data = {},
   sheets = {};
 for (const g of GAMES) {
@@ -596,8 +600,8 @@ test("pinned placements: a half-scale Exoddus slig stands aside by the table's s
 
 test("pinned placements: an Exoddus falling item waits at its rect's top, on the screen of the camera that builds it alone", () => {
   // a PVP05C03 rock and a BWP04C03 crate whose rects start sixteen and nine below their camera's top
-  assert.equal(recordAt("AE", "PV", 5, "FallingItem", 1237, 276).y, 276);
-  assert.equal(recordAt("AE", "BW", 4, "FallingItem", 563, 789).y, 789);
+  for (const { game, level, path, x, y, waits } of ITEMS.pinned)
+    assert.equal(recordAt(game, level, path, "FallingItem", x, y).y, waits[1]);
   // a BWP04C06 crate whose rect starts a unit above that camera, its midpoint inside it
   const r = recordAt("AE", "BW", 4, "FallingItem", 611, 1039);
   assert.equal(r.y, 1039);
@@ -672,14 +676,14 @@ function itemAt(r, set, tick) {
 }
 
 // two rounds of the longest standing art, eight frames at four ticks each
-const WAIT_WINDOW = 64;
+const WAIT_WINDOW = ITEMS.ticks;
 
 test("falling items: each waits at its rect's top, drawn in the frames whose bounding rect reaches the screen of the camera that builds it", () => {
   const placed = { AO: 0, AE: 0 };
   const drawnOn = { AO: {}, AE: {} };
   const blinks = [];
   for (const g of GAMES) {
-    const renderOffset = g === "AO" ? 5 : 0;
+    const renderOffset = ITEMS.down[g];
     for (const { lvl, path, t, r } of allRecords(g)) {
       if (t.name !== "FallingItem") continue;
       placed[g]++;
@@ -701,22 +705,16 @@ test("falling items: each waits at its rect's top, drawn in the frames whose bou
       if (drawn && unseen.length) blinks.push([where, unseen]);
     }
   }
-  assert.deepEqual(placed, { AO: 21, AE: 93 });
-  // the rest show nothing while they wait
-  assert.deepEqual(drawnOn.AE, {
-    PVP05C03: 2,
-    PVP05C04: 2,
-    PVP05C05: 2,
-    FDP11C04: 9,
-    FDP13C04: 9,
-    BWP03C11: 1,
-    BWP03C12: 2,
-    BWP04C03: 2,
-    BWP04C17: 1,
-  });
-  assert.deepEqual(drawnOn.AO, { F2P02C09: 1 });
-  // the third frame of that rock's standing art ends a unit short of its screen
-  assert.deepEqual(blinks, [["AO F2 P2 (2386,128)", [9, 10, 11, 12, 41, 42, 43, 44]]]);
+  for (const { game, placed: count, screens } of ITEMS.sweep) {
+    assert.equal(placed[game], count, game);
+    // the rest show nothing while they wait
+    assert.deepEqual(drawnOn[game], screens, game);
+  }
+  // the third frame of an Oddysee rock's standing art ends a unit short of its screen
+  assert.deepEqual(
+    blinks,
+    ITEMS.sweep.flatMap(({ gone }) => gone),
+  );
 });
 
 // nothing switches the always-on id off and none of these carries a count, so

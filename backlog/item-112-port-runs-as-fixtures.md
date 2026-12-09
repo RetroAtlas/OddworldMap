@@ -45,6 +45,8 @@ What it costs, at the catalogue's 1,054 entries:
 
 **The LCD screens' port.** `tools/lcd_trace.py --fixture` writes `tests/fixtures/lcd-runs.json`, four screens' runs and each game's screens watched for 1,500 ticks, the screens the trace's (`RUNS`); the tests of `tests/unit/lcd.test.js` over the shipped data read it, and `tools/tests/test_lcd.py` writes it again and compares, its `PortLiterals` gone.
 
+**The falling item's port.** `tools/fallingitem_trace.py --fixture` writes `tests/fixtures/fallingitem-runs.json`: each game's sweep, where two items wait, how far down each game draws one, and the gates the render makes of an item made up, which the test's class had run over constants of its own. The sweep of `tests/unit/sprites.test.js` and the gate's test of `tests/unit/fallingitem.test.js` read it, the second holding that its item is the one the file was made over, and `tools/tests/test_fallingitem.py` writes it again and compares, its `PortLiterals` gone.
+
 Where it parted from the sketch:
 
 - A case carries everything its run is handed, the blank a sequence is played again or stopped at among it, so the unit test makes no plan of its own and works out no half of a lap. What it still holds of its own is how a run is made of the port's calls.

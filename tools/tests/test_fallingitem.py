@@ -1,13 +1,13 @@
 """The falling item's model over records worked by hand, its routines found in
-a synthetic overlay, what the two tools add to the model, and the numbers the
-viewer's tests hold its port to: stdlib only, no disc."""
+a synthetic overlay, what the two tools add to the model, and the file of
+runs the viewer's tests hold its port to: stdlib only, no disc."""
 
 import contextlib
 import io
 import json
-import re
 import struct
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -274,65 +274,29 @@ class Trace(unittest.TestCase):
             fallingitem_trace.main(["AO", "--ticks", "0"])
 
 
-class PortLiterals(unittest.TestCase):
-    """the numbers the viewer's tests hold its falling items to are the
-    models', over the tables the viewer ships and over the tests' own"""
+class Port(unittest.TestCase):
+    def test_the_runs_the_viewer_s_tests_read_take_no_game_and_are_the_file_committed(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            fallingitem_trace.main(["--fixture", str(Path(tmp) / "fallingitem-runs.json")])
+            fresh = (Path(tmp) / "fallingitem-runs.json").read_bytes()
+        self.assertEqual(fresh, (ROOT / "tests/fixtures/fallingitem-runs.json").read_bytes(),
+                         "fallingitem-runs.json differs from a fresh run: rerun "
+                         "`python3 tools/fallingitem_trace.py --fixture tests/fixtures/fallingitem-runs.json`")
+        held = json.loads(fresh)
+        self.assertEqual((held["ticks"], held["down"]), (fallingitem_trace.TICKS, DOWN))
+        self.assertEqual([edge["for"] for edge in held["gates"]["edges"]],
+                         [why for why, *_ in fallingitem_trace.EDGES])
+        with contextlib.redirect_stderr(io.StringIO()) as said, self.assertRaises(SystemExit):
+            fallingitem_trace.main(["--items"])
+        self.assertIn("a game comes first", said.getvalue())
 
-    @staticmethod
-    def source(name):
-        text = " ".join((ROOT / "tests" / "unit" / name).read_text().split())
-        return text.replace("[ ", "[").replace(", ]", "]").replace("{ ", "{").replace(", }", "}").replace(" }", "}")
-
-    def stands(self, source, literal):
-        self.assertEqual(source.count(literal), 1, f"{literal} in the test's source")
-
-    def test_the_screens_and_ticks_the_sweep_holds_are_the_models_over_the_shipped_tables(self):
-        source = self.source("sprites.test.js")
-        got = {game: fallingitem_trace.trace(fallingitem_trace.committed(game), game, detail=True)
-               for game in ("AO", "AE")}
-        self.stands(source, f"const WAIT_WINDOW = {fallingitem_trace.TICKS};")
-        self.stands(source, f"assert.deepEqual(placed, {{AO: {got['AO']['placed']}, AE: {got['AE']['placed']}}});")
-        for game, run in got.items():
-            held = re.findall(rf"assert\.deepEqual\(drawnOn\.{game}, \{{(.*?)\}}\);", source)
-            self.assertEqual([dict((name, int(n)) for name, n in re.findall(r"(\w+): (\d+)", text)) for text in held],
-                             [run["screens"]], game)
-        gone = [[where, ticks] for run in got.values() for where, ticks in run["gone"].items()]
-        self.stands(source, f"assert.deepEqual(blinks, {json.dumps(gone)});")
-        self.stands(source, f'const renderOffset = g === "AO" ? {DOWN["AO"]} : {DOWN["AE"]};')
-        pinned = re.findall(r'recordAt\("(A[OE])", "(\w+)", (\d+), "FallingItem", (-?\d+), (-?\d+)\)\.y, (-?\d+)\)',
-                            source)
-        waits = {item["at"]: item["waits"] for run in got.values() for item in run["items"]}
-        self.assertEqual(len(pinned), 2)
-        for game, short, path, x, y, held in pinned:
-            self.assertEqual(waits[f"{game} {short} P{path} ({x},{y})"], f"{x},{held}")
-
-    def test_the_edges_and_frames_the_gates_test_holds_are_the_models_over_the_tests_own_item(self):
-        source = self.source("fallingitem.test.js")
-        rect, window, at = (-10, -30, 10, -5), (0, -5, 368, 235), dict(x=100, y=0)
-        frame, stage = Frame(1, 1, 0, 0, rect), Stage(*window[:2])
-        self.stands(source, f"Item_Falling: bounded(4, 4, true, {list(rect)}),")
-        self.stands(source, f"x: {at['x']}, y: {at['y']}, lines:")
-        self.stands(source, f"win: {list(window)}, cam:")
-
-        def edge(axis, step, scale):
-            """the last place along an axis at which the model draws the item, and the next"""
-            place = dict(at)
-            while render.render(frame, Sprite(place["x"] * FP, place["y"] * FP, int(scale * FP)), stage):
-                place[axis] += step
-            return place[axis] - step, place[axis]
-
-        for axis, step, scale in (("y", -1, 1), ("y", 1, 1), ("x", -1, 1), ("x", 1, 1), ("y", -1, 0.5)):
-            on, off = edge(axis, step, scale)
-            tail = "" if scale == 1 else f", {scale}"
-            self.stands(source, f"[drawn({{{axis}: {on}}}{tail}), drawn({{{axis}: {off}}}{tail})], [true, false]")
-        short = frame._replace(rect=rect[:3] + (rect[3] - 1,))
-        art = fallingitem_trace.Art(4, 0, [frame, frame, short, frame])
-        self.stands(source, f"(i === 2 ? [...f.slice(0, 10), {short.rect[3]}] : f)")
-        run = [fallingitem_trace.frame_at(art, tick) for tick in range(1, 17)]
-        self.stands(source, json.dumps([n if render.render(art.frames[n], Sprite(at["x"] * FP, at["y"] * FP), stage)
-                                        else None for n in run]))
-        self.stands(source, f'"AO"), y: y + {DOWN["AO"]}}});')
-        self.stands(source, f"assert.equal(resolveRecord(lower(0), itemSet(), 1).y, {DOWN['AO']});")
+    def test_an_edge_is_the_last_place_the_render_draws_the_item_made_up_at_and_the_next(self):
+        frame, stage = Frame(1, 1, 0, 0, fallingitem_trace.RECT), Stage(*fallingitem_trace.WINDOW[:2])
+        for edge in fallingitem_trace.gates()["edges"]:
+            at = [Sprite(*(({**fallingitem_trace.PLACE, edge["axis"]: place}[axis]) * FP for axis in "xy"),
+                         int(edge["scale"] * FP)) for place in (edge["on"], edge["off"])]
+            self.assertEqual([render.render(frame, sprite, stage) is not None for sprite in at], [True, False],
+                             edge["for"])
 
 
 if __name__ == "__main__":

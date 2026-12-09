@@ -1,11 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { brainAt, poseAt, resolveEffects, resolveRecord } from "../../public/js/engine/motion.js";
 import { burstParts } from "../../public/js/engine/effects.js";
 import { fpDiv, fpMul } from "../../public/js/engine/patrolkit.js";
 import { anim } from "./creatures.js";
 
 // ---- falling items ---------------------------------------------------------
+
+// the models' runs over an item made up, the gates its render makes of a frame's bounding rect, and
+// how far down each game draws an item: a file tools/fallingitem_trace.py writes
+const { gates: GATES, down: DOWN } = JSON.parse(
+  readFileSync(new URL("../fixtures/fallingitem-runs.json", import.meta.url), "utf8"),
+);
 
 const FP = 65536;
 // a frame of the given bounding rect
@@ -162,29 +169,39 @@ test("falling item: it is drawn in the frames whose bounding rect reaches its sc
   // an edge on the screen's edge reaches it
   const waits = (p, scale, game) => fallingItem({ switchId: 7, ...p }, scale, game);
   const drawn = (p, scale) => resolveRecord(waits(p, scale), itemSet(), 1) !== null;
-  assert.deepEqual([drawn({ y: 0 }), drawn({ y: -1 })], [true, false], "the top");
-  assert.deepEqual([drawn({ y: 265 }), drawn({ y: 266 })], [true, false], "the bottom");
-  assert.deepEqual([drawn({ x: -10 }), drawn({ x: -11 })], [true, false], "the left");
-  assert.deepEqual([drawn({ x: 378 }), drawn({ x: 379 })], [true, false], "the right");
-  // half the rect, cut toward zero: 15 to 2 above the item
-  assert.deepEqual([drawn({ y: -3 }, 0.5), drawn({ y: -4 }, 0.5)], [true, false]);
+  // the item the model's gates were made over is this one
+  const item = waits();
+  assert.deepEqual(
+    [ITEM_ANIMS.Item_Falling.frames[0].slice(7), item.cycle.p.win, { x: item.x, y: item.y }],
+    [GATES.rect, GATES.window, GATES.at],
+  );
+  // the last place along each edge the model draws it at, and the next; at half scale half the
+  // rect, cut toward zero: 15 to 2 above the item
+  for (const { for: why, axis, scale, on, off } of GATES.edges)
+    assert.deepEqual(
+      [drawn({ [axis]: on }, scale), drawn({ [axis]: off }, scale)],
+      [true, false],
+      why,
+    );
   // a frame whose rect ends a unit higher than the rest
   const short = {
     ...ITEM_ANIMS.Item_Falling,
-    frames: ITEM_ANIMS.Item_Falling.frames.map((f, i) => (i === 2 ? [...f.slice(0, 10), -6] : f)),
+    frames: ITEM_ANIMS.Item_Falling.frames.map((f, i) =>
+      i === 2 ? [...f.slice(0, 10), GATES.short] : f,
+    ),
   };
   const set = { ...itemSet(), anims: { ...ITEM_ANIMS, Item_Falling: short } };
   assert.deepEqual(
     Array.from({ length: 16 }, (_, i) => resolveRecord(waits(), set, i + 1)?.frame ?? null),
-    [0, 0, 0, 0, 1, 1, 1, 1, null, null, null, null, 3, 3, 3, 3],
+    GATES.frames,
   );
   // it stands there whichever frame it has come to, and says which of them it lets show
   const pose = poseAt(waits(), set, 9);
   assert.deepEqual([pose.name, pose.y], ["Item_Falling", 0]);
   assert.deepEqual(pose.anim.frames.map(pose.seen), [true, true, false, true]);
   // a record drawn five below its item, as Oddysee's render draws one
-  const lower = (y) => ({ ...waits({ y }, 1, "AO"), y: y + 5 });
-  assert.equal(resolveRecord(lower(0), itemSet(), 1).y, 5);
+  const lower = (y) => ({ ...waits({ y }, 1, "AO"), y: y + DOWN.AO });
+  assert.equal(resolveRecord(lower(0), itemSet(), 1).y, DOWN.AO);
   assert.equal(resolveRecord(lower(-1), itemSet(), 1), null);
   // one waiting 40 above its screen shows from the move that brings its rect
   // in to the last that leaves the rect's top on it
