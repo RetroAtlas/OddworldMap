@@ -6,6 +6,7 @@ tests/unit/reverb.test.js holds the viewer's port of the reverb to.
     python3 tools/reverb_trace.py AO
     python3 tools/reverb_trace.py AE FallingItemLand BONEWERK --phase 0,1 --tail 44100
     python3 tools/reverb_trace.py AO --depth 16,23,-64
+    python3 tools/reverb_trace.py --fixture tests/fixtures/reverb-runs.json
 
 A game, then nothing or an effect's word and a bank. Nothing, for the preset
 the game's index carries and the depth of each bank's levels with the output
@@ -19,7 +20,12 @@ into its input; then the unit's run over that input through the index's
 preset at the depth of the bank's levels, for --tail frames past it (default
 44,100), its left's turns on the frames of each --phase (default 0,1).
 --depth prints the library's law over the words given instead. A list is
-numbers between commas.
+numbers between commas. --fixture takes no game and writes the runs the
+viewer's port is held to into the file named: the frames a voice is drawn
+for, keyed off at and run past, the frames Studio Large's response to a
+sample lasts, the output volume of each of some depths, runs of the trace's
+own over inputs it makes up, and the unit's run over some of the site's
+calls, samples told by their count, digest, first that sounds and peak.
 
 Two readings in it are the map's and live here, not in the models: a voice's
 side multiplies its frames by the side over 0x4000, cut down, as the SPU's
@@ -47,13 +53,89 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import voice_trace  # noqa: E402
-from oddmap import spu, voice  # noqa: E402
+from oddmap import fixture, spu, voice  # noqa: E402
 from oddmap.games import GAMES  # noqa: E402
 from oddmap.paths import SITE  # noqa: E402
 
 FRAMES, OFF = 110250, 66150         # the frames a voice that would sound longer is drawn for, and keyed off at
 TAIL = 44100                        # the frames the unit is run for past its input
 FULL = 0x4000                       # a voice's side that multiplies its frames by one
+
+# the words of a level's depth the port's file gives the output volume of
+DEPTHS = (16, 23, 24, 32, 0, 1, 64, -64, 127, 128, 255, -1, 32767, 65552)
+
+# a preset of the trace's own, in a ring of 0x400 halves
+SMALL = {"vLIN": 32767, "vRIN": 32767, "vIIR": 32767, "vWALL": 32767, "vCOMB1": 32767, "vCOMB3": 16384,
+         "vAPF1": 16384, "vAPF2": 57344, "mLSAME": 64, "mRSAME": 192, "dLSAME": 60, "dRSAME": 188,
+         "mLCOMB1": 48, "mRCOMB1": 176, "mLCOMB3": 68, "mRCOMB3": 196, "mLDIFF": 80, "mRDIFF": 208,
+         "dLDIFF": 204, "dRDIFF": 76, "mLAPF1": 16, "mRAPF1": 144, "mLAPF2": 24, "mRAPF2": 152, "dAPF1": 4,
+         "dAPF2": 2}
+
+# runs of the trace's own, a rule each that Studio Large cannot show beside Studio Large's own: what a run is for,
+# the words of its registers, none else, or the game's preset, the work area's start, the input it makes up, the
+# output volume's two words, the frames and the parity of the left's turns
+OWN = (
+    ("Studio Large's answer to a sample on the left, on the left's turn",
+     "LARGE", "LARGE",
+     ("impulse", 0, 32767), (32767, 32767), 6000, 0),
+    ("Studio Large's answer to a sample on the left, on the right's turn",
+     "LARGE", "LARGE",
+     ("impulse", 0, 32767), (32767, 32767), 6000, 1),
+    ("Studio Large's answer to a sample on the right",
+     "LARGE", "LARGE",
+     ("impulse", 1, 32767), (32767, 32767), 6000, 0),
+    ("Studio Large over a loud low square at the deepest depth",
+     "LARGE", "LARGE",
+     ("square", 24576, 200, 2000, 100), (8256, 8256), 12000, 0),
+    ("Studio Large over noise on both sides, the right's output volume negative",
+     "LARGE", "LARGE",
+     ("noise", 3000, 3000, 7), (8256, 49152), 9000, 1),
+    ("reflections and filters a loud square holds to sixteen bits",
+     SMALL, 0xFF00,
+     ("square", 32767, 50, 600, 0), (32767, 32767), 3000, 0),
+    ("echoes of the places their turn writes before them, a filter's back of the place the other filter writes after it",
+     {**SMALL, "vIIR": 16384, "vWALL": 8192, "vCOMB3": 0, "mLCOMB1": 64, "mRCOMB1": 192, "mLAPF2": 18,
+      "mRAPF2": 146, "vCOMB2": 16384, "mLCOMB2": 80, "mRCOMB2": 208}, 0xFF00,
+     ("square", 12288, 40, 400, 20), (32767, 32767), 3000, 1),
+    ("the other side's displacement read before the same side's reflection is written, where each side's two coincide",
+     {**SMALL, "vIIR": 16384, "vWALL": 8192, "vCOMB2": 16384, "vCOMB3": 12000, "vCOMB4": 9000, "mLCOMB2": 52,
+      "mRCOMB2": 180, "mLCOMB4": 72, "mRCOMB4": 200, "dLDIFF": 192, "dRDIFF": 64}, 0xFF00,
+     ("square", 12288, 50, 600, 0), (32767, 32767), 3000, 0),
+    ("the first echo read before the other side's reflection is written, where the two coincide",
+     {**SMALL, "vIIR": 16384, "vWALL": 8192, "vCOMB2": 16384, "vCOMB3": 12000, "vCOMB4": 9000, "mLCOMB1": 80,
+      "mLCOMB2": 52, "mRCOMB2": 180, "mLCOMB4": 72, "mRCOMB4": 200}, 0xFF00,
+     ("square", 12288, 50, 600, 0), (32767, 32767), 3000, 0),
+    ("the third echo read after the other side's reflection is written, where the two coincide",
+     {**SMALL, "vIIR": 16384, "vWALL": 8192, "vCOMB2": 16384, "vCOMB3": 12000, "vCOMB4": 9000, "mLCOMB2": 52,
+      "mRCOMB2": 180, "mLCOMB3": 80, "mLCOMB4": 72, "mRCOMB4": 200}, 0xFF00,
+     ("square", 12288, 50, 600, 0), (32767, 32767), 3000, 0),
+    ("the fourth echo read after the other side's reflection is written, where the two coincide",
+     {**SMALL, "vIIR": 16384, "vWALL": 8192, "vCOMB2": 16384, "vCOMB3": 12000, "vCOMB4": 9000, "mLCOMB2": 52,
+      "mRCOMB2": 180, "mLCOMB4": 80, "mRCOMB4": 200}, 0xFF00,
+     ("square", 12288, 50, 600, 0), (32767, 32767), 3000, 0),
+    ("an address past a whole ring, which goes round it again",
+     {**SMALL, "mLSAME": 384, "mRDIFF": 464}, 0xFF00,
+     ("square", 8192, 60, 600, 30), (32767, 32767), 3000, 0),
+    ("a filter's back before the buffer's place",
+     {**SMALL, "mLAPF1": 2, "dAPF1": 32}, 0xFF00,
+     ("square", 8192, 60, 600, 30), (32767, 32767), 3000, 0),
+    ("input volumes of -0x8000, which turn the wet over",
+     {**SMALL, "vLIN": 32768, "vRIN": 32768}, 0xFF00,
+     ("square", 8192, 60, 600, 30), (32767, 32767), 3000, 0),
+    ("a vIIR of -0x7FFF, the least the model takes",
+     {**SMALL, "vIIR": 32769}, 0xFF00,
+     ("square", 8192, 60, 600, 30), (16384, 16384), 3000, 1),
+    ("an input past sixteen bits, held after the taps",
+     SMALL, 0xFF00,
+     ("impulse", 0, 131072), (32767, 32767), 3000, 0),
+)
+
+# the calls of the site's the unit is run over, the loudest that pass sixteen bits in it among them: a game, an
+# effect's word, a bank and the parity of the left's turns
+VOICES = (("AE", "FallingItemLand", "BONEWERK", 0), ("AE", "FallingItemLand", "BONEWERK", 1),
+          ("AO", "FallingItemLand", "D2ENDER", 0), ("AO", "FallingItemLand", "D2ENDER", 1),
+          ("AE", "FallingItemHit", "BAENDER", 1), ("AO", "RingBellHammer", "D1SNDFX", 0),
+          ("AE", "LCDScreen", "BONEWERK", 1), ("AO", "HintFly", "E1SNDFX", 0))
 
 
 def index(game_key):
@@ -134,16 +216,77 @@ def traced(game_key, word, name, phases=(0, 1), tail=TAIL, frames=FRAMES, off=OF
             "voices": voices, "input": [told(side) for side in inputs], "runs": runs}
 
 
+def made(kind, *args):
+    """[the left, the right] of an input a run makes up: a sample on one side
+    on the first frame, a square wave on the left with the right its negated
+    half a run of frames later, or noise of an amplitude on both"""
+    if kind == "impulse":
+        side, value = args
+        return [[value], [0]] if side == 0 else [[0], [value]]
+    if kind == "square":
+        level, half, count, late = args
+        left = [(level, -level)[frame // half % 2] for frame in range(count)]
+        return [left, [-sample // 2 for sample in left[late:]]]
+    level, count, seed = args
+    out = [[], []]
+    for frame in range(count):
+        for side in (0, 1):
+            seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF
+            out[side].append(seed % (2 * level + 1) - level)
+    return out
+
+
+def brief(samples):
+    """samples as the port's file tells them: how many, their digest, the place
+    of the first that sounds and the most of any"""
+    held = told(samples)
+    return {key: held[key] for key in ("count", "digest", "sounds", "peak")}
+
+
+def port_runs():
+    """the runs the viewer's port is held to: the frames a voice is drawn for,
+    keyed off at and run past, the frames Studio Large's response to a sample
+    lasts, the output volume of each depth, the runs of the trace's own and
+    the unit's run over the site's calls at the depth of their bank's levels"""
+    docs = {game: index(game) for game in sorted({game for game, *_ in VOICES})}
+    tables = {game: voice_trace.committed(game) for game in docs}
+    preset = docs["AO"]["reverb"]
+    own, voices = [], []
+    for why, words, start, makes, volumes, frames, phase in OWN:
+        registers = preset["registers"] if words == "LARGE" else {**dict.fromkeys(spu.REVERB, 0), **words}
+        sides = spu.unit(registers, preset["start"] if start == "LARGE" else start, made(*makes), volumes,
+                         frames=frames, phase=phase)
+        own.append({"for": why, "registers": words, "start": start, "input": list(makes), "volumes": list(volumes),
+                    "frames": frames, "phase": phase, "left": brief(sides[0]), "right": brief(sides[1])})
+    for game, word, name, phase in VOICES:
+        _, sent = voiced(tables[game], word, name)
+        volume = voice.depth(depths(docs[game])[name])
+        sides = reverbed(docs[game]["reverb"], sent, volume, max(map(len, sent)) + TAIL, phase)
+        voices.append({"game": game, "effect": word, "bank": name, "phase": phase, "left": brief(sides[0]),
+                       "right": brief(sides[1])})
+    return {"drawn": {"frames": FRAMES, "off": OFF, "tail": TAIL},
+            "response": len(spu.response(preset["registers"], preset["start"], 1)[0]),
+            "depths": [{"word": word, "volume": voice.depth(word)} for word in DEPTHS],
+            "own": own, "voices": voices}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("game", choices=sorted(GAMES))
+    ap.add_argument("game", nargs="?", choices=sorted(GAMES))
     ap.add_argument("what", nargs="*", help="an effect's word and a bank")
     ap.add_argument("--phase", default="0,1")
     ap.add_argument("--tail", default=str(TAIL))
     ap.add_argument("--frames", default=str(FRAMES))
     ap.add_argument("--off", default=str(OFF))
     ap.add_argument("--depth", default="")
+    ap.add_argument("--fixture", metavar="FILE", help="write the runs the viewer's port is held to")
     args = ap.parse_args(argv)
+    if args.fixture:
+        fixture.write(args.fixture, port_runs())
+        print(f"the port's runs -> {args.fixture}")
+        return
+    if not args.game:
+        ap.error("a game comes first")
 
     def numbers(option):
         try:

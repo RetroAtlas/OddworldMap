@@ -6,6 +6,7 @@ import io
 import json
 import struct
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -15,6 +16,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).res
 import reverb_trace  # noqa: E402
 import voice_trace  # noqa: E402
 from oddmap import spu, voice  # noqa: E402
+from oddmap.paths import ROOT  # noqa: E402
 from test_voice_trace import ONCE, ROUND, ROW, tone  # noqa: E402
 
 # a tone sent to the reverb whose body ends, and one kept from it whose body goes round
@@ -72,6 +74,22 @@ class Trace(unittest.TestCase):
         self.assertEqual(reverb_trace.told([0, 0]), {"count": 2, "digest": hashlib.sha1(bytes(8)).hexdigest(),
                                                      "sounds": None, "first": [], "last": [0, 0], "peak": 0})
 
+    def test_an_input_a_run_makes_up_is_a_sample_on_a_side_a_square_with_its_late_negated_half_or_noise_on_both(self):
+        self.assertEqual([reverb_trace.made("impulse", side, 5) for side in (0, 1)], [[[5], [0]], [[0], [5]]])
+        self.assertEqual(reverb_trace.made("square", 8, 2, 6, 1), [[8, 8, -8, -8, 8, 8], [-4, 4, 4, -4, -4]])
+        self.assertEqual(reverb_trace.made("noise", 3, 2, 7), [[2, 3], [-2, 2]])
+
+    def test_the_port_s_file_tells_samples_by_their_count_digest_first_that_sounds_and_peak(self):
+        samples = [0, 0, 5, -9]
+        self.assertEqual(reverb_trace.brief(samples), {
+            "count": 4, "digest": hashlib.sha1(struct.pack("<4i", *samples)).hexdigest(), "sounds": 2, "peak": 9})
+        self.assertIsNone(reverb_trace.brief([0])["sounds"])
+
+    def test_the_runs_of_the_trace_s_own_go_by_names_of_their_own_and_its_calls_are_of_both_games_and_turns(self):
+        self.assertEqual(len({why for why, *_ in reverb_trace.OWN}), len(reverb_trace.OWN))
+        self.assertEqual(({game for game, *_ in reverb_trace.VOICES}, {phase for *_, phase in reverb_trace.VOICES}),
+                         ({"AO", "AE"}, {0, 1}))
+
     def test_a_call_s_run_is_the_unit_over_its_voices_at_the_depth_of_its_bank_s_levels_for_the_tail_past_them(self):
         with mock.patch.object(reverb_trace, "index", return_value=INDEX), \
                 mock.patch.object(voice_trace, "committed", return_value=TABLES):
@@ -126,6 +144,15 @@ class Trace(unittest.TestCase):
         with mock.patch.object(reverb_trace, "index", return_value=two), self.assertRaises(SystemExit) as stopped:
             reverb_trace.main(["AO"])
         self.assertEqual(str(stopped.exception.code), "the levels that load SENT name two depths")
+
+    def test_the_runs_the_port_is_held_to_take_no_game_and_are_the_file_committed(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            reverb_trace.main(["--fixture", str(Path(tmp) / "runs.json")])
+            fresh = (Path(tmp) / "runs.json").read_bytes()
+        self.assertEqual(fresh, (ROOT / "tests/fixtures/reverb-runs.json").read_bytes(),
+                         "reverb-runs.json differs from a fresh run: rerun "
+                         "`python3 tools/reverb_trace.py --fixture tests/fixtures/reverb-runs.json`")
+        self.assertIn("a game comes first", self.refused("--depth", "16"))
 
     def test_the_shipped_tables_hold_studio_large_and_a_depth_a_bank(self):
         for game in ("AO", "AE"):

@@ -33,10 +33,12 @@ What it costs, at the catalogue's 1,054 entries:
 
 **The sequencer's port.** `tools/sequencer_trace.py --fixture` writes `tests/fixtures/sequencer-runs.json` through `tools/oddmap/fixture.py`, which sets a case a line under each list's name: the four timings, the chunk cut short of its track's end with the words it is refused in, the 25 chunks made up, the 84 runs by hand over them, four runs beside those, and the 37 sequences the site ships run the seven ways an exemplar is, 259 runs where one digest and a count stood. `tests/unit/sequencer.test.js` reads the file and makes every run in it, 112 lines where it was 269, and holds that the file leaves out no sequence the site's indexes name; `tools/tests/test_sequencer_trace.py` writes the file again and compares its bytes, and `test_sequencer_literals.py` is gone with its 102 lines.
 
+**The reverb's port.** `tools/reverb_trace.py --fixture` writes `tests/fixtures/reverb-runs.json`: the output volume of 14 depths, 16 runs over presets and inputs made up, the unit's run over 8 of the site's calls, the frames a voice is drawn for, keyed off at and run past, and the frames Studio Large's response lasts, samples told by their count, digest, first that sounds and peak. `tests/unit/reverb.test.js` reads it, 284 lines where it was 334, and `tools/tests/test_reverb_trace.py` writes it again and compares its bytes, in the eleven seconds the class took; `test_reverb_literals.py` is gone with its 119 lines and its count of how often the test asks the port each thing.
+
 Where it parted from the sketch:
 
 - A case carries everything its run is handed, the blank a sequence is played again or stopped at among it, so the unit test makes no plan of its own and works out no half of a lap. What it still holds of its own is how a run is made of the port's calls.
-- The four runs the unit test made of its own are the trace's (`BESIDE`), a file the test reads having nowhere to keep a test's own.
+- The runs a unit test made of its own are its trace's, a file the test reads having nowhere to keep a test's own: the sequencer's four (`BESIDE`), and the reverb's sixteen with the presets and inputs they are made of and the calls it runs (`OWN`, `VOICES`, `made`), which the test's class had read out of the test's source.
 - A case is one line where the sketch had `indent=1` throughout: the 347 runs, the timings and the chunks are 389 lines, and a diff names the case that moved by its line.
 
 ## To weigh
