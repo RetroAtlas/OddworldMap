@@ -1,7 +1,17 @@
 // ---- the brains that work in place: the Mudokons' cycles, the awake slog, the
 // patrolling paramite, the meat saw and the drill
 
-import { BRAINS, MOTIONS, STARTS, randomRange, scaleOf, switchGet } from "./patrolkit.js";
+import {
+  BRAINS,
+  MOTIONS,
+  SOUNDS,
+  STARTS,
+  randomRange,
+  scaleOf,
+  sound,
+  switchGet,
+  voiced,
+} from "./patrolkit.js";
 import { emitSpark } from "./effects.js";
 
 // a sad or angry worker may stand up at a break, holding as the engine holds
@@ -55,6 +65,27 @@ function listen(st, back) {
       st.listen = null;
       st.sub = 0;
   }
+}
+
+// a scrubber's two strokes, each called for on a frame of its scrubbing
+const stroke = (game, effect) => ({
+  game,
+  object: "Mudokon",
+  routine: "plain",
+  effect,
+  volume: 0,
+  pitch: [-127, 127],
+});
+const strokes = (game) => ({ one: stroke(game, "Clean1"), other: stroke(game, "Clean2") });
+SOUNDS.standscrub = strokes("AO");
+SOUNDS.crouchscrub = strokes("AO");
+SOUNDS.scrub = strokes("AE");
+// a stroke on its frame, none on the update that finds the animation newly set, before its first
+function scrubbed(st, frame, one, other) {
+  if (st.tick === st.set) return;
+  const stated = SOUNDS[st.r.cycle.brain];
+  if (frame === one) sound(st, voiced(st), stated.one);
+  else if (frame === other) sound(st, voiced(st), stated.other);
 }
 
 const DIRECTION_DOWN = 0,
@@ -417,7 +448,8 @@ Object.assign(BRAINS, {
 // the motion a tick ends in, given the one it began in and whether that one's
 // animation had reached its last frame
 Object.assign(MOTIONS, {
-  Mudokon_StandScrubLoop(st, last) {
+  Mudokon_StandScrubLoop(st, last, frame) {
+    scrubbed(st, frame, 0, 5);
     if (st.next && last) {
       st.cur = st.next;
       st.next = null;
@@ -435,7 +467,8 @@ Object.assign(MOTIONS, {
   Mudokon_StandScrubPauseToLoop(st, last) {
     if (last) st.cur = "Mudokon_StandScrubLoop";
   },
-  Mudokon_CrouchScrub(st, last) {
+  Mudokon_CrouchScrub(st, last, frame) {
+    scrubbed(st, frame, 2, 6);
     if (last) st.cur = "Mudokon_CrouchIdle";
   },
   Mudokon_CrouchIdle(st) {

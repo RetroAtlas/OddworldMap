@@ -40,7 +40,8 @@ REST = {"seed": 37, "ticks": 80}    # a swarm at rest: where its cursors start, 
 SWARMS = (("E1", 1, 44, "E1SNDFX", 20), ("D7", 11, 113, "D2ENDER", 20))
 # an LCD screen: its game, level, path, place and camera, and the tick it is heard through
 SCREENS = (("AO", "R1", 15, 3, "R1P15C01", 60), ("AE", "MI", 1, 19, "MIP01C09", 100))
-HEARD = ("GreenTick", "HintFly", "LCDScreen", "MenuNavigation", "RedTick")      # the sounds that can be heard
+# the sounds that can be heard
+HEARD = ("Clean1", "Clean2", "GreenTick", "HintFly", "LCDScreen", "MenuNavigation", "RedTick")
 # an asking: its game, its sound, a bank and its volume; the hum where a bank plays another body or other words
 OWN = (("AO", "HintFly", "MLSNDFX", 30), ("AO", "HintFly", "D1SNDFX", 30))
 LAWS = (("AE", "RedTick", "MINES", 35), ("AO", "RedTick", "RFSNDFX", 35))        # one asking under each game's law
@@ -48,8 +49,9 @@ LAWS = (("AE", "RedTick", "MINES", 35), ("AO", "RedTick", "RFSNDFX", 35))       
 TICKED = (
     ("AO", "RedTick", "RFSNDFX", 35), ("AO", "RedTick", "E1SNDFX", 35), ("AO", "GreenTick", "RFENDER", 35),
     ("AO", "GreenTick", "F1SNDFX", 35), ("AO", "LCDScreen", "RFSNDFX", 0), ("AO", "MenuNavigation", "E2SNDFX", 0),
+    ("AO", "Clean1", "RFSNDFX", 0), ("AO", "Clean2", "E1SNDFX", 0),
     ("AE", "RedTick", "BAENDER", 35), ("AE", "GreenTick", "NECRUM", 35), ("AE", "LCDScreen", "MINES", 0),
-    ("AE", "MenuNavigation", "BWENDER", 0))
+    ("AE", "MenuNavigation", "BWENDER", 0), ("AE", "Clean1", "BARRACKS", 0), ("AE", "Clean2", "FEECO", 0))
 # a game, a bank and the sounds asked of it, none for those that can be heard
 FILES = (
     ("AO", "E1SNDFX", None), ("AO", "MLSNDFX", None), ("AO", "RFSNDFX", None), ("AE", "MINES", None),

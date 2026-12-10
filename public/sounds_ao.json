@@ -581,6 +581,7 @@
     "RFSNDFX"
    ],
    "silent": [
+    "MLSNDFX",
     "RFENDER"
    ],
    "recordings": [
@@ -606,6 +607,7 @@
     "RFSNDFX"
    ],
    "silent": [
+    "MLSNDFX",
     "RFENDER"
    ],
    "recordings": [

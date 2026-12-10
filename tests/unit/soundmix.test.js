@@ -524,6 +524,12 @@ function heardOn(way, name, ticks, left) {
     }
   return out.join(" ");
 }
+// the askings of such a list whose effects open on one of some letters
+const only = (letters, heard) =>
+  heard
+    .split(" ")
+    .filter((asked) => letters.includes(asked.replace(/\d/g, "")))
+    .join(" ");
 
 test("soundmix: of the Mines a screen holds the first the path lists alone is heard, four ticks running of every eight", () => {
   // To the Board Room: a UXB at 80 and ten Mines from 81 on one screen, six from 58 on the next
@@ -580,10 +586,13 @@ test("soundmix: a UXB's tick is heard on its own screen, the tick of the light c
   // Block 2 Worker Camps' five on one screen, each a pattern of 2, and three two screens along
   const camps = shipped("AE", "BA", 5);
   assert.equal(
-    heardOn(camps, "BAP05C08", 27),
+    only("RG", heardOn(camps, "BAP05C08", 27)),
     "3R178 3R179 3R180 3R181 3R182 15G178 15G179 15G180 15G181 15G182 27R178 27R179 27R180 27R181 27R182",
   );
-  assert.equal(heardOn(camps, "BAP05C10", 15), "3R139 3R140 3R141 15G139 15G140 15G141");
+  assert.equal(
+    only("RG", heardOn(camps, "BAP05C10", 15)),
+    "3R139 3R140 3R141 15G139 15G140 15G141",
+  );
   // the Trial of the Swinging Boulder's three, each a pattern of 123
   const trial = shipped("AO", "F2", 3);
   assert.equal(
@@ -594,6 +603,33 @@ test("soundmix: a UXB's tick is heard on its own screen, the tick of the light c
   assert.deepEqual(
     { ...heard, record: null },
     { record: null, effect: "GreenTick", tick: 3, pitch: null, volume: 35 },
+  );
+});
+
+test("soundmix: a scrubber's two strokes are heard on its own screen, each on its frame of the scrubbing, at no volume and a pitch rolled on dice of the sounds' own", () => {
+  // each asking as its tick, its stroke and its pitch
+  const strokes = (way, name, ticks) => {
+    const memo = newMemo(),
+      out = [];
+    for (let tick = 1; tick <= ticks; tick++)
+      for (const asked of hear(way.frame(tick), way.cam(name), memo).heard)
+        if (/^Clean[12]$/.test(asked.effect) && asked.volume === 0)
+          out.push(`${asked.tick}:${asked.effect.at(-1)}:${asked.pitch}`);
+    return out.join(" ");
+  };
+  // Rupture Farms' standing scrubber of a screen, and Block 2 Worker Camps' crouched one
+  assert.equal(
+    strokes(shipped("AO", "R1", 15), "R1P15C04", 30),
+    "2:1:30 7:2:-127 12:1:-98 17:2:-121 22:1:69 27:2:110",
+  );
+  assert.equal(
+    strokes(shipped("AE", "BA", 5), "BAP05C08", 27),
+    "4:1:-31 8:2:86 15:1:-99 19:2:-108 26:1:-42",
+  );
+  // two of Rupture Farms' crouched ones on a screen
+  assert.equal(
+    strokes(shipped("AO", "R1", 15), "R1P15C11", 40),
+    "4:1:61 4:1:-113 8:2:-25 8:2:-103",
   );
 });
 
@@ -618,7 +654,7 @@ test("soundmix: a motion detector's blip is heard on its own screen, at no volum
   // the Stockyards' one of a screen and three of another, sweeps of 99, 127, 128 and 58 steps
   const yards = shipped("AO", "E1", 6);
   assert.equal(heardOn(yards, "E1P06C04", 216), "100M24 216M24");
-  assert.equal(heardOn(yards, "E1P06C01", 134), "59M73 128M71 129M72 134M73");
+  assert.equal(only("M", heardOn(yards, "E1P06C01", 134)), "59M73 128M71 129M72 134M73");
   // the Brewery's one, of 138
   const brewery = shipped("AE", "BR", 3);
   assert.equal(heardOn(brewery, "BRP03C10", 139), "139M14");

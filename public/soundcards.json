@@ -3945,6 +3945,7 @@
        1
       ]
      },
+     "map": true,
      "calls": [
       {
        "call": "27783d46e7df@108",
@@ -3968,6 +3969,7 @@
        1
       ]
      },
+     "map": true,
      "calls": [
       {
        "call": "27783d46e7df@108",
@@ -21707,6 +21709,7 @@
      "record": {
       "state": 1
      },
+     "map": true,
      "calls": [
       {
        "call": "9d037e4be640@124",
@@ -21727,6 +21730,7 @@
      "record": {
       "state": 1
      },
+     "map": true,
      "calls": [
       {
        "call": "9d037e4be640@124",

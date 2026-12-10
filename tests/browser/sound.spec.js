@@ -13,9 +13,11 @@ const INDEX = "/sounds_ao.json",
   BANK = bankFile("ao", "E1SNDFX"),
   BODY = "/sounds/ao/e65f2a6fe42f.vb";
 // the bodies that bank plays of what the path's records ask for, in the order the path asks for
-// them: the hum's, then the UXBs' and the Mines' ticks, and the blip of the motion detector of the
-// level's sixth path, which the path asks for besides
-const BODIES = [BODY, "/sounds/ao/98d040cbc914.vb", "/sounds/ao/c26623e8284f.vb"],
+// them: the scrubbers' two strokes, the hum's, then the UXBs' and the Mines' ticks, and the blip of
+// the motion detector of the level's sixth path, which the path asks for besides
+const STROKES = ["/sounds/ao/200da8a7f69b.vb", "/sounds/ao/83b7c4d0fca9.vb"],
+  TICKS = ["/sounds/ao/98d040cbc914.vb", "/sounds/ao/c26623e8284f.vb"];
+const BODIES = [...STROKES, BODY, ...TICKS],
   BLIP = "/sounds/ao/53dadcc3cf51.vb";
 // a Monsaic Lines hint fly, whose level's bank plays the other body
 const OTHER = { game: "AO", level: "L1", path: 5, x1: 2478, y1: 722 };
@@ -28,7 +30,8 @@ const EXODDUS_INDEX = "/sounds_ae.json",
   CAMPS_BANK = bankFile("ae", "BARRACKS"),
   ENDER_BANK = bankFile("ae", "BAENDER"),
   GREEN_TICK = "/sounds/ae/e8ae0d059b73.vb",
-  RED_TICK = "/sounds/ae/2af77889bef7.vb";
+  RED_TICK = "/sounds/ae/2af77889bef7.vb",
+  CAMPS_STROKES = ["/sounds/ae/3bb4b43bf0f9.vb", "/sounds/ae/8fe6a1510192.vb"];
 // the Displays and the hazards, a UXB among them
 const TICKING = { screen: true, hazard: true };
 // a spot of the map clear of the swarm, which a pointer resting on it would set chanting
@@ -238,8 +241,8 @@ test("an object an edit adds, of a type its path holds none of, asks for the bod
   const asked = soundFiles(page);
   const place = { game: "AO", level: "E1", path: 3 };
   await at(page, "/#AO/E1/3", place);
-  await expect.poll(() => asked, POLL).toContain(BODIES[2]);
-  expect(asked).not.toContain(BODIES[1]);
+  await expect.poll(() => asked, POLL).toContain(TICKS[1]);
+  expect(asked).not.toContain(TICKS[0]);
   await page.evaluate(async () => {
     const at = (m) => import(new URL(`js/${m}`, location.href).href);
     const [{ state }, edits, { loadEditorData }] = await Promise.all(
@@ -248,7 +251,7 @@ test("an object an edit adds, of a type its path holds none of, asks for the bod
     edits.setLevelShort(state.data.id, (await loadEditorData(state.data.id)).level_short);
     edits.addObject("UXB", edits.freeSpot(state.path, state.data.geometry, [0, 0, 25, 25]));
   });
-  await expect.poll(() => asked, POLL).toContain(BODIES[1]);
+  await expect.poll(() => asked, POLL).toContain(TICKS[0]);
 });
 
 test("a path that carries a section asks for its level's ender's bank's file and the bodies it plays, and a path of the level's own then for its bank's file and what that plays besides", async ({
@@ -263,7 +266,7 @@ test("a path that carries a section asks for its level's ender's bank's file and
   await settle(page, CAMPS);
   await expect
     .poll(() => asked, POLL)
-    .toEqual([EXODDUS_INDEX, ENDER_BANK, RED_TICK, CAMPS_BANK, GREEN_TICK]);
+    .toEqual([EXODDUS_INDEX, ENDER_BANK, RED_TICK, CAMPS_BANK, ...CAMPS_STROKES, GREEN_TICK]);
 });
 
 test("on Exoddus a key wakes a kept setting's sound, and the UXBs' ticks start voices", async ({
@@ -361,7 +364,9 @@ test("a sound whose tone the map cannot play has none of its bodies asked for, a
   const asked = soundFiles(page);
   await atHint(page);
   await ticksOn(page, 5);
-  await expect.poll(() => asked.filter((f) => f.endsWith(".vb")), POLL).toEqual(BODIES.slice(1));
+  await expect
+    .poll(() => asked.filter((f) => f.endsWith(".vb")), POLL)
+    .toEqual([...STROKES, ...TICKS]);
   await page.click("#settingsBtn");
   await expect(why(page)).toBeHidden();
 });

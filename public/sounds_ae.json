@@ -568,7 +568,9 @@
     "SCRVAULT",
     "SVENDER"
    ],
-   "silent": [],
+   "silent": [
+    "MINES"
+   ],
    "recordings": [
     [
      "BAENDER",
@@ -607,7 +609,9 @@
     "SCRVAULT",
     "SVENDER"
    ],
-   "silent": [],
+   "silent": [
+    "MINES"
+   ],
    "recordings": [
     [
      "BAENDER",
