@@ -6,6 +6,7 @@ what each made of them.
     python3 tools/disc_checks.py ~/discs --releases --jobs 3
     python3 tools/disc_checks.py ~/discs --check voice reverb --game AO --set base eu
     python3 tools/disc_checks.py ~/discs --releases --record --logs /tmp/checks
+    python3 tools/disc_checks.py ~/discs --quick --jobs 8
     python3 tools/disc_checks.py --stale
 
 A folder of disc images, each found by its SHA-1 whatever it is named, as
@@ -28,6 +29,11 @@ by design and it does so in the words the table gives, with the seconds it
 took. Anything else is told with the last lines the check printed, and the
 run exits non-zero: a check that fails, one that will not start, and one that
 agrees where the table has it differ.
+
+--quick runs each of the first kind over the base discs by its cheapest
+real path, one overlay, table, bank or sequence, which says in a minute or
+two that a check still starts on a disc and little of what it holds; a
+quick run is none to record.
 
 --record writes what ran into tools/data/disc_checks.json, a line a check
 and a set of discs: its verdict and the digest of the check's sources, its
@@ -80,6 +86,18 @@ CHECKS = (
     Check("census", "sound_calls.py", ("AO", "AE"), (*VERIFY, "--out", OUT), True, False),
     Check("emit", "build_map.py", ("AO", "AE"), (*VERIFY, "--emit-sound", "--out", OUT), True, False))
 
+# what a check's arguments take besides for its cheapest real path, by game
+QUICK = {
+    "hintfly": {"AO": ("--overlay", "E1.OVL", "--message", "1", "--ticks", "20")},
+    "fallingitem": {"AO": ("--overlay", "R1.OVL"), "AE": ("--overlay", "BR.OVL")},
+    "well": {"AO": ("--overlay", "F1.OVL", "--ticks", "8"), "AE": ("--overlay", "MI.OVL", "--ticks", "8")},
+    "lcd": {"AO": ("--overlay", "R1.OVL", "--ticks", "40"), "AE": ("--overlay", "MI.OVL", "--ticks", "40")},
+    "flight": {"AO": ("--overlay", "R1.OVL", "--places", "1"), "AE": ("--overlay", "MI.OVL", "--places", "1")},
+    "voice": {"AO": ("--bank", ""), "AE": ("--bank", "")},
+    "reverb": {"AO": (), "AE": ()},
+    "classes": {"AO": ("--table", "paramite"), "AE": ("--table", "glukstep")},
+    "sequencer": {"AO": ("--sequence", "OOPS"), "AE": ("--sequence", "OOPS")}}
+
 # where a check differs by design: the last line it prints there, counting the lines that hold a text, and why
 Differs = collections.namedtuple("Differs", "last each why")
 MUTED = Differs(r"(3) runs differ from the model or would not run", "by hand: Differs: a muted channel",
@@ -116,6 +134,14 @@ def cells(found, checks):
         for game_key, code, redump, images in found:
             if check.name in checks and game_key in check.games and (code == BASE or not check.base):
                 yield Cell(check, game_key, code, redump, images)
+
+
+def quick(asked):
+    """the cells of the checks that have a cheapest real path, each narrowed to it and to run beside others"""
+    for cell in asked:
+        more = QUICK.get(cell.check.name, {}).get(cell.game)
+        if more is not None:
+            yield cell._replace(check=cell.check._replace(argv=(*cell.check.argv, *more), wide=False))
 
 
 def command(cell, out):
@@ -248,6 +274,7 @@ def main(argv=None):
     ap.add_argument("--game", nargs="+", choices=sorted(GAMES), help="these games alone")
     ap.add_argument("--set", nargs="+", metavar="CODE", help="these sets of discs alone: base, or a release's code")
     ap.add_argument("--check", nargs="+", choices=[check.name for check in CHECKS], help="these checks alone")
+    ap.add_argument("--quick", action="store_true", help="each check's cheapest real path, over the base discs")
     ap.add_argument("--jobs", type=int, default=1, help="how many checks run at a time (default 1)")
     ap.add_argument("--logs", type=Path, help="a folder to keep what each check printed in")
     ap.add_argument("--record", action="store_true", help="write what ran into tools/data/disc_checks.json")
@@ -262,9 +289,12 @@ def main(argv=None):
         return 0
     if args.discs is None or not args.discs.is_dir():
         ap.error("a folder of disc images comes first")
+    if args.quick and (args.releases or args.set or args.record):
+        ap.error("--quick runs the base discs alone and records nothing")
     table = load_releases()
     found = list(sets(table, args.discs, args.game or list(table), args.set, args.releases))
     asked = list(cells(found, args.check or [check.name for check in CHECKS]))
+    asked = list(quick(asked)) if args.quick else asked
     if not asked:
         ap.error("the folder holds no set of discs asked for")
     if args.logs:

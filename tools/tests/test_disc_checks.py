@@ -1,4 +1,6 @@
-"""The driver of the checks that read a disc, over tools, discs and runs made up: stdlib only, no disc."""
+"""The driver of the checks that read a disc, over tools, discs and runs made up, stdlib only and with no
+disc; and each check's cheapest real path over the discs the builder's variables name, skipped where they
+name none."""
 
 import contextlib
 import hashlib
@@ -16,6 +18,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import disc_checks  # noqa: E402
+from oddmap.games import GAMES  # noqa: E402
 from oddmap.paths import SITE  # noqa: E402
 from oddmap.releases import load_releases  # noqa: E402
 
@@ -115,6 +118,24 @@ class Driver(unittest.TestCase):
             self.assertFalse(crowded.is_set())
         with mock.patch.object(disc_checks, "run", lambda asked: asked):
             self.assertEqual(list(disc_checks.runs(asked[3:5], 0)), asked[3:5])
+
+    def test_a_check_over_every_set_has_a_cheapest_path_a_game_of_flags_its_tool_takes_and_is_narrowed_to_it(self):
+        for check in disc_checks.CHECKS:
+            self.assertEqual(set(disc_checks.QUICK.get(check.name, {})), set() if check.base else set(check.games))
+            source = (TOOLS / check.tool).read_text()
+            for more in disc_checks.QUICK.get(check.name, {}).values():
+                for flag in (part for part in more if part.startswith("--")):
+                    self.assertIn(f'"{flag}"', source, check.name)
+        asked = [cell("voice"), cell("census"), cell("lcd", "AE", images=("one.bin", "two.bin")), cell("hintfly")]
+        narrowed = list(disc_checks.quick(asked))
+        self.assertEqual([made.check.name for made in narrowed], ["voice", "lcd", "hintfly"])
+        self.assertEqual([made.check.wide for made in narrowed], [False, False, False])
+        self.assertEqual(disc_checks.command(narrowed[0], "out")[2:],
+                         ["--game", "AO", "--disc", "ao.bin", "--bank", ""])
+        self.assertEqual(disc_checks.command(narrowed[1], "out")[2:], [
+            "--game", "AE", "--disc", "one.bin", "two.bin", "--overlay", "MI.OVL", "--ticks", "40"])
+        self.assertEqual([made._replace(check=None) for made in narrowed],
+                         [made._replace(check=None) for made in (asked[0], asked[2], asked[3])])
 
     def test_a_check_s_command_is_its_tool_handed_its_game_its_discs_and_where_to_write(self):
         tool = [sys.executable, str(TOOLS / "voice_verify.py")]
@@ -281,11 +302,20 @@ class Driver(unittest.TestCase):
         self.assertEqual((status, said), (0, "reverb AO base (1): agrees in 1 s\n"
                                           "1 of 1 runs are as expected, over 1 sets of discs\n"))
         self.assertEqual([line["check"] for line in disc_checks.recorded(self.tmp / "record.json")], ["voice", "voice"])
+        status, said = self.main(self.tmp, "--quick", "--check", "census", "hintfly", "reverb",
+                                 runs=3 * [("agrees", 1, "")])
+        self.assertEqual((status, said), (0, "hintfly AO base (1): agrees in 1 s\nreverb AO base (1): agrees in 1 s\n"
+                                          "reverb AE base (4, 5): agrees in 1 s\n"
+                                          "3 of 3 runs are as expected, over 2 sets of discs\n"))
 
     def test_a_run_is_refused_with_no_folder_or_no_set_of_discs_asked_for_in_it_and_a_stale_check_is_named(self):
+        alone = "--quick runs the base discs alone and records nothing"
         for argv, why in (((), "a folder of disc images comes first"), ((self.tmp / "none",), "a folder of disc"),
                           ((self.tmp, "--set", "fr"), "the folder holds no set of discs asked for"),
-                          ((self.tmp, "--check", "hintfly", "--game", "AE"), "the folder holds no set of discs")):
+                          ((self.tmp, "--check", "hintfly", "--game", "AE"), "the folder holds no set of discs"),
+                          ((self.tmp, "--quick", "--record"), alone), ((self.tmp, "--quick", "--releases"), alone),
+                          ((self.tmp, "--quick", "--set", "eu"), alone),
+                          ((self.tmp, "--quick", "--check", "census"), "the folder holds no set of discs asked for")):
             status, said = self.main(*argv)
             self.assertEqual(status, 2, argv)
             self.assertIn(why, said)
@@ -297,6 +327,24 @@ class Driver(unittest.TestCase):
         (self.tmp / "record.json").write_text(json.dumps({"ran": lines}))
         self.assertEqual(self.main("--stale"),
                          (0, "reverb: its sources have moved since it ran on 2 of its sets of discs\n"))
+
+
+class OnDiscs(unittest.TestCase):
+    def test_each_check_s_cheapest_path_agrees_on_the_discs_the_builder_s_variables_name(self):
+        found = []
+        for game_key, game in GAMES.items():
+            images = [Path(part) for part in os.environ.get(game["env"], "").split(os.pathsep) if part]
+            for image in images:
+                self.assertTrue(image.is_file(), f"${game['env']} names {image}, which is no file")
+            found += [(game_key, disc_checks.BASE, [], images)] if images else []
+        if not found:
+            self.skipTest("no disc image: set " + " or ".join(f"${game['env']}" for game in GAMES.values()))
+        asked = list(disc_checks.quick(disc_checks.cells(found, list(disc_checks.QUICK))))
+        self.assertEqual({(made.check.name, made.game) for made in asked},
+                         {(name, game_key) for name, held in disc_checks.QUICK.items() for game_key, *_ in found
+                          if game_key in held})
+        for ran in disc_checks.runs(asked, os.cpu_count() or 1):
+            self.assertEqual(ran.verdict, "agrees", f"{ran.cell.check.name} {ran.cell.game}:\n{ran.said[-2000:]}")
 
 
 if __name__ == "__main__":
