@@ -1,5 +1,5 @@
-"""The numbers tests/unit/soundmix-press.test.js, tests/unit/soundmix-reverb.test.js and
-tests/unit/soundmix-edges.test.js hold of the models: stdlib only, no disc."""
+"""The numbers tests/unit/soundmix-press.test.js and tests/unit/soundmix-edges.test.js hold of the models:
+stdlib only, no disc."""
 import collections
 import concurrent.futures
 import functools
@@ -13,7 +13,6 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 
 import pressing  # noqa: E402
-import reverb_trace  # noqa: E402
 import voice_trace  # noqa: E402
 from literals import Literals  # noqa: E402
 from spu_trace import LONGEST, lasting  # noqa: E402
@@ -28,7 +27,7 @@ PAST = 4410                         # the frames past a press's end its voice is
 
 
 class PortLiterals(Literals):
-    """the numbers the three tests hold of the models are the models', over the indexes, banks' files, bodies and
+    """the numbers the two tests hold of the models are the models', over the indexes, banks' files, bodies and
     sequences the viewer ships and over the sequences and the bank the tests make up"""
     PRESSES = 9                     # the presses the test holds by their numbers beside the digest
 
@@ -353,18 +352,6 @@ class PortLiterals(Literals):
             for file, pitch, adsr1, adsr2, off, frames, sha, *_ in press[6]:
                 heard = spu.heard(self.games[press[0]].bodies[file], pitch, adsr1, adsr2, frames + PAST, 0, off)
                 self.assertEqual((spu.digest(heard[:frames]), any(heard[frames:])), (sha, False), press[:4])
-
-    def test_the_reverb_the_test_has_a_press_heard_through_is_its_bank_s_depth_and_its_game_s_main_volume(self):
-        text = self.one(self.wet, r"const DEPTHS = (\{.*?\}\}); ")
-        held = json.loads(re.sub(r"\b0x[0-9a-f]+\b", lambda word: str(int(word[0], 16)),
-                                 re.sub(r"(\w+):", r'"\1":', text)))
-        mains = {}
-        for game in ("AO", "AE"):
-            doc = reverb_trace.index(game)
-            self.assertEqual(held[game], {bank: voice.depth(word) for bank, word in reverb_trace.depths(doc).items()
-                                          if bank in doc["banks"]}, game)
-            mains[game] = f"0x{voice.main(doc['volume']):x} / 0x4000"
-        self.stands(self.wet, f"const MAINS = {{AO: {mains['AO']}, AE: {mains['AE']}}};")
 
     def test_the_voices_the_test_has_a_press_of_a_sequence_play_are_the_models(self):
         self.stands(self.press, "const played = (name, call) => pressSequence(INDEXES.AO, bank, "

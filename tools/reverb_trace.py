@@ -23,7 +23,8 @@ preset at the depth of the bank's levels, for --tail frames past it (default
 numbers between commas. --fixture takes no game and writes the runs the
 viewer's port is held to into the file named: the frames a voice is drawn
 for, keyed off at and run past, the frames Studio Large's response to a
-sample lasts, the output volume of each of some depths, runs of the trace's
+sample lasts, the output volume of each of some depths and of the depth each
+bank's levels name, the word of each game's main volume, runs of the trace's
 own over inputs it makes up, and the unit's run over some of the site's
 calls, samples told by their count, digest, first that sounds and peak.
 
@@ -246,9 +247,11 @@ def brief(samples):
 def port_runs():
     """the runs the viewer's port is held to: the frames a voice is drawn for,
     keyed off at and run past, the frames Studio Large's response to a sample
-    lasts, the output volume of each depth, the runs of the trace's own and
-    the unit's run over the site's calls at the depth of their bank's levels"""
-    docs = {game: index(game) for game in sorted({game for game, *_ in VOICES})}
+    lasts, the output volume of each depth and of each bank's, a game's banks
+    in its index's order, each game's main volume's word, the runs of the
+    trace's own and the unit's run over the site's calls at the depth of
+    their bank's levels"""
+    docs = {game: index(game) for game in GAMES}
     tables = {game: voice_trace.committed(game) for game in docs}
     preset = docs["AO"]["reverb"]
     own, voices = [], []
@@ -267,6 +270,9 @@ def port_runs():
     return {"drawn": {"frames": FRAMES, "off": OFF, "tail": TAIL},
             "response": len(spu.response(preset["registers"], preset["start"], 1)[0]),
             "depths": [{"word": word, "volume": voice.depth(word)} for word in DEPTHS],
+            "banks": [{"game": game, "bank": name, "volume": voice.depth(named[name])}
+                      for game, doc in docs.items() for named in [depths(doc)] for name in doc["banks"] if name in named],
+            "mains": [{"game": game, "main": voice.main(doc["volume"])} for game, doc in docs.items()],
             "own": own, "voices": voices}
 
 

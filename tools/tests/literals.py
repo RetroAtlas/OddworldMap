@@ -29,8 +29,7 @@ class Literals(unittest.TestCase):
     def setUpClass(cls):
         cls.games = {key: voice_trace.committed(key) for key in ("AO", "AE")}
         cls.tables = cls.games[cls.GAME]
-        cls.press, cls.wet, cls.edges = (source(name) for name in (
-            "soundmix-press.test.js", "soundmix-reverb.test.js", "soundmix-edges.test.js"))
+        cls.press, cls.edges = (source(name) for name in ("soundmix-press.test.js", "soundmix-edges.test.js"))
         cls.row, banks = cls.tables.effects[cls.WORD]
         cls.hum = banks[cls.BANK][0]
 

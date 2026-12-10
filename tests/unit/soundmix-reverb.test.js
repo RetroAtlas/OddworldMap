@@ -1,43 +1,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { pressReverb, pressVoices } from "../../public/js/chrome/press.js";
 import { REVERB_GAIN } from "../../public/js/config.js";
 import { FILES, INDEXES } from "./soundfiles.js";
 
-const DEPTHS = {
-  AO: {
-    D1SNDFX: 0x1020,
-    D2ENDER: 0x172e,
-    D2SNDFX: 0x172e,
-    E1SNDFX: 0x1020,
-    E2SNDFX: 0x172e,
-    F1SNDFX: 0x1020,
-    F2ENDER: 0x172e,
-    F2SNDFX: 0x172e,
-    MLSNDFX: 0x172e,
-    OPTSNDFX: 0x1020,
-    RFENDER: 0x1020,
-    RFSNDFX: 0x1020,
-  },
-  AE: {
-    BAENDER: 0x1830,
-    BARRACKS: 0x1830,
-    BONEWERK: 0x2040,
-    BRENDER: 0x1020,
-    BREWERY: 0x2040,
-    BWENDER: 0x2040,
-    FEECO: 0x2040,
-    FEENDER: 0x2040,
-    MINES: 0x2040,
-    NECRUM: 0x1830,
-    OPTION: 0x1020,
-    PARVAULT: 0x2040,
-    PVENDER: 0x2040,
-    SCRVAULT: 0x2040,
-    SVENDER: 0x2040,
-  },
-};
-const MAINS = { AO: 0x3fff / 0x4000, AE: 0x3264 / 0x4000 };
+// the reverb's model's runs, a file tools/reverb_trace.py writes
+const RUNS = JSON.parse(
+  readFileSync(new URL("../fixtures/reverb-runs.json", import.meta.url), "utf8"),
+);
+// the output volume a press in each of a game's banks is heard through the reverb at
+const DEPTHS = { AO: {}, AE: {} };
+for (const { game, bank, volume } of RUNS.banks) DEPTHS[game][bank] = volume;
+// the gain of each game's main volume
+const MAINS = Object.fromEntries(RUNS.mains.map(({ game, main }) => [game, main / 0x4000]));
 
 test("soundmix: a press is heard through its game's preset at the depth the levels that load its bank name, under the main volume its voices carry, at its share and kept under its game and bank, and through none in the bank no level loads, which a note keys in", () => {
   for (const [game, sounds] of Object.entries(INDEXES)) {
