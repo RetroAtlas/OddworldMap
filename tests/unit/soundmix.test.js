@@ -22,6 +22,10 @@ import { creature } from "./creatures.js";
 import { SYNTH_GEOMETRY, pitches } from "./fixtures.js";
 
 const pub = (f) => JSON.parse(readFileSync(new URL(`../../public/${f}`, import.meta.url), "utf8"));
+// the models' runs the pass is held to, a file tools/pass_trace.py writes
+const RUNS = JSON.parse(
+  readFileSync(new URL("../fixtures/pass-runs.json", import.meta.url), "utf8"),
+);
 const data = { AO: pub("map_data_ao.json"), AE: pub("map_data_ae.json") };
 const sprites = pub("sprites_ao.json");
 const place = (g, short, id) => {
@@ -254,7 +258,7 @@ test("soundmix: of several reasons for silence the first is said, the lasting ah
 });
 
 const set = { anims: { HintFly: sprites.anims.HintFly }, dice: sprites.dice };
-const swarm = (seed = 37) => ({
+const swarm = (seed = RUNS.rest.seed) => ({
   ...creature(null, "hintfly", { screen: [0, 0], words: [] }, seed),
   x: 180,
   y: 120,
@@ -269,25 +273,8 @@ const frame = (tick, ...held) =>
   );
 const HERE = { cell: 5 };
 const told = (heard) => heard.map((asked) => [asked.tick, asked.volume, asked.pitch]);
-// a swarm at rest through eighty ticks: [tick, volume, pitch] of each asking
-const ASKINGS = [
-  [1, 18, -107],
-  [6, 18, 90],
-  [10, 22, -122],
-  [15, 18, 123],
-  [18, 22, -89],
-  [19, 23, 59],
-  [21, 18, 30],
-  [24, 18, 110],
-  [38, 24, -90],
-  [39, 23, 113],
-  [45, 23, 91],
-  [54, 20, 47],
-  [57, 20, -2],
-  [58, 23, -120],
-  [78, 20, -10],
-  [80, 19, -85],
-];
+// a swarm at rest through its ticks: [tick, volume, pitch] of each asking
+const ASKINGS = RUNS.askings;
 
 test("soundmix: each asking is heard once, by a listener on its screen, whatever the passes a tick", () => {
   for (const passes of [1, 2, 3]) {
@@ -295,7 +282,7 @@ test("soundmix: each asking is heard once, by a listener on its screen, whatever
       there = swarm(136),
       memo = newMemo(),
       got = [];
-    for (let tick = 1; tick <= 80; tick++)
+    for (let tick = 1; tick <= RUNS.rest.ticks; tick++)
       for (let pass = 0; pass < passes; pass++) {
         const { heard, cut } = hear(frame(tick, [here, 5], [there, 6]), HERE, memo);
         assert.deepEqual(cut, []);
@@ -611,16 +598,10 @@ test("soundmix: a UXB's tick is heard on its own screen, the tick of the light c
 });
 
 test("soundmix: an LCD screen's ticks are heard on its own screen, at no volume, which asks for its row's own", () => {
-  // a screen's level, path, place and camera, the ticks heard and the last they are heard through
-  for (const [g, short, id, at, name, ticks, last] of [
-    ["AO", "R1", 15, 3, "R1P15C01", "12 17 27 32 38 43 51 56", 60],
-    ["AE", "MI", 1, 19, "MIP01C09", "33 46 53 66 73 80 86 93 100", 100],
-  ]) {
+  // a screen's game, level, path, place and camera, the last tick it is heard through and its ticks
+  for (const [g, short, id, at, name, last, ticks] of RUNS.screens) {
     const way = shipped(g, short, id);
-    const want = ticks
-      .split(" ")
-      .map((tick) => `${tick}L${at}`)
-      .join(" ");
+    const want = ticks.map((tick) => `${tick}L${at}`).join(" ");
     assert.equal(heardOn(way, name, last), want, name);
     const memo = newMemo();
     const heard = [];

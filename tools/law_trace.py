@@ -220,11 +220,11 @@ class Hum:
         bank = voice_trace.bank(self.row, [{**self.tone, **apart}])
         return bank, bank.tones[self.row.program][0]
 
-    def indexed(self, names, game=GAME, main=None, around=(), **changed):
+    def indexed(self, names, game=GAME, main=None, around=(), made=None, **changed):
         """the tables of a game's index whose one row, the hum's changed, keys tones made up in a bank
-        of its own"""
+        of its own, each by its name among TONES or among those handed"""
         row = self.row._replace(**changed)
-        tones = [{**self.tone, **TONES[name]} for name in names]
+        tones = [{**self.tone, **(TONES if made is None else made)[name]} for name in names]
         return voice_trace.Tables(game, self.tables.volume if main is None else main, {"Row": (row, {"BANK": tones})},
                                   {}, {"BANK": {f"{row.program}/{row.note}": tones}}, around)
 

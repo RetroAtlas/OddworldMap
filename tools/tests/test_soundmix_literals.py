@@ -1,5 +1,5 @@
-"""The numbers tests/unit/soundmix.test.js, tests/unit/soundmix-pass.test.js, tests/unit/soundmix-press.test.js,
-tests/unit/soundmix-reverb.test.js and tests/unit/soundmix-edges.test.js hold of the two models, the hint fly's with them: stdlib only, no disc."""
+"""The numbers tests/unit/soundmix-press.test.js, tests/unit/soundmix-reverb.test.js and
+tests/unit/soundmix-edges.test.js hold of the models: stdlib only, no disc."""
 import collections
 import concurrent.futures
 import functools
@@ -12,12 +12,10 @@ from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 
-import hintfly_trace  # noqa: E402
-import lcd_trace  # noqa: E402
 import pressing  # noqa: E402
 import reverb_trace  # noqa: E402
 import voice_trace  # noqa: E402
-from literals import Literals, tones  # noqa: E402
+from literals import Literals  # noqa: E402
 from spu_trace import LONGEST, lasting  # noqa: E402
 from oddmap import sequencer, sounds, spu, voice  # noqa: E402
 from oddmap.fixed import s16  # noqa: E402
@@ -26,154 +24,13 @@ from oddmap.paths import ROOT  # noqa: E402
 from oddmap.sound import Effect  # noqa: E402
 
 TICKS = 30                          # the engine's ticks a second, which a held call's frames count
-SETTLED = 32                        # the frames by which a tone the map plays has its envelope come to rest
 PAST = 4410                         # the frames past a press's end its voice is drawn for, to be silent
 
 
 class PortLiterals(Literals):
-    """the numbers the three tests hold of the models are the models', over the indexes, banks' files and bodies
-    the viewer ships and over the tones the second makes up"""
-    # each call the test makes over what the site ships, as written, and how often: one more is a run to make here
-    VOICED = {"voices(heard, SOUNDS, BANKS.AO.E1SNDFX)": 2, "voices(heard, SOUNDS, BANKS.AO.MLSNDFX)": 1,
-              "voices(heard, SOUNDS, BANKS.AO.D1SNDFX)": 1, "voices(heard, SOUNDS, BANKS.AO.D2ENDER ?? null)": 1,
-              "voices(heard, SOUNDS, {tones: [], keys: {}})": 1, "voices(heard, SOUNDS, null)": 1,
-              "voices(heard, SOUNDS, bank)": 1, "voices([{...heard[0], effect}], SOUNDS, BANKS.AO.E1SNDFX)": 1}
-    HEARD, PLAYED = 2, 9            # the swarms the test has a pass hear, and the banks whose files it asks for
-    TICKED, SCREENS = 10, 2         # the voices of what ticks the test holds, and the LCD screens it has heard
-    # how often the test asks each thing a model answers: once more is a run for a test here to make
-    ASKED = {"bodyBuffer": 1, "bodyFiles": 12, "grid": 1, "keyed": 4, "sounded": 4, "voices": 13}
-    INDEXES = {"SOUNDS": "AO", "EXODDUS": "AE"}        # the test's name for each game's index
+    """the numbers the three tests hold of the models are the models', over the indexes, banks' files, bodies and
+    sequences the viewer ships and over the sequences and the bank the tests make up"""
     PRESSES = 9                     # the presses the test holds by their numbers beside the digest
-
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        cls.flies = hintfly_trace.committed()
-
-    def test_the_calls_the_test_makes_are_the_ones_made_here(self):
-        self.assertEqual(collections.Counter(re.findall(r"\bvoices\([^()]*SOUNDS, (?:[^()]|\(\w+\))*\)", self.passed)),
-                         self.VOICED)
-        self.assertEqual(len(re.findall(r"= heardOf\(", self.passed)), self.HEARD)
-        self.assertEqual(len(re.findall(rf"\bbodyFiles\((?:{'|'.join(self.INDEXES)}), ", self.passed)), self.PLAYED)
-        self.assertEqual(collections.Counter(re.findall(rf"\b({'|'.join(self.ASKED)})\(", self.passed)), self.ASKED)
-        for name, key in self.INDEXES.items():
-            self.stands(self.passed, f'const {name} = pub("{voice_trace.GAMES[key]["sounds_file"]}");')
-
-    def test_the_buffer_the_test_makes_of_a_shipped_body_is_as_long_as_the_models_grid_and_at_the_spus_rate(self):
-        pad = int(self.one(self.spu, r"assert\.equal\(drawn\.length, count \+ (\d+), file\);"))
-        self.stands(self.law, "assert.equal(HERTZ, RUNS.hertz);")
-        long = self.one(self.passed, r"const bytes = new Uint8Array\(readFileSync\(new URL\(`\.\./\.\./public/"
-                        r"\$\{(\w+)\}`, import\.meta\.url\)\)\); const made = bodyBuffer\(bytes\);")
-        file = self.one(self.passed, rf'\b{long} = "([^"]+)"')
-        frames = voice_trace.body(self.tables, file)["grids"][voice_trace.GRID]["count"] + pad
-        self.stands(self.passed, f"const BUFFER = {{length: {frames}}};")
-        self.stands(self.passed, f"assert.deepEqual(made.shape, {{length: {frames}, sampleRate: {voice.HERTZ}}});")
-
-    def askings(self, seed, ticks):
-        """[tick, volume, pitch] of every asking of a swarm at rest, its cursors from a seed"""
-        rest = hintfly_trace.trace(self.flies, 0, ticks, seed=seed)["sounds"]
-        return [[int(part) for part in asked.split(":")] for asked in rest.get(self.WORD, "").split()]
-
-    def swarms(self):
-        """the swarms the test has a pass hear as a path places them: each its name there, its place among its
-        path's objects, the bank of its level, the ticks it is heard through and the askings the test holds"""
-        runs = re.findall(r'const (\w+) = placed\("\w+", \d+, (\d+)\); assert\.deepEqual\(\[\1\.cam\.name, '
-                          r'bankOf\(SOUNDS, \1\.lvl, \1\.path\)\], \["\w+", "(\w+)"\]\); const heard = heardOf\(\1, (\d+)\); '
-                          r"assert\.deepEqual\(told\(heard\), (\[.*?\])\);", self.passed)
-        self.assertEqual(len(runs), self.HEARD)
-        return [(name, int(place), bank, int(ticks), json.loads(held)) for name, place, bank, ticks, held in runs]
-
-    def test_the_askings_the_test_has_a_pass_hear_of_a_swarm_are_the_hint_flys_models(self):
-        seed = int(self.one(self.mix, r"const swarm = \(seed = (\d+)\) =>"))
-        ticks = int(self.one(self.mix, r"for \(let tick = 1; tick <= (\d+); tick\+\+\) for \(let pass = 0;"))
-        self.stands(self.mix, f"const ASKINGS = {json.dumps(self.askings(seed, ticks))};")
-        for name, place, _, ticks, held in self.swarms():
-            self.assertEqual(held, self.askings(place & 255, ticks), name)
-
-    def test_the_voices_the_test_has_a_pass_start_of_an_asking_are_the_models(self):
-        files = dict(zip(("LONG", "SHORT"), self.one(self.passed, r'const LONG = "([^"]+)", SHORT = "([^"]+)";')))
-        sounding = self.table(self.passed, "const SOUNDING = ", ";", 7)
-        heard = []
-        for name, _, bank, _, asked in self.swarms():
-            made = [voice_trace.call(self.tables, self.WORD, bank, volume, to) for _, volume, to in asked]
-            heard.append(any(made))
-            if not any(made):
-                self.stands(self.passed, f"assert.deepEqual(voices(heard, SOUNDS, BANKS.AO.{bank} ?? null), []);")
-                continue
-            self.stands(self.passed, f"voices(heard, SOUNDS, BANKS.AO.{bank}), "
-                        f"SOUNDING.map(([rate, gain]) => voiced({name}.record, LONG, rate, gain)));")
-            self.assertEqual([[(held["file"], held["rate"], *held["gains"]) for held in voices] for voices in made],
-                             [[(files["LONG"], rate, gain, gain)] for rate, gain in sounding], name)
-        self.assertEqual(heard, [True, False])
-        rate, gain = self.table(self.passed, "const [rate, gain] = ", ";", 2)
-        volume = int(self.one(self.passed, r"const heard = \[\{record, effect, tick: 1, pitch: null, volume: (\d+)\}\];"))
-        self.stands(self.passed, f'const [record, effect] = [{{}}, "{self.WORD}"];')
-        loud = re.findall(r'assert\.deepEqual\(voices\(heard, SOUNDS, BANKS\.AO\.(\w+)\), '
-                          r"\[voiced\(record, (LONG|SHORT), rate, gain(?:, (\w+))?\)\]\);", self.passed)
-        self.assertEqual([(file, named) for _, file, named in loud], [("SHORT", ""), ("LONG", "d1")])
-        words = ("priority", "adsr1", "adsr2")
-        for bank, file, named in loud:
-            held, tone = self.voice(bank, volume), self.hum
-            if named:
-                self.stands(self.passed, f"const [{named}] = tones(SOUNDS.sounds.{self.WORD}, BANKS.AO.{bank}); "
-                            f"assert.notEqual({named}.adsr2, HUM.adsr2);")
-                tone = self.tables.effects[self.WORD][1][bank][0]
-                self.assertNotEqual(tone["adsr2"], self.hum["adsr2"])
-            self.assertEqual([held["file"], held["rate"], held["gains"][0], held["reverb"]],
-                             [files[file], rate, gain, True], bank)
-            self.assertEqual([held[word] for word in words], [tone[word] for word in words], bank)
-        to, volume, bank, count = self.one(
-            self.passed, r'const heard = \[\{record: \{\}, effect: "HintFly", tick: 1, pitch: (-?\d+), volume: (\d+)\}\]; '
-            r"assert\.equal\(voices\(heard, SOUNDS, BANKS\.AO\.(\w+)\)\.length, (\d+)\);")
-        self.assertEqual(len(voice_trace.call(self.tables, self.WORD, bank, int(volume), int(to))), int(count))
-
-    def test_the_files_the_test_has_a_bank_play_are_the_ones_the_models_voices_play_there_of_the_effects_heard(self):
-        files = dict(re.findall(r'\b([A-Z_]+) = "(sounds/[a-z]+/\w+\.vb)"', self.passed))
-        hearing = " ".join((ROOT / "public" / "js" / "engine" / "hearing.js").read_text().split())
-        heard = re.findall(r"(\w+): \w+", self.one(hearing, r"const TESTS = \{([^{}]*)\};"))
-        self.assertIn(self.WORD, heard)
-        swept = {name: voice_trace.sweep(self.games[key])["effects"] for name, key in self.INDEXES.items()}
-        listed = self.one(self.passed, r"const HEARD = \[([^\]]*)\];")
-        self.assertEqual(json.loads(f"[{listed}]"), sorted(heard))
-        played = re.findall(rf"bodyFiles\(({'|'.join(self.INDEXES)}), (?:BANKS\.(?:AO|AE)\.(\w+)(?: \?\? null)?|null), "
-                            r"(HEARD|\[[^\]]*\])\), \[([A-Z_, ]*)\]\)", self.passed)
-        self.assertEqual(len(played), self.PLAYED)
-        for name, bank, asked, held in played:
-            effects = sorted(heard) if asked == "HEARD" else json.loads(asked)
-            keyed = dict.fromkeys(voice["file"] for word in effects if word in heard
-                                  for voice in swept[name].get(word, {}).get(bank, ()))
-            self.assertEqual(list(keyed), [files[body] for body in held.split(", ") if body], (name, bank, asked))
-
-    def test_the_envelopes_the_test_has_the_map_play_are_ones_the_model_holds_at_its_top_from_its_first_frames(self):
-        self.stands(self.passed, "for (const [adsr1, adsr2, moves] of MOVING) "
-                    "assert.equal(moving({adsr1, adsr2}), moves, `${adsr1}/${adsr2}`);")
-        played = [(adsr1, adsr2) for adsr1, adsr2, moves in self.rows(self.passed, "const MOVING = ", ";", 13)
-                  if not moves]
-        self.assertEqual(len(played), 5)
-        for adsr1, adsr2 in played:
-            *_, (last, level) = spu.Envelope(adsr1, adsr2).run(10 * voice.HERTZ)
-            self.assertLessEqual(last, SETTLED, (hex(adsr1), hex(adsr2)))
-            self.assertGreaterEqual(level, spu.LOUDEST - 8, (hex(adsr1), hex(adsr2)))
-
-    def test_the_voice_the_test_has_a_pass_start_of_each_thing_that_ticks_is_its_games_models(self):
-        self.stands(self.passed, "const sounds = pub(file); const held = filesOf(sounds)[bank]; "
-                    "const [tone] = tones(sounds.sounds[effect], held); "
-                    "const ticked = [{record, effect, tick: 1, pitch: null, volume}]; "
-                    "assert.deepEqual(voices(ticked, sounds, held), "
-                    "[{...voiced(record, tone.file, rate, gain, tone), reverb: wet}], `${file} ${effect} ${bank}`);")
-        made = self.table(self.passed, "for (const [file, effect, bank, volume, rate, gain, wet] of ",
-                          ") {const sounds = pub(file);", self.TICKED)
-        games = {voice_trace.GAMES[key]["sounds_file"]: tables for key, tables in self.games.items()}
-        hearing = " ".join((ROOT / "public" / "js" / "engine" / "hearing.js").read_text().split())
-        heard = set(re.findall(r"(\w+): \w+", self.one(hearing, r"const TESTS = \{([^{}]*)\};")))
-        self.assertEqual({file for file, *_ in made}, set(games))
-        for tables in games.values():
-            self.assertEqual({effect for file, effect, *_ in made if games[file] is tables},
-                             set(tables.effects) & heard - {self.WORD})
-        for file, effect, bank, volume, rate, gain, wet in made:
-            (held,) = voice_trace.call(games[file], effect, bank, volume)
-            self.assertEqual([held["rate"], *held["gains"], held["reverb"]], [rate, gain, gain, wet],
-                             (file, effect, bank))
 
     @staticmethod
     def rolled(low, high, dice):
@@ -561,96 +418,6 @@ class PortLiterals(Literals):
         self.stands(self.edges, "const call = {sides: [127, 127], repeat: 1}; const lines = pressSequence(INDEXES.AO, "
                     "bank, madeChunk(events), call, held).map((v) => JSON.stringify([...Object.values(v), "
                     "pressFrames(v, held.get(v.file)).length]));")
-
-    def test_the_ticks_the_test_has_a_pass_hear_of_an_lcd_screen_are_the_lcd_screens_models(self):
-        made = self.table(self.mix, "for (const [g, short, id, at, name, ticks, last] of ",
-                          ") {const way = shipped(g, short, id);", self.SCREENS)
-        self.assertEqual({game for game, *_ in made}, set(self.games))
-        for game, short, path, place, _, ticks, last in made:
-            held, screens = lcd_trace.committed(game)
-            record = next(record for *named, record in screens if named == [short, path, place])
-            asked = lcd_trace.trace(game, held, place, record, last)["sounds"]
-            self.assertEqual(list(asked), ["LCDScreen"])
-            self.assertEqual(asked["LCDScreen"], " ".join(f"{tick}:0" for tick in ticks.split()), (game, short, path))
-
-    def test_the_voices_the_test_has_a_pass_start_of_a_bank_of_two_tones_it_makes_up_are_the_models(self):
-        self.stands(self.passed, f"const [HUM] = tones(SOUNDS.sounds.{self.WORD}, BANKS.{self.GAME}.{self.BANK});")
-        self.stands(self.passed, "const voiced = (record, file, rate, gain, tone = HUM) => ({record, file, "
-                    "pitch: rate * 0x400, rate, "
-                    "left: gain, right: gain, reverb: true, priority: tone.priority, adsr1: tone.adsr1, "
-                    "adsr2: tone.adsr2});")
-        self.assertEqual(sorted(tones(self.passed)), ["marked", "panned", "shifted"])
-        long = self.one(self.passed, r'const LONG = "([^"]+)",')
-        rate, gain = self.table(self.passed, "const [rate, gain] = ", ";", 2)
-        volume = int(self.one(self.passed, r"const heard = \[\{record, effect, tick: 1, pitch: null, volume: (\d+)\}\];"))
-        marked = {**self.hum, **tones(self.passed)["marked"]}
-        self.stands(self.passed, "const bank = filed(SOUNDS.sounds.HintFly, [marked, HUM]); "
-                    "assert.deepEqual(voices(heard, SOUNDS, bank), "
-                    f'[{{...voiced(record, "{marked["file"]}", rate, gain, marked), reverb: false}}, '
-                    "voiced(record, LONG, rate, gain)]);")
-        got = voice_trace.call(self.indexed(self.passed, ["marked", "HUM"]), "Row", "BANK", volume)
-        parts = ("file", "rate", "reverb", "priority", "adsr1", "adsr2")
-        self.assertEqual([[held[part] for part in parts] + held["gains"] for held in got],
-                         [[tone["file"], rate, reverb, tone["priority"], tone["adsr1"], tone["adsr2"], gain, gain]
-                          for tone, reverb in ((marked, False), ({**self.hum, "file": long}, True))])
-
-    def test_the_voices_the_test_has_a_pass_start_of_an_effect_it_makes_up_part_as_the_models(self):
-        file = tones(self.passed)["shifted"]["file"]
-        own = int(self.one(self.passed, r"const bell = \{\.\.\.SOUNDS\.sounds\.HintFly, volume: (\d+)\};"))
-        bell = self.indexed(self.passed, ["shifted"], volume=own)
-        self.stands(self.passed, "const sounds = {...SOUNDS, sounds: {...SOUNDS.sounds, Bell: bell}}; "
-                    "const bank = filed(bell, [shifted]); "
-                    'const asked = (volume, pitch) => voices([{record: {}, effect: "Bell", tick: 1, pitch, volume}], '
-                    'sounds, bank); const want = (volume, pitch) => keyed(sounds, "Bell", bank, volume, pitch)'
-                    ".map((word) => sounded(word, sounds.volume));")
-        self.stands(self.passed, f'assert.equal(voice.file, "{file}"); assert.deepEqual('
-                    "[{rate: voice.rate, left: voice.left, right: voice.right}], want(volume, pitch));")
-        after = ") {const [voice] = asked(volume, pitch);"
-        for volume, to in self.table(self.passed, "for (const [volume, pitch] of ", after, 4):
-            self.assertEqual([held["file"] for held in voice_trace.call(bell, "Row", "BANK", volume, to)], [file])
-        volumes, pitches, size = self.one(self.passed, r"new Set\(\[([\d, ]+)\]\.flatMap\(\(volume\) => \[([\w, ]+)\]"
-                                          r"\.map\(\(pitch\) => JSON\.stringify\(want\(volume, pitch\)\)\)\)\)\.size, "
-                                          r"(\d+)\);")
-        wants = {json.dumps(voice_trace.call(bell, "Row", "BANK", volume, to))
-                 for volume in json.loads(f"[{volumes}]") for to in json.loads(f"[{pitches}]")}
-        self.assertEqual(len(wants), int(size))
-
-    def test_the_sides_the_test_has_a_pass_start_a_panned_tone_at_part_as_the_models(self):
-        main = int(self.one(self.passed, r"const sounds = \{\.\.\.SOUNDS, volume: (\d+)\}; "
-                            r"const bank = filed\(SOUNDS\.sounds\.HintFly, \[panned\]\);"))
-        to, volume = self.one(self.passed, r"const \[voice\] = voices\(\[\{record: \{\}, "
-                              rf'effect: "{self.WORD}", tick: 1, pitch: (-?\d+), volume: (\d+)\}}\], sounds, bank\); '
-                              rf'const \[word\] = keyed\(sounds, "{self.WORD}", bank, \2, \1\);')
-        more = self.one(self.passed, rf'assert\.notEqual\(word\.left, keyed\(sounds, "{self.WORD}", bank, (\d+), {to}\)'
-                        r"\[0\]\.left\);")
-        self.stands(self.passed, "assert.deepEqual([voice.rate, voice.left, voice.right], "
-                    f"Object.values(sounded(word, {main}))); assert.ok(voice.left > voice.right && voice.right > 0); "
-                    f"assert.notDeepEqual(sounded(word, {main}), sounded(word, SOUNDS.volume)); "
-                    f'assert.notEqual(word.pitch, keyed(sounds, "{self.WORD}", bank, {volume})[0].pitch);')
-        panned, full = self.indexed(self.passed, ["panned"], main=main), self.indexed(self.passed, ["panned"])
-        (held,) = voice_trace.call(panned, "Row", "BANK", int(volume), int(to))
-        self.assertTrue(held["gains"][0] > held["gains"][1] > 0)
-        self.assertNotEqual(held["gains"], voice_trace.call(full, "Row", "BANK", int(volume), int(to))[0]["gains"])
-        self.assertNotEqual(held["pitch"], voice_trace.call(panned, "Row", "BANK", int(volume))[0]["pitch"])
-        self.assertNotEqual(held["left"], voice_trace.call(panned, "Row", "BANK", int(more), int(to))[0]["left"])
-
-    def test_the_voice_the_test_has_a_pass_start_of_an_asking_is_the_model_s_of_the_game_its_index_says(self):
-        effect, volume = self.one(self.passed, r'const heard = \[\{record, effect: "(\w+)", tick: 1, pitch: null, '
-                                  r"volume: (\d+)\}\]; for \(const \[file, bank, rate, gain\] of ")
-        self.stands(self.passed, "const sounds = pub(file); const held = filesOf(sounds)[bank]; "
-                    f"const [tick] = tones(sounds.sounds.{effect}, held); "
-                    "assert.deepEqual(voices(heard, sounds, held), [voiced(record, tick.file, rate, gain, tick)], file);")
-        made = self.table(self.passed, "for (const [file, bank, rate, gain] of ", ") {const sounds = pub(file);", 2)
-        self.assertEqual(sorted(file for file, *_ in made),
-                         sorted(voice_trace.GAMES[key]["sounds_file"] for key in self.games))
-        for key, tables in self.games.items():
-            (bank, rate, gain), = [row[1:] for row in made if row[0] == voice_trace.GAMES[key]["sounds_file"]]
-            (held,) = voice_trace.call(tables, effect, bank, int(volume))
-            tone, = tables.effects[effect][1][bank]
-            self.assertEqual([held["rate"], *held["gains"], held["reverb"]], [rate, gain, gain, True], key)
-            self.assertEqual([held[part] for part in ("file", "priority", "adsr1", "adsr2")],
-                             [tone[part] for part in ("file", "priority", "adsr1", "adsr2")], key)
-
 
 def ready():
     """a process of the pool, with the tables the class reads"""

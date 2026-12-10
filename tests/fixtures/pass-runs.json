@@ -1,0 +1,95 @@
+{
+ "rest": {"seed": 37, "ticks": 80},
+ "askings": [
+  [1, 18, -107],
+  [6, 18, 90],
+  [10, 22, -122],
+  [15, 18, 123],
+  [18, 22, -89],
+  [19, 23, 59],
+  [21, 18, 30],
+  [24, 18, 110],
+  [38, 24, -90],
+  [39, 23, 113],
+  [45, 23, 91],
+  [54, 20, 47],
+  [57, 20, -2],
+  [58, 23, -120],
+  [78, 20, -10],
+  [80, 19, -85]
+ ],
+ "screens": [
+  ["AO", "R1", 15, 3, "R1P15C01", 60, [12, 17, 27, 32, 38, 43, 51, 56]],
+  ["AE", "MI", 1, 19, "MIP01C09", 100, [33, 46, 53, 66, 73, 80, 86, 93, 100]]
+ ],
+ "swarms": [
+  ["E1", 1, 44, "E1SNDFX", 20, [[1, 18, 90], [5, 22, -122], [10, 18, 123], [13, 22, -89], [14, 23, 59], [16, 18, 30], [19, 18, 110]], [["sounds/ao/e65f2a6fe42f.vb", 1065, 1.0400390625, 0.020079340785741806, 0.020079340785741806, true, 0, 33023, 57312], ["sounds/ao/e65f2a6fe42f.vb", 966, 0.943359375, 0.029966432601213455, 0.029966432601213455, true, 0, 33023, 57312], ["sounds/ao/e65f2a6fe42f.vb", 1080, 1.0546875, 0.020079340785741806, 0.020079340785741806, true, 0, 33023, 57312], ["sounds/ao/e65f2a6fe42f.vb", 980, 0.95703125, 0.029966432601213455, 0.029966432601213455, true, 0, 33023, 57312], ["sounds/ao/e65f2a6fe42f.vb", 1050, 1.025390625, 0.032773878425359726, 0.032773878425359726, true, 0, 33023, 57312], ["sounds/ao/e65f2a6fe42f.vb", 1035, 1.0107421875, 0.020079340785741806, 0.020079340785741806, true, 0, 33023, 57312], ["sounds/ao/e65f2a6fe42f.vb", 1073, 1.0478515625, 0.020079340785741806, 0.020079340785741806, true, 0, 33023, 57312]]],
+  ["D7", 11, 113, "D2ENDER", 20, [[5, 20, -2], [6, 23, -120]], []]
+ ],
+ "own": [
+  ["AO", "HintFly", "MLSNDFX", 30, [["sounds/ao/70dce2fd71b6.vb", 1024, 1.0, 0.055782727897167206, 0.055782727897167206, true, 0, 33023, 57312]]],
+  ["AO", "HintFly", "D1SNDFX", 30, [["sounds/ao/e65f2a6fe42f.vb", 1024, 1.0, 0.055782727897167206, 0.055782727897167206, true, 0, 33023, 57315]]]
+ ],
+ "laws": [
+  ["AE", "RedTick", "MINES", 35, [["sounds/ae/2af77889bef7.vb", 4096, 4.0, 0.17083995044231415, 0.17083995044231415, true, 127, 33023, 24574]]],
+  ["AO", "RedTick", "RFSNDFX", 35, [["sounds/ao/c26623e8284f.vb", 4096, 4.0, 0.047055233269929886, 0.047055233269929886, true, 127, 33023, 24574]]]
+ ],
+ "ticked": [
+  ["AO", "RedTick", "RFSNDFX", 35, [["sounds/ao/c26623e8284f.vb", 4096, 4.0, 0.047055233269929886, 0.047055233269929886, true, 127, 33023, 24574]]],
+  ["AO", "RedTick", "E1SNDFX", 35, [["sounds/ao/c26623e8284f.vb", 4096, 4.0, 0.07592310011386871, 0.07592310011386871, false, 84, 33023, 24547]]],
+  ["AO", "GreenTick", "RFENDER", 35, [["sounds/ao/98d040cbc914.vb", 8192, 8.0, 0.047055233269929886, 0.047055233269929886, true, 90, 33023, 57341]]],
+  ["AO", "GreenTick", "F1SNDFX", 35, [["sounds/ao/98d040cbc914.vb", 8192, 8.0, 0.07592310011386871, 0.07592310011386871, false, 127, 33023, 24574]]],
+  ["AO", "LCDScreen", "RFSNDFX", 0, [["sounds/ao/ace85db58d6d.vb", 4096, 4.0, 0.010436374694108963, 0.010436374694108963, true, 0, 33023, 57323]]],
+  ["AO", "MenuNavigation", "E2SNDFX", 0, [["sounds/ao/53dadcc3cf51.vb", 527, 0.5146484375, 0.1549588032066822, 0.1549588032066822, true, 127, 33023, 24574]]],
+  ["AE", "RedTick", "BAENDER", 35, [["sounds/ae/2af77889bef7.vb", 4096, 4.0, 0.17083995044231415, 0.17083995044231415, true, 127, 33023, 24574]]],
+  ["AE", "GreenTick", "NECRUM", 35, [["sounds/ae/e8ae0d059b73.vb", 8192, 8.0, 0.17083995044231415, 0.17083995044231415, true, 127, 33023, 24574]]],
+  ["AE", "LCDScreen", "MINES", 0, [["sounds/ae/8ce23076abc3.vb", 4096, 4.0, 0.009370967745780945, 0.009370967745780945, true, 0, 33023, 57322]]],
+  ["AE", "MenuNavigation", "BWENDER", 0, [["sounds/ae/546ddd396871.vb", 525, 0.5126953125, 0.15498138964176178, 0.15498138964176178, true, 127, 33023, 57323]]]
+ ],
+ "tones": {"marked": {"mode": 0, "priority": 7, "adsr1": 1, "adsr2": 2, "file": "x"}, "shifted": {"centre": 60, "shift": 255, "file": "bell"}, "panned": {"pan": 20}},
+ "marked": {"tones": ["marked", "HUM"], "volume": 30, "voices": [["x", 1024, 1.0, 0.055782727897167206, 0.055782727897167206, false, 7, 1, 2], ["sounds/ao/e65f2a6fe42f.vb", 1024, 1.0, 0.055782727897167206, 0.055782727897167206, true, 0, 33023, 57312]]},
+ "bell": {"tone": "shifted", "own": 90},
+ "belled": [
+  [30, null, [["bell", 4323, 4.2216796875, 0.055782727897167206, 0.055782727897167206, true, 0, 33023, 57312]]],
+  [30, 0, [["bell", 4581, 4.4736328125, 0.055782727897167206, 0.055782727897167206, true, 0, 33023, 57312]]],
+  [30, 77, [["bell", 4749, 4.6376953125, 0.055782727897167206, 0.055782727897167206, true, 0, 33023, 57312]]],
+  [0, null, [["bell", 4323, 4.2216796875, 0.5021055825054646, 0.5021055825054646, true, 0, 33023, 57312]]],
+  [0, 0, [["bell", 4581, 4.4736328125, 0.5021055825054646, 0.5021055825054646, true, 0, 33023, 57312]]],
+  [0, 77, [["bell", 4749, 4.6376953125, 0.5021055825054646, 0.5021055825054646, true, 0, 33023, 57312]]]
+ ],
+ "panned": {"tone": "panned", "main": 100, "volume": 24, "pitch": -40, "voice": ["sounds/ao/e65f2a6fe42f.vb", 1002, 0.978515625, 0.028112903237342834, 0.002787262201309204, true, 0, 33023, 57312]},
+ "heard": [
+  "GreenTick",
+  "HintFly",
+  "LCDScreen",
+  "MenuNavigation",
+  "RedTick"
+ ],
+ "files": [
+  ["AO", "E1SNDFX", null, ["sounds/ao/98d040cbc914.vb", "sounds/ao/e65f2a6fe42f.vb", "sounds/ao/53dadcc3cf51.vb", "sounds/ao/c26623e8284f.vb"]],
+  ["AO", "MLSNDFX", null, ["sounds/ao/70dce2fd71b6.vb", "sounds/ao/53dadcc3cf51.vb", "sounds/ao/c26623e8284f.vb"]],
+  ["AO", "RFSNDFX", null, ["sounds/ao/98d040cbc914.vb", "sounds/ao/ace85db58d6d.vb", "sounds/ao/53dadcc3cf51.vb", "sounds/ao/c26623e8284f.vb"]],
+  ["AE", "MINES", null, ["sounds/ae/e8ae0d059b73.vb", "sounds/ae/8ce23076abc3.vb", "sounds/ae/546ddd396871.vb", "sounds/ae/2af77889bef7.vb"]],
+  ["AE", "BARRACKS", null, ["sounds/ae/e8ae0d059b73.vb", "sounds/ae/546ddd396871.vb", "sounds/ae/2af77889bef7.vb"]],
+  ["AE", "BAENDER", null, ["sounds/ae/546ddd396871.vb", "sounds/ae/2af77889bef7.vb"]],
+  ["AO", "D2ENDER", null, ["sounds/ao/53dadcc3cf51.vb"]],
+  ["AO", "E1SNDFX", ["SligShoot", "RedTick"], ["sounds/ao/c26623e8284f.vb"]]
+ ],
+ "bodies": {"LONG": "sounds/ao/e65f2a6fe42f.vb", "GREEN": "sounds/ao/98d040cbc914.vb", "RED": "sounds/ao/c26623e8284f.vb"},
+ "buffer": {"file": "sounds/ao/e65f2a6fe42f.vb", "frames": 15745, "rate": 44100},
+ "moving": [
+  ["a sustain that falls at the rate of all ones, which never steps", 33023, 57312, false],
+  ["the same, its step's field all ones", 33023, 24547, false],
+  ["a sustain that rises", 33023, 8128, false],
+  ["a decay at shift 11", 32959, 57312, false],
+  ["an attack at its fastest that rises in a line", 255, 57312, false],
+  ["an attack a step slower", 33279, 57312, true],
+  ["an attack a shift slower", 34047, 57312, true],
+  ["an attack at shift 16, which takes seconds to rise", 49407, 57312, true],
+  ["a decay at shift 10", 32943, 57312, true],
+  ["a sustain level under the top", 33022, 57312, true],
+  ["a sustain that falls a step at a time", 33023, 57248, true],
+  ["the security orb's, which rings out", 33023, 52907, true],
+  ["a sustain that falls at its fastest", 33023, 49152, true]
+ ]
+}

@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""Write what a pass of the map's sound hears and starts, off the models: the
+runs tests/unit/soundmix.test.js and tests/unit/soundmix-pass.test.js hold
+the viewer's pass to.
+
+    python3 tools/pass_trace.py --fixture tests/fixtures/pass-runs.json
+
+Over what the site ships: the askings of a swarm at rest and of two swarms a
+path places, by tools/hintfly_trace.py's runs, a placed swarm's cursors from
+its place among its path's objects; the ticks of two LCD screens, by
+tools/lcd_trace.py's; and by tools/voice_trace.py's calls the voices those
+askings and the things that tick come to in their paths' banks, with the
+bodies a bank plays of the sounds that can be heard and the frames of the
+grid a body's buffer is made of. And over tones made of the hum's, a rule
+each: two tones of one row, an effect of a row and a tone of its own, and a
+tone panned off the middle under another main volume.
+
+The file is JSON, a case a line under each name, each row in the order its
+table's comment below gives. Which envelopes the map plays is the map's
+rule and is stated here, not asked of a model: the model is asked only that
+each one the map plays rests at its top from its first frames.
+"""
+import argparse
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import hintfly_trace  # noqa: E402
+import lcd_trace  # noqa: E402
+import voice_trace  # noqa: E402
+from law_trace import BANK, WORD, Hum, holds  # noqa: E402
+from oddmap import fixture, spu, voice  # noqa: E402
+
+SETTLED = 32                        # the frames by which a tone the map plays has its envelope come to rest
+UNDER = 8                           # how far under the top it may rest
+REST = {"seed": 37, "ticks": 80}    # a swarm at rest: where its cursors start, and the ticks it is heard through
+# a swarm a path places: its level, its path, its place among the path's objects, its level's bank and the ticks
+SWARMS = (("E1", 1, 44, "E1SNDFX", 20), ("D7", 11, 113, "D2ENDER", 20))
+# an LCD screen: its game, level, path, place and camera, and the tick it is heard through
+SCREENS = (("AO", "R1", 15, 3, "R1P15C01", 60), ("AE", "MI", 1, 19, "MIP01C09", 100))
+HEARD = ("GreenTick", "HintFly", "LCDScreen", "MenuNavigation", "RedTick")      # the sounds that can be heard
+# an asking: its game, its sound, a bank and its volume; the hum where a bank plays another body or other words
+OWN = (("AO", "HintFly", "MLSNDFX", 30), ("AO", "HintFly", "D1SNDFX", 30))
+LAWS = (("AE", "RedTick", "MINES", 35), ("AO", "RedTick", "RFSNDFX", 35))        # one asking under each game's law
+# what ticks, each sound of each game's that can be heard but the hum
+TICKED = (
+    ("AO", "RedTick", "RFSNDFX", 35), ("AO", "RedTick", "E1SNDFX", 35), ("AO", "GreenTick", "RFENDER", 35),
+    ("AO", "GreenTick", "F1SNDFX", 35), ("AO", "LCDScreen", "RFSNDFX", 0), ("AO", "MenuNavigation", "E2SNDFX", 0),
+    ("AE", "RedTick", "BAENDER", 35), ("AE", "GreenTick", "NECRUM", 35), ("AE", "LCDScreen", "MINES", 0),
+    ("AE", "MenuNavigation", "BWENDER", 0))
+# a game, a bank and the sounds asked of it, none for those that can be heard
+FILES = (
+    ("AO", "E1SNDFX", None), ("AO", "MLSNDFX", None), ("AO", "RFSNDFX", None), ("AE", "MINES", None),
+    ("AE", "BARRACKS", None), ("AE", "BAENDER", None), ("AO", "D2ENDER", None),
+    ("AO", "E1SNDFX", ("SligShoot", "RedTick")))
+# the bodies a test names: the game, the sound and the bank whose one voice plays each
+BODIES = {"LONG": ("AO", "HintFly", "E1SNDFX"), "GREEN": ("AO", "GreenTick", "E1SNDFX"),
+          "RED": ("AO", "RedTick", "E1SNDFX")}
+BUFFERED = "LONG"                   # the body a buffer is made of
+# tones made of the hum's, each by what sets it apart, and the hum's own
+TONES = {"marked": {"mode": 0, "priority": 7, "adsr1": 1, "adsr2": 2, "file": "x"},
+         "shifted": {"centre": 60, "shift": 255, "file": "bell"}, "panned": {"pan": 20}, "HUM": {}}
+MARKED = {"tones": ["marked", "HUM"], "volume": 30}                             # two tones of one row, and its asking
+BELL = {"tone": "shifted", "own": 90}                                           # an effect of a row and a tone of its own
+BELLED = ((30, None), (30, 0), (30, 77), (0, None), (0, 0), (0, 77))            # the volumes and pitches it is asked at
+PANNED = {"tone": "panned", "main": 100, "volume": 24, "pitch": -40}            # a panned tone under a main volume
+# a tone's envelope words, by why, and whether the map takes its level to move before a key-off
+MOVING = (
+    ("a sustain that falls at the rate of all ones, which never steps", 0x80FF, 0xDFE0, False),
+    ("the same, its step's field all ones", 0x80FF, 0x5FE3, False),
+    ("a sustain that rises", 0x80FF, 0x1FC0, False),
+    ("a decay at shift 11", 0x80BF, 0xDFE0, False),
+    ("an attack at its fastest that rises in a line", 0x00FF, 0xDFE0, False),
+    ("an attack a step slower", 0x81FF, 0xDFE0, True),
+    ("an attack a shift slower", 0x84FF, 0xDFE0, True),
+    ("an attack at shift 16, which takes seconds to rise", 0xC0FF, 0xDFE0, True),
+    ("a decay at shift 10", 0x80AF, 0xDFE0, True),
+    ("a sustain level under the top", 0x80FE, 0xDFE0, True),
+    ("a sustain that falls a step at a time", 0x80FF, 0xDFA0, True),
+    ("the security orb's, which rings out", 0x80FF, 0xCEAB, True),
+    ("a sustain that falls at its fastest", 0x80FF, 0xC000, True))
+
+
+def started(held):
+    """a voice a pass starts, as the port tells one: its body, pitch and rate, its two gains, its send to
+    the reverb, its priority and its two envelope words"""
+    return [held["file"], held["pitch"], held["rate"], *held["gains"], held["reverb"], held["priority"],
+            held["adsr1"], held["adsr2"]]
+
+
+def askings(flies, seed, ticks):
+    """[tick, volume, pitch] of every asking of a swarm at rest through so many ticks, its cursors from a seed"""
+    rest = hintfly_trace.trace(flies, 0, ticks, seed=seed)["sounds"]
+    return [[int(part) for part in asked.split(":")] for asked in rest.get(WORD, "").split()]
+
+
+def ticks(game_key, level, path, place, last):
+    """the ticks an LCD screen a path places asks for its sound on, through a tick"""
+    tables, screens = lcd_trace.committed(game_key)
+    record = next(record for *named, record in screens if named == [level, path, place])
+    asked = lcd_trace.trace(game_key, tables, place, record, last)["sounds"]
+    holds("an LCD screen asks for its own sound alone, at no volume",
+          list(asked) == ["LCDScreen"] and all(tick.endswith(":0") for tick in asked["LCDScreen"].split()))
+    return [int(tick.split(":")[0]) for tick in asked["LCDScreen"].split()]
+
+
+def files(tables, name, effects):
+    """the bodies a bank plays of the sounds given that can be heard, each once, in the sounds' order"""
+    keyed = (word for word in effects if word in HEARD and name in tables.effects.get(word, (None, ()))[1])
+    return list(dict.fromkeys(held["file"] for word in keyed for held in voice_trace.call(tables, word, name)))
+
+
+def rests(adsr1, adsr2):
+    """whether the model brings a tone's envelope to rest within its first frames, near the top, never to
+    move again"""
+    *_, (last, level) = spu.Envelope(adsr1, adsr2).run(10 * voice.HERTZ)
+    return last <= SETTLED and level >= spu.LOUDEST - UNDER
+
+
+def heard(hum):
+    """what a pass hears: a swarm's askings, at rest and placed, with the voices they come to, and the ticks
+    of the LCD screens"""
+    flies = hintfly_trace.committed()
+    swarms = []
+    for level, path, place, name, through in SWARMS:
+        asked = askings(flies, place & 255, through)
+        swarms.append([level, path, place, name, through, asked,
+                       [started(held) for _, volume, to in asked
+                        for held in voice_trace.call(hum.tables, WORD, name, volume, to)]])
+    holds("the first swarm's bank plays its askings and the second's keys none of them",
+          [bool(voices) for *_, voices in swarms] == [True, False] and all(asked for *_, asked, _ in swarms))
+    return {
+        "rest": REST,
+        "askings": askings(flies, REST["seed"], REST["ticks"]),
+        "screens": [[game_key, level, path, place, camera, last, ticks(game_key, level, path, place, last)]
+                    for game_key, level, path, place, camera, last in SCREENS],
+        "swarms": swarms}
+
+
+def voiced(hum):
+    """the voices an asking comes to in a bank, over what the site ships and over tones made up"""
+    def asked(plan):
+        return [[game_key, word, name, volume,
+                 [started(held) for held in voice_trace.call(hum.games[game_key], word, name, volume)]]
+                for game_key, word, name, volume in plan]
+
+    own, laws, ticked = asked(OWN), asked(LAWS), asked(TICKED)
+    holds("the hum's tone carries other envelope words in the second of its banks",
+          own[0][4][0][-1] == hum.tone["adsr2"] != own[1][4][0][-1])
+    holds("each game's law is asked", {game_key for game_key, *_ in laws} == set(hum.games))
+    for game_key, tables in hum.games.items():
+        holds(f"every sound of {game_key}'s that can be heard but the hum ticks in a bank",
+              {word for key, word, *_ in ticked if key == game_key} == set(tables.effects) & set(HEARD) - {WORD})
+    marked = hum.indexed(MARKED["tones"], made=TONES)
+    bell = hum.indexed([BELL["tone"]], made=TONES, volume=BELL["own"])
+    belled = [[volume, to, [started(held) for held in voice_trace.call(bell, "Row", "BANK", volume, to)]]
+              for volume, to in BELLED]
+    holds("an effect of its own is voiced apart at each volume and pitch",
+          len({repr(voices) for *_, voices in belled}) == len(BELLED))
+    panned = hum.indexed([PANNED["tone"]], made=TONES, main=PANNED["main"])
+    volume, to = PANNED["volume"], PANNED["pitch"]
+    (held,) = voice_trace.call(panned, "Row", "BANK", volume, to)
+    (plain,) = voice_trace.call(hum.indexed([PANNED["tone"]], made=TONES), "Row", "BANK", volume, to)
+    holds("a panned tone is louder on one side, and quieter under a lower main volume",
+          held["gains"][0] > held["gains"][1] > 0 and held["gains"] != plain["gains"])
+    holds("a panned tone's pitch is its asking's and its side its volume's",
+          held["pitch"] != voice_trace.call(panned, "Row", "BANK", volume)[0]["pitch"]
+          and held["left"] != voice_trace.call(panned, "Row", "BANK", volume + 1, to)[0]["left"])
+    return {
+        "own": own, "laws": laws, "ticked": ticked,
+        "tones": {name: apart for name, apart in TONES.items() if apart},
+        "marked": {**MARKED, "voices": [started(held) for held in voice_trace.call(
+            marked, "Row", "BANK", MARKED["volume"])]},
+        "bell": BELL, "belled": belled,
+        "panned": {**PANNED, "voice": started(held)}}
+
+
+def played(hum):
+    """the bodies a bank plays, the ones a test names, the buffer of one and the envelopes the map plays"""
+    bodies = {}
+    for said, (game_key, word, name) in BODIES.items():
+        (held,) = voice_trace.call(hum.games[game_key], word, name)
+        bodies[said] = held["file"]
+    for why, adsr1, adsr2, moves in MOVING:
+        holds(f"the model rests {why} at its top from its first frames", moves or rests(adsr1, adsr2))
+    frames = voice_trace.body(hum.tables, bodies[BUFFERED])["grids"][voice_trace.GRID]["count"]
+    return {
+        "heard": list(HEARD),
+        "files": [[game_key, name, effects and list(effects), files(hum.games[game_key], name, effects or HEARD)]
+                  for game_key, name, effects in FILES],
+        "bodies": bodies,
+        "buffer": {"file": bodies[BUFFERED], "frames": frames, "rate": voice.HERTZ},
+        "moving": [list(row) for row in MOVING]}
+
+
+def port_runs():
+    """the runs the viewer's pass is held to, each name's rows as its table's comment gives them"""
+    hum = Hum()
+    holds("the hum is asked in the first swarm's bank", SWARMS[0][3] == BANK)
+    return {**heard(hum), **voiced(hum), **played(hum)}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--fixture", metavar="FILE", required=True, help="write the runs the viewer's pass is held to")
+    args = ap.parse_args(argv)
+    fixture.write(args.fixture, port_runs())
+    print(f"the pass's runs -> {args.fixture}")
+
+
+if __name__ == "__main__":
+    main()

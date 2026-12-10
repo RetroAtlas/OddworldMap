@@ -21,7 +21,7 @@ import { audible } from "../../public/js/engine/hearing.js";
 import { resetScene } from "../../public/js/engine/motion.js";
 import { BRAINS, play } from "../../public/js/engine/patrolkit.js";
 import { envelope, grid } from "../../public/js/engine/spu.js";
-import { keyed, sounded, tones } from "../../public/js/engine/voice.js";
+import { tones } from "../../public/js/engine/voice.js";
 import { armFieldData } from "../../public/js/model/fields.js";
 import { drawX, drawY } from "../../public/js/model/geometry.js";
 import { centerCam, worldCam } from "../../public/js/model/model.js";
@@ -39,6 +39,11 @@ const EXODDUS = pub("sounds_ae.json");
 const filesOf = (index) =>
   Object.fromEntries(Object.entries(index.banks).map(([bank, file]) => [bank, pub(file)]));
 const BANKS = { AO: filesOf(SOUNDS), AE: filesOf(EXODDUS) };
+const INDEXES = { AO: SOUNDS, AE: EXODDUS };
+// the models' runs the pass is held to, a file tools/pass_trace.py writes
+const RUNS = JSON.parse(
+  readFileSync(new URL("../fixtures/pass-runs.json", import.meta.url), "utf8"),
+);
 // the file of a bank keying a row the tones given
 const filed = (row, held) => ({
   tones: held,
@@ -57,17 +62,8 @@ const camAt = (x, y, z, [cw, ch]) => centerCam({ x, y, z }, cw, ch);
 const viewOf = (cam, [cw, ch]) => ({ x: cam.x, y: cam.y, w: cw / cam.z, h: ch / cam.z });
 const told = (heard) => heard.map((asked) => [asked.tick, asked.volume, asked.pitch]);
 
-const LONG = "sounds/ao/e65f2a6fe42f.vb",
-  SHORT = "sounds/ao/70dce2fd71b6.vb";
-// the bodies of what ticks: the green tick's, the screens', the detectors' and the red tick's
-const GREEN = "sounds/ao/98d040cbc914.vb",
-  SCREEN = "sounds/ao/ace85db58d6d.vb",
-  BLIP = "sounds/ao/53dadcc3cf51.vb",
-  RED = "sounds/ao/c26623e8284f.vb";
-const AE_GREEN = "sounds/ae/e8ae0d059b73.vb",
-  AE_SCREEN = "sounds/ae/8ce23076abc3.vb",
-  AE_BLIP = "sounds/ae/546ddd396871.vb",
-  AE_RED = "sounds/ae/2af77889bef7.vb";
+// the bodies the hum, the green tick and the red tick play in the Stock Yards' bank
+const { LONG, GREEN, RED } = RUNS.bodies;
 // the swarm a path places, by its place in the path's list, as the rules make its record
 const placed = (short, id, index) => {
   const { lvl, path } = place("AO", short, id);
@@ -91,176 +87,99 @@ const heardOf = ({ path, record, cam }, through) => {
   return got;
 };
 const [HUM] = tones(SOUNDS.sounds.HintFly, BANKS.AO.E1SNDFX);
-const voiced = (record, file, rate, gain, tone = HUM) => ({
-  record,
-  file,
-  pitch: rate * 0x400,
-  rate,
-  left: gain,
-  right: gain,
-  reverb: true,
-  priority: tone.priority,
-  adsr1: tone.adsr1,
-  adsr2: tone.adsr2,
-});
-// what a browser plays of each asking of Stock Yards' first swarm through twenty ticks: [rate, gain]
-const SOUNDING = [
-  [1.0400390625, 0.020079340785741806],
-  [0.943359375, 0.029966432601213455],
-  [1.0546875, 0.020079340785741806],
-  [0.95703125, 0.029966432601213455],
-  [1.025390625, 0.032773878425359726],
-  [1.0107421875, 0.020079340785741806],
-  [1.0478515625, 0.020079340785741806],
-];
+// a tone the models' file makes of the hum's, by its name, or the hum's own
+const toneOf = (name) => ({ ...HUM, ...RUNS.tones[name] });
+// a record's voices as the models' file tells each: [body, pitch, rate, gains, send, priority, words]
+const voiced = (record, rows) =>
+  rows.map(([file, pitch, rate, left, right, reverb, priority, adsr1, adsr2]) => ({
+    record,
+    file,
+    pitch,
+    rate,
+    left,
+    right,
+    reverb,
+    priority,
+    adsr1,
+    adsr2,
+  }));
+// a swarm a path places: [its level, path and place, its level's bank, ticks, askings, voices]
+const [STOCK, ESCAPE] = RUNS.swarms;
+// what a browser plays of each asking of Stock Yards' first swarm: [rate, gain]
+const SOUNDING = STOCK[6].map(([, , rate, gain]) => [rate, gain]);
+// askings of a sound at a volume, each voiced in a bank: [game, sound, bank, volume, voices]
+function asked(rows) {
+  const record = {};
+  for (const [game, effect, bank, volume, started] of rows)
+    assert.deepEqual(
+      voices([{ record, effect, tick: 1, pitch: null, volume }], INDEXES[game], BANKS[game][bank]),
+      voiced(record, started),
+      `${game} ${effect} ${bank}`,
+    );
+}
 
 test("soundmix: a swarm's askings come to voices in the bank its level loads, from what a paint leaves", () => {
   resetScene();
-  const stock = placed("E1", 1, 44);
-  assert.deepEqual(
-    [stock.cam.name, bankOf(SOUNDS, stock.lvl, stock.path)],
-    ["E1P01C01", "E1SNDFX"],
-  );
-  const heard = heardOf(stock, 20);
-  assert.deepEqual(told(heard), [
-    [1, 18, 90],
-    [5, 22, -122],
-    [10, 18, 123],
-    [13, 22, -89],
-    [14, 23, 59],
-    [16, 18, 30],
-    [19, 18, 110],
-  ]);
-  assert.deepEqual(
-    voices(heard, SOUNDS, BANKS.AO.E1SNDFX),
-    SOUNDING.map(([rate, gain]) => voiced(stock.record, LONG, rate, gain)),
-  );
+  const [short, id, at, bank, through, askings, started] = STOCK;
+  const stock = placed(short, id, at);
+  assert.deepEqual([stock.cam.name, bankOf(SOUNDS, stock.lvl, stock.path)], ["E1P01C01", bank]);
+  const heard = heardOf(stock, through);
+  assert.deepEqual(told(heard), askings);
+  assert.deepEqual(voices(heard, SOUNDS, BANKS.AO[bank]), voiced(stock.record, started));
 });
 
 test("soundmix: a voice plays its bank's own body and carries its tone's envelope words", () => {
-  const [record, effect] = [{}, "HintFly"];
-  const [rate, gain] = [1, 0.055782727897167206];
-  const heard = [{ record, effect, tick: 1, pitch: null, volume: 30 }];
-  assert.deepEqual(voices(heard, SOUNDS, BANKS.AO.MLSNDFX), [voiced(record, SHORT, rate, gain)]);
-  const [d1] = tones(SOUNDS.sounds.HintFly, BANKS.AO.D1SNDFX);
-  assert.notEqual(d1.adsr2, HUM.adsr2);
-  assert.deepEqual(voices(heard, SOUNDS, BANKS.AO.D1SNDFX), [voiced(record, LONG, rate, gain, d1)]);
-  const marked = { ...HUM, mode: 0, priority: 7, adsr1: 1, adsr2: 2, file: "x" };
-  const bank = filed(SOUNDS.sounds.HintFly, [marked, HUM]);
-  assert.deepEqual(voices(heard, SOUNDS, bank), [
-    { ...voiced(record, "x", rate, gain, marked), reverb: false },
-    voiced(record, LONG, rate, gain),
-  ]);
+  asked(RUNS.own);
+  const { tones: names, volume, voices: started } = RUNS.marked;
+  const record = {};
+  const heard = [{ record, effect: "HintFly", tick: 1, pitch: null, volume }];
+  const bank = filed(SOUNDS.sounds.HintFly, names.map(toneOf));
+  assert.deepEqual(voices(heard, SOUNDS, bank), voiced(record, started));
 });
 
+// [the volume and the pitch asked, the voices it comes to]
 test("soundmix: an asking is voiced by its own effect's row, at its volume and its pitch, none left as none", () => {
-  const shifted = { ...HUM, centre: 60, shift: 255, file: "bell" };
-  const bell = { ...SOUNDS.sounds.HintFly, volume: 90 };
+  const { tone: name, own } = RUNS.bell;
+  const bell = { ...SOUNDS.sounds.HintFly, volume: own };
   const sounds = { ...SOUNDS, sounds: { ...SOUNDS.sounds, Bell: bell } };
-  const bank = filed(bell, [shifted]);
-  const asked = (volume, pitch) =>
-    voices([{ record: {}, effect: "Bell", tick: 1, pitch, volume }], sounds, bank);
-  const want = (volume, pitch) =>
-    keyed(sounds, "Bell", bank, volume, pitch).map((word) => sounded(word, sounds.volume));
-  for (const [volume, pitch] of [
-    [30, null],
-    [30, 0],
-    [30, 77],
-    [0, null],
-  ]) {
-    const [voice] = asked(volume, pitch);
-    assert.equal(voice.file, "bell");
+  const bank = filed(bell, [toneOf(name)]);
+  const record = {};
+  for (const [volume, pitch, started] of RUNS.belled)
     assert.deepEqual(
-      [{ rate: voice.rate, left: voice.left, right: voice.right }],
-      want(volume, pitch),
+      voices([{ record, effect: "Bell", tick: 1, pitch, volume }], sounds, bank),
+      voiced(record, started),
+      `${volume} to ${pitch}`,
     );
-  }
-  assert.equal(
-    new Set(
-      [30, 0].flatMap((volume) =>
-        [null, 0, 77].map((pitch) => JSON.stringify(want(volume, pitch))),
-      ),
-    ).size,
-    6,
-  );
 });
 
 test("soundmix: a voice's sides are its tone's own, each by its gain and the index's main volume", () => {
-  const panned = { ...HUM, pan: 20 };
-  const sounds = { ...SOUNDS, volume: 100 };
-  const bank = filed(SOUNDS.sounds.HintFly, [panned]);
-  const [voice] = voices(
-    [{ record: {}, effect: "HintFly", tick: 1, pitch: -40, volume: 24 }],
-    sounds,
-    bank,
+  const { tone: name, main, volume, pitch, voice } = RUNS.panned;
+  const sounds = { ...SOUNDS, volume: main };
+  const bank = filed(SOUNDS.sounds.HintFly, [toneOf(name)]);
+  const record = {};
+  assert.deepEqual(
+    voices([{ record, effect: "HintFly", tick: 1, pitch, volume }], sounds, bank),
+    voiced(record, [voice]),
   );
-  const [word] = keyed(sounds, "HintFly", bank, 24, -40);
-  assert.deepEqual([voice.rate, voice.left, voice.right], Object.values(sounded(word, 100)));
-  assert.ok(voice.left > voice.right && voice.right > 0);
-  assert.notDeepEqual(sounded(word, 100), sounded(word, SOUNDS.volume));
-  assert.notEqual(word.pitch, keyed(sounds, "HintFly", bank, 24)[0].pitch);
-  assert.notEqual(word.left, keyed(sounds, "HintFly", bank, 25, -40)[0].left);
 });
 
 test("soundmix: an asking is voiced by the law of the game its index says it is", () => {
-  const record = {};
-  const heard = [{ record, effect: "RedTick", tick: 1, pitch: null, volume: 35 }];
-  for (const [file, bank, rate, gain] of [
-    ["sounds_ae.json", "MINES", 4, 0.17083995044231415],
-    ["sounds_ao.json", "RFSNDFX", 4, 0.047055233269929886],
-  ]) {
-    const sounds = pub(file);
-    const held = filesOf(sounds)[bank];
-    const [tick] = tones(sounds.sounds.RedTick, held);
-    assert.deepEqual(
-      voices(heard, sounds, held),
-      [voiced(record, tick.file, rate, gain, tick)],
-      file,
-    );
-  }
+  asked(RUNS.laws);
 });
 
 test("soundmix: what ticks is voiced by its own row in its path's bank, a tick at its call's volume and a screen's effect and a detector's at their rows' own", () => {
-  const record = {};
-  // an index, a sound, a bank and the volume asked, then the rate and the gain a browser plays
-  // and whether the voice is sent to the reverb
-  for (const [file, effect, bank, volume, rate, gain, wet] of [
-    ["sounds_ao.json", "RedTick", "RFSNDFX", 35, 4, 0.047055233269929886, true],
-    ["sounds_ao.json", "RedTick", "E1SNDFX", 35, 4, 0.07592310011386871, false],
-    ["sounds_ao.json", "GreenTick", "RFENDER", 35, 8, 0.047055233269929886, true],
-    ["sounds_ao.json", "GreenTick", "F1SNDFX", 35, 8, 0.07592310011386871, false],
-    ["sounds_ao.json", "LCDScreen", "RFSNDFX", 0, 4, 0.010436374694108963, true],
-    ["sounds_ao.json", "MenuNavigation", "E2SNDFX", 0, 0.5146484375, 0.1549588032066822, true],
-    ["sounds_ae.json", "RedTick", "BAENDER", 35, 4, 0.17083995044231415, true],
-    ["sounds_ae.json", "GreenTick", "NECRUM", 35, 8, 0.17083995044231415, true],
-    ["sounds_ae.json", "LCDScreen", "MINES", 0, 4, 0.009370967745780945, true],
-    ["sounds_ae.json", "MenuNavigation", "BWENDER", 0, 0.5126953125, 0.15498138964176178, true],
-  ]) {
-    const sounds = pub(file);
-    const held = filesOf(sounds)[bank];
-    const [tone] = tones(sounds.sounds[effect], held);
-    const ticked = [{ record, effect, tick: 1, pitch: null, volume }];
-    assert.deepEqual(
-      voices(ticked, sounds, held),
-      [{ ...voiced(record, tone.file, rate, gain, tone), reverb: wet }],
-      `${file} ${effect} ${bank}`,
-    );
-  }
+  asked(RUNS.ticked);
 });
 
 test("soundmix: a swarm whose level's bank keys nothing of the row asks all the same, and is silence", () => {
   resetScene();
-  const escape = placed("D7", 11, 113);
-  assert.deepEqual(
-    [escape.cam.name, bankOf(SOUNDS, escape.lvl, escape.path)],
-    ["D7P11C01", "D2ENDER"],
-  );
-  const heard = heardOf(escape, 20);
-  assert.deepEqual(told(heard), [
-    [5, 20, -2],
-    [6, 23, -120],
-  ]);
-  assert.deepEqual(voices(heard, SOUNDS, BANKS.AO.D2ENDER ?? null), []);
+  const [short, id, at, bank, through, askings, started] = ESCAPE;
+  const escape = placed(short, id, at);
+  assert.deepEqual([escape.cam.name, bankOf(SOUNDS, escape.lvl, escape.path)], ["D7P11C01", bank]);
+  const heard = heardOf(escape, through);
+  assert.deepEqual(told(heard), askings);
+  assert.deepEqual(voices(heard, SOUNDS, BANKS.AO[bank] ?? null), voiced(escape.record, started));
+  assert.deepEqual(started, []);
 });
 
 test("soundmix: a sound the index does not carry, a bank of no file and one whose file keys nothing are silence", () => {
@@ -273,23 +192,19 @@ test("soundmix: a sound the index does not carry, a bank of no file and one whos
 });
 
 // the effects whose calls have a test of who hears them
-const HEARD = ["GreenTick", "HintFly", "LCDScreen", "MenuNavigation", "RedTick"];
+const HEARD = RUNS.heard;
 
+// [the game, a bank, the sounds asked of it, none for those heard, the bodies it plays of them]
 test("soundmix: a bank's files are the bodies the tones of the effects given that can be heard play there, each once", () => {
-  assert.deepEqual(bodyFiles(SOUNDS, BANKS.AO.E1SNDFX, HEARD), [GREEN, LONG, BLIP, RED]);
-  assert.deepEqual(bodyFiles(SOUNDS, BANKS.AO.MLSNDFX, HEARD), [SHORT, BLIP, RED]);
-  assert.deepEqual(bodyFiles(SOUNDS, BANKS.AO.RFSNDFX, HEARD), [GREEN, SCREEN, BLIP, RED]);
-  assert.deepEqual(bodyFiles(EXODDUS, BANKS.AE.MINES, HEARD), [
-    AE_GREEN,
-    AE_SCREEN,
-    AE_BLIP,
-    AE_RED,
-  ]);
-  assert.deepEqual(bodyFiles(EXODDUS, BANKS.AE.BARRACKS, HEARD), [AE_GREEN, AE_BLIP, AE_RED]);
-  assert.deepEqual(bodyFiles(EXODDUS, BANKS.AE.BAENDER, HEARD), [AE_BLIP, AE_RED]);
-  assert.deepEqual(bodyFiles(SOUNDS, BANKS.AO.D2ENDER, HEARD), [BLIP]);
+  const carried = [SOUNDS, EXODDUS].flatMap((index) => Object.keys(index.sounds));
+  assert.deepEqual([...new Set(carried)].filter(audible).sort(), HEARD);
+  for (const [game, bank, effects, files] of RUNS.files)
+    assert.deepEqual(
+      bodyFiles(INDEXES[game], BANKS[game][bank], effects ?? HEARD),
+      files,
+      `${game} ${bank} of ${effects}`,
+    );
   assert.deepEqual(bodyFiles(SOUNDS, null, HEARD), []);
-  assert.deepEqual(bodyFiles(SOUNDS, BANKS.AO.E1SNDFX, ["SligShoot", "RedTick"]), [RED]);
   const index = {
     sounds: {
       Bell: { program: 1, note: 1 },
@@ -305,39 +220,9 @@ test("soundmix: a bank's files are the bodies the tones of the effects given tha
   assert.deepEqual(bodyFiles(index, { tones: [], keys: {} }, ["HintFly"]), []);
 });
 
-// [a tone's two envelope words, whether its level moves before a key-off]
-const MOVING = [
-  // a sustain that falls at the rate of all ones, which never steps
-  [0x80ff, 0xdfe0, false],
-  // the same, its step's field all ones
-  [0x80ff, 0x5fe3, false],
-  // a sustain that rises
-  [0x80ff, 0x1fc0, false],
-  // a decay at shift 11
-  [0x80bf, 0xdfe0, false],
-  // an attack at its fastest that rises in a line
-  [0x00ff, 0xdfe0, false],
-  // an attack a step slower
-  [0x81ff, 0xdfe0, true],
-  // an attack a shift slower
-  [0x84ff, 0xdfe0, true],
-  // an attack at shift 16, which takes seconds to rise
-  [0xc0ff, 0xdfe0, true],
-  // a decay at shift 10
-  [0x80af, 0xdfe0, true],
-  // a sustain level under the top
-  [0x80fe, 0xdfe0, true],
-  // a sustain that falls a step at a time
-  [0x80ff, 0xdfa0, true],
-  // the security orb's, which rings out
-  [0x80ff, 0xceab, true],
-  // a sustain that falls at its fastest
-  [0x80ff, 0xc000, true],
-];
-
 test("soundmix: the map plays no tone whose envelope moves before a key-off or whose body goes round, a bank's file as it plays it keying no row that keys one, which leaves every sound a brain or a cycle states and none of the security orb's hum", () => {
-  for (const [adsr1, adsr2, moves] of MOVING)
-    assert.equal(moving({ adsr1, adsr2 }), moves, `${adsr1}/${adsr2}`);
+  for (const [why, adsr1, adsr2, moves] of RUNS.moving)
+    assert.equal(moving({ adsr1, adsr2 }), moves, why);
   assert.deepEqual(
     [looping({ repeat: true }), looping({ repeat: false }), looping({})],
     [true, false, false],
@@ -422,7 +307,8 @@ const mixer = () => {
   });
   return { asked, mains, bus };
 };
-const BUFFER = { length: 15747 };
+const PAD = 2; // the frames of silence a grid ends on
+const BUFFER = { length: RUNS.buffer.frames + PAD };
 // a pass's scene at a tick: a placed swarm as a paint leaves it, the view's middle on its point
 const sceneOf = ({ path, record, cam }, tick, zoom = 1, buffers = new Map([[LONG, BUFFER]])) => {
   const at = camAt(drawX(record.x, PACKED), drawY(record.y, PACKED), zoom, DESKTOP);
@@ -565,9 +451,10 @@ test("soundmix: a body's bytes become a buffer of its grid, one channel at the S
     }
   };
   try {
-    const bytes = new Uint8Array(readFileSync(new URL(`../../public/${LONG}`, import.meta.url)));
+    const { file, frames, rate } = RUNS.buffer;
+    const bytes = new Uint8Array(readFileSync(new URL(`../../public/${file}`, import.meta.url)));
     const made = bodyBuffer(bytes);
-    assert.deepEqual(made.shape, { length: 15747, sampleRate: 44100 });
+    assert.deepEqual(made.shape, { length: frames + PAD, sampleRate: rate });
     assert.deepEqual(made.copied, [grid(bytes, SOUND_GRID), 0]);
   } finally {
     if (was === undefined) delete globalThis.AudioBuffer;
