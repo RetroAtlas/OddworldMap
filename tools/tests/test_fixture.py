@@ -32,6 +32,12 @@ class Written(unittest.TestCase):
             fixture.write(Path(tmp) / "runs.json", DOC)
             self.assertEqual((Path(tmp) / "runs.json").read_text(), fixture.text(DOC))
 
+    def test_a_line_is_its_value_as_json_stringify_writes_it_and_lines_are_digested_joined_by_a_newline(self):
+        self.assertEqual(fixture.js(["a b", 3, -2, True, None, 1.0, 0.5, 0.1549588032066822, 1e-05, 15.9990234375,
+                                     [False, []]]),
+                         '["a b",3,-2,true,null,1,0.5,0.1549588032066822,0.00001,15.9990234375,[false,[]]]')
+        self.assertEqual(fixture.digest(["a", "b"]), "fcd127ffa1016069006ad91f3f361248f9bdf272")
+
 
 if __name__ == "__main__":
     unittest.main()

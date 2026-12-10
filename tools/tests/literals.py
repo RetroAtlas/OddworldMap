@@ -1,7 +1,5 @@
 """What a test of the builder's reads of a unit test of the viewer's sound to hold its numbers to the two
 models' runs: the test's source, the tones it makes up, and the tables the viewer ships."""
-import decimal
-import hashlib
 import json
 import re
 import sys
@@ -20,28 +18,6 @@ def source(name):
     for old, new in (("[ ", "["), (", ]", "]"), ("{ ", "{"), (", }", "}"), (" }", "}"), ("( ", "("), (", )", ")")):
         text = text.replace(old, new)
     return text
-
-
-def text(value):
-    """a number or a list as a test writes it: a whole number bare"""
-    return re.sub(r"(\d)\.0(?!\d)", r"\1", json.dumps(value))
-
-
-def js(value):
-    """a value as JSON.stringify writes it: no spaces, and a number in the fewest digits that read back
-    as it, with no exponent and no point where it is whole"""
-    if isinstance(value, bool) or value is None or isinstance(value, str):
-        return json.dumps(value)
-    if isinstance(value, float):
-        return str(int(value)) if value.is_integer() else format(decimal.Decimal(repr(value)), "f")
-    if isinstance(value, int):
-        return str(value)
-    return "[" + ",".join(js(part) for part in value) + "]"
-
-
-def digest(lines):
-    """the SHA-1 of lines joined by a newline, as a unit test takes it"""
-    return hashlib.sha1("\n".join(lines).encode()).hexdigest()
 
 
 def tones(held):
@@ -89,24 +65,6 @@ class Literals(unittest.TestCase):
         found = json.loads(re.sub(r"\[([A-Z]+), ", r'["\1", ', text))
         self.assertEqual(len(found), count, before)
         return found
-
-    def refused(self, why, answer, *args):
-        """a model's words for what it refuses, which are to hold a text"""
-        with self.assertRaises(ValueError) as refusal:
-            answer(*args)
-        self.assertIn(why, str(refusal.exception))
-
-    def answers(self, held, why, answer, *args):
-        """a model answers what the test holds, or refuses where the test holds none"""
-        if held is None:
-            self.refused(why, answer, *args)
-        else:
-            self.assertEqual(answer(*args), held, args[:-1])
-
-    def digested(self, held):
-        """a test's digest is to be the SHA-1 of its samples as sixteen bits each, the low byte first"""
-        self.stands(held, 'const digest = (samples) => createHash("sha1") '
-                    '.update(new Uint8Array(Int16Array.from(samples).buffer)) .digest("hex");')
 
     def indexed(self, held, names, main=None, game=GAME, **row):
         """the tables of a game's index whose one row keys, in a bank of its own, tones a test makes of the

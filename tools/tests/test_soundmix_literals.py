@@ -17,10 +17,11 @@ import lcd_trace  # noqa: E402
 import pressing  # noqa: E402
 import reverb_trace  # noqa: E402
 import voice_trace  # noqa: E402
-from literals import Literals, digest, js, tones  # noqa: E402
+from literals import Literals, tones  # noqa: E402
 from spu_trace import LONGEST, lasting  # noqa: E402
 from oddmap import sequencer, sounds, spu, voice  # noqa: E402
 from oddmap.fixed import s16  # noqa: E402
+from oddmap.fixture import digest, js  # noqa: E402
 from oddmap.paths import ROOT  # noqa: E402
 from oddmap.sound import Effect  # noqa: E402
 
@@ -60,7 +61,7 @@ class PortLiterals(Literals):
 
     def test_the_buffer_the_test_makes_of_a_shipped_body_is_as_long_as_the_models_grid_and_at_the_spus_rate(self):
         pad = int(self.one(self.spu, r"assert\.equal\(drawn\.length, count \+ (\d+), file\);"))
-        self.stands(self.law, f"assert.equal(HERTZ, {voice.HERTZ});")
+        self.stands(self.law, "assert.equal(HERTZ, RUNS.hertz);")
         long = self.one(self.passed, r"const bytes = new Uint8Array\(readFileSync\(new URL\(`\.\./\.\./public/"
                         r"\$\{(\w+)\}`, import\.meta\.url\)\)\); const made = bodyBuffer\(bytes\);")
         file = self.one(self.passed, rf'\b{long} = "([^"]+)"')
