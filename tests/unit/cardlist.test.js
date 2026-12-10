@@ -13,7 +13,7 @@ import {
   UNPLACED,
   voiceOf,
 } from "../../public/js/model/soundcards.js";
-import { CARDS, INDEXES, data, place } from "./soundfiles.js";
+import { CARDS, INDEXES, PLACES, data, place } from "./soundfiles.js";
 
 const CALL = { call: "f@8", routine: "plain", effect: "Tick", volume: 35, pitch: 0 };
 
@@ -234,32 +234,31 @@ const MARKS = {
   same: /^the same sound as /,
 };
 
-test("soundcards: from every path of both games a card lists each sound it offers once, under a key of its own, the request a press makes its offer's, a note's with the bank it sounds through, and each note of a sound that plays under the mark of its kind", () => {
+test("soundcards: from every place of both games a card lists each sound it offers once, under a key of its own, the request a press makes its offer's, a note's with the bank it sounds through, and each note of a sound that plays under the mark of its kind", () => {
   const marked = new Set();
   for (const [game, types] of Object.entries(CARDS))
     for (const [type, { sounds: entries }] of Object.entries(types))
-      for (const lvl of data[game].levels)
-        for (const path of lvl.paths) {
-          const sounds = INDEXES[game];
-          const offer = cardSounds(entries, sounds, data[game].levels, type, lvl, path);
-          const rows = cardList(game, type, offer).flatMap((group) => group.sounds);
-          const where = `${game} ${type} ${lvl.short} P${path.id}`;
-          assert.equal(new Set(rows.map((sound) => sound.key)).size, offer.length, where);
-          assert.deepEqual(
-            rows.map((sound) => sound.request),
-            offer.map(({ bank, calls, through, unplayed }) =>
-              unplayed ? null : { bank, calls, ...(through !== undefined && { through }) },
-            ),
-            where,
-          );
-          for (const { marks, notes, request } of rows) {
-            assert.equal(marks.length, request ? notes.length : 0, where);
-            for (const [at, mark] of marks.entries()) {
-              assert.match(notes[at], MARKS[mark], `${where}: ${mark}`);
-              marked.add(mark);
-            }
+      for (const [lvl, path] of PLACES[game]) {
+        const sounds = INDEXES[game];
+        const offer = cardSounds(entries, sounds, data[game].levels, type, lvl, path);
+        const rows = cardList(game, type, offer).flatMap((group) => group.sounds);
+        const where = `${game} ${type} ${lvl.short} P${path.id}`;
+        assert.equal(new Set(rows.map((sound) => sound.key)).size, offer.length, where);
+        assert.deepEqual(
+          rows.map((sound) => sound.request),
+          offer.map(({ bank, calls, through, unplayed }) =>
+            unplayed ? null : { bank, calls, ...(through !== undefined && { through }) },
+          ),
+          where,
+        );
+        for (const { marks, notes, request } of rows) {
+          assert.equal(marks.length, request ? notes.length : 0, where);
+          for (const [at, mark] of marks.entries()) {
+            assert.match(notes[at], MARKS[mark], `${where}: ${mark}`);
+            marked.add(mark);
           }
         }
+      }
   // the Shrykull's alone is sometimes silent, and a maker is handed no stand here
   const met = Object.keys(MARKS).filter((mark) => mark !== "sometimes silent");
   assert.deepEqual([...marked].sort(), met.sort());

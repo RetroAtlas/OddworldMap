@@ -34,6 +34,18 @@ export const place = (g, short, id) => {
   const lvl = data[g].levels.find((l) => l.short === short);
   return { lvl, path: lvl.paths.find((p) => p.id === id) };
 };
+// the first path of each place of a game's levels, a level's own and its ender's part
+export const PLACES = Object.fromEntries(
+  Object.entries(data).map(([game, { levels }]) => [
+    game,
+    levels.flatMap((lvl) =>
+      [false, true].flatMap((ender) => {
+        const path = lvl.paths.find((p) => Boolean(p.section) === ender);
+        return path ? [[lvl, path]] : [];
+      }),
+    ),
+  ]),
+);
 // what a card offers of each sound, by its id, its bank, the level it is voiced as in and the level in
 // view it is silent in
 export const told = (offer) => offer.map(({ id, bank, as, silent }) => [id, bank, as, silent]);

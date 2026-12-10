@@ -12,7 +12,7 @@ import {
   effectsOf,
   placesOf,
 } from "../../public/js/model/soundcards.js";
-import { CARDS, CENSUS, FILES, INDEXES, data, holds, place, told } from "./soundfiles.js";
+import { CARDS, CENSUS, FILES, INDEXES, PLACES, data, holds, place, told } from "./soundfiles.js";
 
 const { AO: SOUNDS, AE: EXODDUS } = INDEXES;
 
@@ -261,28 +261,47 @@ function recounted(game, type, lvl, path) {
   });
 }
 
-test("soundcards: from every path of both games a card voices each sound as a count of the census's built records and the port's law of the voice have it", () => {
+test("soundcards: a card offers from a path what it offers from the first path of its place, a level's own or its ender's part, from every path of both games", () => {
   for (const [game, types] of Object.entries(CARDS))
-    for (const [type, { sounds: entries, stands }] of Object.entries(types))
+    for (const [type, { sounds: entries, stands }] of Object.entries(types)) {
+      const offered = new Map(
+        PLACES[game].map(([lvl, path]) => [
+          path,
+          cardSounds(entries, INDEXES[game], data[game].levels, type, lvl, path, stands),
+        ]),
+      );
       for (const lvl of data[game].levels)
-        for (const path of lvl.paths) {
-          const sounds = INDEXES[game];
-          const offer = cardSounds(entries, sounds, data[game].levels, type, lvl, path, stands);
-          const where = `${game} ${type} ${lvl.short} P${path.id}`;
-          assert.deepEqual(told(offer), recounted(game, type, lvl, path), where);
+        for (const path of lvl.paths.filter((p) => !offered.has(p))) {
+          const first = lvl.paths.find((p) => Boolean(p.section) === Boolean(path.section));
+          assert.deepEqual(
+            cardSounds(entries, INDEXES[game], data[game].levels, type, lvl, path, stands),
+            offered.get(first),
+            `${game} ${type} ${lvl.short} P${path.id}`,
+          );
         }
+    }
 });
 
-test("soundcards: from every path of both games a card lists a row for each of its type's sounds, so that its summary counts the rows it shows", () => {
+test("soundcards: from every place of both games a card voices each sound as a count of the census's built records and the port's law of the voice have it", () => {
   for (const [game, types] of Object.entries(CARDS))
     for (const [type, { sounds: entries, stands }] of Object.entries(types))
-      for (const lvl of data[game].levels)
-        for (const path of lvl.paths) {
-          const sounds = INDEXES[game];
-          const offer = cardSounds(entries, sounds, data[game].levels, type, lvl, path, stands);
-          const rows = cardList(game, type, offer).flatMap((group) => group.sounds);
-          assert.equal(rows.length, entries.length, `${game} ${type} ${lvl.short} P${path.id}`);
-        }
+      for (const [lvl, path] of PLACES[game]) {
+        const sounds = INDEXES[game];
+        const offer = cardSounds(entries, sounds, data[game].levels, type, lvl, path, stands);
+        const where = `${game} ${type} ${lvl.short} P${path.id}`;
+        assert.deepEqual(told(offer), recounted(game, type, lvl, path), where);
+      }
+});
+
+test("soundcards: from every place of both games a card lists a row for each of its type's sounds, so that its summary counts the rows it shows", () => {
+  for (const [game, types] of Object.entries(CARDS))
+    for (const [type, { sounds: entries, stands }] of Object.entries(types))
+      for (const [lvl, path] of PLACES[game]) {
+        const sounds = INDEXES[game];
+        const offer = cardSounds(entries, sounds, data[game].levels, type, lvl, path, stands);
+        const rows = cardList(game, type, offer).flatMap((group) => group.sounds);
+        assert.equal(rows.length, entries.length, `${game} ${type} ${lvl.short} P${path.id}`);
+      }
 });
 
 test("soundcards: a sound voiced alone is voiced as its card voices it among the rest, from no level and from each level's first path of both games", () => {
