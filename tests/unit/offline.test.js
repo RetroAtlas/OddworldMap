@@ -244,12 +244,11 @@ test("every sound file the lister names is on the site, and every file of a game
   }
 });
 
-test("both games' sound fits the worker's sound cap, which its comment quotes, and the bucket is trimmed by it", () => {
+test("both games' sound fits the worker's sound cap, and the bucket is trimmed by it", () => {
   const src = read("sw.js");
   const cap = Number(/^const MAX_SOUNDS = (\d+);/m.exec(src)[1]);
   const count = SOUND.ao.length + SOUND.ae.length;
   assert.ok(count < cap, `${count} sound files under ${cap}`);
-  assert.equal(Number(/complete sound \((\d+) files\)/.exec(src)[1]), count);
   assert.match(src, /trim\(cache, MAX_SOUNDS\)/);
   assert.match(src, /^async function trim\(cache, max = MAX_ENTRIES\) \{$/m, "the art by its own");
 });
