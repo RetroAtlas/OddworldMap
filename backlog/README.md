@@ -28,7 +28,6 @@ Item-specific reasoning and cross-references stay inside this folder. An item ma
 
 **Next up**:
 
-- [114. The disc checks run as one](item-114-disc-checks-run-as-one.md): the driver and its record of what ran first, over the base discs, then the census held to the pinned decomp's calls.
 - [105. Purge the edge's copies of the code after each deploy](item-105-purge-edge-at-deploy.md): the step is in the deploy job; the zone id and a purge token as secrets, then one deploy watched.
 - [109. Sound effects on the live map](item-109-sound-effects.md): its two slices heard beside the game, `SOUND_GAIN` standing at 1, and the map's sound beside a press heard; what follows them on the live map planned once every sound is on demand, with a first class's cost measured.
 
@@ -50,7 +49,6 @@ Item-specific reasoning and cross-references stay inside this folder. An item ma
 ## Code and build
 
 - [**105.** Purge the edge's copies of the code after each deploy](item-105-purge-edge-at-deploy.md): Cloudflare keeps the modules and the partials for the origin's 600 s, so a deploy is seen as a mix of two until every file has expired, which broke the live page twice in one day; one step after the Pages deploy purges the `.js` and `.css` files by URL, skipped without the two secrets, the artwork left where it is. _The step is in; needs the zone id and a purge token as secrets, and one deploy watched._
-- [**114.** The disc checks run as one](item-114-disc-checks-run-as-one.md): the checks that run a disc's own code beside the models, the census and the emit are run by hand, one tool and one set of discs at a time, so a check a commit breaks stays broken unseen, and no test holds a row of the census to anything but the census; one driver over every check and the discs it finds, with what ran written down, and one test of the census's rows of numbers against the pinned decomp's calls. _Small each; a disc machine for the driver._
 
 ## Moonshot
 
@@ -88,6 +86,7 @@ Rejected or disproved, kept so they are not re-proposed.
 
 Newest first, and a finished item is worth reading for the same reason an open one is: whether shipped or retired, each records what was decided, what was ruled out and where its own sketch turned out wrong.
 
+- [**114.** The disc checks run as one](item-114-disc-checks-run-as-one.md): the checks that run a disc's own code beside the models, the census and the emit were run by hand, one tool and one set of discs at a time, and no test held a row of the census to anything but the census; one driver now runs them over every set of discs a folder holds and records what ran, 141 runs over sixteen sets, the builder's suite runs each check's cheapest path where it has the discs, and a test holds the census's rows of numbers to the pinned decomp's calls, the few that part listed with why. _2026-12-10._
 - [**112.** The ports' runs as fixtures the models write](item-112-port-runs-as-fixtures.md): a port's unit test held its numbers as literals and digests pasted from a model's runs, and classes of the builder's suite read the tests' sources to find them, an edit whenever a test's text moved; each trace now writes its runs as a file the unit test reads and a builder test writes again and compares, thirteen of them, the presses a line each, the pins that only counted gone and the sweeps of what a card offers taking a path a place. _2026-12-10._
 - [**111.** Every sound on demand](item-111-every-sound-on-demand.md): most of what the games can sound waits on Abe, so the live map alone would never have played it; every sound both games' code reaches but the levels' ambiences now plays at a press as the console plays it, from the card of the type that makes it, a list a game and search, or is said to be on no level's sounds, in seven milestones that left the live map as it was, the reverb the console's own network in a worklet where the sketch gave a convolver. _2026-12-09._
 - [**57.** One module lifecycle: explicit `init()`](item-057-module-lifecycle.md): twenty-two modules wired the page as they were imported, in whatever order the import graph evaluated them; twenty-one now do it in an `init` that `main.js` calls, the calls in that same order and every commit held to it by a trace of the boot, the key cap wires on its first use, and the import test fails a top-level statement outside the pure folders and an init the boot does not call once. _2026-11-12._

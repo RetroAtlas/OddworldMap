@@ -1,6 +1,6 @@
-"""The driver of the checks that read a disc, over tools, discs and runs made up, stdlib only and with no
-disc; and each check's cheapest real path over the discs the builder's variables name, skipped where they
-name none."""
+"""The driver of the checks that read a disc, over tools, discs and runs made up, and the committed record of
+what ran, stdlib only and with no disc; and each check's cheapest real path over the discs the builder's
+variables name, skipped where they name none."""
 
 import contextlib
 import hashlib
@@ -327,6 +327,28 @@ class Driver(unittest.TestCase):
         (self.tmp / "record.json").write_text(json.dumps({"ran": lines}))
         self.assertEqual(self.main("--stale"),
                          (0, "reverb: its sources have moved since it ran on 2 of its sets of discs\n"))
+
+
+class Record(unittest.TestCase):
+    def test_the_record_holds_every_check_over_every_set_of_discs_differing_where_the_table_says_and_nowhere_else(self):
+        found = [(game_key, code, [disc["redump"] for disc in entry["discs"]], [])
+                 for game_key, held in load_releases().items()
+                 for code, entry in {disc_checks.BASE: held["base"], **held["releases"]}.items()]
+        whole = [(made.check.name, made.game, made.redump,
+                  "differs" if (made.check.name, made.game, made.code) in disc_checks.DIFFER else "agrees")
+                 for made in disc_checks.cells(found, list(BY_NAME))]
+        lines = disc_checks.recorded(disc_checks.RECORD)
+        self.assertEqual([(line["check"], line["game"], line["discs"], line["verdict"]) for line in lines], whole)
+        for line in lines:
+            self.assertEqual(list(line), ["check", "game", "discs", "verdict", "sources"])
+            self.assertRegex(line["sources"], r"^[0-9a-f]{40}$")
+        self.assertEqual(disc_checks.RECORD.read_text().count("\n"), len(lines) + 4)
+
+    def test_a_check_whose_sources_have_moved_since_it_ran_is_named_and_fails_nothing(self):
+        moved = disc_checks.stale(disc_checks.recorded(disc_checks.RECORD))
+        if moved:
+            self.skipTest("; ".join(f"{name}'s sources have moved since it ran on {len(discs)} of its sets of discs"
+                                    for name, discs in moved.items()))
 
 
 class OnDiscs(unittest.TestCase):
