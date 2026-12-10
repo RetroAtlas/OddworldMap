@@ -26,6 +26,10 @@ import { isDemoPath } from "../../public/js/model/demo.js";
 import { bankOf, effectsOf } from "../../public/js/model/soundcards.js";
 
 const pub = (f) => JSON.parse(readFileSync(new URL(`../../public/${f}`, import.meta.url), "utf8"));
+// the models' runs the press is held to, a file tools/press_trace.py writes
+const RUNS = JSON.parse(
+  readFileSync(new URL("../fixtures/press-runs.json", import.meta.url), "utf8"),
+);
 const ENTRIES_OF = (cards) =>
   Object.entries(cards).flatMap(([game, types]) =>
     Object.entries(types).flatMap(([type, { sounds }]) =>
@@ -179,6 +183,22 @@ function drawnOf(v) {
   }
   return drawnOnce.get(key);
 }
+// a voice a press plays as a line tells it, with the digest of its frames after their count
+const told = (v) => [
+  v.file,
+  v.pitch,
+  v.adsr1,
+  v.adsr2,
+  v.off,
+  ...drawnOf(v),
+  v.left,
+  v.right,
+  v.wet,
+  ...(v.start ? [v.start] : []),
+  ...(v.cut === undefined ? [] : [v.cut]),
+];
+// the same as its schedule alone, without the digest
+const scheduled = (line) => [...line.slice(0, 6), ...line.slice(7)];
 // each game's index and its banks' files, by the bank
 const INDEXES = { AO: pub("sounds_ao.json"), AE: pub("sounds_ae.json") };
 const BANKS = Object.fromEntries(
@@ -234,8 +254,7 @@ function heldFor(sounds, bank) {
   return heldIn.get(key);
 }
 
-function pressLines(cards) {
-  const lines = [];
+function* pressLines(cards) {
   for (const [game, types] of Object.entries(cards))
     for (const [type, { sounds: entries }] of Object.entries(types))
       for (const entry of entries) {
@@ -251,26 +270,14 @@ function pressLines(cards) {
           for (const dice of rolled.length ? [low, high] : [[0]]) {
             const calls = entry.calls.map(heldThrough(game, entry, bank));
             const asked = pressed(calls, rolls(dice)).map((call) => [
-              call.sides ?? call.volume,
-              call.pitch,
+              call.sides ?? call.volume ?? null,
+              call.pitch ?? null,
             ]);
             const request = { sounds, bank: BANKS[game][bank], calls };
             const held = heldFor(sounds, bank);
             const { level, voices: started } = pressVoices(request, rolls(dice), held);
             assert.equal(level, PREVIEW_GAIN);
-            const voiced = started.map((v) => [
-              v.file,
-              v.pitch,
-              v.adsr1,
-              v.adsr2,
-              v.off,
-              ...drawnOf(v),
-              v.left,
-              v.right,
-              v.wet,
-              ...(v.start ? [v.start] : []),
-              ...(v.cut === undefined ? [] : [v.cut]),
-            ]);
+            const voiced = started.map(told);
             const where = `${game} ${type} ${id} ${bank}`;
             assert.ok(
               voiced.every((v) => v[5] !== null),
@@ -282,10 +289,9 @@ function pressLines(cards) {
               `${where}: a press past its minute`,
             );
             assert.ok(atOnce(spans) <= VOICES, `${where}: more voices at once than the library's`);
-            lines.push(JSON.stringify([game, type, id, bank, dice, asked, voiced]));
+            yield [game, type, id, bank, dice, asked, voiced];
           }
       }
-  return lines;
 }
 // the frames of the minute a press follows a sequence through
 const MINUTE = 60 * HERTZ;
@@ -301,39 +307,32 @@ function atOnce(spans) {
   edges.reduce((now, [, step]) => ((most = Math.max(most, now + step)), now + step), 0);
   return most;
 }
-// a line a press as its schedule alone, each voice without the frames drawn of it
-function scheduleOf(line) {
-  const [game, type, id, bank, dice, asked, voiced] = JSON.parse(line);
-  const schedule = voiced.map((v) => [...v.slice(0, 5), ...v.slice(7)]);
-  return JSON.stringify([game, type, id, bank, dice, asked, schedule]);
-}
-const SCHEDULED = "69755ab186fa3e6009083386f23cce82b381a4fb";
-const PRESSED = "171dab3b38de814e478ba0a46af5548347c2f911";
-// presses chosen for what they exercise, each told as a line above: the hum at either end of its
-// rolls, in a bank that plays the long body and in the one that plays the short, a tick sent to the
-// reverb and one kept dry, Exoddus's blip, which asks for its row's own volume, a fire held for its
-// hold and its release, Exoddus's claw's hum, at half scale as every claw stands, keyed off at the
-// orb's interval, and Oddysee's hum of a change of level, a note keyed in the bank the loader opens
-// first, whose body goes round until its hold keys it off
-// prettier-ignore
-const PRESSES = [
-  ["AO", "HintFly", "circling", "E1SNDFX", [0, 0], [[18, -127]], [["sounds/ao/e65f2a6fe42f.vb", 966, 33023, 57312, null, 16691, "31b1a57031413f9f6d997fb3ab9ad864af14028b", 0.020079340785741806, 0.020079340785741806, true]]],
-  ["AO", "HintFly", "circling", "E1SNDFX", [6, 254], [[24, 127]], [["sounds/ao/e65f2a6fe42f.vb", 1080, 33023, 57312, null, 14929, "4e4abe28de65c9df0f7baeaf7152deb0b1f58dd1", 0.0357033871114254, 0.0357033871114254, true]]],
-  ["AO", "HintFly", "spelling", "MLSNDFX", [6], [[30, null]], [["sounds/ao/70dce2fd71b6.vb", 1024, 33023, 57312, null, 15521, "890c0580b5abbe2c6abd46a2f7d34ac1bce80ae9", 0.055782727897167206, 0.055782727897167206, true]]],
-  ["AO", "UXB", "red", "RFSNDFX", [0], [[35, null]], [["sounds/ao/c26623e8284f.vb", 4096, 33023, 24574, null, 5477, "f123361c2296514dd9911abe2ddb9c52e4333966", 0.047055233269929886, 0.047055233269929886, true]]],
-  ["AO", "UXB", "green", "E1SNDFX", [0], [[35, null]], [["sounds/ao/98d040cbc914.vb", 8192, 33023, 24547, null, 3117, "601bc0018401d9da1e07041add0869041c447b27", 0.07592310011386871, 0.07592310011386871, false]]],
-  ["AE", "MotionDetector", "laser-stop", "MINES", [0], [[0, null]], [["sounds/ae/546ddd396871.vb", 525, 33023, 24523, null, 28744, "dbd565fa7b4c36179cab738b15334fcb15c10b9d", 0.15498138964176178, 0.15498138964176178, true]]],
-  ["AO", "BackgroundAnimation", "its-fires-roar", "E1SNDFX", [0], [[0, -1]], [["sounds/ao/6838df052829.vb", 1020, 33023, 57328, 441000, 797186, "057484ef9d125e404bcbe561f32d65b5a66eb1ef", 0.2618858702480793, 0.2618858702480793, false]]],
-  ["AE", "SecurityClaw", "as-it-hums-in-the-background", "BONEWERK", [0], [[35, 720]], [["sounds/ae/bd716604cb49.vb", 265, 33023, 52907, 19110, 28426, "5d1182e593d655cfd16652cbe531fc6d37c3412f", 0.14258287847042084, 0.14258287847042084, true]]],
-  ["AO", "AbeStart", "hum", "MONK", [0], [[90, null]], [["sounds/ao/689dc036b3ed.vb", 256, 48639, 57328, 88200, 419042, "152eb9d0d48d1fb729db9dec9b3b92bcfb619241", 0.5021055825054646, 0.5021055825054646, true]]],
-];
 
-test("soundmix: a press plays each sound of the catalogue in every bank that keys it as the voice law has the call it rolls, its bus at the card's level, as a digest of a line a press", () => {
-  const lines = pressLines(pub("soundcards.json"));
-  const digest = (held) => createHash("sha1").update(held.join("\n")).digest("hex");
-  assert.equal(digest(lines.map(scheduleOf)), SCHEDULED, "the schedules of the presses");
-  assert.equal(digest(lines), PRESSED, "the presses with each voice drawn");
-  for (const press of PRESSES) assert.ok(lines.includes(JSON.stringify(press)), press.join(" "));
+// [game, type, id, the banks a press is the same in, the dice, what each call asks, its voices], and
+// [a voice drawn: its body, pitch, envelope words, key-off and frames, the digest of them]
+test("soundmix: a press plays each sound of the catalogue in every bank that keys it as the voice law has the call it rolls, its bus at the card's level, a line a press and a line a voice drawn, the model's file leaving none out", () => {
+  const made = new Map(
+    RUNS.pressed.flatMap(([game, type, id, banks, dice, ...press]) =>
+      banks.map((bank) => [JSON.stringify([game, type, id, bank, dice]), press]),
+    ),
+  );
+  assert.equal(
+    made.size,
+    RUNS.pressed.reduce((count, [, , , banks]) => count + banks.length, 0),
+  );
+  const drawn = new Map();
+  let presses = 0;
+  for (const [game, type, id, bank, dice, asked, voiced] of pressLines(pub("soundcards.json"))) {
+    const where = JSON.stringify([game, type, id, bank, dice]);
+    assert.deepEqual([asked, voiced.map(scheduled)], made.get(where), where);
+    for (const line of voiced) drawn.set(JSON.stringify(line.slice(0, 6)), line[6]);
+    presses++;
+  }
+  assert.equal(presses, made.size);
+  assert.deepEqual(
+    drawn,
+    new Map(RUNS.drawn.map((line) => [JSON.stringify(line.slice(0, 6)), line[6]])),
+  );
   // a tone panned off the middle, which no shipped tone is, keeps its two sides apart in a press
   const row = INDEXES.AO.sounds.RedTick;
   const [tone] = tones(row, BANKS.AO.E1SNDFX);
@@ -507,23 +506,20 @@ test("soundmix: a sound the catalogue says the game makes as it makes another pr
   ]);
 });
 
+// [a call held, re-keyed or made some ticks into its moment, its voices as a press's line tells each]
 test("soundmix: a press keys a held call's voices off at its hold and a re-keyed one's at its interval, starts a call's made frames into its moment that many in, each voice drawn at its own pitch with its envelope as far as it sounds", () => {
   const sounds = INDEXES.AO,
     bank = BANKS.AO.E1SNDFX;
-  const held = { routine: "plain", effect: "HintFly", volume: 30, pitch: 0, hold: 300 };
-  const [voice] = pressVoices({ sounds, bank, calls: [held] }, rolls([0])).voices;
-  const [rekeyed] = pressVoices(
-    { sounds, bank, calls: [{ ...held, hold: undefined, rekey: 5 }] },
-    rolls([0]),
-  ).voices;
-  const [plain] = pressVoices(
-    { sounds, bank, calls: [{ ...held, hold: undefined, tick: 4 }] },
-    rolls([0]),
-  ).voices;
-  assert.deepEqual(
-    [voice.off, rekeyed.off, plain.off, voice.rate, plain.start, voice.start ?? null],
-    [441000, 7350, null, 1, 5880, null],
-  );
+  const [[voice], [rekeyed]] = RUNS.held.map(([call, voiced]) => {
+    const { voices: started } = pressVoices({ sounds, bank, calls: [call] }, rolls([0]));
+    assert.deepEqual(
+      started.map((v) => scheduled(told(v))),
+      voiced,
+      JSON.stringify(call),
+    );
+    return started;
+  });
+  assert.equal(voice.rate, 1);
   const bytes = bytesOf(voice.file);
   const { pitch, adsr1, adsr2, off } = rekeyed;
   assert.deepEqual(
@@ -532,10 +528,11 @@ test("soundmix: a press keys a held call's voices off at its hold and a re-keyed
   );
   assert.equal(pressFrames(voice, bytes).length, lasting(bytes, pitch, adsr1, adsr2));
   // a body that goes round, which only a key-off ends
-  const round = new Uint8Array([0, 6, ...new Array(14).fill(0), 0, 3, ...new Array(14).fill(0)]);
-  const looped = { ...voice, pitch: 0x1000, off: null };
+  const { body, pitch: at, off: keyed, frames } = RUNS.looped;
+  const round = new Uint8Array(Buffer.from(body, "hex"));
+  const looped = { ...voice, pitch: at, off: null };
   assert.throws(() => pressFrames(looped, round), /never ends/);
-  assert.equal(pressFrames({ ...looped, off: 1470 }, round).length, 1484);
+  assert.equal(pressFrames({ ...looped, off: keyed }, round).length, frames);
   // the longest hold a card may carry, keyed off on every shipped tone that goes round, dies away
   // within the minute a voice is followed for
   const looping = Object.values(BANKS).flatMap((files) =>
@@ -663,47 +660,32 @@ test("soundmix: a press of a sound at a record's field takes the default a card 
   const hum = { call: "f@8", routine: "voice", word: 3, effect: "HintFly", volume: 127 };
   const pitch = { field: "voice_pitch", else: 222 };
   const entry = { id: "hums", label: "Hums", group: "Humming", calls: [{ ...hum, pitch }] };
-  const lines = pressLines({ AO: { HintFly: { sounds: [entry] } } }).map(JSON.parse);
+  const lines = [...pressLines({ AO: { HintFly: { sounds: [entry] } } })];
   assert.ok(lines.length);
   for (const line of lines) assert.deepEqual(line[5], [[127, 222]], line[3]);
 });
 
-// sequences made up, played in Oddysee's Stock Yards bank: a note of four tones, two of one tone
-// sharing a body, one keyed off in the blank it is keyed in, one of a body that goes round and a burst
-// of 26 more that fills the pool, keyed off a blank after its last, then two more once the pool has let
-// its voices go; a loop of two notes; and the burst keyed off in the blank its last note took a
-// sounding voice's place in
-const TUNES = {
-  tune: "705145530000000101e007a120040200c00200c10400c20900c30d00c40c00903c641091247010912570109227500092270010933c7f1094285a0494295b04942a5c04942c5d0494285e0494295f04942a6004942c61049428620494296304942a6404942c65049428660494296704942a6804942c690494286a0494296b04942a6c04942c6d0494286e0494296f04942a7004942c71049428720494297310903c00009124000091250000933c00029428000294290002942a0002942c00029428000294290002942a0002942c00029428000294290002942a0002942c00029428000294290002942a0002942c00029428000294290002942a0002942c00029428000294290002942a0002942c000294280002942900836091246410912664409124000091260000ff2f0000",
-  loop: "705145530000000101e007a120040200c10400912464289124000091265a2891260000ff2f0000",
-  refused:
-    "705145530000000101e007a120040200c00200c10400c20900c30d00c40c00903c641091247010912570109227500092270010933c7f1094285a0494295b04942a5c04942c5d0494285e0494295f04942a6004942c61049428620494296304942a6404942c65049428660494296704942a6804942c690494286a0494296b04942a6c04942c6d0494286e0494296f04942a7004942c71049428720494297304903c00009124000091250000933c00029428000294290002942a0002942c00029428000294290002942a0002942c00029428000294290002942a0002942c00029428000294290002942a0002942c00029428000294290002942a0002942c00029428000294290002942a0002942c000294280002942900836091246410912664409124000091260000ff2f0000",
-};
-// [how many voices a press of each plays, the digest of a line a voice]
-const SEQUENCED = {
-  tune: [35, "10aa9d4e32e581783afdd02685b5d7a9cfc91a39"],
-  loop: [13, "839a639c42f36bcce33afaebfab65f3b73cb10f5"],
-};
+// sequences the model's file makes up, played in Oddysee's Stock Yards bank
+const TUNES = RUNS.tunes;
 
+// [a sequence, then a voice of its press: body, pitch, sides, words, send, start, key-off, cut, frames]
 test("soundmix: a press of a sequence keys each tone of each note in the place a pool of its own gives it at the blank the sequencer keys it at, keyed off at its note's key-off or the sequence's and cut where a later tone takes its place, as the console does", () => {
   const bank = BANKS.AO.E1SNDFX;
   const held = new Map(bank.tones.map(({ file }) => [file, bytesOf(file)]));
   const played = (name, call) =>
-    pressSequence(INDEXES.AO, bank, Buffer.from(TUNES[name], "hex"), call, held).map((v) =>
-      JSON.stringify([...Object.values(v), pressFrames(v, held.get(v.file)).length]),
+    pressSequence(INDEXES.AO, bank, Buffer.from(TUNES[name], "hex"), call, held).map((v) => [
+      name,
+      ...Object.values(v),
+      pressFrames(v, held.get(v.file)).length,
+    ]);
+  for (const [name, call] of RUNS.sequences)
+    assert.deepEqual(
+      played(name, call),
+      RUNS.sequenced.filter(([of]) => of === name),
+      name,
     );
-  for (const [name, call] of [
-    ["tune", { sides: [127, 127], repeat: 1 }],
-    ["loop", { sides: [5, 200], repeat: 0, hold: 15 }],
-  ]) {
-    const lines = played(name, call);
-    const sha = createHash("sha1").update(lines.join("\n")).digest("hex");
-    assert.deepEqual([lines.length, sha], SEQUENCED[name], name);
-  }
-  assert.throws(
-    () => played("refused", { sides: [127, 127], repeat: 1 }),
-    /a note keyed off in the blank it took a sounding voice's place in/,
-  );
+  const { tune, call, why } = RUNS.refused;
+  assert.throws(() => played(tune, call), new RegExp(why));
 });
 
 test("soundmix: a press refuses a sequence played past the minute it follows a sequence through, and plays one stopped at its end", () => {

@@ -1,6 +1,5 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import {
   pressed,
@@ -20,60 +19,17 @@ const bytesOf = (file) =>
 const MINUTE = 60 * HERTZ;
 const TICK = HERTZ / LOGIC_FPS;
 
-// a bank made up for the rules of a press's pool that no shipped bank shows, a sequence a rule: the
-// bodies, [blocks, whether it goes round]; a plain tone and each tone's body and what sets it apart
-// from the plain one; the tones each program and note keys, a tone and how many of it; and each
-// sequence's events, [the blank of the chunk's, the channel, what, its byte], 16 ticks a blank
-// prettier-ignore
+// the model's runs over a bank made up, a file tools/press_trace.py writes
+const RUNS = JSON.parse(
+  readFileSync(new URL("../fixtures/press-edges-runs.json", import.meta.url), "utf8"),
+);
+// the bank made up for the rules of a press's pool that no shipped bank shows, a sequence a rule
 const MADE = {
-  "bodies": {
-    "short": [4, false],
-    "round": [4, true],
-    "long": [105, false],
-    "fit": [56, false]
-  },
-  "plain": {"priority": 0, "mode": 0, "volume": 127, "pan": 64, "centre": 60, "shift": 0, "adsr1": 15, "adsr2": 8138},
-  "tones": {
-    "holder": ["round", {"priority": 40}],
-    "filler": ["round", {"priority": 50}],
-    "low": ["short", {"priority": 20}],
-    "high": ["short", {"priority": 30}],
-    "brief": ["short", {"priority": 30}],
-    "ending": ["long", {"priority": 60, "adsr2": 8148}],
-    "fitted": ["fit", {"priority": 60, "adsr2": 8148}],
-    "taker": ["short", {"priority": 45}],
-    "falling": ["round", {"priority": 30, "adsr1": 16}],
-    "rising": ["round", {"priority": 30, "adsr1": 12815, "adsr2": 8128}],
-    "chooser": ["short", {"priority": 35}]
-  },
-  "keys": {
-    "0/60": [["holder", 22]],
-    "1/60": [["filler", 1]],
-    "2/60": [["low", 1], ["high", 1]],
-    "3/60": [["brief", 1]],
-    "4/60": [["brief", 1]],
-    "5/60": [["ending", 1]],
-    "6/60": [["taker", 1]],
-    "7/61": [["fitted", 1]],
-    "8/60": [["falling", 1]],
-    "9/60": [["rising", 1]],
-    "10/60": [["chooser", 1]]
-  },
-  "sequences": {
-    "cut": [[0, 0, "program", 0], [0, 1, "program", 1], [0, 2, "program", 2], [0, 0, "on", 60], [0, 1, "on", 60], [2, 2, "on", 60], [3, 2, "off", 60], [5, 0, "off", 60]],
-    "unkeyed": [[0, 0, "program", 0], [0, 1, "program", 1], [0, 2, "program", 3], [0, 3, "program", 4], [0, 0, "on", 60], [0, 1, "on", 60], [2, 2, "on", 60], [3, 2, "off", 60], [10, 3, "on", 60], [10, 3, "off", 60], [12, 3, "on", 60], [14, 3, "off", 60], [16, 0, "off", 60]],
-    "late": [[0, 0, "program", 0], [0, 1, "program", 1], [0, 2, "program", 5], [0, 3, "program", 6], [0, 0, "on", 60], [0, 1, "on", 60], [2, 2, "on", 60], [3, 2, "off", 60], [6, 3, "on", 60], [7, 3, "off", 60], [9, 0, "off", 60]],
-    "end": [[0, 0, "program", 0], [0, 1, "program", 1], [0, 2, "program", 7], [0, 3, "program", 6], [0, 0, "on", 60], [0, 1, "on", 60], [2, 2, "on", 61], [3, 2, "off", 61], [5, 3, "on", 60], [6, 3, "off", 60], [8, 0, "off", 60]],
-    "release": [[0, 0, "program", 0], [0, 2, "program", 8], [0, 3, "program", 9], [0, 4, "program", 10], [0, 0, "on", 60], [2, 2, "on", 60], [2, 3, "on", 60], [3, 2, "off", 60], [4, 4, "on", 60], [5, 4, "off", 60], [7, 0, "off", 60]]
-  }
-};
-// [how many voices a press of each plays, the digest of a line a voice]
-const EDGED = {
-  cut: [24, "8d5b206025470b30d87a6780519645dc7f3e8983"],
-  unkeyed: [25, "04abcec6474d884cd72a3d553feef77201a5c5e5"],
-  late: [25, "daf7c4cf7b26984a65a5fa2b86e569ac9c4d7945"],
-  end: [25, "dae0ad8d78a67befae3d6117d21cd03de8e500c2"],
-  release: [25, "ab7c6a847325b2bec0196305682f77ef9004a680"],
+  bodies: Object.fromEntries(RUNS.bodies.map(([name, ...body]) => [name, body])),
+  plain: RUNS.plain,
+  tones: Object.fromEntries(RUNS.tones.map(([name, ...tone]) => [name, tone])),
+  keys: Object.fromEntries(RUNS.keys),
+  sequences: Object.fromEntries(RUNS.sequences),
 };
 
 const vlq = (n) => {
@@ -103,6 +59,7 @@ const madeChunk = (events) =>
     ...[0xff, 0x2f, 0, 0],
   ]);
 
+// [a sequence, then a voice of its press: body, pitch, sides, words, send, start, key-off, cut, frames]
 test("soundmix: in a press of a sequence a tone cut where it is keyed is left out, a note never keyed on leaves the voice it would have taken uncut for the next tone of its place to cut, and a place is told free or taken by the level the SPU reports a blank behind, to its body's end and from its key-off's two frames", () => {
   const names = Object.keys(MADE.tones);
   const bank = {
@@ -121,12 +78,16 @@ test("soundmix: in a press of a sequence a tone cut where it is keyed is left ou
     Object.entries(MADE.bodies).map(([name, body]) => [`made/${name}.vb`, madeBody(body)]),
   );
   for (const [name, events] of Object.entries(MADE.sequences)) {
-    const call = { sides: [127, 127], repeat: 1 };
-    const lines = pressSequence(INDEXES.AO, bank, madeChunk(events), call, held).map((v) =>
-      JSON.stringify([...Object.values(v), pressFrames(v, held.get(v.file)).length]),
+    const lines = pressSequence(INDEXES.AO, bank, madeChunk(events), RUNS.call, held).map((v) => [
+      name,
+      ...Object.values(v),
+      pressFrames(v, held.get(v.file)).length,
+    ]);
+    assert.deepEqual(
+      lines,
+      RUNS.edged.filter(([of]) => of === name),
+      name,
     );
-    const sha = createHash("sha1").update(lines.join("\n")).digest("hex");
-    assert.deepEqual([lines.length, sha], EDGED[name], name);
   }
 });
 
