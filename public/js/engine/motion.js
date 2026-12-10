@@ -188,6 +188,7 @@ function freshState(r, set, gen) {
     sounds: [],
     seed: cy.seed,
     seed2: cy.seed,
+    voice: cy.seed,
     dice: set.dice,
     sw: {},
   };

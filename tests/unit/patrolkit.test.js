@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolveRecord } from "../../public/js/engine/motion.js";
-import { randomRange } from "../../public/js/engine/patrolkit.js";
+import { randomRange, voiced } from "../../public/js/engine/patrolkit.js";
 import {
   PATROL_ANIMS,
   ROAMER_ANIMS,
@@ -26,6 +26,15 @@ test("roll: a span past a byte takes two bytes, read as one signed number whose 
     const got = randomRange(st, () => st.dice[st.seed++ & 255], low, high);
     assert.deepEqual([got, st.seed], [rolled, moved], `${low}..${high} on ${taken}`);
   }
+});
+
+test("roll: a brain's sounds roll the dice at a cursor of their own, which moves no roll of the brain's", () => {
+  const st = { seed: 7, voice: 254, dice: Array.from({ length: 256 }, (_, at) => (at * 37) & 255) };
+  const rnd = voiced(st);
+  assert.deepEqual([rnd(), rnd(), rnd()], [st.dice[254], st.dice[255], st.dice[0]]);
+  assert.deepEqual([st.seed, st.voice], [7, 257]);
+  assert.equal(randomRange(st, voiced(st), -127, 127), -127 + (st.dice[1] % 255));
+  assert.equal(st.seed, 7);
 });
 
 const trail = (r, set, from, to, step = 1) => {

@@ -45,6 +45,9 @@ export function sound(st, rnd, stated, own) {
   play(st, rnd, effect, loud, ...[pitch].flat());
 }
 
+// the dice a brain rolls its sounds on, at a cursor of their own
+export const voiced = (st) => () => st.dice[st.voice++ & 255];
+
 // a fresh game's switches: id 1 reads on, nothing else does until a device
 // writes it, and id 0 reads off whatever was written
 export const switchGet = (st, id) => (id === 1 ? 1 : id === 0 ? 0 : (st.sw[id] ?? 0));
