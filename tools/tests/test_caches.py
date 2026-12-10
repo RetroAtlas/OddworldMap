@@ -1,5 +1,5 @@
-"""Tests for the committed caches and the pins: the schema, pathdata, enum and
-effects caches against a fresh parse of the pinned checkout, which skip where
+"""Tests for the committed caches and the pins: the schema, pathdata, enum,
+effects and calls caches against a fresh parse of the pinned checkout, which skip where
 no checkout is found beside the repo or at $ODDWORLD_DECOMP (CI points it at a
 clone of the pin) and fail where the variable names a path that holds none, the
 collision links at their hand-written offsets, and the docs naming the pins."""
@@ -13,7 +13,7 @@ from unittest import mock
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 
-from oddmap import games, image, schema, sound  # noqa: E402
+from oddmap import games, image, pccalls, schema, sound  # noqa: E402
 from oddmap.paths import AO_COMMIT, DECOMP_COMMIT, HERE, NUGGET_COMMIT, SITE  # noqa: E402
 from decomp_checkout import needs_decomp, stale  # noqa: E402
 
@@ -130,6 +130,18 @@ class EffectsCache(unittest.TestCase):
             self.assertEqual(
                 cache.read_text(),
                 json.dumps(sound.parse_effects(game_key), indent=1),
+                stale(cache.name),
+            )
+
+
+class CallsCache(unittest.TestCase):
+    @needs_decomp
+    def test_the_committed_cache_matches_a_fresh_parse(self):
+        for game_key in ("AO", "AE"):
+            cache = HERE / "data" / games.GAMES[game_key]["pccalls_cache"]
+            self.assertEqual(
+                cache.read_text(),
+                json.dumps(pccalls.parse_calls(game_key), indent=1),
                 stale(cache.name),
             )
 
