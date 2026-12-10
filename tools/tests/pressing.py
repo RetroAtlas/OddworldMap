@@ -7,7 +7,7 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 
 import voice_trace  # noqa: E402
-from literals import LONGEST  # noqa: E402
+from spu_trace import LONGEST  # noqa: E402
 from oddmap import sequencer, spu, voice  # noqa: E402
 from oddmap.sound import Effect  # noqa: E402
 
@@ -26,7 +26,7 @@ def s16(value):
 def lasting(data, pitch, adsr1, adsr2, off=None):
     """the frames a voice of a body sounds at a pitch, keyed off at a frame or never: to its body's end or to
     the first frame its level is none at after it has sounded, none for a voice that does neither within the
-    minute a voice is followed for; the frames as the literals' frame-by-frame walk counts them, read off the
+    minute a voice is followed for; the frames as the SPU's trace counts them a frame at a time, read off the
     steps the model's envelope runs"""
     form = spu.shape(data)
     end = None if form.repeat else spu.ends(spu.SAMPLES * (form.end + 1), pitch)

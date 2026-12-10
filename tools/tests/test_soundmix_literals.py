@@ -17,7 +17,8 @@ import lcd_trace  # noqa: E402
 import pressing  # noqa: E402
 import reverb_trace  # noqa: E402
 import voice_trace  # noqa: E402
-from literals import LONGEST, Literals, digest, js, lasting, tones  # noqa: E402
+from literals import Literals, digest, js, tones  # noqa: E402
+from spu_trace import LONGEST, lasting  # noqa: E402
 from oddmap import sequencer, sounds, spu, voice  # noqa: E402
 from oddmap.fixed import s16  # noqa: E402
 from oddmap.paths import ROOT  # noqa: E402
