@@ -29,7 +29,7 @@ Item-specific reasoning and cross-references stay inside this folder. An item ma
 **Next up**:
 
 - [114. The disc checks run as one](item-114-disc-checks-run-as-one.md): the driver and its record of what ran first, over the base discs, then the census held to the pinned decomp's calls.
-- [105. Purge the edge's copies of the code after each deploy](item-105-purge-edge-at-deploy.md): the zone id and a purge token as secrets, then the step and one deploy watched.
+- [105. Purge the edge's copies of the code after each deploy](item-105-purge-edge-at-deploy.md): the step is in the deploy job; the zone id and a purge token as secrets, then one deploy watched.
 - [109. Sound effects on the live map](item-109-sound-effects.md): its two slices heard beside the game, `SOUND_GAIN` standing at 1, and the map's sound beside a press heard; what follows them on the live map planned once every sound is on demand, with a first class's cost measured.
 
 **Field system:** every gameplay object carries its full field archive, each value transform is write-once and collision-safe and keyed by the field's game type, enum values are generated straight from the decomp, and per-object default visibility is curated. A bare-int field carries the unit it is measured in ([28](item-028-readable-units.md)). The one open branch is upstream label fixes ([29](item-029-decomp-label-sweep.md), ongoing).
@@ -49,7 +49,7 @@ Item-specific reasoning and cross-references stay inside this folder. An item ma
 
 ## Code and build
 
-- [**105.** Purge the edge's copies of the code after each deploy](item-105-purge-edge-at-deploy.md): Cloudflare keeps the modules and the partials for the origin's 600 s, so a deploy is seen as a mix of two until every file has expired, which broke the live page twice in one day; one step after the Pages deploy purges the `.js` and `.css` files by URL, skipped without the two secrets, the artwork left where it is. _Small; needs the zone id and a purge token as secrets._
+- [**105.** Purge the edge's copies of the code after each deploy](item-105-purge-edge-at-deploy.md): Cloudflare keeps the modules and the partials for the origin's 600 s, so a deploy is seen as a mix of two until every file has expired, which broke the live page twice in one day; one step after the Pages deploy purges the `.js` and `.css` files by URL, skipped without the two secrets, the artwork left where it is. _The step is in; needs the zone id and a purge token as secrets, and one deploy watched._
 - [**114.** The disc checks run as one](item-114-disc-checks-run-as-one.md): the checks that run a disc's own code beside the models, the census and the emit are run by hand, one tool and one set of discs at a time, so a check a commit breaks stays broken unseen, and no test holds a row of the census to anything but the census; one driver over every check and the discs it finds, with what ran written down, and one test of the census's rows of numbers against the pinned decomp's calls. _Small each; a disc machine for the driver._
 
 ## Moonshot

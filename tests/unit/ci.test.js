@@ -38,3 +38,18 @@ test("every job of the workflow is bounded in time", () => {
   for (const job of jobs)
     assert.match(job, /^ {4}timeout-minutes: [1-9]\d*$/m, `${job.split(":")[0]} has no bound`);
 });
+
+test("the deploy ends by purging the edge's copies of the code, a refused purge failing no deploy", () => {
+  const steps = workflow
+    .split(/^ {2}deploy:$/m)[1]
+    .split(/^ {6}- /m)
+    .slice(1);
+  const live = steps.findIndex((step) => /^uses: actions\/deploy-pages@/.test(step));
+  assert.equal(live, steps.length - 2, "the purge is the one step after the deployment");
+  const purge = steps.at(-1);
+  assert.match(purge, /^ {8}run: python3 tools\/purge_edge\.py$/m);
+  assert.match(purge, /^ {8}continue-on-error: true$/m);
+  for (const secret of ["CF_ZONE_ID", "CF_PURGE_TOKEN"])
+    assert.match(purge, new RegExp(`^ {10}${secret}: \\$\\{\\{ secrets\\.${secret} \\}\\}$`, "m"));
+  assert.match(read("tools/purge_edge.py"), /CF_ZONE_ID/);
+});

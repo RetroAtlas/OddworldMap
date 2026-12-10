@@ -82,3 +82,10 @@ jobs:
           path: "public"
       - uses: actions/deploy-pages@v5
         id: deployment
+      - name: Purge the edge's copies of the code
+        # the deploy is live by now: a refused purge fails this step and no deploy
+        continue-on-error: true
+        env:
+          CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
+          CF_PURGE_TOKEN: ${{ secrets.CF_PURGE_TOKEN }}
+        run: python3 tools/purge_edge.py

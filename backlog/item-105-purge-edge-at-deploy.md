@@ -1,6 +1,6 @@
 # 105. Purge the edge's copies of the code after each deploy
 
-**Status:** open · the step is written to skip until the zone id and a purge token are repository secrets · **Effort:** small: one step in the deploy job, two secrets, one deploy watched · **Where:** `.github/workflows/ci.yml`, the Cloudflare dashboard for the token and the zone id, the repository's secrets · **Filed:** 2026-11-11, from the two deploys of 2026-11-10 that left visitors a page half from each deploy, and two reviews of [104](item-104-stylesheet-partials.md) that asked for the purge
+**Status:** open · the step is in the deploy job and skips until the zone id and a purge token are repository secrets; the first deploy with them is still to watch · **Effort:** small: one step in the deploy job, two secrets, one deploy watched · **Where:** `.github/workflows/ci.yml`, `tools/purge_edge.py`, the Cloudflare dashboard for the token and the zone id, the repository's secrets · **Filed:** 2026-11-11, from the two deploys of 2026-11-10 that left visitors a page half from each deploy, and two reviews of [104](item-104-stylesheet-partials.md) that asked for the purge
 
 ## What and why
 
