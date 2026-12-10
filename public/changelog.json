@@ -3,6 +3,12 @@
   {
    "date": "2026-12-10",
    "tag": "new",
+   "title": "Sligs can be heard walking",
+   "detail": "With \"Sound effects\" on in Settings, a Slig on patrol sounds each step of its walk and of its turn, in both games, on the screen you are looking at. A Slig patrolling in the background stays silent for now."
+  },
+  {
+   "date": "2026-12-10",
+   "tag": "new",
    "title": "Mudokons can be heard chiselling",
    "detail": "In Exoddus, with \"Sound effects\" on in Settings, a Mudokon chiselling at the rock sounds each stroke as its sparks fly, each a little higher or lower than the last. Those working in the background are quieter, as on the PlayStation."
   },

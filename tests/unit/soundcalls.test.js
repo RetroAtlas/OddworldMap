@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 import { BRAINS, SOUNDS } from "../../public/js/engine/brains.js";
 import { ASKS, resolveSounds } from "../../public/js/engine/motion.js";
 import { armFieldData } from "../../public/js/model/fields.js";
@@ -43,15 +44,24 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
     assert.ok(by in BRAINS !== by in ASKS, `${by} is a brain or a cycle that asks`);
     for (const [name, s] of Object.entries(held)) {
       const where = `${by} ${name}`;
-      const { game, object, routine, effect, before = [], volume, pitch, half = true, ...rest } = s;
+      const { game, object, routine, effect, before = [], volume, pitch, half = true, ...more } = s;
+      const { word, left, right, ...rest } = more;
       assert.deepEqual([rest, half], [{}, true], where);
-      assert.ok(GAMES.includes(game) && ROUTINES.includes(routine), where);
+      assert.ok(GAMES.includes(game), where);
       assert.ok(
         data[game].levels.some((l) => l.paths.some((p) => p.tlvs.some((t) => t.name === object))),
         where,
       );
-      assert.ok(effect in calls[game].effects && soundId(effect)?.kind === "row", where);
-      assert.ok(before.every(ends) && volume !== undefined && given(volume) && given(pitch), where);
+      if (word === undefined) {
+        assert.ok(ROUTINES.includes(routine) && isDeepStrictEqual(more, {}), where);
+        assert.ok(effect in calls[game].effects && soundId(effect)?.kind === "row", where);
+        assert.ok(volume !== undefined && given(volume), where);
+      } else {
+        // a call of a class's routine: its word's row of the class's table, at the two sides it is played at
+        assert.ok(calls[game].classes[routine]?.[word] && effect === `${routine}/${word}`, where);
+        assert.ok([left, right].every(Number.isInteger) && volume === undefined, where);
+      }
+      assert.ok(before.every(ends) && given(pitch), where);
       // a record with no brain has no dice, and no brain to give a pitch
       if (by in ASKS) assert.ok(!before.length && [volume, pitch].every(Number.isInteger), where);
     }
@@ -73,8 +83,8 @@ const UNBUILT = {
 };
 // the records that sound, by game and type
 const SOUNDING = {
-  AO: { HintFly: 28, UXB: 16, Mine: 152, MotionDetector: 12, LCDScreen: 25, Mudokon: 99 },
-  AE: { UXB: 62, Mine: 233, MotionDetector: 18, LCD: 60, Mudokon: 326 },
+  AO: { HintFly: 28, UXB: 16, Mine: 152, MotionDetector: 12, LCDScreen: 25, Mudokon: 99, Slig: 95 },
+  AE: { UXB: 62, Mine: 233, MotionDetector: 18, LCD: 60, Mudokon: 326, Slig: 206 },
 };
 
 test("soundcalls: the next screens' loops are one call of each game's that the Slig owns, started for types its map places, and its bomb's turn the census's remainder by two of the count it steps, the two in the order the count takes them", () => {
@@ -170,7 +180,7 @@ test("soundcalls: every statement is some shipped record's", () => {
   }
 });
 
-test("soundcalls: a shipped record's asking of a call handed its object's scale says half where the record stands at half scale, and nowhere else", () => {
+test("soundcalls: a shipped record's asking of a call handed its object's scale says half where the record stands at half scale, and nowhere else, and a record at half scale whose brain states none at half asks for none", () => {
   const asked = {};
   for (const g of GAMES) {
     const { effects, calls: rows } = calls[g];
@@ -185,20 +195,25 @@ test("soundcalls: a shipped record's asking of a call handed its object's scale 
             if (!own.length) continue;
             const where = `${g} ${t.name} at ${r.scale}`;
             asked[where] = (asked[where] ?? 0) + 1;
+            const silent = r.scale < 1 && !own.some((s) => s.half);
             for (let T = 1; T <= SPAN; T++)
               for (const shot of resolveSounds(r, sheets[g], T)?.shots ?? [])
                 if (own.some((s) => s.effect === shot.effect))
-                  assert.equal(
-                    shot.half ?? false,
-                    r.scale < 1,
+                  assert.deepEqual(
+                    [shot.half ?? false, silent],
+                    [r.scale < 1, false],
                     `${where}, ${lvl.short} P${path.id} at ${T}`,
                   );
           }
   }
   assert.deepEqual(asked, {
+    "AO Slig at 1": 76,
+    "AO Slig at 0.5": 19,
     "AE MotionDetector at 1": 18,
     "AE Mudokon at 1": 96,
     "AE Mudokon at 0.5": 22,
+    "AE Slig at 1": 117,
+    "AE Slig at 0.5": 89,
   });
 });
 
@@ -236,7 +251,9 @@ const gives = (held, v) => {
 const makes = (s, shot) =>
   s.effect === shot.effect &&
   (s.half ?? false) === (shot.half ?? false) &&
-  gives(s.volume, shot.volume) &&
+  (s.left === undefined
+    ? gives(s.volume, shot.volume)
+    : shot.volume === undefined && isDeepStrictEqual(shot.sides, [s.left, s.right])) &&
   (s.pitch === undefined ||
     ([s.pitch].flat().some(Boolean) ? gives(s.pitch, shot.pitch) : shot.pitch === null));
 

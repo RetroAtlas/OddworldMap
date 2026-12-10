@@ -180,6 +180,16 @@ test("soundmix: an asking made for an object at half scale is voiced at what its
   assert.notDeepEqual(RUNS.halved, RUNS.ticked.slice(0, RUNS.halved.length));
 });
 
+test("soundmix: an asking at two sides is voiced by the player at two sides, in its path's bank", () => {
+  const record = {};
+  for (const [game, effect, bank, sides, started] of RUNS.sided)
+    assert.deepEqual(
+      voices([{ record, effect, tick: 1, pitch: null, sides }], INDEXES[game], BANKS[game][bank]),
+      voiced(record, started),
+      `${game} ${effect} ${bank}`,
+    );
+});
+
 test("soundmix: a swarm whose level's bank keys nothing of the row asks all the same, and is silence", () => {
   resetScene();
   const [short, id, at, bank, through, askings, started] = ESCAPE;
@@ -274,7 +284,8 @@ test("soundmix: what records of a game's types ask for is what the brains and cy
     "RedTick",
     "MenuNavigation",
   ]);
-  assert.deepEqual(stated("AO", new Set(["LCD", "Slig", "Door"])), []);
+  assert.deepEqual(stated("AO", new Set(["Slig"])), ["sligmove/2", "sligmove/1"]);
+  assert.deepEqual(stated("AO", new Set(["LCD", "Lever", "Door"])), []);
 });
 
 test("soundmix: a path asks for its bank's file only where a sound its records state keys there, and once it is in for the bodies it plays of those sounds", () => {

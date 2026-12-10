@@ -1,6 +1,7 @@
 import {
   BRAINS,
   MOTIONS,
+  SOUNDS,
   SPAWN_FRAME,
   STARTS,
   enemyStopper,
@@ -9,7 +10,9 @@ import {
   place,
   randomRange,
   scaleOf,
+  sound,
   standOn,
+  voiced,
   wall,
 } from "./patrolkit.js";
 
@@ -74,6 +77,28 @@ function sligWaitOrWalk(st, now, rnd) {
   else sligWalking(st, now, rnd);
 }
 
+// a Slig's step and its turn, at the two sides its class's routine hands the player on its own screen
+const moved = (game, word, side) => ({
+  game,
+  object: "Slig",
+  routine: "sligmove",
+  word,
+  effect: `sligmove/${word}`,
+  left: side,
+  right: side,
+  pitch: 0,
+});
+SOUNDS.slig = {
+  "AO step": moved("AO", 2, 60),
+  "AO turn": moved("AO", 1, 50),
+  "AE step": moved("AE", 2, 55),
+  "AE turn": moved("AE", 1, 35),
+};
+// a Slig at half scale is handed other sides, which no statement here gives, and says nothing
+function stepped(st, what) {
+  if (scaleOf(st) === 1) sound(st, voiced(st), SOUNDS.slig[`${st.w.game} ${what}`]);
+}
+
 STARTS.slig = (st) => {
   standOn(st, st.w.spawn.x, st.w.spawn.y, 24);
   st.zone = st.p.zone;
@@ -133,6 +158,7 @@ Object.assign(MOTIONS, {
       sligToStand(st, now, rnd);
       return;
     }
+    if (frame === 5 || frame === 14) stepped(st, "step");
     if (frame === 11) {
       if (wall(st, (ao ? 35 : 45) * scaleOf(st), (st.flip ? -g : g) * 2.5))
         st.cur = "Slig_WalkToStand";
@@ -144,6 +170,7 @@ Object.assign(MOTIONS, {
     if (last) sligMainMovement(st, now, rnd);
   },
   Slig_TurnAroundStanding(st, last, frame, rnd, now) {
+    stepped(st, "turn");
     if (last) {
       st.flip = !st.flip;
       sligToStand(st, now, rnd);

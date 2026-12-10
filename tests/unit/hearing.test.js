@@ -55,6 +55,13 @@ test("hearing: an asking made for an object at half scale is handed on as one, o
   assert.deepEqual(heardAs({ ...shot, half: false }, 7, 7), { volume: 0 });
 });
 
+test("hearing: an asking at two sides is handed on at them, on its own screen alone", () => {
+  const shot = { effect: "sligmove/2", tick: 3, pitch: null, sides: [60, 55] };
+  assert.deepEqual(heardAs(shot, 7, 7), { sides: [60, 55] });
+  assert.deepEqual(heardAs({ ...shot, half: true }, 7, 7), { sides: [60, 55], half: true });
+  assert.equal(heardAs(shot, 7, 8), null);
+});
+
 // every effect a brain or a cycle states
 const STATED = new Set(
   Object.values(SOUNDS).flatMap((held) => Object.values(held).map((s) => s.effect)),

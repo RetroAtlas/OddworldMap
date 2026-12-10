@@ -41,7 +41,8 @@ SWARMS = (("E1", 1, 44, "E1SNDFX", 20), ("D7", 11, 113, "D2ENDER", 20))
 # an LCD screen: its game, level, path, place and camera, and the tick it is heard through
 SCREENS = (("AO", "R1", 15, 3, "R1P15C01", 60), ("AE", "MI", 1, 19, "MIP01C09", 100))
 # the sounds that can be heard
-HEARD = ("Chisel", "Clean1", "Clean2", "GreenTick", "HintFly", "LCDScreen", "MenuNavigation", "RedTick")
+HEARD = ("Chisel", "Clean1", "Clean2", "GreenTick", "HintFly", "LCDScreen", "MenuNavigation", "RedTick",
+         "sligmove/1", "sligmove/2")
 # an asking: its game, its sound, a bank and its volume; the hum where a bank plays another body or other words
 OWN = (("AO", "HintFly", "MLSNDFX", 30), ("AO", "HintFly", "D1SNDFX", 30))
 LAWS = (("AE", "RedTick", "MINES", 35), ("AO", "RedTick", "RFSNDFX", 35))        # one asking under each game's law
@@ -53,6 +54,9 @@ TICKED = (
     ("AE", "RedTick", "BAENDER", 35), ("AE", "GreenTick", "NECRUM", 35), ("AE", "LCDScreen", "MINES", 0),
     ("AE", "MenuNavigation", "BWENDER", 0), ("AE", "Clean1", "BARRACKS", 0), ("AE", "Clean2", "FEECO", 0),
     ("AE", "Chisel", "MINES", 0))
+# an asking at two sides: its game, its sound, a bank and its sides
+SIDED = (("AO", "sligmove/2", "RFSNDFX", (60, 60)), ("AO", "sligmove/1", "E1SNDFX", (50, 50)),
+         ("AE", "sligmove/2", "BARRACKS", (55, 55)), ("AE", "sligmove/1", "MINES", (35, 35)))
 # askings of what ticks made for an object at half scale, and whether each game's call lowers them
 HALVED = ((("AE", "MenuNavigation", "BWENDER", 0), True), (("AE", "RedTick", "BAENDER", 35), True),
           (("AO", "MenuNavigation", "E2SNDFX", 0), True), (("AO", "RedTick", "RFSNDFX", 35), False),
@@ -161,9 +165,14 @@ def voiced(hum):
     holds("the hum's tone carries other envelope words in the second of its banks",
           own[0][4][0][-1] == hum.tone["adsr2"] != own[1][4][0][-1])
     holds("each game's law is asked", {game_key for game_key, *_ in laws} == set(hum.games))
+    sided = [[game_key, word, name, list(sides),
+              [started(held) for held in voice_trace.call(hum.games[game_key], word, name, sides=sides)]]
+             for game_key, word, name, sides in SIDED]
     for game_key, tables in hum.games.items():
-        holds(f"every sound of {game_key}'s that can be heard but the hum ticks in a bank",
-              {word for key, word, *_ in ticked if key == game_key} == set(tables.effects) & set(HEARD) - {WORD})
+        holds(f"every sound of {game_key}'s that can be heard but the hum ticks in a bank, or is asked at two sides",
+              {word for key, word, *_ in (*ticked, *sided) if key == game_key}
+              == set(tables.effects) & set(HEARD) - {WORD})
+    holds("an asking at two sides starts a voice in its bank", all(voices for *_, voices in sided))
     marked = hum.indexed(MARKED["tones"], made=TONES)
     bell = hum.indexed([BELL["tone"]], made=TONES, volume=BELL["own"])
     belled = [[volume, to, [started(held) for held in voice_trace.call(bell, "Row", "BANK", volume, to)]]
@@ -180,7 +189,7 @@ def voiced(hum):
           held["pitch"] != voice_trace.call(panned, "Row", "BANK", volume)[0]["pitch"]
           and held["left"] != voice_trace.call(panned, "Row", "BANK", volume + 1, to)[0]["left"])
     return {
-        "own": own, "laws": laws, "ticked": ticked, "halved": halved,
+        "own": own, "laws": laws, "ticked": ticked, "halved": halved, "sided": sided,
         "tones": {name: apart for name, apart in TONES.items() if apart},
         "marked": {**MARKED, "voices": [started(held) for held in voice_trace.call(
             marked, "Row", "BANK", MARKED["volume"])]},

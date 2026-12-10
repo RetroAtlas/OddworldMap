@@ -7543,6 +7543,7 @@
      "id": "its-footsteps",
      "label": "Walks",
      "group": "Moving",
+     "map": true,
      "calls": [
       {
        "call": "d895b894ac09@400",
@@ -7575,6 +7576,7 @@
      "id": "turns",
      "label": "Turns around",
      "group": "Moving",
+     "map": true,
      "calls": [
       {
        "call": "8bc6c84f3f2b@116",
@@ -25107,6 +25109,7 @@
      "id": "its-footsteps",
      "label": "Walks",
      "group": "Moving",
+     "map": true,
      "calls": [
       {
        "call": "2cf4b240c390@36",
@@ -25139,6 +25142,7 @@
      "id": "turns",
      "label": "Turns around",
      "group": "Moving",
+     "map": true,
      "calls": [
       {
        "call": "669dd64d416e@116",

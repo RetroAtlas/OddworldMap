@@ -38,13 +38,19 @@ export function play(st, rnd, effect, volume, low = 0, high = low) {
 // call is made through, the effect's word, the rolls its code makes before the
 // call's own, and a volume and a pitch, each a number or the ends of a roll,
 // the pitch left out where it is the brain's own to give. A volume stated as a
-// roll is rolled here, ahead of the player's own roll, and a call stated for an
-// object at half scale leaves its asking saying so
+// roll is rolled here, ahead of the player's own roll, a call stated for an
+// object at half scale leaves its asking saying so, and one stated at two sides
+// leaves its asking the sides in place of a volume
 export function sound(st, rnd, stated, own) {
-  const { effect, volume, pitch = own, half } = stated;
+  const { effect, volume, left, right, pitch = own, half } = stated;
   const loud = Array.isArray(volume) ? randomRange(st, rnd, ...volume) : volume;
   play(st, rnd, effect, loud, ...[pitch].flat());
-  if (half) st.sounds.at(-1).half = true;
+  const asked = st.sounds.at(-1);
+  if (half) asked.half = true;
+  if (left !== undefined) {
+    delete asked.volume;
+    asked.sides = [left, right];
+  }
 }
 
 // the dice a brain rolls its sounds on, at a cursor of their own

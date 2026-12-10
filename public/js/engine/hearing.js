@@ -1,16 +1,13 @@
 // The game's rule of who hears a sound: how a call for an effect is tested against the camera.
 
-// a call heard whole on its object's own screen alone: one made only while its object is on the
-// camera's screen, or one of an object that dies at a screen change
-const onItsScreen = (shot, screen, listener) =>
-  screen !== listener
-    ? null
-    : shot.half
-      ? { volume: shot.volume, half: true }
-      : { volume: shot.volume };
+// a call heard whole on its object's own screen and nowhere else
+const onItsScreen = ({ volume, sides, half }, screen, listener) =>
+  screen !== listener ? null : { ...(sides ? { sides } : { volume }), ...(half && { half }) };
 
 // how the calls for each effect are tested, by the effect's word
 const TESTS = {
+  "sligmove/1": onItsScreen,
+  "sligmove/2": onItsScreen,
   Chisel: onItsScreen,
   Clean1: onItsScreen,
   Clean2: onItsScreen,

@@ -48,6 +48,16 @@ test("sound: a call stated for an object at half scale leaves its asking saying 
   ]);
 });
 
+test("sound: a call stated at two sides leaves its asking the sides and no volume", () => {
+  const st = { tick: 5, sounds: [] };
+  sound(st, null, { effect: "sligmove/2", left: 60, right: 55, pitch: 0 });
+  sound(st, null, { effect: "sligmove/2", left: 0, right: 30, pitch: 0, half: true });
+  assert.deepEqual(st.sounds, [
+    { effect: "sligmove/2", tick: 5, pitch: null, sides: [60, 55] },
+    { effect: "sligmove/2", tick: 5, pitch: null, half: true, sides: [0, 30] },
+  ]);
+});
+
 const trail = (r, set, from, to, step = 1) => {
   const out = [];
   for (let t = from; t <= to; t += step) {

@@ -58,6 +58,12 @@
   ["AO", "RedTick", "RFSNDFX", 35, [["sounds/ao/c26623e8284f.vb", 4096, 4.0, 0.047055233269929886, 0.047055233269929886, true, 127, 33023, 24574]]],
   ["AE", "Chisel", "MINES", 0, [["sounds/ae/40c141942c52.vb", 1024, 1.0, 0.4091508686542511, 0.4091508686542511, true, 127, 33023, 57318]]]
  ],
+ "sided": [
+  ["AO", "sligmove/2", "RFSNDFX", [60, 60], [["sounds/ao/e316226b5ae8.vb", 2298, 2.244140625, 0.22313091158866882, 0.22313091158866882, true, 127, 33023, 24574]]],
+  ["AO", "sligmove/1", "E1SNDFX", [50, 50], [["sounds/ao/2ddd2323c62e.vb", 2048, 2.0, 0.1549588032066822, 0.1549588032066822, false, 127, 33023, 24555]]],
+  ["AE", "sligmove/2", "BARRACKS", [55, 55], [["sounds/ae/7a41749c0bcc.vb", 2298, 2.244140625, 0.3409590572118759, 0.3409590572118759, true, 127, 33023, 24574]]],
+  ["AE", "sligmove/1", "MINES", [35, 35], [["sounds/ae/80679c47f01e.vb", 2048, 2.0, 0.2169739454984665, 0.2169739454984665, true, 127, 33023, 24574]]]
+ ],
  "tones": {"marked": {"mode": 0, "priority": 7, "adsr1": 1, "adsr2": 2, "file": "x"}, "shifted": {"centre": 60, "shift": 255, "file": "bell"}, "panned": {"pan": 20}},
  "marked": {"tones": ["marked", "HUM"], "volume": 30, "voices": [["x", 1024, 1.0, 0.055782727897167206, 0.055782727897167206, false, 7, 1, 2], ["sounds/ao/e65f2a6fe42f.vb", 1024, 1.0, 0.055782727897167206, 0.055782727897167206, true, 0, 33023, 57312]]},
  "bell": {"tone": "shifted", "own": 90},
@@ -78,15 +84,17 @@
   "HintFly",
   "LCDScreen",
   "MenuNavigation",
-  "RedTick"
+  "RedTick",
+  "sligmove/1",
+  "sligmove/2"
  ],
  "files": [
-  ["AO", "E1SNDFX", null, ["sounds/ao/200da8a7f69b.vb", "sounds/ao/83b7c4d0fca9.vb", "sounds/ao/98d040cbc914.vb", "sounds/ao/e65f2a6fe42f.vb", "sounds/ao/53dadcc3cf51.vb", "sounds/ao/c26623e8284f.vb"]],
-  ["AO", "MLSNDFX", null, ["sounds/ao/70dce2fd71b6.vb", "sounds/ao/53dadcc3cf51.vb", "sounds/ao/c26623e8284f.vb"]],
-  ["AO", "RFSNDFX", null, ["sounds/ao/200da8a7f69b.vb", "sounds/ao/83b7c4d0fca9.vb", "sounds/ao/98d040cbc914.vb", "sounds/ao/ace85db58d6d.vb", "sounds/ao/53dadcc3cf51.vb", "sounds/ao/c26623e8284f.vb"]],
-  ["AE", "MINES", null, ["sounds/ae/40c141942c52.vb", "sounds/ae/e8ae0d059b73.vb", "sounds/ae/8ce23076abc3.vb", "sounds/ae/546ddd396871.vb", "sounds/ae/2af77889bef7.vb"]],
-  ["AE", "BARRACKS", null, ["sounds/ae/3bb4b43bf0f9.vb", "sounds/ae/8fe6a1510192.vb", "sounds/ae/e8ae0d059b73.vb", "sounds/ae/546ddd396871.vb", "sounds/ae/2af77889bef7.vb"]],
-  ["AE", "BAENDER", null, ["sounds/ae/3bb4b43bf0f9.vb", "sounds/ae/8fe6a1510192.vb", "sounds/ae/546ddd396871.vb", "sounds/ae/2af77889bef7.vb"]],
+  ["AO", "E1SNDFX", null, ["sounds/ao/200da8a7f69b.vb", "sounds/ao/83b7c4d0fca9.vb", "sounds/ao/98d040cbc914.vb", "sounds/ao/e65f2a6fe42f.vb", "sounds/ao/53dadcc3cf51.vb", "sounds/ao/c26623e8284f.vb", "sounds/ao/2ddd2323c62e.vb", "sounds/ao/e316226b5ae8.vb"]],
+  ["AO", "MLSNDFX", null, ["sounds/ao/70dce2fd71b6.vb", "sounds/ao/53dadcc3cf51.vb", "sounds/ao/c26623e8284f.vb", "sounds/ao/cded4bf0864b.vb", "sounds/ao/6df63e513498.vb"]],
+  ["AO", "RFSNDFX", null, ["sounds/ao/200da8a7f69b.vb", "sounds/ao/83b7c4d0fca9.vb", "sounds/ao/98d040cbc914.vb", "sounds/ao/ace85db58d6d.vb", "sounds/ao/53dadcc3cf51.vb", "sounds/ao/c26623e8284f.vb", "sounds/ao/2ddd2323c62e.vb", "sounds/ao/e316226b5ae8.vb"]],
+  ["AE", "MINES", null, ["sounds/ae/40c141942c52.vb", "sounds/ae/e8ae0d059b73.vb", "sounds/ae/8ce23076abc3.vb", "sounds/ae/546ddd396871.vb", "sounds/ae/2af77889bef7.vb", "sounds/ae/80679c47f01e.vb", "sounds/ae/7a41749c0bcc.vb"]],
+  ["AE", "BARRACKS", null, ["sounds/ae/3bb4b43bf0f9.vb", "sounds/ae/8fe6a1510192.vb", "sounds/ae/e8ae0d059b73.vb", "sounds/ae/546ddd396871.vb", "sounds/ae/2af77889bef7.vb", "sounds/ae/80679c47f01e.vb", "sounds/ae/7a41749c0bcc.vb"]],
+  ["AE", "BAENDER", null, ["sounds/ae/3bb4b43bf0f9.vb", "sounds/ae/8fe6a1510192.vb", "sounds/ae/546ddd396871.vb", "sounds/ae/2af77889bef7.vb", "sounds/ae/80679c47f01e.vb", "sounds/ae/7a41749c0bcc.vb"]],
   ["AO", "D2ENDER", null, ["sounds/ao/53dadcc3cf51.vb"]],
   ["AO", "E1SNDFX", ["SligShoot", "RedTick"], ["sounds/ao/c26623e8284f.vb"]]
  ],
