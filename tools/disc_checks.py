@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+"""Run every check that reads a disc over the discs a folder holds, and say
+what each made of them.
+
+    python3 tools/disc_checks.py ~/discs
+    python3 tools/disc_checks.py ~/discs --releases --jobs 3
+    python3 tools/disc_checks.py ~/discs --check voice reverb --game AO --set base eu
+    python3 tools/disc_checks.py ~/discs --releases --record --logs /tmp/checks
+    python3 tools/disc_checks.py --stale
+
+A folder of disc images, each found by its SHA-1 whatever it is named, as
+tools/data/releases.json lists them: the base discs of both games, and with
+--releases every release of them the folder holds. --game, --set and --check
+narrow what runs, a set being `base` or a release's code. Each check is its
+own tool run as by hand, --jobs of them at a time and one that spreads itself
+over the cores alone, and --logs keeps what each printed, a file a check and
+a set of discs.
+
+The checks are the ones that run a disc's own routines beside the models of
+them, tools/*_verify.py, over every set of discs, and over the base discs
+the two that write what the site keeps: the census of the calls a game's
+code makes for a sound and the emit of its sound, each to write the
+committed files again, byte for byte.
+
+Prints a line a check and a set of discs, the set by its discs' Redump
+entries: `agrees`, or `differs` where the table below says a check differs
+by design and it does so in the words the table gives, with the seconds it
+took. Anything else is told with the last lines the check printed, and the
+run exits non-zero: a check that fails, one that will not start, and one that
+agrees where the table has it differ.
+
+--record writes what ran into tools/data/disc_checks.json, a line a check
+and a set of discs: its verdict and the digest of the check's sources, its
+tool's file and every module under tools/ that imports reach from it. A run
+of some checks or sets replaces their lines alone. --stale takes no folder
+and names each check whose sources are no longer the ones a line of the
+record was run on, which a change to a model or to a finder leaves so until
+the check is run again.
+"""
+import argparse
+import ast
+import collections
+import concurrent.futures
+import functools
+import hashlib
+import itertools
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+from oddmap import fixture  # noqa: E402
+from oddmap.games import GAMES  # noqa: E402
+from oddmap.paths import SITE  # noqa: E402
+from oddmap.releases import find_discs, load_releases  # noqa: E402
+
+RECORD = HERE / "data" / "disc_checks.json"
+BASE = "base"                       # the set of discs the map is built from, among the codes of a game's releases
+GAME, DISCS, OUT = "<game>", "<discs>", "<out>"    # what a check's arguments take of the set of discs it runs on
+
+# a check: its name, tool, games and arguments, whether it runs on the base discs alone, and whether it takes every core
+Check = collections.namedtuple("Check", "name tool games argv base wide")
+VERIFY = ("--game", GAME, "--disc", DISCS)
+CHECKS = (
+    Check("hintfly", "hintfly_verify.py", ("AO",), ("--disc", DISCS), False, True),
+    Check("fallingitem", "fallingitem_verify.py", ("AO", "AE"), VERIFY, False, False),
+    Check("well", "well_verify.py", ("AO", "AE"), VERIFY, False, True),
+    Check("lcd", "lcd_verify.py", ("AO", "AE"), VERIFY, False, True),
+    Check("flight", "flight_verify.py", ("AO", "AE"), VERIFY, False, False),
+    Check("voice", "voice_verify.py", ("AO", "AE"), VERIFY, False, True),
+    Check("reverb", "reverb_verify.py", ("AO", "AE"), VERIFY, False, False),
+    Check("classes", "class_verify.py", ("AO", "AE"), VERIFY, False, False),
+    Check("sequencer", "sequencer_verify.py", ("AO", "AE"), VERIFY, False, True),
+    Check("census", "sound_calls.py", ("AO", "AE"), (*VERIFY, "--out", OUT), True, False),
+    Check("emit", "build_map.py", ("AO", "AE"), (*VERIFY, "--emit-sound", "--out", OUT), True, False))
+
+# where a check differs by design: the last line it prints there, counting the lines that hold a text, and why
+Differs = collections.namedtuple("Differs", "last each why")
+MUTED = Differs(r"(3) runs differ from the model or would not run", "by hand: Differs: a muted channel",
+                "an older build of the library keeps a channel's mute mask elsewhere, which three runs by hand "
+                "that mute a channel show and no game does")
+CODES = Differs(r"(\d+) of \1 overlays differ from the model or would not run", "the screen's cut",
+                "the executable measures and cuts a message by codes of its own, which the model does not take")
+DIFFER = {("sequencer", "AO", "us-r1"): MUTED, ("sequencer", "AO", "eu"): MUTED, ("sequencer", "AO", "jp"): MUTED,
+          ("lcd", "AO", "jp"): CODES, ("lcd", "AE", "jp"): CODES._replace(each="is past the font's table")}
+
+Cell = collections.namedtuple("Cell", "check game code redump images")
+Ran = collections.namedtuple("Ran", "cell verdict seconds said")
+
+
+def sets(table, directory, games, codes, releases):
+    """(a game, a set's code, its discs' Redump entries, its images) for each set of discs asked for that a
+    folder holds: the base discs, and a game's releases where they are asked for"""
+    for game_key in games:
+        held = {BASE: table[game_key]["base"], **(table[game_key]["releases"] if releases or codes else {})}
+        for code, entry in held.items():
+            if codes and code not in codes:
+                continue
+            try:
+                images = find_discs(directory, entry, f"{game_key} {code}")
+            except SystemExit:
+                continue
+            yield game_key, code, [disc["redump"] for disc in entry["discs"]], images
+
+
+def cells(found, checks):
+    """every check asked for over every set of discs found, a check that writes what the site keeps over the
+    base discs alone"""
+    for check in CHECKS:
+        for game_key, code, redump, images in found:
+            if check.name in checks and game_key in check.games and (code == BASE or not check.base):
+                yield Cell(check, game_key, code, redump, images)
+
+
+def command(cell, out):
+    """a check's command over a set of discs, what it writes going to a folder"""
+    filled = {GAME: [cell.game], DISCS: [str(image) for image in cell.images], OUT: [str(out)]}
+    return [sys.executable, str(HERE / cell.check.tool), *(part for arg in cell.check.argv
+                                                           for part in filled.get(arg, [arg]))]
+
+
+def kept(cell, out):
+    """(a file a check wrote, the committed file it is to be) for a check that writes what the site keeps,
+    each file of either folder once"""
+    if cell.check.name == "census":
+        name = f"sound_calls_{cell.game.lower()}.json"
+        return [(out / name, HERE / "data" / name)]
+    if cell.check.name != "emit":
+        return []
+    folder = Path("sounds") / cell.game.lower()
+    files = {path.relative_to(root) for root in (out, SITE) for path in (root / folder).rglob("*") if path.is_file()}
+    return [(out / name, SITE / name) for name in sorted({Path(GAMES[cell.game]["sounds_file"]), *files})]
+
+
+def reproduces(pairs):
+    """the first file a check wrote that is not the committed one, or none"""
+    for made, committed in pairs:
+        if not (made.is_file() and committed.is_file() and made.read_bytes() == committed.read_bytes()):
+            return committed
+    return None
+
+
+def verdict(cell, status, said, off):
+    """`agrees` for a check that exits 0 and writes the committed files, `differs` for one that differs where
+    the table says it does, its last line counting the lines that hold the table's text, and else none"""
+    expected = DIFFER.get((cell.check.name, cell.game, cell.code))
+    lines = said.splitlines()
+    if expected is None:
+        return "agrees" if status == 0 and off is None else None
+    counted = re.fullmatch(expected.last, lines[-1]) if status == 1 and lines else None
+    if counted and int(counted[1]) == sum(expected.each in line for line in lines[:-1]):
+        return "differs"
+    return None
+
+
+def run(cell):
+    """a check run over a set of discs: its verdict, the seconds it took and what it printed"""
+    with tempfile.TemporaryDirectory() as tmp:
+        began = time.monotonic()
+        done = subprocess.run(command(cell, tmp), capture_output=True, text=True)
+        said = done.stdout + done.stderr
+        off = reproduces(kept(cell, Path(tmp))) if done.returncode == 0 else None
+        if off is not None:
+            said += f"what it wrote is not the committed {off.relative_to(HERE.parent)}\n"
+        return Ran(cell, verdict(cell, done.returncode, said, off), time.monotonic() - began, said)
+
+
+def runs(asked, jobs):
+    """each check's run in the order asked, so many at a time and one that takes every core alone"""
+    for wide, group in itertools.groupby(asked, key=lambda cell: cell.check.wide):
+        with concurrent.futures.ThreadPoolExecutor(1 if wide else max(1, jobs)) as pool:
+            yield from pool.map(run, group)
+
+
+@functools.lru_cache(maxsize=None)
+def imported(path, digest, root):
+    """the modules under a folder that a source file of the bytes a digest names imports, by their files"""
+    out = []
+    for node in ast.walk(ast.parse(path.read_text())):
+        names = []
+        if isinstance(node, ast.Import):
+            names = [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            names = [node.module, *(f"{node.module}.{alias.name}" for alias in node.names)]
+        for name in names:
+            module = root.joinpath(*name.split("."))
+            out += [found for found in (module.with_suffix(".py"), module / "__init__.py") if found.is_file()]
+    return out
+
+
+def sources(tool, root=HERE):
+    """the digest of a check's sources: its tool's file and every module under tools/ its imports reach"""
+    seen, todo = {}, [root / tool]
+    while todo:
+        path = todo.pop()
+        if path not in seen:
+            seen[path] = hashlib.sha1(path.read_bytes()).hexdigest()
+            todo += imported(path, seen[path], root)
+    listed = sorted(f"{path.relative_to(root).as_posix()} {digest}" for path, digest in seen.items())
+    return hashlib.sha1("\n".join(listed).encode()).hexdigest()
+
+
+def told(ran):
+    """a line of the record: a check, a game, its discs' Redump entries, its verdict and its sources' digest"""
+    return {"check": ran.cell.check.name, "game": ran.cell.game, "discs": ran.cell.redump, "verdict": ran.verdict,
+            "sources": sources(ran.cell.check.tool)}
+
+
+def recorded(path):
+    """the lines of the record, none where there is none yet"""
+    return json.loads(path.read_text())["ran"] if path.is_file() else []
+
+
+def record(rans, table, path):
+    """write what ran into the record: each run's line in place of the one of its check and discs, the lines in
+    the order of the checks, the games and each game's sets of discs"""
+    lines = {(line["check"], line["game"], tuple(line["discs"])): line for line in recorded(path)}
+    for ran in rans:
+        lines[ran.cell.check.name, ran.cell.game, tuple(ran.cell.redump)] = told(ran)
+    names = [check.name for check in CHECKS]
+    discs = {game_key: [tuple(disc["redump"] for disc in entry["discs"])
+                        for entry in (held["base"], *held["releases"].values())] for game_key, held in table.items()}
+    fixture.write(path, {"ran": sorted(lines.values(), key=lambda line: (
+        names.index(line["check"]), list(table).index(line["game"]),
+        discs[line["game"]].index(tuple(line["discs"]))))})
+
+
+def stale(lines):
+    """{a check: the sets of discs, by their Redump entries, it ran on with other sources than it has now}"""
+    now = {check.name: sources(check.tool) for check in CHECKS}
+    out = collections.defaultdict(list)
+    for line in lines:
+        if line["sources"] != now.get(line["check"]):
+            out[line["check"]].append(line["discs"])
+    return dict(out)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("discs", nargs="?", type=Path, help="a folder of disc images, each found by its SHA-1")
+    ap.add_argument("--releases", action="store_true", help="every release the folder holds, beside the base discs")
+    ap.add_argument("--game", nargs="+", choices=sorted(GAMES), help="these games alone")
+    ap.add_argument("--set", nargs="+", metavar="CODE", help="these sets of discs alone: base, or a release's code")
+    ap.add_argument("--check", nargs="+", choices=[check.name for check in CHECKS], help="these checks alone")
+    ap.add_argument("--jobs", type=int, default=1, help="how many checks run at a time (default 1)")
+    ap.add_argument("--logs", type=Path, help="a folder to keep what each check printed in")
+    ap.add_argument("--record", action="store_true", help="write what ran into tools/data/disc_checks.json")
+    ap.add_argument("--stale", action="store_true", help="name the checks whose sources have moved since they ran")
+    args = ap.parse_args(argv)
+    if args.stale:
+        moved = stale(recorded(RECORD))
+        for name, discs in moved.items():
+            print(f"{name}: its sources have moved since it ran on {len(discs)} of its sets of discs")
+        if not moved:
+            print("every check's sources are the ones it ran on")
+        return 0
+    if args.discs is None or not args.discs.is_dir():
+        ap.error("a folder of disc images comes first")
+    table = load_releases()
+    found = list(sets(table, args.discs, args.game or list(table), args.set, args.releases))
+    asked = list(cells(found, args.check or [check.name for check in CHECKS]))
+    if not asked:
+        ap.error("the folder holds no set of discs asked for")
+    if args.logs:
+        args.logs.mkdir(parents=True, exist_ok=True)
+    rans = []
+    for ran in runs(asked, args.jobs):
+        cell = ran.cell
+        where = f"{cell.check.name} {cell.game} {cell.code} ({', '.join(map(str, cell.redump))})"
+        print(f"{where}: {ran.verdict or 'FAILS'} in {ran.seconds:.0f} s", flush=True)
+        if ran.verdict is None:
+            print("".join(f"    {line}\n" for line in ran.said.splitlines()[-4:]), end="", flush=True)
+        if args.logs:
+            (args.logs / f"{cell.check.name}-{cell.game.lower()}-{cell.code}.log").write_text(ran.said)
+        rans.append(ran)
+    failed = [ran for ran in rans if ran.verdict is None]
+    if args.record:
+        record([ran for ran in rans if ran.verdict], table, RECORD)
+    print(f"{len(rans) - len(failed)} of {len(rans)} runs are as expected, over {len(found)} sets of discs")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
