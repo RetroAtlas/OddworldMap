@@ -74,7 +74,7 @@ const UNBUILT = {
 // the records that sound, by game and type
 const SOUNDING = {
   AO: { HintFly: 28, UXB: 16, Mine: 152, MotionDetector: 12, LCDScreen: 25, Mudokon: 99 },
-  AE: { UXB: 62, Mine: 233, MotionDetector: 18, LCD: 60, Mudokon: 208 },
+  AE: { UXB: 62, Mine: 233, MotionDetector: 18, LCD: 60, Mudokon: 326 },
 };
 
 test("soundcalls: the next screens' loops are one call of each game's that the Slig owns, started for types its map places, and its bomb's turn the census's remainder by two of the count it steps, the two in the order the count takes them", () => {
@@ -195,7 +195,11 @@ test("soundcalls: a shipped record's asking of a call handed its object's scale 
                   );
           }
   }
-  assert.deepEqual(asked, { "AE MotionDetector at 1": 18 });
+  assert.deepEqual(asked, {
+    "AE MotionDetector at 1": 18,
+    "AE Mudokon at 1": 96,
+    "AE Mudokon at 0.5": 22,
+  });
 });
 
 // the updates a shipped record is asked of here

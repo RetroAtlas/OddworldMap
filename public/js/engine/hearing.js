@@ -11,6 +11,7 @@ const onItsScreen = (shot, screen, listener) =>
 
 // how the calls for each effect are tested, by the effect's word
 const TESTS = {
+  Chisel: onItsScreen,
   Clean1: onItsScreen,
   Clean2: onItsScreen,
   GreenTick: onItsScreen,

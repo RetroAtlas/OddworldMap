@@ -88,6 +88,13 @@ function scrubbed(st, frame, one, other) {
   else if (frame === other) sound(st, voiced(st), stated.other);
 }
 
+// a chiseller's stroke, its call handed the Mudokon's scale
+const chip = { game: "AE", object: "Mudokon", routine: "plain", effect: "Chisel", volume: 0 };
+SOUNDS.chisel = {
+  stroke: { ...chip, pitch: [-50, 50] },
+  behind: { ...chip, pitch: [-50, 50], half: true },
+};
+
 const DIRECTION_DOWN = 0,
   DIRECTION_LEFT = 2;
 const drillAnim = (st, on) =>
@@ -509,8 +516,9 @@ Object.assign(MOTIONS, {
   [SAD_SPEAK]: speakEnds,
   [ANGRY_SPEAK]: speakEnds,
   Mudokon_Chisel(st, last, frame, rnd, now) {
-    // the stroke lands at the last frame: sparks on the odd ticks of it
-    if (last && now % 2 === 1)
+    // the stroke lands at the last frame: its sound and its sparks on the odd ticks of it
+    if (last && now % 2 === 1) {
+      sound(st, voiced(st), scaleOf(st) < 1 ? SOUNDS.chisel.behind : SOUNDS.chisel.stroke);
       emitSpark(
         st,
         rnd,
@@ -520,6 +528,7 @@ Object.assign(MOTIONS, {
         st.ax + (st.flip ? -18 : 18) * scaleOf(st),
         st.ay - 3 * scaleOf(st),
       );
+    }
     if (!last || !st.next) return;
     if (st.next === "Mudokon_Idle") st.cur = "Mudokon_StopChisel";
     else {

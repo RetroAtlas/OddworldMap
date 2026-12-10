@@ -633,6 +633,26 @@ test("soundmix: a scrubber's two strokes are heard on its own screen, each on it
   );
 });
 
+test("soundmix: a chiseller's stroke is heard on its own screen on the odd ticks of its chisel's last frame, as one at half scale where it works in the background", () => {
+  // each asking as its tick and its pitch, with a mark where it is made at half scale
+  const chips = (way, name, ticks) => {
+    const memo = newMemo(),
+      out = [];
+    for (let tick = 1; tick <= ticks; tick++)
+      for (const asked of hear(way.frame(tick), way.cam(name), memo).heard)
+        if (asked.effect === "Chisel" && asked.volume === 0)
+          out.push(`${asked.tick}:${asked.pitch}${asked.half ? "h" : ""}`);
+    return out.join(" ");
+  };
+  // the Mines' one of a screen, and two of another, one of them in the background
+  const mines = shipped("AE", "MI", 1);
+  assert.equal(chips(mines, "MIP01C08", 60), "13:-19 25:-14 37:-18 49:20");
+  assert.equal(
+    chips(mines, "MIP01C33", 60),
+    "13:-7h 13:11 25:-47h 25:43 37:-7h 37:-1 49:17h 49:-50",
+  );
+});
+
 test("soundmix: an LCD screen's ticks are heard on its own screen, at no volume, which asks for its row's own", () => {
   // a screen's game, level, path, place and camera, the last tick it is heard through and its ticks
   for (const [g, short, id, at, name, last, ticks] of RUNS.screens) {
