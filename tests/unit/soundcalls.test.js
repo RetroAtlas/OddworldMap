@@ -43,8 +43,8 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
     assert.ok(by in BRAINS !== by in ASKS, `${by} is a brain or a cycle that asks`);
     for (const [name, s] of Object.entries(held)) {
       const where = `${by} ${name}`;
-      const { game, object, routine, effect, before = [], volume, pitch, ...rest } = s;
-      assert.deepEqual(rest, {}, where);
+      const { game, object, routine, effect, before = [], volume, pitch, half = true, ...rest } = s;
+      assert.deepEqual([rest, half], [{}, true], where);
       assert.ok(GAMES.includes(game) && ROUTINES.includes(routine), where);
       assert.ok(
         data[game].levels.some((l) => l.paths.some((p) => p.tlvs.some((t) => t.name === object))),
@@ -170,28 +170,32 @@ test("soundcalls: every statement is some shipped record's", () => {
   }
 });
 
-test("soundcalls: a call that is handed its object's scale is stated by no shipped record at half scale", () => {
+test("soundcalls: a shipped record's asking of a call handed its object's scale says half where the record stands at half scale, and nowhere else", () => {
   const asked = {};
   for (const g of GAMES) {
     const { effects, calls: rows } = calls[g];
+    const handed = (s) => rows.some((row) => scaled(row) && fits(s, row, effects));
     for (const lvl of data[g].levels)
       for (const path of lvl.paths)
         for (const t of path.tlvs)
           for (const r of spriteDraws(data[g], lvl, path, t, sheets[g])) {
             if (!r.cycle) continue;
             const by = r.cycle.kind === "brain" ? r.cycle.brain : r.cycle.kind;
-            const handed = stated(g).some(
-              (s) =>
-                s.by === by &&
-                s.object === t.name &&
-                rows.some((row) => scaled(row) && fits(s, row, effects)),
-            );
-            if (!handed) continue;
-            asked[`${g} ${t.name}`] = (asked[`${g} ${t.name}`] ?? 0) + 1;
-            assert.equal(r.scale, 1, `${g} ${t.name} ${lvl.short} P${path.id} at half scale`);
+            const own = stated(g).filter((s) => s.by === by && s.object === t.name && handed(s));
+            if (!own.length) continue;
+            const where = `${g} ${t.name} at ${r.scale}`;
+            asked[where] = (asked[where] ?? 0) + 1;
+            for (let T = 1; T <= SPAN; T++)
+              for (const shot of resolveSounds(r, sheets[g], T)?.shots ?? [])
+                if (own.some((s) => s.effect === shot.effect))
+                  assert.equal(
+                    shot.half ?? false,
+                    r.scale < 1,
+                    `${where}, ${lvl.short} P${path.id} at ${T}`,
+                  );
           }
   }
-  assert.deepEqual(asked, { "AE MotionDetector": 18 });
+  assert.deepEqual(asked, { "AE MotionDetector at 1": 18 });
 });
 
 // the updates a shipped record is asked of here
@@ -227,6 +231,7 @@ const gives = (held, v) => {
 // whether an asking is one a statement makes, a pitch it leaves out being the brain's to give
 const makes = (s, shot) =>
   s.effect === shot.effect &&
+  (s.half ?? false) === (shot.half ?? false) &&
   gives(s.volume, shot.volume) &&
   (s.pitch === undefined ||
     ([s.pitch].flat().some(Boolean) ? gives(s.pitch, shot.pitch) : shot.pitch === null));

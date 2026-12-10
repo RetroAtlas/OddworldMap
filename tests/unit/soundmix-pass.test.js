@@ -108,11 +108,15 @@ const [STOCK, ESCAPE] = RUNS.swarms;
 // what a browser plays of each asking of Stock Yards' first swarm: [rate, gain]
 const SOUNDING = STOCK[6].map(([, , rate, gain]) => [rate, gain]);
 // askings of a sound at a volume, each voiced in a bank: [game, sound, bank, volume, voices]
-function asked(rows) {
+function asked(rows, scale = {}) {
   const record = {};
   for (const [game, effect, bank, volume, started] of rows)
     assert.deepEqual(
-      voices([{ record, effect, tick: 1, pitch: null, volume }], INDEXES[game], BANKS[game][bank]),
+      voices(
+        [{ record, effect, tick: 1, pitch: null, volume, ...scale }],
+        INDEXES[game],
+        BANKS[game][bank],
+      ),
       voiced(record, started),
       `${game} ${effect} ${bank}`,
     );
@@ -169,6 +173,11 @@ test("soundmix: an asking is voiced by the law of the game its index says it is"
 
 test("soundmix: what ticks is voiced by its own row in its path's bank, a tick at its call's volume and a screen's effect and a detector's at their rows' own", () => {
   asked(RUNS.ticked);
+});
+
+test("soundmix: an asking made for an object at half scale is voiced at what its game's call asks its player for then", () => {
+  asked(RUNS.halved, { half: true });
+  assert.notDeepEqual(RUNS.halved, RUNS.ticked.slice(0, RUNS.halved.length));
 });
 
 test("soundmix: a swarm whose level's bank keys nothing of the row asks all the same, and is silence", () => {

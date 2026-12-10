@@ -3,7 +3,11 @@
 // a call heard whole on its object's own screen alone: one made only while its object is on the
 // camera's screen, or one of an object that dies at a screen change
 const onItsScreen = (shot, screen, listener) =>
-  screen === listener ? { volume: shot.volume } : null;
+  screen !== listener
+    ? null
+    : shot.half
+      ? { volume: shot.volume, half: true }
+      : { volume: shot.volume };
 
 // how the calls for each effect are tested, by the effect's word
 const TESTS = {

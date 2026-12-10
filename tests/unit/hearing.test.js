@@ -48,6 +48,13 @@ test("hearing: a tick, an LCD screen's sound and a motion detector's are each ha
   }
 });
 
+test("hearing: an asking made for an object at half scale is handed on as one, on its own screen alone", () => {
+  const shot = { effect: "MenuNavigation", tick: 3, volume: 0, pitch: null, half: true };
+  assert.deepEqual(heardAs(shot, 7, 7), { volume: 0, half: true });
+  assert.equal(heardAs(shot, 7, 8), null);
+  assert.deepEqual(heardAs({ ...shot, half: false }, 7, 7), { volume: 0 });
+});
+
 // every effect a brain or a cycle states
 const STATED = new Set(
   Object.values(SOUNDS).flatMap((held) => Object.values(held).map((s) => s.effect)),

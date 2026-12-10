@@ -8,6 +8,7 @@ import { RATE } from "../engine/sequencer.js";
 import { HERTZ, QUIET, grid, newEnvelope, run } from "../engine/spu.js";
 import {
   allot,
+  asked,
   blank,
   gain as gainOf,
   keyed,
@@ -176,15 +177,15 @@ export const BLANKS = RATE / LOGIC_FPS; // the vertical blanks to a tick of the 
 export const BLANK = HERTZ / RATE; // the frames the SPU gives from one blank to the next
 
 // the voices to start for what a pass heard, by an index's rows and notes and the tones a bank's file
-// keys of them
+// keys of them, an asking made for an object at half scale at what its call asks its player for then
 export function voices(heard, sounds, bank) {
   const out = [];
-  for (const { record, effect, volume, sides, pitch } of heard)
+  for (const { record, effect, volume, sides, pitch, half } of heard)
     for (const voice of sides
       ? keyedSides(sounds, effect, bank, ...sides, pitch)
       : soundId(effect)?.kind === "note"
         ? lone(sounds, effect, bank, volume, pitch)
-        : keyed(sounds, effect, bank, volume, pitch))
+        : keyed(sounds, effect, bank, half ? asked(sounds, effect, volume, true) : volume, pitch))
       out.push({
         record,
         file: voice.file,

@@ -52,6 +52,9 @@ TICKED = (
     ("AO", "Clean1", "RFSNDFX", 0), ("AO", "Clean2", "E1SNDFX", 0),
     ("AE", "RedTick", "BAENDER", 35), ("AE", "GreenTick", "NECRUM", 35), ("AE", "LCDScreen", "MINES", 0),
     ("AE", "MenuNavigation", "BWENDER", 0), ("AE", "Clean1", "BARRACKS", 0), ("AE", "Clean2", "FEECO", 0))
+# askings of what ticks made for an object at half scale, and whether each game's call lowers them
+HALVED = ((("AE", "MenuNavigation", "BWENDER", 0), True), (("AE", "RedTick", "BAENDER", 35), True),
+          (("AO", "MenuNavigation", "E2SNDFX", 0), True), (("AO", "RedTick", "RFSNDFX", 35), False))
 # a game, a bank and the sounds asked of it, none for those that can be heard
 FILES = (
     ("AO", "E1SNDFX", None), ("AO", "MLSNDFX", None), ("AO", "RFSNDFX", None), ("AE", "MINES", None),
@@ -143,12 +146,16 @@ def heard(hum):
 
 def voiced(hum):
     """the voices an asking comes to in a bank, over what the site ships and over tones made up"""
-    def asked(plan):
+    def asked(plan, half=False):
         return [[game_key, word, name, volume,
-                 [started(held) for held in voice_trace.call(hum.games[game_key], word, name, volume)]]
+                 [started(held) for held in voice_trace.call(hum.games[game_key], word, name, volume, half=half)]]
                 for game_key, word, name, volume in plan]
 
     own, laws, ticked = asked(OWN), asked(LAWS), asked(TICKED)
+    halved = asked([row for row, _ in HALVED], half=True)
+    holds("an asking at half scale is voiced lower where its game's call lowers it, and as it is where not",
+          [row not in ticked for row in halved] == [lowered for _, lowered in HALVED]
+          and all([*row[:4]] in [made[:4] for made in ticked] for row in halved))
     holds("the hum's tone carries other envelope words in the second of its banks",
           own[0][4][0][-1] == hum.tone["adsr2"] != own[1][4][0][-1])
     holds("each game's law is asked", {game_key for game_key, *_ in laws} == set(hum.games))
@@ -171,7 +178,7 @@ def voiced(hum):
           held["pitch"] != voice_trace.call(panned, "Row", "BANK", volume)[0]["pitch"]
           and held["left"] != voice_trace.call(panned, "Row", "BANK", volume + 1, to)[0]["left"])
     return {
-        "own": own, "laws": laws, "ticked": ticked,
+        "own": own, "laws": laws, "ticked": ticked, "halved": halved,
         "tones": {name: apart for name, apart in TONES.items() if apart},
         "marked": {**MARKED, "voices": [started(held) for held in voice_trace.call(
             marked, "Row", "BANK", MARKED["volume"])]},

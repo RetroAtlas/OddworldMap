@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolveRecord } from "../../public/js/engine/motion.js";
-import { randomRange, voiced } from "../../public/js/engine/patrolkit.js";
+import { randomRange, sound, voiced } from "../../public/js/engine/patrolkit.js";
 import {
   PATROL_ANIMS,
   ROAMER_ANIMS,
@@ -35,6 +35,17 @@ test("roll: a brain's sounds roll the dice at a cursor of their own, which moves
   assert.deepEqual([st.seed, st.voice], [7, 257]);
   assert.equal(randomRange(st, voiced(st), -127, 127), -127 + (st.dice[1] % 255));
   assert.equal(st.seed, 7);
+});
+
+test("sound: a call stated for an object at half scale leaves its asking saying so, and another's says nothing of it", () => {
+  const st = { tick: 3, sounds: [] };
+  const stated = { effect: "Chisel", volume: 0, pitch: 0 };
+  sound(st, null, stated);
+  sound(st, null, { ...stated, half: true });
+  assert.deepEqual(st.sounds, [
+    { effect: "Chisel", tick: 3, volume: 0, pitch: null },
+    { effect: "Chisel", tick: 3, volume: 0, pitch: null, half: true },
+  ]);
 });
 
 const trail = (r, set, from, to, step = 1) => {
