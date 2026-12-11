@@ -81,6 +81,7 @@ Rejected or disproved, kept so they are not re-proposed.
 - [**72.** Copy-embed-code button](item-072-copy-embed-code-button.md) — rejected, and the standing reason the map's corner gains no fourth button.
 - [**73.** Repo and artwork size trajectory](item-073-repo-size-trajectory.md) — closed: the current size is the floor.
 - [**88.** Object filter presets](item-088-object-filter-presets.md) — rejected: the object filters stay one flat list; whoever wants a preset already knows what to tick.
+- [**115.** A creature's own sounds in the background](item-115-class-sounds-in-the-background.md): rejected; a card plays a creature's moment at the numbers in front whichever record it was opened from, and a moment is parted for the background only where the live map sounds it.
 
 ## Finished
 
