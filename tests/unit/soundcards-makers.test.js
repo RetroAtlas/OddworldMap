@@ -272,7 +272,8 @@ test("soundcards.json: a maker's sounds are made where the records that give the
       const { scale } = [entry.record ?? []].flat().find((set) => "scale" in set) ?? {};
       const giving = new Map();
       for (const [type, record] of given) {
-        const at = scale === undefined ? record : { ...record, scale };
+        const at =
+          scale === undefined ? record : [record ?? {}].flat().map((set) => ({ ...set, scale }));
         counted(placesOf(data[game].levels, INDEXES[game], type, at && { record: at }), giving);
       }
       const places = placesOf(data[game].levels, INDEXES[game], maker, entry, stands);
