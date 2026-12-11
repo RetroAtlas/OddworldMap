@@ -447,6 +447,29 @@ test("pinned placements: a Mines slig sleeps snapped on its floor, a Rupture Far
   assert.equal(m.layer, 32);
 });
 
+test("sleepers: each sleeps as its record places it, one whose panic or anger switch is the always-on id among them", () => {
+  const sleepers = (type, placed, field, drawn) => {
+    const count = { on: 0, off: 0 };
+    for (const { t, r } of allRecords("AE")) {
+      if (t.name !== type || !placed(t.fields)) continue;
+      assert.deepEqual([r.anim, r.cycle?.brain ?? null], drawn, `${type} on ${t.fields[field]}`);
+      count[t.fields[field] === 1 ? "on" : "off"]++;
+    }
+    return count;
+  };
+  assert.deepEqual(
+    sleepers("CrawlingSlig", (f) => f.state !== 2, "panic_switch_id", [
+      "CrawlingSlig_Snoozing",
+      "crawlSleep",
+    ]),
+    { on: 11, off: 12 },
+  );
+  assert.deepEqual(
+    sleepers("Slog", (f) => f.asleep === 1, "anger_switch_id", ["Slog_Sleeping", "slogSleep"]),
+    { on: 1, off: 32 },
+  );
+});
+
 test("pinned placements: a rolling ball snaps to the grid, and a lift's two ropes hang where each game hangs them", () => {
   const ao = data.AO;
   const f2 = ao.levels.find((l) => l.short === "F2");
