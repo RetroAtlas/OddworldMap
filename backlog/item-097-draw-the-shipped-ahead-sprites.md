@@ -91,6 +91,7 @@ These can land whenever their brain is written, without a rebuild:
 
 - The tortured Mudokons' zap: `Electric_Wall`, which ships, flashes behind them at frame 6, which the dice let a loop reach one time in three.
 - Oddysee's `SlogHut` objects, the decomp's Zzz spawner: all 10 breathe a Z every 60 ticks, their switches being off, which Exoddus's `zzz` brain already does.
+- Exoddus's Fleeches set to go to sleep, the four of Mudanchee Vault's first path: once asleep the console's breathe a Z and snore as any sleeper, where the patrol brain lays them down with neither.
 - The two Bonewerkz P14 alarms on the always-on switch, a red flash over the screen.
 
 ## Measured (2026-10-08)

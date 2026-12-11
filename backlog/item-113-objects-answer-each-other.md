@@ -16,6 +16,7 @@ Read off the pinned decomp, which is the PC build's. No reaction has been run on
 - **Two Scrabs fight** (`Scrab::FindScrabToFight`, asked by a Scrab on patrol). A Scrab takes for its opponent another on its own level of the floor and in the camera with it, in Oddysee one that is not dying, in Exoddus one that is not possessed and has no wall between it and the Scrab; the fight ends with one at no health, howling as it dies, and the other stamping and howling over it.
 - **A sleeper hears**, in Exoddus. A sleeping Slig in the camera wakes to a suspicious noise within its record's `noise_wake_up_distance` in grid squares, and to anything that speaks or is loud (`Slig::Brain_Sleeping`); a Mudokon makes such a noise as it speaks with its flag to alert enemies set, and as it runs in the camera (`Mudokon::M_Speak`, its run loop); and a Fleech's anger rises at speech, an alarm or a loud noise in range, and by its whole at a noise within six grid squares (`Fleech::IncreaseAnger`).
 - **An electric wall that is on** electrocutes whatever alive touches it but a grenade, in both games (`ElectricWall`'s update). Its louder buzz for one that lives within 50 units more of it changes nothing, and is the live map's to sound without this item.
+- **Swept for the Fleech**, by the map's own patrols over 30,000 ticks: four sleepers on the ground of Mudanchee Vault, on the screens SVP06C16, SVP06C21, SVP09C06 and SVP14C06, share a screen with a Scrab of their scale that shrieks on it by itself, which is a loud noise in their cell and wakes them on the console (`Fleech::IncreaseAnger`; NE.OVL 0x800af338); no other sleeping Fleech has a Scrab of its scale come that near, and no Slig, falling item or walking Mudokon stands on a sleeper's screen.
 - **Unswept**: how many placed portals have a creature that near as their path starts, which sleepers a speaking or running Mudokon reaches, where two Scrabs share a floor and a screen, and whether any patrol crosses a wall that is on.
 
 ## What it shares with switches
@@ -24,6 +25,6 @@ Read off the pinned decomp, which is the PC build's. No reaction has been run on
 
 ## The decisions to make
 
-- **Before or after**: whether a fresh scene shows the moment before a reaction or the scene after its first update, where a portal with a Slig beside it has lost its doves before anyone could see them.
+- **Before, not after**, which is settled: a fresh scene shows the moment before any reaction, each object in the state its record places it in, so a portal with a Slig beside it keeps its doves and a sleeper its neighbour would wake sleeps on ([94](item-094-live-map.md)). A reaction would play out from that scene, on a signal.
 - **What a death draws**, a Scrab's or an electrocuted creature's, and for how long.
 - **What puts a reaction back**, with [110](item-110-switches-come-alive.md)'s choices for a press.
