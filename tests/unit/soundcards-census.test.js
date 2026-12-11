@@ -389,7 +389,7 @@ test("soundcards.json: an entry naming a call the census reads as made under a c
   }
 });
 
-test("soundcards.json: a call stated for an object at half scale is made by the records at half scale alone, and every main table's call such an entry makes that is handed its object's scale is stated so", () => {
+test("soundcards.json: a call stated for an object at half scale is made by the records at half scale alone, and every call such an entry makes that is handed its object's scale is stated so", () => {
   const halves = [];
   for (const game of ["AO", "AE"]) {
     const rows = new Map(CENSUS[game].calls.map((r) => [`${r.function}@${r.at}`, r]));
@@ -399,7 +399,7 @@ test("soundcards.json: a call stated for an object at half scale is made by the 
       const half = sets.length > 0 && sets.every((set) => set.scale === 1);
       for (const call of entry.calls) {
         if (call.half) assert.ok(half, `${where}: ${call.call} at half scale`);
-        if (half && MAIN.includes(call.routine) && scaled(rows.get(call.call)))
+        if (half && scaled(rows.get(call.call)))
           assert.equal(call.half, true, `${where}: ${call.call}`);
         if (call.half) halves.push(`${where} ${call.call}`);
       }

@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-11",
+   "tag": "fixed",
+   "title": "A background Greeter's laugh is quieter",
+   "detail": "On the Greeter's card in Exoddus, \"Zaps and laughs in the background\" now plays the laugh at two thirds of its volume, as the PlayStation plays it for a Greeter standing in the background. It had played as loudly as one in front."
+  },
+  {
+   "date": "2026-12-11",
    "tag": "improved",
    "title": "Sligs in the background can be heard too",
    "detail": "A Slig patrolling in the background now sounds its steps and its turn as well, more quietly than one in front, as on the PlayStation: in Oddysee they are very quiet. The Slig's encyclopedia card plays both, as \"Walks in the background\" and \"Turns around in the background\"."

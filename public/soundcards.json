@@ -20836,9 +20836,10 @@
         "pitch": 700
        },
        "effect": "sligspeak/3",
-       "left": 100,
-       "right": 100,
-       "pitch": 700
+       "left": 66,
+       "right": 66,
+       "pitch": 700,
+       "half": true
       }
      ]
     },
