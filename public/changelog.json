@@ -3,6 +3,12 @@
   {
    "date": "2026-12-11",
    "tag": "fixed",
+   "title": "A moving bomb's hum does not fade with distance",
+   "detail": "The moving bomb's encyclopedia card said its hum drops to a whisper when you are far away. That is the PC version's: on the PlayStation a moving bomb hums as loudly however far away you are, and more softly only while it waits in a stopper, which the card now says."
+  },
+  {
+   "date": "2026-12-11",
+   "tag": "fixed",
    "title": "A background Greeter's laugh is quieter",
    "detail": "On the Greeter's card in Exoddus, \"Zaps and laughs in the background\" now plays the laugh at two thirds of its volume, as the PlayStation plays it for a Greeter standing in the background. It had played as loudly as one in front."
   },
