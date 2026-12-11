@@ -13,13 +13,14 @@ const INDEX = "/sounds_ao.json",
   BANK = bankFile("ao", "E1SNDFX"),
   BODY = "/sounds/ao/e65f2a6fe42f.vb";
 // the bodies that bank plays of what the path's records ask for, in the order the path asks for
-// them: the scrubbers' two strokes, the Sligs' step and turn, the hum's, then the UXBs' and the
-// Mines' ticks, and the blip of the motion detector of the level's sixth path, which the path asks
-// for besides
-const STROKES = ["/sounds/ao/200da8a7f69b.vb", "/sounds/ao/83b7c4d0fca9.vb"],
+// them: the sleeping Sligs' two snores, the scrubbers' two strokes, the Sligs' step and turn, the
+// hum's, then the UXBs' and the Mines' ticks, and the blip of the motion detector of the level's
+// sixth path, which the path asks for besides
+const SNORES = ["/sounds/ao/d8c303adc159.vb", "/sounds/ao/75128317266f.vb"],
+  STROKES = ["/sounds/ao/200da8a7f69b.vb", "/sounds/ao/83b7c4d0fca9.vb"],
   STEPS = ["/sounds/ao/e316226b5ae8.vb", "/sounds/ao/2ddd2323c62e.vb"],
   TICKS = ["/sounds/ao/98d040cbc914.vb", "/sounds/ao/c26623e8284f.vb"];
-const BODIES = [...STROKES, ...STEPS, BODY, ...TICKS],
+const BODIES = [...SNORES, ...STROKES, ...STEPS, BODY, ...TICKS],
   BLIP = "/sounds/ao/53dadcc3cf51.vb";
 // a Monsaic Lines hint fly, whose level's bank plays the other body
 const OTHER = { game: "AO", level: "L1", path: 5, x1: 2478, y1: 722 };
@@ -34,6 +35,7 @@ const EXODDUS_INDEX = "/sounds_ae.json",
   GREEN_TICK = "/sounds/ae/e8ae0d059b73.vb",
   RED_TICK = "/sounds/ae/2af77889bef7.vb",
   CAMPS_STROKES = ["/sounds/ae/3bb4b43bf0f9.vb", "/sounds/ae/8fe6a1510192.vb"],
+  EXODDUS_SNORES = ["/sounds/ae/298ccf385403.vb", "/sounds/ae/d352169d86a8.vb"],
   EXODDUS_STEPS = ["/sounds/ae/7a41749c0bcc.vb", "/sounds/ae/80679c47f01e.vb"];
 // the Displays and the hazards, a UXB among them
 const TICKING = { screen: true, hazard: true };
@@ -264,7 +266,7 @@ test("a path that carries a section asks for its level's ender's bank's file and
   await opened(page, "/#AE/BA/11", ENDER);
   await expect
     .poll(() => asked, POLL)
-    .toEqual([EXODDUS_INDEX, ENDER_BANK, ...EXODDUS_STEPS, RED_TICK]);
+    .toEqual([EXODDUS_INDEX, ENDER_BANK, ...EXODDUS_SNORES, ...EXODDUS_STEPS, RED_TICK]);
   await page.evaluate(() => {
     location.hash = "#AE/BA/5";
   });
@@ -274,6 +276,7 @@ test("a path that carries a section asks for its level's ender's bank's file and
     .toEqual([
       EXODDUS_INDEX,
       ENDER_BANK,
+      ...EXODDUS_SNORES,
       ...EXODDUS_STEPS,
       RED_TICK,
       CAMPS_BANK,
@@ -379,7 +382,7 @@ test("a sound whose tone the map cannot play has none of its bodies asked for, a
   await ticksOn(page, 5);
   await expect
     .poll(() => asked.filter((f) => f.endsWith(".vb")), POLL)
-    .toEqual([...STROKES, ...STEPS, ...TICKS]);
+    .toEqual([...SNORES, ...STROKES, ...STEPS, ...TICKS]);
   await page.click("#settingsBtn");
   await expect(why(page)).toBeHidden();
 });

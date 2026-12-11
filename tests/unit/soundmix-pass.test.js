@@ -287,7 +287,12 @@ test("soundmix: what records of a game's types ask for is what the brains and cy
     "RedTick",
     "MenuNavigation",
   ]);
-  assert.deepEqual(stated("AO", new Set(["Slig"])), ["sligmove/2", "sligmove/1"]);
+  assert.deepEqual(stated("AO", new Set(["Slig"])), [
+    "sligmove/4",
+    "sligmove/5",
+    "sligmove/2",
+    "sligmove/1",
+  ]);
   assert.deepEqual(stated("AO", new Set(["LCD", "Lever", "Door"])), []);
 });
 

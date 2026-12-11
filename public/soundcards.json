@@ -7818,6 +7818,7 @@
      "record": {
       "start_state": 2
      },
+     "map": true,
      "calls": [
       {
        "call": "4e519391bb16@112",
@@ -7837,6 +7838,7 @@
      "record": {
       "start_state": 2
      },
+     "map": true,
      "calls": [
       {
        "call": "4e519391bb16@356",
@@ -25326,8 +25328,10 @@
      "label": "Snores in",
      "group": "Sleeping",
      "record": {
-      "start_state": 2
+      "start_state": 2,
+      "scale": 0
      },
+     "map": true,
      "calls": [
       {
        "call": "0d0b7f10d4af@116",
@@ -25341,12 +25345,36 @@
      ]
     },
     {
+     "id": "snores-in-in-the-background",
+     "label": "Snores in, in the background",
+     "group": "Sleeping",
+     "record": {
+      "start_state": 2,
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "0d0b7f10d4af@116",
+       "routine": "sligmove",
+       "word": 4,
+       "effect": "sligmove/4",
+       "left": 40,
+       "right": 40,
+       "pitch": 0,
+       "half": true
+      }
+     ]
+    },
+    {
      "id": "snores-out",
      "label": "Snores out",
      "group": "Sleeping",
      "record": {
-      "start_state": 2
+      "start_state": 2,
+      "scale": 0
      },
+     "map": true,
      "calls": [
       {
        "call": "0d0b7f10d4af@420",
@@ -25356,6 +25384,28 @@
        "left": 60,
        "right": 60,
        "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "snores-out-in-the-background",
+     "label": "Snores out, in the background",
+     "group": "Sleeping",
+     "record": {
+      "start_state": 2,
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "0d0b7f10d4af@420",
+       "routine": "sligmove",
+       "word": 5,
+       "effect": "sligmove/5",
+       "left": 40,
+       "right": 40,
+       "pitch": 0,
+       "half": true
       }
      ]
     },

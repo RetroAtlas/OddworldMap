@@ -8,6 +8,8 @@ const onItsScreen = ({ volume, sides, half }, screen, listener) =>
 const TESTS = {
   "sligmove/1": onItsScreen,
   "sligmove/2": onItsScreen,
+  "sligmove/4": onItsScreen,
+  "sligmove/5": onItsScreen,
   Chisel: onItsScreen,
   Clean1: onItsScreen,
   Clean2: onItsScreen,

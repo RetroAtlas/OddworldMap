@@ -162,7 +162,17 @@ test("soundcards.json: every call of an entry is the census's row it names, ever
     }
 });
 
-test("soundcards.json: an entry is marked as the map's where a brain or a cycle states each of its calls, and every sound one states is a call of its card's", () => {
+// the statements for a record at half scale that no level places, each by its type's entry at full
+// scale of the same call, and the decomp's test of the scale
+const UNOFFERED = {
+  "AO Slig sligmove/4": "snores-in", // Slig.cpp:234, 274
+  "AO Slig sligmove/5": "snores-out", // Slig.cpp:234, 274
+};
+// a statement less what its routine makes of its object's scale
+const SCALED = ["volume", "left", "right", "half"];
+const unscaled = (s) => Object.fromEntries(Object.entries(s).filter(([k]) => !SCALED.includes(k)));
+
+test("soundcards.json: an entry is marked as the map's where a brain or a cycle states each of its calls, and every sound one states is a call of its card's, or of one at full scale where no level places its record at half scale", () => {
   const said = (s) => statements.some((t) => isDeepStrictEqual(t, s));
   for (const { game, type, entry } of ENTRIES)
     assert.equal(
@@ -171,16 +181,29 @@ test("soundcards.json: an entry is marked as the map's where a brain or a cycle 
       `${game} ${type} "${entry.label}"`,
     );
   // a pitch a brain leaves out is its own to give, of a call the card gives one
-  for (const s of statements)
-    assert.ok(
-      (CARDS[s.game]?.[s.object]?.sounds ?? []).some((entry) =>
-        entry.calls.some((call) => {
-          const card = stating(s.game, s.object, call);
-          return isDeepStrictEqual(s.pitch === undefined ? { ...card, pitch: undefined } : card, s);
-        }),
-      ),
-      `${s.game} ${s.object} ${s.effect}`,
+  const offered = (s) =>
+    (CARDS[s.game]?.[s.object]?.sounds ?? []).some((entry) =>
+      entry.calls.some((call) => {
+        const card = stating(s.game, s.object, call);
+        return isDeepStrictEqual(s.pitch === undefined ? { ...card, pitch: undefined } : card, s);
+      }),
     );
+  const unoffered = new Set();
+  for (const s of statements) {
+    const key = `${s.game} ${s.object} ${s.effect}`;
+    const full = s.half && UNOFFERED[key];
+    assert.equal(offered(s), !full, key);
+    if (!full) continue;
+    const { calls } = (CARDS[s.game]?.[s.object]?.sounds ?? []).find((entry) => entry.id === full);
+    assert.ok(
+      calls.some((call) =>
+        isDeepStrictEqual(unscaled(stating(s.game, s.object, call)), unscaled(s)),
+      ),
+      key,
+    );
+    unoffered.add(key);
+  }
+  assert.deepEqual([...unoffered].sort(), Object.keys(UNOFFERED).sort());
 });
 
 // a label and a group are plain words, capitalized and closing on no stop, with no game's word in
@@ -429,6 +452,12 @@ const KIND = {
   "AE Glukkon as-it-appears-with-a-laugh": { spawn_switch_id: 153, spawn_type: [0, 1, 2] }, // Glukkon.cpp:2042, 1979
   "AE Paramite as-it-appears": { entrance_type: [2, 3, 4] }, // Paramite.cpp:152
   "AE FlyingSlig says-freeze": { pre_chase_delay: 0 }, // FlyingSlig.cpp:2402
+  "AO Slig snores-in": { start_state: 2 }, // Slig.cpp:555
+  "AO Slig snores-out": { start_state: 2 }, // Slig.cpp:555
+  "AE Slig snores-in": { start_state: 2, scale: 0 }, // Slig.cpp:4695, Sfx.cpp:236
+  "AE Slig snores-out": { start_state: 2, scale: 0 }, // Slig.cpp:4695, Sfx.cpp:236
+  "AE Slig snores-in-in-the-background": { start_state: 2, scale: 1 }, // Slig.cpp:4695, Sfx.cpp:236
+  "AE Slig snores-out-in-the-background": { start_state: 2, scale: 1 }, // Slig.cpp:4695, Sfx.cpp:236
   "AO WellLocal leaves": { emit_leaves: 1 }, // Well.cpp:70
   "AO WellExpress leaves": { emit_leaves: 1 }, // Well.cpp:70
   "AE LocalWell leaves": { emit_leaves: 1, scale: 0 }, // Well.cpp:184, Leaf.cpp:47
@@ -470,6 +499,8 @@ const BACKGROUND = [
   "AE Slig its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570
   "AE Slig its-footsteps", // Sfx.cpp:236
   "AE Slig turns", // Sfx.cpp:236
+  "AE Slig snores-in", // Sfx.cpp:236
+  "AE Slig snores-out", // Sfx.cpp:236
   "AE Mudokon its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570
   "AE Slog its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570
   "AE Glukkon its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570

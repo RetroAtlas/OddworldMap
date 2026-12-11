@@ -121,9 +121,9 @@
   "BONEWERK": "sounds/ae/banks/BONEWERK.9ae2e738f533.json",
   "BRENDER": "sounds/ae/banks/BRENDER.02d97b579fa7.json",
   "BREWERY": "sounds/ae/banks/BREWERY.ca52c805f4b1.json",
-  "BWENDER": "sounds/ae/banks/BWENDER.745c09107faa.json",
-  "FEECO": "sounds/ae/banks/FEECO.3a7b6fa87482.json",
-  "FEENDER": "sounds/ae/banks/FEENDER.963ee90a60dd.json",
+  "BWENDER": "sounds/ae/banks/BWENDER.d30abe465e97.json",
+  "FEECO": "sounds/ae/banks/FEECO.b634c33b0a0f.json",
+  "FEENDER": "sounds/ae/banks/FEENDER.c42678587a2a.json",
   "MINES": "sounds/ae/banks/MINES.91c5b9d57c5e.json",
   "MONK": "sounds/ae/banks/MONK.7595b0f1f94b.json",
   "NECRUM": "sounds/ae/banks/NECRUM.861e24915c77.json",
@@ -131,7 +131,7 @@
   "PARVAULT": "sounds/ae/banks/PARVAULT.e3daf67a2d76.json",
   "PVENDER": "sounds/ae/banks/PVENDER.0778e2a423de.json",
   "SCRVAULT": "sounds/ae/banks/SCRVAULT.99d74ce2c4c3.json",
-  "SVENDER": "sounds/ae/banks/SVENDER.079e711a14e8.json"
+  "SVENDER": "sounds/ae/banks/SVENDER.3eb5a1a12b32.json"
  },
  "sounds": {
   "AbeDove": {
@@ -5663,8 +5663,12 @@
     "BARRACKS",
     "BONEWERK",
     "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "FEENDER",
     "MINES",
-    "NECRUM"
+    "NECRUM",
+    "SVENDER"
    ],
    "silent": [],
    "recordings": [
@@ -5673,8 +5677,12 @@
      "BARRACKS",
      "BONEWERK",
      "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "FEENDER",
      "MINES",
-     "NECRUM"
+     "NECRUM",
+     "SVENDER"
     ]
    ]
   },
@@ -5690,8 +5698,12 @@
     "BARRACKS",
     "BONEWERK",
     "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "FEENDER",
     "MINES",
-    "NECRUM"
+    "NECRUM",
+    "SVENDER"
    ],
    "silent": [],
    "recordings": [
@@ -5700,8 +5712,12 @@
      "BARRACKS",
      "BONEWERK",
      "BREWERY",
+     "BWENDER",
+     "FEECO",
+     "FEENDER",
      "MINES",
-     "NECRUM"
+     "NECRUM",
+     "SVENDER"
     ]
    ]
   },

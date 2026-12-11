@@ -653,19 +653,22 @@ test("soundmix: a chiseller's stroke is heard on its own screen on the odd ticks
   );
 });
 
+// what a screen hears of some words of the Slig's routine through so many ticks: each asking as its
+// tick, its word and its sides, with a mark where it is made at half scale
+function sligmoves(words, way, name, ticks) {
+  const memo = newMemo(),
+    out = [];
+  for (let tick = 1; tick <= ticks; tick++)
+    for (const asked of hear(way.frame(tick), way.cam(name), memo).heard)
+      if (new RegExp(`^sligmove/[${words}]$`).test(asked.effect) && asked.volume === undefined)
+        out.push(
+          `${asked.tick}:${asked.effect.at(-1)}:${asked.sides.join("/")}${asked.half ? "h" : ""}`,
+        );
+  return out.join(" ");
+}
+
 test("soundmix: a Slig's steps and its turn are heard on its own screen at the two sides its routine plays them at, a step on two frames of its walk and the turn on every tick of it, a Slig in the background's at the sides its routine lowers them to", () => {
-  // each asking as its tick, its word and its sides, with a mark where it is made at half scale
-  const moves = (way, name, ticks) => {
-    const memo = newMemo(),
-      out = [];
-    for (let tick = 1; tick <= ticks; tick++)
-      for (const asked of hear(way.frame(tick), way.cam(name), memo).heard)
-        if (/^sligmove\/[12]$/.test(asked.effect) && asked.volume === undefined)
-          out.push(
-            `${asked.tick}:${asked.effect.at(-1)}:${asked.sides.join("/")}${asked.half ? "h" : ""}`,
-          );
-    return out.join(" ");
-  };
+  const moves = (...of) => sligmoves("12", ...of);
   // Rupture Farms' one of a screen and the Mines' one, then in the background the Scrabanian
   // Temple's one, one of Rupture Farms' and one of the Mines'
   assert.equal(
@@ -694,18 +697,35 @@ test("soundmix: a Slig's steps and its turn are heard on its own screen at the t
   );
 });
 
+test("soundmix: a sleeping Slig's snore is heard on its own screen at the two sides its routine plays it at, in on the frame counter's multiples of sixty and out twenty frames on, a sleeper in the background's at the sides its routine lowers them to", () => {
+  const snores = (...of) => sligmoves("45", ...of);
+  // Rupture Farms' one of a screen and the Mines' one, then in the background one of the Mines' and
+  // three of a screen
+  const front = "20:4:60/60 40:5:60/60 80:4:60/60 100:5:60/60";
+  assert.equal(snores(shipped("AO", "R1", 15), "R1P15C04", 110), front);
+  assert.equal(snores(shipped("AE", "MI", 1), "MIP01C09", 110), front);
+  const cells = shipped("AE", "MI", 10);
+  assert.equal(snores(cells, "MIP10C19", 110), "20:4:40/40h 40:5:40/40h 80:4:40/40h 100:5:40/40h");
+  assert.equal(
+    snores(cells, "MIP10C21", 50),
+    "20:4:40/40h 20:4:40/40h 20:4:40/40h 40:5:40/40h 40:5:40/40h 40:5:40/40h",
+  );
+});
+
 test("soundmix: an LCD screen's ticks are heard on its own screen, at no volume, which asks for its row's own", () => {
   // a screen's game, level, path, place and camera, the last tick it is heard through and its ticks
   for (const [g, short, id, at, name, last, ticks] of RUNS.screens) {
     const way = shipped(g, short, id);
     const want = ticks.map((tick) => `${tick}L${at}`).join(" ");
-    assert.equal(heardOn(way, name, last), want, name);
+    assert.equal(only("L", heardOn(way, name, last)), want, name);
     const memo = newMemo();
     const heard = [];
     for (let tick = 1; tick <= last; tick++)
       heard.push(...hear(way.frame(tick), way.cam(name), memo).heard);
     assert.ok(
-      heard.every((asked) => asked.volume === 0 && asked.pitch === null),
+      heard
+        .filter((asked) => asked.effect === "LCDScreen")
+        .every((asked) => asked.volume === 0 && asked.pitch === null),
       name,
     );
   }

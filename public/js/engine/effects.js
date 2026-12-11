@@ -1,5 +1,16 @@
 import { camVoidX, camVoidY } from "./collide.js";
-import { BRAINS, STARTS, fpDiv, fpMul, randomRange, scaleOf, switchGet } from "./patrolkit.js";
+import {
+  BRAINS,
+  SOUNDS,
+  STARTS,
+  fpDiv,
+  fpMul,
+  randomRange,
+  scaleOf,
+  sound,
+  switchGet,
+  voiced,
+} from "./patrolkit.js";
 
 // ---- the effects a brain gives off -----------------------------------------
 // Short-lived things drawn beside the object. Each is stepped with its brain
@@ -226,8 +237,37 @@ const zAt = (st, rnd, ox, oy) => {
 BRAINS.slogSleep = (st, now, rnd) => {
   if (sleepTick(now)) zAt(st, rnd, st.flip ? -18 : 18, -13);
 };
+// a sleeping Slig's snore, at the two sides its class's routine hands the player on its own screen
+const snore = (game, word, side, half) => ({
+  game,
+  object: "Slig",
+  routine: "sligmove",
+  word,
+  effect: `sligmove/${word}`,
+  left: side,
+  right: side,
+  pitch: 0,
+  ...(half && { half }),
+});
+SOUNDS.sligSleep = {
+  "AO in": snore("AO", 4, 60),
+  "AO in behind": snore("AO", 4, 20, true),
+  "AO out": snore("AO", 5, 60),
+  "AO out behind": snore("AO", 5, 20, true),
+  "AE in": snore("AE", 4, 60),
+  "AE in behind": snore("AE", 4, 40, true),
+  "AE out": snore("AE", 5, 60),
+  "AE out behind": snore("AE", 5, 40, true),
+};
 BRAINS.sligSleep = (st, now, rnd) => {
-  if (sleepTick(now)) zAt(st, rnd, st.flip ? 20 : -20, -10);
+  if (!sleepTick(now)) return;
+  const breath = now % 60 === 0 ? "in" : "out";
+  sound(
+    st,
+    voiced(st),
+    SOUNDS.sligSleep[`${st.game} ${breath}${scaleOf(st) < 1 ? " behind" : ""}`],
+  );
+  zAt(st, rnd, st.flip ? 20 : -20, -10);
 };
 BRAINS.crawlSleep = (st, now, rnd) => {
   if ((now & 31) === 0) zAt(st, rnd, st.flip ? 10 : -10, -10);

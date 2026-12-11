@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resolveEffects, resolveRecord } from "../../public/js/engine/motion.js";
+import { resolveEffects, resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
 import { ROAMER_ANIMS, anim, creature, worker } from "./creatures.js";
 
 const FX_ANIMS = {
@@ -9,6 +9,7 @@ const FX_ANIMS = {
   ChantOrb_Particle: anim(8, 2, true),
   Zap_Sparks: anim(2, 1, true),
   Slog_Sleeping: anim(4, 4, true),
+  Slig_Sleeping: anim(4, 4, true),
   Fleech_SleepingWithTongue: anim(9, 4, true),
 };
 const fxSet = (v) => ({ anims: FX_ANIMS, dice: new Array(256).fill(v) });
@@ -87,6 +88,26 @@ test("effects: a sleeping slog breathes out a Z on the minute's ticks, which ris
   assert.ok(Math.abs(resolveEffects(ao, set, 20)[0].x - 18) < 1e-9);
   const half = { ...fxCreature("Slog_Sleeping", "slogSleep", null, "AE"), scale: 0.5 };
   assert.ok(Math.abs(resolveEffects(half, set, 20)[0].x - 9) < 1e-9);
+});
+
+test("effects: a sleeping Slig snores in and out as it breathes out its Zs, at the sides its game's statement gives at its scale", () => {
+  const set = fxSet(0);
+  const snored = (r, tick) =>
+    (resolveSounds(r, set, tick)?.shots ?? [])
+      .filter((shot) => shot.tick === tick)
+      .map(({ effect, sides, half }) => [effect, sides, half ?? false]);
+  const ao = fxCreature("Slig_Sleeping", "sligSleep");
+  assert.deepEqual(snored(ao, 19), []);
+  assert.deepEqual(snored(ao, 20), [["sligmove/4", [60, 60], false]]);
+  assert.deepEqual(snored(ao, 40), [["sligmove/5", [60, 60], false]]);
+  assert.deepEqual(snored(ao, 80), [["sligmove/4", [60, 60], false]]);
+  const behind = { ...fxCreature("Slig_Sleeping", "sligSleep", null, "AE"), scale: 0.5 };
+  assert.deepEqual(snored(behind, 20), [["sligmove/4", [40, 40], true]]);
+  assert.deepEqual(snored(behind, 40), [["sligmove/5", [40, 40], true]]);
+  const back = { ...ao, scale: 0.5 };
+  assert.deepEqual(snored(back, 20), [["sligmove/4", [20, 20], true]]);
+  assert.deepEqual(snored(back, 40), [["sligmove/5", [20, 20], true]]);
+  assert.equal(resolveEffects(back, set, 20).at(-1).kind, "z");
 });
 
 test("effects: a Zzz spawner breathes out on its interval while its switch is off", () => {
