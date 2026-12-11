@@ -49,7 +49,9 @@
   ["AE", "MenuNavigation", "BWENDER", 0, [["sounds/ae/546ddd396871.vb", 525, 0.5126953125, 0.15498138964176178, 0.15498138964176178, true, 127, 33023, 57323]]],
   ["AE", "Clean1", "BARRACKS", 0, [["sounds/ae/3bb4b43bf0f9.vb", 786, 0.767578125, 0.2789665013551712, 0.2789665013551712, true, 25, 33023, 57318]]],
   ["AE", "Clean2", "FEECO", 0, [["sounds/ae/8fe6a1510192.vb", 786, 0.767578125, 0.2789665013551712, 0.2789665013551712, true, 25, 33023, 57318]]],
-  ["AE", "Chisel", "MINES", 0, [["sounds/ae/40c141942c52.vb", 1024, 1.0, 0.6199255585670471, 0.6199255585670471, true, 127, 33023, 57318]]]
+  ["AE", "Chisel", "MINES", 0, [["sounds/ae/40c141942c52.vb", 1024, 1.0, 0.6199255585670471, 0.6199255585670471, true, 127, 33023, 57318]]],
+  ["AO", "ZPop", "RFSNDFX", 0, [["sounds/ao/a4af74202e97.vb", 2048, 2.0, 0.099176075309515, 0.099176075309515, true, 0, 33023, 57312]]],
+  ["AE", "ZPop", "MINES", 0, [["sounds/ae/6af48d4205f1.vb", 2048, 2.0, 0.24797022342681885, 0.24797022342681885, true, 0, 33023, 57318]]]
  ],
  "halved": [
   ["AE", "MenuNavigation", "BWENDER", 0, [["sounds/ae/546ddd396871.vb", 525, 0.5126953125, 0.09918808937072754, 0.09918808937072754, true, 127, 33023, 57323]]],
@@ -97,18 +99,19 @@
   "LCDScreen",
   "MenuNavigation",
   "RedTick",
+  "ZPop",
   "sligmove/1",
   "sligmove/2",
   "sligmove/4",
   "sligmove/5"
  ],
  "files": [
-  ["AO", "E1SNDFX", null, ["sounds/ao/200da8a7f69b.vb", "sounds/ao/83b7c4d0fca9.vb", "sounds/ao/98d040cbc914.vb", "sounds/ao/e65f2a6fe42f.vb", "sounds/ao/53dadcc3cf51.vb", "sounds/ao/c26623e8284f.vb", "sounds/ao/2ddd2323c62e.vb", "sounds/ao/e316226b5ae8.vb", "sounds/ao/d8c303adc159.vb", "sounds/ao/75128317266f.vb"]],
-  ["AO", "MLSNDFX", null, ["sounds/ao/70dce2fd71b6.vb", "sounds/ao/53dadcc3cf51.vb", "sounds/ao/c26623e8284f.vb", "sounds/ao/cded4bf0864b.vb", "sounds/ao/6df63e513498.vb", "sounds/ao/d8c303adc159.vb", "sounds/ao/75128317266f.vb"]],
-  ["AO", "RFSNDFX", null, ["sounds/ao/200da8a7f69b.vb", "sounds/ao/83b7c4d0fca9.vb", "sounds/ao/98d040cbc914.vb", "sounds/ao/ace85db58d6d.vb", "sounds/ao/53dadcc3cf51.vb", "sounds/ao/c26623e8284f.vb", "sounds/ao/2ddd2323c62e.vb", "sounds/ao/e316226b5ae8.vb", "sounds/ao/d8c303adc159.vb", "sounds/ao/75128317266f.vb"]],
-  ["AE", "MINES", null, ["sounds/ae/40c141942c52.vb", "sounds/ae/e8ae0d059b73.vb", "sounds/ae/8ce23076abc3.vb", "sounds/ae/546ddd396871.vb", "sounds/ae/2af77889bef7.vb", "sounds/ae/80679c47f01e.vb", "sounds/ae/7a41749c0bcc.vb", "sounds/ae/298ccf385403.vb", "sounds/ae/d352169d86a8.vb"]],
-  ["AE", "BARRACKS", null, ["sounds/ae/3bb4b43bf0f9.vb", "sounds/ae/8fe6a1510192.vb", "sounds/ae/e8ae0d059b73.vb", "sounds/ae/546ddd396871.vb", "sounds/ae/2af77889bef7.vb", "sounds/ae/80679c47f01e.vb", "sounds/ae/7a41749c0bcc.vb", "sounds/ae/298ccf385403.vb", "sounds/ae/d352169d86a8.vb"]],
-  ["AE", "BAENDER", null, ["sounds/ae/3bb4b43bf0f9.vb", "sounds/ae/8fe6a1510192.vb", "sounds/ae/546ddd396871.vb", "sounds/ae/2af77889bef7.vb", "sounds/ae/80679c47f01e.vb", "sounds/ae/7a41749c0bcc.vb", "sounds/ae/298ccf385403.vb", "sounds/ae/d352169d86a8.vb"]],
+  ["AO", "E1SNDFX", null, ["sounds/ao/200da8a7f69b.vb", "sounds/ao/83b7c4d0fca9.vb", "sounds/ao/98d040cbc914.vb", "sounds/ao/e65f2a6fe42f.vb", "sounds/ao/53dadcc3cf51.vb", "sounds/ao/c26623e8284f.vb", "sounds/ao/a4af74202e97.vb", "sounds/ao/2ddd2323c62e.vb", "sounds/ao/e316226b5ae8.vb", "sounds/ao/d8c303adc159.vb", "sounds/ao/75128317266f.vb"]],
+  ["AO", "MLSNDFX", null, ["sounds/ao/70dce2fd71b6.vb", "sounds/ao/53dadcc3cf51.vb", "sounds/ao/c26623e8284f.vb", "sounds/ao/a4af74202e97.vb", "sounds/ao/cded4bf0864b.vb", "sounds/ao/6df63e513498.vb", "sounds/ao/d8c303adc159.vb", "sounds/ao/75128317266f.vb"]],
+  ["AO", "RFSNDFX", null, ["sounds/ao/200da8a7f69b.vb", "sounds/ao/83b7c4d0fca9.vb", "sounds/ao/98d040cbc914.vb", "sounds/ao/ace85db58d6d.vb", "sounds/ao/53dadcc3cf51.vb", "sounds/ao/c26623e8284f.vb", "sounds/ao/a4af74202e97.vb", "sounds/ao/2ddd2323c62e.vb", "sounds/ao/e316226b5ae8.vb", "sounds/ao/d8c303adc159.vb", "sounds/ao/75128317266f.vb"]],
+  ["AE", "MINES", null, ["sounds/ae/40c141942c52.vb", "sounds/ae/e8ae0d059b73.vb", "sounds/ae/8ce23076abc3.vb", "sounds/ae/546ddd396871.vb", "sounds/ae/2af77889bef7.vb", "sounds/ae/6af48d4205f1.vb", "sounds/ae/80679c47f01e.vb", "sounds/ae/7a41749c0bcc.vb", "sounds/ae/298ccf385403.vb", "sounds/ae/d352169d86a8.vb"]],
+  ["AE", "BARRACKS", null, ["sounds/ae/3bb4b43bf0f9.vb", "sounds/ae/8fe6a1510192.vb", "sounds/ae/e8ae0d059b73.vb", "sounds/ae/546ddd396871.vb", "sounds/ae/2af77889bef7.vb", "sounds/ae/6af48d4205f1.vb", "sounds/ae/80679c47f01e.vb", "sounds/ae/7a41749c0bcc.vb", "sounds/ae/298ccf385403.vb", "sounds/ae/d352169d86a8.vb"]],
+  ["AE", "BAENDER", null, ["sounds/ae/3bb4b43bf0f9.vb", "sounds/ae/8fe6a1510192.vb", "sounds/ae/546ddd396871.vb", "sounds/ae/2af77889bef7.vb", "sounds/ae/6af48d4205f1.vb", "sounds/ae/80679c47f01e.vb", "sounds/ae/7a41749c0bcc.vb", "sounds/ae/298ccf385403.vb", "sounds/ae/d352169d86a8.vb"]],
   ["AO", "D2ENDER", null, ["sounds/ao/53dadcc3cf51.vb"]],
   ["AO", "E1SNDFX", ["SligShoot", "RedTick"], ["sounds/ao/c26623e8284f.vb"]]
  ],

@@ -42,7 +42,7 @@ SWARMS = (("E1", 1, 44, "E1SNDFX", 20), ("D7", 11, 113, "D2ENDER", 20))
 SCREENS = (("AO", "R1", 15, 3, "R1P15C01", 60), ("AE", "MI", 1, 19, "MIP01C09", 100))
 # the sounds that can be heard
 HEARD = ("Chisel", "Clean1", "Clean2", "GreenTick", "HintFly", "LCDScreen", "MenuNavigation", "RedTick",
-         "sligmove/1", "sligmove/2", "sligmove/4", "sligmove/5")
+         "ZPop", "sligmove/1", "sligmove/2", "sligmove/4", "sligmove/5")
 # an asking: its game, its sound, a bank and its volume; the hum where a bank plays another body or other words
 OWN = (("AO", "HintFly", "MLSNDFX", 30), ("AO", "HintFly", "D1SNDFX", 30))
 LAWS = (("AE", "RedTick", "MINES", 35), ("AO", "RedTick", "RFSNDFX", 35))        # one asking under each game's law
@@ -53,7 +53,7 @@ TICKED = (
     ("AO", "Clean1", "RFSNDFX", 0), ("AO", "Clean2", "E1SNDFX", 0),
     ("AE", "RedTick", "BAENDER", 35), ("AE", "GreenTick", "NECRUM", 35), ("AE", "LCDScreen", "MINES", 0),
     ("AE", "MenuNavigation", "BWENDER", 0), ("AE", "Clean1", "BARRACKS", 0), ("AE", "Clean2", "FEECO", 0),
-    ("AE", "Chisel", "MINES", 0))
+    ("AE", "Chisel", "MINES", 0), ("AO", "ZPop", "RFSNDFX", 0), ("AE", "ZPop", "MINES", 0))
 # an asking at two sides: its game, its sound, a bank, its sides and whether it is made for an object at half scale
 SIDED = (("AO", "sligmove/2", "RFSNDFX", (60, 60), False), ("AO", "sligmove/1", "E1SNDFX", (50, 50), False),
          ("AO", "sligmove/2", "D2SNDFX", (20, 20), True), ("AO", "sligmove/1", "D2SNDFX", (16, 16), True),

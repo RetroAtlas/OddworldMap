@@ -10,6 +10,7 @@ const FX_ANIMS = {
   Zap_Sparks: anim(2, 1, true),
   Slog_Sleeping: anim(4, 4, true),
   Slig_Sleeping: anim(4, 4, true),
+  Fleech_Sleeping: anim(8, 4, true),
   Fleech_SleepingWithTongue: anim(9, 4, true),
 };
 const fxSet = (v) => ({ anims: FX_ANIMS, dice: new Array(256).fill(v) });
@@ -108,6 +109,33 @@ test("effects: a sleeping Slig snores in and out as it breathes out its Zs, at t
   assert.deepEqual(snored(back, 20), [["sligmove/4", [20, 20], true]]);
   assert.deepEqual(snored(back, 40), [["sligmove/5", [20, 20], true]]);
   assert.equal(resolveEffects(back, set, 20).at(-1).kind, "z");
+});
+
+test("effects: a Z pops as it turns to its burst, once, at no volume, under each brain that lets one go and whatever its sleeper's scale", () => {
+  const set = fxSet(0);
+  // the ticks a record's Zs pop on through a hundred, each asked at no volume, no pitch and no half
+  const pops = (r) => {
+    const ticks = [];
+    for (let tick = 1; tick <= 100; tick++)
+      for (const shot of resolveSounds(r, set, tick)?.shots ?? []) {
+        if (shot.effect !== "ZPop" || shot.tick !== tick) continue;
+        assert.deepEqual([shot.volume, shot.pitch, shot.half ?? false], [0, null, false]);
+        ticks.push(tick);
+      }
+    return ticks;
+  };
+  // a Z of these dice rises twenty units in 58 steps
+  for (const game of ["AO", "AE"]) {
+    assert.deepEqual(pops(fxCreature("Slig_Sleeping", "sligSleep", null, game)), [78, 98], game);
+    assert.deepEqual(pops(fxCreature("Slog_Sleeping", "slogSleep", null, game)), [78, 98], game);
+  }
+  const behind = { ...fxCreature("Slog_Sleeping", "slogSleep", null, "AE"), scale: 0.5 };
+  assert.deepEqual(pops(behind), [78, 98]);
+  assert.deepEqual(pops(fxCreature(null, "crawlSleep", null, "AE")), [82]);
+  assert.deepEqual(pops(fxCreature("Fleech_Sleeping", "fleechSleep", null, "AE")), [78]);
+  assert.deepEqual(pops(fxCreature("Fleech_SleepingWithTongue", "fleechHang", null, "AE")), [78]);
+  const spawner = { switchId: 112, interval: 60, layer: 39, scale: 1 };
+  assert.deepEqual(pops(fxCreature(null, "zzz", spawner, "AE")), [59]);
 });
 
 test("effects: a Zzz spawner breathes out on its interval while its switch is off", () => {

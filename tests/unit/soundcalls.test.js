@@ -81,6 +81,11 @@ const UNBUILT = {
   "AO HintFly F1 P5": 1,
   "AO HintFly L1 P2": 2,
 };
+// the types that sound whose building the census cannot tell, each built on every path that places it
+const UNTOLD = {
+  AO: [],
+  AE: ["ZzzSpawner"], // it owns no call of the census's; its paths' factories build it, read off the discs
+};
 // the records that sound, by game and type
 const SOUNDING = {
   AO: {
@@ -91,8 +96,20 @@ const SOUNDING = {
     LCDScreen: 25,
     Mudokon: 99,
     Slig: 129,
+    Slog: 14,
   },
-  AE: { UXB: 62, Mine: 233, MotionDetector: 18, LCD: 60, Mudokon: 326, Slig: 238 },
+  AE: {
+    UXB: 62,
+    Mine: 233,
+    MotionDetector: 18,
+    LCD: 60,
+    Mudokon: 326,
+    Slig: 238,
+    Slog: 33,
+    CrawlingSlig: 23,
+    Fleech: 99,
+    ZzzSpawner: 7,
+  },
 };
 
 test("soundcalls: the next screens' loops are one call of each game's that the Slig owns, started for types its map places, and its bomb's turn the census's remainder by two of the count it steps, the two in the order the count takes them", () => {
@@ -135,6 +152,8 @@ test("soundcalls: every sound a shipped record states is a call of its object's,
   const unbuilt = {};
   for (const g of GAMES) {
     const { paths, builds, effects, calls: rows } = calls[g];
+    // the types whose building the census tells; another is taken as built wherever it is placed
+    const told = new Set(Object.values(builds).flat());
     const sounding = {};
     for (const lvl of data[g].levels)
       for (const path of lvl.paths)
@@ -150,7 +169,7 @@ test("soundcalls: every sound a shipped record states is a call of its object's,
           sounding[t.name] = (sounding[t.name] ?? 0) + 1;
           const place = paths[lvl.short]?.[path.id];
           assert.ok(place, `${where}: no record of the path in the table`);
-          if (!builds[place.factories].includes(t.name)) {
+          if (told.has(t.name) && !builds[place.factories].includes(t.name)) {
             unbuilt[where] = (unbuilt[where] ?? 0) + 1;
             continue;
           }
@@ -171,6 +190,11 @@ test("soundcalls: every sound a shipped record states is a call of its object's,
           }
         }
     assert.deepEqual(sounding, SOUNDING[g], g);
+    assert.deepEqual(
+      Object.keys(sounding).filter((name) => !told.has(name)),
+      UNTOLD[g],
+      g,
+    );
   }
   assert.deepEqual(unbuilt, UNBUILT);
 });
@@ -188,11 +212,27 @@ test("soundcalls: every statement is some shipped record's", () => {
   }
 });
 
-test("soundcalls: a shipped record's asking of a call handed its object's scale says half where the record stands at half scale, and nowhere else, and a record at half scale whose brain states none at half asks for none", () => {
+// the sounds whose call is handed a scale that is not its record's
+const OTHER_SCALE = [
+  "AE ZPop", // the particle's own, grown from four tenths of its maker's and a half at no pop (MI.OVL 0x800c3064, 0x800c3338)
+];
+
+test("soundcalls: a shipped record's asking of a call handed its object's scale says half where the record stands at half scale, and nowhere else, but for a call handed a scale that is not its record's, and a record at half scale whose brain states none at half asks for none", () => {
   const asked = {};
   for (const g of GAMES) {
     const { effects, calls: rows } = calls[g];
-    const handed = (s) => rows.some((row) => scaled(row) && fits(s, row, effects));
+    const scales = (s) => rows.some((row) => scaled(row) && fits(s, row, effects));
+    const handed = (s) => scales(s) && !OTHER_SCALE.includes(`${g} ${s.effect}`);
+    for (const key of OTHER_SCALE.filter((key) => key.startsWith(g)))
+      assert.ok(
+        stated(g).some((s) => key === `${g} ${s.effect}` && scales(s)),
+        key,
+      );
+    for (const s of stated(g))
+      assert.ok(
+        !s.half || !OTHER_SCALE.includes(`${g} ${s.effect}`),
+        `${s.by} ${s.name} says half`,
+      );
     for (const lvl of data[g].levels)
       for (const path of lvl.paths)
         for (const t of path.tlvs)

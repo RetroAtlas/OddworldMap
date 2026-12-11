@@ -712,6 +712,40 @@ test("soundmix: a sleeping Slig's snore is heard on its own screen at the two si
   );
 });
 
+test("soundmix: a sleeper's Z is heard to pop on its sleeper's screen as it bursts, twenty units up, at no volume, a sleeper in the background's as loud", () => {
+  const pops = (...of) => only("Z", heardOn(...of));
+  // the Zs of a sleeping Slig of Rupture Farms and one of the Mines, of a Slog and a Zzz spawner of
+  // the Brewery, and of three Sligs asleep in the background of a screen of the Mines
+  assert.equal(pops(shipped("AO", "R1", 15), "R1P15C04", 150), "61Z78 86Z78 126Z78 144Z78");
+  assert.equal(pops(shipped("AE", "MI", 1), "MIP01C09", 150), "72Z24 86Z24 122Z24 145Z24");
+  const brewery = shipped("AE", "BR", 3);
+  assert.equal(pops(brewery, "BRP03C10", 150), "76Z13 83Z13 125Z13");
+  assert.equal(pops(brewery, "BRP03C01", 150), "52Z23 111Z23");
+  const cells = shipped("AE", "MI", 10);
+  assert.equal(pops(cells, "MIP10C21", 100), "67Z1 71Z2 73Z0 82Z1 85Z2 91Z0");
+  // two crawling Sligs, a hanging Fleech and the Fleeches of a screen of Necrum, and three crawling
+  // Sligs asleep on the always-on panic switch
+  assert.equal(
+    pops(shipped("AE", "BA", 11), "BAP11C02", 150),
+    "65Z72 79Z73 100Z73 113Z72 129Z72 129Z73",
+  );
+  assert.equal(pops(shipped("AE", "PV", 12), "PVP12C05", 150), "68Z70 97Z70 149Z70");
+  assert.equal(pops(shipped("AE", "NE", 4), "NEP04C07", 80), "61Z49 61Z51 62Z48 69Z50 77Z52");
+  assert.equal(
+    pops(shipped("AE", "BA", 4), "BAP04C08", 150),
+    "69Z105 77Z104 77Z106 100Z105 100Z106 109Z104 130Z106 132Z104 133Z105",
+  );
+  const memo = newMemo();
+  const heard = [];
+  for (let tick = 1; tick <= 100; tick++)
+    heard.push(...hear(cells.frame(tick), cells.cam("MIP10C21"), memo).heard);
+  assert.ok(
+    heard
+      .filter((asked) => asked.effect === "ZPop")
+      .every((asked) => asked.volume === 0 && asked.pitch === null && !asked.half),
+  );
+});
+
 test("soundmix: an LCD screen's ticks are heard on its own screen, at no volume, which asks for its row's own", () => {
   // a screen's game, level, path, place and camera, the last tick it is heard through and its ticks
   for (const [g, short, id, at, name, last, ticks] of RUNS.screens) {
@@ -738,7 +772,7 @@ test("soundmix: a motion detector's blip is heard on its own screen, at no volum
   assert.equal(only("M", heardOn(yards, "E1P06C01", 134)), "59M73 128M71 129M72 134M73");
   // the Brewery's one, of 138
   const brewery = shipped("AE", "BR", 3);
-  assert.equal(heardOn(brewery, "BRP03C10", 139), "139M14");
+  assert.equal(heardOn(brewery, "BRP03C10", 139), "76Z13 83Z13 125Z13 139M14");
   const [heard] = hear(brewery.frame(139), brewery.cam("BRP03C10"), newMemo()).heard;
   assert.deepEqual(
     { ...heard, record: null },

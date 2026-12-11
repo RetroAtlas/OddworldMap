@@ -179,7 +179,10 @@ export function stepEffects(st, now, rnd) {
           p.x += p.dx;
           p.y += p.dy;
           p.idx++;
-        } else p.state = "burst";
+        } else {
+          p.state = "burst";
+          sound(st, voiced(st), SOUNDS[st.r.cycle.brain][`${st.game} pop`]);
+        }
         keep.push(p);
       } else {
         p.rgb = p.rgb.map((v) => Math.trunc(v / 2));
@@ -224,6 +227,16 @@ export function stepEffects(st, now, rnd) {
   st.fx = keep;
 }
 
+// a sleeper's Z pops as it bursts, a call of the particle's own update
+const pop = (game, object) => ({
+  game,
+  object,
+  routine: "plain",
+  effect: "ZPop",
+  volume: 0,
+  pitch: 0,
+});
+
 // ---- brains that only give off effects --------------------------------------
 // the ticks a sleeper breathes out a Z: the frame counter's multiples of sixty
 // and twenty past them
@@ -234,6 +247,7 @@ const zAt = (st, rnd, ox, oy) => {
   emitZ(st, rnd, st.ax + ox * u, st.ay + oy * u, st.r.layer, s);
 };
 
+SOUNDS.slogSleep = { "AO pop": pop("AO", "Slog"), "AE pop": pop("AE", "Slog") };
 BRAINS.slogSleep = (st, now, rnd) => {
   if (sleepTick(now)) zAt(st, rnd, st.flip ? -18 : 18, -13);
 };
@@ -258,6 +272,8 @@ SOUNDS.sligSleep = {
   "AE in behind": snore("AE", 4, 40, true),
   "AE out": snore("AE", 5, 60),
   "AE out behind": snore("AE", 5, 40, true),
+  "AO pop": pop("AO", "Slig"),
+  "AE pop": pop("AE", "Slig"),
 };
 BRAINS.sligSleep = (st, now, rnd) => {
   if (!sleepTick(now)) return;
@@ -269,9 +285,11 @@ BRAINS.sligSleep = (st, now, rnd) => {
   );
   zAt(st, rnd, st.flip ? 20 : -20, -10);
 };
+SOUNDS.crawlSleep = { "AE pop": pop("AE", "CrawlingSlig") };
 BRAINS.crawlSleep = (st, now, rnd) => {
   if ((now & 31) === 0) zAt(st, rnd, st.flip ? 10 : -10, -10);
 };
+SOUNDS.fleechSleep = { "AE pop": pop("AE", "Fleech") };
 BRAINS.fleechSleep = (st, now, rnd) => {
   if (st.m.frame === 4 && now % 4 === 0) zAt(st, rnd, st.flip ? -10 : 10, -20);
 };
@@ -279,12 +297,14 @@ BRAINS.fleechSleep = (st, now, rnd) => {
 STARTS.fleechHang = (st) => {
   st.angle = st.dice[st.seed2++ & 255];
 };
+SOUNDS.fleechHang = { "AE pop": pop("AE", "Fleech") };
 BRAINS.fleechHang = (st, now, rnd) => {
   st.angle = (st.angle + 2) & 255;
   st.dx = 4 * Math.cos((st.angle * Math.PI) / 128);
   if (st.m.frame === 4 && now % 4 === 0) zAt(st, rnd, st.flip ? -10 : 10, -20);
 };
 // a ZzzSpawner breathes out a Z on its interval while its switch is off
+SOUNDS.zzz = { "AE pop": pop("AE", "ZzzSpawner") };
 BRAINS.zzz = (st, now, rnd) => {
   if (switchGet(st, st.p.switchId) !== 0) return;
   if (now > st.timer) {

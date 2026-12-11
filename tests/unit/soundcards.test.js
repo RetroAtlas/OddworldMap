@@ -17,7 +17,7 @@ import {
 import { sanitizeSoundCards } from "../../public/js/model/soundcatalogue.js";
 import { isDemoPath } from "../../public/js/model/demo.js";
 import { CARDS, CENSUS, ENTRIES, INDEXES, data } from "./soundfiles.js";
-import { fits } from "./soundrows.js";
+import { POPPED, fits } from "./soundrows.js";
 
 // the words a row of a game's speech says, by the decomp's name for the row
 const SPOKEN = {
@@ -71,6 +71,14 @@ const SPOKEN = {
 };
 // every sound a brain or a cycle states
 const statements = Object.values(STATED).flatMap((held) => Object.values(held));
+// the types whose records make an entry: those its `from` names, else those its maker stands by,
+// else its own
+const typesOf = (game, type, entry) => entry.from ?? CARDS[game][type].stands?.from ?? [type];
+// the entries a type's records make
+const entriesOf = (game, type) =>
+  ENTRIES.filter((e) => e.game === game && typesOf(game, e.type, e.entry).includes(type)).map(
+    (e) => e.entry,
+  );
 // a card's call as a brain would state it
 const stating = (game, type, call) => ({
   game,
@@ -138,7 +146,8 @@ test("soundcards.json: the sanitizer keeps it whole, it names the types its game
       if (!stands) assert.ok(placed(game, type), `${game} ${type} is placed`);
       else if (type !== "AbeStart") assert.ok(!placed(game, type), `${game} ${type} is placed`);
     }
-  for (const s of statements) assert.ok(CARDS[s.game]?.[s.object], `${s.game} ${s.object}`);
+  for (const s of statements)
+    assert.ok(entriesOf(s.game, s.object).length > 0, `${s.game} ${s.object}`);
 });
 
 test("soundcards.json: every call of an entry is the census's row it names, every number that row's", () => {
@@ -172,17 +181,20 @@ const UNOFFERED = {
 const SCALED = ["volume", "left", "right", "half"];
 const unscaled = (s) => Object.fromEntries(Object.entries(s).filter(([k]) => !SCALED.includes(k)));
 
-test("soundcards.json: an entry is marked as the map's where a brain or a cycle states each of its calls, and every sound one states is a call of its card's, or of one at full scale where no level places its record at half scale", () => {
+test("soundcards.json: an entry is marked as the map's where a brain or a cycle states each of its calls for every type whose records make it, and every sound one states is a call of an entry its object's records make, or of one at full scale where no level places its record at half scale", () => {
   const said = (s) => statements.some((t) => isDeepStrictEqual(t, s));
   for (const { game, type, entry } of ENTRIES)
     assert.equal(
       entry.map ?? false,
-      entry.calls.length > 0 && entry.calls.every((call) => said(stating(game, type, call))),
+      entry.calls.length > 0 &&
+        typesOf(game, type, entry).every((made) =>
+          entry.calls.every((call) => said(stating(game, made, call))),
+        ),
       `${game} ${type} "${entry.label}"`,
     );
   // a pitch a brain leaves out is its own to give, of a call the card gives one
   const offered = (s) =>
-    (CARDS[s.game]?.[s.object]?.sounds ?? []).some((entry) =>
+    entriesOf(s.game, s.object).some((entry) =>
       entry.calls.some((call) => {
         const card = stating(s.game, s.object, call);
         return isDeepStrictEqual(s.pitch === undefined ? { ...card, pitch: undefined } : card, s);
@@ -194,7 +206,7 @@ test("soundcards.json: an entry is marked as the map's where a brain or a cycle 
     const full = s.half && UNOFFERED[key];
     assert.equal(offered(s), !full, key);
     if (!full) continue;
-    const { calls } = (CARDS[s.game]?.[s.object]?.sounds ?? []).find((entry) => entry.id === full);
+    const { calls } = entriesOf(s.game, s.object).find((entry) => entry.id === full);
     assert.ok(
       calls.some((call) =>
         isDeepStrictEqual(unscaled(stating(s.game, s.object, call)), unscaled(s)),
@@ -204,6 +216,18 @@ test("soundcards.json: an entry is marked as the map's where a brain or a cycle 
     unoffered.add(key);
   }
   assert.deepEqual([...unoffered].sort(), Object.keys(UNOFFERED).sort());
+});
+
+test("soundcards.json: the call a sleeper's Z makes as it pops is one its maker's card names, a maker that stands by other types' records", () => {
+  for (const [game, call] of Object.entries(POPPED)) {
+    const row = CENSUS[game].calls.find((r) => `${r.function}@${r.at}` === call);
+    const [maker] = row.owners.map((owner) => owner.split(": ")[0]);
+    assert.ok(CARDS[game][maker].stands.from.length > 0, `${game} ${maker}`);
+    assert.ok(
+      CARDS[game][maker].sounds.some((entry) => entry.calls.some((made) => made.call === call)),
+      `${game} ${maker}: ${call}`,
+    );
+  }
 });
 
 // a label and a group are plain words, capitalized and closing on no stop, with no game's word in

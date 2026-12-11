@@ -290,6 +290,7 @@ test("soundmix: what records of a game's types ask for is what the brains and cy
   assert.deepEqual(stated("AO", new Set(["Slig"])), [
     "sligmove/4",
     "sligmove/5",
+    "ZPop",
     "sligmove/2",
     "sligmove/1",
   ]);

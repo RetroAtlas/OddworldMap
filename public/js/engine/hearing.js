@@ -18,6 +18,7 @@ const TESTS = {
   LCDScreen: onItsScreen,
   MenuNavigation: onItsScreen,
   RedTick: onItsScreen,
+  ZPop: onItsScreen,
 };
 
 // whether the calls for an effect have a test here: one with none is heard nowhere

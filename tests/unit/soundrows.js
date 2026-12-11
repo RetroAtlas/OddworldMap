@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { fpDiv } from "../../public/js/engine/patrolkit.js";
 import { soundId } from "../../public/js/model/soundid.js";
+import { CARDS } from "./soundfiles.js";
 
 // what a row has for an argument: a number, words, or the several it is one of
 export const oneOf = (held) => (Array.isArray(held) ? held : [held]);
@@ -301,11 +302,17 @@ export const NEXT = {
   AO: { "c6a4ff84034e@476": ["Slig", "Slog", "Paramite", "MeatSaw"] },
   AE: { "854f307c83cb@476": ["Slig", "Slog", "Paramite", "Fleech"] },
 };
+// the call a sleeper's Z makes as it pops, which each type its maker's card stands by is taken to make
+export const POPPED = { AO: "318b072e73f2@192", AE: "fa250e076f33@192" };
+const popped = (s, row) =>
+  POPPED[s.game] === `${row.function}@${row.at}` &&
+  row.owners.some((owner) => CARDS[s.game][owner.split(": ")[0]]?.stands?.from?.includes(s.object));
 // whether a statement's object makes a row's call: one of its owners, a type the next screens' loops
-// are started for, or for a call no object owns, the type the decomp names its function's or a type
-// every unit linking the call builds
+// are started for or one whose records let go the Z that pops, or for a call no object owns, the type
+// the decomp names its function's or a type every unit linking the call builds
 export const makes = (s, row) =>
   NEXT[s.game]?.[`${row.function}@${row.at}`]?.includes(s.object) ||
+  popped(s, row) ||
   (row.owners.length
     ? row.owners.some((owner) => owner.split(": ")[0] === s.object)
     : OWNED[s.game]?.[row.function] === s.object ||
