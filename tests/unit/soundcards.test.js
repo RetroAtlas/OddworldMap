@@ -759,6 +759,27 @@ const SAID_AT = {
   "AE Slig says-hi-taken-over": ["ee315a6ce01e@320 0"],
 };
 
+// a Fleech's snores by the motion whose routine makes each, the hanging one's resetting its tongue as
+// a motion waits where the other's makes no call
+const SNORED_IN = {
+  "AE Fleech snores-in": ["d8acf6cf3339@92"], // asleep on the ground, Fleech.cpp:532, NE.OVL 0x800ad780
+  "AE Fleech snores-out": ["d8acf6cf3339@148"], // asleep on the ground, Fleech.cpp:532, NE.OVL 0x800ad780
+  "AE Fleech snores-in-hanging": ["4113bb2f8cfa@104"], // hanging, Fleech.cpp:1118, NE.OVL 0x800adb08
+  "AE Fleech snores-out-hanging": ["4113bb2f8cfa@160"], // hanging, Fleech.cpp:1118, NE.OVL 0x800adb08
+};
+
+test("soundcards.json: a Fleech's snore names the call of the motion it is made in, asleep on the ground or hanging", () => {
+  for (const [key, calls] of Object.entries(SNORED_IN)) {
+    const [game, type, id] = key.split(" ");
+    const entry = CARDS[game][type].sounds.find((e) => e.id === id);
+    assert.deepEqual(
+      entry.calls.map(({ call }) => call),
+      calls,
+      key,
+    );
+  }
+});
+
 test("soundcards.json: a sound that says words of the game's speech quotes them in its label, and quotes no others, two of a card that quote the same words each its own calls", () => {
   const alike = new Map();
   for (const { game, type, entry } of ENTRIES) {
