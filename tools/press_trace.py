@@ -509,7 +509,7 @@ def voiced(game_key, bank, asked, calls):
             continue
         row, banks = held.effects[effect]
         plays.append({"at": at, "off_at": off_at, "row": row, "tones": banks[bank], "volume": volume,
-                      "pitch": pitch, "sides": sides, "half": call.get("half", False)})
+                      "pitch": pitch, "sides": sides, "half": call.get("half", False) and "word" not in call})
     over = voice.gain(voice.main(held.volume))
     out = []
     for play, voices in zip(plays, press(game_key, plays, bodies, held.around)):

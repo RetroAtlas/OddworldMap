@@ -351,7 +351,7 @@ test("soundcards: the sanitizer keeps an effect the dice pick among several, one
     assert.deepEqual(sanitizeSoundCards(one(calls, more ?? {})), kept(ENTRY), why);
 });
 
-test("soundcards: the sanitizer keeps a call of a class's routine whole, its word, what else it is handed, the row its routine plays and a pitch a record's field holds, or drops the entry", () => {
+test("soundcards: the sanitizer keeps a call of a class's routine whole, its word, what else it is handed, the row its routine plays, a pitch a record's field holds and whether its object is drawn at half scale, or drops the entry", () => {
   const spoken = {
     call: "f@8",
     routine: "voice",
@@ -409,6 +409,7 @@ test("soundcards: the sanitizer keeps a call of a class's routine whole, its wor
     pitch: { less: "voice_pitch", else: 222 },
   };
   const plain = { ...spoken, routine: "move", word: 9, effect: "AbeGenericMovement", volume: 35 };
+  const behind = { ...sided, left: 30, right: 30, half: true };
   const entry = (id, calls) => ({ ...ENTRY, id, label: id, calls });
   const whole = {
     AO: {
@@ -428,6 +429,7 @@ test("soundcards: the sanitizer keeps a call of a class's routine whole, its wor
             rising,
             retched,
             negated,
+            behind,
           ]),
         ],
       },
@@ -496,7 +498,7 @@ test("soundcards: the sanitizer keeps a call of a class's routine whole, its wor
       { ...retched, routine: "plain", word: undefined, effect: "Hum" },
       "a main table's call at a stepped pitch",
     ],
-    [{ ...spoken, half: true }, "a class's call at half scale"],
+    [{ ...behind, half: false }, "a class's call said to be at full scale"],
     [
       {
         call: "f@8",

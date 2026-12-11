@@ -7543,6 +7543,9 @@
      "id": "its-footsteps",
      "label": "Walks",
      "group": "Moving",
+     "record": {
+      "scale": 0
+     },
      "map": true,
      "calls": [
       {
@@ -7553,6 +7556,28 @@
        "left": 60,
        "right": 60,
        "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "its-footsteps-in-the-background",
+     "label": "Walks in the background",
+     "group": "Moving",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "quiet": true,
+     "calls": [
+      {
+       "call": "d895b894ac09@400",
+       "routine": "sligmove",
+       "word": 2,
+       "effect": "sligmove/2",
+       "left": 20,
+       "right": 20,
+       "pitch": 0,
+       "half": true
       }
      ]
     },
@@ -7576,6 +7601,9 @@
      "id": "turns",
      "label": "Turns around",
      "group": "Moving",
+     "record": {
+      "scale": 0
+     },
      "map": true,
      "calls": [
       {
@@ -7586,6 +7614,28 @@
        "left": 50,
        "right": 50,
        "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "turns-in-the-background",
+     "label": "Turns around in the background",
+     "group": "Moving",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "quiet": true,
+     "calls": [
+      {
+       "call": "8bc6c84f3f2b@116",
+       "routine": "sligmove",
+       "word": 1,
+       "effect": "sligmove/1",
+       "left": 16,
+       "right": 16,
+       "pitch": 0,
+       "half": true
       }
      ]
     },
@@ -25109,6 +25159,9 @@
      "id": "its-footsteps",
      "label": "Walks",
      "group": "Moving",
+     "record": {
+      "scale": 0
+     },
      "map": true,
      "calls": [
       {
@@ -25119,6 +25172,27 @@
        "left": 55,
        "right": 55,
        "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "its-footsteps-in-the-background",
+     "label": "Walks in the background",
+     "group": "Moving",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "2cf4b240c390@36",
+       "routine": "sligmove",
+       "word": 2,
+       "effect": "sligmove/2",
+       "left": 36,
+       "right": 36,
+       "pitch": 0,
+       "half": true
       }
      ]
     },
@@ -25142,6 +25216,9 @@
      "id": "turns",
      "label": "Turns around",
      "group": "Moving",
+     "record": {
+      "scale": 0
+     },
      "map": true,
      "calls": [
       {
@@ -25152,6 +25229,27 @@
        "left": 35,
        "right": 35,
        "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "turns-in-the-background",
+     "label": "Turns around in the background",
+     "group": "Moving",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "669dd64d416e@116",
+       "routine": "sligmove",
+       "word": 1,
+       "effect": "sligmove/1",
+       "left": 23,
+       "right": 23,
+       "pitch": 0,
+       "half": true
       }
      ]
     },

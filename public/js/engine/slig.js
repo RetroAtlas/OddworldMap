@@ -78,7 +78,7 @@ function sligWaitOrWalk(st, now, rnd) {
 }
 
 // a Slig's step and its turn, at the two sides its class's routine hands the player on its own screen
-const moved = (game, word, side) => ({
+const moved = (game, word, side, half) => ({
   game,
   object: "Slig",
   routine: "sligmove",
@@ -87,16 +87,21 @@ const moved = (game, word, side) => ({
   left: side,
   right: side,
   pitch: 0,
+  ...(half && { half }),
 });
 SOUNDS.slig = {
   "AO step": moved("AO", 2, 60),
+  "AO step behind": moved("AO", 2, 20, true),
   "AO turn": moved("AO", 1, 50),
+  "AO turn behind": moved("AO", 1, 16, true),
   "AE step": moved("AE", 2, 55),
+  "AE step behind": moved("AE", 2, 36, true),
   "AE turn": moved("AE", 1, 35),
+  "AE turn behind": moved("AE", 1, 23, true),
 };
-// a Slig at half scale is handed other sides, which no statement here gives, and says nothing
 function stepped(st, what) {
-  if (scaleOf(st) === 1) sound(st, voiced(st), SOUNDS.slig[`${st.w.game} ${what}`]);
+  const behind = scaleOf(st) < 1 ? " behind" : "";
+  sound(st, voiced(st), SOUNDS.slig[`${st.w.game} ${what}${behind}`]);
 }
 
 STARTS.slig = (st) => {

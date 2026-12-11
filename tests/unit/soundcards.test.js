@@ -455,6 +455,8 @@ const BACKGROUND = [
   "AO Slig when-it-is-blown-apart", // Slig.cpp:3779, 5805
   "AO Slig as-it-shoots", // Slig.cpp:3394, 3924
   "AO Slig its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:128
+  "AO Slig its-footsteps", // Slig.cpp:234, 274
+  "AO Slig turns", // Slig.cpp:234, 274
   "AO Mudokon its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:128
   "AO Mudokon chants-again-crouched", // Mudokon.cpp:2659
   "AO Scrab its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:128
@@ -466,6 +468,8 @@ const BACKGROUND = [
   "AE Slig when-it-is-blown-apart", // Slig.cpp:2186, 5359
   "AE Slig as-it-shoots", // Slig.cpp:135, 1775
   "AE Slig its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570
+  "AE Slig its-footsteps", // Sfx.cpp:236
+  "AE Slig turns", // Sfx.cpp:236
   "AE Mudokon its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570
   "AE Slog its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570
   "AE Glukkon its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570

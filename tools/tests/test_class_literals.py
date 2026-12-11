@@ -1,12 +1,13 @@
 """Every call of a class's routine the site's catalogue states, held to what
 the model of the class routines makes of it over the tables the site ships,
 as tools/class_trace.py prints it: in every level the entry is made in, at
-every word it is handed, at each end of a roll and each value of what else
-it is handed, and at every place of the dice where the routine takes them,
-the rows it plays in their order, each with the ends of its volume or of its
-sides and of its pitch, an end the player is handed as the row's own being
-that end of the row's, and a sequence it plays by its name, its times and
-its sides. Stdlib only, no disc."""
+every word it is handed, at half scale where the call says so, at each end
+of a roll and each value of what else it is handed, and at every place of
+the dice where the routine takes them, the rows it plays in their order,
+each with the ends of its volume or of its sides and of its pitch, an end
+the player is handed as the row's own being that end of the row's, and a
+sequence it plays by its name, its times and its sides. Stdlib only, no
+disc."""
 
 import json
 import sys
@@ -16,7 +17,7 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parents[1])]
 
 import class_trace  # noqa: E402
-from oddmap.classes import Call  # noqa: E402
+from oddmap.classes import FULL, HALF, Call  # noqa: E402
 from oddmap.fixed import s16  # noqa: E402
 from oddmap.games import GAMES, game_setup  # noqa: E402
 from oddmap.paths import SITE  # noqa: E402
@@ -31,14 +32,14 @@ PLACES = 256                # the places of the dice
 
 def runs(calls):
     """an entry's calls of a class's routine, as the runs that state one
-    call each: one census row, word and all else the routine is handed, on
-    one frame"""
+    call each: one census row, word, scale and all else the routine is
+    handed, on one frame"""
     out = []
     for call in calls:
         if call["routine"] in MAIN + PLAYED + SEQUENCED + NOTED:
             continue
         key = (call["call"], json.dumps(call["word"]), json.dumps(call.get("given", {}), sort_keys=True),
-               call.get("tick", 0))
+               call.get("tick", 0), call.get("half", False))
         if out and out[-1][0] == key:
             out[-1][1].append(call)
         else:
@@ -133,7 +134,7 @@ def held_to(game_key, entry, tables, effects, held):
         seen = [None] * len(run)
         for lid in level_ids(game_key, entry):
             for word, volume, pitch in handed(run, held):
-                call = Call(word, volume, pitch, hero=given.get("hero", False),
+                call = Call(word, volume, pitch, HALF if first.get("half") else FULL, given.get("hero", False),
                             controlled=given.get("controlled", False), level=lid,
                             speed=tuple(part << 16 for part in given.get("speed", (0, 0))),
                             steps=given.get("steps", 0), invisible=given.get("invisible", False))
@@ -266,6 +267,16 @@ class MadeUp(unittest.TestCase):
         self.assertNotEqual(self.held(walk, walk), [], "two calls stated of one")
         plain = self.call(9, "AbeGenericMovement", routine="move", volume=35, pitch=[-1, 1])
         self.assertEqual(self.held(plain), [])
+
+    def test_a_call_stated_for_an_object_at_half_scale_is_held_to_the_routine_at_half_scale(self):
+        step = self.call(2, "sligmove/2", routine="sligmove", pitch=0)
+        self.assertEqual(self.held({**step, "left": 90, "right": 90}), [])
+        self.assertEqual(self.held({**step, "left": 30, "right": 30, "half": True}), [])
+        self.assertNotEqual(self.held({**step, "left": 90, "right": 90, "half": True}), [])
+        self.assertNotEqual(self.held({**step, "left": 30, "right": 30}), [])
+        soft = [self.call(5, "move/2", routine="move", volume=0, pitch=[0, 1]),
+                self.call(5, "voice/18", routine="move", volume=0, pitch=0, half=True)]
+        self.assertNotEqual(self.held(*soft), [], "a run stated at two scales")
 
     def test_a_word_the_model_answers_by_level_is_held_in_each_level_the_entry_is_made_in(self):
         knock = self.call(13, "move/2", routine="move", volume=70, pitch=[0, 1])

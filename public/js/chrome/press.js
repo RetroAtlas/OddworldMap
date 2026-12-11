@@ -310,12 +310,13 @@ function* voicing({ sounds, bank, calls: stated, through }, rnd, held) {
   const calls = stated.flatMap((call) => Array(call.pieces ?? 1).fill(call));
   const plays = pressed(calls, rnd).flatMap((asked, n) => {
     if (!sounds.sounds[asked.effect]?.in?.includes(bank.bank)) return [];
-    const { hold, rekey, tick, half } = calls[n];
+    const { hold, rekey, tick, half, word } = calls[n];
     const at = (tick ?? 0) * BLANKS;
     if (asked.repeat === undefined) {
       const keyed = Number.isInteger(hold) ? hold : rekey;
       const offAt = keyed === undefined ? null : at + keyed * BLANKS;
-      return [{ at, offAt, voices: voices([half ? halved(sounds, asked) : asked], sounds, bank) }];
+      const lowered = half && word === undefined ? halved(sounds, asked) : asked;
+      return [{ at, offAt, voices: voices([lowered], sounds, bank) }];
     }
     const { file, volume } = sounds.sounds[asked.effect];
     const { sides, repeat, hold: stopAt } = asked;

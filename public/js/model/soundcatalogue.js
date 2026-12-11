@@ -181,7 +181,7 @@ function sanitizeCall(c) {
   if (hold !== undefined && rekey !== undefined) return null;
   if (tick !== undefined && !span(tick)) return null;
   if (reads !== undefined && !loads(reads)) return null;
-  if (half !== undefined && !(half === true && MAIN.includes(routine))) return null;
+  if (half !== undefined && !(half === true && (MAIN.includes(routine) || classed))) return null;
   if (pieces !== undefined && !(Number.isInteger(pieces) && pieces > 1 && !classed)) return null;
   return {
     call,

@@ -653,18 +653,21 @@ test("soundmix: a chiseller's stroke is heard on its own screen on the odd ticks
   );
 });
 
-test("soundmix: a Slig's steps and its turn are heard on its own screen at the two sides its routine plays them at, a step on two frames of its walk and the turn on every tick of it, and a Slig at half scale says nothing", () => {
-  // each asking as its tick, its word and its sides
+test("soundmix: a Slig's steps and its turn are heard on its own screen at the two sides its routine plays them at, a step on two frames of its walk and the turn on every tick of it, a Slig in the background's at the sides its routine lowers them to", () => {
+  // each asking as its tick, its word and its sides, with a mark where it is made at half scale
   const moves = (way, name, ticks) => {
     const memo = newMemo(),
       out = [];
     for (let tick = 1; tick <= ticks; tick++)
       for (const asked of hear(way.frame(tick), way.cam(name), memo).heard)
         if (/^sligmove\/[12]$/.test(asked.effect) && asked.volume === undefined)
-          out.push(`${asked.tick}:${asked.effect.at(-1)}:${asked.sides.join("/")}`);
+          out.push(
+            `${asked.tick}:${asked.effect.at(-1)}:${asked.sides.join("/")}${asked.half ? "h" : ""}`,
+          );
     return out.join(" ");
   };
-  // Rupture Farms' one of a screen and the Mines' one, and one of each game in the background
+  // Rupture Farms' one of a screen and the Mines' one, then in the background the Scrabanian
+  // Temple's one, one of Rupture Farms' and one of the Mines'
   assert.equal(
     moves(shipped("AO", "R1", 15), "R1P15C10", 170),
     "131:1:50/50 132:1:50/50 133:1:50/50 134:1:50/50 135:1:50/50 136:1:50/50 137:1:50/50 " +
@@ -675,8 +678,20 @@ test("soundmix: a Slig's steps and its turn are heard on its own screen at the t
     "92:1:35/35 93:1:35/35 94:1:35/35 95:1:35/35 96:1:35/35 97:1:35/35 98:1:35/35 99:1:35/35 " +
       "100:1:35/35 110:2:55/55",
   );
-  assert.equal(moves(shipped("AO", "R1", 18), "R1P18C10", 240), "");
-  assert.equal(moves(shipped("AE", "MI", 2), "MIP02C21", 240), "");
+  assert.equal(
+    moves(shipped("AO", "D2", 1), "D2P01C02", 60),
+    "19:2:20/20h 28:2:20/20h 37:2:20/20h 46:2:20/20h 55:2:20/20h",
+  );
+  assert.equal(
+    moves(shipped("AO", "R1", 18), "R1P18C10", 80),
+    "19:2:20/20h 28:2:20/20h 37:2:20/20h 69:1:16/16h 70:1:16/16h 71:1:16/16h 72:1:16/16h " +
+      "73:1:16/16h 74:1:16/16h 75:1:16/16h 76:1:16/16h 77:1:16/16h",
+  );
+  assert.equal(
+    moves(shipped("AE", "MI", 2), "MIP02C21", 75),
+    "46:1:23/23h 47:1:23/23h 48:1:23/23h 49:1:23/23h 50:1:23/23h 51:1:23/23h 52:1:23/23h " +
+      "53:1:23/23h 54:1:23/23h 64:2:36/36h 73:2:36/36h",
+  );
 });
 
 test("soundmix: an LCD screen's ticks are heard on its own screen, at no volume, which asks for its row's own", () => {

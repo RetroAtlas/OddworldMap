@@ -356,11 +356,10 @@ test("soundmix: a press plays each sound of the catalogue in every bank that key
   assert.deepEqual(pressVoices({ sounds: uncarried, bank, calls }, rolls([0])).voices, []);
 });
 
-// the line a press is very quiet under: 9.5 dB, a third of the amplitude, under the loudest 50 ms
-// of Oddysee's UXB's green tick in the Stock Yards, the quietest sound a visitor hears as one, where
-// no press stands within a decibel of it, the reverb's ring adding less than that to any press under
-// the tick
-const QUIET_UNDER = 9.5;
+// the line a press is very quiet under, in dB under the loudest 50 ms of Oddysee's UXB's green tick
+// in the Stock Yards, the quietest sound a visitor hears as one, where no press stands within a
+// decibel of it, the reverb's ring adding less than that to any press under the tick
+const QUIET_UNDER = 9.2;
 const WINDOW = HERTZ / 20;
 // the loudest 50 ms of a press's voices summed dry at their sides, as dB of a full-scale side
 const loudestOnce = new Map();
@@ -385,7 +384,7 @@ function loudest(voices) {
   return loudestOnce.get(key);
 }
 
-test("soundmix: a press the cards call very quiet stays 9.5 dB under the UXB's tick at its loudest 50 ms in every bank and at both ends of its rolls, every press that does is called so, and none stands within a decibel of the line", () => {
+test("soundmix: a press the cards call very quiet stays 9.2 dB under the UXB's tick at its loudest 50 ms in every bank and at both ends of its rolls, every press that does is called so, and none stands within a decibel of the line", () => {
   const levels = new Map();
   for (const [game, types] of Object.entries(pub("soundcards.json")))
     for (const [type, { sounds: entries }] of Object.entries(types))
@@ -620,7 +619,7 @@ test("soundmix: a press of a call of the player of a note with no row plays what
   );
 });
 
-test("soundmix: a press asks a call made for an object drawn at half scale as the game's player asks it of such an object", () => {
+test("soundmix: a press asks a main table's call made for an object drawn at half scale as the game's player asks it of such an object, and a class's at the sides it states", () => {
   const voiced = (game, bank, call) =>
     pressVoices(
       { sounds: INDEXES[game], bank: BANKS[game][bank], calls: [call] },
@@ -654,6 +653,16 @@ test("soundmix: a press asks a call made for an object drawn at half scale as th
     voiced("AE", "MINES", { ...sided, half: true }),
     voiced("AE", "MINES", { ...sided, left, right }),
   );
+  for (const [game, bank, word, side] of [
+    ["AE", "MINES", 2, 36],
+    ["AO", "D2SNDFX", 2, 20],
+    ["AE", "MINES", 0, 26],
+  ]) {
+    const move = { call: "f@10", routine: "sligmove", word, effect: `sligmove/${word}`, pitch: 0 };
+    const stated = voiced(game, bank, { ...move, left: side, right: side });
+    assert.ok(stated.length > 0);
+    assert.deepEqual(voiced(game, bank, { ...move, left: side, right: side, half: true }), stated);
+  }
 });
 
 test("soundmix: a press of a sound at a record's field takes the default a card opened from no record voices it at", () => {

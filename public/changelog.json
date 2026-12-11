@@ -1,6 +1,12 @@
 {
  "entries": [
   {
+   "date": "2026-12-11",
+   "tag": "improved",
+   "title": "Sligs in the background can be heard too",
+   "detail": "A Slig patrolling in the background now sounds its steps and its turn as well, more quietly than one in front, as on the PlayStation: in Oddysee they are very quiet. The Slig's encyclopedia card plays both, as \"Walks in the background\" and \"Turns around in the background\"."
+  },
+  {
    "date": "2026-12-10",
    "tag": "new",
    "title": "Sligs can be heard walking",

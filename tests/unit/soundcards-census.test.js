@@ -447,13 +447,14 @@ test("soundcards.json: a main table's call that is handed its object's scale is 
   assert.deepEqual(excused, NOT_ITS_RECORDS);
 });
 
-test("soundcards.json: an entry held to full scale that states a main table's call handed its object's scale stands beside its entry in the background, which states the same calls for its records at half scale", () => {
+test("soundcards.json: an entry held to full scale that states a call handed its object's scale stands beside its entry in the background, which states the same calls for its records at half scale", () => {
   const pairs = [];
   for (const game of ["AO", "AE"]) {
     const rows = new Map(CENSUS[game].calls.map((r) => [`${r.function}@${r.at}`, r]));
+    const handed = (entry) => entry.calls.some((call) => !call.half && scaled(rows.get(call.call)));
     for (const { type, entry } of ENTRIES.filter((e) => e.game === game)) {
       const sets = [entry.record ?? []].flat();
-      if (!handedFull(rows, entry) || !sets.some((set) => set.scale === 0)) continue;
+      if (!handed(entry) || !sets.some((set) => set.scale === 0)) continue;
       const where = `${game} ${type} ${entry.id}`;
       const twin = CARDS[game][type].sounds.find((e) => e.id === `${entry.id}-in-the-background`);
       assert.ok(twin, `${where}: no entry in the background`);

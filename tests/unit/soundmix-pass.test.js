@@ -180,14 +180,17 @@ test("soundmix: an asking made for an object at half scale is voiced at what its
   assert.notDeepEqual(RUNS.halved, RUNS.ticked.slice(0, RUNS.halved.length));
 });
 
-test("soundmix: an asking at two sides is voiced by the player at two sides, in its path's bank", () => {
+test("soundmix: an asking at two sides is voiced by the player at two sides, in its path's bank, at the sides it states where it is made for an object at half scale too", () => {
   const record = {};
-  for (const [game, effect, bank, sides, started] of RUNS.sided)
+  for (const [game, effect, bank, sides, half, started] of RUNS.sided) {
+    const asking = { record, effect, tick: 1, pitch: null, sides, ...(half && { half }) };
     assert.deepEqual(
-      voices([{ record, effect, tick: 1, pitch: null, sides }], INDEXES[game], BANKS[game][bank]),
+      voices([asking], INDEXES[game], BANKS[game][bank]),
       voiced(record, started),
       `${game} ${effect} ${bank}`,
     );
+  }
+  assert.ok(RUNS.sided.some(([, , , , half]) => half));
 });
 
 test("soundmix: a swarm whose level's bank keys nothing of the row asks all the same, and is silence", () => {
