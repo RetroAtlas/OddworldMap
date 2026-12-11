@@ -289,19 +289,48 @@ SOUNDS.crawlSleep = { "AE pop": pop("AE", "CrawlingSlig") };
 BRAINS.crawlSleep = (st, now, rnd) => {
   if ((now & 31) === 0) zAt(st, rnd, st.flip ? 10 : -10, -10);
 };
-SOUNDS.fleechSleep = { "AE pop": pop("AE", "Fleech") };
-BRAINS.fleechSleep = (st, now, rnd) => {
-  if (st.m.frame === 4 && now % 4 === 0) zAt(st, rnd, st.flip ? -10 : 10, -20);
+// a sleeping Fleech's snore, at the two sides its class's routine hands the player on its own screen
+const fleechSnore = (word, side, half) => ({
+  game: "AE",
+  object: "Fleech",
+  routine: "fleech",
+  word,
+  effect: `fleech/${word}`,
+  left: side,
+  right: side,
+  pitch: 0,
+  ...(half && { half }),
+});
+// a sleeping Fleech breathes in on its first frame and out, with a Z, on its fifth
+function breathed(st, now, rnd) {
+  if (st.tick === st.set || now % 4 !== 0 || (st.m.frame !== 0 && st.m.frame !== 4)) return;
+  const way = st.m.frame === 0 ? "in" : "out";
+  sound(st, voiced(st), SOUNDS[st.r.cycle.brain][`${way}${scaleOf(st) < 1 ? " behind" : ""}`]);
+  if (st.m.frame === 4) zAt(st, rnd, st.flip ? -10 : 10, -20);
+}
+SOUNDS.fleechSleep = {
+  in: fleechSnore(3, 35),
+  "in behind": fleechSnore(3, 23, true),
+  out: fleechSnore(4, 35),
+  "out behind": fleechSnore(4, 23, true),
+  "AE pop": pop("AE", "Fleech"),
 };
+BRAINS.fleechSleep = breathed;
 // a hanging fleech swings on its tongue, two angle steps a tick from a rolled start
 STARTS.fleechHang = (st) => {
   st.angle = st.dice[st.seed2++ & 255];
 };
-SOUNDS.fleechHang = { "AE pop": pop("AE", "Fleech") };
+SOUNDS.fleechHang = {
+  in: fleechSnore(3, 35),
+  "in behind": fleechSnore(3, 23, true),
+  out: fleechSnore(4, 35),
+  "out behind": fleechSnore(4, 23, true),
+  "AE pop": pop("AE", "Fleech"),
+};
 BRAINS.fleechHang = (st, now, rnd) => {
   st.angle = (st.angle + 2) & 255;
   st.dx = 4 * Math.cos((st.angle * Math.PI) / 128);
-  if (st.m.frame === 4 && now % 4 === 0) zAt(st, rnd, st.flip ? -10 : 10, -20);
+  breathed(st, now, rnd);
 };
 // a ZzzSpawner breathes out a Z on its interval while its switch is off
 SOUNDS.zzz = { "AE pop": pop("AE", "ZzzSpawner") };

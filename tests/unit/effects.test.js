@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { BRAINS } from "../../public/js/engine/brains.js";
 import { resolveEffects, resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
 import { ROAMER_ANIMS, anim, creature, worker } from "./creatures.js";
 
@@ -109,6 +110,58 @@ test("effects: a sleeping Slig snores in and out as it breathes out its Zs, at t
   assert.deepEqual(snored(back, 20), [["sligmove/4", [20, 20], true]]);
   assert.deepEqual(snored(back, 40), [["sligmove/5", [20, 20], true]]);
   assert.equal(resolveEffects(back, set, 20).at(-1).kind, "z");
+});
+
+test("effects: a sleeping Fleech snores in on its first frame and out with its Z on its fifth, on a multiple of four of the frame counter, at the sides its scale's statement gives, on the ground or hanging", () => {
+  const set = fxSet(0);
+  const snored = (r, tick) =>
+    (resolveSounds(r, set, tick)?.shots ?? [])
+      .filter((shot) => shot.tick === tick)
+      .map(({ effect, sides, half }) => [effect, sides, half ?? false]);
+  const zs = (r, tick) => resolveEffects(r, set, tick).filter((e) => e.kind === "z");
+  const near = (z, x, y) => Math.abs(z.x - x) < 1e-9 && Math.abs(z.y - y) < 1e-9;
+  const ground = fxCreature("Fleech_Sleeping", "fleechSleep", null, "AE");
+  assert.deepEqual(snored(ground, 3), []);
+  assert.deepEqual(snored(ground, 4), [["fleech/3", [35, 35], false]]);
+  assert.deepEqual(snored(ground, 8), []);
+  assert.deepEqual(snored(ground, 20), [["fleech/4", [35, 35], false]]);
+  assert.deepEqual(snored(ground, 36), [["fleech/3", [35, 35], false]]);
+  // its Z goes with the breath out alone, ten along and twenty up, and has risen a step
+  assert.deepEqual(zs(ground, 19), []);
+  assert.equal(zs(ground, 20).length, 1);
+  assert.ok(near(zs(ground, 20)[0], 10, -20.35));
+  assert.deepEqual([zs(ground, 51).length, zs(ground, 52).length], [1, 2]);
+  const behind = { ...ground, scale: 0.5, flip: true };
+  assert.deepEqual(snored(behind, 4), [["fleech/3", [23, 23], true]]);
+  assert.deepEqual(snored(behind, 20), [["fleech/4", [23, 23], true]]);
+  assert.ok(near(zs(behind, 20)[0], -5, -10.35));
+  const hanging = fxCreature("Fleech_SleepingWithTongue", "fleechHang", null, "AE");
+  assert.deepEqual(snored(hanging, 4), [["fleech/3", [35, 35], false]]);
+  assert.deepEqual(snored(hanging, 40), [["fleech/3", [35, 35], false]]);
+  assert.deepEqual(
+    [19, 20, 55, 56].map((tick) => zs(hanging, tick).length),
+    [0, 1, 1, 2],
+  );
+  const hungBehind = { ...hanging, scale: 0.5 };
+  assert.deepEqual(snored(hungBehind, 4), [["fleech/3", [23, 23], true]]);
+  assert.deepEqual(snored(hungBehind, 20), [["fleech/4", [23, 23], true]]);
+  assert.equal(zs(hungBehind, 20).length, 1);
+  // none on the update that finds the sleep newly set, whatever the frame counter
+  const asked = (tick) => {
+    const st = {
+      tick,
+      set: 1,
+      m: { frame: 0 },
+      sounds: [],
+      dice: [],
+      voice: 0,
+      game: "AE",
+      r: ground,
+    };
+    BRAINS.fleechSleep(st, 1000, () => 0);
+    return st.sounds.length;
+  };
+  assert.deepEqual([asked(1), asked(2)], [0, 1]);
 });
 
 test("effects: a Z pops as it turns to its burst, once, at no volume, under each brain that lets one go and whatever its sleeper's scale", () => {

@@ -6,6 +6,8 @@ const onItsScreen = ({ volume, sides, half }, screen, listener) =>
 
 // how the calls for each effect are tested, by the effect's word
 const TESTS = {
+  "fleech/3": onItsScreen,
+  "fleech/4": onItsScreen,
   "sligmove/1": onItsScreen,
   "sligmove/2": onItsScreen,
   "sligmove/4": onItsScreen,

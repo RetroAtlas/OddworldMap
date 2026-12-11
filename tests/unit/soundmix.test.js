@@ -653,22 +653,22 @@ test("soundmix: a chiseller's stroke is heard on its own screen on the odd ticks
   );
 });
 
-// what a screen hears of some words of the Slig's routine through so many ticks: each asking as its
+// what a screen hears of some words of a class's routine through so many ticks: each asking as its
 // tick, its word and its sides, with a mark where it is made at half scale
-function sligmoves(words, way, name, ticks) {
+function routed(routine, words, way, name, ticks) {
   const memo = newMemo(),
     out = [];
   for (let tick = 1; tick <= ticks; tick++)
-    for (const asked of hear(way.frame(tick), way.cam(name), memo).heard)
-      if (new RegExp(`^sligmove/[${words}]$`).test(asked.effect) && asked.volume === undefined)
-        out.push(
-          `${asked.tick}:${asked.effect.at(-1)}:${asked.sides.join("/")}${asked.half ? "h" : ""}`,
-        );
+    for (const asked of hear(way.frame(tick), way.cam(name), memo).heard) {
+      const [of, word] = asked.effect.split("/");
+      if (of === routine && words.includes(Number(word)) && asked.volume === undefined)
+        out.push(`${asked.tick}:${word}:${asked.sides.join("/")}${asked.half ? "h" : ""}`);
+    }
   return out.join(" ");
 }
 
 test("soundmix: a Slig's steps and its turn are heard on its own screen at the two sides its routine plays them at, a step on two frames of its walk and the turn on every tick of it, a Slig in the background's at the sides its routine lowers them to", () => {
-  const moves = (...of) => sligmoves("12", ...of);
+  const moves = (...of) => routed("sligmove", [1, 2], ...of);
   // Rupture Farms' one of a screen and the Mines' one, then in the background the Scrabanian
   // Temple's one, one of Rupture Farms' and one of the Mines'
   assert.equal(
@@ -698,7 +698,7 @@ test("soundmix: a Slig's steps and its turn are heard on its own screen at the t
 });
 
 test("soundmix: a sleeping Slig's snore is heard on its own screen at the two sides its routine plays it at, in on the frame counter's multiples of sixty and out twenty frames on, a sleeper in the background's at the sides its routine lowers them to", () => {
-  const snores = (...of) => sligmoves("45", ...of);
+  const snores = (...of) => routed("sligmove", [4, 5], ...of);
   // Rupture Farms' one of a screen and the Mines' one, then in the background one of the Mines' and
   // three of a screen
   const front = "20:4:60/60 40:5:60/60 80:4:60/60 100:5:60/60";
@@ -710,6 +710,21 @@ test("soundmix: a sleeping Slig's snore is heard on its own screen at the two si
     snores(cells, "MIP10C21", 50),
     "20:4:40/40h 20:4:40/40h 20:4:40/40h 40:5:40/40h 40:5:40/40h 40:5:40/40h",
   );
+});
+
+test("soundmix: a sleeping Fleech's snore is heard on its own screen at the two sides its routine plays it at, in on its sleep's first frame and out on its fifth where the frame counter is a multiple of four, on the ground or hanging, one in the background's at the sides its routine lowers them to", () => {
+  const snores = (...of) => routed("fleech", [3, 4], ...of);
+  // one hanging in Mudomo Vault, then two on the ground of a screen of Mudanchee Vault and two in the
+  // background of another
+  assert.equal(
+    snores(shipped("AE", "PV", 12), "PVP12C05", 80),
+    "4:3:35/35 20:4:35/35 40:3:35/35 56:4:35/35 76:3:35/35",
+  );
+  const vault = shipped("AE", "SV", 3);
+  const ground =
+    "4:3:35/35 4:3:35/35 20:4:35/35 20:4:35/35 36:3:35/35 36:3:35/35 52:4:35/35 52:4:35/35";
+  assert.equal(snores(vault, "SVP03C01", 60), ground);
+  assert.equal(snores(vault, "SVP03C04", 60), ground.replaceAll("35/35", "23/23h"));
 });
 
 test("soundmix: a sleeper's Z is heard to pop on its sleeper's screen as it bursts, twenty units up, at no volume, a sleeper in the background's as loud", () => {
@@ -730,6 +745,10 @@ test("soundmix: a sleeper's Z is heard to pop on its sleeper's screen as it burs
     "65Z72 79Z73 100Z73 113Z72 129Z72 129Z73",
   );
   assert.equal(pops(shipped("AE", "PV", 12), "PVP12C05", 150), "68Z70 97Z70 149Z70");
+  assert.equal(
+    pops(shipped("AE", "SV", 3), "SVP03C01", 150),
+    "65Z17 75Z18 101Z18 109Z17 128Z18 140Z17",
+  );
   assert.equal(pops(shipped("AE", "NE", 4), "NEP04C07", 80), "61Z49 61Z51 62Z48 69Z50 77Z52");
   assert.equal(
     pops(shipped("AE", "BA", 4), "BAP04C08", 150),

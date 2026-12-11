@@ -42,7 +42,7 @@ SWARMS = (("E1", 1, 44, "E1SNDFX", 20), ("D7", 11, 113, "D2ENDER", 20))
 SCREENS = (("AO", "R1", 15, 3, "R1P15C01", 60), ("AE", "MI", 1, 19, "MIP01C09", 100))
 # the sounds that can be heard
 HEARD = ("Chisel", "Clean1", "Clean2", "GreenTick", "HintFly", "LCDScreen", "MenuNavigation", "RedTick",
-         "ZPop", "sligmove/1", "sligmove/2", "sligmove/4", "sligmove/5")
+         "ZPop", "fleech/3", "fleech/4", "sligmove/1", "sligmove/2", "sligmove/4", "sligmove/5")
 # an asking: its game, its sound, a bank and its volume; the hum where a bank plays another body or other words
 OWN = (("AO", "HintFly", "MLSNDFX", 30), ("AO", "HintFly", "D1SNDFX", 30))
 LAWS = (("AE", "RedTick", "MINES", 35), ("AO", "RedTick", "RFSNDFX", 35))        # one asking under each game's law
@@ -62,7 +62,9 @@ SIDED = (("AO", "sligmove/2", "RFSNDFX", (60, 60), False), ("AO", "sligmove/1", 
          ("AO", "sligmove/4", "RFSNDFX", (60, 60), False), ("AO", "sligmove/5", "E1SNDFX", (60, 60), False),
          ("AO", "sligmove/4", "E1SNDFX", (20, 20), True), ("AO", "sligmove/5", "RFSNDFX", (20, 20), True),
          ("AE", "sligmove/4", "MINES", (60, 60), False), ("AE", "sligmove/5", "BARRACKS", (60, 60), False),
-         ("AE", "sligmove/4", "BONEWERK", (40, 40), True), ("AE", "sligmove/5", "MINES", (40, 40), True))
+         ("AE", "sligmove/4", "BONEWERK", (40, 40), True), ("AE", "sligmove/5", "MINES", (40, 40), True),
+         ("AE", "fleech/3", "NECRUM", (35, 35), False), ("AE", "fleech/4", "PARVAULT", (35, 35), False),
+         ("AE", "fleech/3", "SCRVAULT", (23, 23), True), ("AE", "fleech/4", "SVENDER", (23, 23), True))
 # askings of what ticks made for an object at half scale, and whether each game's call lowers them
 HALVED = ((("AE", "MenuNavigation", "BWENDER", 0), True), (("AE", "RedTick", "BAENDER", 35), True),
           (("AO", "MenuNavigation", "E2SNDFX", 0), True), (("AO", "RedTick", "RFSNDFX", 35), False),

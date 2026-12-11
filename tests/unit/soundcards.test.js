@@ -482,6 +482,12 @@ const KIND = {
   "AE Slig snores-out": { start_state: 2, scale: 0 }, // Slig.cpp:4695, Sfx.cpp:236
   "AE Slig snores-in-in-the-background": { start_state: 2, scale: 1 }, // Slig.cpp:4695, Sfx.cpp:236
   "AE Slig snores-out-in-the-background": { start_state: 2, scale: 1 }, // Slig.cpp:4695, Sfx.cpp:236
+  "AE Fleech snores-in": { asleep: 1, hanging: 0, scale: 0 }, // Fleech.cpp:177, 2076
+  "AE Fleech snores-out": { asleep: 1, hanging: 0, scale: 0 }, // Fleech.cpp:177, 2076
+  "AE Fleech snores-in-in-the-background": { asleep: 1, hanging: 0, scale: 1 }, // Fleech.cpp:177, 2076
+  "AE Fleech snores-out-in-the-background": { asleep: 1, hanging: 0, scale: 1 }, // Fleech.cpp:177, 2076
+  "AE Fleech snores-in-hanging": { hanging: 1 }, // Fleech.cpp:168
+  "AE Fleech snores-out-hanging": { hanging: 1 }, // Fleech.cpp:168
   "AO WellLocal leaves": { emit_leaves: 1 }, // Well.cpp:70
   "AO WellExpress leaves": { emit_leaves: 1 }, // Well.cpp:70
   "AE LocalWell leaves": { emit_leaves: 1, scale: 0 }, // Well.cpp:184, Leaf.cpp:47
@@ -525,6 +531,8 @@ const BACKGROUND = [
   "AE Slig turns", // Sfx.cpp:236
   "AE Slig snores-in", // Sfx.cpp:236
   "AE Slig snores-out", // Sfx.cpp:236
+  "AE Fleech snores-in", // Fleech.cpp:2076
+  "AE Fleech snores-out", // Fleech.cpp:2076
   "AE Mudokon its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570
   "AE Slog its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570
   "AE Glukkon its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570

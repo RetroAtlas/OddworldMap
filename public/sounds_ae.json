@@ -3418,7 +3418,9 @@
     "SCRVAULT",
     "SVENDER"
    ],
-   "silent": [],
+   "silent": [
+    "BREWERY"
+   ],
    "recordings": [
     [
      "NECRUM",
@@ -3443,7 +3445,9 @@
     "SCRVAULT",
     "SVENDER"
    ],
-   "silent": [],
+   "silent": [
+    "BREWERY"
+   ],
    "recordings": [
     [
      "NECRUM",
