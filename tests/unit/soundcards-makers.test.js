@@ -240,10 +240,7 @@ test("soundcards.json: a maker no record places makes each sound only on paths t
 const GIVEN_BY = {
   "AO ability ring": [["RingMudokon", { action: 1 }]],
   "AO bullet": [["Slig"], ["SligSpawner"], ["SlingMudokon"]],
-  "AO snooz particle": [
-    ["Slig", { start_state: 2 }],
-    ["Slog", { asleep: 1 }],
-  ],
+  "AO snooz particle": [["Slig", { start_state: 2 }], ["Slog", { asleep: 1 }], ["SlogHut"]],
   "AE ability ring": [
     ["SlapLock", { give_invisibility_power_up: 1 }],
     ["Mudokon", { state: [3, 4] }],

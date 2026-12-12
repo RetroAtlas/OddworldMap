@@ -83,7 +83,7 @@ const UNBUILT = {
 };
 // the types that sound whose building the census cannot tell, each built on every path that places it
 const UNTOLD = {
-  AO: [],
+  AO: ["SlogHut"], // it owns no call of the census's; its paths' factories build it, read off the disc
   AE: ["ZzzSpawner"], // it owns no call of the census's; its paths' factories build it, read off the discs
 };
 // the records that sound, by game and type
@@ -97,6 +97,7 @@ const SOUNDING = {
     Mudokon: 99,
     Slig: 129,
     Slog: 14,
+    SlogHut: 10,
   },
   AE: {
     UXB: 62,

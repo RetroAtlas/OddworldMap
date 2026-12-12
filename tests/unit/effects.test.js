@@ -188,10 +188,11 @@ test("effects: a Z pops as it turns to its burst, once, at no volume, under each
   assert.deepEqual(pops(fxCreature("Fleech_Sleeping", "fleechSleep", null, "AE")), [78]);
   assert.deepEqual(pops(fxCreature("Fleech_SleepingWithTongue", "fleechHang", null, "AE")), [78]);
   const spawner = { switchId: 112, interval: 60, layer: 39, scale: 1 };
-  assert.deepEqual(pops(fxCreature(null, "zzz", spawner, "AE")), [59]);
+  for (const game of ["AO", "AE"])
+    assert.deepEqual(pops(fxCreature(null, "zzz", spawner, game)), [59], game);
 });
 
-test("effects: a Zzz spawner breathes out on its interval while its switch is off", () => {
+test("effects: a Zzz spawner breathes out on its interval while its switch is off, each Z from its record's point on the layer and at the scale it is handed", () => {
   const r = fxCreature(null, "zzz", { switchId: 112, interval: 60, layer: 39, scale: 1 }, "AE");
   const set = fxSet(0);
   assert.equal(resolveEffects(r, set, 1).length, 1, "the first on the first tick");
@@ -204,6 +205,17 @@ test("effects: a Zzz spawner breathes out on its interval while its switch is of
   assert.equal(resolveEffects(r, set, 62).length, 1);
   const quiet = fxCreature(null, "zzz", { switchId: 1, interval: 60, layer: 39, scale: 1 }, "AE");
   assert.deepEqual(resolveEffects(quiet, set, 100), [], "the always-on switch silences it");
+  for (const [game, layer] of [
+    ["AO", 20],
+    ["AE", 39],
+  ]) {
+    const behind = { switchId: 112, interval: 60, layer, scale: 0.5 };
+    const record = { ...fxCreature(null, "zzz", behind, game), x: 338, y: 1190 };
+    const [z] = resolveEffects(record, set, 1);
+    assert.deepEqual([z.x, z.layer], [338, layer], game);
+    assert.ok(Math.abs(z.y - (1190 - 0.35)) < 1e-9, game);
+    assert.ok(Math.abs(z.scale - (0.2 + 0.015 * 0.35)) < 1e-9, game);
+  }
 });
 
 test("effects: a hanging fleech swings two steps a tick from the angle its roll gave it", () => {

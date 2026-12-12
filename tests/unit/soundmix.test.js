@@ -729,9 +729,15 @@ test("soundmix: a sleeping Fleech's snore is heard on its own screen at the two 
 
 test("soundmix: a sleeper's Z is heard to pop on its sleeper's screen as it bursts, twenty units up, at no volume, a sleeper in the background's as loud", () => {
   const pops = (...of) => only("Z", heardOn(...of));
-  // the Zs of a sleeping Slig of Rupture Farms and one of the Mines, of a Slog and a Zzz spawner of
-  // the Brewery, and of three Sligs asleep in the background of a screen of the Mines
+  // the Zs of a sleeping Slig of Rupture Farms, of its return's three Zzz spawners of a screen and
+  // one in the background of the Scrabanian Temple, of a Slig of the Mines, of a Slog and a Zzz
+  // spawner of the Brewery, and of three Sligs asleep in the background of a screen of the Mines
   assert.equal(pops(shipped("AO", "R1", 15), "R1P15C04", 150), "61Z78 86Z78 126Z78 144Z78");
+  assert.equal(
+    pops(shipped("AO", "R2", 11), "R2P11C01", 150),
+    "45Z22 52Z23 53Z24 83Z24 111Z23 114Z22 115Z24",
+  );
+  assert.equal(pops(shipped("AO", "D2", 3), "D2P03C04", 150), "56Z29 94Z29 135Z29");
   assert.equal(pops(shipped("AE", "MI", 1), "MIP01C09", 150), "72Z24 86Z24 122Z24 145Z24");
   const brewery = shipped("AE", "BR", 3);
   assert.equal(pops(brewery, "BRP03C10", 150), "76Z13 83Z13 125Z13");
@@ -800,10 +806,10 @@ test("soundmix: a motion detector's blip is heard on its own screen, at no volum
 });
 
 test("soundmix: each screen of a path hears what ticks on it and nothing of another's", () => {
-  // Free-Fire Zone IV Revisited: three detectors on one screen, three and two Mines on another,
-  // and a hint fly on a third
+  // Free-Fire Zone IV Revisited: three detectors and a Zzz spawner on one screen, three and two
+  // Mines on another, and a hint fly on a third
   const zone = shipped("AO", "E2", 4);
-  assert.equal(heardOn(zone, "E2P04C06", 60), "20M3 55M4 56M3 59M9");
+  assert.equal(heardOn(zone, "E2P04C06", 60), "20M3 43Z10 55M4 56M3 59M9");
   assert.equal(
     heardOn(zone, "E2P04C03", 33),
     "6R30 7R30 8R30 9R30 14R30 15R30 15M32 16R30 17R30 21M24 22R30 23R30 24R30 25R30 30R30 31R30 32R30 33M23 33R30",

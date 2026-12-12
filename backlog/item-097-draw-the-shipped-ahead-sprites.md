@@ -1,6 +1,6 @@
 # 97. Draw what the sheets carry ahead of their brains
 
-**Status:** open — the falling items on the always-on switch shipped 2026-10-13, the wells' leaves 2026-11-20 · **Effort:** medium in all, a small rule or brain each (the shadows also need a subtractive blend in the painter) · **Where:** viewer, `furniturerules.js` for the lever, the slap lock and the wheel, `hazardrules.js` for the detectors and the claw, `creaturerules.js` for the web line, the honey and the Scrab's fall, `mudokonrules.js` for the Mudokons, and the brain modules; no disc
+**Status:** open — the falling items on the always-on switch shipped 2026-10-13, the wells' leaves 2026-11-20, Oddysee's Zzz spawners 2026-12-12 · **Effort:** medium in all, a small rule or brain each (the shadows also need a subtractive blend in the painter) · **Where:** viewer, `furniturerules.js` for the lever, the slap lock and the wheel, `hazardrules.js` for the detectors and the claw, `creaturerules.js` for the web line, the honey and the Scrab's fall, `mudokonrules.js` for the Mudokons, and the brain modules; no disc
 
 **Filed:** 2026-10-09, from an audit of every animation the map could draw at a fresh start without a player that the sheets did not ship, made so that one rebuild could carry them all (*Ship the next brains' sprites in one rebuild, ahead of the brains*).
 
@@ -42,6 +42,8 @@ Every behaviour below is the decomp's, read under the no-player reading [94](ite
 
 **Two single objects in F1 P2** (`Mudokon_WalkBegin`, `Mudokon_Walk`, `Slig_StandToRun`, `Slig_Running`; Oddysee, shipped ahead in the rebuild that brought the Oddysee rocks' art). The lift Mudokon walks 64 units in 120 ticks after its camera loads (`ABEBSIC1.BAN` 55, ordinals 1 and 3), and the slig placed to chase and disappear runs off its screen at load and is removed (`SLIG.BND` 412, ordinals 11 and 1).
 
+**Oddysee's Zzz spawners** (`SlogHut`, the decomp's Zzz spawner; no art). All 10 breathe a Z every 60 ticks, their switches being off, which Exoddus's `zzz` brain already does.
+
 ## Shipped (2026-10-13)
 
 **The falling items on the always-on switch** (`fallingitem.js`, their debris in `effects.js`). Every placed falling item runs the decomp's brain and reads its switch through `switchGet`, so the 26 on id 1 move at a fresh start and the rest wait in their first art until something writes theirs: each rumbles `fall_interval` in its second art, falls in the engine's 16.16 gaining 1.8 a tick (0.9 at half scale), smashes where the raycast meets the floor of its plane, stands back where it waited in its first art for a tick and rumbles again. The smash throws the decomp's `ParticleBurst` from the item's own dice cursor, ported per game, and in the Bonewerkz the `AirExplosion` blast beside it; the item and all it throws show on the screen of the camera that builds it alone. `tests/unit/sprites.test.js` sweeps the 26 for a minute: each lands on a floor of its plane more than once, throws its debris there and starts over. An Oddysee rock outside Rupture Farms, none of which falls at a fresh start, rumbles in `AO_FallingRock_Waiting` and bursts into `Explosion_Rock` and sticks once an edit drops it, the sheet having taken both in the rebuild that brought the F1 P2 walk-ins.
@@ -78,6 +80,10 @@ Where the sketch was wrong:
 - One Oddysee well, D2 P3's at (300,1056), sits in a ceiling 24 units above its screen with its exit leading down: each of its leaves is lost on its first move, off its screen, and none is ever seen, in the game as on the map, while it still takes its share of its screen's rolls.
 - One Exoddus well, PV P4's at (600,995), stands five above its floor's own line, so each of its leaves starts on that line: the raycast of its first move finds the floor where the leaf stands, and it comes to rest where it is let go and drifts from there on the jitter alone, none rising as the other wells' do.
 
+## Shipped
+
+**Oddysee's Zzz spawners** (the rule in `creaturerules.js`, the `zzz` brain in `effects.js`). Each of the ten `SlogHut` records lets a Z go from its record's corner while its switch is off, whenever the frame counter has passed its timer, and then sets the timer its delay on, as the decomp's update and the console's do (`ZzzSpawner::VUpdate`; D4.OVL 0x800c44a8): seven on a delay of 60 and one each on 45, 35 and 22, where the sketch had every one on 60. The one in the background, in Scrabanian Temple's Bullet Run, lets go a Z of half the size on layer 20, the rest on 39. Each Z pops aloud as a sleeper's does ([109](item-109-sound-effects.md)), the brain keeping the pop's statement for the type, which joins those the card of the sleepers' Zs stands by. One of Rupture Farms Return's stands above its screen's window, so that screen hears three pop and shows the Zs of two, as the console does. `tests/unit/sprites.test.js` holds every placed spawner of both games to its corner, switch, delay, layer and scale.
+
 ## Not shipped, and why
 
 - **Never drawn without Abe**, so the test would refuse them: `Mudokon_TurnWheelEnd` (only Abe's voice stops a wheel worker), Exoddus's `Scrab_WalkToFall` and Oddysee's `Scrab_Landing` (above).
@@ -90,7 +96,6 @@ Where the sketch was wrong:
 These can land whenever their brain is written, without a rebuild:
 
 - The tortured Mudokons' zap: `Electric_Wall`, which ships, flashes behind them at frame 6, which the dice let a loop reach one time in three.
-- Oddysee's `SlogHut` objects, the decomp's Zzz spawner: all 10 breathe a Z every 60 ticks, their switches being off, which Exoddus's `zzz` brain already does.
 - Exoddus's Fleeches set to go to sleep, the four of Mudanchee Vault's first path: once asleep the console's breathe a Z and snore as any sleeper, where the patrol brain lays them down with neither.
 - The two Bonewerkz P14 alarms on the always-on switch, a red flash over the screen.
 

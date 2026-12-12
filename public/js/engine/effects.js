@@ -332,8 +332,8 @@ BRAINS.fleechHang = (st, now, rnd) => {
   st.dx = 4 * Math.cos((st.angle * Math.PI) / 128);
   breathed(st, now, rnd);
 };
-// a ZzzSpawner breathes out a Z on its interval while its switch is off
-SOUNDS.zzz = { "AE pop": pop("AE", "ZzzSpawner") };
+// a Zzz spawner breathes out a Z on its interval while its switch is off
+SOUNDS.zzz = { "AO pop": pop("AO", "SlogHut"), "AE pop": pop("AE", "ZzzSpawner") };
 BRAINS.zzz = (st, now, rnd) => {
   if (switchGet(st, st.p.switchId) !== 0) return;
   if (now > st.timer) {

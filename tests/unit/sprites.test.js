@@ -25,7 +25,7 @@ const ITEMS = JSON.parse(
 
 // the sprite-drawing types the rules cover, pinned so a rule going missing
 // shows up as a count rather than as blank screens
-const SPRITE_TYPES = { AO: 46, AE: 50 };
+const SPRITE_TYPES = { AO: 47, AE: 50 };
 
 // a brain's cycle has no period, since it rolls dice; two hundred seconds of
 // it is long past the longest timer and holds every break and turn
@@ -454,6 +454,31 @@ test("sleepers: each sleeps as its record places it, one whose panic or anger sw
     sleepers("Slog", (f) => f.asleep === 1, "anger_switch_id", ["Slog_Sleeping", "slogSleep"]),
     { on: 1, off: 32 },
   );
+});
+
+test("Zzz spawners: each breathes over its record's corner on its delay and switch, one in the background smaller and Oddysee's there on the half plane's layer", () => {
+  const spawners = (g, type, delay) =>
+    allRecords(g)
+      .filter(({ t }) => t.name === type)
+      .map(({ t, r: { anim, x, y, cycle } }) => {
+        assert.deepEqual([anim, x, y, cycle.brain], [null, t.x1, t.y1, "zzz"], type);
+        assert.deepEqual(
+          [cycle.p.switchId, cycle.p.interval],
+          [t.fields.switch_id, t.fields[delay]],
+        );
+        return `${cycle.p.interval} ${cycle.p.layer} ${cycle.p.scale}`;
+      })
+      .sort();
+  const front = (n) => Array(n).fill("60 39 1");
+  const huts = ["22 39 1", "35 39 1", "45 20 0.5", ...front(7)];
+  assert.deepEqual(spawners("AO", "SlogHut", "zzz_delay"), huts);
+  const exoddus = ["15 39 1", "15 39 1", "60 39 0.5", ...front(4)];
+  assert.deepEqual(spawners("AE", "ZzzSpawner", "zzz_interval"), exoddus);
+  const behind = (...at) => recordAt(...at).cycle.p;
+  const hut = { switchId: 203, interval: 45, layer: 20, scale: 0.5 };
+  assert.deepEqual(behind("AO", "D2", 3, "SlogHut", 338, 1190), hut);
+  const spot = { switchId: 18, interval: 60, layer: 39, scale: 0.5 };
+  assert.deepEqual(behind("AE", "BR", 3, "ZzzSpawner", 2525, 680), spot);
 });
 
 test("pinned placements: a rolling ball snaps to the grid, and a lift's two ropes hang where each game hangs them", () => {

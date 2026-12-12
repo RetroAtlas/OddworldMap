@@ -83,16 +83,19 @@ rule("AE", "CrawlingSlig", (c) => {
   ];
 });
 // a spawner draws nothing itself: its brain breathes out the Zs
-rule("AE", "ZzzSpawner", (c) => [
+const zzz = (c, interval, layer) => [
   draw(c, null, c.t.x1, c.t.y1, {
+    yOff: 0,
     cycle: brain(c, "zzz", false, {
       switchId: c.f.switch_id,
-      interval: c.f.zzz_interval,
-      layer: 39,
+      interval,
+      layer,
       scale: c.half ? 0.5 : 1,
     }),
   }),
-]);
+];
+rule("AO", "SlogHut", (c) => zzz(c, c.f.zzz_delay, c.half ? 20 : 39));
+rule("AE", "ZzzSpawner", (c) => zzz(c, c.f.zzz_interval, 39));
 rule("AE", "CrawlingSligButton", (c) => [
   draw(c, "CrawlingSligButton", mid(c.t), c.t.y2, { layer: c.half ? 6 : 25 }),
 ]);
