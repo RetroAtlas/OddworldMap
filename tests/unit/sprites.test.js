@@ -2,40 +2,26 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { ownSheet, recordSheets, spriteDraws, spriteTypes } from "../../public/js/rules/sprites.js";
-import { armFieldData } from "../../public/js/model/fields.js";
 import { setMessages } from "../../public/js/model/messages.js";
 import { brainAt, resolveEffects, resolveRecord } from "../../public/js/engine/motion.js";
 import { raycast } from "../../public/js/engine/collide.js";
-import { filedCell, patrolZone, sligBounds } from "../../public/js/model/model.js";
-import { drawX } from "../../public/js/model/geometry.js";
+import { filedCell } from "../../public/js/model/model.js";
 import { cameraOf, frameRect } from "../../public/js/painter/placement.js";
+import {
+  GAMES,
+  PATROL_MINUTE,
+  allRecords,
+  data,
+  pub,
+  recordAt,
+  recordsAt,
+  sheets,
+} from "./spriterecords.js";
 
-const pub = (f) => JSON.parse(readFileSync(new URL(`../../public/${f}`, import.meta.url), "utf8"));
-const GAMES = ["AO", "AE"];
 // the models' runs of the falling items the games place, a file tools/fallingitem_trace.py writes
 const ITEMS = JSON.parse(
   readFileSync(new URL("../fixtures/fallingitem-runs.json", import.meta.url), "utf8"),
 );
-const data = {},
-  sheets = {};
-for (const g of GAMES) {
-  const lg = g.toLowerCase();
-  armFieldData(g, pub(`field_types_${lg}.json`), pub(`enum_labels_${lg}.json`));
-  data[g] = pub(`map_data_${lg}.json`);
-  sheets[g] = pub(`sprites_${lg}.json`);
-}
-
-// every record of every placed object, with the object and place it came from
-function allRecords(g) {
-  const out = [];
-  const set = sheets[g];
-  for (const lvl of data[g].levels)
-    for (const path of lvl.paths) {
-      for (const t of path.tlvs)
-        for (const r of spriteDraws(data[g], lvl, path, t, set)) out.push({ lvl, path, t, r });
-    }
-  return out;
-}
 
 // the sprite-drawing types the rules cover, pinned so a rule going missing
 // shows up as a count rather than as blank screens
@@ -597,14 +583,6 @@ test("pinned placements: each game's first Abe stands on the floor inside his ow
   assert.equal(ae.y, 1500);
 });
 
-function recordsAt(g, lv, pid, name, x1, y1) {
-  const lvl = data[g].levels.find((l) => l.short === lv);
-  const path = lvl.paths.find((p) => p.id === pid);
-  const t = path.tlvs.find((o) => o.name === name && o.x1 === x1 && o.y1 === y1);
-  return spriteDraws(data[g], lvl, path, t, sheets[g]);
-}
-const recordAt = (...at) => recordsAt(...at)[0];
-
 test("pinned placements: an Exoddus Mudokon stands aside from the ones its camera built first, a full step even on the half plane", () => {
   // the second of MIP01C06's three, chiselling on the half plane
   const r = recordAt("AE", "MI", 1, "Mudokon", 1697, 1340);
@@ -687,9 +665,6 @@ test("a record's frame shows on the screen it is drawn on wherever it shows on a
   }
   assert.deepEqual(astray, []);
 });
-
-// a minute of the patrol clock, longer than any pause a creature on patrol rolls
-const PATROL_MINUTE = 1800;
 
 // where a falling item's brain has it at a tick, drawn there or not, or null
 // once it has retired
@@ -821,163 +796,4 @@ test("pinned falls: a Bonewerkz shaft crate stops on the drills its camera build
   };
   assert.deepEqual(smashAt(564, 523), [63, 523 + (66 * 117964) / 65536]);
   assert.deepEqual(smashAt(562, 1040), [59, 1040 + (78 * 117964) / 65536]);
-});
-function xSpan(r, set) {
-  let lo = Infinity,
-    hi = -Infinity;
-  for (let t = 0; t <= PATROL_MINUTE; t++) {
-    const { x } = resolveRecord(r, set, t);
-    lo = Math.min(lo, x);
-    hi = Math.max(hi, x);
-  }
-  return [lo, hi];
-}
-
-test("pinned patrols: a slig with two bounds of a side in reach takes the last, as the engine's scan overwrites", () => {
-  // a pair of bounds on each of two screens, all sharing the slig's id
-  const r = recordAt("AO", "R2", 9, "Slig", 1503, 753);
-  assert.deepEqual(r.cycle.p.zone, { x: 1428, w: 1599 });
-  const [lo, hi] = xSpan(r, sheets.AO);
-  assert.ok(lo >= 1428 && hi <= 1599, `paces between its bounds: ${lo}..${hi}`);
-  assert.ok(hi - lo > 80, `and does pace: ${lo}..${hi}`);
-});
-
-test("pinned patrols: an Oddysee slig reads zero for a side without a bound and the decomp's hack values for none, an Exoddus one short of a side stands", () => {
-  const oneSided = recordAt("AO", "R2", 4, "Slig", 2639, 655);
-  assert.deepEqual(oneSided.cycle.p.zone, { x: 2605, w: 0 });
-  // at an edge whichever way it faces, it turns where it stands
-  assert.deepEqual(xSpan(oneSided, sheets.AO), [oneSided.x, oneSided.x]);
-  const facings = new Set();
-  for (let t = 0; t <= PATROL_MINUTE; t++) facings.add(resolveRecord(oneSided, sheets.AO, t).flip);
-  assert.equal(facings.size, 2);
-  assert.deepEqual(recordAt("AO", "D1", 8, "Slig", 4649, 311).cycle.p.zone, { x: 12809, w: 6405 });
-  // the side Exoddus never sets is memory nobody can read, so neither walks
-  assert.equal(recordAt("AE", "MI", 2, "Slig", 1800, 840).cycle, null);
-  assert.equal(recordAt("AE", "BR", 1, "Slig", 1615, 340).cycle, null);
-});
-
-test("pinned patrols: an Oddysee slig placed in the void beside its screen stays between its bounds", () => {
-  const r = recordAt("AO", "F1", 9, "Slig", 660, 294);
-  assert.deepEqual(r.cycle.p.zone, { x: 565, w: 673 });
-  const [lo, hi] = xSpan(r, sheets.AO);
-  assert.ok(lo >= 565 && hi <= 673 && lo < r.x, `walks between its bounds: ${lo}..${hi}`);
-});
-
-test("pinned patrols: a stacked slig walks from its own place, its stack offset drawn on top", () => {
-  // the third of R2P04C03's sligs, drawn three left of the 1364 it walks from
-  const r = recordAt("AO", "R2", 4, "Slig", 1376, 751);
-  assert.equal(r.x, 1361);
-  assert.equal(r.cycle.world.spawn.x, 1364);
-  const [lo, hi] = xSpan(r, sheets.AO);
-  assert.deepEqual([lo, Math.round(hi)], [1361, 1461]);
-});
-
-test("patrols: a patrolling slig's pen is the zone it walks, wherever both its bounds stand", () => {
-  let penned = 0;
-  for (const g of GAMES) {
-    const geo = data[g].geometry;
-    for (const { path, t, r } of allRecords(g)) {
-      if (t.name !== "Slig" || !r.cycle?.patrol) continue;
-      const where = `${g} Slig@${t.x1},${t.y1}`;
-      const { left, right } = sligBounds(t, path, geo, g);
-      const pen = patrolZone(t, path, geo, g);
-      assert.equal(!!pen, !!left && !!right && right.x1 > left.x1, where);
-      if (!pen) continue;
-      penned++;
-      const { x, w } = r.cycle.p.zone;
-      assert.deepEqual([pen.x1, pen.x2], [drawX(x, geo), drawX(w, geo)], where);
-    }
-  }
-  assert.ok(penned > 200, `${penned} penned`);
-});
-
-test("patrols: a Greeter rolls toward +x while mirrored, its flare on it and its laser within its sweep's reach, neither of them mirrored, through its turns and its words", () => {
-  const set = sheets.AE;
-  // the game sets FlipX for a start_direction of left, and a mirrored Greeter rolls toward +x
-  const pinned = { "FD P2 (1625,1739)": [0, true, 1], "BR P11 (1700,460)": [1, false, -1] };
-  const step = (r) => Math.sign(resolveRecord(r, set, 1).x - r.x);
-  const met = {};
-  let greeters = 0;
-  for (const lvl of data.AE.levels)
-    for (const path of lvl.paths)
-      for (const t of path.tlvs.filter((o) => o.name === "Greeter")) {
-        const where = `${lvl.short} P${path.id} (${t.x1},${t.y1})`;
-        const [body, flare, laser] = spriteDraws(data.AE, lvl, path, t, set);
-        if (pinned[where]) met[where] = [t.fields.start_direction, body.flip, step(body)];
-        // the sweep ends on the first two-unit step to reach either end
-        const reach = 75 * laser.scale;
-        let was = null,
-          turns = 0,
-          words = 0,
-          lo = 0,
-          hi = 0;
-        for (let tick = 0; tick <= PATROL_MINUTE; tick++) {
-          const b = resolveRecord(body, set, tick);
-          if (!was) assert.equal(b.flip, body.flip, `${where} sets out mirrored as it is placed`);
-          else if (b.x !== was.x)
-            assert.equal(b.x > was.x, b.flip, `${where} rolls against its mirroring at ${tick}`);
-          if (b.name !== was?.name && b.name === "Greeter_Turn") turns++;
-          if (b.name !== was?.name && b.name === "Greeter_Speak") words++;
-          was = b;
-          const f = resolveRecord(flare, set, tick);
-          if (f)
-            assert.deepEqual(
-              [f.x, f.y, f.flip],
-              [b.x, b.y - 20 * flare.scale, false],
-              `${where} flare at ${tick}`,
-            );
-          const l = resolveRecord(laser, set, tick);
-          if (!l) continue;
-          const off = l.x - b.x;
-          assert.ok(Math.abs(off) < reach + 2, `${where} laser ${off} from its body at ${tick}`);
-          assert.deepEqual([l.y, l.flip], [b.y, false], `${where} laser at ${tick}`);
-          lo = Math.min(lo, off);
-          hi = Math.max(hi, off);
-        }
-        assert.ok(turns > 2 && words > 0, `${where} turns ${turns} times and speaks ${words}`);
-        assert.ok(lo <= -reach && hi >= reach, `${where} laser sweeps ${lo}..${hi}`);
-        greeters++;
-      }
-  assert.equal(greeters, 21);
-  assert.deepEqual(met, pinned, "start_direction, mirror and first step");
-});
-
-// stranded: ending the minute far from its spawn, after standing longer than
-// any pause a shipped field rolls
-const STRANDED_FAR = 200;
-const STRANDED_STILL = 750;
-// the creatures whose walk runs off the end of their line, where the game has
-// them fall and the patrols stand them at the edge
-const FALLS = new Map([
-  ["AO E1 P6 Scrab (2551,1260)", "runs right off its floor"],
-  ["AO D2 P4 Scrab (2501,299)", "turns at its right bound and walks left off its floor"],
-  ["AO D2 P4 Scrab (4526,1242)", "turns at its right bound and walks left off its floor"],
-  ["AE SV P2 Scrab (53,550)", "runs right off its floor, with no bound before the edge"],
-  ["AE BA P5 MovingBomb (3101,2261)", "rides off the end of its track"],
-]);
-
-test("patrols: no creature on patrol is left stranded far from its spawn, but for the falls at a line's end", () => {
-  const stranded = [];
-  for (const g of GAMES)
-    for (const { lvl, path, t, r } of allRecords(g)) {
-      if (!r.cycle?.patrol) continue;
-      let end = null,
-        moved = 0;
-      for (let tick = 0; tick <= PATROL_MINUTE; tick++) {
-        const s = resolveRecord(r, sheets[g], tick);
-        if (!s) continue; // a brain may hide its record for a spell
-        if (end && (s.x !== end.x || s.y !== end.y)) moved = tick;
-        end = s;
-      }
-      const far = Math.hypot(end.x - r.x, end.y - r.y) > STRANDED_FAR;
-      if (far && PATROL_MINUTE - moved >= STRANDED_STILL)
-        stranded.push(`${g} ${lvl.short} P${path.id} ${t.name} (${t.x1},${t.y1})`);
-    }
-  assert.deepEqual(
-    stranded.filter((k) => !FALLS.has(k)),
-    [],
-    "stranded far from their spawn",
-  );
-  const stale = [...FALLS].filter(([k]) => !stranded.includes(k));
-  assert.deepEqual(stale, [], "a listed fall no longer strands its creature");
 });
