@@ -12,6 +12,8 @@ const TESTS = {
   "sligmove/2": onItsScreen,
   "sligmove/4": onItsScreen,
   "sligmove/5": onItsScreen,
+  "slog/10": onItsScreen,
+  "slog/11": onItsScreen,
   Chisel: onItsScreen,
   Clean1: onItsScreen,
   Clean2: onItsScreen,

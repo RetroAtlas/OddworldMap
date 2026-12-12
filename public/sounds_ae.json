@@ -121,7 +121,7 @@
   "BONEWERK": "sounds/ae/banks/BONEWERK.9ae2e738f533.json",
   "BRENDER": "sounds/ae/banks/BRENDER.02d97b579fa7.json",
   "BREWERY": "sounds/ae/banks/BREWERY.ca52c805f4b1.json",
-  "BWENDER": "sounds/ae/banks/BWENDER.51c38cffded9.json",
+  "BWENDER": "sounds/ae/banks/BWENDER.3dfd29b6a740.json",
   "FEECO": "sounds/ae/banks/FEECO.b634c33b0a0f.json",
   "FEENDER": "sounds/ae/banks/FEENDER.d54b03a2d5c1.json",
   "MINES": "sounds/ae/banks/MINES.91c5b9d57c5e.json",
@@ -6375,6 +6375,7 @@
    "in": [
     "BONEWERK",
     "BREWERY",
+    "BWENDER",
     "FEECO",
     "MINES",
     "SVENDER"
@@ -6384,6 +6385,7 @@
     [
      "BONEWERK",
      "BREWERY",
+     "BWENDER",
      "FEECO",
      "MINES",
      "SVENDER"
@@ -6400,6 +6402,7 @@
    "in": [
     "BONEWERK",
     "BREWERY",
+    "BWENDER",
     "FEECO",
     "MINES",
     "SVENDER"
@@ -6409,6 +6412,7 @@
     [
      "BONEWERK",
      "BREWERY",
+     "BWENDER",
      "FEECO",
      "MINES",
      "SVENDER"

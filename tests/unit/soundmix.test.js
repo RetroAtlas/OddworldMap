@@ -654,7 +654,8 @@ test("soundmix: a chiseller's stroke is heard on its own screen on the odd ticks
 });
 
 // what a screen hears of some words of a class's routine through so many ticks: each asking as its
-// tick, its word and its sides, with a mark where it is made at half scale
+// tick, its word and its sides, with its pitch where it is changed to one and a mark where it is made
+// at half scale
 function routed(routine, words, way, name, ticks) {
   const memo = newMemo(),
     out = [];
@@ -662,7 +663,9 @@ function routed(routine, words, way, name, ticks) {
     for (const asked of hear(way.frame(tick), way.cam(name), memo).heard) {
       const [of, word] = asked.effect.split("/");
       if (of === routine && words.includes(Number(word)) && asked.volume === undefined)
-        out.push(`${asked.tick}:${word}:${asked.sides.join("/")}${asked.half ? "h" : ""}`);
+        out.push(
+          `${asked.tick}:${word}:${asked.sides.join("/")}${asked.pitch ? `@${asked.pitch}` : ""}${asked.half ? "h" : ""}`,
+        );
     }
   return out.join(" ");
 }
@@ -709,6 +712,20 @@ test("soundmix: a sleeping Slig's snore is heard on its own screen at the two si
   assert.equal(
     snores(cells, "MIP10C21", 50),
     "20:4:40/40h 20:4:40/40h 20:4:40/40h 40:5:40/40h 40:5:40/40h 40:5:40/40h",
+  );
+});
+
+test("soundmix: a sleeping Slog's snore is heard on its own screen at the two sides its routine plays it at, on the frame counter's multiples of sixty and again twenty frames on, a sleeper in the background's at the pitch its routine raises it to", () => {
+  const snores = (...of) => routed("slog", [10, 11], ...of);
+  // the Stockyards' one of a screen and the Brewery's one, then three in the background of a screen
+  // of the Mines
+  const front = "20:10:70/70 40:11:70/70 80:10:70/70 100:11:70/70";
+  assert.equal(snores(shipped("AO", "E1", 4), "E1P04C06", 110), front);
+  assert.equal(snores(shipped("AE", "BR", 3), "BRP03C10", 110), front);
+  const behind = "20:10:70/70@1524h 20:10:70/70@1524h 20:10:70/70@1524h";
+  assert.equal(
+    snores(shipped("AE", "MI", 3), "MIP03C05", 50),
+    `${behind} ${behind.replaceAll("20:10", "40:11")}`,
   );
 });
 
@@ -797,7 +814,10 @@ test("soundmix: a motion detector's blip is heard on its own screen, at no volum
   assert.equal(only("M", heardOn(yards, "E1P06C01", 134)), "59M73 128M71 129M72 134M73");
   // the Brewery's one, of 138
   const brewery = shipped("AE", "BR", 3);
-  assert.equal(heardOn(brewery, "BRP03C10", 139), "76Z13 83Z13 125Z13 139M14");
+  assert.equal(
+    heardOn(brewery, "BRP03C10", 139),
+    "20s13 40s13 76Z13 80s13 83Z13 100s13 125Z13 139M14",
+  );
   const [heard] = hear(brewery.frame(139), brewery.cam("BRP03C10"), newMemo()).heard;
   assert.deepEqual(
     { ...heard, record: null },

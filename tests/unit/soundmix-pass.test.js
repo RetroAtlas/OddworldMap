@@ -17,6 +17,7 @@ import {
   stated,
   voices,
 } from "../../public/js/chrome/soundmix.js";
+import { SOUNDS as STATED } from "../../public/js/engine/brains.js";
 import { audible } from "../../public/js/engine/hearing.js";
 import { resetScene } from "../../public/js/engine/motion.js";
 import { BRAINS, play } from "../../public/js/engine/patrolkit.js";
@@ -180,17 +181,26 @@ test("soundmix: an asking made for an object at half scale is voiced at what its
   assert.notDeepEqual(RUNS.halved, RUNS.ticked.slice(0, RUNS.halved.length));
 });
 
-test("soundmix: an asking at two sides is voiced by the player at two sides, in its path's bank, at the sides it states where it is made for an object at half scale too", () => {
+test("soundmix: an asking at two sides is voiced by the player at two sides, in its path's bank, at the sides and the pitch it states where it is made for an object at half scale too, and the runs' askings at two sides are the brains' statements at two sides", () => {
   const record = {};
-  for (const [game, effect, bank, sides, half, started] of RUNS.sided) {
-    const asking = { record, effect, tick: 1, pitch: null, sides, ...(half && { half }) };
+  for (const [game, effect, bank, sides, half, pitch, started] of RUNS.sided) {
+    const asking = { record, effect, tick: 1, pitch, sides, ...(half && { half }) };
     assert.deepEqual(
       voices([asking], INDEXES[game], BANKS[game][bank]),
       voiced(record, started),
       `${game} ${effect} ${bank}`,
     );
   }
-  assert.ok(RUNS.sided.some(([, , , , half]) => half));
+  const said = ({ game, effect, left, right, half = false, pitch }) =>
+    JSON.stringify([game, effect, [left, right], half, pitch || null]);
+  const stated = Object.values(STATED)
+    .flatMap((held) => Object.values(held))
+    .filter((s) => s.left !== undefined)
+    .map(said);
+  const rows = RUNS.sided.map(([game, effect, , [left, right], half, pitch]) =>
+    said({ game, effect, left, right, half, pitch }),
+  );
+  assert.deepEqual([...new Set(rows)].sort(), [...new Set(stated)].sort());
 });
 
 test("soundmix: a swarm whose level's bank keys nothing of the row asks all the same, and is silence", () => {

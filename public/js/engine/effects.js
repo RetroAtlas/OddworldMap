@@ -247,9 +247,34 @@ const zAt = (st, rnd, ox, oy) => {
   emitZ(st, rnd, st.ax + ox * u, st.ay + oy * u, st.r.layer, s);
 };
 
-SOUNDS.slogSleep = { "AO pop": pop("AO", "Slog"), "AE pop": pop("AE", "Slog") };
+// a sleeping Slog's snore, as its class's routine hands it to the player on its own screen
+const slogSnore = (game, word, half) => ({
+  game,
+  object: "Slog",
+  routine: "slog",
+  word,
+  effect: `slog/${word}`,
+  left: 70,
+  right: 70,
+  pitch: half ? 1524 : 0,
+  ...(half && { half }),
+});
+SOUNDS.slogSleep = {
+  "AO snore": slogSnore("AO", 10),
+  "AO again": slogSnore("AO", 11),
+  "AE snore": slogSnore("AE", 10),
+  "AE snore behind": slogSnore("AE", 10, true),
+  "AE again": slogSnore("AE", 11),
+  "AE again behind": slogSnore("AE", 11, true),
+  "AO pop": pop("AO", "Slog"),
+  "AE pop": pop("AE", "Slog"),
+};
 BRAINS.slogSleep = (st, now, rnd) => {
-  if (sleepTick(now)) zAt(st, rnd, st.flip ? -18 : 18, -13);
+  if (!sleepTick(now)) return;
+  const breath = now % 60 === 0 ? "snore" : "again";
+  const behind = st.game === "AE" && scaleOf(st) < 1; // Oddysee's routine reads no scale
+  sound(st, voiced(st), SOUNDS.slogSleep[`${st.game} ${breath}${behind ? " behind" : ""}`]);
+  zAt(st, rnd, st.flip ? -18 : 18, -13);
 };
 // a sleeping Slig's snore, at the two sides its class's routine hands the player on its own screen
 const snore = (game, word, side, half) => ({

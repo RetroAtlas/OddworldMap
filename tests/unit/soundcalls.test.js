@@ -263,6 +263,9 @@ test("soundcalls: a shipped record's asking of a call handed its object's scale 
     "AE Mudokon at 0.5": 22,
     "AE Slig at 1": 139,
     "AE Slig at 0.5": 99,
+    "AO Slog at 1": 14,
+    "AE Slog at 1": 30,
+    "AE Slog at 0.5": 3,
     "AE Fleech at 1": 93,
     "AE Fleech at 0.5": 6,
   });

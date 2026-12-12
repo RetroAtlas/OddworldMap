@@ -42,7 +42,8 @@ SWARMS = (("E1", 1, 44, "E1SNDFX", 20), ("D7", 11, 113, "D2ENDER", 20))
 SCREENS = (("AO", "R1", 15, 3, "R1P15C01", 60), ("AE", "MI", 1, 19, "MIP01C09", 100))
 # the sounds that can be heard
 HEARD = ("Chisel", "Clean1", "Clean2", "GreenTick", "HintFly", "LCDScreen", "MenuNavigation", "RedTick",
-         "ZPop", "fleech/3", "fleech/4", "sligmove/1", "sligmove/2", "sligmove/4", "sligmove/5")
+         "ZPop", "fleech/3", "fleech/4", "sligmove/1", "sligmove/2", "sligmove/4", "sligmove/5", "slog/10",
+         "slog/11")
 # an asking: its game, its sound, a bank and its volume; the hum where a bank plays another body or other words
 OWN = (("AO", "HintFly", "MLSNDFX", 30), ("AO", "HintFly", "D1SNDFX", 30))
 LAWS = (("AE", "RedTick", "MINES", 35), ("AO", "RedTick", "RFSNDFX", 35))        # one asking under each game's law
@@ -54,7 +55,8 @@ TICKED = (
     ("AE", "RedTick", "BAENDER", 35), ("AE", "GreenTick", "NECRUM", 35), ("AE", "LCDScreen", "MINES", 0),
     ("AE", "MenuNavigation", "BWENDER", 0), ("AE", "Clean1", "BARRACKS", 0), ("AE", "Clean2", "FEECO", 0),
     ("AE", "Chisel", "MINES", 0), ("AO", "ZPop", "RFSNDFX", 0), ("AE", "ZPop", "MINES", 0))
-# an asking at two sides: its game, its sound, a bank, its sides and whether it is made for an object at half scale
+# an asking at two sides: its game, its sound, a bank, its sides, whether it is made for an object at half scale
+# and, where its routine changes its pitch, the pitch
 SIDED = (("AO", "sligmove/2", "RFSNDFX", (60, 60), False), ("AO", "sligmove/1", "E1SNDFX", (50, 50), False),
          ("AO", "sligmove/2", "D2SNDFX", (20, 20), True), ("AO", "sligmove/1", "D2SNDFX", (16, 16), True),
          ("AE", "sligmove/2", "BARRACKS", (55, 55), False), ("AE", "sligmove/1", "MINES", (35, 35), False),
@@ -64,7 +66,12 @@ SIDED = (("AO", "sligmove/2", "RFSNDFX", (60, 60), False), ("AO", "sligmove/1", 
          ("AE", "sligmove/4", "MINES", (60, 60), False), ("AE", "sligmove/5", "BARRACKS", (60, 60), False),
          ("AE", "sligmove/4", "BONEWERK", (40, 40), True), ("AE", "sligmove/5", "MINES", (40, 40), True),
          ("AE", "fleech/3", "NECRUM", (35, 35), False), ("AE", "fleech/4", "PARVAULT", (35, 35), False),
-         ("AE", "fleech/3", "SCRVAULT", (23, 23), True), ("AE", "fleech/4", "SVENDER", (23, 23), True))
+         ("AE", "fleech/3", "SCRVAULT", (23, 23), True), ("AE", "fleech/4", "SVENDER", (23, 23), True),
+         ("AO", "slog/10", "RFSNDFX", (70, 70), False), ("AO", "slog/11", "E1SNDFX", (70, 70), False),
+         ("AE", "slog/10", "BONEWERK", (70, 70), False), ("AE", "slog/11", "BREWERY", (70, 70), False),
+         ("AE", "slog/10", "MINES", (70, 70), True, 1524), ("AE", "slog/11", "MINES", (70, 70), True, 1524))
+# what is asked at two sides in front alone: Oddysee's Slog's routine reads no scale
+FRONT_ALONE = {("AO", "slog/10"), ("AO", "slog/11")}
 # askings of what ticks made for an object at half scale, and whether each game's call lowers them
 HALVED = ((("AE", "MenuNavigation", "BWENDER", 0), True), (("AE", "RedTick", "BAENDER", 35), True),
           (("AO", "MenuNavigation", "E2SNDFX", 0), True), (("AO", "RedTick", "RFSNDFX", 35), False),
@@ -173,12 +180,14 @@ def voiced(hum):
     holds("the hum's tone carries other envelope words in the second of its banks",
           own[0][4][0][-1] == hum.tone["adsr2"] != own[1][4][0][-1])
     holds("each game's law is asked", {game_key for game_key, *_ in laws} == set(hum.games))
-    sided = [[game_key, word, name, list(sides), half,
-              [started(held) for held in voice_trace.call(hum.games[game_key], word, name, sides=sides)]]
-             for game_key, word, name, sides, half in SIDED]
-    holds("a sound asked at two sides is asked in front and for an object at half scale",
-          {(key, word, half) for key, word, _, _, half, _ in sided}
-          == {(key, word, half) for key, word, *_ in sided for half in (False, True)})
+    sided = [[game_key, word, name, list(sides), half, to,
+              [started(held) for held in voice_trace.call(hum.games[game_key], word, name, 0, to, sides=sides)]]
+             for game_key, word, name, sides, half, to in ((*row, None) if len(row) == 5 else row for row in SIDED)]
+    holds("a sound asked at two sides is asked in front and, but where it is asked in front alone, for an object at "
+          "half scale",
+          {(key, word, half) for key, word, _, _, half, *_ in sided}
+          == {(key, word, half) for key, word, *_ in sided for half in (False, True)
+              if not half or (key, word) not in FRONT_ALONE})
     for game_key, tables in hum.games.items():
         holds(f"every sound of {game_key}'s that can be heard but the hum ticks in a bank, or is asked at two sides",
               {word for key, word, *_ in (*ticked, *sided) if key == game_key}

@@ -112,6 +112,27 @@ test("effects: a sleeping Slig snores in and out as it breathes out its Zs, at t
   assert.equal(resolveEffects(back, set, 20).at(-1).kind, "z");
 });
 
+test("effects: a sleeping Slog snores and snores again as it breathes out its Zs, one in the background of Exoddus at the pitch its statement gives and one of Oddysee as one in front", () => {
+  const set = fxSet(0);
+  const snored = (r, tick) =>
+    (resolveSounds(r, set, tick)?.shots ?? [])
+      .filter((shot) => shot.tick === tick)
+      .map(({ effect, sides, pitch, half }) => [effect, sides, pitch, half ?? false]);
+  for (const game of ["AO", "AE"]) {
+    const front = fxCreature("Slog_Sleeping", "slogSleep", null, game);
+    assert.deepEqual(snored(front, 19), [], game);
+    assert.deepEqual(snored(front, 20), [["slog/10", [70, 70], null, false]], game);
+    assert.deepEqual(snored(front, 40), [["slog/11", [70, 70], null, false]], game);
+    assert.deepEqual(snored(front, 80), [["slog/10", [70, 70], null, false]], game);
+  }
+  const behind = { ...fxCreature("Slog_Sleeping", "slogSleep", null, "AE"), scale: 0.5 };
+  assert.deepEqual(snored(behind, 20), [["slog/10", [70, 70], 1524, true]]);
+  assert.deepEqual(snored(behind, 40), [["slog/11", [70, 70], 1524, true]]);
+  const small = { ...fxCreature("Slog_Sleeping", "slogSleep"), scale: 0.5 };
+  assert.deepEqual(snored(small, 20), [["slog/10", [70, 70], null, false]]);
+  assert.deepEqual(snored(small, 40), [["slog/11", [70, 70], null, false]]);
+});
+
 test("effects: a sleeping Fleech snores in on its first frame and out with its Z on its fifth, on a multiple of four of the frame counter, at the sides its scale's statement gives, on the ground or hanging", () => {
   const set = fxSet(0);
   const snored = (r, tick) =>
