@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-12",
+   "tag": "new",
+   "title": "Sleeping crawling Sligs can be heard snoring",
+   "detail": "In Exoddus, with \"Sound effects\" on in Settings, a sleeping crawling Slig snores with each Z it breathes out, a breath out and then a breath in about a second apart, on the screen you are looking at."
+  },
+  {
+   "date": "2026-12-12",
    "tag": "fixed",
    "title": "A sleeper's Zs rise from where the game lets them go",
    "detail": "In Oddysee the Zs of sleeping Sligs and Slogs started five pixels too low. In both games, wherever the game draws a sleeper a few pixels to one side of its own spot, as it may where a screen holds several of a kind, its Zs started as far aside with it. Each Z now starts from the sleeper's own spot, as on the PlayStation: those of Exoddus's sleeping Slogs move up a pixel, or two in the background. A hanging Fleech's Zs start from where its swing has carried it, a few pixels to one side of it on a screen of several Fleeches, as the game has them."

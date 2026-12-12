@@ -715,6 +715,19 @@ test("soundmix: a sleeping Slig's snore is heard on its own screen at the two si
   );
 });
 
+test("soundmix: a sleeping crawling Slig's snore is heard on its own screen at the two sides the Slig's routine plays it at, out and then in, 32 frames apart", () => {
+  const snores = (...of) => routed("sligmove", [4, 5], ...of);
+  // two of a screen of the Barracks and three of another
+  assert.equal(
+    snores(shipped("AE", "BA", 11), "BAP11C02", 100),
+    "24:5:60/60 24:5:60/60 56:4:60/60 56:4:60/60 88:5:60/60 88:5:60/60",
+  );
+  assert.equal(
+    snores(shipped("AE", "BA", 4), "BAP04C08", 60),
+    "24:5:60/60 24:5:60/60 24:5:60/60 56:4:60/60 56:4:60/60 56:4:60/60",
+  );
+});
+
 test("soundmix: a sleeping Slog's snore is heard on its own screen at the two sides its routine plays it at, on the frame counter's multiples of sixty and again twenty frames on, a sleeper in the background's at the pitch its routine raises it to", () => {
   const snores = (...of) => routed("slog", [10, 11], ...of);
   // the Stockyards' one of a screen and the Brewery's one, then three in the background of a screen

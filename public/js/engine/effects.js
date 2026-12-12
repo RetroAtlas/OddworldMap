@@ -312,9 +312,19 @@ BRAINS.sligSleep = (st, now, rnd) => {
   );
   zAt(st, rnd, st.flip ? 20 : -20, -10);
 };
-SOUNDS.crawlSleep = { "AE pop": pop("AE", "CrawlingSlig") };
+// a crawling Slig snores through the Slig's routine, out on the frame counter's multiples of 64
+SOUNDS.crawlSleep = {
+  in: { ...snore("AE", 4, 60), object: "CrawlingSlig" },
+  "in behind": { ...snore("AE", 4, 40, true), object: "CrawlingSlig" },
+  out: { ...snore("AE", 5, 60), object: "CrawlingSlig" },
+  "out behind": { ...snore("AE", 5, 40, true), object: "CrawlingSlig" },
+  "AE pop": pop("AE", "CrawlingSlig"),
+};
 BRAINS.crawlSleep = (st, now, rnd) => {
-  if ((now & 31) === 0) zAt(st, rnd, st.flip ? 10 : -10, -10);
+  if ((now & 31) !== 0) return;
+  const breath = `${now & 32 ? "in" : "out"}${scaleOf(st) < 1 ? " behind" : ""}`;
+  sound(st, voiced(st), SOUNDS.crawlSleep[breath]);
+  zAt(st, rnd, st.flip ? 10 : -10, -10);
 };
 // a sleeping Fleech's snore, at the two sides its class's routine hands the player on its own screen
 const fleechSnore = (word, side, half) => ({

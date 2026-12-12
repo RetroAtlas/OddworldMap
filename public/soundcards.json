@@ -18918,6 +18918,13 @@
      "id": "snores-in",
      "label": "Snores in",
      "group": "Sleeping",
+     "record": {
+      "state": [
+       0,
+       1
+      ]
+     },
+     "map": true,
      "calls": [
       {
        "call": "5e918e56ae7c@88",
@@ -18934,6 +18941,13 @@
      "id": "snores-out",
      "label": "Snores out",
      "group": "Sleeping",
+     "record": {
+      "state": [
+       0,
+       1
+      ]
+     },
+     "map": true,
      "calls": [
       {
        "call": "5e918e56ae7c@88",

@@ -176,6 +176,8 @@ test("soundcards.json: every call of an entry is the census's row it names, ever
 const UNOFFERED = {
   "AO Slig sligmove/4": "snores-in", // Slig.cpp:234, 274
   "AO Slig sligmove/5": "snores-out", // Slig.cpp:234, 274
+  "AE CrawlingSlig sligmove/4": "snores-in", // Sfx.cpp:236
+  "AE CrawlingSlig sligmove/5": "snores-out", // Sfx.cpp:236
 };
 // a statement less what its routine makes of its object's scale
 const SCALED = ["volume", "left", "right", "half"];
@@ -482,6 +484,8 @@ const KIND = {
   "AE Slig snores-out": { start_state: 2, scale: 0 }, // Slig.cpp:4695, Sfx.cpp:236
   "AE Slig snores-in-in-the-background": { start_state: 2, scale: 1 }, // Slig.cpp:4695, Sfx.cpp:236
   "AE Slig snores-out-in-the-background": { start_state: 2, scale: 1 }, // Slig.cpp:4695, Sfx.cpp:236
+  "AE CrawlingSlig snores-in": { state: [0, 1] }, // CrawlingSlig.cpp:186
+  "AE CrawlingSlig snores-out": { state: [0, 1] }, // CrawlingSlig.cpp:186
   "AO Slog snores": { asleep: 1 }, // Slog.cpp:149
   "AO Slog snores-again": { asleep: 1 }, // Slog.cpp:149
   "AE Slog snores": { asleep: 1, scale: 0 }, // Slog.cpp:204, 3090
