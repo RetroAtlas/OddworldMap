@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-12",
+   "tag": "fixed",
+   "title": "A sleeper's Zs rise from where the game lets them go",
+   "detail": "In Oddysee the Zs of sleeping Sligs and Slogs started five pixels too low. In both games, wherever the game draws a sleeper a few pixels to one side of its own spot, as it may where a screen holds several of a kind, its Zs started as far aside with it. Each Z now starts from the sleeper's own spot, as on the PlayStation: those of Exoddus's sleeping Slogs move up a pixel, or two in the background. A hanging Fleech's Zs start from where its swing has carried it, a few pixels to one side of it on a screen of several Fleeches, as the game has them."
+  },
+  {
+   "date": "2026-12-12",
    "tag": "new",
    "title": "Sleeping Slogs can be heard snoring",
    "detail": "With \"Sound effects\" on in Settings, a sleeping Slog snores as its Zs rise, in both games, on the screen you are looking at: a snore every two seconds and a second one two thirds of a second on. Exoddus's three asleep in the background snore at a higher pitch, as on the PlayStation, and the Slog's encyclopedia card plays theirs as \"Snores in the background\" and \"Snores again in the background\"."

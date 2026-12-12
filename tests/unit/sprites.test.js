@@ -456,6 +456,39 @@ test("sleepers: each sleeps as its record places it, one whose panic or anger sw
   );
 });
 
+test("sleepers' Zs: each sleeper's brain is handed the offsets its sprite is rendered at, its stack's across and its game's or its type's down, and a crawling Slig's none", () => {
+  const across = {};
+  for (const g of GAMES)
+    for (const { t, r } of allRecords(g)) {
+      const brain = r.cycle?.brain;
+      if (brain === "crawlSleep") assert.equal(r.cycle.p, null, "a crawling Slig is handed none");
+      if (!["sligSleep", "slogSleep", "fleechSleep", "fleechHang"].includes(brain)) continue;
+      const [x, y] = r.cycle.p.off;
+      const down = g === "AO" ? 5 : t.name === "Slog" ? (r.scale === 1 ? 1 : 2) : 0;
+      assert.equal(y, down, `${g} ${t.name} at ${r.scale}`);
+      if (t.name === "Slog") assert.equal(r.x - x, t.x1, `${g} Slog at ${t.x1}, ${t.y1}`);
+      const counted = (across[`${g} ${brain}`] ??= {});
+      counted[x] = (counted[x] ?? 0) + 1;
+    }
+  assert.deepEqual(across, {
+    "AO sligSleep": { 0: 29, 3: 5 },
+    "AO slogSleep": { 0: 14 },
+    "AE sligSleep": { "-1": 2, 0: 19, 1: 2, 3: 9 },
+    "AE slogSleep": { "-6": 1, "-3": 5, "-1": 1, 0: 15, 1: 1, 3: 8, 6: 2 },
+    "AE fleechSleep": { "-6": 3, "-1": 1, 0: 15, 1: 2, 2: 2, 3: 13, 6: 1 },
+    "AE fleechHang": { "-6": 2, "-3": 10, 0: 27, 2: 1, 3: 19, 6: 3 },
+  });
+  const placed = (...at) => {
+    const r = recordAt(...at);
+    return [r.x, r.y, r.cycle.p.off];
+  };
+  assert.deepEqual(placed("AO", "R1", 15, "Slig", 6449, 779), [6462, 796, [3, 5]]);
+  assert.deepEqual(placed("AE", "MI", 3, "Slog", 1375, 860), [1376, 882, [1, 2]]);
+  assert.deepEqual(placed("AE", "SV", 10, "Slog", 401, 340), [404, 361, [3, 1]]);
+  assert.deepEqual(placed("AE", "NE", 4, "Fleech", 1175, 900), [1193, 920, [6, 0]]);
+  assert.deepEqual(placed("AE", "NE", 1, "Fleech", 525, 620), [537, 685, [-3, 0]]);
+});
+
 test("Zzz spawners: each breathes over its record's corner on its delay and switch, one in the background smaller and Oddysee's there on the half plane's layer", () => {
   const spawners = (g, type, delay) =>
     allRecords(g)

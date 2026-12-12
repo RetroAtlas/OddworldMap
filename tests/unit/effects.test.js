@@ -92,6 +92,45 @@ test("effects: a sleeping slog breathes out a Z on the minute's ticks, which ris
   assert.ok(Math.abs(resolveEffects(half, set, 20)[0].x - 9) < 1e-9);
 });
 
+test("effects: a sleeper's Z leaves from its sleeper's own point, the record's less the offsets its brain is handed, whole at either scale and in either game, on the side its facing gives, a hanging Fleech's from where its swing left it the tick before", () => {
+  const set = fxSet(0);
+  const swing = 4 * Math.cos((38 * Math.PI) / 128);
+  for (const [game, scale] of [
+    ["AE", 1],
+    ["AE", 0.5],
+    ["AO", 1],
+    ["AO", 0.5],
+  ])
+    for (const [name, anim, tick, side, up, swung] of [
+      ["sligSleep", "Slig_Sleeping", 20, -20, -10, 0],
+      ["slogSleep", "Slog_Sleeping", 20, 18, -13, 0],
+      ["crawlSleep", null, 24, -10, -10, 0],
+      ["fleechSleep", "Fleech_Sleeping", 20, 10, -20, 0],
+      ["fleechHang", "Fleech_SleepingWithTongue", 20, 10, -20, swing],
+    ]) {
+      if (game === "AO" && !/^sl[io]gSleep$/.test(name)) continue;
+      const first = (flip, off) => {
+        const r = { ...fxCreature(anim, name, off && { off }, game), x: 100, y: 200, scale, flip };
+        return resolveEffects(r, set, tick).find((e) => e.kind === "z");
+      };
+      const u = game === "AO" ? 1 : scale;
+      const where = `${game} ${name} at ${scale}`;
+      const plain = first(false),
+        turned = first(true);
+      assert.ok(Math.abs(plain.x - (100 + swung + side * u)) < 1e-9, where);
+      assert.ok(Math.abs(turned.x - (100 + swung - side * u)) < 1e-9, `${where} turned`);
+      assert.ok(Math.abs(plain.y - (200 + up * u - 0.35)) < 1e-9, `${where} up`);
+      for (const [flip, bare] of [
+        [false, plain],
+        [true, turned],
+      ]) {
+        const moved = first(flip, [3, 5]);
+        assert.ok(Math.abs(moved.x - (bare.x - 3)) < 1e-9, `${where} across, turned ${flip}`);
+        assert.ok(Math.abs(moved.y - (bare.y - 5)) < 1e-9, `${where} down, turned ${flip}`);
+      }
+    }
+});
+
 test("effects: a sleeping Slig snores in and out as it breathes out its Zs, at the sides its game's statement gives at its scale", () => {
   const set = fxSet(0);
   const snored = (r, tick) =>

@@ -39,7 +39,7 @@ both("Slig", (c) => {
   const yards = !ae && AO_STOCKYARDS.has(c.lvl.short);
   const anim = (asleep ? "Slig_Sleeping" : "Slig_Idle") + (yards ? "@StockYardsSlig" : "");
   const rgb = ae ? [102, 127, 118] : yards ? [127, 127, 127] : [105, 105, 105];
-  let cycle = asleep ? brain(c, "sligSleep") : null;
+  let cycle = asleep ? brain(c, "sligSleep", false, { off: [x - spawnX, c.yOff] }) : null;
   if (f.start_state === 1) {
     const { left, right } = sligBounds(t, c.path, c.geo, c.game);
     // Oddysee's decomp clears the zone before its scan, so a side with none
@@ -131,13 +131,14 @@ both("Slog", (c) => {
   const y = hit ?? t.y1;
   const rgb = ae ? [127, 127, 127] : AO_YARDS_TINT(c, [48, 48, 48], [127, 127, 127]);
   const asleep = f.asleep === 1;
+  const yOff = ae ? (c.half ? 2 : 1) : c.yOff;
   return [
     draw(c, asleep ? "Slog_Sleeping" : "Slog_Idle", x, y, {
-      yOff: ae ? (c.half ? 2 : 1) : c.yOff,
+      yOff,
       layer: ae ? 34 : c.half ? 15 : 34,
       flip: f.start_direction === 0,
       rgb,
-      cycle: brain(c, asleep ? "slogSleep" : "slog"),
+      cycle: asleep ? brain(c, "slogSleep", false, { off: [x - t.x1, yOff] }) : brain(c, "slog"),
     }),
   ];
 });
@@ -207,7 +208,8 @@ rule("AE", "Fleech", (c) => {
   const { t, f } = c;
   const hit = raycastDown(c.lines, t.x1, t.y1, t.y1 + 24, planeTypes(c.half, FLOOR));
   const spawnX = snapAt(c, t.x1);
-  let x = spawnX + stackOffset(c);
+  const off = [stackOffset(c), 0];
+  let x = spawnX + off[0];
   let y = hit ?? t.y1;
   let anim = f.asleep === 1 ? "Fleech_Sleeping" : "Fleech_Idle";
   let cycle = null;
@@ -215,8 +217,8 @@ rule("AE", "Fleech", (c) => {
     anim = "Fleech_SleepingWithTongue";
     x = mid(t);
     y += t.y2 - t.y1;
-    cycle = brain(c, "fleechHang");
-  } else if (f.asleep === 1) cycle = brain(c, "fleechSleep");
+    cycle = brain(c, "fleechHang", false, { off });
+  } else if (f.asleep === 1) cycle = brain(c, "fleechSleep", false, { off });
   else {
     const p = {
       goesToSleep: f.goes_to_sleep === 1,

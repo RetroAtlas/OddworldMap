@@ -241,10 +241,12 @@ const pop = (game, object) => ({
 // the ticks a sleeper breathes out a Z: the frame counter's multiples of sixty
 // and twenty past them
 const sleepTick = (now) => now % 60 === 0 || (now - 20) % 60 === 0;
+// a Z is placed from its sleeper's own point, the drawn one less its sprite's render offsets
 const zAt = (st, rnd, ox, oy) => {
   const s = scaleOf(st);
   const u = st.game === "AO" ? 1 : s; // Oddysee places its sleepers' Zs unscaled
-  emitZ(st, rnd, st.ax + ox * u, st.ay + oy * u, st.r.layer, s);
+  const [dx, dy] = st.p?.off ?? [0, 0];
+  emitZ(st, rnd, st.ax + st.dx - dx + ox * u, st.ay - dy + oy * u, st.r.layer, s);
 };
 
 // a sleeping Slog's snore, as its class's routine hands it to the player on its own screen
@@ -353,9 +355,9 @@ SOUNDS.fleechHang = {
   "AE pop": pop("AE", "Fleech"),
 };
 BRAINS.fleechHang = (st, now, rnd) => {
+  breathed(st, now, rnd);
   st.angle = (st.angle + 2) & 255;
   st.dx = 4 * Math.cos((st.angle * Math.PI) / 128);
-  breathed(st, now, rnd);
 };
 // a Zzz spawner breathes out a Z on its interval while its switch is off
 SOUNDS.zzz = { "AO pop": pop("AO", "SlogHut"), "AE pop": pop("AE", "ZzzSpawner") };
