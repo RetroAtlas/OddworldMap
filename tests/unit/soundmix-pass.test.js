@@ -182,6 +182,13 @@ test("soundmix: an asking made for an object at half scale is voiced at what its
   assert.notDeepEqual(RUNS.halved, RUNS.ticked.slice(0, RUNS.halved.length));
 });
 
+test("soundmix: a class's call asked at one volume for an object at half scale is voiced at the volume it states, which its routine has lowered already", () => {
+  const asking = { record: {}, effect: "glukspeak/5", tick: 1, pitch: null, volume: 85 };
+  const stated = voices([asking], EXODDUS, BANKS.AE.BREWERY);
+  assert.equal(stated.length, 1);
+  assert.deepEqual(voices([{ ...asking, half: true }], EXODDUS, BANKS.AE.BREWERY), stated);
+});
+
 test("soundmix: an asking at two sides is voiced by the player at two sides, in its path's bank, at the sides and the pitch it states where it is made for an object at half scale too, and the runs' askings at two sides are the brains' statements at two sides", () => {
   const record = {};
   for (const [game, effect, bank, sides, half, pitch, started] of RUNS.sided) {

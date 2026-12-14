@@ -68,7 +68,7 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
       } else {
         // a call of a class's routine: its word's row of the class's table, or the rows from it on that the
         // routine rolls among, the volume and the pitch it hands the routine, what its loads hold, and the
-        // two sides it is played at, a roll being one side for both
+        // two sides it is played at, a roll being one side for both, or the one volume
         for (const [k, id] of rows.entries())
           assert.ok(
             calls[game].classes[routine]?.[word + k] && id === `${routine}/${word + k}`,
@@ -79,7 +79,9 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
         assert.ok(loud !== undefined || to !== undefined, where);
         assert.ok(Object.values(reads).every(Number.isInteger), where);
         const rolled = ends(left) && isDeepStrictEqual(left, right);
-        assert.ok(([left, right].every(Number.isInteger) || rolled) && volume === undefined, where);
+        const sided = [left, right].every(Number.isInteger) || rolled;
+        const mono = Number.isInteger(volume) && [left, right].every((side) => side === undefined);
+        assert.ok(mono || (sided && volume === undefined), where);
       }
       assert.ok(before.every(ends) && given(pitch), where);
       // a record with no brain has no dice, and no brain to give a pitch

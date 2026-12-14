@@ -211,15 +211,18 @@ export const BLANKS = RATE / LOGIC_FPS; // the vertical blanks to a tick of the 
 export const BLANK = HERTZ / RATE; // the frames the SPU gives from one blank to the next
 
 // the voices to start for what a pass heard, by an index's rows and notes and the tones a bank's file
-// keys of them, an asking made for an object at half scale at what its call asks its player for then
+// keys of them, a main table's asking made for an object at half scale at what its call asks its
+// player for then
 export function voices(heard, sounds, bank) {
   const out = [];
-  for (const { record, effect, volume, sides, pitch, half } of heard)
+  for (const { record, effect, volume, sides, pitch, half } of heard) {
+    const kind = soundId(effect)?.kind;
+    const loud = half && kind === "row" ? asked(sounds, effect, volume, true) : volume;
     for (const voice of sides
       ? keyedSides(sounds, effect, bank, ...sides, pitch)
-      : soundId(effect)?.kind === "note"
+      : kind === "note"
         ? lone(sounds, effect, bank, volume, pitch)
-        : keyed(sounds, effect, bank, half ? asked(sounds, effect, volume, true) : volume, pitch))
+        : keyed(sounds, effect, bank, loud, pitch))
       out.push({
         record,
         file: voice.file,
@@ -230,6 +233,7 @@ export function voices(heard, sounds, bank) {
         adsr1: voice.adsr1,
         adsr2: voice.adsr2,
       });
+  }
   return out;
 }
 
