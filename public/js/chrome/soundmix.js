@@ -7,15 +7,12 @@ import { resolveSounds } from "../engine/motion.js";
 import { RATE } from "../engine/sequencer.js";
 import { HERTZ, LONGEST, LOUDEST, QUIET, envelope, grid, newEnvelope, run } from "../engine/spu.js";
 import {
-  allot,
   asked,
-  blank,
   gain as gainOf,
   keyed,
   keyedLone,
   keyedSides,
   main,
-  pool,
   sounded,
   tones,
 } from "../engine/voice.js";
@@ -248,40 +245,13 @@ export const bodyBuffer = (bytes) => buffer(grid(bytes, SOUND_GRID), HERTZ);
 
 const EFFECTS = "effects"; // the bus the objects' sounds play on
 
-// the effects' voices as the passes keep them: the library's pool for an index's game, the blank it
-// began at and the tick it is blanked through, and by its place each voice keyed there and neither
-// cut nor let go since
-const keep = (sounds, tick) => ({
-  sounds,
-  tick,
-  from: BLANKS * tick,
-  pool: pool(sounds),
-  held: new Map(),
-});
-
-// a voice's level at a blank: its envelope's after the frames since its key-on, until its body's end
-function levelAt(voice, at) {
-  if (voice.ends <= at) return 0;
-  const due = (at - voice.keyed) * BLANK - QUIET;
-  run(voice.envelope, due - voice.ran);
-  voice.ran = due;
-  return voice.envelope.level;
-}
-
-// a pool's blanks up to a tick, each voice at its level there
-function blanked(kept, tick) {
-  for (let at = BLANKS * kept.tick + 1; at <= BLANKS * tick; at++) {
-    const levels = kept.pool.voices.map((_, place) =>
-      kept.held.has(place) ? levelAt(kept.held.get(place), at) : 0,
-    );
-    blank(kept.pool, levels);
-    for (const place of kept.held.keys()) if (!kept.pool.voices[place].on) kept.held.delete(place);
-  }
-  kept.tick = tick;
-}
+// the effects' voices as the passes keep them: the index they are voiced by, the tick passed
+// through, how many places have been given, and by its place each voice started and neither cut nor
+// played out since
+const keep = (sounds, tick) => ({ sounds, tick, places: 0, held: new Map() });
 
 // what a view's elected screen hears of a paint's stepped records, cut and started on a mixer, each
-// voice in the place the effects' pool gives its tone
+// voice in a place of its own, beside whatever else sounds
 export function soundPass(mix, memo, scene, when = 0) {
   const { stepped, view, path, layout, sounds, bank, buffers } = scene;
   const bus = mix.bus(EFFECTS);
@@ -291,50 +261,36 @@ export function soundPass(mix, memo, scene, when = 0) {
   const { heard, cut } = hear(stepped, cam, memo);
   const [asked] = stepped.values();
   const tick = asked?.tick ?? memo.kept?.tick ?? 0;
-  // the pool starts over with an index of another game and where the scene's ticks began again
+  // the voices start over with an index of another game and where the scene's ticks began again
   if (memo.kept?.sounds !== sounds || tick < memo.kept.tick) {
     for (const place of memo.kept?.held.keys() ?? []) bus.cut(place, at);
     memo.kept = keep(sounds, tick);
     bus.main(gainOf(main(sounds.volume)), at);
   }
-  const { held } = memo.kept;
-  blanked(memo.kept, tick);
-  for (const [place, voice] of held)
-    if (cut.includes(voice.record)) {
-      bus.cut(place, at);
-      held.delete(place);
-    }
+  const kept = memo.kept;
+  kept.tick = tick;
+  // a voice is held from its tick to its body's end at its rate, and cut where its record is
+  for (const [place, voice] of kept.held) {
+    const gone = voice.ends > tick && cut.includes(voice.record);
+    if (gone) bus.cut(place, at);
+    if (gone || voice.ends <= tick) kept.held.delete(place);
+  }
   bus.level(gain, at);
-  let started = 0,
-    refused = 0;
+  let started = 0;
   for (const voice of voices(heard, sounds, bank)) {
     const buffer = buffers.get(voice.file);
     if (!buffer) continue;
-    const place = allot(memo.kept.pool, voice.priority);
-    if (place === null) {
-      refused++;
-      continue;
-    }
-    // a tone given the place of a voice still held takes it
-    if (held.has(place)) bus.cut(place, at);
-    const { rate, left, right, reverb: wet, record, adsr1, adsr2 } = voice;
-    // the envelope steps on a clock the pool keeps, the samples since it began
-    const keyed = BLANKS * tick;
-    held.set(place, {
-      record,
-      keyed,
-      ends: keyed + buffer.length / (rate * BLANK),
-      envelope: newEnvelope(adsr1, adsr2, (keyed - memo.kept.from) * BLANK + QUIET),
-      ran: 0,
-    });
+    const { rate, left, right, reverb: wet, record, adsr1 } = voice;
+    const place = kept.places++;
+    kept.held.set(place, { record, ends: tick + buffer.length / (rate * BLANK * BLANKS) });
     bus.play({ buffer, rate, left, right, wet, key: place, when, rise: rise(adsr1) });
     started++;
   }
-  return { listener: cam, gain, heard: heard.length, started, refused };
+  return { listener: cam, gain, heard: heard.length, started };
 }
 
 // a pass that plays nothing: the stepped records are passed over, no voice is left sounding and
-// the effects' pool is let go
+// the passes' voices are let go
 export function quietPass(mix, memo, stepped) {
   hear(stepped, null, memo);
   mix?.bus(EFFECTS).cut();

@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-14",
+   "tag": "improved",
+   "title": "Busy screens no longer drop sounds",
+   "detail": "With \"Sound effects\" on, every sound of a screen now plays, however many sound at once. The map had kept to the PlayStation's 24 voices, so on its busiest screens a sound could cut another short or go unplayed. In the Stock Yards the hint flies' hum broke up for as long as Bats flew beside it. A card's sounds still play as the console plays them."
+  },
+  {
+   "date": "2026-12-14",
    "tag": "new",
    "title": "Bats can be heard in flight",
    "detail": "In Oddysee, with \"Sound effects\" on in Settings, a Bat calls as it flies, a chirp every tenth of a second in one of two voices, on the screen you are looking at. In four of the five levels that have Bats the second voice swells in softly rather than starting at once, as in the game."
