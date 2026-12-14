@@ -1,4 +1,4 @@
-import { onEndOfLine, tlvAt } from "./collide.js";
+import { onEndOfLine, snapX, tlvAt } from "./collide.js";
 import {
   BRAINS,
   MOTIONS,
@@ -19,8 +19,8 @@ import {
 // with rolled pauses and a word now and then; one that ignores them stands,
 // turning or speaking on a low roll
 const GLUKKON_WALK = fp16([
-  0, 138412, 257097, 138412, 53543, 326763, 394395, 191561, 138412, 257097, 138412, 53543, 326763,
-  394395, 191561, 138412, 257097, 138412,
+  0, 138441, 257102, 138441, 53522, 326768, 394378, 191555, 138439, 257104, 138439, 53522, 326770,
+  394377, 191555, 138439, 257104, 138439,
 ]);
 const glukAnim = (st, name) => `Glukkon_${st.p.type}_${name}`;
 const GLUKKON_STOPS = ["Idle", "Turn", "Speak1", "LongLaugh"];
@@ -125,8 +125,14 @@ BRAINS.glukkon = (st, now, rnd) => {
   }
 };
 
+function glukkonSnap(st) {
+  st.x = snapX("AE", Math.trunc(st.x), st.w.half);
+  place(st);
+}
+
 function glukkonInput(st) {
   const idle = glukAnim(st, "Idle");
+  glukkonSnap(st);
   if (st.next === null) {
     st.cur = idle;
     return;
@@ -167,6 +173,7 @@ for (const type of ["Normal", "Aslik", "Dripik", "Phleg"]) {
         st.cur = n("Idle");
         return;
       }
+      if (frame === 0 || frame === 9) glukkonSnap(st);
       if ((frame === 8 || frame === 17) && GLUKKON_STOPS.some((m) => st.next === n(m)))
         st.cur = frame === 8 ? n("EndSingleStep") : n("EndWalk");
     },

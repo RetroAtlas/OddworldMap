@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-14",
+   "tag": "fixed",
+   "title": "Glukkons keep to the game's grid as they pace",
+   "detail": "In Exoddus a pacing Glukkon's strides ran a few pixels long, so it stopped and turned off the game's grid. The two of Bonewerkz ended up inside the slam door at the end of their beat, turning on the spot for good after nearly four minutes. A Glukkon now lines up with the grid as the game does, twice in every loop of its walk and whenever it stands, so a loop of its walk covers 50 pixels and it turns where the game turns it."
+  },
+  {
+   "date": "2026-12-14",
    "tag": "improved",
    "title": "Busy screens no longer drop sounds",
    "detail": "With \"Sound effects\" on, every sound of a screen now plays, however many sound at once. The map had kept to the PlayStation's 24 voices, so on its busiest screens a sound could cut another short or go unplayed. In the Stock Yards the hint flies' hum broke up for as long as Bats flew beside it. A card's sounds still play as the console plays them."

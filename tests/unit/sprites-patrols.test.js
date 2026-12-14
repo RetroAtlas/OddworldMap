@@ -56,6 +56,23 @@ test("pinned patrols: a stacked slig walks from its own place, its stack offset 
   assert.deepEqual([lo, Math.round(hi)], [1361, 1461]);
 });
 
+test("pinned patrols: Bonewerkz's Glukkons turn a grid short of their slam door and still pace nine thousand ticks on", () => {
+  for (const [path, y] of [
+    [9, 460],
+    [13, 200],
+  ]) {
+    const r = recordAt("AE", "BW", path, "Glukkon", 175, y);
+    let lo = Infinity,
+      hi = -Infinity;
+    for (let t = 7000; t <= 9000; t++) {
+      const { x } = resolveRecord(r, sheets.AE, t);
+      lo = Math.min(lo, x);
+      hi = Math.max(hi, x);
+    }
+    assert.deepEqual([Math.round(lo), Math.round(hi)], [37, 287], `path ${path}`);
+  }
+});
+
 test("patrols: a patrolling slig's pen is the zone it walks, wherever both its bounds stand", () => {
   let penned = 0;
   for (const g of GAMES) {
