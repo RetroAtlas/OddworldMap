@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-14",
+   "tag": "fixed",
+   "title": "Slurgs stop for every pause",
+   "detail": "In Exoddus a Slurg now and then crawled straight on where the game holds it still for a third of a second in its turning pose. It now stops every time."
+  },
+  {
+   "date": "2026-12-14",
    "tag": "new",
    "title": "Paramites can be heard turning",
    "detail": "With \"Sound effects\" on in Settings, a Paramite on patrol sounds a soft step each time it turns round, in both games, on the screen you are looking at."

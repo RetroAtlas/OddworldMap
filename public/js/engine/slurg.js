@@ -20,10 +20,13 @@ function slurgTurn(st, left) {
 BRAINS.slurg = (st, now, rnd) => {
   if (st.line === null) return;
   const s = scaleOf(st);
-  if (st.timer === 0) {
+  // a pause as the timer runs out sets its animation, which this update finds before its first frame
+  const set = st.timer === 0;
+  if (set) {
     st.timer = randomRange(st, rnd, st.p.delay, st.p.delay + 20);
     st.state = "stopped";
     st.cur = "Slurg_Turn_Around";
+    st.set = st.tick;
   }
   let moved = false;
   if (st.state === "moving") {
@@ -36,7 +39,7 @@ BRAINS.slurg = (st, now, rnd) => {
     }
   } else {
     st.velx = 0;
-    if (st.m.last) {
+    if (!set && st.m.last) {
       st.state = "moving";
       st.cur = "Slurg_Move";
     }

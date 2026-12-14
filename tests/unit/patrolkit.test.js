@@ -519,6 +519,25 @@ test("roam: a slurg creeps half a unit a tick, pauses on its timer, and turns at
   assert.equal(resolveRecord(r, set, pause + 1).flip, false, "a pause keeps the facing");
 });
 
+test("roam: a slurg whose timer runs out pauses for its turning art's whole length, whatever frame its crawl stood on, and one whose timer runs out again starts the art over", () => {
+  const w = world("AE", [[0, 100, 1000, 100, 0]], [], { x: 500, y: 90 });
+  const set = roamSet(0);
+  // the crawl stands on its last frame as a timer of 11 or 12 runs out, and midway as one of 40 does
+  for (const delay of [11, 12, 40]) {
+    const r = walker("Slurg_Move", "slurg", { delay, right: true }, w, 500, 100);
+    const names = trail(r, set, delay, delay + 12).map((s) => s.split(":")[1].split("@")[0]);
+    assert.deepEqual(names, ["Move", ...new Array(11).fill("Turn_Around"), "Move"], `${delay}`);
+  }
+  // zero dice roll a timer of none again at every update
+  const held = walker("Slurg_Move", "slurg", { delay: 0, right: true }, w, 500, 100);
+  for (const tick of [1, 2, 13, 60])
+    assert.deepEqual(
+      [resolveRecord(held, set, tick).name, resolveRecord(held, set, tick).frame],
+      ["Slurg_Turn_Around", 0],
+      `${tick}`,
+    );
+});
+
 test("roam: a greeter rolls three units a tick, turns at bounds, stops to speak and sweeps its laser", () => {
   const floor = [[0, 100, 1000, 100, 0]];
   const bounds = [
