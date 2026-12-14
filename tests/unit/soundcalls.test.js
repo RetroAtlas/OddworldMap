@@ -309,6 +309,8 @@ test("soundcalls: a shipped record's asking of a call handed its object's scale 
     "AE Scrab at 0.5": 5,
     "AE Greeter at 1": 57,
     "AE Greeter at 0.5": 6,
+    "AE Glukkon at 1": 5,
+    "AE Glukkon at 0.5": 1,
   });
 });
 

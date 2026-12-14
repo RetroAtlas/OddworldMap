@@ -22,10 +22,11 @@ const glukkon = (x, flip = false, half = false, right = 400) => {
   );
 };
 const xs = (r, ...ticks) => ticks.map((t) => resolveRecord(r, set, t).x);
-const asked = (r, through) => {
+const asked = (r, through, of) => {
   const out = [];
   for (let t = 1; t <= through; t++)
-    out.push(...(resolveSounds(r, set, t)?.shots ?? []).filter((shot) => shot.tick === t));
+    for (const shot of resolveSounds(r, set, t)?.shots ?? [])
+      if (shot.tick === t && shot.effect.startsWith(of)) out.push(shot);
   return out;
 };
 
@@ -63,12 +64,37 @@ test("glukkon: it is snapped to the grid as it stands, from its first update on 
 
 test("glukkon: it says the word its frame count's parity picked on the update that finds the word's motion on its third frame, its chuckle or its laugh, at its row's own volume whatever its scale", () => {
   const word = (effect, tick) => [{ effect, tick, volume: 127, pitch: null }];
-  assert.deepEqual(asked(glukkon(312), 60), word("glukspeak/5", 37));
-  assert.deepEqual(asked(glukkon(312, false, false, 401), 60), word("glukspeak/7", 37));
-  assert.deepEqual(asked(glukkon(370, false, true), 60), word("glukspeak/5", 28));
-  assert.deepEqual(asked(glukkon(370, false, true, 401), 60), word("glukspeak/7", 28));
+  assert.deepEqual(asked(glukkon(312), 60, "glukspeak"), word("glukspeak/5", 37));
+  assert.deepEqual(
+    asked(glukkon(312, false, false, 401), 60, "glukspeak"),
+    word("glukspeak/7", 37),
+  );
+  assert.deepEqual(asked(glukkon(370, false, true), 60, "glukspeak"), word("glukspeak/5", 28));
+  assert.deepEqual(asked(glukkon(370, false, true, 401), 60, "glukspeak"), word("glukspeak/7", 28));
   assert.deepEqual(
     [34, 37].map((t) => resolveRecord(glukkon(312, false, false, 401), set, t).name),
     ["Glukkon_Normal_LongLaugh", "Glukkon_Normal_LongLaugh"],
+  );
+});
+
+test("glukkon: it steps on four frames of its walk at the two sides its routine plays a step at, the first of a walk at no pitch and each after it 127 higher, round the last four of them past the twelfth, a Glukkon in the background at the sides its routine lowers them to", () => {
+  const steps = (r, through) =>
+    asked(r, through, "glukstep")
+      .map((s) => `${s.tick}:${s.sides}@${s.pitch}${s.half ? "h" : ""}`)
+      .join(" ");
+  assert.equal(
+    steps(glukkon(312), 140),
+    "7:25,25@null 11:25,25@127 15:25,25@254 19:25,25@381 25:25,25@508 29:25,25@635 135:25,25@null 139:25,25@127",
+  );
+  assert.equal(
+    steps(glukkon(312, false, false, 900), 100)
+      .split(" ")
+      .slice(11)
+      .join(" "),
+    "55:25,25@1397 61:25,25@1524 65:25,25@1651 69:25,25@1778 73:25,25@1905 79:25,25@1524 83:25,25@1651 87:25,25@1778 91:25,25@1905 97:25,25@1524",
+  );
+  assert.equal(
+    steps(glukkon(305, false, true), 20),
+    "7:8,8@nullh 11:8,8@127h 15:8,8@254h 19:8,8@381h",
   );
 });

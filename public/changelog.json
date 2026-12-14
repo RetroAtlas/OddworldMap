@@ -3,6 +3,12 @@
   {
    "date": "2026-12-14",
    "tag": "new",
+   "title": "Glukkons can be heard walking",
+   "detail": "In Exoddus, with \"Sound effects\" on in Settings, a pacing Glukkon's steps sound as it walks, on the screen you are looking at. As in the game, each walk starts low and every step is pitched a little higher than the last, up to the sixteenth, after which the last four pitches come round again. The one in the background of the Brewery steps more quietly, and a Glukkon's card now lists its walk in the background as a sound of its own."
+  },
+  {
+   "date": "2026-12-14",
+   "tag": "new",
    "title": "Glukkons can be heard chuckling and laughing",
    "detail": "In Exoddus, with \"Sound effects\" on in Settings, a pacing Glukkon chuckles or laughs as it stops at an end of its beat, and now and then on the way, on the screen you are looking at. The one in the background of the Brewery is as loud as the rest, as in the game."
   },

@@ -27,6 +27,7 @@ const GLUKKON_WALK = fp16([
 ]);
 const glukAnim = (st, name) => `Glukkon_${st.p.type}_${name}`;
 const GLUKKON_STOPS = ["Idle", "Turn", "Speak1", "LongLaugh"];
+const GLUKKON_STEPS = [2, 6, 10, 14];
 
 // a Glukkon's word, at the volume its speech routine hands the player, its row's own
 const said = (word) => ({
@@ -39,7 +40,26 @@ const said = (word) => ({
   pitch: 0,
   reads: { "bu[arg0+0x1ea]": word },
 });
-SOUNDS.glukkon = { heh: said(5), laugh: said(7) };
+// a Glukkon's step, at the two sides its routine hands the player, a walk's first at no pitch
+const stepped = (side, pitch, half) => ({
+  game: "AE",
+  object: "Glukkon",
+  routine: "glukstep",
+  word: 0,
+  effect: "glukstep/0",
+  left: side,
+  right: side,
+  pitch,
+  ...(half && { half }),
+});
+SOUNDS.glukkon = {
+  heh: said(5),
+  laugh: said(7),
+  step: stepped(25, 0),
+  "step on": stepped(25),
+  "step behind": stepped(8, 0, true),
+  "step on behind": stepped(8, undefined, true),
+};
 
 function glukkonBlocked(st) {
   const g = grid(st);
@@ -68,6 +88,7 @@ STARTS.glukkon = (st) => {
   standOn(st, st.w.spawn.x, st.w.spawn.y, 79);
   st.speakT = 0;
   st.turnT = 0;
+  st.steps = 0;
 };
 
 BRAINS.glukkon = (st, now, rnd) => {
@@ -154,6 +175,7 @@ function glukkonInput(st) {
     return;
   }
   if (st.next === glukAnim(st, "BeginWalk")) {
+    st.steps = 0;
     const g = grid(st);
     if (!wall(st, 50 * scaleOf(st), st.flip ? -g : g)) {
       st.cur = st.next;
@@ -163,6 +185,13 @@ function glukkonInput(st) {
   }
   st.cur = st.next;
   st.next = null;
+}
+
+function glukkonStep(st) {
+  const climbed = st.steps > 12 ? 12 + (st.steps % 4) : st.steps;
+  const stated = SOUNDS.glukkon[`step${st.steps ? " on" : ""}${st.w.half ? " behind" : ""}`];
+  sound(st, voiced(st), stated, 127 * climbed);
+  st.steps++;
 }
 
 function glukkonMove(st, frame, table) {
@@ -190,6 +219,7 @@ for (const type of ["Normal", "Aslik", "Dripik", "Phleg"]) {
         return;
       }
       if (frame === 0 || frame === 9) glukkonSnap(st);
+      if (GLUKKON_STEPS.includes(frame)) glukkonStep(st);
       if ((frame === 8 || frame === 17) && GLUKKON_STOPS.some((m) => st.next === n(m)))
         st.cur = frame === 8 ? n("EndSingleStep") : n("EndWalk");
     },

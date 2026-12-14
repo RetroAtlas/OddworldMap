@@ -803,6 +803,18 @@ test("soundmix: a Glukkon's chuckle and its laugh are heard on its own screen at
   assert.equal(words(shipped("AE", "BR", 17), "BRP17C15", 160), "19:5:127 155:7:127");
 });
 
+test("soundmix: a Glukkon's steps are heard on its own screen at the two sides its routine plays them at, each walk's climbing in pitch from none, and a Glukkon in the background's at the sides its routine lowers them to", () => {
+  const steps = (...of) => routed("glukstep", [0], ...of);
+  assert.equal(
+    steps(shipped("AE", "BA", 11), "BAP11C04", 124),
+    "7:0:25/25 11:0:25/25@127 112:0:25/25 116:0:25/25@127 120:0:25/25@254 124:0:25/25@381",
+  );
+  assert.equal(
+    steps(shipped("AE", "BR", 17), "BRP17C15", 147),
+    "7:0:8/8h 11:0:8/8@127h 143:0:8/8h 147:0:8/8@127h",
+  );
+});
+
 test("soundmix: a sleeping Slog's snore is heard on its own screen at the two sides its routine plays it at, on the frame counter's multiples of sixty and again twenty frames on, a sleeper in the background's at the pitch its routine raises it to", () => {
   const snores = (...of) => routed("slog", [10, 11], ...of);
   // the Stockyards' one of a screen and the Brewery's one, then three in the background of a screen

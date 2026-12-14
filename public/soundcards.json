@@ -20324,6 +20324,10 @@
      "id": "its-footsteps",
      "label": "Walks",
      "group": "Moving",
+     "record": {
+      "scale": 0
+     },
+     "map": true,
      "calls": [
       {
        "call": "b7aee1dfcd14@80",
@@ -20333,6 +20337,27 @@
        "left": 25,
        "right": 25,
        "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "its-footsteps-in-the-background",
+     "label": "Walks in the background",
+     "group": "Moving",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "b7aee1dfcd14@80",
+       "routine": "glukstep",
+       "word": 0,
+       "effect": "glukstep/0",
+       "left": 8,
+       "right": 8,
+       "pitch": 0,
+       "half": true
       }
      ]
     },

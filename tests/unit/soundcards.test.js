@@ -581,6 +581,7 @@ const BACKGROUND = [
   "AE Mudokon its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570
   "AE Slog its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570
   "AE Glukkon its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570
+  "AE Glukkon its-footsteps", // Glukkon.cpp:2808, 2856
   "AE Paramite its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570
   "AE Scrab its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570
   "AE Scrab walks", // Scrab.cpp:3978
