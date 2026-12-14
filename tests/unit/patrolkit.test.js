@@ -48,13 +48,15 @@ test("sound: a call stated for an object at half scale leaves its asking saying 
   ]);
 });
 
-test("sound: a call stated at two sides leaves its asking the sides and no volume", () => {
+test("sound: a call stated at two sides leaves its asking the sides and no volume, and one whose sides are stated as a roll the one side its brain gives, for both", () => {
   const st = { tick: 5, sounds: [] };
   sound(st, null, { effect: "sligmove/2", left: 60, right: 55, pitch: 0 });
   sound(st, null, { effect: "sligmove/2", left: 0, right: 30, pitch: 0, half: true });
+  sound(st, null, { effect: "scrab/6", left: [40, 50], right: [40, 50], pitch: 0 }, undefined, 47);
   assert.deepEqual(st.sounds, [
     { effect: "sligmove/2", tick: 5, pitch: null, sides: [60, 55] },
     { effect: "sligmove/2", tick: 5, pitch: null, half: true, sides: [0, 30] },
+    { effect: "scrab/6", tick: 5, pitch: null, sides: [47, 47] },
   ]);
 });
 
@@ -276,6 +278,109 @@ test("patrol: an Oddysee scrab rolls for the three mixed types alone, and probes
   const turn = resolveRecord(r, set, 91);
   assert.equal(turn.name, "Scrab_Turn");
   assert.equal(turn.x.toFixed(2), "599.37");
+});
+
+// what a scrab asks for through so many ticks: each asking's tick, its class's word, its two sides and
+// its pitch, with an h where it is made for one at half scale
+const cries = (r, set, to) => {
+  const out = [];
+  for (let T = 1; T <= to; T++)
+    for (const s of resolveSounds(r, set, T)?.shots ?? []) {
+      if (s.tick !== T) continue;
+      const [of, word] = s.effect.split("/");
+      assert.equal(of, "scrab");
+      out.push(`${T}:${word}:${s.sides.join("/")}@${s.pitch}${s.half ? "h" : ""}`);
+    }
+  return out.join(" ");
+};
+// a scrab four grids short of its right bound, or as far as one is given, with a wall where one is
+const crier = (game, { chance = 0, half = false, wall = 0, right = half ? 450 : 500 } = {}) => {
+  const lines = [[0, 100, 1000, 100, half ? 4 : 0]];
+  if (wall) lines.push([wall, 40, wall, 100, half ? 5 : 1]);
+  const bounds = [
+    tlv("ScrabLeftBound", 100, 76, 124, 100),
+    tlv("ScrabRightBound", right, 76, right + 24, 100),
+  ];
+  const p = { chance, leftMin: 20, leftMax: 20, rightMin: 20, rightMax: 20 };
+  const w = world(game, lines, bounds, { x: 400, y: 90 }, half);
+  return walker("Scrab_Idle", "scrab", p, w, 400, 100);
+};
+const filled = (v) => ({ anims: PATROL_ANIMS, dice: new Array(256).fill(v) });
+// askings at the same numbers, by their ticks
+const each = (ticks, said) => ticks.map((T) => `${T}:${said}`).join(" ");
+
+test("patrol: an Oddysee scrab sounds a step on four frames of its walk and three of its turn, each at one roll of its volume for both sides and then the player's roll of its pitch, which lands as far under the row's low end as above it, and its howl on both updates that find the howl on frame 2, each at a pitch rolled anew", () => {
+  // dice that differ, the first of them under thirty, which draws the howl
+  const dice = Array.from({ length: 256 }, (_, at) => (at * 37 + 11) & 255);
+  assert.equal(
+    cries(crier("AO"), { anims: PATROL_ANIMS, dice }, 83),
+    "8:6:40/40@-426 13:6:41/41@-571 18:6:42/42@-460 23:6:40/40@-93 30:6:41/41@-1006 " +
+      "35:6:50/50@-127 40:6:40/40@-784 51:6:49/49@-161 55:6:50/50@-818 57:6:40/40@-195 " +
+      "82:8:110/110@-1169 83:8:110/110@-2122",
+  );
+});
+
+test("patrol: an Exoddus scrab steps on frames 3, 7, 13 and 18 of its walk where Oddysee's steps on 3, 8, 13 and 18, and either on four frames of its run and three of its turn", () => {
+  const step = "6:47/47@-471";
+  // the walk's frames from tick 5 and the turn's from 46, Oddysee's bound a grid nearer its point
+  assert.equal(
+    cries(crier("AE"), filled(40), 57),
+    each([8, 12, 18, 23, 30, 34, 40, 51, 55, 57], step),
+  );
+  assert.equal(
+    cries(crier("AO"), filled(40), 57),
+    each([8, 13, 18, 23, 30, 35, 40, 51, 55, 57], step),
+  );
+  for (const game of ["AO", "AE"])
+    assert.equal(
+      cries(crier(game, { chance: 4, right: 600 }), filled(40), 19),
+      each([5, 10, 12, 17, 19], step),
+      game,
+    );
+});
+
+test("patrol: an Oddysee scrab steps on the update a wall stops its stride on, its call coming ahead of its probe, and an Exoddus one, whose probe comes first, does not", () => {
+  const step = "6:47/47@-471";
+  const stands = (r, at) => resolveRecord(r, filled(40), at).name === "Scrab_Idle";
+  // each wall stops the walk at tick 18, on frame 13, or the run at tick 10, on frame 5
+  const walked = crier("AO", { wall: 439 });
+  assert.equal(cries(walked, filled(40), 19), each([8, 13, 18], step));
+  assert.ok(!stands(walked, 17) && stands(walked, 18));
+  const ran = crier("AO", { chance: 4, wall: 456 });
+  assert.equal(cries(ran, filled(40), 11), each([5, 10], step));
+  assert.ok(!stands(ran, 9) && stands(ran, 10));
+  const later = crier("AE", { wall: 451 });
+  assert.equal(cries(later, filled(40), 18), each([8, 12], step));
+  assert.ok(!stands(later, 17) && stands(later, 18));
+  // at half scale an Exoddus run's stride is too short for its bound probe to reach two grids
+  const run = crier("AE", { chance: 4, half: true, wall: 433 });
+  assert.equal(cries(run, filled(40), 10), "5:6:23/23@-471h");
+  assert.ok(!stands(run, 9) && stands(run, 10));
+});
+
+test("patrol: an Exoddus scrab sounds its howl and its shriek once each, on the update of the two its frame stands that finds the frame count odd", () => {
+  // sevens howl at the bound, the howl's frame 2 standing ticks 83 and 84
+  assert.equal(
+    cries(crier("AE"), filled(7), 84),
+    `${each([8, 12, 18, 23, 30, 34, 40, 51, 55, 57], "6:47/47@-248")} 83:8:110/110@-1203`,
+  );
+  // twos shriek on the way, the shriek's frame 4 standing ticks 22 and 23
+  assert.equal(cries(crier("AE"), filled(2), 30), "8:6:42/42@-509 23:0:55/55@null");
+});
+
+test("patrol: a scrab at half scale sounds half its step's roll, cut whole, and its howl and its shriek at the sides its routine halves them to, each asking saying so", () => {
+  assert.equal(
+    cries(crier("AE", { half: true }), filled(7), 84),
+    `${each([8, 12, 18, 23, 30, 34, 40, 51, 55, 57], "6:23/23@-248h")} 83:8:55/55@-1203h`,
+  );
+  assert.equal(
+    cries(crier("AE", { half: true }), filled(2), 30),
+    "8:6:21/21@-509h 23:0:27/27@nullh",
+  );
+  assert.equal(
+    cries(crier("AO", { half: true }), filled(7), 83),
+    `${each([8, 13, 18, 23, 30, 35, 40, 51, 55, 57], "6:23/23@-248h")} ${each([82, 83], "8:55/55@-1203h")}`,
+  );
 });
 
 test("patrol: a sleepy fleech's anger counts down from its field, and it dozes off once it is spent", () => {

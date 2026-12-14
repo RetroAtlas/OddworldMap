@@ -42,8 +42,8 @@ SWARMS = (("E1", 1, 44, "E1SNDFX", 20), ("D7", 11, 113, "D2ENDER", 20))
 SCREENS = (("AO", "R1", 15, 3, "R1P15C01", 60), ("AE", "MI", 1, 19, "MIP01C09", 100))
 # the sounds that can be heard
 HEARD = ("Chisel", "Clean1", "Clean2", "GreenTick", "HintFly", "LCDScreen", "MenuNavigation", "RedTick",
-         "SlurgStop", "ZPop", "fleech/3", "fleech/4", "paramite/4", "sligmove/1", "sligmove/2", "sligmove/4",
-         "sligmove/5", "slog/10", "slog/11")
+         "SlurgStop", "ZPop", "fleech/3", "fleech/4", "paramite/4", "scrab/0", "scrab/6", "scrab/8", "sligmove/1",
+         "sligmove/2", "sligmove/4", "sligmove/5", "slog/10", "slog/11")
 # an asking: its game, its sound, a bank and its volume; the hum where a bank plays another body or other words
 OWN = (("AO", "HintFly", "MLSNDFX", 30), ("AO", "HintFly", "D1SNDFX", 30))
 LAWS = (("AE", "RedTick", "MINES", 35), ("AO", "RedTick", "RFSNDFX", 35))        # one asking under each game's law
@@ -57,7 +57,7 @@ TICKED = (
     ("AE", "Chisel", "MINES", 0), ("AO", "ZPop", "RFSNDFX", 0), ("AE", "ZPop", "MINES", 0),
     ("AE", "SlurgStop", "NECRUM", 0))
 # an asking at two sides: its game, its sound, a bank, its sides, whether it is made for an object at half scale
-# and, where its routine changes its pitch, the pitch
+# and, where its routine changes its pitch, the pitch, a roll by its low end
 SIDED = (("AO", "sligmove/2", "RFSNDFX", (60, 60), False), ("AO", "sligmove/1", "E1SNDFX", (50, 50), False),
          ("AO", "sligmove/2", "D2SNDFX", (20, 20), True), ("AO", "sligmove/1", "D2SNDFX", (16, 16), True),
          ("AE", "sligmove/2", "BARRACKS", (55, 55), False), ("AE", "sligmove/1", "MINES", (35, 35), False),
@@ -73,9 +73,16 @@ SIDED = (("AO", "sligmove/2", "RFSNDFX", (60, 60), False), ("AO", "sligmove/1", 
          ("AE", "slog/10", "MINES", (70, 70), True, 1524), ("AE", "slog/11", "MINES", (70, 70), True, 1524),
          ("AO", "paramite/4", "F2SNDFX", (40, 40), False, -520),
          ("AE", "paramite/4", "PARVAULT", (40, 40), False, -520),
-         ("AE", "paramite/4", "PVENDER", (26, 26), True, -520))
+         ("AE", "paramite/4", "PVENDER", (26, 26), True, -520),
+         ("AO", "scrab/6", "E1SNDFX", (40, 40), False, -511), ("AO", "scrab/6", "D2SNDFX", (20, 20), True, -511),
+         ("AO", "scrab/8", "D2ENDER", (110, 110), False, -1600), ("AO", "scrab/8", "D2SNDFX", (55, 55), True, -1600),
+         ("AE", "scrab/6", "SCRVAULT", (40, 40), False, -511), ("AE", "scrab/6", "SVENDER", (20, 20), True, -511),
+         ("AE", "scrab/8", "SVENDER", (110, 110), False, -1600), ("AE", "scrab/8", "SCRVAULT", (55, 55), True, -1600),
+         ("AE", "scrab/0", "SCRVAULT", (55, 55), False), ("AE", "scrab/0", "SVENDER", (27, 27), True))
 # what is asked at two sides in front alone: Oddysee's Slog's routine and its Paramite's read no scale
 FRONT_ALONE = {("AO", "slog/10"), ("AO", "slog/11"), ("AO", "paramite/4")}
+# what can be heard that a game's map never asks for: Oddysee's patrol never shrieks
+UNASKED = {("AO", "scrab/0")}
 # askings of what ticks made for an object at half scale, and whether each game's call lowers them
 HALVED = ((("AE", "MenuNavigation", "BWENDER", 0), True), (("AE", "RedTick", "BAENDER", 35), True),
           (("AO", "MenuNavigation", "E2SNDFX", 0), True), (("AO", "RedTick", "RFSNDFX", 35), False),
@@ -195,7 +202,7 @@ def voiced(hum):
     for game_key, tables in hum.games.items():
         holds(f"every sound of {game_key}'s that can be heard but the hum ticks in a bank, or is asked at two sides",
               {word for key, word, *_ in (*ticked, *sided) if key == game_key}
-              == set(tables.effects) & set(HEARD) - {WORD})
+              == set(tables.effects) & set(HEARD) - {WORD} - {word for key, word in UNASKED if key == game_key})
     holds("an asking at two sides starts a voice in its bank", all(voices for *_, voices in sided))
     marked = hum.indexed(MARKED["tones"], made=TONES)
     bell = hum.indexed([BELL["tone"]], made=TONES, volume=BELL["own"])

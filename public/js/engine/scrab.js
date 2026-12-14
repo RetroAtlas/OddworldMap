@@ -2,6 +2,7 @@ import { onEndOfLine, tlvAt } from "./collide.js";
 import {
   BRAINS,
   MOTIONS,
+  SOUNDS,
   STARTS,
   enemyStopper,
   follow,
@@ -11,7 +12,9 @@ import {
   randomRange,
   scaleOf,
   slamDoorBlocks,
+  sound,
   standOn,
+  voiced,
   wall,
 } from "./patrolkit.js";
 
@@ -108,6 +111,46 @@ const scrabEdge = (st) =>
     st.flip,
     st.cur === "Scrab_Run" ? 3 : 1,
   );
+
+// a Scrab's sounds, at the two sides its class's routine hands the player on its own screen
+const cried = (game, word, given, side, pitch, half) => ({
+  game,
+  object: "Scrab",
+  routine: "scrab",
+  word,
+  given,
+  effect: `scrab/${word}`,
+  left: side,
+  right: side,
+  pitch,
+  ...(half && { half }),
+});
+const step = (game, side, half) =>
+  cried(game, 6, { volume: [40, 50], pitch: 32767 }, side, [-511, 0], half);
+const howl = (game, side, half) =>
+  cried(game, 8, { pitch: [-1600, -900] }, side, [-1600, -900], half);
+const shriek = (side, half) => cried("AE", 0, { pitch: 32767 }, side, 0, half);
+SOUNDS.scrab = {
+  "AO step": step("AO", [40, 50]),
+  "AO step behind": step("AO", [20, 25], true),
+  "AO howl": howl("AO", 110),
+  "AO howl behind": howl("AO", 55, true),
+  "AE step": step("AE", [40, 50]),
+  "AE step behind": step("AE", [20, 25], true),
+  "AE howl": howl("AE", 110),
+  "AE howl behind": howl("AE", 55, true),
+  "AE shriek": shriek(55),
+  "AE shriek behind": shriek(27, true),
+};
+// a volume the call hands the routine as a roll is rolled here, and halved as the routine halves it
+function cry(st, what) {
+  const behind = scaleOf(st) < 1;
+  const stated = SOUNDS.scrab[`${st.w.game} ${what}${behind ? " behind" : ""}`];
+  const rnd = voiced(st);
+  const { volume } = stated.given;
+  const loud = volume ? randomRange(st, rnd, ...volume) : 0;
+  sound(st, rnd, stated, undefined, behind ? loud >> 1 : loud);
+}
 
 STARTS.scrab = (st) => {
   standOn(st, st.w.spawn.x, st.w.spawn.y, 30);
@@ -263,6 +306,7 @@ Object.assign(MOTIONS, {
   },
   Scrab_Walk(st, last, frame) {
     const ao = st.w.game === "AO";
+    if (ao && [3, 8, 13, 18].includes(frame)) cry(st, "step");
     scrabVel(st, SCRAB_WALK, frame);
     // Oddysee probes the wall before its stride, Exoddus after it and knocks back,
     // which the map draws as a stand since no knockback art ships
@@ -271,6 +315,7 @@ Object.assign(MOTIONS, {
     if (st.cur !== "Scrab_Walk") return;
     if (!ao && wall(st, 45 * scaleOf(st), (st.flip ? -0.5 : 0.5) * grid(st)))
       return scrabToStand(st);
+    if (!ao && [3, 7, 13, 18].includes(frame)) cry(st, "step");
     if (frame === 5 || frame === 15) {
       const g = grid(st);
       if (!ao && wall(st, 45 * scaleOf(st), st.flip ? -g : g)) st.cur = "Scrab_WalkToStand";
@@ -291,11 +336,14 @@ Object.assign(MOTIONS, {
   },
   Scrab_Run(st, last, frame) {
     const ao = st.w.game === "AO";
+    const steps = [0, 5, 7, 12].includes(frame);
+    if (ao && steps) cry(st, "step");
     scrabVel(st, SCRAB_RUN, frame);
     if (wall(st, (ao ? 30 : 45) * scaleOf(st), ao ? st.velx : (st.flip ? -0.5 : 0.5) * grid(st)))
       return scrabToStand(st);
     scrabMove(st);
     if (st.cur !== "Scrab_Run") return;
+    if (!ao && steps) cry(st, "step");
     if ((frame === 3 || frame === 10) && SCRAB_STOPS.has(st.next)) st.cur = "Scrab_RunToStand";
   },
   Scrab_RunToStand(st, last, frame) {
@@ -304,13 +352,15 @@ Object.assign(MOTIONS, {
     scrabMove(st);
     if (last && st.cur === "Scrab_RunToStand") scrabTryMoveOrStand(st);
   },
-  Scrab_Turn(st, last) {
+  Scrab_Turn(st, last, frame) {
+    if ([5, 9, 11].includes(frame)) cry(st, "step");
     if (last) {
       st.flip = !st.flip;
       scrabTryMoveOrStand(st);
     }
   },
-  Scrab_HowlBegin(st, last) {
+  Scrab_HowlBegin(st, last, frame, rnd, now) {
+    if (frame === 2 && (st.w.game === "AO" || now & 1)) cry(st, "howl");
     if (!last) return;
     if (st.next === null) {
       if (st.w.game === "AE") scrabToStand(st);
@@ -319,7 +369,8 @@ Object.assign(MOTIONS, {
   Scrab_HowlEnd(st, last) {
     if (last) scrabTryMoveOrStand(st);
   },
-  Scrab_Shriek(st, last) {
+  Scrab_Shriek(st, last, frame, rnd, now) {
+    if (frame === 4 && now & 1) cry(st, "shriek");
     if (last) scrabTryMoveOrStand(st);
   },
 });

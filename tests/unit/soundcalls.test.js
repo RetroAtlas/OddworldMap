@@ -45,7 +45,7 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
     for (const [name, s] of Object.entries(held)) {
       const where = `${by} ${name}`;
       const { game, object, routine, effect, before = [], volume, pitch, half = true, ...more } = s;
-      const { word, left, right, ...rest } = more;
+      const { word, left, right, given: handed, ...rest } = more;
       assert.deepEqual([rest, half], [{}, true], where);
       assert.ok(GAMES.includes(game), where);
       assert.ok(
@@ -57,9 +57,14 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
         assert.ok(effect in calls[game].effects && soundId(effect)?.kind === "row", where);
         assert.ok(volume !== undefined && given(volume), where);
       } else {
-        // a call of a class's routine: its word's row of the class's table, at the two sides it is played at
+        // a call of a class's routine: its word's row of the class's table, the volume and the pitch it hands
+        // the routine, and the two sides it is played at, a roll being one side for both
         assert.ok(calls[game].classes[routine]?.[word] && effect === `${routine}/${word}`, where);
-        assert.ok([left, right].every(Number.isInteger) && volume === undefined, where);
+        const { volume: loud, pitch: to, ...other } = handed ?? { volume: 0 };
+        assert.ok(isDeepStrictEqual(other, {}) && given(loud) && given(to), where);
+        assert.ok(loud !== undefined || to !== undefined, where);
+        const rolled = ends(left) && isDeepStrictEqual(left, right);
+        assert.ok(([left, right].every(Number.isInteger) || rolled) && volume === undefined, where);
       }
       assert.ok(before.every(ends) && given(pitch), where);
       // a record with no brain has no dice, and no brain to give a pitch
@@ -99,6 +104,7 @@ const SOUNDING = {
     Slog: 14,
     SlogHut: 10,
     Paramite: 23,
+    Scrab: 28,
   },
   AE: {
     UXB: 62,
@@ -113,6 +119,7 @@ const SOUNDING = {
     ZzzSpawner: 7,
     Paramite: 48,
     Slurg: 122,
+    Scrab: 35,
   },
 };
 
@@ -274,6 +281,10 @@ test("soundcalls: a shipped record's asking of a call handed its object's scale 
     "AE Fleech at 0.5": 6,
     "AO Paramite at 1": 23,
     "AE Paramite at 1": 48,
+    "AO Scrab at 1": 27,
+    "AO Scrab at 0.5": 1,
+    "AE Scrab at 1": 30,
+    "AE Scrab at 0.5": 5,
   });
 });
 
@@ -307,15 +318,20 @@ test("soundcalls: a shipped record with no brain asks by statements of its own k
 const gives = (held, v) => {
   const [low, high = low] = [held].flat().sort((a, b) => a - b);
   const under = high - low < 256 ? 0 : high - low;
-  return typeof v === "number" && v >= low - under && v <= high;
+  return Number.isInteger(v) && v >= low - under && v <= high;
 };
-// whether an asking is one a statement makes, a pitch it leaves out being the brain's to give
+// whether an asking is one a statement makes, a pitch it leaves out being the brain's to give and sides
+// it states as a roll one side for both
+const sided = (s, [left, right]) =>
+  Array.isArray(s.left)
+    ? left === right && gives(s.left, left)
+    : isDeepStrictEqual([left, right], [s.left, s.right]);
 const makes = (s, shot) =>
   s.effect === shot.effect &&
   (s.half ?? false) === (shot.half ?? false) &&
   (s.left === undefined
     ? gives(s.volume, shot.volume)
-    : shot.volume === undefined && isDeepStrictEqual(shot.sides, [s.left, s.right])) &&
+    : shot.volume === undefined && sided(s, shot.sides)) &&
   (s.pitch === undefined ||
     ([s.pitch].flat().some(Boolean) ? gives(s.pitch, shot.pitch) : shot.pitch === null));
 

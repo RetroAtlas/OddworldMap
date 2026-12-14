@@ -3,6 +3,12 @@
   {
    "date": "2026-12-14",
    "tag": "new",
+   "title": "Scrabs can be heard on patrol",
+   "detail": "With \"Sound effects\" on in Settings, a Scrab's steps sound as it walks, runs and turns, in both games, on the screen you are looking at. It howls now and then at the end of its beat, twice over in Oddysee, and in Exoddus it shrieks on the way. A Scrab in the background sounds at half the volume, as in the game."
+  },
+  {
+   "date": "2026-12-14",
+   "tag": "new",
    "title": "Slurgs can be heard stopping",
    "detail": "In Exoddus, with \"Sound effects\" on in Settings, a Slurg sounds each time it stops, to pause or to turn back, on the screen you are looking at. Those of Bonewerkz are silent, as in the game: its sounds for that level hold none for them."
   },

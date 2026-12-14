@@ -191,8 +191,10 @@ test("soundmix: an asking at two sides is voiced by the player at two sides, in 
       `${game} ${effect} ${bank}`,
     );
   }
+  // a roll by its low end
+  const low = (held) => [held].flat()[0];
   const said = ({ game, effect, left, right, half = false, pitch }) =>
-    JSON.stringify([game, effect, [left, right], half, pitch || null]);
+    JSON.stringify([game, effect, [low(left), low(right)], half, low(pitch) || null]);
   const stated = Object.values(STATED)
     .flatMap((held) => Object.values(held))
     .filter((s) => s.left !== undefined)
@@ -227,15 +229,19 @@ test("soundmix: a sound the index does not carry, a bank of no file and one whos
 const HEARD = RUNS.heard;
 
 // [the game, a bank, the sounds asked of it, none for those heard, the bodies it plays of them]
-test("soundmix: a bank's files are the bodies the tones of the effects given that can be heard play there, each once", () => {
+test("soundmix: a bank's files are the bodies the tones of the effects given that can be heard and that the index carries there play, each once", () => {
   const carried = [SOUNDS, EXODDUS].flatMap((index) => Object.keys(index.sounds));
   assert.deepEqual([...new Set(carried)].filter(audible).sort(), HEARD);
-  for (const [game, bank, effects, files] of RUNS.files)
+  for (const [game, bank, effects, files] of RUNS.files) {
+    const there = (effects ?? HEARD).filter((effect) =>
+      INDEXES[game].sounds[effect]?.in.includes(bank),
+    );
     assert.deepEqual(
-      bodyFiles(INDEXES[game], BANKS[game][bank], effects ?? HEARD),
+      bodyFiles(INDEXES[game], BANKS[game][bank], there),
       files,
       `${game} ${bank} of ${effects}`,
     );
+  }
   assert.deepEqual(bodyFiles(SOUNDS, null, HEARD), []);
   const index = {
     sounds: {

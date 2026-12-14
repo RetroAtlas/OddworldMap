@@ -93,7 +93,7 @@ export const PATROL_ANIMS = {
   Scrab_StandToWalk: anim(3, 1, false),
   Scrab_StandToRun: anim(3, 1, false),
   Scrab_WalkToStand: anim(3, 1, false),
-  Scrab_HowlBegin: anim(15, 2, true),
+  Scrab_HowlBegin: anim(15, 2, true, 5),
   Scrab_HowlEnd: anim(6, 1, false),
   Scrab_Shriek: anim(12, 2, false),
   Fleech_Idle: anim(9, 1, true),

@@ -751,6 +751,32 @@ test("soundmix: a Slurg's stop is heard on its own screen on the two ticks after
   );
 });
 
+test("soundmix: a Scrab's steps, its howl and its shriek are heard on its own screen at the two sides its routine plays them at, a step's one roll for both, Oddysee's howl twice running and Exoddus's once, and a Scrab in the background's at half of them", () => {
+  const cries = (...of) => routed("scrab", [0, 6, 8], ...of);
+  // the Stockyards' one of a screen, which steps, turns and howls, and the Scrabanian Temple's one
+  // in the background
+  assert.equal(
+    cries(shipped("AO", "E1", 6), "E1P06C04", 67),
+    "8:6:41/41@-742 19:6:44/44@-237 23:6:45/45@-444 25:6:41/41@-1002 66:8:110/110@-1925 " +
+      "67:8:110/110@-1620",
+  );
+  assert.equal(
+    cries(shipped("AO", "D2", 9), "D2P09C01", 23),
+    "8:6:22/22@-237h 13:6:22/22@-444h 18:6:20/20@-1002h 23:6:25/25@-335h",
+  );
+  // Mudanchee Vault's: one that howls, one that shrieks, and one in the background that howls
+  assert.equal(
+    cries(shipped("AE", "SV", 14), "SVP14C03", 71),
+    "8:6:43/43@-398 19:6:47/47@-687 23:6:41/41@-351 25:6:50/50@-733 71:8:110/110@-1620",
+  );
+  assert.equal(cries(shipped("AE", "SV", 6), "SVP06C10", 23), "8:6:49/49@-887 23:0:55/55");
+  assert.equal(
+    cries(shipped("AE", "SV", 6), "SVP06C02", 75),
+    "8:6:24/24@-348h 12:6:21/21@-398h 18:6:23/23@-687h 29:6:20/20@-351h 33:6:25/25@-733h " +
+      "35:6:20/20@-710h 75:8:55/55@-2150h",
+  );
+});
+
 test("soundmix: a sleeping Slog's snore is heard on its own screen at the two sides its routine plays it at, on the frame counter's multiples of sixty and again twenty frames on, a sleeper in the background's at the pitch its routine raises it to", () => {
   const snores = (...of) => routed("slog", [10, 11], ...of);
   // the Stockyards' one of a screen and the Brewery's one, then three in the background of a screen
@@ -846,7 +872,7 @@ test("soundmix: an LCD screen's ticks are heard on its own screen, at no volume,
 test("soundmix: a motion detector's blip is heard on its own screen, at no volume, as its laser comes to rest", () => {
   // the Stockyards' one of a screen and three of another, sweeps of 99, 127, 128 and 58 steps
   const yards = shipped("AO", "E1", 6);
-  assert.equal(heardOn(yards, "E1P06C04", 216), "100M24 216M24");
+  assert.equal(only("M", heardOn(yards, "E1P06C04", 216)), "100M24 216M24");
   assert.equal(only("M", heardOn(yards, "E1P06C01", 134)), "59M73 128M71 129M72 134M73");
   // the Brewery's one, of 138
   const brewery = shipped("AE", "BR", 3);

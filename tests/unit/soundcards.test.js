@@ -553,6 +553,9 @@ const BACKGROUND = [
   "AO Mudokon its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:128
   "AO Mudokon chants-again-crouched", // Mudokon.cpp:2659
   "AO Scrab its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:128
+  "AO Scrab walks", // Scrab.cpp:782
+  "AO Scrab runs", // Scrab.cpp:782
+  "AO Scrab howls", // Scrab.cpp:782
   "AO SecurityOrb as-it-hums", // SecurityOrb.cpp:173
   "AO bullet hits", // Bullet.cpp:152
   "AO bullet ricochets", // Bullet.cpp:63
@@ -574,6 +577,9 @@ const BACKGROUND = [
   "AE Glukkon its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570
   "AE Paramite its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570
   "AE Scrab its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570
+  "AE Scrab walks", // Scrab.cpp:3978
+  "AE Scrab howls", // Scrab.cpp:3978
+  "AE Scrab shrieks", // Scrab.cpp:3978
   "AE SecurityOrb as-it-hums", // SecurityOrb.cpp:284
   "AE bullet ricochets", // Bullet.cpp:63
   "AE bullet hits-across", // Bullet.cpp:95

@@ -6510,6 +6510,10 @@
      "id": "walks",
      "label": "Walks",
      "group": "Moving",
+     "record": {
+      "scale": 0
+     },
+     "map": true,
      "calls": [
       {
        "call": "4d3990cedbe0@112",
@@ -6539,9 +6543,50 @@
      ]
     },
     {
+     "id": "walks-in-the-background",
+     "label": "Walks in the background",
+     "group": "Moving",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "4d3990cedbe0@112",
+       "routine": "scrab",
+       "word": 6,
+       "given": {
+        "volume": [
+         40,
+         50
+        ],
+        "pitch": 32767
+       },
+       "effect": "scrab/6",
+       "left": [
+        20,
+        25
+       ],
+       "right": [
+        20,
+        25
+       ],
+       "pitch": [
+        -511,
+        0
+       ],
+       "half": true
+      }
+     ]
+    },
+    {
      "id": "runs",
      "label": "Runs",
      "group": "Moving",
+     "record": {
+      "scale": 0
+     },
+     "map": true,
      "calls": [
       {
        "call": "1700b557023b@112",
@@ -6567,6 +6612,43 @@
         -511,
         0
        ]
+      }
+     ]
+    },
+    {
+     "id": "runs-in-the-background",
+     "label": "Runs in the background",
+     "group": "Moving",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "1700b557023b@112",
+       "routine": "scrab",
+       "word": 6,
+       "given": {
+        "volume": [
+         40,
+         50
+        ],
+        "pitch": 32767
+       },
+       "effect": "scrab/6",
+       "left": [
+        20,
+        25
+       ],
+       "right": [
+        20,
+        25
+       ],
+       "pitch": [
+        -511,
+        0
+       ],
+       "half": true
       }
      ]
     },
@@ -6767,6 +6849,10 @@
      "id": "howls",
      "label": "Howls",
      "group": "Fighting",
+     "record": {
+      "scale": 0
+     },
+     "map": true,
      "calls": [
       {
        "call": "22afe1a8ccdb@64",
@@ -6785,6 +6871,36 @@
         -1600,
         -900
        ]
+      }
+     ]
+    },
+    {
+     "id": "howls-in-the-background",
+     "label": "Howls in the background",
+     "group": "Fighting",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "22afe1a8ccdb@64",
+       "routine": "scrab",
+       "word": 8,
+       "given": {
+        "pitch": [
+         -1600,
+         -900
+        ]
+       },
+       "effect": "scrab/8",
+       "left": 55,
+       "right": 55,
+       "pitch": [
+        -1600,
+        -900
+       ],
+       "half": true
       }
      ]
     },
@@ -23812,6 +23928,10 @@
      "id": "walks",
      "label": "Walks",
      "group": "Moving",
+     "record": {
+      "scale": 0
+     },
+     "map": true,
      "calls": [
       {
        "call": "30fae9210833@392",
@@ -23837,6 +23957,43 @@
         -511,
         0
        ]
+      }
+     ]
+    },
+    {
+     "id": "walks-in-the-background",
+     "label": "Walks in the background",
+     "group": "Moving",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "30fae9210833@392",
+       "routine": "scrab",
+       "word": 6,
+       "given": {
+        "volume": [
+         40,
+         50
+        ],
+        "pitch": 32767
+       },
+       "effect": "scrab/6",
+       "left": [
+        20,
+        25
+       ],
+       "right": [
+        20,
+        25
+       ],
+       "pitch": [
+        -511,
+        0
+       ],
+       "half": true
       }
      ]
     },
@@ -24080,6 +24237,10 @@
      "id": "howls",
      "label": "Howls",
      "group": "Fighting",
+     "record": {
+      "scale": 0
+     },
+     "map": true,
      "calls": [
       {
        "call": "309a549b934a@84",
@@ -24102,9 +24263,43 @@
      ]
     },
     {
+     "id": "howls-in-the-background",
+     "label": "Howls in the background",
+     "group": "Fighting",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "309a549b934a@84",
+       "routine": "scrab",
+       "word": 8,
+       "given": {
+        "pitch": [
+         -1600,
+         -900
+        ]
+       },
+       "effect": "scrab/8",
+       "left": 55,
+       "right": 55,
+       "pitch": [
+        -1600,
+        -900
+       ],
+       "half": true
+      }
+     ]
+    },
+    {
      "id": "shrieks",
      "label": "Shrieks",
      "group": "Fighting",
+     "record": {
+      "scale": 0
+     },
+     "map": true,
      "calls": [
       {
        "call": "66217123f507@88",
@@ -24117,6 +24312,30 @@
        "left": 55,
        "right": 55,
        "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "shrieks-in-the-background",
+     "label": "Shrieks in the background",
+     "group": "Fighting",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "66217123f507@88",
+       "routine": "scrab",
+       "word": 0,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "scrab/0",
+       "left": 27,
+       "right": 27,
+       "pitch": 0,
+       "half": true
       }
      ]
     },

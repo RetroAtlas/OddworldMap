@@ -14,8 +14,8 @@ const INDEX = "/sounds_ao.json",
   BODY = "/sounds/ao/e65f2a6fe42f.vb";
 // the bodies that bank plays of what the path's records ask for, in the order the path asks for
 // them: the sleeping Sligs' two snores and their Zs' pop, the scrubbers' two strokes, the Sligs'
-// step and turn, the hum's, then the UXBs' and the Mines' ticks, and the blip of the motion detector
-// of the level's sixth path, which the path asks for besides
+// step and turn, the hum's, then the UXBs' and the Mines' ticks, and the Scrabs' step and howl and
+// the motion detector's blip of the level's sixth path, which the path asks for besides
 const SLEEPS = [
     "/sounds/ao/d8c303adc159.vb",
     "/sounds/ao/75128317266f.vb",
@@ -25,6 +25,7 @@ const SLEEPS = [
   STEPS = ["/sounds/ao/e316226b5ae8.vb", "/sounds/ao/2ddd2323c62e.vb"],
   TICKS = ["/sounds/ao/98d040cbc914.vb", "/sounds/ao/c26623e8284f.vb"];
 const BODIES = [...SLEEPS, ...STROKES, ...STEPS, BODY, ...TICKS],
+  CRIES = ["/sounds/ao/26b73cf99a36.vb", "/sounds/ao/e86d0498dadd.vb"],
   BLIP = "/sounds/ao/53dadcc3cf51.vb";
 // a Monsaic Lines hint fly, whose level's bank plays the other body
 const OTHER = { game: "AO", level: "L1", path: 5, x1: 2478, y1: 722 };
@@ -244,7 +245,7 @@ test("with the setting on, a path asks once for its game's index, its bank's fil
   await page.goBack();
   await settle(page, HINT);
   await ticksOn(page, 5);
-  expect(asked).toEqual([INDEX, BANK, ...BODIES, BLIP, OTHER_BANK, OTHER_BODY]);
+  expect(asked).toEqual([INDEX, BANK, ...BODIES, ...CRIES, BLIP, OTHER_BANK, OTHER_BODY]);
   expect(errors).toEqual([]);
 });
 
