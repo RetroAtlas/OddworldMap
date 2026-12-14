@@ -1,5 +1,16 @@
 import { onEndOfLine, tlvAt } from "./collide.js";
-import { BRAINS, STARTS, place, randomRange, scaleOf, standOn, wall } from "./patrolkit.js";
+import {
+  BRAINS,
+  SOUNDS,
+  STARTS,
+  place,
+  randomRange,
+  scaleOf,
+  sound,
+  standOn,
+  voiced,
+  wall,
+} from "./patrolkit.js";
 
 // ---- Slurg: half a unit a tick, a pause now and then, back at a bound or an edge
 STARTS.slurg = (st) => {
@@ -8,6 +19,18 @@ STARTS.slurg = (st) => {
   st.timer = st.p.delay;
   st.state = "moving";
   st.odd = false;
+};
+
+// a Slurg's stop, called for on the first frame of its turning art
+SOUNDS.slurg = {
+  stop: {
+    game: "AE",
+    object: "Slurg",
+    routine: "plain",
+    effect: "SlurgStop",
+    volume: 0,
+    pitch: [2667, 3175],
+  },
 };
 
 function slurgTurn(st, left) {
@@ -39,6 +62,7 @@ BRAINS.slurg = (st, now, rnd) => {
     }
   } else {
     st.velx = 0;
+    if (!set && st.m.frame === 0) sound(st, voiced(st), SOUNDS.slurg.stop);
     if (!set && st.m.last) {
       st.state = "moving";
       st.cur = "Slurg_Move";

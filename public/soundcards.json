@@ -26652,6 +26652,7 @@
      "id": "as-it-stops",
      "label": "Stops",
      "group": "Moving",
+     "map": true,
      "calls": [
       {
        "call": "004066dbe756@616",

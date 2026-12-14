@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { resolveRecord } from "../../public/js/engine/motion.js";
+import { resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
 import { randomRange, sound, voiced } from "../../public/js/engine/patrolkit.js";
 import {
   PATROL_ANIMS,
@@ -536,6 +536,30 @@ test("roam: a slurg whose timer runs out pauses for its turning art's whole leng
       ["Slurg_Turn_Around", 0],
       `${tick}`,
     );
+});
+
+test("roam: a slurg sounds its stop on the two updates that find its turning art on its first frame and on none that sets the art, at the row's own volume and a pitch rolled on the dice of its sounds, which over the row's span lands under its low end too", () => {
+  const w = world("AE", [[0, 100, 1000, 100, 0]], [], { x: 500, y: 90 });
+  const asked = (set, to, delay = 40) => {
+    const r = walker("Slurg_Move", "slurg", { delay, right: true }, w, 500, 100);
+    const out = [];
+    for (let T = 1; T <= to; T++)
+      for (const s of resolveSounds(r, set, T)?.shots ?? [])
+        if (s.tick === T) out.push(`${T}:${s.effect}:${s.volume}:${s.pitch}`);
+    return out.join(" ");
+  };
+  assert.equal(asked(roamSet(0), 60), "42:SlurgStop:0:2667 43:SlurgStop:0:2667");
+  // a timer of 13 runs out as the crawl stands on its first frame
+  assert.equal(asked(roamSet(0), 20, 13), "15:SlurgStop:0:2667 16:SlurgStop:0:2667");
+  // two bytes of 200 read as one number of sixteen bits are under none
+  assert.equal(asked(roamSet(200), 60), "42:SlurgStop:0:2274 43:SlurgStop:0:2274");
+  // a byte to a place: the timer's rolls stand where they stood with no sound rolled between them
+  const counted = { anims: ROAMER_ANIMS, dice: Array.from({ length: 256 }, (_, k) => k) };
+  assert.equal(
+    asked(counted, 150),
+    "42:SlurgStop:0:2668 43:SlurgStop:0:2673 94:SlurgStop:0:2678 95:SlurgStop:0:2683 " +
+      "147:SlurgStop:0:2688 148:SlurgStop:0:2693",
+  );
 });
 
 test("roam: a greeter rolls three units a tick, turns at bounds, stops to speak and sweeps its laser", () => {

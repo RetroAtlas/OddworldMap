@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-14",
+   "tag": "new",
+   "title": "Slurgs can be heard stopping",
+   "detail": "In Exoddus, with \"Sound effects\" on in Settings, a Slurg sounds each time it stops, to pause or to turn back, on the screen you are looking at. Those of Bonewerkz are silent, as in the game: its sounds for that level hold none for them."
+  },
+  {
+   "date": "2026-12-14",
    "tag": "fixed",
    "title": "Slurgs stop for every pause",
    "detail": "In Exoddus a Slurg now and then crawled straight on where the game holds it still for a third of a second in its turning pose. It now stops every time."

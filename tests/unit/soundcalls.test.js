@@ -112,6 +112,7 @@ const SOUNDING = {
     Fleech: 99,
     ZzzSpawner: 7,
     Paramite: 48,
+    Slurg: 122,
   },
 };
 
@@ -301,10 +302,12 @@ test("soundcalls: a shipped record with no brain asks by statements of its own k
       assert.ok(asked.has(s), `no shipped record asks by ${kind} ${name} in ${SPAN} updates`);
 });
 
-// whether a value is a number held or between a roll's two ends
+// whether a value is a number held or one a roll between two ends lands on, which over a span past a
+// byte is as far under its low end as above it
 const gives = (held, v) => {
-  const [low, high = low] = [held].flat();
-  return typeof v === "number" && v >= Math.min(low, high) && v <= Math.max(low, high);
+  const [low, high = low] = [held].flat().sort((a, b) => a - b);
+  const under = high - low < 256 ? 0 : high - low;
+  return typeof v === "number" && v >= low - under && v <= high;
 };
 // whether an asking is one a statement makes, a pitch it leaves out being the brain's to give
 const makes = (s, shot) =>

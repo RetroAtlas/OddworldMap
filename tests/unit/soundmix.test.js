@@ -741,6 +741,16 @@ test("soundmix: a Paramite's turn is heard on its own screen at the two sides an
   );
 });
 
+test("soundmix: a Slurg's stop is heard on its own screen on the two ticks after it stops, as its timer runs out and as it turns at a bound", () => {
+  const stops = (...of) => only("S", heardOn(...of));
+  // two of a screen of Necrum that pause together, then two of Mudanchee Vault that turn first
+  assert.equal(stops(shipped("AE", "NE", 6), "NEP06C04", 110), "102S78 102S79 103S78 103S79");
+  assert.equal(
+    stops(shipped("AE", "SV", 3), "SVP03C01", 100),
+    "26S14 27S14 30S13 31S13 89S14 90S14 93S13 94S13",
+  );
+});
+
 test("soundmix: a sleeping Slog's snore is heard on its own screen at the two sides its routine plays it at, on the frame counter's multiples of sixty and again twenty frames on, a sleeper in the background's at the pitch its routine raises it to", () => {
   const snores = (...of) => routed("slog", [10, 11], ...of);
   // the Stockyards' one of a screen and the Brewery's one, then three in the background of a screen

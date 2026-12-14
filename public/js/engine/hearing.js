@@ -23,6 +23,7 @@ const TESTS = {
   LCDScreen: onItsScreen,
   MenuNavigation: onItsScreen,
   RedTick: onItsScreen,
+  SlurgStop: onItsScreen,
   ZPop: onItsScreen,
 };
 
