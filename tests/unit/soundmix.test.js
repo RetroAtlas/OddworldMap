@@ -832,6 +832,28 @@ test("soundmix: a Fleech's crawl and its cry on patrol are heard on its own scre
   );
 });
 
+test("soundmix: a Bat's call is heard on its own screen on every third tick of its flight, one of two effects by a roll, at a volume and a pitch rolled anew", () => {
+  // each asking of a Bat's as its tick, its effect, its volume and its pitch
+  const calls = (way, name, ticks) => {
+    const memo = newMemo(),
+      out = [];
+    for (let tick = 1; tick <= ticks; tick++)
+      for (const asked of hear(way.frame(tick), way.cam(name), memo).heard)
+        if (asked.effect.startsWith("Bat"))
+          out.push(`${asked.tick}:${asked.effect}:${asked.volume}@${asked.pitch}`);
+    return out.join(" ");
+  };
+  // Scrabania's one of a screen and the Paramonian Temple's one
+  assert.equal(
+    calls(shipped("AO", "D1", 1), "D1P01C05", 25),
+    "10:Bat2:23@-60 13:Bat1:26@-106 16:Bat2:26@49 19:Bat2:21@107 22:Bat2:26@81 25:Bat1:20@-107",
+  );
+  assert.equal(
+    calls(shipped("AO", "F2", 7), "F2P07C03", 19),
+    "10:Bat2:22@60 13:Bat2:21@36 16:Bat2:24@-14 19:Bat1:26@-47",
+  );
+});
+
 test("soundmix: a sleeper's Z is heard to pop on its sleeper's screen as it bursts, twenty units up, at no volume, a sleeper in the background's as loud", () => {
   const pops = (...of) => only("Z", heardOn(...of));
   // the Zs of a sleeping Slig of Rupture Farms, of its return's three Zzz spawners of a screen and

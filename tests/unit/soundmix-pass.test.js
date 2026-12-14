@@ -336,6 +336,26 @@ test("soundmix: a tone whose attack rises is played under a gain that follows th
   assert.equal(shipped.size, 12);
   for (const adsr1 of shipped) assert.ok(off(adsr1) < 0.0015, `${adsr1}: ${off(adsr1)}`);
   assert.deepEqual([rise(0x80ff), rise(0x00ff), rise(0xffff)], [null, null, null]);
+  // the Bat's second call rises in four of its five banks, and its first in none
+  const risen = (effect) =>
+    SOUNDS.sounds[effect].in.map((bank) => {
+      const [tone] = tones(SOUNDS.sounds[effect], onGrid(BANKS.AO[bank]));
+      return `${bank} ${Math.round((rise(tone.adsr1)?.seconds ?? 0) * 1000)}`;
+    });
+  assert.deepEqual(risen("Bat1"), [
+    "D1SNDFX 0",
+    "D2SNDFX 0",
+    "E1SNDFX 0",
+    "E2SNDFX 0",
+    "F2SNDFX 0",
+  ]);
+  assert.deepEqual(risen("Bat2"), [
+    "D1SNDFX 0",
+    "D2SNDFX 130",
+    "E1SNDFX 325",
+    "E2SNDFX 325",
+    "F2SNDFX 130",
+  ]);
   // a pass hands its bus the rise of a voice's tone, and none with a tone of an attack at its fastest
   const record = asker({ 1: 1 });
   for (const [bank, handed] of [

@@ -55,17 +55,20 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
         data[game].levels.some((l) => l.paths.some((p) => p.tlvs.some((t) => t.name === object))),
         where,
       );
+      // an effect is a row by its id, or the rows a roll lands among
+      const among = typeof effect !== "string";
+      const rows = among ? effect.roll : [effect];
+      assert.ok(!among || (Object.keys(effect).length === 1 && rows.length > 1), where);
       if (word === undefined) {
         assert.ok(ROUTINES.includes(routine) && isDeepStrictEqual(more, {}), where);
-        assert.ok(effect in calls[game].effects && soundId(effect)?.kind === "row", where);
+        // the census lists a row a call names outright, and the fit holds a roll's rows to the table's
+        for (const id of rows)
+          assert.ok(soundId(id)?.kind === "row" && (among || id in calls[game].effects), where);
         assert.ok(volume !== undefined && given(volume), where);
       } else {
         // a call of a class's routine: its word's row of the class's table, or the rows from it on that the
         // routine rolls among, the volume and the pitch it hands the routine, what its loads hold, and the
         // two sides it is played at, a roll being one side for both
-        const among = typeof effect !== "string";
-        const rows = among ? effect.roll : [effect];
-        assert.ok(!among || (Object.keys(effect).length === 1 && rows.length > 1), where);
         for (const [k, id] of rows.entries())
           assert.ok(
             calls[game].classes[routine]?.[word + k] && id === `${routine}/${word + k}`,
@@ -80,7 +83,8 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
       }
       assert.ok(before.every(ends) && given(pitch), where);
       // a record with no brain has no dice, and no brain to give a pitch
-      if (by in ASKS) assert.ok(!before.length && [volume, pitch].every(Number.isInteger), where);
+      if (by in ASKS)
+        assert.ok(!before.length && !among && [volume, pitch].every(Number.isInteger), where);
     }
   }
 });
@@ -97,6 +101,7 @@ const UNBUILT = {
   "AO HintFly F1 P2": 1,
   "AO HintFly F1 P5": 1,
   "AO HintFly L1 P2": 2,
+  "AO Bat E1 P4": 4,
 };
 // the types that sound whose building the census cannot tell, each built on every path that places it
 const UNTOLD = {
@@ -117,6 +122,7 @@ const SOUNDING = {
     SlogHut: 10,
     Paramite: 23,
     Scrab: 28,
+    Bat: 51,
   },
   AE: {
     UXB: 62,

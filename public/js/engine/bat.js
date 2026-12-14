@@ -1,5 +1,5 @@
 import { moveOnLine, raycast } from "./collide.js";
-import { BRAINS, STARTS, TRACK, place, randomRange } from "./patrolkit.js";
+import { BRAINS, SOUNDS, STARTS, TRACK, place, randomRange, sound, voiced } from "./patrolkit.js";
 
 // ---- Bat: hangs its while, takes off and flies its line to the chain's end,
 // where the game removes it; the map returns it to its perch, as a fresh screen would
@@ -13,6 +13,18 @@ STARTS.bat = (st) => {
   st.velx = 0;
   st.state = "wait";
   st.timer = null;
+};
+
+// a Bat's call as it flies, one of two rows by a roll
+SOUNDS.bat = {
+  AO: {
+    game: "AO",
+    object: "Bat",
+    routine: "plain",
+    effect: { roll: ["Bat1", "Bat2"] },
+    volume: [20, 26],
+    pitch: [-127, 127],
+  },
 };
 
 BRAINS.bat = (st, now, rnd) => {
@@ -45,6 +57,7 @@ BRAINS.bat = (st, now, rnd) => {
       }
       break;
     case "flying":
+      if (st.m.frame % 3 === 0) sound(st, voiced(st), SOUNDS.bat.AO);
       if (!fly()) {
         const perch = raycast(
           st.w.lines,

@@ -44,7 +44,7 @@ SWARMS = (("E1", 1, 44, "E1SNDFX", 20), ("D7", 11, 113, "D2ENDER", 20))
 # an LCD screen: its game, level, path, place and camera, and the tick it is heard through
 SCREENS = (("AO", "R1", 15, 3, "R1P15C01", 60), ("AE", "MI", 1, 19, "MIP01C09", 100))
 # the sounds that can be heard
-HEARD = ("Chisel", "Clean1", "Clean2", "GreenTick", "HintFly", "LCDScreen", "MenuNavigation", "RedTick",
+HEARD = ("Bat1", "Bat2", "Chisel", "Clean1", "Clean2", "GreenTick", "HintFly", "LCDScreen", "MenuNavigation", "RedTick",
          "SlurgStop", "ZPop", "fleech/0", "fleech/14", "fleech/15", "fleech/16", "fleech/3", "fleech/4", "paramite/4",
          "scrab/0", "scrab/6", "scrab/8", "sligmove/1", "sligmove/2", "sligmove/4", "sligmove/5", "sligspeak/0",
          "sligspeak/1", "sligspeak/2", "sligspeak/3", "slog/10", "slog/11")
@@ -59,7 +59,7 @@ TICKED = (
     ("AE", "RedTick", "BAENDER", 35), ("AE", "GreenTick", "NECRUM", 35), ("AE", "LCDScreen", "MINES", 0),
     ("AE", "MenuNavigation", "BWENDER", 0), ("AE", "Clean1", "BARRACKS", 0), ("AE", "Clean2", "FEECO", 0),
     ("AE", "Chisel", "MINES", 0), ("AO", "ZPop", "RFSNDFX", 0), ("AE", "ZPop", "MINES", 0),
-    ("AE", "SlurgStop", "NECRUM", 0))
+    ("AE", "SlurgStop", "NECRUM", 0), ("AO", "Bat1", "E1SNDFX", 20), ("AO", "Bat2", "D1SNDFX", 26))
 # an asking at two sides: its game, its sound, a bank, its sides, whether it is made for an object at half scale
 # and, where its routine changes its pitch, the pitch, a roll by its low end
 SIDED = (("AO", "sligmove/2", "RFSNDFX", (60, 60), False), ("AO", "sligmove/1", "E1SNDFX", (50, 50), False),

@@ -3,6 +3,12 @@
   {
    "date": "2026-12-14",
    "tag": "new",
+   "title": "Bats can be heard in flight",
+   "detail": "In Oddysee, with \"Sound effects\" on in Settings, a Bat calls as it flies, a chirp every tenth of a second in one of two voices, on the screen you are looking at. In four of the five levels that have Bats the second voice swells in softly rather than starting at once, as in the game."
+  },
+  {
+   "date": "2026-12-14",
+   "tag": "new",
    "title": "Fleeches can be heard crawling and crying out",
    "detail": "In Exoddus, with \"Sound effects\" on in Settings, an awake Fleech's crawl sounds as it moves about its perch, and it cries out now and then while it waits, on the screen you are looking at. The Fleeches in the background of Mudanchee Vault sound more quietly, as in the game. The Brewery's two are silent, the game's sounds for that level holding none for them."
   },

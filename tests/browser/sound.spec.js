@@ -14,8 +14,8 @@ const INDEX = "/sounds_ao.json",
   BODY = "/sounds/ao/e65f2a6fe42f.vb";
 // the bodies that bank plays of what the path's records ask for, in the order the path asks for
 // them: the sleeping Sligs' two snores and their Zs' pop, the scrubbers' two strokes, the Sligs'
-// step and turn, the hum's, then the UXBs' and the Mines' ticks, and the Scrabs' step and howl and
-// the motion detector's blip of the level's sixth path, which the path asks for besides
+// step and turn, the Bats' call, the hum's, then the UXBs' and the Mines' ticks, and the Scrabs' step
+// and howl and the motion detector's blip of the level's sixth path, which the path asks for besides
 const SLEEPS = [
     "/sounds/ao/d8c303adc159.vb",
     "/sounds/ao/75128317266f.vb",
@@ -23,8 +23,9 @@ const SLEEPS = [
   ],
   STROKES = ["/sounds/ao/200da8a7f69b.vb", "/sounds/ao/83b7c4d0fca9.vb"],
   STEPS = ["/sounds/ao/e316226b5ae8.vb", "/sounds/ao/2ddd2323c62e.vb"],
+  CALL = "/sounds/ao/346c7aed69aa.vb",
   TICKS = ["/sounds/ao/98d040cbc914.vb", "/sounds/ao/c26623e8284f.vb"];
-const BODIES = [...SLEEPS, ...STROKES, ...STEPS, BODY, ...TICKS],
+const BODIES = [...SLEEPS, ...STROKES, ...STEPS, CALL, BODY, ...TICKS],
   CRIES = ["/sounds/ao/26b73cf99a36.vb", "/sounds/ao/e86d0498dadd.vb"],
   BLIP = "/sounds/ao/53dadcc3cf51.vb";
 // a Monsaic Lines hint fly, whose level's bank plays the other body
@@ -405,7 +406,7 @@ test("a sound whose tone the map cannot play has none of its bodies asked for, a
   await ticksOn(page, 5);
   await expect
     .poll(() => asked.filter((f) => f.endsWith(".vb")), POLL)
-    .toEqual([...SLEEPS, ...STROKES, ...STEPS, ...TICKS]);
+    .toEqual([...SLEEPS, ...STROKES, ...STEPS, CALL, ...TICKS]);
   await page.click("#settingsBtn");
   await expect(why(page)).toBeHidden();
 });

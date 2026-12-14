@@ -2335,6 +2335,7 @@
      "id": "its-call",
      "label": "Its call",
      "group": "Calling",
+     "map": true,
      "calls": [
       {
        "call": "035d018c6b64@556",

@@ -811,6 +811,25 @@ test("roam: a bat hangs its while, takes off along its line and returns to its p
   assert.equal(resolveRecord(r, set, back + 5).name, "Bat");
 });
 
+test("roam: a bat calls on every update of its flight that finds it on a frame that is a multiple of three, its first among them, ahead of its move and so on the update that carries it off its line's end too, each call an effect rolled between two, then its volume, then the player's pitch", () => {
+  const set = { anims: ROAMER_ANIMS, dice: Array.from({ length: 256 }, (_, k) => k) };
+  // what a bat on a line to as far as is given calls through sixty ticks, and where it then is
+  const flown = (end) => {
+    const w = world("AO", [[100, 50, end, 50, 8]], [], { x1: 90, y1: 40, x2: 114, y2: 64 });
+    const r = walker("Bat", "bat", { wait: 20, speed: 1280 / 256 }, w, 100, 55);
+    const out = [];
+    for (let T = 1; T <= 60; T++)
+      for (const s of resolveSounds(r, set, T)?.shots ?? [])
+        if (s.tick === T) out.push(`${T}:${s.effect}:${s.volume}@${s.pitch}`);
+    return [out.join(" "), resolveRecord(r, set, 60).name];
+  };
+  const calls = "30:Bat1:21@-125 33:Bat2:24@-122 36:Bat1:20@-119 39:Bat2:23@-116";
+  // its flight begins at tick 30: it leaves a line that ends at 195 on tick 42, the flight's frame
+  // 12, and one that ends at 190 on tick 41, its frame 11
+  assert.deepEqual(flown(195), [`${calls} 42:Bat1:26@-113`, "Bat"]);
+  assert.deepEqual(flown(190), [calls, "Bat"]);
+});
+
 test("roam: a wall-checking Glukkon paces to its bound, pauses, turns, and has a word", () => {
   const floor = [[0, 100, 1000, 100, 0]];
   const bounds = [
