@@ -70,16 +70,23 @@ export function mixer(context, { level = 1 } = {}) {
       reverbs = 0,
       live = 0;
 
-    function play({ buffer, rate, left, right, wet: sent = false, key = null, when = 0 }) {
+    function play({ buffer, rate, left, right, wet: sent = false, key = null, when = 0, rise }) {
       const source = context.createBufferSource();
       source.buffer = buffer;
       source.playbackRate.value = rate;
+      // a voice handed a rise sounds under a gain that follows its curve from its start
+      const risen = rise ? context.createGain() : null;
+      if (risen) {
+        const from = Math.max(when, context.currentTime);
+        risen.gain.setValueCurveAtTime(rise.curve, from, rise.seconds);
+        source.connect(risen);
+      }
       const sides = left === right ? [left] : [left, right];
       const merger = sides.length > 1 ? context.createChannelMerger(2) : null;
       const gains = sides.map((side, channel) => {
         const made = context.createGain();
         made.gain.value = side;
-        source.connect(made);
+        (risen ?? source).connect(made);
         if (merger) made.connect(merger, 0, channel);
         return made;
       });

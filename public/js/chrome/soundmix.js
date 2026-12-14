@@ -5,7 +5,7 @@ import { SOUNDS } from "../engine/brains.js";
 import { audible, heardAs } from "../engine/hearing.js";
 import { resolveSounds } from "../engine/motion.js";
 import { RATE } from "../engine/sequencer.js";
-import { HERTZ, QUIET, grid, newEnvelope, run } from "../engine/spu.js";
+import { HERTZ, LONGEST, LOUDEST, QUIET, envelope, grid, newEnvelope, run } from "../engine/spu.js";
 import {
   allot,
   asked,
@@ -130,12 +130,49 @@ export const stated = (game, types) => [
   ),
 ];
 
-// whether a tone's envelope moves before a key-off, which a buffer at one level cannot follow: all but
-// an attack at its fastest and a decay at shift 11 or more into the top sustain level, there to rise
-// or never step
+const POINTS = 256; // the most steps a rise's curve is drawn in
+
+// the frame a tone's attack brings its envelope to the top at, by the SPU's model from a clock of
+// none, or null where it has not within the minute a voice is followed for
+const tops = new Map();
+function risen(adsr1) {
+  if (!tops.has(adsr1)) {
+    const held = newEnvelope(adsr1, 0);
+    let top = null;
+    for (let ran = 0; top === null && ran < LONGEST; ran += HERTZ) {
+      const hit = run(held, HERTZ).find(([, level]) => level === LOUDEST);
+      if (hit) top = QUIET + ran + hit[0] - 1;
+    }
+    tops.set(adsr1, top);
+  }
+  return tops.get(adsr1);
+}
+
+// the gain a voice whose attack rises is played under: its envelope's level over the top at every so
+// many frames from its key-on to the frame its attack ends, and the seconds between the two; null
+// for an attack at its fastest and for one that never ends
+const curves = new Map();
+export function rise(adsr1) {
+  const top = risen(adsr1);
+  if (((adsr1 >> 8) & 0x7f) === 0 || top === null) return null;
+  if (!curves.has(adsr1)) {
+    const step = Math.ceil(top / POINTS);
+    const levels = envelope(adsr1, 0, top);
+    const curve = Float32Array.from({ length: Math.ceil(top / step) + 1 }, (_, k) =>
+      k * step < top ? levels[k * step] / LOUDEST : 1,
+    );
+    curves.set(adsr1, { curve, seconds: ((curve.length - 1) * step) / HERTZ });
+  }
+  return curves.get(adsr1);
+}
+
+// whether a tone's envelope moves once its attack has ended and before a key-off, which a buffer
+// under one rise cannot follow: all but a decay at shift 11 or more into the top sustain level, there
+// to rise or never step, after an attack that ends
 export function moving({ adsr1, adsr2 }) {
-  const top = ((adsr1 >> 8) & 0x7f) === 0 && ((adsr1 >> 4) & 15) >= 11 && (adsr1 & 15) === 15;
-  return !top || (((adsr2 >> 14) & 1) === 1 && ((adsr2 >> 6) & 0x7f) !== 0x7f);
+  const top = ((adsr1 >> 4) & 15) >= 11 && (adsr1 & 15) === 15;
+  const falls = ((adsr2 >> 14) & 1) === 1 && ((adsr2 >> 6) & 0x7f) !== 0x7f;
+  return !top || falls || risen(adsr1) === null;
 }
 
 // whether a tone's body goes round, which no grid holds
@@ -290,7 +327,7 @@ export function soundPass(mix, memo, scene, when = 0) {
       envelope: newEnvelope(adsr1, adsr2, (keyed - memo.kept.from) * BLANK + QUIET),
       ran: 0,
     });
-    bus.play({ buffer, rate, left, right, wet, key: place, when });
+    bus.play({ buffer, rate, left, right, wet, key: place, when, rise: rise(adsr1) });
     started++;
   }
   return { listener: cam, gain, heard: heard.length, started, refused };

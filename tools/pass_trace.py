@@ -18,7 +18,8 @@ tone panned off the middle under another main volume.
 The file is JSON, a case a line under each name, each row in the order its
 table's comment below gives. Which envelopes the map plays is the map's
 rule and is stated here, not asked of a model: the model is asked only that
-each one the map plays rests at its top from its first frames.
+each one the map plays rests at its top once its attack has ended, and, of
+an attack that rises, for the levels the map draws its rise by.
 """
 import argparse
 import sys
@@ -33,8 +34,10 @@ import voice_trace  # noqa: E402
 from law_trace import BANK, WORD, Hum, holds  # noqa: E402
 from oddmap import fixture, spu, voice  # noqa: E402
 
-SETTLED = 32                        # the frames by which a tone the map plays has its envelope come to rest
+SETTLED = 32                        # the frames past its attack's end by which a tone the map plays has come to rest
 UNDER = 8                           # how far under the top it may rest
+FOLLOWED = 60                       # the seconds an attack is followed for to its end
+POINTS = 256                        # the most steps a rise's curve is drawn in
 REST = {"seed": 37, "ticks": 80}    # a swarm at rest: where its cursors start, and the ticks it is heard through
 # a swarm a path places: its level, its path, its place among the path's objects, its level's bank and the ticks
 SWARMS = (("E1", 1, 44, "E1SNDFX", 20), ("D7", 11, 113, "D2ENDER", 20))
@@ -115,21 +118,30 @@ MARKED = {"tones": ["marked", "HUM"], "volume": 30}                             
 BELL = {"tone": "shifted", "own": 90}                                           # an effect of a row and a tone of its own
 BELLED = ((30, None), (30, 0), (30, 77), (0, None), (0, 0), (0, 77))            # the volumes and pitches it is asked at
 PANNED = {"tone": "panned", "main": 100, "volume": 24, "pitch": -40}            # a panned tone under a main volume
-# a tone's envelope words, by why, and whether the map takes its level to move before a key-off
+# a tone's envelope words, by why, and whether the map takes its level to move once its attack has ended and
+# before a key-off
 MOVING = (
     ("a sustain that falls at the rate of all ones, which never steps", 0x80FF, 0xDFE0, False),
     ("the same, its step's field all ones", 0x80FF, 0x5FE3, False),
     ("a sustain that rises", 0x80FF, 0x1FC0, False),
     ("a decay at shift 11", 0x80BF, 0xDFE0, False),
     ("an attack at its fastest that rises in a line", 0x00FF, 0xDFE0, False),
-    ("an attack a step slower", 0x81FF, 0xDFE0, True),
-    ("an attack a shift slower", 0x84FF, 0xDFE0, True),
-    ("an attack at shift 16, which takes seconds to rise", 0xC0FF, 0xDFE0, True),
+    ("an attack a step slower", 0x81FF, 0xDFE0, False),
+    ("an attack a shift slower", 0x84FF, 0xDFE0, False),
+    ("an attack at shift 16, which takes seconds to rise", 0xC0FF, 0xDFE0, False),
+    ("an attack at the rate of all ones, which never steps", 0xFFFF, 0xDFE0, True),
     ("a decay at shift 10", 0x80AF, 0xDFE0, True),
     ("a sustain level under the top", 0x80FE, 0xDFE0, True),
     ("a sustain that falls a step at a time", 0x80FF, 0xDFA0, True),
     ("the security orb's, which rings out", 0x80FF, 0xCEAB, True),
     ("a sustain that falls at its fastest", 0x80FF, 0xC000, True))
+# an attack that rises, by why: the first envelope word of a tone the map plays under a rise
+RISING = (
+    ("a step slower than the fastest, over in a few frames", 0x81FF),
+    ("one that slows past the level its rise is slowed at", 0xAAFF),
+    ("the same at a shift slower", 0xAFFF),
+    ("one that rises in a line, a step every four samples", 0x34FF),
+    ("one at shift 16, which takes seconds to rise", 0xC0FF))
 
 
 def started(held):
@@ -161,11 +173,30 @@ def files(tables, name, effects):
     return list(dict.fromkeys(held["file"] for word in keyed for held in voice_trace.call(tables, word, name)))
 
 
+def risen(adsr1, adsr2=0):
+    """the frame the model's attack brings a tone's envelope to the top at, from a clock of none, or None
+    where it has not within the time an attack is followed for"""
+    steps = spu.Envelope(adsr1, adsr2).run(FOLLOWED * voice.HERTZ)
+    return next((spu.QUIET + done - 1 for done, level in steps if level == spu.LOUDEST), None)
+
+
 def rests(adsr1, adsr2):
-    """whether the model brings a tone's envelope to rest within its first frames, near the top, never to
-    move again"""
-    *_, (last, level) = spu.Envelope(adsr1, adsr2).run(10 * voice.HERTZ)
-    return last <= SETTLED and level >= spu.LOUDEST - UNDER
+    """whether the model brings a tone's envelope to the top and, within a few frames of its attack's end, to
+    rest near it, never to move again"""
+    top = risen(adsr1, adsr2)
+    if top is None:
+        return False
+    *_, (last, level) = spu.Envelope(adsr1, adsr2).run(FOLLOWED * voice.HERTZ)
+    return spu.QUIET + last - 1 <= top + SETTLED and level >= spu.LOUDEST - UNDER
+
+
+def rise(adsr1):
+    """[the frame an attack ends at, the frames between two points of its rise's curve, the model's level at
+    each point from the key-on, the top from the attack's end]"""
+    top = risen(adsr1)
+    step = -(-top // POINTS)
+    levels = spu.envelope(adsr1, 0, top)
+    return [top, step, [levels[at] if at < top else spu.LOUDEST for at in range(0, top + step, step)]]
 
 
 def heard(hum):
@@ -247,7 +278,10 @@ def played(hum):
         (held,) = voice_trace.call(hum.games[game_key], word, name)
         bodies[said] = held["file"]
     for why, adsr1, adsr2, moves in MOVING:
-        holds(f"the model rests {why} at its top from its first frames", moves or rests(adsr1, adsr2))
+        holds(f"the model rests {why} at its top once its attack has ended", moves or rests(adsr1, adsr2))
+    rising = [[why, adsr1, *rise(adsr1)] for why, adsr1 in RISING]
+    holds("an attack that rises is drawn in no more steps than the most, each a level no lower than the last",
+          all(len(levels) <= POINTS + 1 and levels == sorted(levels) for *_, levels in rising))
     frames = voice_trace.body(hum.tables, bodies[BUFFERED])["grids"][voice_trace.GRID]["count"]
     return {
         "heard": list(HEARD),
@@ -255,7 +289,8 @@ def played(hum):
                   for game_key, name, effects in FILES],
         "bodies": bodies,
         "buffer": {"file": bodies[BUFFERED], "frames": frames, "rate": voice.HERTZ},
-        "moving": [list(row) for row in MOVING]}
+        "moving": [list(row) for row in MOVING],
+        "rising": rising}
 
 
 def port_runs():

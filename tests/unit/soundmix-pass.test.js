@@ -13,6 +13,7 @@ import {
   newMemo,
   onGrid,
   quietPass,
+  rise,
   soundPass,
   stated,
   voices,
@@ -259,19 +260,23 @@ test("soundmix: a bank's files are the bodies the tones of the effects given tha
   assert.deepEqual(bodyFiles(index, { tones: [], keys: {} }, ["HintFly"]), []);
 });
 
-test("soundmix: the map plays no tone whose envelope moves before a key-off or whose body goes round, a bank's file as it plays it keying no row that keys one, which leaves every sound a brain or a cycle states and none of the security orb's hum", () => {
+test("soundmix: the map plays no tone whose envelope moves once its attack has ended and before a key-off, or whose body goes round, a bank's file as it plays it keying no row that keys one, which leaves every sound a brain or a cycle states and none of the security orb's hum", () => {
   for (const [why, adsr1, adsr2, moves] of RUNS.moving)
     assert.equal(moving({ adsr1, adsr2 }), moves, why);
   assert.deepEqual(
     [looping({ repeat: true }), looping({ repeat: false }), looping({})],
     [true, false, false],
   );
-  const [flat, swell, round] = [HUM, { ...HUM, adsr1: 0x84ff }, { ...HUM, repeat: true }];
+  const [flat, fading, round] = [HUM, { ...HUM, adsr2: 0xdfa0 }, { ...HUM, repeat: true }];
+  const rising = { ...HUM, adsr1: 0x84ff };
   const bank = {
-    tones: [flat, swell, round],
-    keys: { "1/1": [0], "1/2": [0, 1], "1/3": [2], "1/4": [0, 0] },
+    tones: [flat, fading, round, rising],
+    keys: { "1/1": [0], "1/2": [0, 1], "1/3": [2], "1/4": [0, 0], "1/5": [3, 0] },
   };
-  assert.deepEqual(onGrid(bank), { tones: bank.tones, keys: { "1/1": [0], "1/4": [0, 0] } });
+  assert.deepEqual(onGrid(bank), {
+    tones: bank.tones,
+    keys: { "1/1": [0], "1/4": [0, 0], "1/5": [3, 0] },
+  });
   for (const [index, banks] of [
     [SOUNDS, BANKS.AO],
     [EXODDUS, BANKS.AE],
@@ -284,15 +289,65 @@ test("soundmix: the map plays no tone whose envelope moves before a key-off or w
     SOUNDS.sounds.SecurityOrb.in.filter((bank) => onGrid(BANKS.AO[bank]).keys[orb]),
     [],
   );
-  const swelling = onGrid(filed(SOUNDS.sounds.HintFly, [swell]));
+  const faded = onGrid(filed(SOUNDS.sounds.HintFly, [fading]));
   assert.deepEqual(
-    bodyFiles({ sounds: { HintFly: SOUNDS.sounds.HintFly } }, swelling, ["HintFly"]),
+    bodyFiles({ sounds: { HintFly: SOUNDS.sounds.HintFly } }, faded, ["HintFly"]),
     [],
   );
-  assert.deepEqual(asking(SOUNDS, "AO", "E1SNDFX", new Set(["HintFly"]), swelling).files, []);
+  assert.deepEqual(asking(SOUNDS, "AO", "E1SNDFX", new Set(["HintFly"]), faded).files, []);
   const record = asker({ 1: 1 });
-  assert.equal(passAt(mixer(), newMemo(), 1, "RISING", [record]).started, 1);
-  assert.equal(passAt(mixer(), newMemo(), 1, onGrid(POOL.RISING), [record]).started, 0);
+  assert.equal(passAt(mixer(), newMemo(), 1, "FADING", [record]).started, 1);
+  assert.equal(passAt(mixer(), newMemo(), 1, onGrid(POOL.FADING), [record]).started, 0);
+});
+
+test("soundmix: a tone whose attack rises is played under a gain that follows the model's envelope from its key-on to the frame its attack ends, drawn in 256 steps at the most, the line between two points within 0.0015 of the envelope's own level over the top for every such tone of the shipped banks, and one whose attack is at its fastest or never ends under none", () => {
+  // how far the line a browser draws between a curve's points lies from the envelope's own level
+  const off = (adsr1) => {
+    const { curve, seconds } = rise(adsr1);
+    const top = Math.round(seconds * 44100);
+    const step = top / (curve.length - 1);
+    const drawn = envelope(adsr1, 0xdfe0, top);
+    let most = 0;
+    for (let frame = 0; frame < top; frame++) {
+      const [at, part] = [Math.floor(frame / step), (frame % step) / step];
+      const line = curve[at] + (curve[at + 1] - curve[at]) * part;
+      most = Math.max(most, Math.abs(line - drawn[frame] / 0x7fff));
+    }
+    return most;
+  };
+  for (const [why, adsr1, top, step, levels] of RUNS.rising) {
+    const { curve, seconds } = rise(adsr1);
+    assert.deepEqual(
+      Array.from(curve, (v) => Math.round(v * 0x7fff)),
+      levels,
+      why,
+    );
+    assert.equal(seconds, ((levels.length - 1) * step) / 44100, why);
+    assert.ok(levels.length <= 257 && top <= (levels.length - 1) * step, why);
+    assert.ok(off(adsr1) < 0.0015, `${why}: ${off(adsr1)}`);
+  }
+  const shipped = new Set(
+    Object.values(BANKS)
+      .flatMap((banks) => Object.values(banks))
+      .flatMap((bank) => bank.tones)
+      .filter((tone) => !moving(tone) && !looping(tone) && rise(tone.adsr1))
+      .map((tone) => tone.adsr1),
+  );
+  assert.equal(shipped.size, 12);
+  for (const adsr1 of shipped) assert.ok(off(adsr1) < 0.0015, `${adsr1}: ${off(adsr1)}`);
+  assert.deepEqual([rise(0x80ff), rise(0x00ff), rise(0xffff)], [null, null, null]);
+  // a pass hands its bus the rise of a voice's tone, and none with a tone of an attack at its fastest
+  const record = asker({ 1: 1 });
+  for (const [bank, handed] of [
+    ["RISING", rise(0x34ff)],
+    ["LOW", null],
+  ]) {
+    const mix = mixer();
+    assert.equal(passAt(mix, newMemo(), 1, onGrid(POOL[bank]), [record]).started, 1, bank);
+    const [, , voice] = mix.asked.find(([, what]) => what === "play");
+    assert.equal(voice.rise, handed, bank);
+    assert.equal(handed === null, bank === "LOW");
+  }
 });
 
 test("soundmix: what records of a game's types ask for is what the brains and cycles state for them, each once, an effect stated as a roll among rows being each of its rows", () => {
@@ -381,7 +436,7 @@ const sceneOf = ({ path, record, cam }, tick, zoom = 1, buffers = new Map([[LONG
 const played = (place, rate, gain, when = 0) => [
   "effects",
   "play",
-  { buffer: BUFFER, rate, left: gain, right: gain, wet: true, key: place, when },
+  { buffer: BUFFER, rate, left: gain, right: gain, wet: true, key: place, when, rise: null },
 ];
 
 test("soundmix: a pass sets the effects' level by the zoom and starts each voice it hears with its body's buffer, in a place of its own", () => {
@@ -552,6 +607,7 @@ const POOL = Object.fromEntries(
     QUIETER: [...row(23, toned(127)), { ...toned(127), adsr1: 0x8037 }],
     RINGING: [...row(23, toned(127)), { ...toned(127), adsr2: 0xc000 }],
     RISING: [{ ...toned(0), adsr1: 0x34ff }],
+    FADING: [{ ...toned(0), adsr2: 0xdfa0 }],
   }).map(([name, held]) => [name, filed(SOUNDS.sounds.HintFly, held)]),
 );
 // a body's buffer by the vertical blanks it lasts at its grid's own rate, 735 frames a blank, and

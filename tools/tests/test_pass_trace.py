@@ -52,10 +52,20 @@ class Trace(unittest.TestCase):
         self.assertEqual(pass_trace.files(tables, "NOWHERE", pass_trace.HEARD), [])
         self.assertEqual(pass_trace.files(tables, "D2ENDER", ("HintFly",)), [])
 
-    def test_an_envelope_rests_where_the_model_brings_it_near_its_top_within_its_first_frames_for_good(self):
-        self.assertTrue(pass_trace.rests(0x80FF, 0xDFE0))
-        for adsr1, adsr2 in ((0xC0FF, 0xDFE0), (0x80FE, 0xDFE0), (0x80FF, 0xC000), (0x80FF, 0xDFA0)):
+    def test_an_envelope_rests_where_the_model_brings_it_to_its_top_and_near_it_for_good_once_its_attack_ends(self):
+        for adsr1 in (0x80FF, 0xAAFF, 0xC0FF):
+            self.assertTrue(pass_trace.rests(adsr1, 0xDFE0), hex(adsr1))
+        for adsr1, adsr2 in ((0xFFFF, 0xDFE0), (0x80FE, 0xDFE0), (0x80FF, 0xC000), (0x80FF, 0xDFA0)):
             self.assertFalse(pass_trace.rests(adsr1, adsr2), (hex(adsr1), hex(adsr2)))
+
+    def test_a_rise_is_the_models_level_at_every_so_many_frames_to_its_attacks_end_and_the_top_from_there(self):
+        self.assertIsNone(pass_trace.risen(0xFFFF))
+        self.assertEqual(pass_trace.rise(0x81FF), [4, 1, [0, 0, 12288, 24576, 32767]])
+        top, step, levels = pass_trace.rise(0xAAFF)
+        self.assertEqual((top, step, len(levels)), (5734, 23, 251))
+        drawn = pass_trace.spu.envelope(0xAAFF, 0xDFE6, top + 1)
+        self.assertEqual(levels[:-1], drawn[:top:step])
+        self.assertEqual((drawn[top - 1] < drawn[top], levels[-1]), (True, drawn[top]))
 
     def test_the_runs_the_pass_is_held_to_are_the_file_committed(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
