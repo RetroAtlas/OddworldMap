@@ -64,7 +64,9 @@ test("hearing: an asking at two sides is handed on at them, on its own screen al
 
 // every effect a brain or a cycle states
 const STATED = new Set(
-  Object.values(SOUNDS).flatMap((held) => Object.values(held).map((s) => s.effect)),
+  Object.values(SOUNDS).flatMap((held) =>
+    Object.values(held).flatMap(({ effect }) => effect.roll ?? [effect]),
+  ),
 );
 
 test("hearing: every effect a brain or a cycle states is heard on its own screen, and of the effects an index carries no other is heard", () => {

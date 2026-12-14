@@ -3,6 +3,12 @@
   {
    "date": "2026-12-14",
    "tag": "new",
+   "title": "Fleeches can be heard crawling and crying out",
+   "detail": "In Exoddus, with \"Sound effects\" on in Settings, an awake Fleech's crawl sounds as it moves about its perch, and it cries out now and then while it waits, on the screen you are looking at. The Fleeches in the background of Mudanchee Vault sound more quietly, as in the game. The Brewery's two are silent, the game's sounds for that level holding none for them."
+  },
+  {
+   "date": "2026-12-14",
+   "tag": "new",
    "title": "Greeters can be heard speaking",
    "detail": "In Exoddus, with \"Sound effects\" on in Settings, a Greeter says a word each time it stops on its beat, \"Hi\", \"Here boy\" or \"Get him\", or laughs, on the screen you are looking at. The two in the background of the Brewery speak more quietly, as in the game, and a Greeter's card now lists its laugh as a sound of its own."
   },

@@ -31652,6 +31652,10 @@
      "id": "crawls",
      "label": "Crawls",
      "group": "Moving",
+     "record": {
+      "scale": 0
+     },
+     "map": true,
      "calls": [
       {
        "call": "0cba7c77b739@468",
@@ -31680,9 +31684,49 @@
      ]
     },
     {
+     "id": "crawls-in-the-background",
+     "label": "Crawls in the background",
+     "group": "Moving",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "0cba7c77b739@468",
+       "routine": "fleech",
+       "word": 14,
+       "effect": {
+        "roll": [
+         "fleech/14",
+         "fleech/15",
+         "fleech/16"
+        ]
+       },
+       "left": [
+        40,
+        53
+       ],
+       "right": [
+        40,
+        53
+       ],
+       "pitch": [
+        -127,
+        127
+       ],
+       "half": true
+      }
+     ]
+    },
+    {
      "id": "cries-on-patrol",
      "label": "Cries out on patrol",
      "group": "Calling",
+     "record": {
+      "scale": 0
+     },
+     "map": true,
      "calls": [
       {
        "call": "fcf06ee695b8@32",
@@ -31695,6 +31739,30 @@
         -127,
         127
        ]
+      }
+     ]
+    },
+    {
+     "id": "cries-on-patrol-in-the-background",
+     "label": "Cries out on patrol in the background",
+     "group": "Calling",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "fcf06ee695b8@32",
+       "routine": "fleech",
+       "word": 0,
+       "effect": "fleech/0",
+       "left": 20,
+       "right": 20,
+       "pitch": [
+        -127,
+        127
+       ],
+       "half": true
       }
      ]
     },

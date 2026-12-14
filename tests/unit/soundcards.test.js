@@ -574,6 +574,8 @@ const BACKGROUND = [
   "AE Greeter laughs", // Sfx.cpp:236
   "AE Slog snores", // Slog.cpp:3090
   "AE Slog snores-again", // Slog.cpp:3090
+  "AE Fleech crawls", // Fleech.cpp:2076
+  "AE Fleech cries-on-patrol", // Fleech.cpp:2076
   "AE Fleech snores-in", // Fleech.cpp:2076
   "AE Fleech snores-out", // Fleech.cpp:2076
   "AE Mudokon its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570

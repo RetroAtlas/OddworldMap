@@ -21,7 +21,7 @@ import {
 } from "../engine/voice.js";
 import { drawX, drawY, worldX, worldY } from "../model/geometry.js";
 import { cellAt } from "../model/model.js";
-import { UNPLAYED, soundless } from "../model/soundcards.js";
+import { UNPLAYED, effectsOf, soundless } from "../model/soundcards.js";
 import { soundId } from "../model/soundid.js";
 import { showing } from "../painter/artorder.js";
 import { buffer } from "../ui/audio.js";
@@ -126,7 +126,7 @@ export const stated = (game, types) => [
     Object.values(SOUNDS)
       .flatMap((held) => Object.values(held))
       .filter((s) => s.game === game && types.has(s.object))
-      .map((s) => s.effect),
+      .flatMap(effectsOf),
   ),
 ];
 

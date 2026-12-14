@@ -27,6 +27,9 @@ for (const g of GAMES) {
 }
 setMessages({ AO: json("public/messages_ao.json"), AE: json("public/messages_ae.json") });
 
+// the rows a statement's effect is one of
+const rowsOf = ({ effect }) => effect.roll ?? [effect];
+
 const stated = (g) =>
   Object.entries(SOUNDS).flatMap(([by, held]) =>
     Object.entries(held)
@@ -57,9 +60,17 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
         assert.ok(effect in calls[game].effects && soundId(effect)?.kind === "row", where);
         assert.ok(volume !== undefined && given(volume), where);
       } else {
-        // a call of a class's routine: its word's row of the class's table, the volume and the pitch it hands
-        // the routine, what its loads hold, and the two sides it is played at, a roll being one side for both
-        assert.ok(calls[game].classes[routine]?.[word] && effect === `${routine}/${word}`, where);
+        // a call of a class's routine: its word's row of the class's table, or the rows from it on that the
+        // routine rolls among, the volume and the pitch it hands the routine, what its loads hold, and the
+        // two sides it is played at, a roll being one side for both
+        const among = typeof effect !== "string";
+        const rows = among ? effect.roll : [effect];
+        assert.ok(!among || (Object.keys(effect).length === 1 && rows.length > 1), where);
+        for (const [k, id] of rows.entries())
+          assert.ok(
+            calls[game].classes[routine]?.[word + k] && id === `${routine}/${word + k}`,
+            where,
+          );
         const { volume: loud, pitch: to, ...other } = handed ?? { volume: 0 };
         assert.ok(isDeepStrictEqual(other, {}) && given(loud) && given(to), where);
         assert.ok(loud !== undefined || to !== undefined, where);
@@ -116,7 +127,7 @@ const SOUNDING = {
     Slig: 238,
     Slog: 33,
     CrawlingSlig: 23,
-    Fleech: 99,
+    Fleech: 189,
     ZzzSpawner: 7,
     Paramite: 48,
     Slurg: 122,
@@ -259,7 +270,7 @@ test("soundcalls: a shipped record's asking of a call handed its object's scale 
             const silent = r.scale < 1 && !own.some((s) => s.half);
             for (let T = 1; T <= SPAN; T++)
               for (const shot of resolveSounds(r, sheets[g], T)?.shots ?? [])
-                if (own.some((s) => s.effect === shot.effect))
+                if (own.some((s) => rowsOf(s).includes(shot.effect)))
                   assert.deepEqual(
                     [shot.half ?? false, silent],
                     [r.scale < 1, false],
@@ -279,8 +290,8 @@ test("soundcalls: a shipped record's asking of a call handed its object's scale 
     "AO Slog at 1": 14,
     "AE Slog at 1": 30,
     "AE Slog at 0.5": 3,
-    "AE Fleech at 1": 93,
-    "AE Fleech at 0.5": 6,
+    "AE Fleech at 1": 164,
+    "AE Fleech at 0.5": 25,
     "AO Paramite at 1": 23,
     "AE Paramite at 1": 48,
     "AO Scrab at 1": 27,
@@ -324,14 +335,14 @@ const gives = (held, v) => {
   const under = high - low < 256 ? 0 : high - low;
   return Number.isInteger(v) && v >= low - under && v <= high;
 };
-// whether an asking is one a statement makes, a pitch it leaves out being the brain's to give and sides
-// it states as a roll one side for both
+// whether an asking is one a statement makes, an effect it states as a roll being one of its rows, a
+// pitch it leaves out the brain's to give and sides it states as a roll one side for both
 const sided = (s, [left, right]) =>
   Array.isArray(s.left)
     ? left === right && gives(s.left, left)
     : isDeepStrictEqual([left, right], [s.left, s.right]);
 const makes = (s, shot) =>
-  s.effect === shot.effect &&
+  rowsOf(s).includes(shot.effect) &&
   (s.half ?? false) === (shot.half ?? false) &&
   (s.left === undefined
     ? gives(s.volume, shot.volume)

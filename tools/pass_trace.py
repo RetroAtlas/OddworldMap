@@ -42,9 +42,9 @@ SWARMS = (("E1", 1, 44, "E1SNDFX", 20), ("D7", 11, 113, "D2ENDER", 20))
 SCREENS = (("AO", "R1", 15, 3, "R1P15C01", 60), ("AE", "MI", 1, 19, "MIP01C09", 100))
 # the sounds that can be heard
 HEARD = ("Chisel", "Clean1", "Clean2", "GreenTick", "HintFly", "LCDScreen", "MenuNavigation", "RedTick",
-         "SlurgStop", "ZPop", "fleech/3", "fleech/4", "paramite/4", "scrab/0", "scrab/6", "scrab/8", "sligmove/1",
-         "sligmove/2", "sligmove/4", "sligmove/5", "sligspeak/0", "sligspeak/1", "sligspeak/2", "sligspeak/3",
-         "slog/10", "slog/11")
+         "SlurgStop", "ZPop", "fleech/0", "fleech/14", "fleech/15", "fleech/16", "fleech/3", "fleech/4", "paramite/4",
+         "scrab/0", "scrab/6", "scrab/8", "sligmove/1", "sligmove/2", "sligmove/4", "sligmove/5", "sligspeak/0",
+         "sligspeak/1", "sligspeak/2", "sligspeak/3", "slog/10", "slog/11")
 # an asking: its game, its sound, a bank and its volume; the hum where a bank plays another body or other words
 OWN = (("AO", "HintFly", "MLSNDFX", 30), ("AO", "HintFly", "D1SNDFX", 30))
 LAWS = (("AE", "RedTick", "MINES", 35), ("AO", "RedTick", "RFSNDFX", 35))        # one asking under each game's law
@@ -69,6 +69,10 @@ SIDED = (("AO", "sligmove/2", "RFSNDFX", (60, 60), False), ("AO", "sligmove/1", 
          ("AE", "sligmove/4", "BONEWERK", (40, 40), True), ("AE", "sligmove/5", "MINES", (40, 40), True),
          ("AE", "fleech/3", "NECRUM", (35, 35), False), ("AE", "fleech/4", "PARVAULT", (35, 35), False),
          ("AE", "fleech/3", "SCRVAULT", (23, 23), True), ("AE", "fleech/4", "SVENDER", (23, 23), True),
+         ("AE", "fleech/0", "NECRUM", (30, 30), False, -127), ("AE", "fleech/0", "SCRVAULT", (20, 20), True, -127),
+         ("AE", "fleech/14", "PARVAULT", (60, 60), False, -127), ("AE", "fleech/14", "SCRVAULT", (40, 40), True, -127),
+         ("AE", "fleech/15", "PVENDER", (60, 60), False, -127), ("AE", "fleech/15", "SCRVAULT", (40, 40), True, -127),
+         ("AE", "fleech/16", "SVENDER", (60, 60), False, -127), ("AE", "fleech/16", "SCRVAULT", (40, 40), True, -127),
          ("AO", "slog/10", "RFSNDFX", (70, 70), False), ("AO", "slog/11", "E1SNDFX", (70, 70), False),
          ("AE", "slog/10", "BONEWERK", (70, 70), False), ("AE", "slog/11", "BREWERY", (70, 70), False),
          ("AE", "slog/10", "MINES", (70, 70), True, 1524), ("AE", "slog/11", "MINES", (70, 70), True, 1524),

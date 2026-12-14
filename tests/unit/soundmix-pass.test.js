@@ -195,10 +195,11 @@ test("soundmix: an asking at two sides is voiced by the player at two sides, in 
   const low = (held) => [held].flat()[0];
   const said = ({ game, effect, left, right, half = false, pitch }) =>
     JSON.stringify([game, effect, [low(left), low(right)], half, low(pitch) || null]);
+  // a statement of an effect rolled among rows says each of them
   const stated = Object.values(STATED)
     .flatMap((held) => Object.values(held))
     .filter((s) => s.left !== undefined)
-    .map(said);
+    .flatMap((s) => (s.effect.roll ?? [s.effect]).map((effect) => said({ ...s, effect })));
   const rows = RUNS.sided.map(([game, effect, , [left, right], half, pitch]) =>
     said({ game, effect, left, right, half, pitch }),
   );
@@ -294,7 +295,7 @@ test("soundmix: the map plays no tone whose envelope moves before a key-off or w
   assert.equal(passAt(mixer(), newMemo(), 1, onGrid(POOL.RISING), [record]).started, 0);
 });
 
-test("soundmix: what records of a game's types ask for is what the brains and cycles state for them, each once", () => {
+test("soundmix: what records of a game's types ask for is what the brains and cycles state for them, each once, an effect stated as a roll among rows being each of its rows", () => {
   assert.deepEqual(stated("AO", new Set(["HintFly"])), ["HintFly"]);
   assert.deepEqual(stated("AO", new Set(["UXB", "Mine"])), ["GreenTick", "RedTick"]);
   assert.deepEqual(stated("AE", new Set(["UXB", "LCD", "MotionDetector", "HintFly"])), [
@@ -309,6 +310,15 @@ test("soundmix: what records of a game's types ask for is what the brains and cy
     "ZPop",
     "sligmove/2",
     "sligmove/1",
+  ]);
+  assert.deepEqual(stated("AE", new Set(["Fleech"])), [
+    "fleech/3",
+    "fleech/4",
+    "ZPop",
+    "fleech/14",
+    "fleech/15",
+    "fleech/16",
+    "fleech/0",
   ]);
   assert.deepEqual(stated("AO", new Set(["LCD", "Lever", "Door"])), []);
 });

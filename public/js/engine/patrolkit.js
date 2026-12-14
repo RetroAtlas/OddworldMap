@@ -37,20 +37,23 @@ export function play(st, rnd, effect, volume, low = 0, high = low) {
 // game's own call: the game and the record it is stated for, the routine the
 // call is made through, the effect's word, the rolls its code makes before the
 // call's own, and a volume and a pitch, each a number or the ends of a roll,
-// the pitch left out where it is the brain's own to give. A volume stated as a
-// roll is rolled here, ahead of the player's own roll, a call stated for an
-// object at half scale leaves its asking saying so, and one stated at two sides
-// leaves its asking the sides in place of a volume, sides stated as a roll
-// being one side for both, the brain's own to give
+// the pitch left out where it is the brain's own to give. An effect stated as
+// a roll among rows is rolled here, then a volume stated as a roll, ahead of
+// the player's own roll, a call stated for an object at half scale leaves its
+// asking saying so, and one stated at two sides leaves its asking the sides in
+// place of a volume, sides stated as a roll being one side for both, which the
+// brain gives as it is asked, after the effect's roll
 export function sound(st, rnd, stated, own, side) {
   const { effect, volume, left, right, pitch = own, half } = stated;
+  const row = effect.roll ? effect.roll[randomRange(st, rnd, 0, effect.roll.length - 1)] : effect;
   const loud = Array.isArray(volume) ? randomRange(st, rnd, ...volume) : volume;
-  play(st, rnd, effect, loud, ...[pitch].flat());
+  const one = Array.isArray(left) ? side() : null;
+  play(st, rnd, row, loud, ...[pitch].flat());
   const asked = st.sounds.at(-1);
   if (half) asked.half = true;
   if (left !== undefined) {
     delete asked.volume;
-    asked.sides = Array.isArray(left) ? [side, side] : [left, right];
+    asked.sides = one === null ? [left, right] : [one, one];
   }
 }
 

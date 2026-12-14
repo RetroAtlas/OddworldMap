@@ -2,15 +2,19 @@ import { tlvAt } from "./collide.js";
 import {
   BRAINS,
   MOTIONS,
+  SOUNDS,
   STARTS,
   floorOf,
   follow,
   grid,
   place,
+  randomRange,
   scaleOf,
   slamDoorBlocks,
+  sound,
   standOn,
   stopperBlocks,
+  voiced,
   wall,
 } from "./patrolkit.js";
 
@@ -22,6 +26,36 @@ function fleechToIdle(st) {
   st.cur = "Fleech_Idle";
   st.next = null;
   st.dice[st.seed2++ & 255];
+}
+
+// a Fleech's sounds, at the two sides its class's routine hands the player on its own screen
+const cried = (word, effect, side, half) => ({
+  game: "AE",
+  object: "Fleech",
+  routine: "fleech",
+  word,
+  effect,
+  left: side,
+  right: side,
+  pitch: [-127, 127],
+  ...(half && { half }),
+});
+const CRAWLS = { roll: ["fleech/14", "fleech/15", "fleech/16"] };
+SOUNDS.fleech = {
+  crawl: cried(14, CRAWLS, [60, 80]),
+  "crawl behind": cried(14, CRAWLS, [40, 53], true),
+  cry: cried(0, "fleech/0", 30),
+  "cry behind": cried(0, "fleech/0", 20, true),
+};
+// the routine rolls a crawl's volume after its row, and plays two thirds of a volume at half scale
+function cry(st, what) {
+  const behind = scaleOf(st) < 1;
+  const rnd = voiced(st);
+  const side = () => {
+    const loud = randomRange(st, rnd, ...SOUNDS.fleech[what].left);
+    return behind ? Math.trunc((2 * loud) / 3) : loud;
+  };
+  sound(st, rnd, SOUNDS.fleech[behind ? `${what} behind` : what], undefined, side);
 }
 
 STARTS.fleech = (st) => {
@@ -114,7 +148,9 @@ Object.assign(MOTIONS, {
       st.cur = "Fleech_Knockback";
     }
     place(st);
-    if (st.cur !== "Fleech_Crawl" || f !== 6) return;
+    if (st.cur !== "Fleech_Crawl") return;
+    if (f === 4) cry(st, "crawl");
+    if (f !== 6) return;
     if (st.next === "Fleech_Idle") st.cur = "Fleech_StopMidCrawlCycle";
     else if (st.next !== null) {
       st.cur = st.next;
@@ -125,7 +161,8 @@ Object.assign(MOTIONS, {
     const g = grid(st);
     if (last || wall(st, st.w.half ? 5 : 10, st.flip ? -g : g)) fleechToIdle(st);
   },
-  Fleech_PatrolCry(st, last) {
+  Fleech_PatrolCry(st, last, frame) {
+    if (frame === 0) cry(st, "cry");
     if (last) fleechToIdle(st);
   },
   Fleech_Knockback(st, last) {

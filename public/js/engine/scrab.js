@@ -147,9 +147,11 @@ function cry(st, what) {
   const behind = scaleOf(st) < 1;
   const stated = SOUNDS.scrab[`${st.w.game} ${what}${behind ? " behind" : ""}`];
   const rnd = voiced(st);
-  const { volume } = stated.given;
-  const loud = volume ? randomRange(st, rnd, ...volume) : 0;
-  sound(st, rnd, stated, undefined, behind ? loud >> 1 : loud);
+  const side = () => {
+    const loud = randomRange(st, rnd, ...stated.given.volume);
+    return behind ? loud >> 1 : loud;
+  };
+  sound(st, rnd, stated, undefined, side);
 }
 
 STARTS.scrab = (st) => {

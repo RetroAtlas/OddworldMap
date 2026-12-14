@@ -52,12 +52,33 @@ test("sound: a call stated at two sides leaves its asking the sides and no volum
   const st = { tick: 5, sounds: [] };
   sound(st, null, { effect: "sligmove/2", left: 60, right: 55, pitch: 0 });
   sound(st, null, { effect: "sligmove/2", left: 0, right: 30, pitch: 0, half: true });
-  sound(st, null, { effect: "scrab/6", left: [40, 50], right: [40, 50], pitch: 0 }, undefined, 47);
+  const side = () => 47;
+  sound(
+    st,
+    null,
+    { effect: "scrab/6", left: [40, 50], right: [40, 50], pitch: 0 },
+    undefined,
+    side,
+  );
   assert.deepEqual(st.sounds, [
     { effect: "sligmove/2", tick: 5, pitch: null, sides: [60, 55] },
     { effect: "sligmove/2", tick: 5, pitch: null, half: true, sides: [0, 30] },
     { effect: "scrab/6", tick: 5, pitch: null, sides: [47, 47] },
   ]);
+});
+
+test("sound: an effect stated as a roll among rows is rolled first, then a volume stated as a roll or the side its brain is asked for, then the player's pitch", () => {
+  const st = { tick: 2, seed: 0, sounds: [], dice: [4, 30, 100, 5, 9, 0] };
+  const rnd = () => st.dice[st.seed++];
+  const rows = { roll: ["fleech/14", "fleech/15", "fleech/16"] };
+  const sided = { effect: rows, left: [60, 80], right: [60, 80], pitch: [-127, 127] };
+  sound(st, rnd, sided, undefined, () => 60 + (rnd() % 21));
+  sound(st, rnd, { effect: { roll: ["Bat1", "Bat2"] }, volume: [20, 26], pitch: 0 });
+  assert.deepEqual(st.sounds, [
+    { effect: "fleech/15", tick: 2, pitch: -27, sides: [69, 69] },
+    { effect: "Bat2", tick: 2, volume: 22, pitch: null },
+  ]);
+  assert.equal(st.seed, 5);
 });
 
 const trail = (r, set, from, to, step = 1) => {
@@ -493,6 +514,62 @@ test("patrol: an awake fleech turns on the spot, cries, and crawls within its ra
     `${Math.min(...xs)}..${Math.max(...xs)}`,
   );
   assert.ok(new Set(xs).size > 10, "it does wander");
+});
+
+// a fleech on a floor to as far as is given, with a wall where one is
+const crawler = ({ range = 0, half = false, floor = 1000, wall = 0 } = {}) => {
+  const lines = [[0, 100, floor, 100, half ? 4 : 0]];
+  if (wall) lines.push([wall, 40, wall, 100, half ? 5 : 1]);
+  const p = { goesToSleep: false, increaser: 4, range };
+  return walker(
+    "Fleech_Idle",
+    "fleech",
+    p,
+    world("AE", lines, [], { x: 500, y: 90 }, half),
+    500,
+    100,
+  );
+};
+// sevens, which start no turn and no cry, but for the dice given by their places
+const sevens = (at = {}) => ({
+  anims: PATROL_ANIMS,
+  dice: Object.assign(new Array(256).fill(7), at),
+});
+// a crawl set off at tick 3 for a far target, whose loops find frame 4 at ticks 8, 15 and 22
+const FAR = { 0: 2, 1: 45, 2: 200, 3: 9, 4: 250, 5: 40 };
+
+test("patrol: a fleech sounds a crawl on the update that finds its crawl on frame 4, once a loop, its row rolled among three, then one roll about the row's volume for both sides, then the player's pitch, and at half scale two thirds of the volume, cut whole, each asking saying so", () => {
+  assert.equal(
+    cries(crawler({ range: 300 }), sevens(FAR), 22, "fleech"),
+    "8:16:63/63@73 15:14:79/79@-87 22:15:67/67@-120",
+  );
+  assert.equal(
+    cries(crawler({ range: 300, half: true }), sevens(FAR), 22, "fleech"),
+    "8:16:42/42@73h 15:14:52/52@-87h 22:15:44/44@-120h",
+  );
+});
+
+test("patrol: a fleech sounds no crawl on an update that stops it, at a wall its probe meets ahead of the stride or at its floor's end under the stride", () => {
+  const stands = (r, at) => resolveRecord(r, sevens(FAR), at).name === "Fleech_Idle";
+  // the stride of frame 4 carries it from 516.88 to 519.46
+  const on = crawler({ range: 300, floor: 520 });
+  assert.equal(cries(on, sevens(FAR), 8, "fleech"), "8:16:63/63@73");
+  assert.ok(!stands(on, 8) && stands(on, 9));
+  for (const stopped of [{ floor: 518 }, { wall: 540 }]) {
+    const r = crawler({ range: 300, ...stopped });
+    assert.equal(cries(r, sevens(FAR), 22, "fleech"), "", JSON.stringify(stopped));
+    assert.ok(!stands(r, 7) && stands(r, 8), JSON.stringify(stopped));
+  }
+});
+
+test("patrol: a fleech cries on every update that finds its cry on frame 0, the two its first frame stands and, ahead of them, the update that starts it where the idle it replaces stood on its own first frame, each at a pitch rolled anew, a cry started on the idle's last frame is cut at once and never sounds, and one at half scale cries at two thirds of the row's volume", () => {
+  // the cry's roll of tick T reads the dice at 2T - 2, and the idle stands on frame T - 2 of its nine
+  const started = (T, half) =>
+    cries(crawler({ half }), sevens({ 0: 10, 1: 20, 2: 30, [2 * T - 2]: 64 }), T + 8, "fleech");
+  assert.equal(started(5), "6:0:30/30@-117 7:0:30/30@-107");
+  assert.equal(started(11), "11:0:30/30@-117 12:0:30/30@-107 13:0:30/30@-97");
+  assert.equal(started(10), "");
+  assert.equal(started(5, true), "6:0:20/20@-117h 7:0:20/20@-107h");
 });
 
 test("patrol: an Oddysee slig whose bounds sit on two screens crosses the gap between them and comes back", () => {
