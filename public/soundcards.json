@@ -20657,6 +20657,7 @@
      "id": "says-heh",
      "label": "Chuckles",
      "group": "Speaking",
+     "map": true,
      "calls": [
       {
        "call": "47f241a1f6d6@224",
@@ -20675,6 +20676,7 @@
      "id": "laughs",
      "label": "Laughs",
      "group": "Speaking",
+     "map": true,
      "calls": [
       {
        "call": "47f241a1f6d6@224",

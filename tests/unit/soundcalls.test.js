@@ -141,6 +141,7 @@ const SOUNDING = {
     Slurg: 122,
     Scrab: 35,
     Greeter: 21,
+    Glukkon: 6,
   },
 };
 

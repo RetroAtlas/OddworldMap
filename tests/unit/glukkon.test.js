@@ -1,15 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resolveRecord } from "../../public/js/engine/motion.js";
+import { resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
 import { ROAMER_ANIMS, tlv, walker, world } from "./creatures.js";
 
 // forties never roll under five, so no word breaks a walk
 const set = { anims: ROAMER_ANIMS, dice: new Array(256).fill(40) };
-const bounds = [
-  tlv("ScrabLeftBound", 100, 76, 124, 100),
-  tlv("ScrabRightBound", 400, 76, 424, 100),
-];
-const glukkon = (x, flip = false, half = false) => {
+const glukkon = (x, flip = false, half = false, right = 400) => {
+  const bounds = [
+    tlv("ScrabLeftBound", 100, 76, 124, 100),
+    tlv("ScrabRightBound", right, 76, right + 24, 100),
+  ];
   const w = world("AE", [[0, 100, 1000, 100, half ? 4 : 0]], bounds, { x, y: 90 }, half);
   return walker(
     "Glukkon_Normal_Idle",
@@ -22,6 +22,12 @@ const glukkon = (x, flip = false, half = false) => {
   );
 };
 const xs = (r, ...ticks) => ticks.map((t) => resolveRecord(r, set, t).x);
+const asked = (r, through) => {
+  const out = [];
+  for (let t = 1; t <= through; t++)
+    out.push(...(resolveSounds(r, set, t)?.shots ?? []).filter((shot) => shot.tick === t));
+  return out;
+};
 
 test("glukkon: its walk strides by the console's table and is snapped to the grid on its first and tenth frames, so a loop covers two grids", () => {
   const r = glukkon(312);
@@ -53,4 +59,16 @@ test("glukkon: it is snapped to the grid as it stands, from its first update on 
     ["Glukkon_Normal_EndSingleStep", "Glukkon_Normal_EndSingleStep", "Glukkon_Normal_Speak1"],
   );
   assert.deepEqual(xs(r, 31, 33, 34), [387.0037536621094, 387.0037536621094, 387]);
+});
+
+test("glukkon: it says the word its frame count's parity picked on the update that finds the word's motion on its third frame, its chuckle or its laugh, at its row's own volume whatever its scale", () => {
+  const word = (effect, tick) => [{ effect, tick, volume: 127, pitch: null }];
+  assert.deepEqual(asked(glukkon(312), 60), word("glukspeak/5", 37));
+  assert.deepEqual(asked(glukkon(312, false, false, 401), 60), word("glukspeak/7", 37));
+  assert.deepEqual(asked(glukkon(370, false, true), 60), word("glukspeak/5", 28));
+  assert.deepEqual(asked(glukkon(370, false, true, 401), 60), word("glukspeak/7", 28));
+  assert.deepEqual(
+    [34, 37].map((t) => resolveRecord(glukkon(312, false, false, 401), set, t).name),
+    ["Glukkon_Normal_LongLaugh", "Glukkon_Normal_LongLaugh"],
+  );
 });

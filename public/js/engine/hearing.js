@@ -12,6 +12,8 @@ const TESTS = {
   "fleech/14": onItsScreen,
   "fleech/15": onItsScreen,
   "fleech/16": onItsScreen,
+  "glukspeak/5": onItsScreen,
+  "glukspeak/7": onItsScreen,
   "paramite/4": onItsScreen,
   "scrab/0": onItsScreen,
   "scrab/6": onItsScreen,

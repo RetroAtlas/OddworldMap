@@ -2,6 +2,7 @@ import { onEndOfLine, snapX, tlvAt } from "./collide.js";
 import {
   BRAINS,
   MOTIONS,
+  SOUNDS,
   STARTS,
   enemyStopper,
   follow,
@@ -11,7 +12,9 @@ import {
   randomRange,
   scaleOf,
   slamDoorBlocks,
+  sound,
   standOn,
+  voiced,
   wall,
 } from "./patrolkit.js";
 
@@ -24,6 +27,19 @@ const GLUKKON_WALK = fp16([
 ]);
 const glukAnim = (st, name) => `Glukkon_${st.p.type}_${name}`;
 const GLUKKON_STOPS = ["Idle", "Turn", "Speak1", "LongLaugh"];
+
+// a Glukkon's word, at the volume its speech routine hands the player, its row's own
+const said = (word) => ({
+  game: "AE",
+  object: "Glukkon",
+  routine: "glukspeak",
+  word,
+  effect: `glukspeak/${word}`,
+  volume: 127,
+  pitch: 0,
+  reads: { "bu[arg0+0x1ea]": word },
+});
+SOUNDS.glukkon = { heh: said(5), laugh: said(7) };
 
 function glukkonBlocked(st) {
   const g = grid(st);
@@ -192,10 +208,12 @@ for (const type of ["Normal", "Aslik", "Dripik", "Phleg"]) {
         st.cur = n("Idle");
       }
     },
-    [n("Speak1")](st, last) {
+    [n("Speak1")](st, last, frame) {
+      if (frame === 2) sound(st, voiced(st), SOUNDS.glukkon.heh);
       if (last) glukkonInput(st);
     },
-    [n("LongLaugh")](st, last) {
+    [n("LongLaugh")](st, last, frame) {
+      if (frame === 2) sound(st, voiced(st), SOUNDS.glukkon.laugh);
       if (last) glukkonInput(st);
     },
   });

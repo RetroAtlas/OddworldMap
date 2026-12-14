@@ -52,7 +52,8 @@ const EXODDUS_INDEX = "/sounds_ae.json",
     "/sounds/ae/d91988ca3ccd.vb",
     "/sounds/ae/d14b14e704ee.vb",
     "/sounds/ae/34a2ada89c28.vb",
-  ];
+  ],
+  EXODDUS_CHUCKLES = ["/sounds/ae/4a8c320e9740.vb", "/sounds/ae/b99d531e4aaa.vb"];
 // the Displays and the hazards, a UXB among them
 const TICKING = { screen: true, hazard: true };
 // a spot of the map clear of the swarm, which a pointer resting on it would set chanting
@@ -288,6 +289,7 @@ test("a path that carries a section asks for its level's ender's bank's file and
       ...EXODDUS_SLEEPS,
       ...EXODDUS_STEPS,
       ...EXODDUS_WORDS,
+      ...EXODDUS_CHUCKLES,
       RED_TICK,
     ]);
   await page.evaluate(() => {
@@ -302,6 +304,7 @@ test("a path that carries a section asks for its level's ender's bank's file and
       ...EXODDUS_SLEEPS,
       ...EXODDUS_STEPS,
       ...EXODDUS_WORDS,
+      ...EXODDUS_CHUCKLES,
       RED_TICK,
       CAMPS_BANK,
       ...CAMPS_STROKES,
