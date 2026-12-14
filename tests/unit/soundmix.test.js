@@ -777,6 +777,18 @@ test("soundmix: a Scrab's steps, its howl and its shriek are heard on its own sc
   );
 });
 
+test("soundmix: a Greeter's words are heard on its own screen at the two sides the Slig's speech routine plays them at, each Greeter of a screen's once, and one in the background's at two thirds of them", () => {
+  const words = (...of) => routed("sligspeak", [0, 1, 2, 3], ...of);
+  // FeeCo Depot's two of a screen and one that laughs, then the Brewery's two in the background
+  const depot = shipped("AE", "FD", 2);
+  assert.equal(words(depot, "FDP02C17", 113), "98:2:100/100@700 113:1:100/100@700");
+  assert.equal(words(depot, "FDP02C16", 183), "183:3:100/100@700");
+  assert.equal(
+    words(shipped("AE", "BR", 19), "BRP19C04", 149),
+    "136:0:66/66@700h 149:1:66/66@700h",
+  );
+});
+
 test("soundmix: a sleeping Slog's snore is heard on its own screen at the two sides its routine plays it at, on the frame counter's multiples of sixty and again twenty frames on, a sleeper in the background's at the pitch its routine raises it to", () => {
   const snores = (...of) => routed("slog", [10, 11], ...of);
   // the Stockyards' one of a screen and the Brewery's one, then three in the background of a screen

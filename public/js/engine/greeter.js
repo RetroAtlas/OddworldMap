@@ -1,10 +1,42 @@
 import { onEndOfLine, tlvAt } from "./collide.js";
-import { BRAINS, SPAWN_FRAME, STARTS, randomRange, scaleOf, standOn, wall } from "./patrolkit.js";
+import {
+  BRAINS,
+  SOUNDS,
+  SPAWN_FRAME,
+  STARTS,
+  randomRange,
+  scaleOf,
+  sound,
+  standOn,
+  voiced,
+  wall,
+} from "./patrolkit.js";
 
 // ---- Greeter: rolls its beat at three units a tick, turns at bounds, stopper,
 // walls and edges, stops to speak, and sweeps its laser across its path. The
 // body, the flare and the laser are three records running one brain.
 const GREETER_SWEEP = 75;
+
+// a Greeter's words, at the two sides the Slig's speech routine hands the player on its own screen
+const said = (word, side, half) => ({
+  game: "AE",
+  object: "Greeter",
+  routine: "sligspeak",
+  word,
+  given: { volume: 100, pitch: 700 },
+  effect: `sligspeak/${word}`,
+  left: side,
+  right: side,
+  pitch: 700,
+  ...(word > 0 && { reads: { "w[0x8007e3f8]": word } }),
+  ...(half && { half }),
+});
+SOUNDS.greeter = Object.fromEntries(
+  [0, 1, 2, 3].flatMap((word) => [
+    [`${word}`, said(word, 100)],
+    [`${word} behind`, said(word, 66, true)],
+  ]),
+);
 
 STARTS.greeter = (st, r) => {
   standOn(st, st.w.spawn.x, st.w.spawn.y, 24);
@@ -36,6 +68,8 @@ BRAINS.greeter = (st, now, rnd) => {
       st.state = "speak";
       st.velx = 0;
       st.body = "Greeter_Speak";
+      if (st.part === "body")
+        sound(st, voiced(st), SOUNDS.greeter[`${now & 3}${s < 1 ? " behind" : ""}`]);
     }
   } else if (st.state === "speak") {
     if (st.m.last) {

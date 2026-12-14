@@ -45,7 +45,7 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
     for (const [name, s] of Object.entries(held)) {
       const where = `${by} ${name}`;
       const { game, object, routine, effect, before = [], volume, pitch, half = true, ...more } = s;
-      const { word, left, right, given: handed, ...rest } = more;
+      const { word, left, right, given: handed, reads = {}, ...rest } = more;
       assert.deepEqual([rest, half], [{}, true], where);
       assert.ok(GAMES.includes(game), where);
       assert.ok(
@@ -58,11 +58,12 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
         assert.ok(volume !== undefined && given(volume), where);
       } else {
         // a call of a class's routine: its word's row of the class's table, the volume and the pitch it hands
-        // the routine, and the two sides it is played at, a roll being one side for both
+        // the routine, what its loads hold, and the two sides it is played at, a roll being one side for both
         assert.ok(calls[game].classes[routine]?.[word] && effect === `${routine}/${word}`, where);
         const { volume: loud, pitch: to, ...other } = handed ?? { volume: 0 };
         assert.ok(isDeepStrictEqual(other, {}) && given(loud) && given(to), where);
         assert.ok(loud !== undefined || to !== undefined, where);
+        assert.ok(Object.values(reads).every(Number.isInteger), where);
         const rolled = ends(left) && isDeepStrictEqual(left, right);
         assert.ok(([left, right].every(Number.isInteger) || rolled) && volume === undefined, where);
       }
@@ -120,6 +121,7 @@ const SOUNDING = {
     Paramite: 48,
     Slurg: 122,
     Scrab: 35,
+    Greeter: 21,
   },
 };
 
@@ -285,6 +287,8 @@ test("soundcalls: a shipped record's asking of a call handed its object's scale 
     "AO Scrab at 0.5": 1,
     "AE Scrab at 1": 30,
     "AE Scrab at 0.5": 5,
+    "AE Greeter at 1": 57,
+    "AE Greeter at 0.5": 6,
   });
 });
 

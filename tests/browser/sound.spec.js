@@ -45,7 +45,13 @@ const EXODDUS_INDEX = "/sounds_ae.json",
     "/sounds/ae/d352169d86a8.vb",
     "/sounds/ae/6af48d4205f1.vb",
   ],
-  EXODDUS_STEPS = ["/sounds/ae/7a41749c0bcc.vb", "/sounds/ae/80679c47f01e.vb"];
+  EXODDUS_STEPS = ["/sounds/ae/7a41749c0bcc.vb", "/sounds/ae/80679c47f01e.vb"],
+  EXODDUS_WORDS = [
+    "/sounds/ae/f7f8c6254e6f.vb",
+    "/sounds/ae/d91988ca3ccd.vb",
+    "/sounds/ae/d14b14e704ee.vb",
+    "/sounds/ae/34a2ada89c28.vb",
+  ];
 // the Displays and the hazards, a UXB among them
 const TICKING = { screen: true, hazard: true };
 // a spot of the map clear of the swarm, which a pointer resting on it would set chanting
@@ -275,7 +281,14 @@ test("a path that carries a section asks for its level's ender's bank's file and
   await opened(page, "/#AE/BA/11", ENDER);
   await expect
     .poll(() => asked, POLL)
-    .toEqual([EXODDUS_INDEX, ENDER_BANK, ...EXODDUS_SLEEPS, ...EXODDUS_STEPS, RED_TICK]);
+    .toEqual([
+      EXODDUS_INDEX,
+      ENDER_BANK,
+      ...EXODDUS_SLEEPS,
+      ...EXODDUS_STEPS,
+      ...EXODDUS_WORDS,
+      RED_TICK,
+    ]);
   await page.evaluate(() => {
     location.hash = "#AE/BA/5";
   });
@@ -287,6 +300,7 @@ test("a path that carries a section asks for its level's ender's bank's file and
       ENDER_BANK,
       ...EXODDUS_SLEEPS,
       ...EXODDUS_STEPS,
+      ...EXODDUS_WORDS,
       RED_TICK,
       CAMPS_BANK,
       ...CAMPS_STROKES,

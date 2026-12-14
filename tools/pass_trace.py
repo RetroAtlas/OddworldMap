@@ -43,7 +43,8 @@ SCREENS = (("AO", "R1", 15, 3, "R1P15C01", 60), ("AE", "MI", 1, 19, "MIP01C09", 
 # the sounds that can be heard
 HEARD = ("Chisel", "Clean1", "Clean2", "GreenTick", "HintFly", "LCDScreen", "MenuNavigation", "RedTick",
          "SlurgStop", "ZPop", "fleech/3", "fleech/4", "paramite/4", "scrab/0", "scrab/6", "scrab/8", "sligmove/1",
-         "sligmove/2", "sligmove/4", "sligmove/5", "slog/10", "slog/11")
+         "sligmove/2", "sligmove/4", "sligmove/5", "sligspeak/0", "sligspeak/1", "sligspeak/2", "sligspeak/3",
+         "slog/10", "slog/11")
 # an asking: its game, its sound, a bank and its volume; the hum where a bank plays another body or other words
 OWN = (("AO", "HintFly", "MLSNDFX", 30), ("AO", "HintFly", "D1SNDFX", 30))
 LAWS = (("AE", "RedTick", "MINES", 35), ("AO", "RedTick", "RFSNDFX", 35))        # one asking under each game's law
@@ -78,11 +79,18 @@ SIDED = (("AO", "sligmove/2", "RFSNDFX", (60, 60), False), ("AO", "sligmove/1", 
          ("AO", "scrab/8", "D2ENDER", (110, 110), False, -1600), ("AO", "scrab/8", "D2SNDFX", (55, 55), True, -1600),
          ("AE", "scrab/6", "SCRVAULT", (40, 40), False, -511), ("AE", "scrab/6", "SVENDER", (20, 20), True, -511),
          ("AE", "scrab/8", "SVENDER", (110, 110), False, -1600), ("AE", "scrab/8", "SCRVAULT", (55, 55), True, -1600),
-         ("AE", "scrab/0", "SCRVAULT", (55, 55), False), ("AE", "scrab/0", "SVENDER", (27, 27), True))
+         ("AE", "scrab/0", "SCRVAULT", (55, 55), False), ("AE", "scrab/0", "SVENDER", (27, 27), True),
+         ("AE", "sligspeak/0", "NECRUM", (100, 100), False, 700),
+         ("AE", "sligspeak/1", "FEECO", (100, 100), False, 700),
+         ("AE", "sligspeak/2", "BAENDER", (100, 100), False, 700),
+         ("AE", "sligspeak/3", "BREWERY", (100, 100), False, 700),
+         ("AE", "sligspeak/0", "BREWERY", (66, 66), True, 700), ("AE", "sligspeak/1", "BREWERY", (66, 66), True, 700),
+         ("AE", "sligspeak/2", "BREWERY", (66, 66), True, 700), ("AE", "sligspeak/3", "BREWERY", (66, 66), True, 700))
 # what is asked at two sides in front alone: Oddysee's Slog's routine and its Paramite's read no scale
 FRONT_ALONE = {("AO", "slog/10"), ("AO", "slog/11"), ("AO", "paramite/4")}
-# what can be heard that a game's map never asks for: Oddysee's patrol never shrieks
-UNASKED = {("AO", "scrab/0")}
+# what can be heard that a game's map never asks for: Oddysee's patrol never shrieks, and it has no Greeter
+UNASKED = {("AO", "scrab/0"), ("AO", "sligspeak/0"), ("AO", "sligspeak/1"), ("AO", "sligspeak/2"),
+           ("AO", "sligspeak/3")}
 # askings of what ticks made for an object at half scale, and whether each game's call lowers them
 HALVED = ((("AE", "MenuNavigation", "BWENDER", 0), True), (("AE", "RedTick", "BAENDER", 35), True),
           (("AO", "MenuNavigation", "E2SNDFX", 0), True), (("AO", "RedTick", "RFSNDFX", 35), False),

@@ -568,6 +568,10 @@ const BACKGROUND = [
   "AE Slig turns", // Sfx.cpp:236
   "AE Slig snores-in", // Sfx.cpp:236
   "AE Slig snores-out", // Sfx.cpp:236
+  "AE Greeter says-hi", // Sfx.cpp:236
+  "AE Greeter says-here-boy", // Sfx.cpp:236
+  "AE Greeter says-get-him", // Sfx.cpp:236
+  "AE Greeter laughs", // Sfx.cpp:236
   "AE Slog snores", // Slog.cpp:3090
   "AE Slog snores-again", // Slog.cpp:3090
   "AE Fleech snores-in", // Fleech.cpp:2076
@@ -777,6 +781,12 @@ const SAID_AT = {
   "AE CrawlingSlig cries-help": ["0e1ec0e363b9@628 10"],
   "AE Mudokon greets-sadly": ["c41b2b4505d4@596 20"],
   "AE Mudokon greets-wired": ["c41b2b4505d4@596 19"],
+  "AE Greeter says-hi": ["ec4d432544ad@144 0"],
+  "AE Greeter says-hi-in-the-background": ["ec4d432544ad@144 0"],
+  "AE Greeter says-here-boy": ["ec4d432544ad@144 1"],
+  "AE Greeter says-here-boy-in-the-background": ["ec4d432544ad@144 1"],
+  "AE Greeter says-get-him": ["ec4d432544ad@144 2"],
+  "AE Greeter says-get-him-in-the-background": ["ec4d432544ad@144 2"],
   "AE FlyingSlig says-freeze": ["000a9fd02553@68 8"],
   "AE FlyingSlig says-freeze-and-waits": ["02b8b6047f58@364 8"],
   "AE FlyingSlig cries-help-panicking": ["02b8b6047f58@364 10"],

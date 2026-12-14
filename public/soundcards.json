@@ -20992,6 +20992,10 @@
      "id": "says-hi",
      "label": "Says “Hi”",
      "group": "Speaking",
+     "record": {
+      "scale": 0
+     },
+     "map": true,
      "calls": [
       {
        "call": "ec4d432544ad@144",
@@ -21005,6 +21009,31 @@
        "left": 100,
        "right": 100,
        "pitch": 700
+      }
+     ]
+    },
+    {
+     "id": "says-hi-in-the-background",
+     "label": "Says “Hi” in the background",
+     "group": "Speaking",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "ec4d432544ad@144",
+       "routine": "sligspeak",
+       "word": 0,
+       "given": {
+        "volume": 100,
+        "pitch": 700
+       },
+       "effect": "sligspeak/0",
+       "left": 66,
+       "right": 66,
+       "pitch": 700,
+       "half": true
       }
      ]
     },
@@ -21032,6 +21061,10 @@
      "id": "says-here-boy",
      "label": "Says “Here boy”",
      "group": "Speaking",
+     "record": {
+      "scale": 0
+     },
+     "map": true,
      "calls": [
       {
        "call": "ec4d432544ad@144",
@@ -21052,9 +21085,41 @@
      ]
     },
     {
+     "id": "says-here-boy-in-the-background",
+     "label": "Says “Here boy” in the background",
+     "group": "Speaking",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "ec4d432544ad@144",
+       "routine": "sligspeak",
+       "word": 1,
+       "given": {
+        "volume": 100,
+        "pitch": 700
+       },
+       "effect": "sligspeak/1",
+       "left": 66,
+       "right": 66,
+       "pitch": 700,
+       "reads": {
+        "w[0x8007e3f8]": 1
+       },
+       "half": true
+      }
+     ]
+    },
+    {
      "id": "says-get-him",
      "label": "Says “Get him”",
      "group": "Speaking",
+     "record": {
+      "scale": 0
+     },
+     "map": true,
      "calls": [
       {
        "call": "ec4d432544ad@144",
@@ -21071,6 +21136,89 @@
        "reads": {
         "w[0x8007e3f8]": 2
        }
+      }
+     ]
+    },
+    {
+     "id": "says-get-him-in-the-background",
+     "label": "Says “Get him” in the background",
+     "group": "Speaking",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "ec4d432544ad@144",
+       "routine": "sligspeak",
+       "word": 2,
+       "given": {
+        "volume": 100,
+        "pitch": 700
+       },
+       "effect": "sligspeak/2",
+       "left": 66,
+       "right": 66,
+       "pitch": 700,
+       "reads": {
+        "w[0x8007e3f8]": 2
+       },
+       "half": true
+      }
+     ]
+    },
+    {
+     "id": "laughs",
+     "label": "Laughs",
+     "group": "Speaking",
+     "record": {
+      "scale": 0
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "ec4d432544ad@144",
+       "routine": "sligspeak",
+       "word": 3,
+       "given": {
+        "volume": 100,
+        "pitch": 700
+       },
+       "effect": "sligspeak/3",
+       "left": 100,
+       "right": 100,
+       "pitch": 700,
+       "reads": {
+        "w[0x8007e3f8]": 3
+       }
+      }
+     ]
+    },
+    {
+     "id": "laughs-in-the-background",
+     "label": "Laughs in the background",
+     "group": "Speaking",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "ec4d432544ad@144",
+       "routine": "sligspeak",
+       "word": 3,
+       "given": {
+        "volume": 100,
+        "pitch": 700
+       },
+       "effect": "sligspeak/3",
+       "left": 66,
+       "right": 66,
+       "pitch": 700,
+       "reads": {
+        "w[0x8007e3f8]": 3
+       },
+       "half": true
       }
      ]
     }

@@ -3,6 +3,12 @@
   {
    "date": "2026-12-14",
    "tag": "new",
+   "title": "Greeters can be heard speaking",
+   "detail": "In Exoddus, with \"Sound effects\" on in Settings, a Greeter says a word each time it stops on its beat, \"Hi\", \"Here boy\" or \"Get him\", or laughs, on the screen you are looking at. The two in the background of the Brewery speak more quietly, as in the game, and a Greeter's card now lists its laugh as a sound of its own."
+  },
+  {
+   "date": "2026-12-14",
+   "tag": "new",
    "title": "Scrabs can be heard on patrol",
    "detail": "With \"Sound effects\" on in Settings, a Scrab's steps sound as it walks, runs and turns, in both games, on the screen you are looking at. It howls now and then at the end of its beat, twice over in Oddysee, and in Exoddus it shrieks on the way. A Scrab in the background sounds at half the volume, as in the game."
   },

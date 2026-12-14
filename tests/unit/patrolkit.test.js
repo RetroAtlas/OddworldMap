@@ -280,15 +280,16 @@ test("patrol: an Oddysee scrab rolls for the three mixed types alone, and probes
   assert.equal(turn.x.toFixed(2), "599.37");
 });
 
-// what a scrab asks for through so many ticks: each asking's tick, its class's word, its two sides and
-// its pitch, with an h where it is made for one at half scale
-const cries = (r, set, to) => {
+// what a record asks its class's routine for through so many ticks, a scrab's but where another's is
+// named: each asking's tick, its word, its two sides and its pitch, with an h where it is made for
+// one at half scale
+const cries = (r, set, to, routine = "scrab") => {
   const out = [];
   for (let T = 1; T <= to; T++)
     for (const s of resolveSounds(r, set, T)?.shots ?? []) {
       if (s.tick !== T) continue;
       const [of, word] = s.effect.split("/");
-      assert.equal(of, "scrab");
+      assert.equal(of, routine);
       out.push(`${T}:${word}:${s.sides.join("/")}@${s.pitch}${s.half ? "h" : ""}`);
     }
   return out.join(" ");
@@ -694,6 +695,28 @@ test("roam: a greeter rolls three units a tick, turns at bounds, stops to speak 
   const dl = resolveRecord(laser, set, 10).x - resolveRecord(laser, set, 9).x;
   assert.equal(dl, -3 + 2, "the body's stride plus the sweep's own");
   assert.equal(resolveRecord(laser, set, speak + 2), null, "hidden while it speaks");
+});
+
+test("roam: a greeter says the word its frame count's remainder by four names on the update its timer runs out on, at the two sides the Slig's speech routine plays it at and two thirds of them at half scale, its body alone asking", () => {
+  const bounds = [
+    tlv("ScrabLeftBound", 200, 76, 224, 100),
+    tlv("ScrabRightBound", 800, 76, 824, 100),
+  ];
+  const greeter = (part, half = false) => {
+    const w = world("AE", [[0, 100, 1000, 100, half ? 4 : 0]], bounds, { x: 500, y: 90 }, half);
+    return walker("Greeter_Moving", "greeter", { part, flip: false }, w, 500, 100, false);
+  };
+  const said = (...of) => cries(...of, 580, "sligspeak");
+  // zero dice: the timer runs out at frame counts of 1071, 1240, 1409 and 1578
+  assert.equal(
+    said(greeter("body"), roamSet(0)),
+    "71:3:100/100@700 240:0:100/100@700 409:1:100/100@700 578:2:100/100@700",
+  );
+  assert.equal(
+    said(greeter("body", true), roamSet(0)),
+    "71:3:66/66@700h 240:0:66/66@700h 409:1:66/66@700h 578:2:66/66@700h",
+  );
+  for (const part of ["flare", "laser"]) assert.equal(said(greeter(part), roamSet(0)), "", part);
 });
 
 test("roam: a bat hangs its while, takes off along its line and returns to its perch at the chain's end", () => {
