@@ -728,6 +728,19 @@ test("soundmix: a sleeping crawling Slig's snore is heard on its own screen at t
   );
 });
 
+test("soundmix: a Paramite's turn is heard on its own screen at the two sides and the pitch its routine plays it at, once a turn", () => {
+  const turns = (...of) => routed("paramite", [4], ...of);
+  // the Paramonian Temple's one of a screen, then three of a screen of Paramite Vault
+  assert.equal(
+    turns(shipped("AO", "F2", 4), "F2P04C04", 300),
+    "71:4:40/40@-520 148:4:40/40@-520 272:4:40/40@-520",
+  );
+  assert.equal(
+    turns(shipped("AE", "PV", 10), "PVP10C06", 200),
+    "66:4:40/40@-520 128:4:40/40@-520 138:4:40/40@-520 189:4:40/40@-520 198:4:40/40@-520",
+  );
+});
+
 test("soundmix: a sleeping Slog's snore is heard on its own screen at the two sides its routine plays it at, on the frame counter's multiples of sixty and again twenty frames on, a sleeper in the background's at the pitch its routine raises it to", () => {
   const snores = (...of) => routed("slog", [10, 11], ...of);
   // the Stockyards' one of a screen and the Brewery's one, then three in the background of a screen

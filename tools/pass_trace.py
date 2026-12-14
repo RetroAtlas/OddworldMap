@@ -42,8 +42,8 @@ SWARMS = (("E1", 1, 44, "E1SNDFX", 20), ("D7", 11, 113, "D2ENDER", 20))
 SCREENS = (("AO", "R1", 15, 3, "R1P15C01", 60), ("AE", "MI", 1, 19, "MIP01C09", 100))
 # the sounds that can be heard
 HEARD = ("Chisel", "Clean1", "Clean2", "GreenTick", "HintFly", "LCDScreen", "MenuNavigation", "RedTick",
-         "ZPop", "fleech/3", "fleech/4", "sligmove/1", "sligmove/2", "sligmove/4", "sligmove/5", "slog/10",
-         "slog/11")
+         "ZPop", "fleech/3", "fleech/4", "paramite/4", "sligmove/1", "sligmove/2", "sligmove/4", "sligmove/5",
+         "slog/10", "slog/11")
 # an asking: its game, its sound, a bank and its volume; the hum where a bank plays another body or other words
 OWN = (("AO", "HintFly", "MLSNDFX", 30), ("AO", "HintFly", "D1SNDFX", 30))
 LAWS = (("AE", "RedTick", "MINES", 35), ("AO", "RedTick", "RFSNDFX", 35))        # one asking under each game's law
@@ -69,9 +69,12 @@ SIDED = (("AO", "sligmove/2", "RFSNDFX", (60, 60), False), ("AO", "sligmove/1", 
          ("AE", "fleech/3", "SCRVAULT", (23, 23), True), ("AE", "fleech/4", "SVENDER", (23, 23), True),
          ("AO", "slog/10", "RFSNDFX", (70, 70), False), ("AO", "slog/11", "E1SNDFX", (70, 70), False),
          ("AE", "slog/10", "BONEWERK", (70, 70), False), ("AE", "slog/11", "BREWERY", (70, 70), False),
-         ("AE", "slog/10", "MINES", (70, 70), True, 1524), ("AE", "slog/11", "MINES", (70, 70), True, 1524))
-# what is asked at two sides in front alone: Oddysee's Slog's routine reads no scale
-FRONT_ALONE = {("AO", "slog/10"), ("AO", "slog/11")}
+         ("AE", "slog/10", "MINES", (70, 70), True, 1524), ("AE", "slog/11", "MINES", (70, 70), True, 1524),
+         ("AO", "paramite/4", "F2SNDFX", (40, 40), False, -520),
+         ("AE", "paramite/4", "PARVAULT", (40, 40), False, -520),
+         ("AE", "paramite/4", "PVENDER", (26, 26), True, -520))
+# what is asked at two sides in front alone: Oddysee's Slog's routine and its Paramite's read no scale
+FRONT_ALONE = {("AO", "slog/10"), ("AO", "slog/11"), ("AO", "paramite/4")}
 # askings of what ticks made for an object at half scale, and whether each game's call lowers them
 HALVED = ((("AE", "MenuNavigation", "BWENDER", 0), True), (("AE", "RedTick", "BAENDER", 35), True),
           (("AO", "MenuNavigation", "E2SNDFX", 0), True), (("AO", "RedTick", "RFSNDFX", 35), False),

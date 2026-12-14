@@ -98,6 +98,7 @@ const SOUNDING = {
     Slig: 129,
     Slog: 14,
     SlogHut: 10,
+    Paramite: 23,
   },
   AE: {
     UXB: 62,
@@ -110,6 +111,7 @@ const SOUNDING = {
     CrawlingSlig: 23,
     Fleech: 99,
     ZzzSpawner: 7,
+    Paramite: 48,
   },
 };
 
@@ -269,6 +271,8 @@ test("soundcalls: a shipped record's asking of a call handed its object's scale 
     "AE Slog at 0.5": 3,
     "AE Fleech at 1": 93,
     "AE Fleech at 0.5": 6,
+    "AO Paramite at 1": 23,
+    "AE Paramite at 1": 48,
   });
 });
 

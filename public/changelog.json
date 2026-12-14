@@ -1,6 +1,12 @@
 {
  "entries": [
   {
+   "date": "2026-12-14",
+   "tag": "new",
+   "title": "Paramites can be heard turning",
+   "detail": "With \"Sound effects\" on in Settings, a Paramite on patrol sounds a soft step each time it turns round, in both games, on the screen you are looking at."
+  },
+  {
    "date": "2026-12-12",
    "tag": "new",
    "title": "Sleeping crawling Sligs can be heard snoring",

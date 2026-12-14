@@ -5962,6 +5962,7 @@
      "label": "Turns",
      "group": "Moving",
      "alike": "steps-softly",
+     "map": true,
      "calls": [
       {
        "call": "33fa281785c9@32",
@@ -23112,6 +23113,7 @@
      "label": "Turns",
      "group": "Moving",
      "alike": "steps-softly",
+     "map": true,
      "calls": [
       {
        "call": "77ea14338ac0@32",

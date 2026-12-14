@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resolveRecord } from "../../public/js/engine/motion.js";
+import { resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
 import { IDLE_ANIMS, WORK_ANIMS, creature, segments, worker } from "./creatures.js";
 
 // dice that always roll zero: the shortest timer of every range, and a sad or
@@ -218,9 +218,14 @@ test("brain: a slog's growl after a woof holds its third frame a dozen ticks and
   assert.ok(s2[5].startsWith("Growl"), `a second growl follows: ${s2[5]}`);
 });
 
+const paramite = (game, scale = 1) => {
+  const r = creature("Paramite_Idle", "paramite");
+  return { ...r, scale, cycle: { ...r.cycle, game } };
+};
+
 test("brain: a patrolling paramite waits, then turns or draws a hiss, and waits again", () => {
   // zero dice: the shortest wait, and a roll under six draws the hiss
-  const r = creature("Paramite_Idle", "paramite");
+  const r = paramite("AE");
   assert.deepEqual(segments(r, dice(0), 1, 105), [
     "Idle 1-46",
     "GameSpeakBegin 47-54",
@@ -230,10 +235,33 @@ test("brain: a patrolling paramite waits, then turns or draws a hiss, and waits 
     "GameSpeakBegin 105-105",
   ]);
   // sevens turn instead, flipping at the turn's last frame
-  const t = creature("Paramite_Idle", "paramite");
+  const t = paramite("AO");
   assert.deepEqual(segments(t, dice(7), 1, 61), ["Idle 1-53", "Turn 54-60", "Idle 61-61"]);
   assert.equal(resolveRecord(t, dice(7), 60).flip, false);
   assert.equal(resolveRecord(t, dice(7), 61).flip, true);
+});
+
+test("brain: a paramite sounds its turn once, on the first update that finds the turn's first frame, at the two sides and the pitch its class's routine plays it at, one of Exoddus's at half scale at two thirds of them", () => {
+  const asked = (r) => {
+    const out = [];
+    for (let T = 1; T <= 160; T++)
+      for (const s of resolveSounds(r, dice(7), T)?.shots ?? [])
+        if (s.tick === T) out.push([T, s.effect, s.sides, s.pitch, s.half ?? false]);
+    return out;
+  };
+  const turns = [55, 114].map((T) => [T, "paramite/4", [40, 40], -520, false]);
+  assert.deepEqual(asked(paramite("AO")), turns);
+  assert.deepEqual(asked(paramite("AE")), turns);
+  assert.deepEqual(asked(paramite("AO", 0.5)), turns);
+  assert.deepEqual(
+    asked(paramite("AE", 0.5)),
+    [55, 114].map((T) => [T, "paramite/4", [26, 26], -520, true]),
+  );
+  assert.deepEqual(segments(paramite("AE", 0.5), dice(7), 1, 61), [
+    "Idle 1-53",
+    "Turn 54-60",
+    "Idle 61-61",
+  ]);
 });
 
 test("brain: a meat saw strokes down and back and pauses the rolled time", () => {

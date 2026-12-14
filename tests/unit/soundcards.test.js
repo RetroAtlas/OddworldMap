@@ -171,6 +171,13 @@ test("soundcards.json: every call of an entry is the census's row it names, ever
     }
 });
 
+// the entries a brain's statement fits that the map never makes, each by the entry of its card the
+// statement is made for
+const UNMADE = {
+  "AO Paramite steps-softly": "turns", // its patrol turns where it stands and never walks
+  "AE Paramite steps-softly": "turns", // its patrol turns where it stands and never walks
+};
+
 // the statements for a record at half scale that no level places, each by its type's entry at full
 // scale of the same call, and the decomp's test of the scale
 const UNOFFERED = {
@@ -178,22 +185,39 @@ const UNOFFERED = {
   "AO Slig sligmove/5": "snores-out", // Slig.cpp:234, 274
   "AE CrawlingSlig sligmove/4": "snores-in", // Sfx.cpp:236
   "AE CrawlingSlig sligmove/5": "snores-out", // Sfx.cpp:236
+  "AE Paramite paramite/4": "turns", // Paramite.cpp:6257
 };
 // a statement less what its routine makes of its object's scale
 const SCALED = ["volume", "left", "right", "half"];
 const unscaled = (s) => Object.fromEntries(Object.entries(s).filter(([k]) => !SCALED.includes(k)));
 
-test("soundcards.json: an entry is marked as the map's where a brain or a cycle states each of its calls for every type whose records make it, and every sound one states is a call of an entry its object's records make, or of one at full scale where no level places its record at half scale", () => {
+test("soundcards.json: an entry is marked as the map's where a brain or a cycle states each of its calls for every type whose records make it, but one the map never makes, and every sound one states is a call of an entry its object's records make, or of one at full scale where no level places its record at half scale", () => {
   const said = (s) => statements.some((t) => isDeepStrictEqual(t, s));
-  for (const { game, type, entry } of ENTRIES)
+  const fitted = ({ game, type, entry }) =>
+    entry.calls.length > 0 &&
+    typesOf(game, type, entry).every((made) =>
+      entry.calls.every((call) => said(stating(game, made, call))),
+    );
+  for (const { game, type, entry } of ENTRIES) {
+    const key = `${game} ${type} ${entry.id}`;
     assert.equal(
       entry.map ?? false,
-      entry.calls.length > 0 &&
-        typesOf(game, type, entry).every((made) =>
-          entry.calls.every((call) => said(stating(game, made, call))),
-        ),
+      fitted({ game, type, entry }) && !(key in UNMADE),
       `${game} ${type} "${entry.label}"`,
     );
+  }
+  for (const [key, made] of Object.entries(UNMADE)) {
+    const [game, type, id] = key.split(" ");
+    const [unmade, other] = [id, made].map((at) =>
+      CARDS[game][type].sounds.find((e) => e.id === at),
+    );
+    assert.ok(fitted({ game, type, entry: unmade }) && other.map, key);
+    assert.deepEqual(
+      unmade.calls.map((call) => stating(game, type, call)),
+      other.calls.map((call) => stating(game, type, call)),
+      key,
+    );
+  }
   // a pitch a brain leaves out is its own to give, of a call the card gives one
   const offered = (s) =>
     entriesOf(s.game, s.object).some((entry) =>

@@ -95,6 +95,20 @@ SOUNDS.chisel = {
   behind: { ...chip, pitch: [-50, 50], half: true },
 };
 
+// a Paramite's turn, at the two sides its class's routine hands the player on its own screen
+const turn = (game, side = 40, half = false) => ({
+  game,
+  object: "Paramite",
+  routine: "paramite",
+  word: 4,
+  effect: "paramite/4",
+  left: side,
+  right: side,
+  pitch: -520,
+  ...(half && { half }),
+});
+SOUNDS.paramite = { AO: turn("AO"), AE: turn("AE"), "AE behind": turn("AE", 26, true) };
+
 const DIRECTION_DOWN = 0,
   DIRECTION_LEFT = 2;
 const drillAnim = (st, on) =>
@@ -577,7 +591,9 @@ Object.assign(MOTIONS, {
     if (st.next === "Paramite_Turn" || st.next === "Paramite_GameSpeakBegin") st.cur = st.next;
     st.next = null;
   },
-  Paramite_Turn(st, last) {
+  Paramite_Turn(st, last, frame) {
+    const behind = st.game === "AE" && scaleOf(st) < 1; // Oddysee's routine reads no scale
+    if (frame === 0) sound(st, voiced(st), SOUNDS.paramite[`${st.game}${behind ? " behind" : ""}`]);
     if (last) {
       st.flip = !st.flip;
       st.cur = "Paramite_Idle";
