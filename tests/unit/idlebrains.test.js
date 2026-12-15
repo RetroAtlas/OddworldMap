@@ -201,10 +201,19 @@ test("work: the dice are the table walked from the seed, so two seeds give two r
 
 const dice = (v) => ({ anims: IDLE_ANIMS, dice: new Array(256).fill(v) });
 
-test("brain: an awake slog growls and scratches on timers its first tick finds long past", () => {
-  // sevens never land the one-in-64 woof; the growl timer takes 7 + 60, the scratch 7 + 120
+const slog = (game, scale = 1) => {
   const r = creature("Slog_Idle", "slog");
-  assert.deepEqual(segments(r, dice(7), 1, 139), [
+  return { ...r, scale, cycle: { ...r.cycle, game } };
+};
+const woofing = (...at) => {
+  const table = new Array(256).fill(7);
+  for (const i of at) table[i] = 0;
+  return { anims: IDLE_ANIMS, dice: table };
+};
+
+test("brain: an awake slog growls and scratches on timers its first idle update finds long past, Exoddus's on its first update, its constructor having run the brain's first state", () => {
+  // sevens never land the one-in-64 woof; the growl timer takes 7 + 60, the scratch 7 + 120
+  assert.deepEqual(segments(slog("AO"), dice(7), 1, 139), [
     "Idle 1-1",
     "Growl 2-8",
     "Idle 9-9",
@@ -214,49 +223,132 @@ test("brain: an awake slog growls and scratches on timers its first tick finds l
     "Idle 77-137",
     "Growl 138-139",
   ]);
+  assert.deepEqual(segments(slog("AE"), dice(7), 1, 139), [
+    "Growl 1-7",
+    "Idle 8-8",
+    "Scratch 9-28",
+    "Idle 29-68",
+    "Growl 69-75",
+    "Idle 76-136",
+    "Growl 137-139",
+  ]);
+  // a growl's wait of 31 + 60 and a scratch's of 0 + 120 come due apart, and no 32 lands a woof
+  const table = new Array(256).fill(32);
+  table[0] = table[2] = 31;
+  assert.deepEqual(segments(slog("AO"), { anims: IDLE_ANIMS, dice: table }, 1, 140), [
+    "Idle 1-1",
+    "Growl 2-8",
+    "Idle 9-9",
+    "Scratch 10-29",
+    "Idle 30-93",
+    "Growl 94-100",
+    "Idle 101-130",
+    "Scratch 131-140",
+  ]);
 });
 
-test("brain: a slog's growl after a woof holds its third frame a dozen ticks and growls again", () => {
-  // zero dice woof every idle tick; a woof then a growl is forced by the growl timer's reset
-  const r = creature("Slog_Idle", "slog");
-  const segs = segments(r, dice(0), 1, 40);
-  assert.equal(segs[0], "Idle 1-1");
-  assert.equal(segs[1], "MoveHeadUpwards 2-8");
-  // zero dice always woof, so the growl never comes: the head goes up and up
-  assert.equal(segs[2], "Idle 9-9");
-  assert.equal(segs[3], "MoveHeadUpwards 10-16");
-  // a table that woofs once then rolls sevens: the growl that follows freezes
-  const table = new Array(256).fill(7);
-  table[0] = 0; // the first own roll woofs
-  const set = { anims: IDLE_ANIMS, dice: table };
-  const r2 = creature("Slog_Idle", "slog");
-  const s2 = segments(r2, set, 1, 60);
-  assert.equal(s2[1], "MoveHeadUpwards 2-8");
-  assert.equal(s2[2], "Idle 9-9");
-  assert.ok(s2[3].startsWith("Growl 10-"), s2[3]);
-  const [, from, to] = s2[3].match(/(\d+)-(\d+)/).map(Number);
-  assert.equal(to - from + 1, 7 + 13, "seven frames plus thirteen held ticks");
-  assert.equal(resolveRecord(r2, set, 13).frame, 3);
-  assert.equal(resolveRecord(r2, set, 26).frame, 3);
-  assert.equal(resolveRecord(r2, set, 27).frame, 4);
-  assert.ok(s2[5].startsWith("Growl"), `a second growl follows: ${s2[5]}`);
+test("brain: a slog's growl after a woof stops on its fourth frame, a dozen ticks more in Oddysee and one in Exoddus, and the timer it leaves brings the next growl", () => {
+  // zero dice woof every idle tick, so the growl never comes: the head goes up and up
+  assert.deepEqual(segments(slog("AO"), dice(0), 1, 16), [
+    "Idle 1-1",
+    "MoveHeadUpwards 2-8",
+    "Idle 9-9",
+    "MoveHeadUpwards 10-16",
+  ]);
+  assert.deepEqual(segments(slog("AE"), dice(0), 1, 16), [
+    "MoveHeadUpwards 1-7",
+    "Idle 8-8",
+    "MoveHeadUpwards 9-15",
+    "Idle 16-16",
+  ]);
+  // one woof, then sevens: the growl that follows it stops
+  const set = woofing(0);
+  const ao = slog("AO");
+  assert.deepEqual(segments(ao, set, 1, 60), [
+    "Idle 1-1",
+    "MoveHeadUpwards 2-8",
+    "Idle 9-9",
+    "Growl 10-29",
+    "Idle 30-30",
+    "Growl 31-37",
+    "Idle 38-38",
+    "Scratch 39-58",
+    "Idle 59-60",
+  ]);
+  assert.deepEqual(
+    [12, 13, 26, 27].map((t) => resolveRecord(ao, set, t).frame),
+    [2, 3, 3, 4],
+  );
+  const ae = slog("AE");
+  assert.deepEqual(segments(ae, set, 1, 60), [
+    "MoveHeadUpwards 1-7",
+    "Idle 8-8",
+    "Growl 9-16",
+    "Idle 17-17",
+    "Scratch 18-37",
+    "Idle 38-38",
+    "Growl 39-45",
+    "Idle 46-60",
+  ]);
+  assert.deepEqual(
+    [11, 12, 13, 14].map((t) => resolveRecord(ae, set, t).frame),
+    [2, 3, 3, 4],
+  );
 });
 
 test("brain: a slog's growl set after a woof as its idle stands on its fourth frame is held ahead of its first", () => {
-  // sevens with one woof: the growl timer runs out on tick 70, the second the idle shows that frame
-  const table = new Array(256).fill(7);
-  table[29] = 0;
-  const set = { anims: IDLE_ANIMS, dice: table };
-  const r = creature("Slog_Idle", "slog");
-  assert.deepEqual(segments(r, set, 60, 100), [
+  // sevens with one woof: the growl timer runs out on the second tick the idle shows that frame
+  const set = woofing(29);
+  const ao = slog("AO");
+  assert.deepEqual(segments(ao, set, 60, 100), [
     "Idle 60-69",
     "Growl 70-89",
     "Idle 90-90",
     "Growl 91-97",
     "Idle 98-100",
   ]);
-  assert.equal(resolveRecord(r, set, 83).frame, 0);
-  assert.equal(resolveRecord(r, set, 84).frame, 1);
+  assert.deepEqual(
+    [83, 84].map((t) => resolveRecord(ao, set, t).frame),
+    [0, 1],
+  );
+  const ae = slog("AE");
+  assert.deepEqual(segments(ae, set, 60, 100), [
+    "Idle 60-68",
+    "Growl 69-76",
+    "Idle 77-81",
+    "Growl 82-88",
+    "Idle 89-100",
+  ]);
+  assert.deepEqual(
+    [70, 71].map((t) => resolveRecord(ae, set, t).frame),
+    [0, 1],
+  );
+});
+
+test("brain: Oddysee's slog spends a byte of its own dice as its head comes back down, and Exoddus's none", () => {
+  // the second woof stands where Oddysee's return to idle takes it and Exoddus's next update reads it
+  const set = woofing(0, 8);
+  assert.deepEqual(segments(slog("AO"), set, 1, 30), [
+    "Idle 1-1",
+    "MoveHeadUpwards 2-8",
+    "Idle 9-9",
+    "Growl 10-29",
+    "Idle 30-30",
+  ]);
+  assert.deepEqual(segments(slog("AE"), set, 1, 17), [
+    "MoveHeadUpwards 1-7",
+    "Idle 8-8",
+    "MoveHeadUpwards 9-15",
+    "Idle 16-16",
+    "Growl 17-17",
+  ]);
+  // and a woof one byte on is the one Oddysee's next update reads
+  assert.deepEqual(segments(slog("AO"), woofing(0, 9), 1, 16), [
+    "Idle 1-1",
+    "MoveHeadUpwards 2-8",
+    "Idle 9-9",
+    "MoveHeadUpwards 10-16",
+  ]);
 });
 
 const paramite = (game, scale = 1) => {

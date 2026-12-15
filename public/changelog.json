@@ -1,6 +1,12 @@
 {
  "entries": [
   {
+   "date": "2026-12-16",
+   "tag": "fixed",
+   "title": "Awake Slogs fidget as on the PlayStation",
+   "detail": "An awake Slog growls, scratches and lifts its head by the PlayStation game's own timing. In Exoddus the growl that follows a bark holds still for two frames, where the map held it for fourteen as Oddysee's game does, and a Slog starts to fidget a frame sooner. In Oddysee a Slog rolls the dice once more as it lowers its head, as the game does, so its later head-raises fall on other frames."
+  },
+  {
    "date": "2026-12-15",
    "tag": "new",
    "title": "Falling items rush through the air",

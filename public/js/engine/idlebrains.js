@@ -200,6 +200,13 @@ Object.assign(STARTS, {
     }
     st.dy = st.travel;
   },
+  // the slog's two timers, which no constructor sets, are taken as long past;
+  // Exoddus's constructor ends on its own update, the brain's first state
+  slog(st) {
+    st.growlT = 0;
+    st.scratchT = 0;
+    if (st.game === "AE") st.sub = 4;
+  },
   // the drill rests at the far end of its travel, or at the near end
   drill(st) {
     const p = st.p;
@@ -351,12 +358,12 @@ Object.assign(BRAINS, {
     }
   },
   // an awake slog: a woof, a growl and a scratch on their own timers, which
-  // its first tick finds long past, from its own walk of the dice as well
+  // its first tick finds long past, from its own walk of the dice as well;
+  // Exoddus's update sets a stopped animation stepping again
   slog(st, now, rnd) {
+    if (st.game === "AE") st.still = false;
     if (st.sub === 0) {
       st.sub = 4;
-      st.growlT = 0;
-      st.scratchT = 0;
       return;
     }
     const own = st.dice[st.seed2++ & 255];
@@ -659,6 +666,7 @@ Object.assign(MOTIONS, {
     if (frame === 0) st.woof = true;
     if (last) {
       randomRange(st, rnd, 0, 100);
+      if (st.game === "AO") st.seed2++; // its return to idle rolls a timer nothing reads
       st.cur = "Slog_Idle";
       st.next = null;
     }
@@ -669,8 +677,8 @@ Object.assign(MOTIONS, {
       st.next = null;
     }
   },
-  // a growl after a woof stops its animation a dozen ticks, and leaves the
-  // growl timer behind it, so a second growl follows
+  // a growl after a woof stops its animation and puts the growl timer a dozen
+  // ticks on, past which it sets it stepping again
   Slog_Growl(st, last, frame, rnd, now) {
     if (frame === 3 && st.woof) {
       st.woof = false;
