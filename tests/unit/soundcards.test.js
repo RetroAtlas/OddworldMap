@@ -17,7 +17,7 @@ import {
 import { sanitizeSoundCards } from "../../public/js/model/soundcatalogue.js";
 import { isDemoPath } from "../../public/js/model/demo.js";
 import { CARDS, CENSUS, ENTRIES, INDEXES, data } from "./soundfiles.js";
-import { POPPED, fits } from "./soundrows.js";
+import { LET_GO, fits } from "./soundrows.js";
 
 // the words a row of a game's speech says, by the decomp's name for the row
 const SPOKEN = {
@@ -187,6 +187,7 @@ test("soundcards.json: every call of an entry is the census's row it names, ever
 const UNMADE = {
   "AO Paramite steps-softly": "turns", // its patrol turns where it stands and never walks
   "AE Paramite steps-softly": "turns", // its patrol turns where it stands and never walks
+  "AO particle burst sticks-and-stones-bounce": "sticks-bounce", // each of its levels' items waits on a switch
 };
 
 // the statements for a record at half scale that no level places, each by its type's entry at full
@@ -260,8 +261,10 @@ test("soundcards.json: an entry is marked as the map's where a brain or a cycle 
   assert.deepEqual([...unoffered].sort(), Object.keys(UNOFFERED).sort());
 });
 
-test("soundcards.json: the call a sleeper's Z makes as it pops is one its maker's card names, a maker that stands by other types' records", () => {
-  for (const [game, call] of Object.entries(POPPED)) {
+test("soundcards.json: each call of what a record's object lets go, a sleeper's Z's as it pops and a burst's piece's as it bounces, is one its maker's card names, a maker that stands by other types' records", () => {
+  for (const [game, call] of Object.entries(LET_GO).flatMap(([game, made]) =>
+    made.map((call) => [game, call]),
+  )) {
     const row = CENSUS[game].calls.find((r) => `${r.function}@${r.at}` === call);
     const [maker] = row.owners.map((owner) => owner.split(": ")[0]);
     assert.ok(CARDS[game][maker].stands.from.length > 0, `${game} ${maker}`);

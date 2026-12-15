@@ -11614,6 +11614,7 @@
      "id": "bounces",
      "label": "Its scraps of meat bounce",
      "group": "Bursting",
+     "map": true,
      "from": [
       "FallingItem"
      ],
@@ -11638,6 +11639,7 @@
      "id": "sticks-bounce",
      "label": "Its sticks bounce",
      "group": "Bursting",
+     "map": true,
      "from": [
       "FallingItem"
      ],
@@ -29665,6 +29667,7 @@
      "id": "stones-bounce",
      "label": "Its stones bounce",
      "group": "Bursting",
+     "map": true,
      "levels": [
       "PV",
       "FD",
@@ -29961,6 +29964,7 @@
      "id": "sticks-bounce",
      "label": "Its sticks bounce",
      "group": "Bursting",
+     "map": true,
      "levels": [
       "BW"
      ],

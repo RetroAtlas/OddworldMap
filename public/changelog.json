@@ -3,6 +3,12 @@
   {
    "date": "2026-12-15",
    "tag": "new",
+   "title": "Falling debris clatters as it bounces",
+   "detail": "With \"Sound effects\" on in Settings, the debris a falling item throws as it smashes can be heard bouncing: the stones of Mudomo Vault's falling rocks and the sticks of the Bonewerkz's crates. In Rupture Farms Return the falling meat's sticks and scraps bounce too. Each bounce comes from the left, the middle or the right as the game's dice pick, and a burst's bounces grow fainter as it flies on, as in the game. A scrap of meat is heard only where it bounces in view."
+  },
+  {
+   "date": "2026-12-15",
+   "tag": "new",
    "title": "Leaves rustle out of the wells",
    "detail": "With \"Sound effects\" on in Settings, a well that blows leaves out rustles as it lets each one go, every leaf a touch louder or softer and higher or lower than the last, as in the game. Both games' wells do, a little over one leaf a second each, and in Exoddus the wells in the background rustle more quietly."
   },

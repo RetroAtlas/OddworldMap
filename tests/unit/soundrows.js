@@ -302,17 +302,21 @@ export const NEXT = {
   AO: { "c6a4ff84034e@476": ["Slig", "Slog", "Paramite", "MeatSaw"] },
   AE: { "854f307c83cb@476": ["Slig", "Slog", "Paramite", "Fleech"] },
 };
-// the call a sleeper's Z makes as it pops, which each type its maker's card stands by is taken to make
-export const POPPED = { AO: "318b072e73f2@192", AE: "fa250e076f33@192" };
-const popped = (s, row) =>
-  POPPED[s.game] === `${row.function}@${row.at}` &&
+// the calls of the objects a record's object lets go, which each type their maker's card stands by is
+// taken to make: a sleeper's Z's as it pops and a piece of a burst's as it bounces
+export const LET_GO = {
+  AO: ["318b072e73f2@192", "617e3504a580@596", "617e3504a580@804"],
+  AE: ["fa250e076f33@192", "837953e82adf@748"],
+};
+const letGo = (s, row) =>
+  LET_GO[s.game]?.includes(`${row.function}@${row.at}`) &&
   row.owners.some((owner) => CARDS[s.game][owner.split(": ")[0]]?.stands?.from?.includes(s.object));
 // whether a statement's object makes a row's call: one of its owners, a type the next screens' loops
-// are started for or one whose records let go the Z that pops, or for a call no object owns, the type
+// are started for or one whose records let go what makes it, or for a call no object owns, the type
 // the decomp names its function's or a type every unit linking the call builds
 export const makes = (s, row) =>
   NEXT[s.game]?.[`${row.function}@${row.at}`]?.includes(s.object) ||
-  popped(s, row) ||
+  letGo(s, row) ||
   (row.owners.length
     ? row.owners.some((owner) => owner.split(": ")[0] === s.object)
     : OWNED[s.game]?.[row.function] === s.object ||

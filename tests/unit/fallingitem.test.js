@@ -1,7 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { brainAt, poseAt, resolveEffects, resolveRecord } from "../../public/js/engine/motion.js";
+import {
+  brainAt,
+  poseAt,
+  resolveEffects,
+  resolveRecord,
+  resolveSounds,
+} from "../../public/js/engine/motion.js";
 import { burstParts } from "../../public/js/engine/effects.js";
 import { fpDiv, fpMul } from "../../public/js/engine/patrolkit.js";
 import { anim } from "./creatures.js";
@@ -275,6 +281,56 @@ test("debris: a piece turned back short of the eye rolls for its sound, and the 
   const burstAt = (t) => brainAt(r, set, t).state.fx.some((p) => p.kind === "burst");
   assert.ok(burstAt(26 + 91), "it outlives the item that threw it");
   assert.ok(!burstAt(26 + 92));
+});
+
+// every asking of an item's through a tick, each as its tick, its effect, its volume or its two
+// sides, and its pitch
+const bounced = (r, set, through) => {
+  const out = [];
+  for (let tick = 1; tick <= through; tick++)
+    for (const shot of resolveSounds(r, set, tick)?.shots ?? [])
+      if (shot.tick === tick) {
+        assert.equal(shot.half, undefined);
+        out.push([tick, shot.effect, shot.sides ?? shot.volume, shot.pitch]);
+      }
+  return out;
+};
+
+test("debris: a stone asks for its bounce on the update that turns it back, by the camera from the side a byte picks after the volume's roll, at the frames its burst has left times 40 over 91, cut whole, and 25 with a roll of ten either way, on the dice of the item's sounds, a burst in the background's alike", () => {
+  // four stones turned back on their twentieth, thirty-sixth, thirty-seventh and last moves; each
+  // bounce takes four bytes from the first on: one thrown away, the volume's, the side's, the pitch's
+  const dice = [7, 41, 60, 10, 16, 5, 20, 63, 25, 30, 200, 191, 34, 12, 70, 103];
+  const set = itemSet([...dice, ...new Array(240).fill(128)]);
+  const r = fallingItem({ debris: [{ ...ROCKS, count: 4 }], max: 1 });
+  assert.deepEqual(bounced(r, set, 26 + 92), [
+    [45, "ParticleBurst", 66, 0],
+    [61, "ParticleBurst", [29, 9], -1],
+    [62, "ParticleBurst", [10, 32], 1],
+    [117, "ParticleBurst", 27, 0],
+  ]);
+  const behind = bounced(fallingItem({ debris: [{ ...ROCKS, count: 4 }], max: 1 }, 0.5), set, 200);
+  assert.ok(behind.length > 0 && behind.every(([, effect]) => effect === "ParticleBurst"));
+});
+
+test("debris: a scrap of Oddysee's meat asks for its bounce at a volume of 50 and a pitch rolled from -900 to -300 only where it turns back on its item's screen, and a stick as a stone does", () => {
+  // two scraps turned back on their thirty-sixth move, the first eleven units over the screen's
+  // foot and the second far under it, and a stick on its forty-fifth
+  const dice = [128, 160, 200, 192, 128, 128, 200, 192, 128, 128, 200, 255];
+  const set = itemSet([...dice, ...new Array(244).fill(128)]);
+  const debris = [
+    { ...MEAT, count: 2 },
+    { ...STICKS, count: 1 },
+  ];
+  const r = fallingItem({ debris, max: 1 }, 1, "AO");
+  const drawn = resolveEffects(r, set, 61).filter((e) => e.name === "Meat_Gib");
+  assert.deepEqual(
+    drawn.map((e) => [e.x, e.y]),
+    [[100, 213.5]],
+  );
+  assert.deepEqual(bounced(r, set, 26 + 92), [
+    [61, "KillEffect", 50, -1054],
+    [70, "ParticleBurst", [8, 25], 1],
+  ]);
 });
 
 test("debris: Oddysee flings its meat and sticks upward, every piece asked for, the sticks at 0.4 of the speed", () => {

@@ -42,6 +42,7 @@ export function emitSprite(st, anim, x, y, layer, scale = scaleOf(st), cam = nul
 // speed is an absolute value taken of a roll made twice, one roll deciding the
 // sign and a fresh one the size, so a piece may drift away instead
 const FP = 65536;
+const LIFE = 91; // the frames a burst flies for
 export function emitBurst(st, rnd, now, b) {
   const ae = st.game === "AE";
   const speed = !ae && b.type === "sticks" ? fpMul(Math.trunc(0.4 * FP), b.scale) : b.scale;
@@ -64,12 +65,22 @@ export function emitBurst(st, rnd, now, b) {
     cam: b.cam,
     parts,
     born: st.tick,
-    timer: now + 91,
+    timer: now + LIFE,
   });
 }
 
 const within = ([left, top, right, bottom], x, y) =>
   x >= left && x <= right && y >= top && y <= bottom;
+
+// a piece's bounce, the call its burst's maker states: the roll its code throws away, then a volume
+// of the frames the burst has left, their share of 40 in its life, and 25, rolled ten either way
+function bounced(st, now, p) {
+  const said = voiced(st);
+  const stated = SOUNDS[st.r.cycle.brain][`${st.game} bounce`];
+  randomRange(st, said, ...stated.before[0]);
+  const loud = Math.trunc(((p.timer - now) * 40) / LIFE) + 25;
+  sound(st, said, { ...stated, volume: [loud - 10, loud + 10] });
+}
 
 // the pieces a burst draws, as its render takes them: those on its screen,
 // each at the scale its depth gives, Exoddus's scaled by the burst's; the
@@ -197,8 +208,8 @@ export function stepEffects(st, now, rnd) {
       keep.push(p); // its brain moves it
     } else if (p.kind === "burst") {
       // Oddysee carries a piece over the void between screens; a piece turned
-      // back from the eye plays its sound, rolling for it, a meat chunk only
-      // where its screen would hear it
+      // back from the eye rolls for its sound and asks for it, a meat chunk
+      // only where its screen would hear it
       for (const q of p.parts) {
         q.x += q.vx;
         q.y += q.vy;
@@ -217,8 +228,11 @@ export function stepEffects(st, now, rnd) {
             randomRange(st, rnd, -64, 46);
             randomRange(st, rnd, -10, 10);
             rnd();
-          } else if (within(p.win, Math.trunc(q.x / FP), Math.trunc(q.y / FP)))
+            bounced(st, now, p);
+          } else if (within(p.win, Math.trunc(q.x / FP), Math.trunc(q.y / FP))) {
             randomRange(st, rnd, -900, -300);
+            sound(st, voiced(st), SOUNDS[st.r.cycle.brain][`${st.game} meat`]);
+          }
         }
       }
       if (now <= p.timer) keep.push(p);

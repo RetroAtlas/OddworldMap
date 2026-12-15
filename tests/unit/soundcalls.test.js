@@ -167,6 +167,7 @@ const SOUNDING = {
     Glukkon: 6,
     WellLocal: 16,
     WellExpress: 33,
+    FallingItem: 21,
   },
   AE: {
     UXB: 62,
@@ -187,6 +188,7 @@ const SOUNDING = {
     Glukkon: 6,
     LocalWell: 48,
     WellExpress: 122,
+    FallingItem: 93,
   },
 };
 

@@ -490,6 +490,42 @@ test("soundmix: a well's leaf is heard on its well's own screen as it is let go,
   );
 });
 
+test("soundmix: a falling item's debris is heard on the item's screen as each piece bounces, a stick or a stone from the side a byte picks at a volume that falls with its burst's age, one in the background's as loud, and a scrap of Oddysee's meat at a pitch of its own", () => {
+  // each bounce as its tick, its item's place, its effect's first letter, its volume or its two sides, and its pitch
+  const bounces = (way, name, ticks) => {
+    const memo = newMemo(),
+      out = [];
+    for (let tick = 1; tick <= ticks; tick++)
+      for (const asked of hear(way.frame(tick), way.cam(name), memo).heard)
+        if (["ParticleBurst", "KillEffect"].includes(asked.effect)) {
+          const { at } = way.records.find(({ record }) => record === asked.record);
+          const loud = asked.sides ? asked.sides.join("/") : asked.volume;
+          out.push(`${asked.tick}:${at}:${asked.effect[0]}${loud}@${asked.pitch}`);
+        }
+    return out.join(" ");
+  };
+  // Rupture Farms Return's meat of one screen, the Bonewerkz's crate of one, and Mudomo Vault's two
+  // rocks of a screen, in the background
+  assert.equal(
+    bounces(shipped("AO", "R2", 7), "R2P07C05", 100),
+    "54:109:K50@-1059 74:109:P10/32@-1 80:109:P8/26@1 93:109:P5/17@0 96:109:P24@-1 100:109:P9/28@0",
+  );
+  assert.equal(
+    bounces(shipped("AE", "BW", 1), "BWP01C01", 82),
+    "71:6:P57@1 72:6:P38/12@1 72:6:P64@0 73:6:P10/32@-1 76:6:P61@0 81:6:P9/28@0 81:6:P47@-1",
+  );
+  const vault = shipped("AE", "PV", 5);
+  assert.deepEqual(
+    vault.records.filter(({ at }) => [33, 34].includes(at)).map(({ record }) => record.scale),
+    [0.5, 0.5],
+  );
+  assert.equal(
+    bounces(vault, "PVP05C04", 150),
+    "141:33:P10/30@0 141:33:P35/11@1 144:34:P9/29@1 146:34:P12/38@1 147:33:P8/25@1 150:33:P9/28@1 150:33:P9/28@1",
+  );
+  assert.equal(bounces(vault, "PVP05C03", 55), "");
+});
+
 test("soundmix: a sleeper's Z is heard to pop on its sleeper's screen as it bursts, twenty units up, at no volume, a sleeper in the background's as loud", () => {
   const pops = (...of) => only("Z", heardOn(...of));
   // the Zs of a sleeping Slig of Rupture Farms, of its return's three Zzz spawners of a screen and

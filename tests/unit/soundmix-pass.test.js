@@ -189,7 +189,7 @@ test("soundmix: a class's call asked at one volume for an object at half scale i
   assert.deepEqual(voices([{ ...asking, half: true }], EXODDUS, BANKS.AE.BREWERY), stated);
 });
 
-test("soundmix: an asking at two sides is voiced by the player at two sides, in its path's bank, at the sides and the pitch it states where it is made for an object at half scale too, and the runs' askings at two sides are the brains' statements at two sides", () => {
+test("soundmix: an asking at two sides is voiced by the player at two sides, in its path's bank, at the sides and the pitch it states where it is made for an object at half scale too, and the runs' askings at two sides are the brains' statements at two sides, or of a call by the camera from each side of it", () => {
   const record = {};
   for (const [game, effect, bank, sides, half, pitch, started] of RUNS.sided) {
     const asking = { record, effect, tick: 1, pitch, sides, ...(half && { half }) };
@@ -203,16 +203,33 @@ test("soundmix: an asking at two sides is voiced by the player at two sides, in 
   const low = (held) => [held].flat()[0];
   const said = ({ game, effect, left, right, half = false, pitch }) =>
     JSON.stringify([game, effect, [low(left), low(right)], half, low(pitch) || null]);
+  const all = Object.values(STATED).flatMap((held) => Object.values(held));
+  // a call by the camera from a side is asked at two thirds of a volume there and two ninths across
+  const camera = all.filter((s) => s.direction);
+  const sideways = (game, effect) => camera.find((s) => s.game === game && s.effect === effect);
+  const thirds = Array.from({ length: 128 }, (_, v) =>
+    JSON.stringify([Math.trunc((2 * v) / 3), Math.trunc((2 * v) / 9)]),
+  );
+  for (const s of camera) {
+    const made = RUNS.sided.filter(([game, effect]) => sideways(game, effect) === s);
+    const nearer = made.map(([, , , [left, right]]) => (left > right ? "left" : "right"));
+    assert.deepEqual([...new Set(nearer)].sort(), ["left", "right"], `${s.game} ${s.effect}`);
+    for (const [, , bank, sides, half, pitch] of made) {
+      const way = JSON.stringify([...sides].sort((a, b) => b - a));
+      assert.ok(thirds.includes(way) && !half && pitch === low(s.pitch), `${s.effect} ${bank}`);
+    }
+  }
   // a statement of an effect rolled or picked among rows says each of them
-  const stated = Object.values(STATED)
-    .flatMap((held) => Object.values(held))
+  const stated = all
     .filter((s) => s.left !== undefined)
     .flatMap((s) =>
       (s.effect.roll ?? s.effect.of ?? [s.effect]).map((effect) => said({ ...s, effect })),
     );
-  const rows = RUNS.sided.map(([game, effect, , [left, right], half, pitch]) =>
-    said({ game, effect, left, right, half, pitch }),
-  );
+  const rows = RUNS.sided
+    .filter(([game, effect]) => !sideways(game, effect))
+    .map(([game, effect, , [left, right], half, pitch]) =>
+      said({ game, effect, left, right, half, pitch }),
+    );
   assert.deepEqual([...new Set(rows)].sort(), [...new Set(stated)].sort());
 });
 

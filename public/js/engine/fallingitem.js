@@ -1,6 +1,6 @@
 import { boundingRect, raycast, rectsMeet } from "./collide.js";
 import { emitBurst, emitSprite } from "./effects.js";
-import { BRAINS, STARTS, fpMul, switchGet } from "./patrolkit.js";
+import { BRAINS, SOUNDS, STARTS, fpMul, switchGet } from "./patrolkit.js";
 
 // ---- FallingItem: once its switch reads on it rumbles its interval, falls to
 // the floor of its plane, smashes there and starts over from where it waited,
@@ -11,6 +11,31 @@ import { BRAINS, STARTS, fpMul, switchGet } from "./patrolkit.js";
 const FP = 65536;
 const GAIN = Math.trunc(1.8 * FP);
 const TOP = 20 * FP;
+
+// a piece of its debris as it bounces: Oddysee's meat by the call at a pitch, and any other by the
+// camera from the side a byte picks, at a volume its burst's age gives
+const bounce = (game) => ({
+  game,
+  object: "FallingItem",
+  routine: "camera",
+  effect: "ParticleBurst",
+  before: [[-64, 46]],
+  direction: { of: [3, 0, 4], parted: [43, 85] },
+  volume: undefined,
+  pitch: [-1, 1],
+});
+SOUNDS.fallingItem = {
+  "AO meat": {
+    game: "AO",
+    object: "FallingItem",
+    routine: "pitched",
+    effect: "KillEffect",
+    volume: 50,
+    pitch: [-900, -300],
+  },
+  "AO bounce": bounce("AO"),
+  "AE bounce": bounce("AE"),
+};
 
 STARTS.fallingItem = (st) => {
   st.state = "switch";
