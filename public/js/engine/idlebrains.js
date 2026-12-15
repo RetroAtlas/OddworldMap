@@ -161,6 +161,18 @@ SOUNDS.meatsaw = {
   up: saw("MeatsawUp", 50),
 };
 
+// a drill's bit at either end of its stroke, by the camera's call from the drill's own screen
+SOUNDS.drill = {
+  end: {
+    game: "AE",
+    object: "Drill",
+    routine: "camera",
+    effect: "DrillCollision",
+    volume: 50,
+    pitch: 0,
+  },
+};
+
 const DIRECTION_DOWN = 0,
   DIRECTION_LEFT = 2;
 const FP = 65536;
@@ -460,6 +472,8 @@ Object.assign(BRAINS, {
     const useId = p.behavior === 1 || p.behavior === 2;
     const toggle = p.behavior === 2;
     const moving = st.state !== "restart";
+    // an update's calls are from where the last left its point
+    const own = onScreen(st, st.ax + st.dx, st.ay + st.dy);
     switch (st.state) {
       case "restart":
         if (
@@ -484,12 +498,16 @@ Object.assign(BRAINS, {
         break;
       case "down":
         st.off -= st.speed2;
-        if (st.off <= 0) st.state = "up";
+        if (st.off <= 0) {
+          st.state = "up";
+          if (own) sound(st, voiced(st), SOUNDS.drill.end);
+        }
         break;
       case "up":
         st.off += st.speed2;
         if (st.off >= p.width * FP) {
           st.state = "restart";
+          if (own) sound(st, voiced(st), SOUNDS.drill.end);
           st.offT =
             now +
             (st.changed

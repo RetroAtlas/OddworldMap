@@ -19265,6 +19265,7 @@
      "id": "at-the-end-of-its-stroke",
      "label": "At the end of its stroke",
      "group": "Drilling",
+     "map": true,
      "calls": [
       {
        "call": "ad871a39b424@788",

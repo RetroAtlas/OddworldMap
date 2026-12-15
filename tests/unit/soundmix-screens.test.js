@@ -557,6 +557,31 @@ test("soundmix: a meat saw's two hums and its strokes are heard on its own scree
   assert.equal(saws(packed, "R1P18C03", 90), "");
 });
 
+test("soundmix: a drill's stroke is heard to end on its own screen, out and back, each drill of a screen's in its own time, those in the background as loud, and one that waits on its switch not at all", () => {
+  // Necrum Mines' three of a screen, two of them placed at the foot of their way, the Bonewerkz's
+  // four of one in the background, and two of the Mines that wait
+  const mines = shipped("AE", "MI", 4);
+  assert.equal(
+    only("D", heardOn(mines, "MIP04C09", 40)),
+    "2D104 2D105 12D103 14D104 14D105 23D103 26D104 26D105 35D103 37D104 37D105",
+  );
+  assert.equal(only("D", heardOn(mines, "MIP04C14", 120)), "");
+  const werkz = shipped("AE", "BW", 4);
+  assert.deepEqual(
+    werkz.records.filter(({ at }) => at >= 117 && at <= 120).map(({ record }) => record.scale),
+    [0.5, 0.5, 0.5, 0.5],
+  );
+  assert.equal(
+    only("D", heardOn(werkz, "BWP04C14", 50)),
+    "16D117 16D120 24D119 31D117 31D120 45D118 47D117 47D119 47D120",
+  );
+  const [heard] = hear(werkz.frame(16), werkz.cam("BWP04C14"), newMemo()).heard;
+  assert.deepEqual(
+    { ...heard, record: null },
+    { record: null, effect: "DrillCollision", tick: 16, pitch: null, volume: 50 },
+  );
+});
+
 test("soundmix: a sleeper's Z is heard to pop on its sleeper's screen as it bursts, twenty units up, at no volume, a sleeper in the background's as loud", () => {
   const pops = (...of) => only("Z", heardOn(...of));
   // the Zs of a sleeping Slig of Rupture Farms, of its return's three Zzz spawners of a screen and

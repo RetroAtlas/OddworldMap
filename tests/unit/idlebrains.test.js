@@ -390,6 +390,7 @@ const drill = (over) =>
     direction: 0,
     width: 100,
     switchId: 0,
+    win: [0, -100, 368, 140],
     ...over,
   });
 
@@ -489,4 +490,30 @@ test("brain: a drill starts a stroke on the update that finds the frame count at
     ["Drill_Vertical_Off", "Drill_Vertical_On"],
   );
   assert.equal(shown(alone, bytes(), 24).y, -90);
+});
+
+test("brain: a drill sounds the end of its stroke out and the end of its stroke back, each on the update that ends it, by the camera's call at 50 whatever its scale, and one that waits on its switch sounds none", () => {
+  const asked = (r, ticks) => {
+    const out = [];
+    for (let T = 1; T <= ticks; T++)
+      for (const s of resolveSounds(r, dice(1), T)?.shots ?? [])
+        if (s.tick === T) out.push(`${T}:${s.effect}:${s.volume}`);
+    return out.join(" ");
+  };
+  const ends = (...ticks) => ticks.map((tick) => `${tick}:DrillCollision:50`).join(" ");
+  assert.equal(asked(drill(), 90), ends(21, 41, 62, 82));
+  // one placed at the foot of its way turns back on its first step
+  assert.equal(asked(drill({ startBottom: true }), 50), ends(2, 23, 44));
+  assert.equal(asked(drill({ minOff: 3, maxOff: 3 }), 90), ends(21, 41, 64, 84));
+  assert.equal(asked(drill({ speed: 250 }), 1010), ends(502, 1003));
+  assert.equal(asked(drill({ behavior: 1, startOn: false, switchId: 62 }), 90), "");
+  // an end is its own screen's only where the update that makes it finds the drill's point in the
+  // window of the camera that built it: a stroke that ends back over the window's top sounds its
+  // end out alone, and one that ends out under its foot its end back
+  assert.equal(asked(drill({ win: [0, -94, 368, 146] }), 90), ends(21, 62));
+  assert.equal(asked(drill({ win: [0, -95, 368, 145] }), 90), ends(21, 41, 62, 82));
+  assert.equal(asked(drill({ win: [0, -240, 368, -6] }), 90), ends(41, 82));
+  assert.equal(asked(drill({ win: [0, -240, 368, -5] }), 90), ends(21, 41, 62, 82));
+  const [first] = resolveSounds({ ...drill(), scale: 0.5 }, dice(1), 21).shots;
+  assert.deepEqual(first, { effect: "DrillCollision", tick: 21, volume: 50, pitch: null });
 });

@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-15",
+   "tag": "new",
+   "title": "Drills are heard at each end of their stroke",
+   "detail": "In Exoddus, with \"Sound effects\" on in Settings, a drill sounds as its bit reaches the end of its stroke and again as it comes back to rest, as in the game. The drills that run from the moment their screen opens each keep their own time, and those in the background are as loud. Listen in Necrum Mines' Tunnels 3-5, the Bonewerkz's Annex 8 or SoulStorm Brewery's Zulag 3, where twenty-five drills run. A drill that waits on a switch stays silent."
+  },
+  {
+   "date": "2026-12-15",
    "tag": "fixed",
    "title": "A drill throws no sparks as it comes to rest",
    "detail": "An Exoddus drill could throw a last pair of sparks at its tip on the frame its stroke ended. The PlayStation game throws that pair by a number its code leaves over from elsewhere, nearly always thousands of units away and so out of sight, where the PC version throws it at the tip. The map now draws none there."

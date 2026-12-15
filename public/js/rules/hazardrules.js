@@ -206,6 +206,7 @@ rule("AE", "Drill", (c) => {
     direction: dir,
     width: vertical ? t.y2 - t.y1 : t.x2 - t.x1,
     switchId: f.switch_id,
+    win: builtBy(c).win,
   };
   return [
     draw(

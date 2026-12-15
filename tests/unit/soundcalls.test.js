@@ -190,6 +190,7 @@ const SOUNDING = {
     LocalWell: 48,
     WellExpress: 122,
     FallingItem: 93,
+    Drill: 181,
   },
 };
 
