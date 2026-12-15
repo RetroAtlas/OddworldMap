@@ -1,4 +1,5 @@
 import { raycastDiag, raycastDown } from "../engine/collide.js";
+import { filedAt } from "../model/model.js";
 import {
   FLOOR,
   TRACK,
@@ -144,6 +145,15 @@ both("ElectricWall", (c) => {
   ];
 });
 
+// the camera that builds an object and that camera's window, the screen its calls by the camera
+// are its own screen's from
+function builtBy(c) {
+  const cam = filedAt(c.t, c.game);
+  const left = Math.floor(cam.x / c.geo.worldW) * c.geo.worldW + c.geo.winX;
+  const top = Math.floor(cam.y / c.geo.worldH) * c.geo.worldH + c.geo.winY;
+  return { cam, win: [left, top, left + c.geo.visW, top + c.geo.visH] };
+}
+
 rule("AO", "MeatSaw", (c) => {
   const { t, f } = c;
   const x = t.x1 + 8;
@@ -161,6 +171,7 @@ rule("AO", "MeatSaw", (c) => {
     autoMax: f.automatic_max_time_off,
     initial: f.initial_position === 1,
     switchId: f.switch_id,
+    win: builtBy(c).win,
   };
   return [
     draw(c, "MeatSaw_Idle", x, t.y1 - rise, {

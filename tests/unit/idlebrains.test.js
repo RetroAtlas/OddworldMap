@@ -288,8 +288,8 @@ test("brain: a paramite sounds its turn once, on the first update that finds the
   ]);
 });
 
-test("brain: a meat saw strokes down and back and pauses the rolled time", () => {
-  const p = {
+const saw = (over) =>
+  creature("MeatSaw_Idle", "meatsaw", {
     type: 0,
     start: 1,
     speed: 8,
@@ -301,8 +301,12 @@ test("brain: a meat saw strokes down and back and pauses the rolled time", () =>
     autoMax: 30,
     initial: false,
     switchId: 0,
-  };
-  const r = creature("MeatSaw_Idle", "meatsaw", p);
+    win: [0, 0, 368, 240],
+    ...over,
+  });
+
+test("brain: a meat saw strokes down and back and pauses the rolled time", () => {
+  const r = saw();
   const set = dice(0);
   const dy = (t) => resolveRecord(r, set, t).y;
   assert.equal(resolveRecord(r, set, 1).name, "MeatSaw_Moving");
@@ -312,12 +316,64 @@ test("brain: a meat saw strokes down and back and pauses the rolled time", () =>
   assert.equal(resolveRecord(r, set, 34).name, "MeatSaw_Moving");
   assert.equal(dy(35), 8);
   // a switch-driven saw with its switch off at a fresh start never moves
-  const still = creature("MeatSaw_Idle", "meatsaw", { ...p, type: 2, start: 0, switchId: 40 });
+  const still = saw({ type: 2, start: 0, switchId: 40 });
   assert.equal(segments(still, set, 1, 300).join(), "Idle 1-300");
   // one that starts at the bottom rises first
-  const low = creature("MeatSaw_Idle", "meatsaw", { ...p, initial: true });
+  const low = saw({ initial: true });
   assert.equal(resolveRecord(low, set, 1).y, 65 + 8 - (65 % 8) - 8);
   assert.ok(resolveRecord(low, set, 2).y < resolveRecord(low, set, 1).y);
+});
+
+test("brain: a meat saw hums on every 87th update of its own count and on every 25th, from its first, whatever it does, and sounds a stroke down on the stroke's second update and every eighth after it and a stroke up on its second and every tenth after it, one built on its way up as any stroke up, each by the camera's call at its own volume, whatever the saw's scale", () => {
+  const asked = (r, ticks) => {
+    const out = [];
+    for (let T = 1; T <= ticks; T++)
+      for (const s of resolveSounds(r, dice(0), T)?.shots ?? [])
+        if (s.tick === T) out.push(`${T}:${s.effect.replace("Meatsaw", "")}:${s.volume}`);
+    return out.join(" ");
+  };
+  // three units an update: 22 updates down and 22 up, then the pause of 15
+  assert.equal(
+    asked(saw({ speed: 3 }), 104),
+    "1:Offscreen:45 1:Idle:45 3:Down:50 11:Down:50 19:Down:50 25:Up:50 26:Idle:45 35:Up:50 45:Up:50 51:Idle:45 62:Down:50 70:Down:50 76:Idle:45 78:Down:50 84:Up:50 88:Offscreen:45 94:Up:50 101:Idle:45 104:Up:50",
+  );
+  // seven an update: the stroke down's last update, eight past its second, sounds too
+  assert.equal(
+    asked(saw({ speed: 7 }), 13),
+    "1:Offscreen:45 1:Idle:45 3:Down:50 11:Down:50 13:Up:50",
+  );
+  // a stroke by itself at its off speed and no pause: a hum ahead of a stroke's call on one update
+  assert.equal(
+    asked(saw({ type: 1, start: 0, switchId: 40, offSpeed: 6, autoMin: 0, autoMax: 0 }), 40),
+    "1:Offscreen:45 1:Idle:45 3:Down:50 11:Down:50 14:Up:50 26:Idle:45 26:Down:50 34:Down:50 37:Up:50",
+  );
+  assert.equal(
+    asked(saw({ speed: 3, initial: true }), 60),
+    "1:Offscreen:45 1:Idle:45 2:Up:50 12:Up:50 22:Up:50 26:Idle:45 39:Down:50 47:Down:50 51:Idle:45 55:Down:50",
+  );
+  assert.equal(
+    asked(saw({ type: 2, start: 0, switchId: 40 }), 100),
+    "1:Offscreen:45 1:Idle:45 26:Idle:45 51:Idle:45 76:Idle:45 88:Offscreen:45",
+  );
+  const [first] = resolveSounds({ ...saw(), scale: 0.5 }, dice(0), 1).shots;
+  assert.deepEqual(first, { effect: "MeatsawOffscreen", tick: 1, volume: 45, pitch: null });
+  // its calls are its own screen's only where its point, the top of its rise, lies in the window
+  // of the camera that built it, the window's ends among it, whatever its stroke reaches
+  const from = (win) =>
+    asked(saw({ speed: 3, win }), 30)
+      .split(" ")
+      .filter(Boolean).length;
+  assert.deepEqual(
+    [
+      [-368, -240, 0, 0],
+      [0, 0, 0, 0],
+      [1, 0, 369, 240],
+      [0, 1, 368, 241],
+      [-368, -240, -1, 0],
+    ].map(from),
+    [7, 7, 0, 0, 0],
+  );
+  assert.equal(asked(saw({ speed: 3, win: [0, 1, 368, 241] }), 104), "");
 });
 
 test("brain: a drill strokes along its direction and rests a tick between strokes", () => {

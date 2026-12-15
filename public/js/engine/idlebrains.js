@@ -5,6 +5,7 @@ import {
   BRAINS,
   MOTIONS,
   SOUNDS,
+  SPAWN_FRAME,
   STARTS,
   randomRange,
   scaleOf,
@@ -135,6 +136,31 @@ const turn = (game, side = 40, half = false) => ({
 });
 SOUNDS.paramite = { AO: turn("AO"), AE: turn("AE"), "AE behind": turn("AE", 26, true) };
 
+// whether a point of an object's lies on the screen of the camera that built it, by the camera's
+// test of its window in whole units, where a call by the camera is its own screen's
+const onScreen = (st, x, y) => {
+  const [left, top, right, bottom] = st.p.win;
+  const [px, py] = [Math.trunc(x), Math.trunc(y)];
+  return px >= left && px <= right && py >= top && py <= bottom;
+};
+
+// the meat saw's motor and its strokes, each by the camera's call from the saw's own screen, its
+// point the top of its rise
+const saw = (effect, volume) => ({
+  game: "AO",
+  object: "MeatSaw",
+  routine: "camera",
+  effect,
+  volume,
+  pitch: 0,
+});
+SOUNDS.meatsaw = {
+  far: saw("MeatsawOffscreen", 45),
+  hum: saw("MeatsawIdle", 45),
+  down: saw("MeatsawDown", 50),
+  up: saw("MeatsawUp", 50),
+};
+
 const DIRECTION_DOWN = 0,
   DIRECTION_LEFT = 2;
 const drillAnim = (st, on) =>
@@ -155,6 +181,7 @@ Object.assign(STARTS, {
     if (p.initial && p.speed) {
       st.state = "up";
       st.travel = p.maxRise + p.speed - (p.maxRise % p.speed);
+      st.beat = SPAWN_FRAME + 2; // the constructor sets none: as a stroke's end leaves it
     }
     st.dy = st.travel;
   },
@@ -366,6 +393,10 @@ Object.assign(BRAINS, {
     const p = st.p;
     const resetOffscreen = p.type === 1 || p.type === 2;
     const switched = p.type === 2;
+    const count = st.tick - 1;
+    const own = onScreen(st, st.ax, st.ay);
+    if (own && count % 87 === 0) sound(st, voiced(st), SOUNDS.meatsaw.far);
+    if (own && count % 25 === 0) sound(st, voiced(st), SOUNDS.meatsaw.hum);
     switch (st.state) {
       case "idle":
         if (
@@ -376,18 +407,25 @@ Object.assign(BRAINS, {
           st.cur = "MeatSaw_Moving";
           st.auto = false;
           st.speed2 = p.speed;
+          st.beat = now + 2;
         } else if (resetOffscreen && !switched && p.offSpeed !== 0 && st.idleT <= now) {
           st.state = "down";
           st.cur = "MeatSaw_Moving";
           st.auto = true;
           st.speed2 = p.offSpeed;
+          st.beat = now + 2;
         }
         break;
       case "down":
         st.travel += st.speed2;
-        if (st.travel >= p.maxRise) st.state = "up";
+        if (own && ((now - st.beat) & 7) === 0) sound(st, voiced(st), SOUNDS.meatsaw.down);
+        if (st.travel >= p.maxRise) {
+          st.state = "up";
+          st.beat = now + 2;
+        }
         break;
       case "up":
+        if (own && (now - st.beat) % 10 === 0) sound(st, voiced(st), SOUNDS.meatsaw.up);
         st.travel -= st.speed2;
         if (st.travel <= 0) {
           st.state = "idle";

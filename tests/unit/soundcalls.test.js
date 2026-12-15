@@ -168,6 +168,7 @@ const SOUNDING = {
     WellLocal: 16,
     WellExpress: 33,
     FallingItem: 21,
+    MeatSaw: 19,
   },
   AE: {
     UXB: 62,

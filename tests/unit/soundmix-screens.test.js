@@ -70,7 +70,10 @@ test("soundmix: of the Mines a screen holds the first the path lists alone is he
     heardOn(boardRoom, "R6P06C04", 25),
     "3R80 6R81 7R81 8R81 9R81 14R81 15R80 15R81 16R81 17R81 22R81 23R81 24R81 25R81",
   );
-  assert.equal(heardOn(boardRoom, "R6P06C05", 17), "6R58 7R58 8R58 9R58 14R58 15R58 16R58 17R58");
+  assert.equal(
+    only("R", heardOn(boardRoom, "R6P06C05", 17)),
+    "6R58 7R58 8R58 9R58 14R58 15R58 16R58 17R58",
+  );
   // Zulag 13's seventeen on one screen, from 8
   const zulag = shipped("AE", "BR", 20);
   assert.equal(heardOn(zulag, "BRP20C12", 17), "6R8 7R8 8R8 9R8 14R8 15R8 16R8 17R8");
@@ -524,6 +527,34 @@ test("soundmix: a falling item's debris is heard on the item's screen as each pi
     "141:33:P10/30@0 141:33:P35/11@1 144:34:P9/29@1 146:34:P12/38@1 147:33:P8/25@1 150:33:P9/28@1 150:33:P9/28@1",
   );
   assert.equal(bounces(vault, "PVP05C03", 55), "");
+});
+
+test("soundmix: a meat saw's two hums and its strokes are heard on its own screen, each saw of a screen's on its own count and its own strokes, one built on its way up from its second tick, and one that waits on a switch humming alone", () => {
+  // each asking of a saw's as its tick, its effect's letter past the saw's name, its saw's place and its volume
+  const saws = (way, name, ticks) => {
+    const memo = newMemo(),
+      out = [];
+    for (let tick = 1; tick <= ticks; tick++)
+      for (const asked of hear(way.frame(tick), way.cam(name), memo).heard)
+        if (asked.effect.startsWith("Meatsaw")) {
+          const { at } = way.records.find(({ record }) => record === asked.record);
+          out.push(`${asked.tick}${asked.effect[7]}${at}:${asked.volume}`);
+        }
+    return out.join(" ");
+  };
+  // Rupture Farms' three of a screen, two of them built on their way up, three of another that
+  // stroke by themselves at their off speeds, and one that waits on its switch
+  assert.equal(
+    saws(shipped("AO", "R1", 20), "R1P20C05", 30),
+    "1O26:45 1I26:45 1O27:45 1I27:45 1O28:45 1I28:45 2U26:50 2U27:50 3D28:50 11D28:50 12U26:50 12U27:50 20U28:50 22U27:50 26I26:45 26I27:45 26I28:45 30U28:50",
+  );
+  assert.equal(
+    saws(shipped("AO", "R1", 15), "R1P15C15", 26),
+    "1O138:45 1I138:45 1O139:45 1I139:45 1O140:45 1I140:45 3D138:50 3D139:50 3D140:50 11D138:50 11D139:50 11D140:50 14U139:50 19D138:50 19D140:50 25U138:50 25U140:50 26I138:45 26I139:45 26D139:50 26I140:45",
+  );
+  const packed = shipped("AO", "R1", 18);
+  assert.equal(saws(packed, "R1P18C02", 90), "1O45:45 1I45:45 26I45:45 51I45:45 76I45:45 88O45:45");
+  assert.equal(saws(packed, "R1P18C03", 90), "");
 });
 
 test("soundmix: a sleeper's Z is heard to pop on its sleeper's screen as it bursts, twenty units up, at no volume, a sleeper in the background's as loud", () => {

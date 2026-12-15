@@ -3706,6 +3706,7 @@
      "id": "its-motors-distant-hum",
      "label": "Its motor's distant hum",
      "group": "Motor",
+     "map": true,
      "calls": [
       {
        "call": "d7f508c2f3ec@184",
@@ -3720,6 +3721,7 @@
      "id": "its-motors-hum",
      "label": "Its motor's hum",
      "group": "Motor",
+     "map": true,
      "calls": [
       {
        "call": "d7f508c2f3ec@256",
@@ -3734,6 +3736,7 @@
      "id": "as-it-swings-down",
      "label": "Swings down",
      "group": "Motor",
+     "map": true,
      "calls": [
       {
        "call": "d7f508c2f3ec@700",
@@ -3748,6 +3751,7 @@
      "id": "as-it-swings-up",
      "label": "Swings up",
      "group": "Motor",
+     "map": true,
      "calls": [
       {
        "call": "d7f508c2f3ec@828",
