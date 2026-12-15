@@ -3,16 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
 import { randomRange, sound, voiced } from "../../public/js/engine/patrolkit.js";
-import {
-  PATROL_ANIMS,
-  ROAMER_ANIMS,
-  anim,
-  creature,
-  segments,
-  tlv,
-  walker,
-  world,
-} from "./creatures.js";
+import { PATROL_ANIMS, ROAMER_ANIMS, anim, tlv, walker, world } from "./creatures.js";
 
 // the engine's roll as the model has it, each by its ends and the dice from the cursor on, a file
 // tools/voice_trace.py writes
@@ -871,20 +862,6 @@ test("roam: a wall-checking Glukkon paces to its bound, pauses, turns, and has a
   const still = trail(stand, set, 1, 1000);
   assert.ok(!has(kinds(still), "Walk"));
   assert.equal(spanOf(still)[0], spanOf(still)[1]);
-});
-
-test("roam: Oddysee's background Glukkon speaks a rolled line every dozen-odd ticks", () => {
-  const r = creature("Background_Glukkon_Idle", "glukkonAO");
-  const set = roamSet(0);
-  // zero dice: the pause is twelve ticks and the line is the first
-  assert.deepEqual(segments(r, set, 1, 40), [
-    "Glukkon_Idle 1-14",
-    "Glukkon_KillHim1 15-35",
-    "Glukkon_Idle 36-40",
-  ]);
-  // a roll of four holds its tongue a tick longer each time
-  const quiet = creature("Background_Glukkon_Idle", "glukkonAO");
-  assert.equal(segments(quiet, roamSet(4), 1, 200).join(), "Glukkon_Idle 1-200");
 });
 
 test("roam: a flying slig waits its delay, flies its track to the end, pauses and flies back", () => {

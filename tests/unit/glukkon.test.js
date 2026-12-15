@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
-import { ROAMER_ANIMS, tlv, walker, world } from "./creatures.js";
+import { ROAMER_ANIMS, creature, segments, tlv, walker, world } from "./creatures.js";
 
 // forties never roll under five, so no word breaks a walk
 const set = { anims: ROAMER_ANIMS, dice: new Array(256).fill(40) };
@@ -97,4 +97,28 @@ test("glukkon: it steps on four frames of its walk at the two sides its routine 
     steps(glukkon(305, false, true), 20),
     "7:8,8@nullh 11:8,8@127h 15:8,8@254h 19:8,8@381h",
   );
+});
+
+// what a Board Room Glukkon shows through a tick, on dice a function gives byte by byte
+const shown = (byte, through) =>
+  segments(
+    creature("Background_Glukkon_Idle", "glukkonAO"),
+    { anims: ROAMER_ANIMS, dice: Array.from({ length: 256 }, byte) },
+    1,
+    through,
+  );
+
+test("glukkon: Oddysee's rolls on its first update, speaks a rolled line once its rolled pause is over and idles again once the line's animation has played through", () => {
+  // zero dice: the pause is twelve ticks and the line is the first
+  assert.deepEqual(
+    shown(() => 0, 60),
+    ["Glukkon_Idle 1-14", "Glukkon_KillHim1 15-37", "Glukkon_Idle 38-51", "Glukkon_KillHim1 52-60"],
+  );
+  // each byte nine past the last: the second rolls the pause round to twelve, and the fifth picks the line
+  assert.deepEqual(
+    shown((_, at) => (at * 9) % 256, 45),
+    ["Glukkon_Idle 1-14", "Glukkon_KillHim2 15-37", "Glukkon_Idle 38-45"],
+  );
+  // a roll of four holds its tongue a tick longer each time
+  assert.equal(shown(() => 4, 200).join(), "Glukkon_Idle 1-200");
 });

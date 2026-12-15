@@ -254,6 +254,7 @@ for (const type of ["Normal", "Aslik", "Dripik", "Phleg"]) {
 BRAINS.glukkonAO = (st, now, rnd) => {
   switch (st.sub) {
     case 0:
+      randomRange(st, rnd, 20, 40);
       st.sub = 1;
       return;
     case 1:
@@ -272,7 +273,7 @@ BRAINS.glukkonAO = (st, now, rnd) => {
       return;
     }
     case 3:
-      if (st.m.last) {
+      if (st.m.done) {
         st.cur = "Background_Glukkon_Idle";
         st.sub = 1;
       }

@@ -238,7 +238,9 @@ function stepTo(st, r, set, want) {
     const a = was && set.anims[was + variant];
     const frame = a ? frameAt(a, T - st.set) : 0;
     const last = !!a && frame === a.frames.length - 1;
-    st.m = { last, frame };
+    // an animation is done once its step has passed its last frame
+    const done = !!a && T - st.set > a.frames.length * a.fps;
+    st.m = { last, frame, done };
     st.chant = !cy.patrol && chantedAt(r, T);
     const now = SPAWN_FRAME + T;
     BRAINS[cy.brain](st, now, rnd);
