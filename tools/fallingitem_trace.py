@@ -19,11 +19,14 @@ models: an item on the always-on switch rumbles in its second art from the
 first tick until its interval is out, and any other stands in its first; a
 frame is held for the animation's count of ticks, the first from tick one.
 So do the rows, the GPU's rule and no code of the disc's: it fills short of a
-quad's right and bottom edges, inside a draw area the size of the window.
+quad's right and bottom edges, inside a draw area the size of the window. And
+so does which item hums for the rest: a screen's items are built together, in
+their path's order, by a camera that comes to it with none humming.
 
 Prints JSON: `placed`, how many items the game places; `screens`, each screen a
 waiting item is drawn on, with how many; `gone`, each item drawn on some ticks
-of its wait and not on others, with those; and with --items `items`, each with
+of its wait and not on others, with those; `leads`, each item its constructor
+leaves humming for its screen's; and with --items `items`, each with
 its screen, the point it waits at, its scale, and for each of its two arts the
 rows of its screen each frame fills, `-` where the render hands over nothing.
 
@@ -113,10 +116,11 @@ def rows(corners):
 def trace(tables, game_key, ticks=TICKS, detail=False):
     """the game's items under the models, as the JSON's object"""
     rocks, other, levels = ARTS[game_key]
-    screens, gone, items = {}, {}, []
+    screens, gone, items, worlds, leads = {}, {}, [], {}, []
     for item in tables.items:
         record = item.record
-        model = fallingitem.FallingItem(fallingitem.World(game_key, item.level, item.path), record)
+        world = worlds.setdefault(item.screen, fallingitem.World(game_key, item.level, item.path))
+        model = fallingitem.FallingItem(world, record)
         stage = render.Stage(item.left, item.top, item.level, item.path)
         arts = [tables.arts[name] for name in (other if item.short in levels else rocks)]
         handed = [[render.render(frame, model.sprite(), stage) for frame in art.frames] for art in arts]
@@ -128,10 +132,12 @@ def trace(tables, game_key, ticks=TICKS, detail=False):
             screens[item.screen] = screens.get(item.screen, 0) + 1
             if unseen:
                 gone[where] = unseen
+        if model.leads:
+            leads.append(where)
         items.append({"at": where, "screen": item.screen, "waits": f"{model.x // FP},{model.y // FP}",
                       "scale": model.scale / FP,
                       "rows": [" ".join("-" if quad is None else str(rows(quad)) for quad in art) for art in handed]})
-    out = {"game": game_key, "placed": len(tables.items), "screens": screens, "gone": gone}
+    out = {"game": game_key, "placed": len(tables.items), "screens": screens, "gone": gone, "leads": leads}
     return dict(out, items=items) if detail else out
 
 
@@ -164,7 +170,8 @@ def port_runs():
     return {
         "ticks": TICKS, "down": dict(fallingitem.DOWN),
         "sweep": [{"game": game_key, "placed": run["placed"], "screens": run["screens"],
-                   "gone": [[where, ticks] for where, ticks in run["gone"].items()]} for game_key, run in got.items()],
+                   "gone": [[where, ticks] for where, ticks in run["gone"].items()], "leads": run["leads"]}
+                  for game_key, run in got.items()],
         "pinned": [{"game": game_key, "level": short, "path": path, "x": x, "y": y,
                     "waits": [int(part) for part in waits[f"{game_key} {short} P{path} ({x},{y})"].split(",")]}
                    for game_key, short, path, x, y in PINNED],

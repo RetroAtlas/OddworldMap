@@ -284,17 +284,77 @@ test("debris: a piece turned back short of the eye rolls for its sound, and the 
 });
 
 // every asking of an item's through a tick, each as its tick, its effect, its volume or its two
-// sides, and its pitch
-const bounced = (r, set, through) => {
+// sides, its pitch and, where it is kept, its name; and of those the ones of its debris
+const said = (r, set, through) => {
   const out = [];
   for (let tick = 1; tick <= through; tick++)
     for (const shot of resolveSounds(r, set, tick)?.shots ?? [])
       if (shot.tick === tick) {
         assert.equal(shot.half, undefined);
-        out.push([tick, shot.effect, shot.sides ?? shot.volume, shot.pitch]);
+        const asked = [tick, shot.effect, shot.sides ?? shot.volume, shot.pitch];
+        out.push(shot.kept ? [...asked, shot.kept] : asked);
       }
   return out;
 };
+const bounced = (r, set, through) =>
+  said(r, set, through).filter(([, effect]) => effect !== "AirStream");
+// the ticks of an item's stops of a name through a tick
+const stopped = (r, set, through, name = "fall") => {
+  const out = [];
+  for (let tick = 1; tick <= through; tick++)
+    for (const made of resolveSounds(r, set, tick).stops)
+      if (made.tick === tick) out.push(assert.equal(made.name, name) ?? tick);
+  return out;
+};
+
+test("falling item: it asks for its fall's air on the update that finds its delay spent, at 50 and a pitch of -2600, Exoddus's in the background at 25, keeps the asking and stops it on the update after it lands, at each fall", () => {
+  const set = itemSet();
+  // the interval of ten runs from tick 1, fifteen moves meet the floor, and the tick after the
+  // stop the interval runs again
+  const air = (tick, volume = 50) => [tick, "AirStream", volume, -2600, "fall"];
+  const front = fallingItem();
+  assert.deepEqual(said(front, set, 60), [air(11), air(38)]);
+  assert.deepEqual(stopped(front, set, 60), [27, 54]);
+  assert.deepEqual(resolveSounds(front, set, 11).shots, [
+    { effect: "AirStream", tick: 11, volume: 50, pitch: -2600, kept: "fall" },
+  ]);
+  // an item in the background falls eight moves further, to its own floor
+  const behind = fallingItem({}, 0.5);
+  assert.deepEqual(said(behind, set, 60), [air(11, 25), air(46, 25)]);
+  assert.deepEqual(stopped(behind, set, 60), [35]);
+  // Oddysee's branches on no scale
+  for (const scale of [1, 0.5])
+    assert.deepEqual(said(fallingItem({}, scale, "AO"), set, 30), [air(11)], `${scale}`);
+  // no interval is a tick's all the same, an item that retires stops its fall as it does, and one
+  // whose switch is off asks for nothing
+  assert.deepEqual(said(fallingItem({ interval: 0 }), set, 5), [air(2)]);
+  const once = fallingItem({ max: 1 });
+  assert.deepEqual([said(once, set, 90), stopped(once, set, 90)], [[air(11)], [27]]);
+  const waits = fallingItem({ switchId: 2 });
+  assert.deepEqual([said(waits, set, 90), stopped(waits, set, 90)], [[], []]);
+});
+
+test("falling item: Oddysee's item that hums for its screen asks for its distant hum on every 87th frame it has stood and its near hum on every 25th, each at 45, whatever it does, until it has retired, and no other item hums", () => {
+  const set = itemSet();
+  const hums = (p, through, game = "AO") =>
+    said(fallingItem(p, 1, game), set, through)
+      .filter(([, effect]) => effect !== "AirStream")
+      .map(([tick, effect, volume, pitch]) => `${tick}${effect[7]}${volume}${pitch ?? ""}`)
+      .join(" ");
+  const waiting = "25I45 50I45 75I45 87O45 100I45 125I45 150I45 174O45 175I45";
+  assert.equal(hums({ hums: true, switchId: 2 }, 180), waiting);
+  assert.equal(hums({ hums: true }, 180), waiting, "falling over and over");
+  assert.equal(
+    hums({ hums: true, switchId: 2 }, 2175).slice(-15),
+    "2175O45 2175I45",
+    "the distant one first",
+  );
+  // an item that falls once retires on tick 50 where its interval is 33, and hums on that tick
+  assert.equal(hums({ hums: true, max: 1, interval: 33 }, 180), "25I45 50I45");
+  assert.equal(hums({ hums: true, max: 1, interval: 32 }, 180), "25I45");
+  assert.equal(hums({ hums: false }, 180), "");
+  assert.equal(hums({}, 180), "");
+});
 
 test("debris: a stone asks for its bounce on the update that turns it back, by the camera from the side a byte picks after the volume's roll, at the frames its burst has left times 40 over 91, cut whole, and 25 with a roll of ten either way, on the dice of the item's sounds, a burst in the background's alike", () => {
   // four stones turned back on their twentieth, thirty-sixth, thirty-seventh and last moves; each

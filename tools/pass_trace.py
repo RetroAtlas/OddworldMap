@@ -45,13 +45,13 @@ SWARMS = (("E1", 1, 44, "E1SNDFX", 20), ("D7", 11, 113, "D2ENDER", 20))
 # an LCD screen: its game, level, path, place and camera, and the tick it is heard through
 SCREENS = (("AO", "R1", 15, 3, "R1P15C01", 60), ("AE", "MI", 1, 19, "MIP01C09", 100))
 # the sounds that can be heard
-HEARD = ("Bat1", "Bat2", "Chisel", "Clean1", "Clean2", "DrillCollision", "Empty#105", "Empty#106", "GlukkonKillHim1",
-         "GlukkonKillHim2", "GreenTick", "HintFly", "KillEffect", "LCDScreen", "Leaf", "MeatsawDown", "MeatsawIdle",
-         "MeatsawOffscreen", "MeatsawUp", "MenuNavigation", "ParticleBurst", "RedTick", "SlurgStop", "ZPop",
-         "fleech/0", "fleech/14", "fleech/15", "fleech/16", "fleech/3", "fleech/4", "glukspeak/5", "glukspeak/7",
-         "glukstep/0", "paramite/4", "scrab/0", "scrab/6", "scrab/8", "sligmove/1", "sligmove/10", "sligmove/11",
-         "sligmove/2", "sligmove/4", "sligmove/5", "sligmove/9", "sligspeak/0", "sligspeak/1", "sligspeak/2",
-         "sligspeak/3", "slog/10", "slog/11", "voice/28", "voice/5")
+HEARD = ("AirStream", "Bat1", "Bat2", "Chisel", "Clean1", "Clean2", "DrillCollision", "Empty#105", "Empty#106",
+         "GlukkonKillHim1", "GlukkonKillHim2", "GreenTick", "HintFly", "KillEffect", "LCDScreen", "Leaf", "MeatsawDown",
+         "MeatsawIdle", "MeatsawOffscreen", "MeatsawUp", "MenuNavigation", "ParticleBurst", "RedTick", "SlurgStop",
+         "ZPop", "fleech/0", "fleech/14", "fleech/15", "fleech/16", "fleech/3", "fleech/4", "glukspeak/5",
+         "glukspeak/7", "glukstep/0", "paramite/4", "scrab/0", "scrab/6", "scrab/8", "sligmove/1", "sligmove/10",
+         "sligmove/11", "sligmove/2", "sligmove/4", "sligmove/5", "sligmove/9", "sligspeak/0", "sligspeak/1",
+         "sligspeak/2", "sligspeak/3", "slog/10", "slog/11", "voice/28", "voice/5")
 # an asking: its game, its sound, a bank and its volume; the hum where a bank plays another body or other words
 OWN = (("AO", "HintFly", "MLSNDFX", 30), ("AO", "HintFly", "D1SNDFX", 30))
 LAWS = (("AE", "RedTick", "MINES", 35), ("AO", "RedTick", "RFSNDFX", 35))        # one asking under each game's law
@@ -74,7 +74,8 @@ TICKED = (
     ("AE", "ParticleBurst", "PARVAULT", 54), ("AE", "ParticleBurst", "BONEWERK", 64),
     ("AO", "MeatsawOffscreen", "RFSNDFX", 45), ("AO", "MeatsawIdle", "RFENDER", 45),
     ("AO", "MeatsawDown", "RFSNDFX", 50), ("AO", "MeatsawUp", "RFENDER", 50),
-    ("AE", "DrillCollision", "MINES", 50), ("AE", "DrillCollision", "BONEWERK", 50))
+    ("AE", "DrillCollision", "MINES", 50), ("AE", "DrillCollision", "BONEWERK", 50),
+    ("AO", "AirStream", "RFSNDFX", 50), ("AE", "AirStream", "BONEWERK", 50), ("AE", "AirStream", "PARVAULT", 25))
 # an asking at two sides: its game, its sound, a bank, its sides, whether it is made for an object at half scale
 # and, where its routine changes its pitch, the pitch, a roll by its low end
 SIDED = (("AO", "sligmove/2", "RFSNDFX", (60, 60), False), ("AO", "sligmove/1", "E1SNDFX", (50, 50), False),

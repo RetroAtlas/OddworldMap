@@ -1,12 +1,23 @@
 import { boundingRect, raycast, rectsMeet } from "./collide.js";
 import { emitBurst, emitSprite } from "./effects.js";
-import { BRAINS, SOUNDS, STARTS, fpMul, switchGet } from "./patrolkit.js";
+import {
+  BRAINS,
+  SOUNDS,
+  STARTS,
+  fpMul,
+  keep,
+  sound,
+  stop,
+  switchGet,
+  voiced,
+} from "./patrolkit.js";
 
 // ---- FallingItem: once its switch reads on it rumbles its interval, falls to
 // the floor of its plane, smashes there and starts over from where it waited,
 // retiring once a count it was given is spent or where the foot of its rect
 // lies off the screen that built it, and drawn in the frames whose bounding
-// rect reaches that screen; its height and speed in raw 16.16
+// rect reaches that screen; its height and speed in raw 16.16. The one that
+// hums for its screen's hums on the frames it has stood, whatever it does
 
 const FP = 65536;
 const GAIN = Math.trunc(1.8 * FP);
@@ -24,7 +35,29 @@ const bounce = (game) => ({
   volume: undefined,
   pitch: [-1, 1],
 });
+// its fall's air, whose voices it keeps to stop once it has landed
+const fall = (game, volume) => ({
+  game,
+  object: "FallingItem",
+  routine: "pitched",
+  effect: "AirStream",
+  volume,
+  pitch: -2600,
+});
+const hum = (effect) => ({
+  game: "AO",
+  object: "FallingItem",
+  routine: "plain",
+  effect,
+  volume: 45,
+  pitch: 0,
+});
 SOUNDS.fallingItem = {
+  "AO far": hum("MeatsawOffscreen"),
+  "AO hum": hum("MeatsawIdle"),
+  "AO fall": fall("AO", 50),
+  "AE fall": fall("AE", 50),
+  "AE fall behind": fall("AE", 25),
   "AO meat": {
     game: "AO",
     object: "FallingItem",
@@ -74,9 +107,17 @@ function meetsStopper(st) {
   });
 }
 
+const FAR = 87; // the frames between two of its distant hums
+const NEAR = 25;
+
 BRAINS.fallingItem = (st, now, rnd) => {
   const p = st.p;
   const s = st.r.scale * FP;
+  const said = SOUNDS.fallingItem;
+  if (p.hums && st.state !== "gone") {
+    if (st.tick % FAR === 0) sound(st, voiced(st), said["AO far"]);
+    if (st.tick % NEAR === 0) sound(st, voiced(st), said["AO hum"]);
+  }
   switch (st.state) {
     case "switch":
       if (!p.switchId || !switchGet(st, p.switchId)) break;
@@ -86,7 +127,14 @@ BRAINS.fallingItem = (st, now, rnd) => {
       st.timer = now + p.interval;
       break;
     case "delay":
-      if (now >= st.timer) st.state = "falling";
+      if (now < st.timer) break;
+      st.state = "falling";
+      sound(
+        st,
+        voiced(st),
+        said[st.game === "AO" ? "AO fall" : s < FP ? "AE fall behind" : "AE fall"],
+      );
+      keep(st, "fall");
       break;
     case "falling": {
       const stopped = meetsStopper(st);
@@ -102,6 +150,7 @@ BRAINS.fallingItem = (st, now, rnd) => {
       break;
     }
     case "smashed":
+      stop(st, "fall");
       if (p.switchId && p.reset) st.sw[p.switchId] = 0;
       st.left--;
       if ((p.max !== 0 && st.left <= 0) || !p.stays) st.state = "gone";

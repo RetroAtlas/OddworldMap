@@ -2,8 +2,8 @@
  "ticks": 64,
  "down": {"AO": 5, "AE": 0},
  "sweep": [
-  {"game": "AO", "placed": 21, "screens": {"F2P02C09": 1}, "gone": [["AO F2 P2 (2386,128)", [9, 10, 11, 12, 41, 42, 43, 44]]]},
-  {"game": "AE", "placed": 93, "screens": {"PVP05C03": 2, "PVP05C04": 2, "PVP05C05": 2, "FDP11C04": 9, "FDP13C04": 9, "BWP03C12": 2, "BWP03C11": 1, "BWP04C17": 1, "BWP04C03": 2}, "gone": []}
+  {"game": "AO", "placed": 21, "screens": {"F2P02C09": 1}, "gone": [["AO F2 P2 (2386,128)", [9, 10, 11, 12, 41, 42, 43, 44]]], "leads": ["AO R1 P16 (4611,97)", "AO R1 P18 (7719,96)", "AO R2 P7 (2477,53)", "AO R2 P7 (2476,572)", "AO R2 P7 (2494,1047)"]},
+  {"game": "AE", "placed": 93, "screens": {"PVP05C03": 2, "PVP05C04": 2, "PVP05C05": 2, "FDP11C04": 9, "FDP13C04": 9, "BWP03C12": 2, "BWP03C11": 1, "BWP04C17": 1, "BWP04C03": 2}, "gone": [], "leads": ["AE PV P3 (2287,1041)", "AE PV P5 (1237,276)", "AE PV P5 (1692,281)", "AE PV P5 (1987,277)", "AE PV P14 (450,261)", "AE PV P14 (532,520)", "AE FD P1 (1375,260)", "AE FD P11 (1670,270)", "AE FD P13 (1295,10)", "AE BW P1 (1007,261)", "AE BW P1 (1006,521)", "AE BW P1 (1001,780)", "AE BW P3 (1251,1)", "AE BW P3 (1618,9)", "AE BW P3 (1987,11)", "AE BW P4 (1976,276)", "AE BW P4 (564,523)", "AE BW P4 (614,789)", "AE BW P4 (1675,780)", "AE BW P4 (562,1040)", "AE BW P7 (2525,1041)"]}
  ],
  "pinned": [
   {"game": "AE", "level": "PV", "path": 5, "x": 1237, "y": 276, "waits": [1237, 276]},

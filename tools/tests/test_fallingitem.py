@@ -223,13 +223,23 @@ class Trace(unittest.TestCase):
             self.item("BW", 10, 50, scale=1)], self.ARTS)
         self.assertEqual(fallingitem_trace.trace(tables, "AE", 16), {
             "game": "AE", "placed": 4, "screens": {"MIP01C01": 2, "BWP01C01": 1},
-            "gone": {"AE MI P1 (100,5)": [5, 6, 7, 8, 13, 14, 15, 16]}})
+            "gone": {"AE MI P1 (100,5)": [5, 6, 7, 8, 13, 14, 15, 16]},
+            "leads": ["AE MI P1 (100,5)", "AE BW P1 (10,50)"]})
         self.assertEqual(fallingitem_trace.trace(tables, "AE", 16, True)["items"], [
             {"at": "AE MI P1 (100,5)", "screen": "MIP01C01", "waits": "100,5", "scale": 1.0, "rows": ["2 -", "2 2"]},
             {"at": "AE MI P1 (200,100)", "screen": "MIP01C01", "waits": "200,100", "scale": 1.0,
              "rows": ["27 27", "27 27"]},
             {"at": "AE MI P1 (300,4)", "screen": "MIP01C01", "waits": "300,4", "scale": 1.0, "rows": ["- -", "- -"]},
             {"at": "AE BW P1 (10,50)", "screen": "BWP01C01", "waits": "10,50", "scale": 0.5, "rows": ["22", "22"]}])
+
+    def test_the_first_item_of_a_screen_leads_it_where_its_games_constructor_makes_one_hum(self):
+        arts = {**self.ARTS, **dict.fromkeys(sum(fallingitem_trace.ARTS["AO"][:2], ()), self.ARTS["FallingCrate_Falling"])}
+        farm, lines = self.item("R1", 300, 4), self.item("L1", 10, 50)._replace(level=2)
+        tables = fallingitem_trace.Tables([
+            self.item("R1", 100, 5), self.item("R1", 200, 100), farm._replace(screen="R1P01C02"), lines], arts)
+        self.assertEqual(fallingitem_trace.trace(tables, "AO", 4)["leads"], ["AO R1 P1 (100,5)", "AO R1 P1 (300,4)"])
+        self.assertEqual(fallingitem_trace.trace(tables._replace(items=tables.items[::-1]), "AO", 4)["leads"],
+                         ["AO R1 P1 (300,4)", "AO R1 P1 (200,100)"])
 
     def test_a_levels_items_stand_in_the_art_the_viewer_draws_them_in(self):
         shown, hidden = fallingitem_trace.Art(1, 0, [ROCK]), fallingitem_trace.Art(1, 0, [self.SHORT])

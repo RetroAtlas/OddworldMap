@@ -34,6 +34,7 @@ const TESTS = {
   "slog/11": onItsScreen,
   "voice/5": onItsScreen,
   "voice/28": onItsScreen,
+  AirStream: onItsScreen,
   Bat1: onItsScreen,
   Bat2: onItsScreen,
   Chisel: onItsScreen,

@@ -473,6 +473,16 @@ function fallingItem(c, [art, waiting], debris, blast = false) {
   return { cam, cycle: brain(c, "fallingItem", false, p) };
 }
 
+// whether an item is the first of its type its camera builds, the camera building its objects in its
+// list's order
+const firstFiled = (c, cam) =>
+  !c.path.tlvs.some(
+    (o, index) =>
+      index < c.index &&
+      o.name === c.t.name &&
+      cellOf(c.geo, filedAt(o, c.game)) === cellOf(c.geo, cam),
+  );
+
 // what an Exoddus falling item stops on: the objects of these types its camera
 // builds at its scale, each as drawn, and whether its update comes first in a
 // tick, the camera building its objects in its list's order
@@ -515,6 +525,7 @@ rule("AO", "FallingItem", (c) => {
     : { anim: "Explosion_Rock", type: "rocks", count: 25 };
   const sticks = { anim: "Explosion_Stick", type: "sticks", count: 25 };
   const { cam, cycle } = fallingItem(c, art, [debris, sticks]);
+  cycle.p.hums = farms && firstFiled(c, cam);
   return [
     draw(c, art[0], t.x1, t.y1, {
       layer: 31,

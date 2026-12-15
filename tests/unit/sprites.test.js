@@ -813,6 +813,19 @@ test("falling items: every one on the always-on switch falls, smashes on a floor
   assert.deepEqual(seen, { AO: 3, AE: 23 });
 });
 
+test("falling items: the items that hum are the ones the model's constructor leaves humming in Oddysee, the first its screen's camera lists in the two farms, and none of Exoddus's, whose hums no bank keys", () => {
+  const hums = (g) =>
+    [...allRecords(g)]
+      .filter(({ t, r }) => t.name === "FallingItem" && r.cycle.p.hums)
+      .map(({ lvl, path, t }) => `${g} ${lvl.short} P${path.id} (${t.x1},${t.y1})`);
+  const leads = Object.fromEntries(ITEMS.sweep.map((run) => [run.game, run.leads]));
+  assert.deepEqual(hums("AO"), leads.AO);
+  assert.equal(leads.AO.length, 5);
+  // the second item of a screen whose first hums
+  assert.equal(recordAt("AO", "R1", 16, "FallingItem", 4450, 96).cycle.p.hums, false);
+  assert.deepEqual([hums("AE"), leads.AE.length > 0], [[], true]);
+});
+
 test("pinned falls: an Oddysee rock set on the always-on switch rumbles in its own art and throws rocks and sticks", () => {
   const r = recordAt("AO", "F2", 5, "FallingItem", 1520, 1062);
   const dropped = { ...r, cycle: { ...r.cycle, p: { ...r.cycle.p, switchId: 1 } } };

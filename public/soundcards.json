@@ -3010,6 +3010,7 @@
      "id": "its-grinders-distant-hum",
      "label": "Its grinder's distant hum",
      "group": "Grinder",
+     "map": true,
      "levels": [
       "R1",
       "R2"
@@ -3028,6 +3029,7 @@
      "id": "its-grinders-hum",
      "label": "Its grinder's hum",
      "group": "Grinder",
+     "map": true,
      "levels": [
       "R1",
       "R2"
@@ -3046,6 +3048,7 @@
      "id": "as-it-starts-to-fall",
      "label": "Starts to fall",
      "group": "Falling",
+     "map": true,
      "calls": [
       {
        "call": "64e3a02a9919@492",
@@ -19456,6 +19459,7 @@
      "id": "as-it-starts-to-fall",
      "label": "Starts to fall",
      "group": "Falling",
+     "map": true,
      "record": {
       "scale": 0
      },
@@ -19473,6 +19477,7 @@
      "id": "as-it-starts-to-fall-in-the-background",
      "label": "Starts to fall in the background",
      "group": "Falling",
+     "map": true,
      "record": {
       "scale": 1
      },

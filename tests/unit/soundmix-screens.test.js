@@ -529,6 +529,42 @@ test("soundmix: a falling item's debris is heard on the item's screen as each pi
   assert.equal(bounces(vault, "PVP05C03", 55), "");
 });
 
+test("soundmix: a falling item's fall is heard on its own screen as it starts and is stopped once it has landed, at each fall, Exoddus's in the background at half the volume, and of Oddysee's farms' the first its screen lists hums for it", () => {
+  // each asking of an item's but its debris's as its tick, its effect's first letter, its item's
+  // place and its volume, and each stop of an item of the screen's as its tick and its item's place
+  const falls = (way, name, ticks) => {
+    const memo = newMemo(),
+      out = [];
+    for (let tick = 1; tick <= ticks; tick++) {
+      const { heard, stops = [] } = hear(way.frame(tick), way.cam(name), memo);
+      const held = (asked) => way.records.find(({ record }) => record === asked.record);
+      const placeOf = (asked) => held(asked).at;
+      for (const made of stops)
+        if (held(made).cam === way.cam(name)) out.push(`${made.tick}!${placeOf(made)}`);
+      for (const asked of heard)
+        if (["AirStream", "MeatsawIdle", "MeatsawOffscreen"].includes(asked.effect))
+          out.push(
+            `${asked.tick}${asked.effect[0] + (asked.kept ? "k" : "")}${placeOf(asked)}:${asked.volume}`,
+          );
+    }
+    return out.join(" ");
+  };
+  // Rupture Farms Return's one of a screen, which hums, Rupture Farms' two of one, which wait on
+  // their switches, the Bonewerkz's crate of one, and Mudomo Vault's two of one in the background
+  assert.equal(
+    falls(shipped("AO", "R2", 7), "R2P07C05", 60),
+    "2Ak109:50 25M109:45 26!109 28Ak109:50 50M109:45 52!109 54Ak109:50",
+  );
+  assert.equal(
+    falls(shipped("AO", "R1", 16), "R1P16C05", 90),
+    "25M62:45 50M62:45 75M62:45 87M62:45",
+  );
+  assert.equal(falls(shipped("AE", "BW", 1), "BWP01C01", 70), "13Ak6:50 53!6 66Ak6:50");
+  const vault = shipped("AE", "PV", 5);
+  assert.equal(falls(vault, "PVP05C04", 110), "81Ak33:25 81Ak34:25 107!33 107!34");
+  assert.equal(falls(vault, "PVP05C03", 30), "11Ak18:25");
+});
+
 test("soundmix: a meat saw's two hums and its strokes are heard on its own screen, each saw of a screen's on its own count and its own strokes, one built on its way up from its second tick, and one that waits on a switch humming alone", () => {
   // each asking of a saw's as its tick, its effect's letter past the saw's name, its saw's place and its volume
   const saws = (way, name, ticks) => {

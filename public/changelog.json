@@ -3,6 +3,12 @@
   {
    "date": "2026-12-15",
    "tag": "new",
+   "title": "Falling items rush through the air",
+   "detail": "With \"Sound effects\" on in Settings, a falling item sounds the rush of air as it starts to fall: Mudomo Vault's rocks, the Bonewerkz's crates and Rupture Farms Return's meat, the ones in the background at half the volume. In Exoddus an item that lands before the rush has played out cuts it off, as the game does, and in Oddysee it plays out. In Rupture Farms and its Return the grinder over the meat hums too, a steady hum with a slower one under it, one grinder for each screen."
+  },
+  {
+   "date": "2026-12-15",
+   "tag": "new",
    "title": "Drills are heard at each end of their stroke",
    "detail": "In Exoddus, with \"Sound effects\" on in Settings, a drill sounds as its bit reaches the end of its stroke and again as it comes back to rest, as in the game. The drills that run from the moment their screen opens each keep their own time, and those in the background are as loud. Listen in Necrum Mines' Tunnels 3-5, the Bonewerkz's Annex 8 or SoulStorm Brewery's Zulag 3, where twenty-five drills run. A drill that waits on a switch stays silent."
   },
