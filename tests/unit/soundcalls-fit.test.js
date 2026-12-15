@@ -150,6 +150,26 @@ test("soundcalls: a call by the camera from the sides a byte picks fits a row of
   assert.ok(!fit({ ...bounce, direction: undefined, picked: true }), "its byte picking its effect");
 });
 
+test("soundcalls: a call whose volume is left to its brain fits a row that works its volume out of what its loads hold, the row's roll taken where the row takes it, and none that hands a number or a roll alone", () => {
+  const row = calls.AE.calls.find((r) => `${r.function}@${r.at}` === "837953e82adf@748");
+  const bounce = {
+    object: "particle burst",
+    game: "AE",
+    routine: "camera",
+    effect: "ParticleBurst",
+    before: [[-64, 46]],
+    direction: { of: [3, 0, 4], parted: [43, 85] },
+    volume: undefined,
+    pitch: [-1, 1],
+  };
+  const fit = (s, of = row) => fits(s, of, calls.AE.effects);
+  assert.ok(fit(bounce));
+  assert.ok(!fit({ ...bounce, before: [] }), "the roll before it left out");
+  assert.ok(!fit(bounce, { ...row, dice: [["roll(-64, 46)", "byte"]] }), "a row rolling no volume");
+  assert.ok(!fit(bounce, { ...row, volume: 60 }), "a row that hands a number");
+  assert.ok(!fit(bounce, { ...row, volume: "roll(15, 75)" }), "a row that hands a roll alone");
+});
+
 test("soundcalls: a call at two sides fits a row by each side, a pitch picked by a byte by the row's words at every byte, and a number by what the row gives as its object is made", () => {
   const not = (s, row, why) => assert.ok(!fits(s, row, OWN), why);
   const lever = {

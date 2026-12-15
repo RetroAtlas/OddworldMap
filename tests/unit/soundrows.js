@@ -628,10 +628,14 @@ export function fits(s, given, effects, untold = false) {
   const sides = Array.isArray(row.direction) ? [...row.direction].sort() : undefined;
   if (!isDeepStrictEqual(s.direction && [...s.direction.of].sort(), sides)) return false;
   const byte = s.picked || s.direction || (s.effect.of && s.effect.parted === undefined);
+  // a volume left to the brain takes the roll its row works it out of
+  const worked =
+    reckoned("volume") ??
+    (s.volume === undefined ? oneOf(row.volume).find((v) => typeof v === "string") : undefined);
   const dice = [
     ...(s.before ?? []),
     ...(s.effect.roll ? [row.effect] : []),
-    ...(sided ? [] : [reckoned("volume")?.match(/roll\(-?\d+, -?\d+\)/)[0] ?? s.volume]),
+    ...(sided ? [] : [worked?.match(/roll\(-?\d+, -?\d+\)/)?.[0] ?? s.volume]),
     ...(byte ? ["byte"] : []),
     ...(pitched ? [s.pitch] : []),
   ];

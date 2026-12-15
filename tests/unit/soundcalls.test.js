@@ -37,7 +37,7 @@ const stated = (g) =>
       .map(([name, s]) => ({ by, name, ...s })),
   );
 
-test("soundcalls: a statement names a game's record, a routine and an effect by its id, and gives numbers and rolls' ends, or of an effect a byte picks the values a byte picks its pitch among, or of a call by the camera the sides a byte picks among, or of a class's call the field of its record that holds its pitch or the words a byte picks among with their rows", () => {
+test("soundcalls: a statement names a game's record, a routine and an effect by its id, and gives numbers and rolls' ends, a main table's call's volume left to its brain by the key alone, or of an effect a byte picks the values a byte picks its pitch among, or of a call by the camera the sides a byte picks among, or of a class's call the field of its record that holds its pitch or the words a byte picks among with their rows", () => {
   const ends = (v) => Array.isArray(v) && v.length === 2 && v.every(Number.isInteger);
   const given = (v) => v === undefined || Number.isInteger(v) || ends(v);
   const several = (v) =>
@@ -89,7 +89,8 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
         // the census lists a row a call names outright, and the fit holds a roll's rows to the table's
         for (const id of rows)
           assert.ok(soundId(id)?.kind === "row" && (among || id in calls[game].effects), where);
-        assert.ok(volume !== undefined && given(volume), where);
+        // a volume is given, or left to the brain by its key alone
+        assert.ok("volume" in s && given(volume), where);
       } else {
         // a call of a class's routine: its word's row of the class's table, or the rows from it on that the
         // routine rolls among, the volume and the pitch it hands the routine, what its loads hold, and the
@@ -406,12 +407,14 @@ const fromSide = ([left, right]) =>
     const pair = [Math.trunc((2 * v) / 3), Math.trunc((2 * v) / 9)];
     return isDeepStrictEqual(pair, [left, right]) || isDeepStrictEqual(pair, [right, left]);
   });
+// a volume a statement leaves to its brain is any the brain gives
+const handed = (s, v) => (s.volume === undefined ? Number.isInteger(v) : gives(s.volume, v));
 const loud = (s, shot) =>
   s.left !== undefined
     ? shot.volume === undefined && sided(s, shot.sides)
     : shot.sides === undefined
-      ? gives(s.volume, shot.volume)
-      : !!s.direction && fromSide(shot.sides).some((v) => gives(s.volume, v));
+      ? handed(s, shot.volume)
+      : !!s.direction && fromSide(shot.sides).some((v) => handed(s, v));
 const pitched = (s, to, fields) =>
   s.pitch.of
     ? s.pitch.of.includes(to ?? 0)

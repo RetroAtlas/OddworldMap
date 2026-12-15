@@ -79,12 +79,23 @@ const entriesOf = (game, type) =>
   ENTRIES.filter((e) => e.game === game && typesOf(game, e.type, e.entry).includes(type)).map(
     (e) => e.entry,
   );
-// a card's call as a brain would state it
+// a card's call as a brain would state it, less the row it names and what times it for a press
 const stating = (game, type, call) => ({
   game,
   object: type,
-  ...Object.fromEntries(Object.entries(call).filter(([k]) => k !== "call")),
+  ...Object.fromEntries(
+    Object.entries(call).filter(([k]) => !["call", "tick", "pieces"].includes(k)),
+  ),
 });
+// a card's call as a statement states it: one that leaves its volume to its brain less the volume
+// and the loads the card works it out of
+const stands = (s, card) =>
+  "volume" in s && s.volume === undefined
+    ? {
+        ...Object.fromEntries(Object.entries(card).filter(([k]) => k !== "reads")),
+        volume: undefined,
+      }
+    : card;
 
 // a page that plays its sounds, the two lasting silences with their lines, and the passing ones
 const PLAYING = {
@@ -194,12 +205,13 @@ const SCALED = ["volume", "left", "right", "half"];
 const unscaled = (s) => Object.fromEntries(Object.entries(s).filter(([k]) => !SCALED.includes(k)));
 
 test("soundcards.json: an entry is marked as the map's where a brain or a cycle states each of its calls for every type whose records make it, but one the map never makes, and every sound one states is a call of an entry its object's records make, or of one at full scale where no level places its record at half scale", () => {
-  const said = (s) => statements.some((t) => isDeepStrictEqual(t, s));
-  const fitted = ({ game, type, entry }) =>
-    entry.calls.length > 0 &&
-    typesOf(game, type, entry).every((made) =>
-      entry.calls.every((call) => said(stating(game, made, call))),
+  const sayer = (card) => statements.find((s) => isDeepStrictEqual(s, stands(s, card)));
+  // the statement that states each of an entry's calls for each type that makes it, none where unstated
+  const sayers = ({ game, type, entry }) =>
+    typesOf(game, type, entry).flatMap((made) =>
+      entry.calls.map((call) => sayer(stating(game, made, call))),
     );
+  const fitted = (held) => held.entry.calls.length > 0 && sayers(held).every(Boolean);
   for (const { game, type, entry } of ENTRIES) {
     const key = `${game} ${type} ${entry.id}`;
     assert.equal(
@@ -209,14 +221,16 @@ test("soundcards.json: an entry is marked as the map's where a brain or a cycle 
     );
   }
   for (const [key, made] of Object.entries(UNMADE)) {
-    const [game, type, id] = key.split(" ");
+    const [game, ...words] = key.split(" ");
+    const id = words.pop();
+    const type = words.join(" ");
     const [unmade, other] = [id, made].map((at) =>
       CARDS[game][type].sounds.find((e) => e.id === at),
     );
     assert.ok(fitted({ game, type, entry: unmade }) && other.map, key);
     assert.deepEqual(
-      unmade.calls.map((call) => stating(game, type, call)),
-      other.calls.map((call) => stating(game, type, call)),
+      new Set(sayers({ game, type, entry: unmade })),
+      new Set(sayers({ game, type, entry: other })),
       key,
     );
   }
@@ -224,7 +238,7 @@ test("soundcards.json: an entry is marked as the map's where a brain or a cycle 
   const offered = (s) =>
     entriesOf(s.game, s.object).some((entry) =>
       entry.calls.some((call) => {
-        const card = stating(s.game, s.object, call);
+        const card = stands(s, stating(s.game, s.object, call));
         return isDeepStrictEqual(s.pitch === undefined ? { ...card, pitch: undefined } : card, s);
       }),
     );
