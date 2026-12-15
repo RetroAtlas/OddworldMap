@@ -242,6 +242,23 @@ test("brain: a slog's growl after a woof holds its third frame a dozen ticks and
   assert.ok(s2[5].startsWith("Growl"), `a second growl follows: ${s2[5]}`);
 });
 
+test("brain: a slog's growl set after a woof as its idle stands on its fourth frame is held ahead of its first", () => {
+  // sevens with one woof: the growl timer runs out on tick 70, the second the idle shows that frame
+  const table = new Array(256).fill(7);
+  table[29] = 0;
+  const set = { anims: IDLE_ANIMS, dice: table };
+  const r = creature("Slog_Idle", "slog");
+  assert.deepEqual(segments(r, set, 60, 100), [
+    "Idle 60-69",
+    "Growl 70-89",
+    "Idle 90-90",
+    "Growl 91-97",
+    "Idle 98-100",
+  ]);
+  assert.equal(resolveRecord(r, set, 83).frame, 0);
+  assert.equal(resolveRecord(r, set, 84).frame, 1);
+});
+
 const paramite = (game, scale = 1) => {
   const r = creature("Paramite_Idle", "paramite");
   return { ...r, scale, cycle: { ...r.cycle, game } };

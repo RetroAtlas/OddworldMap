@@ -247,6 +247,8 @@ function stepTo(st, r, set, want) {
     BRAINS[cy.brain](st, now, rnd);
     MOTIONS[st.cur]?.(st, last, frame, rnd, now);
     if (st.cur !== was) st.set = T;
+    // an animation its object has stopped does not step
+    if (st.still) st.set += 1;
     if (st.fx.length) stepEffects(st, now, rnd);
     if (st.sounds.length) st.sounds = st.sounds.filter((s) => T - s.tick < HEARD);
     if (st.stops.length) st.stops = st.stops.filter((s) => T - s.tick < HEARD);

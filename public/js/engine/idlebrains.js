@@ -669,18 +669,15 @@ Object.assign(MOTIONS, {
       st.next = null;
     }
   },
-  // a growl after a woof holds its third frame a dozen ticks, and leaves the
+  // a growl after a woof stops its animation a dozen ticks, and leaves the
   // growl timer behind it, so a second growl follows
   Slog_Growl(st, last, frame, rnd, now) {
     if (frame === 3 && st.woof) {
       st.woof = false;
-      st.frozen = true;
+      st.still = true;
       st.growlT = now + 12;
     }
-    if (st.frozen) {
-      if (now > st.growlT) st.frozen = false;
-      else st.set += 1;
-    }
+    if (now > st.growlT) st.still = false;
     if (st.next && last) {
       st.cur = st.next;
       st.next = null;
