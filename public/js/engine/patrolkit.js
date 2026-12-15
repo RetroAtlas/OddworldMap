@@ -40,7 +40,8 @@ export function play(st, rnd, effect, volume, low = 0, high = low) {
 // the pitch left out where it is the brain's own to give, or stated as the
 // field of its record that holds it, which the brain gives too, the statement's
 // default standing where it gives none. An effect stated as a roll among
-// rows is rolled here, then a volume stated as a roll, ahead of the
+// rows is rolled here, or taken by a byte's remainder where it is stated as
+// the rows a byte picks among, then a volume stated as a roll, ahead of the
 // player's own roll, a call stated for an object at half scale leaves its
 // asking saying so, and one stated at two sides leaves its asking the sides
 // in place of a volume, sides stated as a roll being one side for both,
@@ -50,7 +51,8 @@ export function sound(st, rnd, stated, own, side) {
   // a field that holds the word a player takes for no pitch given leaves the row its own
   const given = Number.isInteger(own) ? (own === 0x7fff ? 0 : own) : pitch?.else;
   const to = pitch?.field ? given : pitch;
-  const row = effect.roll ? effect.roll[randomRange(st, rnd, 0, effect.roll.length - 1)] : effect;
+  const rolled = effect.roll?.[randomRange(st, rnd, 0, effect.roll.length - 1)];
+  const row = rolled ?? effect.of?.[rnd() % effect.of.length] ?? effect;
   const loud = Array.isArray(volume) ? randomRange(st, rnd, ...volume) : volume;
   const one = Array.isArray(left) ? side() : null;
   play(st, rnd, row, loud, ...[to].flat());

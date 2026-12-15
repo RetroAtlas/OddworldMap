@@ -203,11 +203,13 @@ test("soundmix: an asking at two sides is voiced by the player at two sides, in 
   const low = (held) => [held].flat()[0];
   const said = ({ game, effect, left, right, half = false, pitch }) =>
     JSON.stringify([game, effect, [low(left), low(right)], half, low(pitch) || null]);
-  // a statement of an effect rolled among rows says each of them
+  // a statement of an effect rolled or picked among rows says each of them
   const stated = Object.values(STATED)
     .flatMap((held) => Object.values(held))
     .filter((s) => s.left !== undefined)
-    .flatMap((s) => (s.effect.roll ?? [s.effect]).map((effect) => said({ ...s, effect })));
+    .flatMap((s) =>
+      (s.effect.roll ?? s.effect.of ?? [s.effect]).map((effect) => said({ ...s, effect })),
+    );
   const rows = RUNS.sided.map(([game, effect, , [left, right], half, pitch]) =>
     said({ game, effect, left, right, half, pitch }),
   );

@@ -65,7 +65,7 @@ test("hearing: an asking at two sides is handed on at them, on its own screen al
 // every effect a brain or a cycle states
 const STATED = new Set(
   Object.values(SOUNDS).flatMap((held) =>
-    Object.values(held).flatMap(({ effect }) => effect.roll ?? [effect]),
+    Object.values(held).flatMap(({ effect }) => effect.roll ?? effect.of ?? [effect]),
   ),
 );
 

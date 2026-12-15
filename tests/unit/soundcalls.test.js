@@ -28,7 +28,7 @@ for (const g of GAMES) {
 setMessages({ AO: json("public/messages_ao.json"), AE: json("public/messages_ae.json") });
 
 // the rows a statement's effect is one of
-const rowsOf = ({ effect }) => effect.roll ?? [effect];
+const rowsOf = ({ effect }) => effect.roll ?? effect.of ?? [effect];
 
 const stated = (g) =>
   Object.entries(SOUNDS).flatMap(([by, held]) =>
@@ -37,7 +37,7 @@ const stated = (g) =>
       .map(([name, s]) => ({ by, name, ...s })),
   );
 
-test("soundcalls: a statement names a game's record, a routine and an effect by its id, and gives numbers and rolls' ends, or of an effect a byte picks the values a byte picks its pitch among, or of a class's call the field of its record that holds its pitch", () => {
+test("soundcalls: a statement names a game's record, a routine and an effect by its id, and gives numbers and rolls' ends, or of an effect a byte picks the values a byte picks its pitch among, or of a class's call the field of its record that holds its pitch or the words a byte picks among with their rows", () => {
   const ends = (v) => Array.isArray(v) && v.length === 2 && v.every(Number.isInteger);
   const given = (v) => v === undefined || Number.isInteger(v) || ends(v);
   const several = (v) =>
@@ -71,10 +71,12 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
         data[game].levels.some((l) => l.paths.some((p) => p.tlvs.some((t) => t.name === object))),
         where,
       );
-      // an effect is a row by its id, or the rows a roll lands among
+      // an effect is a row by its id, or the rows a roll lands among, or of a class's call the rows of
+      // the words a byte picks among
       const among = typeof effect !== "string";
-      const rows = among ? effect.roll : [effect];
+      const rows = among ? (effect.roll ?? effect.of) : [effect];
       assert.ok(!among || (Object.keys(effect).length === 1 && rows.length > 1), where);
+      assert.ok(!effect.of || (several(word) && word.of.length === rows.length), where);
       if (word === undefined) {
         assert.ok(ROUTINES.includes(routine) && isDeepStrictEqual(more, {}), where);
         // the census lists a row a call names outright, and the fit holds a roll's rows to the table's
@@ -85,11 +87,10 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
         // a call of a class's routine: its word's row of the class's table, or the rows from it on that the
         // routine rolls among, the volume and the pitch it hands the routine, what its loads hold, and the
         // two sides it is played at, a roll being one side for both, or the one volume
-        for (const [k, id] of rows.entries())
-          assert.ok(
-            calls[game].classes[routine]?.[word + k] && id === `${routine}/${word + k}`,
-            where,
-          );
+        for (const [k, id] of rows.entries()) {
+          const at = effect.of ? word.of[k] : word + k;
+          assert.ok(calls[game].classes[routine]?.[at] && id === `${routine}/${at}`, where);
+        }
         const { volume: loud, pitch: to, ...other } = handed ?? { volume: 0 };
         assert.ok(isDeepStrictEqual(other, {}) && given(loud) && given(to), where);
         assert.ok(loud !== undefined || to !== undefined, where);
@@ -109,6 +110,15 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
     }
   }
 });
+
+// the calls whose order of dice the census cannot tell that a type's brain states all the same
+const READ = {
+  AE: {
+    "dbf303598b4c@2356": "FlyingSlig", // its move rolls nothing ahead of the byte unless it throws (BA.OVL 0x800af7a0)
+  },
+};
+const fit = (g, s, row, effects) =>
+  fits(s, row, effects, READ[g]?.[`${row.function}@${row.at}`] === s.object);
 
 // the records the console never makes, their path's factories building none
 const UNBUILT = {
@@ -205,6 +215,8 @@ test("soundcalls: every sound a shipped record states is a call of its object's,
   const unbuilt = {};
   for (const g of GAMES) {
     const { paths, builds, effects, calls: rows } = calls[g];
+    for (const key of Object.keys(READ[g] ?? {}))
+      assert.equal(rows.find((row) => `${row.function}@${row.at}` === key)?.dice, null, key);
     // the types whose building the census tells; another is taken as built wherever it is placed
     const told = new Set(Object.values(builds).flat());
     const sounding = {};
@@ -235,7 +247,7 @@ test("soundcalls: every sound a shipped record states is a call of its object's,
             // what a cycle asks for is its object's update's own to call
             const held = rows.filter(
               (row) =>
-                fits(s, row, effects) &&
+                fit(g, s, row, effects) &&
                 (s.by in BRAINS || row.owners.includes(`${s.object}: update`)) &&
                 (row.linked.includes("EXE") || row.linked.includes(place.classes)),
             );
@@ -274,7 +286,7 @@ test("soundcalls: a shipped record's asking of a call handed its object's scale 
   const asked = {};
   for (const g of GAMES) {
     const { effects, calls: rows } = calls[g];
-    const scales = (s) => rows.some((row) => scaled(row) && fits(s, row, effects));
+    const scales = (s) => rows.some((row) => scaled(row) && fit(g, s, row, effects));
     const handed = (s) => scales(s) && !OTHER_SCALE.includes(`${g} ${s.effect}`);
     for (const key of OTHER_SCALE.filter((key) => key.startsWith(g)))
       assert.ok(

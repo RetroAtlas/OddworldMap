@@ -72,6 +72,23 @@ test("sound: an effect stated as a roll among rows is rolled first, then a volum
   assert.equal(st.seed, 5);
 });
 
+test("sound: an effect stated as the rows a byte picks among is the one the byte's remainder by their count names, taken ahead of the pitch's roll, between the statement's ends or the brain's own", () => {
+  const st = { tick: 3, seed: 0, sounds: [], dice: [200, 20, 7, 254] };
+  const rnd = () => st.dice[st.seed++];
+  const whir = {
+    effect: { of: ["sligmove/9", "sligmove/10", "sligmove/11"] },
+    left: 90,
+    right: 90,
+  };
+  sound(st, rnd, { ...whir, pitch: [385, 639] });
+  sound(st, rnd, whir, [481, 735]);
+  assert.deepEqual(st.sounds, [
+    { effect: "sligmove/11", tick: 3, pitch: 405, sides: [90, 90] },
+    { effect: "sligmove/10", tick: 3, pitch: 735, sides: [90, 90] },
+  ]);
+  assert.equal(st.seed, 4);
+});
+
 test("sound: of the statements a byte picks among, the volume is rolled first, then a byte names the pitch and the next the statement, a place of none asking for nothing, and the place is answered", () => {
   const st = { tick: 4, seed: 0, sounds: [], dice: [5, 6, 7, 9, 3, 5, 0, 1, 9, 2, 4] };
   const rnd = () => st.dice[st.seed++];
