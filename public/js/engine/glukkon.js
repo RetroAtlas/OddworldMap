@@ -8,6 +8,7 @@ import {
   follow,
   fp16,
   grid,
+  pick,
   place,
   randomRange,
   scaleOf,
@@ -251,6 +252,23 @@ for (const type of ["Normal", "Aslik", "Dripik", "Phleg"]) {
 
 // ---- Oddysee's background Glukkon: a word every dozen-odd ticks, the line
 // picked by a roll, with every fifth roll holding its tongue a tick longer
+const line = (effect) => ({
+  game: "AO",
+  object: "Glukkon",
+  routine: "pitched",
+  effect,
+  picked: true,
+  volume: [110, 127],
+  pitch: { of: [200, 328, 456, 584] },
+});
+SOUNDS.glukkonAO = {
+  first: line("GlukkonKillHim1"),
+  second: line("GlukkonKillHim2"),
+  third: line("Empty#105"),
+  fourth: line("Empty#106"),
+};
+const GLUKKON_LINES = [...Object.values(SOUNDS.glukkonAO), null];
+
 BRAINS.glukkonAO = (st, now, rnd) => {
   switch (st.sub) {
     case 0:
@@ -263,12 +281,10 @@ BRAINS.glukkonAO = (st, now, rnd) => {
       return;
     case 2: {
       if (now <= st.timer) return;
-      randomRange(st, rnd, 110, 127);
-      rnd();
-      const line = rnd() % 5;
-      if (line === 4) return;
+      const said = pick(st, rnd, GLUKKON_LINES);
+      if (said === 4) return;
       st.cur =
-        line === 0 || line === 2 ? "Background_Glukkon_KillHim1" : "Background_Glukkon_KillHim2";
+        said === 0 || said === 2 ? "Background_Glukkon_KillHim1" : "Background_Glukkon_KillHim2";
       st.sub = 3;
       return;
     }

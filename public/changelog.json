@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-15",
+   "tag": "new",
+   "title": "The Board Room's Glukkons can be heard",
+   "detail": "In Oddysee, with \"Sound effects\" on in Settings, the six Glukkons of the Board Room say their lines, on the screen you are looking at. Each says one of four as it starts to speak, in a voice pitched anew every time. All six are as loud whatever their size on the screen, as in the game, and between them they speak more than four lines a second."
+  },
+  {
+   "date": "2026-12-15",
    "tag": "fixed",
    "title": "The Board Room's Glukkons hold the end of each line",
    "detail": "In Oddysee each of the six Glukkons of the Board Room went back to waiting the moment its line's animation reached its last frame. As on the PlayStation, it now holds that frame its full time first, a fifteenth of a second, so the six speak a little less often than they did."

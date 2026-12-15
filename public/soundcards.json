@@ -3252,6 +3252,7 @@
      "id": "says-a-line",
      "label": "Says a line",
      "group": "Speaking",
+     "map": true,
      "calls": [
       {
        "call": "67c7452b7b2a@668",
@@ -3277,6 +3278,7 @@
      "id": "says-another-line",
      "label": "Says another line",
      "group": "Speaking",
+     "map": true,
      "calls": [
       {
        "call": "67c7452b7b2a@668",
@@ -3302,6 +3304,7 @@
      "id": "says-a-third-line",
      "label": "Says a third line",
      "group": "Speaking",
+     "map": true,
      "calls": [
       {
        "call": "67c7452b7b2a@668",
@@ -3327,6 +3330,7 @@
      "id": "says-a-fourth-line",
      "label": "Says a fourth line",
      "group": "Speaking",
+     "map": true,
      "calls": [
       {
        "call": "67c7452b7b2a@668",

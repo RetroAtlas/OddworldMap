@@ -412,6 +412,25 @@ test("soundmix: a Bat's call is heard on its own screen on every third tick of i
   );
 });
 
+test("soundmix: a Board Room Glukkon's lines are heard on its own screen on the update that starts each, the line a byte picks at a volume and a pitch rolled anew, each of the screen's six in its turn", () => {
+  // each asking of a line as its tick, its effect, its volume and its pitch
+  const lines = (way, name, ticks) => {
+    const memo = newMemo(),
+      out = [];
+    for (let tick = 1; tick <= ticks; tick++)
+      for (const asked of hear(way.frame(tick), way.cam(name), memo).heard)
+        if (/^(Glukkon|Empty)/.test(asked.effect))
+          out.push(`${asked.tick}:${asked.effect}:${asked.volume}@${asked.pitch}`);
+    return out.join(" ");
+  };
+  const room = shipped("AO", "R6", 6);
+  assert.equal(
+    lines(room, "R6P06C08", 60),
+    "15:GlukkonKillHim2:122@456 16:Empty#105:120@456 20:Empty#105:120@456 21:Empty#106:117@584 22:Empty#106:119@200 23:GlukkonKillHim2:122@456 56:Empty#105:123@328 57:Empty#105:120@456 58:GlukkonKillHim1:116@328",
+  );
+  assert.equal(lines(room, "R6P06C07", 60), "");
+});
+
 test("soundmix: a sleeper's Z is heard to pop on its sleeper's screen as it bursts, twenty units up, at no volume, a sleeper in the background's as loud", () => {
   const pops = (...of) => only("Z", heardOn(...of));
   // the Zs of a sleeping Slig of Rupture Farms, of its return's three Zzz spawners of a screen and

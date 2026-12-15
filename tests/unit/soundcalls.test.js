@@ -133,6 +133,7 @@ const SOUNDING = {
     Paramite: 23,
     Scrab: 28,
     Bat: 51,
+    Glukkon: 6,
   },
   AE: {
     UXB: 62,

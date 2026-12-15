@@ -122,3 +122,28 @@ test("glukkon: Oddysee's rolls on its first update, speaks a rolled line once it
   // a roll of four holds its tongue a tick longer each time
   assert.equal(shown(() => 4, 200).join(), "Glukkon_Idle 1-200");
 });
+
+// a first roll and a pause, then a line's three bytes, its volume's, its pitch's and its own, and a pause
+const LINES = [0, 0, 5, 1, 0, 0, 9, 2, 1, 0, 17, 3, 2, 0, 0, 0, 3, 0, 4, 5, 4, 6, 7, 5];
+
+test("glukkon: Oddysee's says the line a byte's remainder by five picks on the update that starts it, at the volume rolled first and the pitch the byte between picks, and nothing at a remainder of four", () => {
+  const r = creature("Background_Glukkon_Idle", "glukkonAO");
+  const diced = {
+    anims: ROAMER_ANIMS,
+    dice: Array.from({ length: 256 }, (_, at) => LINES[at] ?? 0),
+  };
+  const said = [];
+  for (let t = 1; t <= 170; t++)
+    for (const shot of resolveSounds(r, diced, t)?.shots ?? [])
+      if (shot.tick === t) {
+        const shows = resolveRecord(r, diced, t).name.replace("Background_Glukkon_", "");
+        said.push(`${t}:${shot.effect}:${shot.volume}@${shot.pitch} ${shows}`);
+      }
+  assert.deepEqual(said, [
+    "15:GlukkonKillHim1:115@328 KillHim1",
+    "52:GlukkonKillHim2:119@456 KillHim2",
+    "89:Empty#105:127@584 KillHim1",
+    "126:Empty#106:110@200 KillHim2",
+    "164:GlukkonKillHim1:116@584 KillHim1",
+  ]);
+});
