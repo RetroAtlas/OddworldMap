@@ -94,6 +94,15 @@ export function pick(st, rnd, among) {
   return at;
 }
 
+// a call's voices as its object keeps them to stop: the asking just made, kept under a name of the
+// brain's, and the stop of what stands kept under one
+export function keep(st, name) {
+  st.sounds.at(-1).kept = name;
+}
+export function stop(st, name) {
+  st.stops.push({ name, tick: st.tick });
+}
+
 // the dice a brain rolls its sounds on, at a cursor of their own
 export const voiced = (st) => () => st.dice[st.voice++ & 255];
 

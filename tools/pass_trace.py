@@ -18,8 +18,9 @@ tone panned off the middle under another main volume.
 The file is JSON, a case a line under each name, each row in the order its
 table's comment below gives. Which envelopes the map plays is the map's
 rule and is stated here, not asked of a model: the model is asked only that
-each one the map plays rests at its top once its attack has ended, and, of
-an attack that rises, for the levels the map draws its rise by.
+each one the map plays rests at its top once its attack has ended, of an
+attack that rises for the levels the map draws its rise by, and of a voice
+keyed off for the levels it draws its release by.
 """
 import argparse
 import sys
@@ -37,7 +38,7 @@ from oddmap import fixture, spu, voice  # noqa: E402
 SETTLED = 32                        # the frames past its attack's end by which a tone the map plays has come to rest
 UNDER = 8                           # how far under the top it may rest
 FOLLOWED = 60                       # the seconds an attack is followed for to its end
-POINTS = 256                        # the most steps a rise's curve is drawn in
+POINTS = 256                        # the most steps a rise's curve, or a release's, is drawn in
 REST = {"seed": 37, "ticks": 80}    # a swarm at rest: where its cursors start, and the ticks it is heard through
 # a swarm a path places: its level, its path, its place among the path's objects, its level's bank and the ticks
 SWARMS = (("E1", 1, 44, "E1SNDFX", 20), ("D7", 11, 113, "D2ENDER", 20))
@@ -168,6 +169,15 @@ RISING = (
     ("the same at a shift slower", 0xAFFF),
     ("one that rises in a line, a step every four samples", 0x34FF),
     ("one at shift 16, which takes seconds to rise", 0xC0FF))
+# a release, by why: a tone's two envelope words, the frames from its key-on to its key-off and the frames it has
+# left then
+FALLING = (
+    ("Exoddus's air stream's, over in a few hundred frames", 0x80FF, 0xDFE6, 16170, 30000),
+    ("Oddysee's, which its body's end finds where the key-off did", 0x80FF, 0xDFFE, 33810, 3675),
+    ("one that falls in a line", 0x80FF, 0xDFC8, 5000, 20000),
+    ("one its body's end cuts short", 0x80FF, 0xDFEE, 5000, 500),
+    ("one that comes within a rise", 0xC0FF, 0xDFE6, 20000, 10000),
+    ("one that comes ahead of the envelope's first step", 0x80FF, 0xDFE6, 0, 300))
 
 
 def started(held):
@@ -223,6 +233,22 @@ def rise(adsr1):
     step = -(-top // POINTS)
     levels = spu.envelope(adsr1, 0, top)
     return [top, step, [levels[at] if at < top else spu.LOUDEST for at in range(0, top + step, step)]]
+
+
+def fall(adsr1, adsr2, frames, left):
+    """[the frames between two points of a release's curve, [the model's level, its level with no key-off] at
+    each point from a key-off so many frames after the key-on to the frame the release ends at none, or the
+    last of the frames left]"""
+    span = min(left, FOLLOWED * voice.HERTZ)
+    reach = frames + span - -span // POINTS
+    on, off = spu.envelope(adsr1, adsr2, reach), spu.envelope(adsr1, adsr2, reach, off=frames)
+
+    def level(levels, past):
+        return levels[frames - 1 + past] if frames + past else 0
+
+    length = next((past for past in range(1, span + 1) if not level(off, past)), span)
+    step = -(-length // POINTS)
+    return [step, [[level(off, past), level(on, past)] for past in range(0, length + step, step)]]
 
 
 def heard(hum):
@@ -308,6 +334,13 @@ def played(hum):
     rising = [[why, adsr1, *rise(adsr1)] for why, adsr1 in RISING]
     holds("an attack that rises is drawn in no more steps than the most, each a level no lower than the last",
           all(len(levels) <= POINTS + 1 and levels == sorted(levels) for *_, levels in rising))
+    falling = [[*row, *fall(*row[1:])] for row in FALLING]
+    holds("a release is drawn in no more steps than the most, from the level its key-off finds, no step above "
+          "the last, to none or to the last of the frames left",
+          all(len(levels) <= POINTS + 1 and levels[0][0] == levels[0][1]
+              and [off for off, _ in levels] == sorted((off for off, _ in levels), reverse=True)
+              and (not levels[-1][0] or (len(levels) - 1) * step >= left)
+              for *_, left, step, levels in falling))
     frames = voice_trace.body(hum.tables, bodies[BUFFERED])["grids"][voice_trace.GRID]["count"]
     return {
         "heard": list(HEARD),
@@ -316,7 +349,8 @@ def played(hum):
         "bodies": bodies,
         "buffer": {"file": bodies[BUFFERED], "frames": frames, "rate": voice.HERTZ},
         "moving": [list(row) for row in MOVING],
-        "rising": rising}
+        "rising": rising,
+        "falling": falling}
 
 
 def port_runs():

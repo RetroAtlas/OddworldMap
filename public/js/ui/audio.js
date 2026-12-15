@@ -70,7 +70,8 @@ export function mixer(context, { level = 1 } = {}) {
       reverbs = 0,
       live = 0;
 
-    function play({ buffer, rate, left, right, wet: sent = false, key = null, when = 0, rise }) {
+    function play(asked) {
+      const { buffer, rate, left, right, wet: sent = false, key = null, when = 0, rise } = asked;
       const source = context.createBufferSource();
       source.buffer = buffer;
       source.playbackRate.value = rate;
@@ -81,18 +82,21 @@ export function mixer(context, { level = 1 } = {}) {
         risen.gain.setValueCurveAtTime(rise.curve, from, rise.seconds);
         source.connect(risen);
       }
+      // and a voice kept under a gain a release sets to follow its own
+      const eased = asked.kept ? context.createGain() : null;
+      if (eased) (risen ?? source).connect(eased);
       const sides = left === right ? [left] : [left, right];
       const merger = sides.length > 1 ? context.createChannelMerger(2) : null;
       const gains = sides.map((side, channel) => {
         const made = context.createGain();
         made.gain.value = side;
-        (risen ?? source).connect(made);
+        (eased ?? risen ?? source).connect(made);
         if (merger) made.connect(merger, 0, channel);
         return made;
       });
       const out = merger ?? gains[0];
       out.connect(sent ? wet : dry);
-      const voice = { source, gains, key, cut: false };
+      const voice = { source, gains, key, cut: false, eased };
       const over = new Promise((settle) => {
         source.onended = () => {
           if (!sounding.delete(voice)) return; // a source can say twice that it has ended
@@ -121,6 +125,18 @@ export function mixer(context, { level = 1 } = {}) {
 
     function cut(key, at = context.currentTime) {
       for (const voice of sounding) if (key === undefined || voice.key === key) cutOne(voice, at);
+    }
+
+    // the voices kept under a key let fall along a curve over its seconds, each once, and stopped
+    // where the curve ends at nothing
+    function release(key, { curve, seconds }, at = context.currentTime) {
+      for (const voice of sounding) {
+        if (voice.key !== key || voice.cut || !voice.eased) continue;
+        const from = Math.max(at, context.currentTime);
+        voice.eased.gain.setValueCurveAtTime(curve, from, seconds);
+        if (curve.at(-1) === 0) voice.source.stop(from + seconds);
+        voice.eased = null;
+      }
     }
 
     function setLevel(value, at = context.currentTime) {
@@ -217,6 +233,7 @@ export function mixer(context, { level = 1 } = {}) {
     const made = {
       play,
       cut,
+      release,
       level: setLevel,
       main: setMain,
       send,

@@ -186,6 +186,7 @@ function freshState(r, set, gen) {
     anims: set.anims,
     fx: [],
     sounds: [],
+    stops: [],
     seed: cy.seed,
     seed2: cy.seed,
     voice: cy.seed,
@@ -248,6 +249,7 @@ function stepTo(st, r, set, want) {
     if (st.cur !== was) st.set = T;
     if (st.fx.length) stepEffects(st, now, rnd);
     if (st.sounds.length) st.sounds = st.sounds.filter((s) => T - s.tick < HEARD);
+    if (st.stops.length) st.stops = st.stops.filter((s) => T - s.tick < HEARD);
   }
 }
 
@@ -520,10 +522,10 @@ ASKS.laser = ({ cycle }, set, T) => {
 };
 
 // what a record sounds at a tick: what its brain, or with no brain its update,
-// asked the engine's player for on that tick and the two before it, an asking
-// dropped three ticks on so that a frame come late plays no burst, and the
-// generation those ticks count in, the scene's or the patrols'; null where the
-// record sounds nothing
+// asked the engine's player for on that tick and the two before it, with the
+// stops its brain made then of what it keeps, each dropped three ticks on so
+// that a frame come late plays no burst, and the generation those ticks count
+// in, the scene's or the patrols'; null where the record sounds nothing
 export function resolveSounds(r, set, tick, patrolAt = tick) {
   const cy = r.cycle;
   if (!cy) return null;
@@ -535,10 +537,11 @@ export function resolveSounds(r, set, tick, patrolAt = tick) {
       const stated = asks(r, set, T);
       if (stated) sound({ tick: T, sounds: shots }, null, stated);
     }
-    return { gen: sceneGen, shots };
+    return { gen: sceneGen, shots, stops: [] };
   }
   if (cy.patrol && patrolAt === null) return null;
   const at = cy.patrol ? patrolAt : tick;
   const st = brainAt(r, set, at).state;
-  return { gen: st.gen, shots: st.sounds.filter((s) => s.tick <= at) };
+  const held = (events) => events.filter((s) => s.tick <= at);
+  return { gen: st.gen, shots: held(st.sounds), stops: held(st.stops) };
 }

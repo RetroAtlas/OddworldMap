@@ -67,6 +67,19 @@ class Trace(unittest.TestCase):
         self.assertEqual(levels[:-1], drawn[:top:step])
         self.assertEqual((drawn[top - 1] < drawn[top], levels[-1]), (True, drawn[top]))
 
+    def test_a_fall_is_the_models_level_keyed_off_beside_its_level_unstopped_to_the_releases_end_or_the_frames_left(self):
+        # a release in a line at its fastest takes 16,384 off the level a frame
+        self.assertEqual(pass_trace.fall(0x80FF, 0xDFC0, 1000, 500), [1, [[32759, 32759], [16375, 32759], [0, 32759]]])
+        self.assertEqual(pass_trace.fall(0x80FF, 0xDFC0, 1000, 1), [1, [[32759, 32759], [16375, 32759]]])
+        self.assertEqual(pass_trace.fall(0x80FF, 0xDFC0, 0, 500), [1, [[0, 0], [0, 0]]])
+        step, levels = pass_trace.fall(0x80FF, 0xDFE6, 16170, 30000)
+        self.assertEqual((step, len(levels), levels[-1]), (4, 197, [0, 32759]))
+        drawn = pass_trace.spu.envelope(0x80FF, 0xDFE6, 16170 + 784, off=16170)
+        self.assertEqual([off for off, _ in levels], drawn[16169::step])
+        self.assertEqual((drawn[16169 + 780], drawn[16169 + 781]), (1, 0))
+        step, levels = pass_trace.fall(0x80FF, 0xDFE6, 16170, 400)
+        self.assertEqual((step, len(levels), levels[-1]), (2, 201, [drawn[16169 + 400], 32759]))
+
     def test_the_runs_the_pass_is_held_to_are_the_file_committed(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             pass_trace.main(["--fixture", str(Path(tmp) / "pass-runs.json")])

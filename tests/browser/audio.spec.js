@@ -181,6 +181,60 @@ test("a voice cut within its rise falls to nothing over its fade from where its 
   expect(got.counts).toEqual({ effects: { started: 1, cut: 1, ended: 1, sounding: 0 } });
 });
 
+// a release of three points over a tenth of a second, to nothing
+const FALL = { curve: [1, 0.5, 0], seconds: 0.1 };
+const curved = ({ curve, seconds }) => ({ curve: Float32Array.from(curve), seconds });
+
+test("a voice kept sounds under its release's curve from the time it is released at, under its rise's too, and no more past the curve's end, one not kept playing on", async ({
+  page,
+}) => {
+  await graph(page);
+  const got = await page.evaluate(async ([rise, fall]) => {
+    const voice = { buffer: window.steady(1), rate: 1, key: 7 };
+    const plain = await window.rendered(1, (mix) => {
+      const bus = mix.bus("effects");
+      bus.play({ ...voice, left: 0.2, right: 0.6, kept: true });
+      bus.play({ ...voice, left: 0.1, right: 0.1 });
+      bus.release(7, fall, 0.3);
+    });
+    const risen = await window.rendered(1, (mix) => {
+      mix.bus("effects").play({ ...voice, left: 0.5, right: 0.5, kept: true, rise });
+      mix.bus("effects").release(7, fall, 0.05);
+    });
+    const at = [0.2999, 0.325, 0.35, 0.375, 0.4001, 0.9];
+    return {
+      left: at.map(plain.left),
+      right: at.map(plain.right),
+      risen: [0.0499, 0.075, 0.1, 0.1501].map(risen.left),
+      counts: plain.counts,
+    };
+  }, [RISE, FALL].map(curved));
+  [1, 0.75, 0.5, 0.25, 0, 0].forEach((share, k) => {
+    expect(got.left[k]).toBeCloseTo(0.1 + 0.2 * share, 3);
+    expect(got.right[k]).toBeCloseTo(0.1 + 0.6 * share, 3);
+  });
+  [0.2495, 0.28125, 0.25, 0].forEach((level, k) => expect(got.risen[k]).toBeCloseTo(level, 3));
+  expect(got.counts).toEqual({ effects: { started: 2, cut: 0, ended: 2, sounding: 0 } });
+});
+
+test("a voice cut within its release falls to nothing over its fade from where its release had brought it", async ({
+  page,
+}) => {
+  await graph(page);
+  const got = await page.evaluate(async (fall) => {
+    const cut = await window.rendered(1, (mix) => {
+      const bus = mix.bus("effects");
+      bus.play({ buffer: window.steady(1), rate: 1, left: 0.5, right: 0.5, key: 7, kept: true });
+      bus.release(7, fall, 0.3);
+      bus.cut(7, 0.35);
+    });
+    return { samples: [0.3499, 0.3551, 0.38, 0.9].map(cut.left), counts: cut.counts };
+  }, curved(FALL));
+  expect(got.samples[0]).toBeCloseTo(0.2505, 3);
+  for (const sample of got.samples.slice(1)) expect(sample).toBe(0);
+  expect(got.counts).toEqual({ effects: { started: 1, cut: 1, ended: 1, sounding: 0 } });
+});
+
 test("a bus's level is set at its first and eased to from then on", async ({ page }) => {
   await graph(page);
   const got = await page.evaluate(async () => {

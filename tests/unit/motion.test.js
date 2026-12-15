@@ -18,7 +18,7 @@ import {
   setPatrolsRunning,
 } from "../../public/js/engine/motion.js";
 import { BRAINS, STARTS } from "../../public/js/engine/brains.js";
-import { play, sound } from "../../public/js/engine/patrolkit.js";
+import { keep, play, sound, stop } from "../../public/js/engine/patrolkit.js";
 import { armFieldData } from "../../public/js/model/fields.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
 import { PATROL_ANIMS, anim, creature, tlv, walker, world } from "./creatures.js";
@@ -610,6 +610,47 @@ test("sounds: a tick asked behind the run is replayed and stamps the same ticks 
     [3, 4, 5].map((tick) => ({ effect: "Bell", tick, volume: tick, pitch: null })),
   );
   assert.deepEqual(rung(r, 65), [63, 64, 65], "and the run goes on from where it stood");
+});
+
+// a brain that stops the name its record gives a tick and then asks for a bell where it gives the
+// tick a name to keep it under
+BRAINS.ringer = (st, now, rnd) => {
+  const { asks = {}, stops = {} } = st.p;
+  if (stops[st.tick]) stop(st, stops[st.tick]);
+  if (asks[st.tick]) {
+    play(st, rnd, "Bell", 1);
+    keep(st, asks[st.tick]);
+  }
+};
+
+test("sounds: an asking a brain keeps says its name, and a stop stands beside the askings as one does, for its tick and the two after", () => {
+  const r = creature(null, "ringer", { asks: { 2: "toll" }, stops: { 1: "peal", 5: "toll" } });
+  const said = (tick) => {
+    const { shots, stops } = resolveSounds(r, bells, tick);
+    return [shots, stops];
+  };
+  const [asked, peal, toll] = [
+    { effect: "Bell", tick: 2, volume: 1, pitch: null, kept: "toll" },
+    { name: "peal", tick: 1 },
+    { name: "toll", tick: 5 },
+  ];
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 7, 8, 64, 6].map(said), [
+    [[], []],
+    [[], [peal]],
+    [[asked], [peal]],
+    [[asked], [peal]],
+    [[asked], []],
+    [[], [toll]],
+    [[], [toll]],
+    [[], []],
+    [[], []],
+    [[], [toll]],
+  ]);
+  assert.deepEqual(
+    resolveSounds(gong(), cycleSet, 3).stops,
+    [],
+    "a record with no brain makes none",
+  );
 });
 
 test("sounds: a record's ticks count in its generation, the scene's or the patrols'", () => {

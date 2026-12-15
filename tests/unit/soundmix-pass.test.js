@@ -6,6 +6,7 @@ import {
   asking,
   bodyBuffer,
   bodyFiles,
+  fall,
   hear,
   listener,
   looping,
@@ -21,7 +22,7 @@ import {
 import { SOUNDS as STATED } from "../../public/js/engine/brains.js";
 import { audible } from "../../public/js/engine/hearing.js";
 import { resetScene } from "../../public/js/engine/motion.js";
-import { BRAINS, play } from "../../public/js/engine/patrolkit.js";
+import { BRAINS, keep, play, stop } from "../../public/js/engine/patrolkit.js";
 import { envelope, grid } from "../../public/js/engine/spu.js";
 import { tones } from "../../public/js/engine/voice.js";
 import { armFieldData } from "../../public/js/model/fields.js";
@@ -459,6 +460,7 @@ const mixer = () => {
     level: (...args) => asked.push([name, "level", ...args]),
     main: (...args) => mains.push([name, ...args]),
     play: (voice) => asked.push([name, "play", voice]),
+    release: (...args) => asked.push([name, "release", ...args]),
     send: (...args) => asked.push([name, "send", ...args]),
   });
   return { asked, mains, bus };
@@ -643,6 +645,9 @@ const MADE = Object.fromEntries(
     UNLOADED: [toned(0, "missing"), toned(0)],
     FULL: row(24, toned(127)),
     RISING: [{ ...toned(0), adsr1: 0x34ff }],
+    EASED: [{ ...toned(0), adsr2: 0xdfeb }],
+    UNEASED: [{ ...toned(0), adsr2: 0xdffe }],
+    DRAWN: [{ ...toned(0), adsr1: 0xc0ff, adsr2: 0xdffe }],
     FADING: [{ ...toned(0), adsr2: 0xdfa0 }],
   }).map(([name, held]) => [name, filed(SOUNDS.sounds.HintFly, held)]),
 );
@@ -676,12 +681,20 @@ const passAt = (mix, memo, tick, bank, records, sounds = OF_AO, when = 0) =>
     },
     when,
   );
-// what was asked of the mixer but its level, in order: +3 a voice played in place 3, -3 that place
-// cut, -all every voice cut
+// what was asked of the mixer but its level, in order: +3 a voice played in place 3, ~3 that place
+// let fall, -3 that place cut, -all every voice cut
 const laid = (mix) =>
   mix.asked
     .filter(([, what]) => what !== "level")
-    .map(([, what, of]) => (what === "play" ? `+${of.key}` : of === undefined ? "-all" : `-${of}`))
+    .map(([, what, of]) =>
+      what === "play"
+        ? `+${of.key}`
+        : what === "release"
+          ? `~${of}`
+          : of === undefined
+            ? "-all"
+            : `-${of}`,
+    )
     .join(" ");
 
 test("soundmix: a pass starts every tone it hears in a place of its own beside whatever sounds, however many do, a tone's priority playing no part, cutting none and refusing none", () => {
@@ -815,4 +828,153 @@ test("soundmix: a pass gives its bus the gain of the main volume its voices carr
       ["effects", 0x3264 / 0x4000],
     ],
   );
+});
+
+// a record whose brain stops the names its record lists for a tick and then asks for the hum once
+// for each entry listed for it, keeping the asking under an entry that is a name
+BRAINS.keeper = (st, now, rnd) => {
+  for (const name of st.p.stops[st.tick] ?? []) stop(st, name);
+  for (const name of st.p.asks[st.tick] ?? []) {
+    play(st, rnd, "HintFly", 30);
+    if (name) keep(st, name);
+  }
+};
+const keeper = (asks, stops = {}) => creature(null, "keeper", { asks, stops });
+const TICK = 1470; // the frames the SPU gives to a tick
+
+test("soundmix: a voice keyed off falls under a gain that follows the model's release over its level unstopped, to the release's end or the last frame left", () => {
+  for (const [why, adsr1, adsr2, frames, left, step, levels] of RUNS.falling) {
+    const { curve, seconds } = fall(adsr1, adsr2, frames, left);
+    assert.deepEqual(
+      Array.from(curve),
+      levels.map(([off, on]) => Math.fround(on ? off / on : 0)),
+      why,
+    );
+    assert.equal(seconds, ((levels.length - 1) * step) / 44100, why);
+  }
+  // Exoddus's air stream is brought to none in 781 frames, and Oddysee's not at all
+  const air = fall(0x80ff, 0xdfe6, 11 * TICK, 30000);
+  assert.deepEqual([air.curve.length, air.curve[0], air.curve.at(-1)], [197, 1, 0]);
+  assert.equal(air.seconds, 784 / 44100);
+  const held = fall(0x80ff, 0xdffe, 23 * TICK, 3675);
+  assert.ok(held.curve.every((level) => level === 1));
+  assert.equal(held.seconds, 3675 / 44100);
+  assert.deepEqual([fall(0x80ff, 0xdfe6, TICK, 0), fall(0x80ff, 0xdfe6, TICK, 0.5)], [null, null]);
+  // a release is followed for a minute at the most
+  const [minute, longer] = [60, 61].map((seconds) => fall(0x80ff, 0xdffe, TICK, seconds * 44100));
+  assert.deepEqual(longer, minute);
+  assert.equal(Math.round(minute.seconds), 60);
+});
+
+test("soundmix: a stop a brain makes of what it keeps is passed once, with a listener or none, and an asking kept is heard with its name", () => {
+  const record = keeper({ 1: ["fall", null, "hum"] }, { 3: ["fall"] });
+  const frame = (tick) =>
+    new Map([[record, { set: { anims: {}, dice: [] }, tick, patrolAt: tick, cam: STOOD.cam }]]);
+  const memo = newMemo();
+  const first = hear(frame(1), STOOD.cam, memo);
+  assert.deepEqual(
+    first.heard.map((asked) => [asked.kept, "kept" in asked]),
+    [
+      ["fall", true],
+      [undefined, false],
+      ["hum", true],
+    ],
+  );
+  assert.equal("stops" in first, false);
+  assert.deepEqual(hear(frame(2), STOOD.cam, memo), { heard: [], cut: [] });
+  const stopped = [{ record, name: "fall", tick: 3 }];
+  assert.deepEqual(hear(frame(3), null, memo), { heard: [], cut: [], stops: stopped });
+  assert.deepEqual(hear(frame(4), STOOD.cam, memo), { heard: [], cut: [] });
+  // a record new to a pass is handed the stops its brain still holds, three ticks' at most
+  assert.deepEqual(hear(frame(5), STOOD.cam, newMemo()).stops, stopped);
+  assert.equal(hear(frame(6), STOOD.cam, newMemo()).stops, undefined);
+});
+
+test("soundmix: a pass lets fall each voice a stop's record keeps under its name from an asking before it, by the model's release, and leaves every other", () => {
+  for (const [asks, stops, after, why, bank = "LOW"] of [
+    [{ 1: ["fall"] }, { 4: ["fall"] }, "+0 ~0", "kept and stopped"],
+    [{ 1: [null] }, { 4: ["fall"] }, "+0", "not kept"],
+    [{ 1: ["fall"] }, { 4: ["hum"] }, "+0", "kept under another name"],
+    [{ 1: ["fall"] }, { 1: ["fall"] }, "+0", "asked on the stop's own tick"],
+    [{ 1: ["fall"], 4: ["fall"] }, { 4: ["fall"], 6: ["fall"] }, "+0 +1 ~0 ~1", "a stop a call"],
+    [{ 1: ["fall", "hum"] }, { 3: ["hum"], 5: ["fall"] }, "+0 +1 ~1 ~0", "two names"],
+    [{ 1: ["fall"], 2: ["fall"] }, { 4: ["fall"] }, "+0 +1 ~0 ~1", "two calls under a name"],
+    [
+      { 1: ["fall"] },
+      { 3: ["fall"], 5: ["fall"] },
+      "+0 ~0",
+      "stopped once, its release not over",
+      "UNEASED",
+    ],
+  ]) {
+    const mix = mixer(),
+      memo = newMemo(),
+      record = keeper(asks, stops);
+    for (let tick = 1; tick <= 7; tick++) passAt(mix, memo, tick, bank, [record]);
+    assert.equal(laid(mix), after, why);
+  }
+  // a stop of one record's leaves another's, and two tones of one asking fall together
+  const mix = mixer(),
+    memo = newMemo(),
+    [stops, stays] = [keeper({ 1: ["fall"] }, { 4: ["fall"] }), keeper({ 1: ["fall"] })];
+  for (let tick = 1; tick <= 3; tick++) passAt(mix, memo, tick, "PAIR", [stays, stops]);
+  passAt(mix, memo, 4, "PAIR", [stays, stops], OF_AO, 2.5);
+  assert.equal(laid(mix), "+0 +1 +2 +3 ~2 ~3");
+  // the voice is played as one kept, and let fall at the pass's time by its tone's words, three
+  // ticks after its asking with 497 of its body's 500 left
+  const plays = mix.asked.filter(([, what]) => what === "play").map(([, , voice]) => voice.kept);
+  assert.deepEqual(plays, [true, true, true, true]);
+  const under = fall(HUM.adsr1, HUM.adsr2, 3 * TICK, 497 * TICK);
+  assert.deepEqual(
+    mix.asked.filter(([, what]) => what === "release"),
+    [2, 3].map((place) => ["effects", "release", place, under, 2.5]),
+  );
+  const plain = mixer();
+  passAt(plain, newMemo(), 1, "LOW", [keeper({ 1: [null] })]);
+  assert.equal("kept" in plain.asked.find(([, what]) => what === "play")[2], false);
+  // a stop heard late lets fall by the pass's own tick, from a voice's rise and its body as they
+  // stand then, and one heard with its asking a voice that has yet to sound
+  for (const [asked, through, frames, left] of [
+    [1, [1, 2, 5], 4, 496],
+    [3, [1, 5], 0, 500],
+  ]) {
+    const late = mixer(),
+      behind = newMemo(),
+      record = keeper({ [asked]: ["fall"] }, { 4: ["fall"] });
+    for (const tick of through) passAt(late, behind, tick, "DRAWN", [record]);
+    assert.equal(laid(late), "+0 ~0");
+    assert.deepEqual(late.asked.at(-1)[3], fall(0xc0ff, 0xdffe, frames * TICK, left * TICK));
+  }
+  assert.deepEqual(Array.from(fall(0xc0ff, 0xdffe, 0, 500 * TICK).curve), [0, 0]);
+});
+
+test("soundmix: a voice let fall is held until its release ends, or to its body's end, and one that has played out is let fall no more", () => {
+  // the eased tone's release takes 7.6 ticks from the stop at tick 4, and the uneased one's never
+  // brings it to none
+  for (const [bank, gone, cuts] of [
+    ["EASED", 11, " -0"],
+    ["EASED", 12, ""],
+    ["UNEASED", 12, " -0"],
+    ["UNEASED", 500, " -0"],
+    ["UNEASED", 501, ""],
+  ]) {
+    const mix = mixer(),
+      memo = newMemo(),
+      record = keeper({ 1: ["fall"] }, { 4: ["fall"] }),
+      stays = keeper({});
+    for (let tick = 1; tick < gone; tick++) passAt(mix, memo, tick, bank, [record, stays]);
+    passAt(mix, memo, gone, bank, [stays]);
+    assert.equal(laid(mix), `+0 ~0${cuts}`, `${bank}, its record gone at ${gone}`);
+  }
+  // nine blanks of body from tick 1 are over by tick 6
+  for (const [at, after] of [
+    [5, "+0 ~0"],
+    [6, "+0"],
+  ]) {
+    const mix = mixer(),
+      memo = newMemo(),
+      record = keeper({ 1: ["fall"] }, { [at]: ["fall"] });
+    for (let tick = 1; tick <= 7; tick++) passAt(mix, memo, tick, "NINE", [record]);
+    assert.equal(laid(mix), after, `stopped at ${at}`);
+  }
 });
