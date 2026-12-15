@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
-import { randomRange, sound, voiced } from "../../public/js/engine/patrolkit.js";
+import { pick, randomRange, sound, voiced } from "../../public/js/engine/patrolkit.js";
 import { PATROL_ANIMS, ROAMER_ANIMS, anim, tlv, walker, world } from "./creatures.js";
 
 // the engine's roll as the model has it, each by its ends and the dice from the cursor on, a file
@@ -70,6 +70,30 @@ test("sound: an effect stated as a roll among rows is rolled first, then a volum
     { effect: "Bat2", tick: 2, volume: 22, pitch: null },
   ]);
   assert.equal(st.seed, 5);
+});
+
+test("sound: of the statements a byte picks among, the volume is rolled first, then a byte names the pitch and the next the statement, a place of none asking for nothing, and the place is answered", () => {
+  const st = { tick: 4, seed: 0, sounds: [], dice: [5, 6, 7, 9, 3, 5, 0, 1, 9, 2, 4] };
+  const rnd = () => st.dice[st.seed++];
+  const line = (effect, volume) => ({
+    effect,
+    picked: true,
+    volume,
+    pitch: { of: [200, 328, 456] },
+  });
+  const rolled = [line("GlukkonKillHim1", [110, 127]), line("GlukkonKillHim2", [110, 127]), null];
+  assert.deepEqual(
+    [pick(st, rnd, rolled), pick(st, rnd, rolled), pick(st, rnd, rolled)],
+    [1, 2, 0],
+  );
+  // a volume that is no roll takes no byte
+  assert.equal(pick(st, rnd, [line("Empty#105", 90), line("Empty#106", 90)]), 0);
+  assert.deepEqual(st.sounds, [
+    { effect: "GlukkonKillHim2", tick: 4, volume: 115, pitch: 200 },
+    { effect: "GlukkonKillHim1", tick: 4, volume: 110, pitch: 328 },
+    { effect: "Empty#105", tick: 4, volume: 90, pitch: 456 },
+  ]);
+  assert.equal(st.seed, 11);
 });
 
 const trail = (r, set, from, to, step = 1) => {

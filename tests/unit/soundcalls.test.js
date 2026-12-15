@@ -37,9 +37,14 @@ const stated = (g) =>
       .map(([name, s]) => ({ by, name, ...s })),
   );
 
-test("soundcalls: a statement names a game's record, a routine and an effect by its id, and gives numbers and rolls' ends", () => {
+test("soundcalls: a statement names a game's record, a routine and an effect by its id, and gives numbers and rolls' ends, or of an effect a byte picks the values a byte picks its pitch among", () => {
   const ends = (v) => Array.isArray(v) && v.length === 2 && v.every(Number.isInteger);
   const given = (v) => v === undefined || Number.isInteger(v) || ends(v);
+  const several = (v) =>
+    isDeepStrictEqual(Object.keys(v ?? {}), ["of"]) &&
+    v.of.length > 1 &&
+    new Set(v.of).size === v.of.length &&
+    v.of.every(Number.isInteger);
   assert.ok(GAMES.some((g) => stated(g).length));
   for (const kind of Object.keys(ASKS))
     assert.ok(kind in SOUNDS, `${kind} asks and states nothing`);
@@ -47,7 +52,8 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
     assert.ok(by in BRAINS !== by in ASKS, `${by} is a brain or a cycle that asks`);
     for (const [name, s] of Object.entries(held)) {
       const where = `${by} ${name}`;
-      const { game, object, routine, effect, before = [], volume, pitch, half = true, ...more } = s;
+      const { game, object, routine, effect, before = [], volume, pitch, half = true, ...all } = s;
+      const { picked, ...more } = all;
       const { word, left, right, given: handed, reads = {}, ...rest } = more;
       assert.deepEqual([rest, half], [{}, true], where);
       assert.ok(GAMES.includes(game), where);
@@ -83,7 +89,9 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
         const mono = Number.isInteger(volume) && [left, right].every((side) => side === undefined);
         assert.ok(mono || (sided && volume === undefined), where);
       }
-      assert.ok(before.every(ends) && given(pitch), where);
+      // an effect a byte picks is one row of a main table's, at a pitch the byte before it picks
+      const one = picked === true && word === undefined && !among && several(pitch);
+      assert.ok(before.every(ends) && (picked === undefined ? given(pitch) : one), where);
       // a record with no brain has no dice, and no brain to give a pitch
       if (by in ASKS)
         assert.ok(!before.length && !among && [volume, pitch].every(Number.isInteger), where);
@@ -347,19 +355,25 @@ const gives = (held, v) => {
   return Number.isInteger(v) && v >= low - under && v <= high;
 };
 // whether an asking is one a statement makes, an effect it states as a roll being one of its rows, a
-// pitch it leaves out the brain's to give and sides it states as a roll one side for both
+// pitch it leaves out the brain's to give, one a byte picks one of its values and sides it states as a
+// roll one side for both
 const sided = (s, [left, right]) =>
   Array.isArray(s.left)
     ? left === right && gives(s.left, left)
     : isDeepStrictEqual([left, right], [s.left, s.right]);
+const pitched = (s, to) =>
+  s.pitch.of
+    ? s.pitch.of.includes(to ?? 0)
+    : [s.pitch].flat().some(Boolean)
+      ? gives(s.pitch, to)
+      : to === null;
 const makes = (s, shot) =>
   rowsOf(s).includes(shot.effect) &&
   (s.half ?? false) === (shot.half ?? false) &&
   (s.left === undefined
     ? gives(s.volume, shot.volume)
     : shot.volume === undefined && sided(s, shot.sides)) &&
-  (s.pitch === undefined ||
-    ([s.pitch].flat().some(Boolean) ? gives(s.pitch, shot.pitch) : shot.pitch === null));
+  (s.pitch === undefined || pitched(s, shot.pitch));
 
 test("soundcalls: every sound a shipped record asks for is one its own statements make", () => {
   for (const g of GAMES)

@@ -57,6 +57,19 @@ export function sound(st, rnd, stated, own, side) {
   }
 }
 
+// a sound asked for by one of the statements a byte picks among, alike in all but their effect, in
+// the game's order: the volume rolled where it is a roll, a byte whose remainder by the count of the
+// pitch's values names one, then the byte whose remainder by the statements' count names the
+// statement, a place that holds none asking for nothing; answers the place
+export function pick(st, rnd, among) {
+  const { volume, pitch } = among.find(Boolean);
+  const loud = Array.isArray(volume) ? randomRange(st, rnd, ...volume) : volume;
+  const to = pitch.of[rnd() % pitch.of.length];
+  const at = rnd() % among.length;
+  if (among[at]) sound(st, rnd, { ...among[at], volume: loud, pitch: to });
+  return at;
+}
+
 // the dice a brain rolls its sounds on, at a cursor of their own
 export const voiced = (st) => () => st.dice[st.voice++ & 255];
 
