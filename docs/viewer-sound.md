@@ -93,7 +93,7 @@ A statement holds a call of a main table's effect through `plain`, `pitched` or 
 
 ## What a pass computes
 
-[js/chrome/soundmix.js](../public/js/chrome/soundmix.js) is everything a pass computes. It reads no page and imports in bare Node, so `tests/unit/soundmix.test.js` and `tests/unit/soundmix-pass.test.js` hold all of it.
+[js/chrome/soundmix.js](../public/js/chrome/soundmix.js) is everything a pass computes. It reads no page and imports in bare Node, so `tests/unit/soundmix.test.js`, `tests/unit/soundmix-screens.test.js` and `tests/unit/soundmix-pass.test.js` hold all of it.
 
 ### The listener and the zoom's gain
 
