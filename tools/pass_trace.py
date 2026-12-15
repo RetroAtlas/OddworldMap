@@ -47,8 +47,9 @@ SCREENS = (("AO", "R1", 15, 3, "R1P15C01", 60), ("AE", "MI", 1, 19, "MIP01C09", 
 HEARD = ("Bat1", "Bat2", "Chisel", "Clean1", "Clean2", "Empty#105", "Empty#106", "GlukkonKillHim1", "GlukkonKillHim2",
          "GreenTick", "HintFly", "LCDScreen", "MenuNavigation", "RedTick", "SlurgStop", "ZPop", "fleech/0",
          "fleech/14", "fleech/15", "fleech/16", "fleech/3", "fleech/4", "glukspeak/5", "glukspeak/7", "glukstep/0",
-         "paramite/4", "scrab/0", "scrab/6", "scrab/8", "sligmove/1", "sligmove/2", "sligmove/4", "sligmove/5",
-         "sligspeak/0", "sligspeak/1", "sligspeak/2", "sligspeak/3", "slog/10", "slog/11", "voice/28", "voice/5")
+         "paramite/4", "scrab/0", "scrab/6", "scrab/8", "sligmove/1", "sligmove/10", "sligmove/11", "sligmove/2",
+         "sligmove/4", "sligmove/5", "sligmove/9", "sligspeak/0", "sligspeak/1", "sligspeak/2", "sligspeak/3",
+         "slog/10", "slog/11", "voice/28", "voice/5")
 # an asking: its game, its sound, a bank and its volume; the hum where a bank plays another body or other words
 OWN = (("AO", "HintFly", "MLSNDFX", 30), ("AO", "HintFly", "D1SNDFX", 30))
 LAWS = (("AE", "RedTick", "MINES", 35), ("AO", "RedTick", "RFSNDFX", 35))        # one asking under each game's law
@@ -99,7 +100,13 @@ SIDED = (("AO", "sligmove/2", "RFSNDFX", (60, 60), False), ("AO", "sligmove/1", 
          ("AE", "sligspeak/3", "BREWERY", (100, 100), False, 700),
          ("AE", "sligspeak/0", "BREWERY", (66, 66), True, 700), ("AE", "sligspeak/1", "BREWERY", (66, 66), True, 700),
          ("AE", "sligspeak/2", "BREWERY", (66, 66), True, 700), ("AE", "sligspeak/3", "BREWERY", (66, 66), True, 700),
-         ("AE", "glukstep/0", "BAENDER", (25, 25), False), ("AE", "glukstep/0", "BREWERY", (8, 8), True))
+         ("AE", "glukstep/0", "BAENDER", (25, 25), False), ("AE", "glukstep/0", "BREWERY", (8, 8), True),
+         ("AE", "sligmove/9", "BARRACKS", (90, 90), False, 385), ("AE", "sligmove/10", "FEECO", (90, 90), False, 385),
+         ("AE", "sligmove/11", "MINES", (90, 90), False, 385), ("AE", "sligmove/9", "BONEWERK", (90, 90), False),
+         ("AE", "sligmove/10", "BREWERY", (90, 90), False), ("AE", "sligmove/11", "BRENDER", (90, 90), False),
+         ("AE", "sligmove/9", "FEENDER", (60, 60), True, 385), ("AE", "sligmove/10", "BONEWERK", (60, 60), True, 385),
+         ("AE", "sligmove/11", "FEECO", (60, 60), True, 385), ("AE", "sligmove/9", "FEECO", (60, 60), True),
+         ("AE", "sligmove/10", "FEENDER", (60, 60), True), ("AE", "sligmove/11", "BONEWERK", (60, 60), True))
 # what is asked at two sides in front alone: Oddysee's Slog's routine and its Paramite's read no scale
 FRONT_ALONE = {("AO", "slog/10"), ("AO", "slog/11"), ("AO", "paramite/4")}
 # what can be heard that a game's map never asks for: Oddysee's patrol never shrieks, it has no Greeter, and it

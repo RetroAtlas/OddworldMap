@@ -353,6 +353,20 @@ test("soundmix: a sad worker's sigh and an angry one's line are heard on its own
   assert.equal(lines(shipped("AE", "BA", 5), "BAP05C08", 120), "120:5:127@null");
 });
 
+test("soundmix: a flying Slig's propeller is heard on its own screen at the two sides its routine plays it at, every third update and every other at its top speed, at a pitch that rises with its speed, and one in the background's at the sides its routine lowers them to", () => {
+  const whirs = (...of) => routed("sligmove", [9, 10, 11], ...of);
+  assert.equal(
+    whirs(shipped("AE", "MI", 2), "MIP02C18", 20),
+    "2:11:90/90@599 5:9:90/90@667 8:11:90/90@782 11:9:90/90@926 14:9:90/90@894 " +
+      "16:9:90/90@1157 18:9:90/90@1203 20:10:90/90@1052",
+  );
+  assert.equal(
+    whirs(shipped("AE", "FD", 11), "FDP11C01", 16),
+    "2:10:60/60@552h 5:9:60/60@704h 8:11:60/60@622h 11:11:60/60@894h 12:9:60/60@800h " +
+      "14:11:60/60@956h 16:9:60/60@847h",
+  );
+});
+
 test("soundmix: a Glukkon's steps are heard on its own screen at the two sides its routine plays them at, each walk's climbing in pitch from none, and a Glukkon in the background's at the sides its routine lowers them to", () => {
   const steps = (...of) => routed("glukstep", [0], ...of);
   assert.equal(

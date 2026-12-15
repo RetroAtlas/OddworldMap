@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { resolveRecord } from "../../public/js/engine/motion.js";
+import { resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
 import { ROAMER_ANIMS, tlv, walker, world } from "./creatures.js";
 
 const FP = 65536;
@@ -193,6 +193,101 @@ test("flying slig: placed to fly toward its line's start, it turns where it stan
   const r = slig(TRACK, { left: false });
   assert.deepEqual(xs(r, 48, 51), [0, 0, 26214, 78642]);
   assert.equal(farthest(r, 400), 900);
+});
+
+const DICE = Array.from({ length: 256 }, (_, at) => (at * 37 + 5) & 255);
+const asked = (r, from, to, dice = DICE) => {
+  const out = [];
+  for (let t = from; t <= to; t++)
+    for (const shot of resolveSounds(r, { anims: ROAMER_ANIMS, dice }, t)?.shots ?? [])
+      if (shot.tick === t) out.push(shot);
+  return out;
+};
+// each asking as its tick, its word and its pitch
+const whirs = (...of) =>
+  asked(...of).map(({ tick, effect, pitch }) => [tick, Number(effect.split("/")[1]), pitch]);
+
+test("flying slig: its propeller whirs on every third update, and on every other once the size of its speed is its top speed's, a byte's remainder by three picking the word and the next its pitch, 96 up for each whole unit of the size", () => {
+  assert.deepEqual(whirs(slig(TRACK), 1, 26), [
+    [2, 11, 427],
+    [5, 10, 597],
+    [8, 9, 767],
+    [11, 11, 681],
+    [14, 9, 947],
+    [18, 11, 1117],
+    [20, 10, 1191],
+    [22, 11, 1009],
+    [24, 10, 1083],
+    [26, 9, 1157],
+  ]);
+  assert.deepEqual(
+    whirs(slig(TRACK), 140, 155),
+    [
+      [140, 9, 1013],
+      [143, 10, 735],
+      [146, 9, 521],
+      [149, 11, 595],
+      [152, 10, 413],
+      [155, 11, 487],
+    ],
+    "standing at its line's end, it hovers",
+  );
+  assert.deepEqual(
+    whirs(slig(TRACK), 1, 5, new Array(256).fill(254)),
+    [
+      [2, 11, 639],
+      [5, 11, 735],
+    ],
+    "a byte of 254 is the top of the 127 either way",
+  );
+});
+
+test("flying slig: the size of its speed is the larger of its two whole parts, each cut toward nothing, and half the smaller, and its pitch rises no further past a size of eight", () => {
+  assert.deepEqual(
+    whirs(slig([[100, 300, 400, 700, 8]], { links: [[-1, -1]] }), 1, 32),
+    [
+      [2, 11, 427],
+      [5, 10, 597],
+      [8, 9, 767],
+      [11, 11, 777],
+      [14, 9, 947],
+      [17, 11, 1021],
+      [20, 10, 1095],
+      [23, 11, 913],
+      [26, 10, 987],
+      [29, 9, 1061],
+      [32, 11, 879],
+    ],
+    "three across and four down at a top speed of six is five",
+  );
+  const back = slig([[900, 300, 100, 300, 8]]);
+  assert.deepEqual(whirs(back, 1, 11), whirs(slig(TRACK), 1, 11), "flown leftward");
+  assert.deepEqual(whirs(slig(TRACK, { maxSpeed: 10 }), 20, 40), [
+    [20, 10, 1287],
+    [23, 11, 1201],
+    [26, 10, 1275],
+    [28, 9, 1349],
+    [30, 11, 1167],
+    [32, 9, 1241],
+    [34, 11, 1315],
+    [36, 10, 1389],
+    [38, 11, 1207],
+    [40, 10, 1281],
+  ]);
+});
+
+test("flying slig: its propeller is asked at 90 a side, and at 60 of one at half scale, which its asking says, on dice of its sounds' own", () => {
+  const r = slig(TRACK);
+  const [front] = asked(r, 1, 2);
+  const [behind] = asked(slig(TRACK, { half: true }), 1, 2);
+  assert.deepEqual(front, { effect: "sligmove/11", tick: 2, pitch: 427, sides: [90, 90] });
+  assert.deepEqual(behind, { ...front, sides: [60, 60], half: true });
+  const set = { anims: ROAMER_ANIMS, dice: DICE };
+  assert.deepEqual(
+    [188, 189].map((t) => Math.round((resolveRecord(r, set, t).x - r.x) * FP)),
+    [52428800, 52402586],
+    "its pause is 30 and the remainder by 30 of the first byte, 5",
+  );
 });
 
 test("flying slig: every track line's stored length is the whole part of its measure", () => {

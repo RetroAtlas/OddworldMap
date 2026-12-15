@@ -20125,6 +20125,10 @@
      "id": "its-propeller",
      "label": "Its propeller whirs, hovering",
      "group": "Flying",
+     "record": {
+      "scale": 0
+     },
+     "map": true,
      "calls": [
       {
        "call": "dbf303598b4c@2356",
@@ -20149,6 +20153,42 @@
         385,
         639
        ]
+      }
+     ]
+    },
+    {
+     "id": "its-propeller-in-the-background",
+     "label": "Its propeller whirs in the background",
+     "group": "Flying",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "dbf303598b4c@2356",
+       "routine": "sligmove",
+       "word": {
+        "of": [
+         9,
+         10,
+         11
+        ]
+       },
+       "effect": {
+        "of": [
+         "sligmove/9",
+         "sligmove/10",
+         "sligmove/11"
+        ]
+       },
+       "left": 60,
+       "right": 60,
+       "pitch": [
+        385,
+        639
+       ],
+       "half": true
       }
      ]
     }

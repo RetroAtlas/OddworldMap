@@ -1,5 +1,17 @@
 import { nextLine, prevLine, raycast, tlvAt } from "./collide.js";
-import { BRAINS, MOTIONS, SPAWN_FRAME, STARTS, TRACK, fpDiv, grid } from "./patrolkit.js";
+import {
+  BRAINS,
+  MOTIONS,
+  SOUNDS,
+  SPAWN_FRAME,
+  STARTS,
+  TRACK,
+  fpDiv,
+  grid,
+  scaleOf,
+  sound,
+  voiced,
+} from "./patrolkit.js";
 
 // ---- Flying Slig: patrols its track line at up to its top speed, braking
 // for the chain's end or a bound, pausing, and flying back; its animation
@@ -16,6 +28,31 @@ const F = (name) => `FlyingSlig_${name}`;
 
 // the console's product of two 16.16 numbers, cut down
 const mul = (a, b) => Math.floor((a * b) / FP);
+
+// its propeller, at the two sides its routine hands the player, hovering at the stated pitch
+const whirs = (side, pitch, half) => ({
+  game: "AE",
+  object: "FlyingSlig",
+  routine: "sligmove",
+  word: { of: [9, 10, 11] },
+  effect: { of: ["sligmove/9", "sligmove/10", "sligmove/11"] },
+  left: side,
+  right: side,
+  pitch,
+  ...(half && { half }),
+});
+SOUNDS.flyslig = {
+  whir: whirs(90, [385, 639]),
+  "whir on": whirs(90),
+  "whir behind": whirs(60, [385, 639], true),
+  "whir on behind": whirs(60, undefined, true),
+};
+// the routine pitches it 96 up for each whole unit of its speed's size, as far as eight
+function flyWhir(st, size) {
+  const up = 96 * Math.min(size, 8);
+  const stated = SOUNDS.flyslig[`whir${up ? " on" : ""}${scaleOf(st) < 1 ? " behind" : ""}`];
+  sound(st, voiced(st), stated, up ? [385 + up, 639 + up] : undefined);
+}
 
 // a bound within a grid of a line's end
 function flyBound(st, x, y) {
@@ -132,7 +169,7 @@ function flyAlong(st) {
   return [along(x1, x2), along(y1, y2)];
 }
 
-// the move that ends an update: the speed answers the push or decays, and the bob plays out
+// the move that ends an update: the speed, the point, the bob, then the propeller
 function flyMove(st) {
   if (st.line === null) return;
   const max = st.p.maxSpeed * FP;
@@ -141,7 +178,12 @@ function flyMove(st) {
   else if (st.speed < -FLY_PUSH) st.speed += FLY_PUSH;
   else if (st.speed > FLY_PUSH) st.speed -= FLY_PUSH;
   else st.speed = 0;
-  [st.px, st.py] = flyAlong(st);
+  const [x, y] = flyAlong(st);
+  const [more, less] = [x - st.px, y - st.py]
+    .map((v) => Math.abs(Math.trunc(v / FP)))
+    .sort((a, b) => b - a);
+  const size = more + (less >> 1);
+  [st.px, st.py] = [x, y];
   if (st.bobTable) {
     const table = FLY_BOB[st.bobTable];
     if (st.bobI < table.length) st.bob = table[st.bobI++];
@@ -154,6 +196,7 @@ function flyMove(st) {
   else st.bob = 0;
   st.dx = st.px / FP - st.x0;
   st.dy = (st.py + st.bob) / FP - st.y0;
+  if (st.now % (size < st.p.maxSpeed ? 3 : 2) === 0) flyWhir(st, size);
   st.push = 0;
   st.xSpeed = 0;
   st.ySpeed = 0;

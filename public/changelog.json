@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-15",
+   "tag": "new",
+   "title": "Flying Sligs can be heard",
+   "detail": "In Exoddus, with \"Patrols\" and \"Sound effects\" on, a flying Slig's propeller whirs on the screen it is over. It beats faster once the Slig is at full speed, and its pitch climbs as it picks up speed and falls as it brakes, as in the game, so you can hear one slow for the end of its beat. Those in the background of FeeCo Depot's Executive Office and the Brewery Ender's Main Boiler Room are quieter, and a flying Slig's card now lists its propeller in the background as a sound of its own."
+  },
+  {
+   "date": "2026-12-15",
    "tag": "fixed",
    "title": "Flying Sligs keep the PlayStation's time on their beats",
    "detail": "In Exoddus, with \"Patrols\" on, a flying Slig now flies its track by the PlayStation's own sums, where it had followed the PC version's. It waits a rolled time at each end of its beat, between its patrol_pause_min and patrol_pause_max, where it had always waited the shortest, and sets off a moment later. It turns back at the marker that ends its beat, which the one in the Mines' Tunnel 2 flew straight past. And where two stretches of track only look joined, as over the Slig Barracks' Block 3 Slig Bunks, it turns back as the game's does, where it used to fly on round the loop."
