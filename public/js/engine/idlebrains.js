@@ -163,6 +163,9 @@ SOUNDS.meatsaw = {
 
 const DIRECTION_DOWN = 0,
   DIRECTION_LEFT = 2;
+const FP = 65536;
+// a drill's speed in 16.16 as its constructor reads it, a code of 250 a fifth of a unit
+const drillSpeed = (code) => (code === 250 ? 0x3333 : code * FP);
 const drillAnim = (st, on) =>
   `Drill_${st.p.direction === DIRECTION_DOWN ? "Vertical" : "Horizontal"}_${on ? "On" : "Off"}`;
 
@@ -189,7 +192,7 @@ Object.assign(STARTS, {
   drill(st) {
     const p = st.p;
     st.state = "restart";
-    st.off = p.startBottom ? 0 : p.width;
+    st.off = p.startBottom ? 0 : p.width * FP;
     st.offT = 0;
     st.speed2 = 0;
     st.changed = false;
@@ -197,8 +200,16 @@ Object.assign(STARTS, {
   },
 });
 
-// one in seven moving ticks throws two bursts of sparks off the drill head
-function drillSparks(st, rnd, speed) {
+// one in seven moving ticks throws two bursts of sparks off the drill head, set off by the
+// speed of the stroke its update leaves it in, and out of sight by one that leaves it at rest
+function drillSparks(st, rnd) {
+  const stroking = st.state === "down" || st.state === "up";
+  const speed =
+    st.state === "down"
+      ? Math.trunc((-st.speed2 - 2 * FP) / FP)
+      : st.state === "up"
+        ? Math.trunc(st.speed2 / FP)
+        : 0;
   if (randomRange(st, rnd, 0, 6) !== 0) return;
   const s = scaleOf(st);
   const x = st.ax + st.dx,
@@ -219,13 +230,14 @@ function drillSparks(st, rnd, speed) {
             [x - 17 * s + speed, y - 12 * s],
             [x + 17 * s + speed, y - 12 * s],
           ];
-  for (const [px, py] of at) emitSpark(st, rnd, 6, 50, 205, px, py);
+  for (const [px, py] of at) emitSpark(st, rnd, 6, 50, 205, px, py, stroking);
 }
 
 function drillPlace(st) {
   const d = st.p.direction;
-  st.dx = d === DIRECTION_DOWN ? 0 : d === DIRECTION_LEFT ? -st.off : st.off;
-  st.dy = d === DIRECTION_DOWN ? -st.off : 0;
+  const off = st.off / FP;
+  st.dx = d === DIRECTION_DOWN ? 0 : d === DIRECTION_LEFT ? -off : off;
+  st.dy = d === DIRECTION_DOWN ? -off : 0;
 }
 
 Object.assign(BRAINS, {
@@ -447,32 +459,36 @@ Object.assign(BRAINS, {
     const startOff = !p.startOn;
     const useId = p.behavior === 1 || p.behavior === 2;
     const toggle = p.behavior === 2;
+    const moving = st.state !== "restart";
     switch (st.state) {
       case "restart":
         if (
-          (now > st.offT || toggle) &&
+          (now >= st.offT || toggle) &&
           (!useId || (switchGet(st, p.switchId) !== 0) === startOff)
         ) {
           st.state = "down";
           st.cur = drillAnim(st, true);
           st.changed = false;
-          st.speed2 = p.speed;
-        } else if (useId && !toggle && Math.trunc(p.offSpeed) > 0 && now > st.offT) {
+          st.speed2 = drillSpeed(p.speed);
+        } else if (
+          useId &&
+          !toggle &&
+          Math.trunc(drillSpeed(p.offSpeed) / FP) !== 0 &&
+          now >= st.offT
+        ) {
           st.state = "down";
           st.cur = drillAnim(st, true);
           st.changed = true;
-          st.speed2 = p.offSpeed;
+          st.speed2 = drillSpeed(p.offSpeed);
         }
         break;
       case "down":
         st.off -= st.speed2;
         if (st.off <= 0) st.state = "up";
-        drillSparks(st, rnd, -Math.trunc(st.speed2 - 2));
         break;
       case "up":
         st.off += st.speed2;
-        drillSparks(st, rnd, Math.trunc(st.speed2));
-        if (st.off >= p.width) {
+        if (st.off >= p.width * FP) {
           st.state = "restart";
           st.offT =
             now +
@@ -483,6 +499,7 @@ Object.assign(BRAINS, {
           if (toggle) st.sw[p.switchId] = startOff ? 0 : 1;
         }
     }
+    if (moving) drillSparks(st, rnd);
     drillPlace(st);
   },
   // Exoddus's chiseller: chisel, a break, chisel again

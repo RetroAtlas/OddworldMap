@@ -469,7 +469,7 @@ export function resolveEffects(r, set, tick, patrolAt = tick) {
         layer: p.layer,
       });
     } else if (p.kind === "spark") {
-      if (p.born >= at) continue; // drawn from the tick after it is struck
+      if (p.born >= at || !p.seen) continue; // drawn from the tick after it is struck
       out.push({ kind: "lines", x: p.x, y: p.y, scale: p.scale, segs: p.segs, layer: p.layer });
     }
   }

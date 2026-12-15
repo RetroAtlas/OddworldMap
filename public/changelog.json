@@ -2,6 +2,18 @@
  "entries": [
   {
    "date": "2026-12-15",
+   "tag": "fixed",
+   "title": "A drill throws no sparks as it comes to rest",
+   "detail": "An Exoddus drill could throw a last pair of sparks at its tip on the frame its stroke ended. The PlayStation game throws that pair by a number its code leaves over from elsewhere, nearly always thousands of units away and so out of sight, where the PC version throws it at the tip. The map now draws none there."
+  },
+  {
+   "date": "2026-12-15",
+   "tag": "fixed",
+   "title": "Drills throw their sparks as on the PlayStation",
+   "detail": "The sparks an Exoddus drill throws on its way out now leave it four units further along its stroke, where the PlayStation game sets them and the PC version does not. The sparks thrown on the frame a drill turns back follow the stroke it turns into."
+  },
+  {
+   "date": "2026-12-15",
    "tag": "new",
    "title": "Meat saws hum and grind",
    "detail": "With \"Sound effects\" on in Settings, Rupture Farms' meat saws can be heard: each motor's steady hum with a slower one under it. The blade makes one sound on its way down and another on its way back up, each repeated as often as the game repeats it. The hums of a screen's saws fall together, as they do in the game, while each blade strokes in its own time. Listen on the way to the Stockyards, where three saws share a screen, or on the way to the Board Room. The two saws that wait on a switch only hum."

@@ -855,3 +855,9 @@ test("pinned falls: a Bonewerkz shaft crate stops on the drills its camera build
   assert.deepEqual(smashAt(564, 523), [63, 523 + (66 * 117964) / 65536]);
   assert.deepEqual(smashAt(562, 1040), [59, 1040 + (78 * 117964) / 65536]);
 });
+
+test("pinned strokes: a drill whose speed is the quarter code steps 0x3333 of a unit's 65,536 parts an update", () => {
+  // Mudanchee Vault's slow drill, ten steps down its way of 222 units
+  const r = recordAt("AE", "SV", 2, "Drill", 50, 780);
+  assert.equal(resolveRecord(r, sheets.AE, 11).y, r.y - 222 + (10 * 0x3333) / 65536);
+});

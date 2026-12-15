@@ -196,8 +196,8 @@ rule("AE", "Drill", (c) => {
   const p = {
     behavior: f.behavior,
     startOn: f.start_state_on === 1,
-    speed: f.speed === 250 ? 0.2 : f.speed,
-    offSpeed: f.off_speed === 250 ? 0.2 : f.off_speed,
+    speed: f.speed,
+    offSpeed: f.off_speed,
     minOff: f.min_off_time,
     maxOff: f.max_off_time,
     minOffChange: f.min_off_time_speed_change,

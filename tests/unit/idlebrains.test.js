@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
-import { IDLE_ANIMS, WORK_ANIMS, creature, segments, worker } from "./creatures.js";
+import { resolveEffects, resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
+import { IDLE_ANIMS, WORK_ANIMS, anim, creature, segments, worker } from "./creatures.js";
 
 // dice that always roll zero: the shortest timer of every range, and a sad or
 // angry worker stands up at every break
@@ -376,8 +376,8 @@ test("brain: a meat saw hums on every 87th update of its own count and on every 
   assert.equal(asked(saw({ speed: 3, win: [0, 1, 368, 241] }), 104), "");
 });
 
-test("brain: a drill strokes along its direction and rests a tick between strokes", () => {
-  const p = {
+const drill = (over) =>
+  creature("Drill_Vertical_Off", "drill", {
     behavior: 0,
     startOn: true,
     speed: 5,
@@ -390,8 +390,11 @@ test("brain: a drill strokes along its direction and rests a tick between stroke
     direction: 0,
     width: 100,
     switchId: 0,
-  };
-  const r = creature("Drill_Vertical_Off", "drill", p);
+    ...over,
+  });
+
+test("brain: a drill strokes along its direction and rests a tick between strokes", () => {
+  const r = drill();
   const set = dice(0);
   const at = (t) => resolveRecord(r, set, t);
   assert.equal(at(0).y, -100, "resting at the top of its rect");
@@ -403,29 +406,87 @@ test("brain: a drill strokes along its direction and rests a tick between stroke
   assert.equal(at(41).name, "Drill_Vertical_Off");
   assert.equal(at(42).name, "Drill_Vertical_On");
   // a toggled drill whose switch is off at a fresh start stands still
-  const still = creature("Drill_Vertical_Off", "drill", {
-    ...p,
+  const still = drill({ behavior: 1, startOn: false, switchId: 62 });
+  assert.equal(segments(still, set, 1, 200).join(), "Vertical_Off 1-200");
+  // the always-on switch id 1 flips the toggled outcomes: a start-off drill runs
+  const run = drill({ behavior: 1, startOn: false, switchId: 1 });
+  assert.equal(resolveRecord(run, set, 1).name, "Drill_Vertical_On");
+  const held = drill({ behavior: 1, startOn: true, switchId: 1 });
+  assert.equal(segments(held, set, 1, 50).join(), "Vertical_Off 1-50");
+  // the quarter-speed code steps 0x3333 of a unit's 65,536 parts, and so a tick past the 500th
+  const slow = drill({ speed: 250 });
+  const y = (t) => resolveRecord(slow, set, t).y;
+  assert.equal(y(11), -100 + (10 * 0x3333) / 65536);
+  assert.deepEqual([501, 502, 503].map(y), [-100 / 65536, 13007 / 65536, -100 / 65536]);
+});
+
+test("brain: a drill starts a stroke on the update that finds the frame count at its timer, and throws its sparks by the stroke its update leaves it in, its rest rolled ahead of them and the pair of the update that leaves it at rest out of sight, its bytes spent", () => {
+  // every byte a one, which throws no sparks, but those named
+  const bytes = (named = {}) => ({
+    anims: IDLE_ANIMS,
+    dice: Array.from({ length: 256 }, (_, at) => named[at] ?? 1),
+  });
+  const struck = (r, set, tick) =>
+    resolveEffects(r, set, tick + 1)
+      .filter((e) => e.kind === "lines")
+      .map((e) => [e.x, e.y]);
+  // going out at five: seven on from where its point stood, on a byte that divides by seven
+  assert.deepEqual(struck(drill(), bytes({ 0: 7 }), 2), [
+    [0, -115],
+    [0, -89],
+  ]);
+  // at the quarter speed two on, its speed and two cut whole toward none
+  assert.deepEqual(struck(drill({ speed: 250 }), bytes({ 0: 0 }), 2), [
+    [0, -120],
+    [0, -94],
+  ]);
+  // the update that ends the stroke out throws as one going back, five short of it
+  assert.deepEqual(struck(drill(), bytes({ 19: 0 }), 21), [
+    [0, -32],
+    [0, -6],
+  ]);
+  assert.deepEqual(struck(drill(), bytes({ 20: 0 }), 22), [
+    [0, -27],
+    [0, -1],
+  ]);
+  // the update that ends the stroke back rolls the rest, then the sparks, whose pair is drawn
+  // nowhere, its flash with it, and spends its forty bytes: the next stroke's first roll reads
+  // the byte at 81, and its second neither byte a pair unrolled or unmade would bring it to
+  const rests = drill({ maxOff: 6 });
+  const rolled = {
+    anims: { ...IDLE_ANIMS, Zap_Sparks: anim(2, 1, true) },
+    dice: bytes({ 39: 5, 40: 0, 65: 0, 81: 0 }).dice,
+  };
+  for (const tick of [41, 42, 43]) assert.deepEqual(resolveEffects(rests, rolled, tick), []);
+  for (const tick of [47, 48])
+    assert.deepEqual(struck(rests, rolled, tick), [
+      [0, -115],
+      [0, -89],
+    ]);
+  const shown = (r, set, tick) => resolveRecord(r, set, tick);
+  assert.deepEqual(
+    [45, 46].map((tick) => shown(rests, rolled, tick).name),
+    ["Drill_Vertical_Off", "Drill_Vertical_On"],
+  );
+  assert.equal(shown(rests, rolled, 47).y, -95);
+  const fixed = drill({ minOff: 3, maxOff: 3 });
+  assert.deepEqual(
+    [43, 44].map((tick) => shown(fixed, bytes(), tick).name),
+    ["Drill_Vertical_Off", "Drill_Vertical_On"],
+  );
+  assert.equal(shown(fixed, bytes(), 45).y, -95);
+  // a stroke by itself at its off speed, its switch standing against it, and the rest after one
+  const alone = drill({
     behavior: 1,
     startOn: false,
     switchId: 62,
+    offSpeed: 10,
+    minOffChange: 2,
+    maxOffChange: 2,
   });
-  assert.equal(segments(still, set, 1, 200).join(), "Vertical_Off 1-200");
-  // the always-on switch id 1 flips the toggled outcomes: a start-off drill runs
-  const run = creature("Drill_Vertical_Off", "drill", {
-    ...p,
-    behavior: 1,
-    startOn: false,
-    switchId: 1,
-  });
-  assert.equal(resolveRecord(run, set, 1).name, "Drill_Vertical_On");
-  const held = creature("Drill_Vertical_Off", "drill", {
-    ...p,
-    behavior: 1,
-    startOn: true,
-    switchId: 1,
-  });
-  assert.equal(segments(held, set, 1, 50).join(), "Vertical_Off 1-50");
-  // the quarter-speed code moves a fifth of a pixel a tick
-  const slow = creature("Drill_Vertical_Off", "drill", { ...p, speed: 0.2 });
-  assert.ok(Math.abs(resolveRecord(slow, set, 11).y - -98) < 1e-9);
+  assert.deepEqual(
+    [22, 23].map((tick) => shown(alone, bytes(), tick).name),
+    ["Drill_Vertical_Off", "Drill_Vertical_On"],
+  );
+  assert.equal(shown(alone, bytes(), 24).y, -90);
 });

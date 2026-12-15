@@ -99,7 +99,7 @@ export function burstParts(p) {
 
 // a Spark: `count` lines at rolled angles, drawn for two ticks, the second
 // with a third of them pushed outward; and the Zap_Sparks sprite beside them
-export function emitSpark(st, rnd, count, minAngle, maxAngle, x, y) {
+export function emitSpark(st, rnd, count, minAngle, maxAngle, x, y, seen = true) {
   const lines = [];
   for (let i = 0; i < count; i++)
     lines.push({
@@ -118,8 +118,9 @@ export function emitSpark(st, rnd, count, minAngle, maxAngle, x, y) {
     count,
     born: st.tick,
     segs: [],
+    seen,
   });
-  emitSprite(st, "Zap_Sparks", x, y, layer);
+  if (seen) emitSprite(st, "Zap_Sparks", x, y, layer);
 }
 
 // a SnoozeParticle: a dim yellow Z rising twenty units with the table's
