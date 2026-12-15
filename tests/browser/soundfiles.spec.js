@@ -70,7 +70,8 @@ const EXODDUS_INDEX = "/sounds_ae.json",
     "/sounds/ae/34a2ada89c28.vb",
   ],
   EXODDUS_CHUCKLES = ["/sounds/ae/4a8c320e9740.vb", "/sounds/ae/b99d531e4aaa.vb"],
-  EXODDUS_PACE = "/sounds/ae/ff355794729a.vb";
+  EXODDUS_PACE = "/sounds/ae/ff355794729a.vb",
+  EXODDUS_LEAF = "/sounds/ae/31b520f5f90d.vb";
 const FAILED = "A sound file did not load. Switch this off and on to try again.";
 const UPDATED = "The map has been updated. Reload the page to hear its sounds.";
 
@@ -186,6 +187,7 @@ test("a path that carries a section asks for its level's ender's bank's file and
       ...EXODDUS_WORDS,
       ...EXODDUS_CHUCKLES,
       EXODDUS_PACE,
+      EXODDUS_LEAF,
       RED_TICK,
     ]);
   await page.evaluate(() => {
@@ -202,6 +204,7 @@ test("a path that carries a section asks for its level's ender's bank's file and
       ...EXODDUS_WORDS,
       ...EXODDUS_CHUCKLES,
       EXODDUS_PACE,
+      EXODDUS_LEAF,
       RED_TICK,
       CAMPS_BANK,
       ...CAMPS_STROKES,

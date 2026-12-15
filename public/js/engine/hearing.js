@@ -46,6 +46,7 @@ const TESTS = {
   GreenTick: onItsScreen,
   HintFly: onItsScreen,
   LCDScreen: onItsScreen,
+  Leaf: onItsScreen,
   MenuNavigation: onItsScreen,
   RedTick: onItsScreen,
   SlurgStop: onItsScreen,

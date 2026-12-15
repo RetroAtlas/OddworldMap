@@ -9551,6 +9551,7 @@
      "record": {
       "emit_leaves": 1
      },
+     "map": true,
      "calls": [
       {
        "call": "83b15ef786b3@360",
@@ -9578,6 +9579,7 @@
      "record": {
       "emit_leaves": 1
      },
+     "map": true,
      "calls": [
       {
        "call": "83b15ef786b3@360",
@@ -21771,6 +21773,7 @@
       "emit_leaves": 1,
       "scale": 0
      },
+     "map": true,
      "calls": [
       {
        "call": "146bf3d8b172@372",
@@ -21795,6 +21798,7 @@
       "emit_leaves": 1,
       "scale": 1
      },
+     "map": true,
      "calls": [
       {
        "call": "146bf3d8b172@372",
@@ -27358,6 +27362,7 @@
       "emit_leaves": 1,
       "scale": 0
      },
+     "map": true,
      "calls": [
       {
        "call": "146bf3d8b172@372",
@@ -27382,6 +27387,7 @@
       "emit_leaves": 1,
       "scale": 1
      },
+     "map": true,
      "calls": [
       {
        "call": "146bf3d8b172@372",

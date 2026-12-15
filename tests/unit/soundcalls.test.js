@@ -155,6 +155,8 @@ const SOUNDING = {
     Scrab: 28,
     Bat: 51,
     Glukkon: 6,
+    WellLocal: 16,
+    WellExpress: 33,
   },
   AE: {
     UXB: 62,
@@ -173,6 +175,8 @@ const SOUNDING = {
     Scrab: 35,
     Greeter: 21,
     Glukkon: 6,
+    LocalWell: 48,
+    WellExpress: 122,
   },
 };
 

@@ -1,5 +1,5 @@
 import { raycastFixed } from "./collide.js";
-import { BRAINS, STARTS, fpDiv } from "./patrolkit.js";
+import { BRAINS, SOUNDS, STARTS, fpDiv, sound, voiced } from "./patrolkit.js";
 
 // ---- Well: a camera's wells roll one dice cursor between them, their leaves jitter off a second
 const FP = 65536;
@@ -16,6 +16,26 @@ const mul = (a, b) => Math.floor((a * b) / FP);
 STARTS.well = (st) => {
   st.leaves = [];
 };
+
+// a leaf's call as it is let go, Exoddus's lower for a leaf at half scale
+const rustle = (game, object, volume) => ({
+  game,
+  object,
+  routine: "pitched",
+  effect: "Leaf",
+  volume,
+  pitch: [-900, -700],
+});
+SOUNDS.well = {
+  "AO WellLocal": rustle("AO", "WellLocal", [19, 24]),
+  "AO WellExpress": rustle("AO", "WellExpress", [19, 24]),
+  "AE LocalWell": rustle("AE", "LocalWell", [19, 24]),
+  "AE WellExpress": rustle("AE", "WellExpress", [19, 24]),
+  "AE LocalWell behind": rustle("AE", "LocalWell", [12, 17]),
+  "AE WellExpress behind": rustle("AE", "WellExpress", [12, 17]),
+};
+const rustles = (game, w) =>
+  SOUNDS.well[`${game} ${w.type}${game === "AE" && w.scale < 1 ? " behind" : ""}`];
 
 // a tick of a leaf in raw 16.16, and whether it lives on
 function fly(q, p, roll) {
@@ -45,6 +65,7 @@ function fly(q, p, roll) {
 BRAINS.well = (st, now, rnd) => {
   const p = st.p;
   const roll = () => st.dice[st.seed2++ & 255];
+  const said = voiced(st);
   p.wells.forEach((w, k) => {
     if (rnd() >= CHANCE) return;
     st.seed2++;
@@ -69,6 +90,9 @@ BRAINS.well = (st, now, rnd) => {
       cam: p.cam,
       lift: p.lift,
     });
+    // every leaf of the camera rolls its sound, and a record asks for its own well's
+    sound(st, said, rustles(st.game, w));
+    if (k !== p.own) st.sounds.pop();
   });
   for (const q of st.leaves) {
     if (q.wait) q.wait--;

@@ -463,6 +463,33 @@ test("soundmix: a Board Room Glukkon's lines are heard on its own screen on the 
   assert.equal(lines(room, "R6P06C07", 60), "");
 });
 
+test("soundmix: a well's leaf is heard on its well's own screen as it is let go, at a volume and a pitch rolled anew, each well of the screen its own, and one of Exoddus's in the background seven lower", () => {
+  // each asking of a leaf's as its tick, its well's place, its volume and its pitch
+  const leaves = (way, name, ticks) => {
+    const memo = newMemo(),
+      out = [];
+    for (let tick = 1; tick <= ticks; tick++)
+      for (const asked of hear(way.frame(tick), way.cam(name), memo).heard)
+        if (asked.effect === "Leaf") {
+          const { at } = way.records.find(({ record }) => record === asked.record);
+          out.push(`${asked.tick}:${at}:${asked.volume}@${asked.pitch}`);
+        }
+    return out.join(" ");
+  };
+  // Mudanchee Vault's four of a screen, two of them in the background, the one of the screen beside
+  // it, and the Scrabanian Temple's three
+  const vault = shipped("AE", "SV", 1);
+  assert.equal(
+    leaves(vault, "SVP01C06", 50),
+    "3:44:17@-790 8:50:19@-884 20:44:12@-871 20:50:19@-788 27:50:22@-895 40:49:12@-849 43:50:24@-760 46:49:13@-898 50:50:23@-771",
+  );
+  assert.equal(leaves(vault, "SVP01C05", 50), "22:31:24@-843 44:31:19@-725");
+  assert.equal(
+    leaves(shipped("AO", "D2", 9), "D2P09C02", 40),
+    "6:37:21@-781 13:39:21@-727 28:41:21@-772 29:39:24@-790 38:41:19@-884",
+  );
+});
+
 test("soundmix: a sleeper's Z is heard to pop on its sleeper's screen as it bursts, twenty units up, at no volume, a sleeper in the background's as loud", () => {
   const pops = (...of) => only("Z", heardOn(...of));
   // the Zs of a sleeping Slig of Rupture Farms, of its return's three Zzz spawners of a screen and

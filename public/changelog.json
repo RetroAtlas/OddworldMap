@@ -3,6 +3,12 @@
   {
    "date": "2026-12-15",
    "tag": "new",
+   "title": "Leaves rustle out of the wells",
+   "detail": "With \"Sound effects\" on in Settings, a well that blows leaves out rustles as it lets each one go, every leaf a touch louder or softer and higher or lower than the last, as in the game. Both games' wells do, a little over one leaf a second each, and in Exoddus the wells in the background rustle more quietly."
+  },
+  {
+   "date": "2026-12-15",
+   "tag": "new",
    "title": "Flying Sligs can be heard",
    "detail": "In Exoddus, with \"Patrols\" and \"Sound effects\" on, a flying Slig's propeller whirs on the screen it is over. It beats faster once the Slig is at full speed, and its pitch climbs as it picks up speed and falls as it brakes, as in the game, so you can hear one slow for the end of its beat. Those in the background of FeeCo Depot's Executive Office and the Brewery Ender's Main Boiler Room are quieter, and a flying Slig's card now lists its propeller in the background as a sound of its own."
   },

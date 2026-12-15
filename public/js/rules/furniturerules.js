@@ -565,6 +565,7 @@ function leafOf(c, o) {
     ly = f.leaf_y ?? f.leaf_ypos;
   const down = !ae && f.exit_y > 0;
   return {
+    type: o.name,
     x: lx ? lx + ox : mid(o),
     y: ly ? ly + oy : o.y1 + (ae ? 5 : 0),
     speed: ae ? [200, -2000] : [f.exit_x, f.exit_y],

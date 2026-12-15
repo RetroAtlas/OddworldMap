@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
 import { armFieldData } from "../../public/js/model/fields.js";
-import { brainAt, resolveEffects } from "../../public/js/engine/motion.js";
+import { brainAt, resolveEffects, resolveSounds } from "../../public/js/engine/motion.js";
 import { AE_GEOMETRY, AO_GEOMETRY } from "./fixtures.js";
 
 // ---- a well's leaves ---------------------------------------------------------
@@ -22,8 +22,17 @@ const leafSet = (d = dice({ 0: 0 })) => ({ anims: { Well_Leaf: LEAF }, dice: d }
 const WIN = [1000, 500, 1368, 740];
 const [LEFT, TOP, RIGHT, BOTTOM] = WIN;
 // a camera's wells as the rule hands them over, one record a well, on a seed
-function camera(wells, p = {}, seed = 0) {
-  const all = wells.map((w) => ({ x: 1100, y: 600, speed: [0, 0], scale: 1, layer: 27, ...w }));
+function camera(wells, p = {}, seed = 0, game = "AE") {
+  const local = game === "AE" ? "LocalWell" : "WellLocal";
+  const all = wells.map((w) => ({
+    type: local,
+    x: 1100,
+    y: 600,
+    speed: [0, 0],
+    scale: 1,
+    layer: 27,
+    ...w,
+  }));
   return all.map((w, own) => ({
     anim: null,
     x: w.x,
@@ -35,7 +44,7 @@ function camera(wells, p = {}, seed = 0) {
     cycle: {
       kind: "brain",
       brain: "well",
-      game: "AE",
+      game,
       seed,
       emo: false,
       p: {
@@ -294,6 +303,51 @@ test("well: the same seed gives the same leaves, whichever record of the camera 
   assert.notDeepEqual(all(camera(wells, p, 10), 600), at600);
 });
 
+// what a record asks for through a tick, each asking as its tick, effect, volume and pitch
+function asked(r, set, through) {
+  const out = [];
+  for (let tick = 1; tick <= through; tick++)
+    for (const s of resolveSounds(r, set, tick).shots)
+      if (s.tick === tick) out.push([tick, s.effect, s.volume, s.pitch]);
+  return out;
+}
+
+test("well: a leaf's call is asked as its well lets it go, at a volume and then a pitch that each leaf of the camera rolls in the order they are let go, on the dice of the brain's sounds, a record asking for its own well's alone, and Exoddus's seven lower for a leaf at half scale", () => {
+  // tick 1 lets the first and the third well's leaves go, tick 2 the second's
+  const set = leafSet(dice({ 0: 4, 1: 200, 2: 9, 3: 250, 4: 3, 5: 77 }));
+  const heard = (game, wells) => camera(wells, {}, 0, game).map((r) => asked(r, set, 40));
+  // a well in front, one of the other type behind it and one of that type in front
+  const three = (first, others) => [
+    { type: first },
+    { type: others, x: 1200, scale: 0.5, layer: 8 },
+    { type: others, x: 1300 },
+  ];
+  for (const types of [
+    ["LocalWell", "WellExpress"],
+    ["WellExpress", "LocalWell"],
+  ])
+    assert.deepEqual(
+      heard("AE", three(...types)),
+      [[[1, "Leaf", 23, -700]], [[2, "Leaf", 15, -823]], [[1, "Leaf", 22, -851]]],
+      `${types}`,
+    );
+  for (const types of [
+    ["WellLocal", "WellExpress"],
+    ["WellExpress", "WellLocal"],
+  ])
+    assert.deepEqual(
+      heard("AO", three(...types)),
+      [[[1, "Leaf", 23, -700]], [[2, "Leaf", 22, -823]], [[1, "Leaf", 22, -851]]],
+      `${types}: Oddysee's as loud at half scale`,
+    );
+  const [, behind] = camera(three("LocalWell", "WellExpress"), {}, 0);
+  assert.deepEqual(
+    resolveSounds(behind, set, 2).shots,
+    [{ effect: "Leaf", tick: 2, volume: 15, pitch: -823 }],
+    "the call is handed a scale of one, and its asking says none",
+  );
+});
+
 // ---- the rule ---------------------------------------------------------------
 
 const LINES = [
@@ -334,7 +388,7 @@ test("well rule: an Exoddus well's leaves start over the middle of its rect five
     [null, 100, 60, "brain", "well", 0],
   );
   assert.deepEqual(r.cycle.p, {
-    wells: [{ x: 112, y: 65, speed: [200, -2000], scale: 1, layer: 27 }],
+    wells: [{ type: "LocalWell", x: 112, y: 65, speed: [200, -2000], scale: 1, layer: 27 }],
     own: 0,
     floors: [LINES[0], LINES[1]],
     win: [0, 0, 368, 240],
@@ -343,7 +397,14 @@ test("well rule: an Exoddus well's leaves start over the middle of its rect five
     lift: 0,
   });
   const leaf = (t, abe) => only(t, abe).cycle.p.wells[0];
-  assert.deepEqual(leaf(express()), { x: 112, y: 65, speed: [200, -2000], scale: 1, layer: 27 });
+  assert.deepEqual(leaf(express()), {
+    type: "WellExpress",
+    x: 112,
+    y: 65,
+    speed: [200, -2000],
+    scale: 1,
+    layer: 27,
+  });
   assert.deepEqual(
     [
       leaf(local({ leaf_xpos: 30, leaf_ypos: -10 })).x,
@@ -386,7 +447,7 @@ test("well rule: an Oddysee well's leaves start over the middle of its rect at i
     "the well's own art, with its leaves' brain",
   );
   assert.deepEqual(r.cycle.p, {
-    wells: [{ x: 1312, y: 200, speed: [-268, -1500], scale: 1, layer: 27 }],
+    wells: [{ type: "WellLocal", x: 1312, y: 200, speed: [-268, -1500], scale: 1, layer: 27 }],
     own: 0,
     floors: [LINES[0], LINES[1]],
     win: [1280, 120, 1648, 360],
