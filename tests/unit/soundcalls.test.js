@@ -8,7 +8,7 @@ import { armFieldData } from "../../public/js/model/fields.js";
 import { setMessages } from "../../public/js/model/messages.js";
 import { soundId } from "../../public/js/model/soundid.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
-import { NEXT, ROUTINES, TURNS, fits, makes as madeBy, scaled } from "./soundrows.js";
+import { FIELDS, NEXT, ROUTINES, TURNS, fits, makes as madeBy, scaled } from "./soundrows.js";
 
 // every sound a brain or a cycle states, held to the table of the game's own calls for one
 
@@ -37,7 +37,7 @@ const stated = (g) =>
       .map(([name, s]) => ({ by, name, ...s })),
   );
 
-test("soundcalls: a statement names a game's record, a routine and an effect by its id, and gives numbers and rolls' ends, or of an effect a byte picks the values a byte picks its pitch among", () => {
+test("soundcalls: a statement names a game's record, a routine and an effect by its id, and gives numbers and rolls' ends, or of an effect a byte picks the values a byte picks its pitch among, or of a class's call the field of its record that holds its pitch", () => {
   const ends = (v) => Array.isArray(v) && v.length === 2 && v.every(Number.isInteger);
   const given = (v) => v === undefined || Number.isInteger(v) || ends(v);
   const several = (v) =>
@@ -45,6 +45,16 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
     v.of.length > 1 &&
     new Set(v.of).size === v.of.length &&
     v.of.every(Number.isInteger);
+  // a field its game's object keeps where a class's routine is handed it, which a shipped record holds
+  const kept = (v, game, object) =>
+    isDeepStrictEqual(Object.keys(v ?? {}), ["field", "else"]) &&
+    Number.isInteger(v.else) &&
+    v.field in (FIELDS[game] ?? {}) &&
+    data[game].levels.some((l) =>
+      l.paths.some((p) =>
+        p.tlvs.some((t) => t.name === object && Number.isInteger(t.fields?.[v.field])),
+      ),
+    );
   assert.ok(GAMES.some((g) => stated(g).length));
   for (const kind of Object.keys(ASKS))
     assert.ok(kind in SOUNDS, `${kind} asks and states nothing`);
@@ -91,7 +101,8 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
       }
       // an effect a byte picks is one row of a main table's, at a pitch the byte before it picks
       const one = picked === true && word === undefined && !among && several(pitch);
-      assert.ok(before.every(ends) && (picked === undefined ? given(pitch) : one), where);
+      const own = word !== undefined && kept(pitch, game, object);
+      assert.ok(before.every(ends) && (picked === undefined ? given(pitch) || own : one), where);
       // a record with no brain has no dice, and no brain to give a pitch
       if (by in ASKS)
         assert.ok(!before.length && !among && [volume, pitch].every(Number.isInteger), where);
@@ -356,25 +367,27 @@ const gives = (held, v) => {
   return Number.isInteger(v) && v >= low - under && v <= high;
 };
 // whether an asking is one a statement makes, an effect it states as a roll being one of its rows, a
-// pitch it leaves out the brain's to give, one a byte picks one of its values and sides it states as a
-// roll one side for both
+// pitch it leaves out the brain's to give, one a byte picks one of its values, one a field of the
+// record holds what the record holds there, and sides it states as a roll one side for both
 const sided = (s, [left, right]) =>
   Array.isArray(s.left)
     ? left === right && gives(s.left, left)
     : isDeepStrictEqual([left, right], [s.left, s.right]);
-const pitched = (s, to) =>
+const pitched = (s, to, fields) =>
   s.pitch.of
     ? s.pitch.of.includes(to ?? 0)
-    : [s.pitch].flat().some(Boolean)
-      ? gives(s.pitch, to)
-      : to === null;
-const makes = (s, shot) =>
+    : s.pitch.field
+      ? to === ((fields[s.pitch.field] ?? s.pitch.else) || null)
+      : [s.pitch].flat().some(Boolean)
+        ? gives(s.pitch, to)
+        : to === null;
+const makes = (s, shot, fields) =>
   rowsOf(s).includes(shot.effect) &&
   (s.half ?? false) === (shot.half ?? false) &&
   (s.left === undefined
     ? gives(s.volume, shot.volume)
     : shot.volume === undefined && sided(s, shot.sides)) &&
-  (s.pitch === undefined || pitched(s, shot.pitch));
+  (s.pitch === undefined || pitched(s, shot.pitch, fields));
 
 test("soundcalls: every sound a shipped record asks for is one its own statements make", () => {
   for (const g of GAMES)
@@ -388,7 +401,7 @@ test("soundcalls: every sound a shipped record asks for is one its own statement
             for (let T = 1; T <= SPAN; T++)
               for (const shot of resolveSounds(r, sheets[g], T)?.shots ?? [])
                 assert.ok(
-                  shot.tick !== T || own.some((s) => makes(s, shot)),
+                  shot.tick !== T || own.some((s) => makes(s, shot, t.fields ?? {})),
                   `${g} ${t.name} ${lvl.short} P${path.id} at ${T}: ${by} asks ${JSON.stringify(shot)}`,
                 );
           }

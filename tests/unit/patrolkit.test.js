@@ -96,6 +96,25 @@ test("sound: of the statements a byte picks among, the volume is rolled first, t
   assert.equal(st.seed, 11);
 });
 
+test("sound: a pitch stated as the field of its record that holds it is the one its brain gives, the statement's default where it gives none, and one of none, or of the word a player takes for none, changes no voice", () => {
+  const st = { tick: 6, sounds: [] };
+  const stated = { effect: "voice/28", volume: 90, pitch: { field: "voice_pitch", else: 222 } };
+  for (const own of [666, -600, undefined, 0, 0x7fff, 0x7ffe, -0x8000])
+    sound(st, null, stated, own);
+  assert.deepEqual(
+    st.sounds.map((asked) => [asked.volume, asked.pitch]),
+    [
+      [90, 666],
+      [90, -600],
+      [90, 222],
+      [90, null],
+      [90, null],
+      [90, 0x7ffe],
+      [90, -0x8000],
+    ],
+  );
+});
+
 const trail = (r, set, from, to, step = 1) => {
   const out = [];
   for (let t = from; t <= to; t += step) {
