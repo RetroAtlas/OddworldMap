@@ -73,6 +73,28 @@ test("pinned patrols: Bonewerkz's Glukkons turn a grid short of their slam door 
   }
 });
 
+test("pinned patrols: a flying Slig turns back at the bound that ends its beat and at a line the path links nothing on from, wherever another line lies", () => {
+  for (const [path, x, y] of [
+    [2, 1650, 1080],
+    [9, 150, 560],
+  ]) {
+    const r = recordAt("AE", "MI", path, "FlyingSlig", x, y);
+    assert.deepEqual(
+      xSpan(r, sheets.AE).map(Math.round),
+      [x, x + 186],
+      `Necrum Mines path ${path}`,
+    );
+  }
+  for (const [path, x, y, end] of [
+    [4, 1049, 338, 1010],
+    [7, 1424, 598, 1385],
+  ]) {
+    const r = recordAt("AE", "BA", path, "FlyingSlig", x, y);
+    const stands = [97, 108, 119].map((t) => resolveRecord(r, sheets.AE, t).x);
+    assert.deepEqual(stands, [end, end, end], `Slig Barracks path ${path}`);
+  }
+});
+
 test("patrols: a patrolling slig's pen is the zone it walks, wherever both its bounds stand", () => {
   let penned = 0;
   for (const g of GAMES) {

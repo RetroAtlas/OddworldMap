@@ -11,9 +11,9 @@ const LIFT = { game: "AE", level: "MI", path: 1, name: "LiftPoint", x1: 4000, y1
 // a Stockyards Scrab placed on E1P06C08, which walks onto E1P06C09 by scene tick 21 and stays
 const SCRAB = { game: "AO", level: "E1", path: 6, name: "Scrab", x1: 2551, y1: 1260 };
 
-// a Brewery flying Slig placed on BRP09C03, over BRP09C04 beneath it from scene tick 16 to 76
+// a Brewery flying Slig placed on BRP09C03, over BRP09C04 beneath it from scene tick 17 to 77
 const FLYER = { game: "AE", level: "BR", path: 9, name: "FlyingSlig", x1: 1185, y1: 681 };
-const FLYER_BELOW = [16, 77];
+const FLYER_BELOW = [17, 78];
 
 // a Bonewerkz crate BWP04C06 builds, waiting undrawn on BWP04C03's cell on its scene's first tick
 const CRATE = { game: "AE", level: "BW", path: 4, name: "FallingItem", x1: 611, y1: 1039 };

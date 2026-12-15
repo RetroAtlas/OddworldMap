@@ -1,29 +1,62 @@
 import { nextLine, prevLine, raycast, tlvAt } from "./collide.js";
-import { BRAINS, MOTIONS, SPAWN_FRAME, STARTS, TRACK, grid } from "./patrolkit.js";
+import { BRAINS, MOTIONS, SPAWN_FRAME, STARTS, TRACK, fpDiv, grid } from "./patrolkit.js";
 
 // ---- Flying Slig: patrols its track line at up to its top speed, braking
 // for the chain's end or a bound, pausing, and flying back; its animation
 // follows where the track leads and which way it faces, and it bobs on
 // tables of its own
-const FLY_ACCEL = 0.4;
+const FP = 65536;
+const FLY_PUSH = 0x6666;
 const FLY_BOB = {
-  idle: [1.141, 1.298, 1.22, 0.905, 0.354, -0.527, -1.258, -1.501, -1.258, -0.527, 0],
-  horizontal: [-2.5, -3.75, -4.375, -5, -4.375, -3.75, -2.5, -1],
-  turning: [0.589, 1.296, 1.296, 0.589, -2.854, -5.261, -2.717, 1.069, 1.527, 0.584],
+  idle: [74785, 85101, 79944, 59312, 23209, -34563, -82422, -98373, -82422, -34563],
+  horizontal: [-163840, -245760, -286720, -327680, -286720, -245760, -163840, -65536],
+  turning: [38603, 84930, 84928, 38605, -187040, -344791, -178048, 70049, 100043, 38273],
 };
 const F = (name) => `FlyingSlig_${name}`;
 
-const lineLen = (l) => Math.hypot(l[2] - l[0], l[3] - l[1]);
+// the console's product of two 16.16 numbers, cut down
+const mul = (a, b) => Math.floor((a * b) / FP);
+
+// a bound within a grid of a line's end
+function flyBound(st, x, y) {
+  const g = grid(st);
+  const at = (name) => tlvAt(st.w.tlvs, x - g, y - g, x + g, y + g, name);
+  return (at("SligBoundLeft") ?? at("SligBoundRight"))?.name ?? null;
+}
+
+// the line flown: its ends, its stored length, its neighbours and its ends' bounds
+function flyLine(st, i) {
+  const { lines, links } = st.w;
+  const [x1, y1, x2, y2] = lines[i];
+  const at = (link) => (link === -1 ? null : link);
+  st.line = i;
+  st.track = {
+    x1: x1 * FP,
+    y1: y1 * FP,
+    x2: x2 * FP,
+    y2: y2 * FP,
+    len: Math.floor(Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)) * FP,
+    after: links ? at(links[i][1]) : nextLine(lines, links, i, false),
+    before: links ? at(links[i][0]) : prevLine(lines, links, i, false),
+    end: flyBound(st, x2, y2),
+    start: flyBound(st, x1, y1),
+  };
+}
 
 STARTS.flyslig = (st) => {
   const s = st.w.spawn;
   const hit = raycast(st.w.lines, s.x1, s.y1, s.x2, s.y2, TRACK);
   st.line = hit ? hit.line : null;
   const l = st.line !== null ? st.w.lines[st.line] : [s.x1, s.y1, s.x1, s.y1];
-  st.x = st.x0 = l[0];
-  st.y = st.y0 = l[1];
+  st.x0 = l[0];
+  st.y0 = l[1];
+  st.px = l[0] * FP;
+  st.py = l[1] * FP;
+  if (st.line !== null) flyLine(st, st.line);
   st.dist = 0;
   st.speed = 0;
+  st.push = 0;
+  st.lastLine = false;
   st.forward = st.p.left; // Bit4: travel toward the line's end
   st.xSpeed = 0;
   st.ySpeed = 0;
@@ -33,94 +66,82 @@ STARTS.flyslig = (st) => {
   st.bob = 0;
 };
 
-// a bound at a line end stops travel that would cross it
-function flyBoundBlocks(st, end, forward) {
-  const g = grid(st);
-  const [x, y] = end;
-  const bound =
-    tlvAt(st.w.tlvs, x - g, y - g, x + g, y + g, "SligBoundLeft") ??
-    tlvAt(st.w.tlvs, x - g, y - g, x + g, y + g, "SligBoundRight");
-  if (!bound) return false;
-  const l = st.w.lines[st.line];
-  const width = (l[2] - l[0]) * (forward ? 1 : -1);
-  if (bound.name === "SligBoundLeft" && width > 0) return false;
-  if (bound.name === "SligBoundRight" && width < 0) return false;
-  return true;
+// the push a patrol asks of its move; true where a Slig at rest has reached its last line's end
+function flyPush(st) {
+  const t = st.track;
+  const max = st.p.maxSpeed * FP;
+  const way = st.forward ? 1 : -1;
+  const [neighbour, bound] = st.forward ? [t.after, t.end] : [t.before, t.start];
+  st.lastLine = false;
+  let on = neighbour !== null && bound === null;
+  if (!on) {
+    const ahead = Math.max(-max, Math.min(max, st.speed + way * FLY_PUSH));
+    const width = ahead <= 0 ? t.x1 - t.x2 : t.x2 - t.x1;
+    on =
+      (width > 0 && bound === "SligBoundLeft") ||
+      (width < 0 && bound === "SligBoundRight") ||
+      (width === 0 && neighbour !== null);
+  }
+  if (!on) {
+    st.lastLine = true;
+    const brake = Math.abs(mul(fpDiv(mul(st.speed, st.speed), FLY_PUSH), FP / 2));
+    const left = st.forward ? t.len - st.dist : st.dist;
+    if (left < max && st.speed === 0) return true;
+    on = brake < left;
+  }
+  if (on) {
+    st.push = way * FLY_PUSH;
+    st.xSpeed = way * (t.x2 - t.x1);
+    st.ySpeed = way * (t.y2 - t.y1);
+  }
+  return false;
 }
 
 function flyDelay(st, rnd) {
   st.timer = st.now + st.p.pauseMin;
-  if (st.p.pauseMin > st.p.pauseMax) st.timer += rnd() % (st.p.pauseMin - st.p.pauseMax);
+  if (st.p.pauseMin < st.p.pauseMax) st.timer += rnd() % (st.p.pauseMax - st.p.pauseMin);
   st.sub = 5;
 }
 
 BRAINS.flyslig = (st, now, rnd) => {
   if (st.line === null) return;
   st.now = now;
-  const lines = st.w.lines,
-    links = st.w.links;
-  const ao = false;
-  let acc = 0;
-  if (st.sub === 0 || st.sub === 5) {
+  if (st.sub !== 2) {
     if (now >= st.timer) st.sub = 2;
+  } else if (flyPush(st)) {
+    st.forward = !st.forward;
+    flyDelay(st, rnd);
   }
-  if (st.sub === 2) {
-    const l = lines[st.line];
-    const len = lineLen(l);
-    const neighbour = st.forward
-      ? nextLine(lines, links, st.line, ao)
-      : prevLine(lines, links, st.line, ao);
-    const end = st.forward ? [l[2], l[3]] : [l[0], l[1]];
-    const blocked = flyBoundBlocks(st, end, st.forward);
-    if (neighbour !== null && !blocked) acc = st.forward ? 1 : -1;
-    else {
-      const rem = st.forward ? len - st.dist : st.dist;
-      if (rem < st.p.maxSpeed && st.speed === 0) {
-        st.forward = !st.forward;
-        flyDelay(st, rnd);
-      } else if ((st.speed * st.speed) / (2 * FLY_ACCEL) < rem) acc = st.forward ? 1 : -1;
-    }
+};
+
+// the point a step of the speed comes to, on this line, a neighbour or the last line's end
+function flyAlong(st) {
+  if (st.speed === 0) return [st.px, st.py];
+  const over = st.speed > 0 ? st.dist + st.speed - st.track.len : -(st.dist + st.speed);
+  let step = st.speed;
+  if (over > 0) {
+    const neighbour = st.speed > 0 ? st.track.after : st.track.before;
+    const handed = !st.lastLine && neighbour !== null;
+    if (handed) flyLine(st, neighbour);
+    step = handed ? Math.sign(st.speed) * over : 0;
+    st.dist = st.speed > 0 === handed ? 0 : st.track.len;
   }
-  // the speed answers the push, or decays toward rest
-  if (acc !== 0)
-    st.speed = Math.max(-st.p.maxSpeed, Math.min(st.p.maxSpeed, st.speed + acc * FLY_ACCEL));
-  else if (st.speed > 0) st.speed = Math.max(0, st.speed - FLY_ACCEL);
-  else if (st.speed < 0) st.speed = Math.min(0, st.speed + FLY_ACCEL);
-  if (st.speed !== 0) {
-    st.dist += st.speed;
-    let l = lines[st.line];
-    let len = lineLen(l);
-    while (st.dist > len) {
-      const n = nextLine(lines, links, st.line, ao);
-      if (n === null) {
-        st.dist = len;
-        break;
-      }
-      st.dist -= len;
-      st.line = n;
-      l = lines[n];
-      len = lineLen(l);
-    }
-    while (st.dist < 0) {
-      const p = prevLine(lines, links, st.line, ao);
-      if (p === null) {
-        st.dist = 0;
-        break;
-      }
-      st.line = p;
-      l = lines[p];
-      len = lineLen(l);
-      st.dist += len;
-    }
-    const t = len ? st.dist / len : 0;
-    st.x = l[0] + (l[2] - l[0]) * t;
-    st.y = l[1] + (l[3] - l[1]) * t;
-  }
-  // the heading is the push's, so a braking slig reads as going nowhere
-  const heading = acc !== 0 ? lines[st.line] : null;
-  st.xSpeed = heading ? Math.sign(heading[2] - heading[0]) * acc : 0;
-  st.ySpeed = heading ? Math.sign(heading[3] - heading[1]) * acc : 0;
-  // the bob: a table plays out once armed, then the lift decays a unit a tick
+  st.dist += step;
+  const { x1, y1, x2, y2, len } = st.track;
+  const along = (from, to) => from + (len ? mul(st.dist, fpDiv(to - from, len)) : 0);
+  return [along(x1, x2), along(y1, y2)];
+}
+
+// the move that ends an update: the speed answers the push or decays, and the bob plays out
+function flyMove(st) {
+  if (st.line === null) return;
+  const max = st.p.maxSpeed * FP;
+  if (st.push > 0) st.speed = Math.min(st.speed + st.push, max);
+  else if (st.push < 0) st.speed = Math.max(st.speed + st.push, -max);
+  else if (st.speed < -FLY_PUSH) st.speed += FLY_PUSH;
+  else if (st.speed > FLY_PUSH) st.speed -= FLY_PUSH;
+  else st.speed = 0;
+  [st.px, st.py] = flyAlong(st);
   if (st.bobTable) {
     const table = FLY_BOB[st.bobTable];
     if (st.bobI < table.length) st.bob = table[st.bobI++];
@@ -128,11 +149,15 @@ BRAINS.flyslig = (st, now, rnd) => {
       st.bob = 0;
       st.bobTable = null;
     }
-  } else if (st.bob > 0) st.bob = Math.max(0, st.bob - 1);
-  else if (st.bob < 0) st.bob = Math.min(0, st.bob + 1);
-  st.dx = st.x - st.x0;
-  st.dy = st.y - st.y0 + st.bob;
-};
+  } else if (st.bob >= FP) st.bob -= FP;
+  else if (st.bob <= -FP) st.bob += FP;
+  else st.bob = 0;
+  st.dx = st.px / FP - st.x0;
+  st.dy = (st.py + st.bob) / FP - st.y0;
+  st.push = 0;
+  st.xSpeed = 0;
+  st.ySpeed = 0;
+}
 
 const flyFacing = (st) => (st.xSpeed > 0 && !st.flip) || (st.xSpeed < 0 && st.flip);
 const flyArm = (st, table) => {
@@ -147,74 +172,79 @@ function flyPick(st) {
   return flyFacing(st) ? F("MoveHorizontal") : F("TurnQuick");
 }
 
-Object.assign(MOTIONS, {
-  [F("Idle")](st) {
+const FLY_MOTIONS = {
+  Idle(st) {
     if (!st.bobTable) flyArm(st, "idle");
     if (st.xSpeed !== 0) {
       st.cur = flyFacing(st) ? F("IdleToHorizontal") : F("IdleTurnAround");
       if (st.cur === F("IdleToHorizontal")) flyArm(st, "horizontal");
     } else if (st.ySpeed > 0) st.cur = F("BeginDownMovement");
   },
-  [F("IdleTurnAround")](st, last) {
+  IdleTurnAround(st, last) {
     if (last) {
       st.flip = !st.flip;
       st.cur = st.xSpeed === 0 ? (st.ySpeed > 0 ? F("BeginDownMovement") : F("Idle")) : flyPick(st);
     }
   },
-  [F("IdleToHorizontal")](st, last) {
+  IdleToHorizontal(st, last) {
     if (last) st.cur = flyPick(st);
   },
-  [F("TurnQuick")](st, last) {
+  TurnQuick(st, last) {
     if (last) {
       st.flip = !st.flip;
       st.cur = flyPick(st);
     }
   },
-  [F("MoveHorizontal")](st) {
+  MoveHorizontal(st) {
     const next = flyPick(st);
     if (next !== F("MoveHorizontal")) {
       st.cur = next;
       if (next === F("TurnQuick")) flyArm(st, "turning");
     }
   },
-  [F("MoveHorizontalEnd")](st, last) {
+  MoveHorizontalEnd(st, last) {
     if (last) st.cur = F("Idle");
   },
-  [F("BeginDownMovement")](st, last) {
+  BeginDownMovement(st, last) {
     if (last) st.cur = F("MoveDown");
   },
-  [F("MoveDown")](st) {
+  MoveDown(st) {
     if (st.ySpeed > 0) return;
     if (st.ySpeed < 0) st.cur = F("MoveDownTurnAround");
     else st.cur = st.xSpeed !== 0 ? F("MoveDownToHorizontal") : F("EndDownMovement");
   },
-  [F("EndDownMovement")](st, last) {
+  EndDownMovement(st, last) {
     if (last) st.cur = F("Idle");
   },
-  [F("MoveDownToHorizontal")](st, last) {
+  MoveDownToHorizontal(st, last) {
     if (last) st.cur = flyPick(st);
   },
-  [F("MoveDownTurnAround")](st, last) {
+  MoveDownTurnAround(st, last) {
     if (last) st.cur = F("MoveUp");
   },
-  [F("MoveUp")](st) {
+  MoveUp(st) {
     if (st.ySpeed < 0) return;
     if (st.ySpeed > 0) st.cur = F("MoveUpTurnAround");
     else st.cur = st.xSpeed !== 0 ? F("MoveUpToHorizontal") : F("EndUpMovement");
   },
-  [F("EndUpMovement")](st, last) {
+  EndUpMovement(st, last) {
     if (last) st.cur = F("Idle");
   },
-  [F("MoveUpToHorizontal")](st, last) {
+  MoveUpToHorizontal(st, last) {
     if (last) st.cur = flyPick(st);
   },
-  [F("MoveUpTurnAround")](st, last) {
+  MoveUpTurnAround(st, last) {
     if (last) st.cur = F("MoveDown");
   },
-  [F("MoveHorizontalToDown")](st, last) {
+  MoveHorizontalToDown(st, last) {
     if (last) st.cur = F("MoveDown");
   },
-  [F("HorizontalToUpMovement")](st, last) {
+  HorizontalToUpMovement(st, last) {
     if (last) st.cur = F("MoveUp");
   },
-});
+};
+for (const [name, motion] of Object.entries(FLY_MOTIONS))
+  MOTIONS[F(name)] = (st, last) => {
+    motion(st, last);
+    flyMove(st);
+  };
