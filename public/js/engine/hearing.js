@@ -29,6 +29,8 @@ const TESTS = {
   "sligspeak/3": onItsScreen,
   "slog/10": onItsScreen,
   "slog/11": onItsScreen,
+  "voice/5": onItsScreen,
+  "voice/28": onItsScreen,
   Bat1: onItsScreen,
   Bat2: onItsScreen,
   Chisel: onItsScreen,

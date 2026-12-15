@@ -335,6 +335,24 @@ test("soundmix: a Glukkon's chuckle and its laugh are heard on its own screen at
   assert.equal(words(shipped("AE", "BR", 17), "BRP17C15", 160), "19:5:127 155:7:127");
 });
 
+test("soundmix: a sad worker's sigh and an angry one's line are heard on its own screen at the one volume its voice routine plays them at, each at its own record's voice pitch and one of none at none, Necrum Mines' chisellers, the Brewery's scrubbers and the Slig Barracks' alike", () => {
+  const lines = (way, name, ticks) => {
+    const memo = newMemo(),
+      out = [];
+    for (let tick = 1; tick <= ticks; tick++)
+      for (const asked of hear(way.frame(tick), way.cam(name), memo).heard)
+        if (asked.effect.startsWith("voice/") && !asked.half)
+          out.push(`${asked.tick}:${asked.effect.slice(6)}:${asked.volume}@${asked.pitch}`);
+    return out.join(" ");
+  };
+  assert.equal(
+    lines(shipped("AE", "MI", 7), "MIP07C15", 122),
+    "73:28:90@101 73:28:90@666 85:28:90@555 85:28:90@444 109:28:90@333 110:28:90@101 122:28:90@444",
+  );
+  assert.equal(lines(shipped("AE", "BR", 13), "BRP13C03", 125), "73:5:127@888 125:5:127@666");
+  assert.equal(lines(shipped("AE", "BA", 5), "BAP05C08", 120), "120:5:127@null");
+});
+
 test("soundmix: a Glukkon's steps are heard on its own screen at the two sides its routine plays them at, each walk's climbing in pitch from none, and a Glukkon in the background's at the sides its routine lowers them to", () => {
   const steps = (...of) => routed("glukstep", [0], ...of);
   assert.equal(

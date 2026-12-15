@@ -186,6 +186,8 @@ const UNOFFERED = {
   "AE CrawlingSlig sligmove/4": "snores-in", // Sfx.cpp:236
   "AE CrawlingSlig sligmove/5": "snores-out", // Sfx.cpp:236
   "AE Paramite paramite/4": "turns", // Paramite.cpp:6257
+  "AE Mudokon voice/28": "sighs-at-work", // Abe.cpp:9985
+  "AE Mudokon voice/5": "speaks-angrily", // Abe.cpp:9985
 };
 // a statement less what its routine makes of its object's scale
 const SCALED = ["volume", "left", "right", "half"];

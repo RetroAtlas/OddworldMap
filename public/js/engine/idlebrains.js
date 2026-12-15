@@ -32,12 +32,36 @@ const speakEnds = (st, last) => {
   st.cur = "Mudokon_Idle";
 };
 
+// a worker's line through its voice routine, at the one volume the routine plays at its scale
+const line = (word, volume, half) => ({
+  game: "AE",
+  object: "Mudokon",
+  routine: "voice",
+  word,
+  effect: `voice/${word}`,
+  volume,
+  pitch: { field: "voice_pitch", else: 0 },
+  ...(half && { half }),
+});
+const LINES = {
+  sigh: line(28, 90),
+  "sigh behind": line(28, 60, true),
+  angry: line(5, 127),
+  "angry behind": line(5, 84, true),
+};
+// a line at its record's voice pitch
+function says(st, name) {
+  const stated = SOUNDS[st.r.cycle.brain][`${name}${scaleOf(st) < 1 ? " behind" : ""}`];
+  sound(st, voiced(st), stated, st.p.pitch);
+}
+
 // the hold over: the sad worker sighs and goes back to work, the angry one
 // hands over to the listening brain
 function moodSpeaks(st) {
   if (st.p?.sad) {
     st.next = SAD_SPEAK;
     st.sub = 4;
+    says(st, "sigh");
   } else st.listen = 0;
 }
 
@@ -54,6 +78,7 @@ function listen(st, back) {
       if (st.cur !== "Mudokon_Idle") return;
       st.next = ANGRY_SPEAK;
       st.listen = 10;
+      says(st, "angry");
       return;
     case 10:
       st.next = back;
@@ -79,7 +104,7 @@ const stroke = (game, effect) => ({
 const strokes = (game) => ({ one: stroke(game, "Clean1"), other: stroke(game, "Clean2") });
 SOUNDS.standscrub = strokes("AO");
 SOUNDS.crouchscrub = strokes("AO");
-SOUNDS.scrub = strokes("AE");
+SOUNDS.scrub = { ...strokes("AE"), ...LINES };
 // a stroke on its frame, none on the update that finds the animation newly set, before its first
 function scrubbed(st, frame, one, other) {
   if (st.tick === st.set) return;
@@ -93,6 +118,7 @@ const chip = { game: "AE", object: "Mudokon", routine: "plain", effect: "Chisel"
 SOUNDS.chisel = {
   stroke: { ...chip, pitch: [-50, 50] },
   behind: { ...chip, pitch: [-50, 50], half: true },
+  ...LINES,
 };
 
 // a Paramite's turn, at the two sides its class's routine hands the player on its own screen

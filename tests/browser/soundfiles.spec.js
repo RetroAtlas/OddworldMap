@@ -56,6 +56,7 @@ const EXODDUS_INDEX = "/sounds_ae.json",
   GREEN_TICK = "/sounds/ae/e8ae0d059b73.vb",
   RED_TICK = "/sounds/ae/2af77889bef7.vb",
   CAMPS_STROKES = ["/sounds/ae/3bb4b43bf0f9.vb", "/sounds/ae/8fe6a1510192.vb"],
+  CAMPS_LINES = ["/sounds/ae/6eac13be32b6.vb", "/sounds/ae/c739a80a5ec8.vb"],
   EXODDUS_SLEEPS = [
     "/sounds/ae/298ccf385403.vb",
     "/sounds/ae/d352169d86a8.vb",
@@ -204,6 +205,7 @@ test("a path that carries a section asks for its level's ender's bank's file and
       RED_TICK,
       CAMPS_BANK,
       ...CAMPS_STROKES,
+      ...CAMPS_LINES,
       GREEN_TICK,
     ]);
 });

@@ -73,7 +73,10 @@ rule("AE", "Mudokon", (c) => {
     anim = AE_MUD_STATE[f.state] || "Mudokon_Idle";
     snap = f.state === 0 || f.state === 1;
     if (AE_MUD_BRAIN[f.state])
-      cycle = brain(c, AE_MUD_BRAIN[f.state], f.emotion !== 0, { sad: f.emotion === 2 });
+      cycle = brain(c, AE_MUD_BRAIN[f.state], f.emotion !== 0, {
+        sad: f.emotion === 2,
+        pitch: f.voice_pitch,
+      });
   }
   let x = mid(t);
   if (snap) x = snapAt(c, x);

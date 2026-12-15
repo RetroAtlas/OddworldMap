@@ -160,6 +160,30 @@ test("work: an angry worker stands at a break, has its say and goes back to its 
   ]);
 });
 
+test("work: a sad worker sighs on the update that starts its sigh and an angry one says its line on the update that starts its line, each at the one volume its voice routine plays the row at and its record's voice pitch, one of none changing no voice, and neither at half scale nor in no mood", () => {
+  const spoken = (r) => {
+    const out = [];
+    for (let T = 1; T <= 110; T++)
+      for (const s of resolveSounds(r, ZERO_DICE, T)?.shots ?? [])
+        if (s.tick === T && s.effect.startsWith("voice/"))
+          out.push([T, s.effect, s.volume, s.pitch, s.half ?? false]);
+    return out;
+  };
+  const sighs = (ticks, pitch) => ticks.map((T) => [T, "voice/28", 90, pitch, false]);
+  assert.deepEqual(spoken(worker("scrub", "sad", 666)), sighs([57, 101], 666));
+  assert.deepEqual(spoken(worker("chisel", "sad", -600)), sighs([50, 87], -600));
+  assert.deepEqual(spoken(worker("scrub", "sad")), sighs([57, 101], null));
+  assert.deepEqual(spoken(worker("scrub", "angry", 430)), [[59, "voice/5", 127, 430, false]]);
+  assert.deepEqual(spoken(worker("chisel", "angry", 0)), [[52, "voice/5", 127, null, false]]);
+  const behind = (mood) => spoken({ ...worker("scrub", mood, 666), scale: 0.5 });
+  assert.deepEqual(behind("sad"), [
+    [57, "voice/28", 60, 666, true],
+    [101, "voice/28", 60, 666, true],
+  ]);
+  assert.deepEqual(behind("angry"), [[59, "voice/5", 84, 666, true]]);
+  assert.deepEqual(spoken(worker("scrub", null, 666)), []);
+});
+
 test("work: the dice are the table walked from the seed, so two seeds give two rhythms and a tick asked twice agrees", () => {
   const dice = Array.from({ length: 256 }, (_, i) => (i * 97 + 13) & 255);
   const set = { anims: WORK_ANIMS, dice };

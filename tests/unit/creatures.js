@@ -26,7 +26,7 @@ export const WORK_ANIMS = {
   "Mudokon_Speak3@AngryMud": anim(7, 2, true),
 };
 
-export const worker = (brain, mood = null) => ({
+export const worker = (brain, mood = null, pitch) => ({
   anim: brain === "chisel" ? "Mudokon_Chisel" : "Mudokon_CrouchScrub",
   x: 0,
   y: 0,
@@ -35,7 +35,7 @@ export const worker = (brain, mood = null) => ({
   flip: false,
   frame: 0,
   rgb: [87, 103, 67],
-  cycle: { kind: "brain", brain, seed: 0, emo: mood !== null, p: { sad: mood === "sad" } },
+  cycle: { kind: "brain", brain, seed: 0, emo: mood !== null, p: { sad: mood === "sad", pitch } },
 });
 
 // what one record shows over a run of ticks, as the segments it passes through

@@ -22171,6 +22171,7 @@
      "id": "sighs-at-work",
      "label": "Sighs at its work, sad",
      "group": "Working",
+     "map": true,
      "record": {
       "emotion": 2
      },
@@ -23036,6 +23037,7 @@
      "id": "speaks-angrily",
      "label": "Speaks angrily",
      "group": "Speaking",
+     "map": true,
      "calls": [
       {
        "call": "c41b2b4505d4@596",
