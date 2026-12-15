@@ -89,6 +89,25 @@ test("sound: an effect stated as the rows a byte picks among is the one the byte
   assert.equal(st.seed, 4);
 });
 
+test("sound: a call by the camera takes the side a byte picks after its volume's roll and ahead of the player's pitch, its asking the volume on the camera's own screen and, from its left or its right, two thirds of it on that side and two ninths on the other, each cut whole", () => {
+  const st = { tick: 7, seed: 0, sounds: [], dice: [5, 42, 2, 5, 43, 0, 5, 84, 1, 5, 85, 2] };
+  const rnd = () => st.dice[st.seed++];
+  const bounce = {
+    effect: "ParticleBurst",
+    direction: { of: [3, 0, 4], parted: [43, 85] },
+    volume: [47, 67],
+    pitch: [-1, 1],
+  };
+  for (let asked = 0; asked < 4; asked++) sound(st, rnd, bounce);
+  assert.deepEqual(st.sounds, [
+    { effect: "ParticleBurst", tick: 7, pitch: 1, sides: [34, 11] },
+    { effect: "ParticleBurst", tick: 7, volume: 52, pitch: -1 },
+    { effect: "ParticleBurst", tick: 7, volume: 52, pitch: 0 },
+    { effect: "ParticleBurst", tick: 7, pitch: 1, sides: [11, 34] },
+  ]);
+  assert.equal(st.seed, 12);
+});
+
 test("sound: of the statements a byte picks among, the volume is rolled first, then a byte names the pitch and the next the statement, a place of none asking for nothing, and the place is answered", () => {
   const st = { tick: 4, seed: 0, sounds: [], dice: [5, 6, 7, 9, 3, 5, 0, 1, 9, 2, 4] };
   const rnd = () => st.dice[st.seed++];

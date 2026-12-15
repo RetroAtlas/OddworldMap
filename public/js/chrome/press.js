@@ -2,7 +2,7 @@
 // press's own, the reverb it is heard through and the files it waits on. Importable in bare Node.
 
 import { PREVIEW_GAIN, REVERB_GAIN } from "../config.js";
-import { randomRange, sound } from "../engine/patrolkit.js";
+import { randomRange, sideOf, sidesFrom, sound } from "../engine/patrolkit.js";
 import { depth } from "../engine/reverb.js";
 import { open, play, stop, still, tick, volumes } from "../engine/sequencer.js";
 import {
@@ -81,15 +81,7 @@ export function pressed(calls, rnd) {
         ? effect.of[rnd() % effect.of.length]
         : effect.of[came < effect.parted ? 0 : 1];
     const to = pitch?.of ? 0 : pitch?.from ? [made, made + pitch.up] : pitch;
-    const byte = call.direction ? rnd() : null;
-    const side =
-      byte === null
-        ? 0
-        : (call.direction.of[call.direction.parted.findIndex((end) => byte < end)] ??
-          call.direction.of.at(-1));
-    // the camera's left and right sides, at two thirds and two ninths of the volume
-    const near = Math.trunc((2 * loud) / 3);
-    const far = Math.trunc((2 * loud) / 9);
+    const side = call.direction ? sideOf(call.direction, rnd()) : 0;
     // the routine hands the player such a pitch in sixteen bits
     const step = to?.roll ? randomRange(st, rnd, ...to.roll) * to.times : 0;
     const stepped = to?.less === undefined ? to : ((step - to.less) << 16) >> 16;
@@ -97,7 +89,7 @@ export function pressed(calls, rnd) {
     const asked = st.sounds.at(-1);
     if (pitch?.of) asked.pitch = pitch.of[rnd() % pitch.of.length];
     if (sided) asked.sides = Array.isArray(left) ? [loud, loud] : [left, right];
-    if (side) asked.sides = side === 3 ? [near, far] : [far, near];
+    if (side) asked.sides = sidesFrom(loud, side);
   }
   return st.sounds;
 }

@@ -33,6 +33,19 @@ export function play(st, rnd, effect, volume, low = 0, high = low) {
   st.sounds.push({ effect, tick: st.tick, volume, pitch });
 }
 
+// the sides of the screen a call by the camera is heard from, by the camera's words for them
+const OWN_SCREEN = 0;
+const LEFT_SCREEN = 3;
+// the side a byte picks: the one under whose part's end it comes, else the last
+export const sideOf = ({ of, parted }, byte) =>
+  of[parted.findIndex((end) => byte < end)] ?? of.at(-1);
+// what the call hands its player from a side: two thirds of the volume there and two ninths across
+export function sidesFrom(volume, side) {
+  const near = Math.trunc((2 * volume) / 3);
+  const far = Math.trunc((2 * volume) / 9);
+  return side === LEFT_SCREEN ? [near, far] : [far, near];
+}
+
 // a sound asked for as it is stated in SOUNDS, in the terms of the
 // game's own call: the game and the record it is stated for, the routine the
 // call is made through, the effect's word, the rolls its code makes before the
@@ -45,9 +58,11 @@ export function play(st, rnd, effect, volume, low = 0, high = low) {
 // player's own roll, a call stated for an object at half scale leaves its
 // asking saying so, and one stated at two sides leaves its asking the sides
 // in place of a volume, sides stated as a roll being one side for both,
-// which the brain gives as it is asked, after the effect's roll
+// which the brain gives as it is asked, after the effect's roll, and a call
+// by the camera from the side a byte picks, read after the volume's roll,
+// the sides its routine hands the player from that side
 export function sound(st, rnd, stated, own, side) {
-  const { effect, volume, left, right, pitch = own, half } = stated;
+  const { effect, volume, left, right, pitch = own, half, direction } = stated;
   // a field that holds the word a player takes for no pitch given leaves the row its own
   const given = Number.isInteger(own) ? (own === 0x7fff ? 0 : own) : pitch?.else;
   const to = pitch?.field ? given : pitch;
@@ -55,12 +70,14 @@ export function sound(st, rnd, stated, own, side) {
   const row = rolled ?? effect.of?.[rnd() % effect.of.length] ?? effect;
   const loud = Array.isArray(volume) ? randomRange(st, rnd, ...volume) : volume;
   const one = Array.isArray(left) ? side() : null;
+  const from = direction ? sideOf(direction, rnd()) : OWN_SCREEN;
   play(st, rnd, row, loud, ...[to].flat());
   const asked = st.sounds.at(-1);
   if (half) asked.half = true;
-  if (left !== undefined) {
+  if (left !== undefined || from !== OWN_SCREEN) {
     delete asked.volume;
-    asked.sides = one === null ? [left, right] : [one, one];
+    asked.sides =
+      from !== OWN_SCREEN ? sidesFrom(loud, from) : one === null ? [left, right] : [one, one];
   }
 }
 
