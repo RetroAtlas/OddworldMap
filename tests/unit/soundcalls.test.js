@@ -229,8 +229,8 @@ test("soundcalls: every sound a shipped record states is a call of its object's,
               .filter((r) => r.cycle)
               .map((r) => (r.cycle.kind === "brain" ? r.cycle.brain : r.cycle.kind)),
           );
-          const sounds = stated(g).filter((s) => by.has(s.by));
-          if (!sounds.length) continue;
+          const made = stated(g).filter((s) => by.has(s.by));
+          if (!made.length) continue;
           const where = `${g} ${t.name} ${lvl.short} P${path.id}`;
           sounding[t.name] = (sounding[t.name] ?? 0) + 1;
           const place = paths[lvl.short]?.[path.id];
@@ -239,12 +239,10 @@ test("soundcalls: every sound a shipped record states is a call of its object's,
             unbuilt[where] = (unbuilt[where] ?? 0) + 1;
             continue;
           }
+          // a brain that records of several types run states for each of them
+          const sounds = made.filter((s) => s.object === t.name);
+          assert.ok(sounds.length, `${where}: its brain states of other objects alone`);
           for (const s of sounds) {
-            assert.equal(
-              s.object,
-              t.name,
-              `${where}: ${s.by} ${s.name} is stated of another object`,
-            );
             // what a cycle asks for is its object's update's own to call
             const held = rows.filter(
               (row) =>
@@ -412,7 +410,9 @@ test("soundcalls: every sound a shipped record asks for is one its own statement
           for (const r of spriteDraws(data[g], lvl, path, t, sheets[g])) {
             if (!r.cycle) continue;
             const by = r.cycle.kind === "brain" ? r.cycle.brain : r.cycle.kind;
-            const own = Object.values(SOUNDS[by] ?? {}).filter((s) => s.game === g);
+            const own = Object.values(SOUNDS[by] ?? {}).filter(
+              (s) => s.game === g && s.object === t.name,
+            );
             for (let T = 1; T <= SPAN; T++)
               for (const shot of resolveSounds(r, sheets[g], T)?.shots ?? [])
                 assert.ok(
