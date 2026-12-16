@@ -604,6 +604,7 @@ const BACKGROUND = [
   "AE Greeter says-here-boy", // Sfx.cpp:236
   "AE Greeter says-get-him", // Sfx.cpp:236
   "AE Greeter laughs", // Sfx.cpp:236
+  "AE Greeter its-laser-stops", // MotionDetector.cpp:485, 510
   "AE FlyingSlig its-propeller", // Sfx.cpp:236
   "AE Slog snores", // Slog.cpp:3090
   "AE Slog snores-again", // Slog.cpp:3090

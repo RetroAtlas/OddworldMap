@@ -41,6 +41,16 @@ const squeak = (half) => ({
   pitch: [-1, 1],
   ...(half && { half }),
 });
+// its laser's blip at an end of its sweep, by its detector's call by the camera from its own point
+const blip = (half) => ({
+  game: "AE",
+  object: "Greeter",
+  routine: "camera",
+  effect: "MenuNavigation",
+  volume: 0,
+  pitch: 0,
+  ...(half && { half }),
+});
 SOUNDS.greeter = {
   ...Object.fromEntries(
     [0, 1, 2, 3].flatMap((word) => [
@@ -50,6 +60,8 @@ SOUNDS.greeter = {
   ),
   squeak: squeak(),
   "squeak behind": squeak(true),
+  blip: blip(),
+  "blip behind": blip(true),
 };
 
 STARTS.greeter = (st, r) => {
@@ -122,11 +134,14 @@ BRAINS.greeter = (st, now, rnd) => {
   st.laserX += st.velx;
   const x1 = st.x - GREETER_SWEEP * s,
     x2 = st.x + GREETER_SWEEP * s;
+  const blips = () =>
+    st.part === "flare" && sound(st, voiced(st), SOUNDS.greeter[`blip${s < 1 ? " behind" : ""}`]);
   switch (st.sweep) {
     case "right":
       if (st.laserX >= x2) {
         st.sweep = "waitLeft";
         st.sweepT = now + 15;
+        blips();
       } else st.laserX += 2;
       break;
     case "waitLeft":
@@ -136,6 +151,7 @@ BRAINS.greeter = (st, now, rnd) => {
       if (st.laserX <= x1) {
         st.sweep = "waitRight";
         st.sweepT = now + 15;
+        blips();
       } else st.laserX -= 2;
       break;
     case "waitRight":

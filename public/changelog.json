@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-16",
+   "tag": "new",
+   "title": "A Greeter's laser blips as it stops",
+   "detail": "With \"Sound effects\" on in Settings, an Exoddus Greeter's laser blips each time it comes to an end of its sweep, about every three seconds, as a motion detector's does: the Greeter carries a detector of its own. The two Greeters in the Brewery's background blip more quietly, and oftener, their sweep being half as wide. The Greeter's card lists the sound."
+  },
+  {
+   "date": "2026-12-16",
    "tag": "fixed",
    "title": "A Greeter's glow and laser keep their own flicker",
    "detail": "With \"Patrols\" on, the flicker of a Greeter's red glow and of its laser started over each time the Greeter stopped for a word or turned. Each now runs on from the moment the Greeter appears, as in the game."

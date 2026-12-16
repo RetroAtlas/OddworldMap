@@ -388,6 +388,21 @@ test("soundmix: a Greeter's wheel's squeak is heard on its own screen at 10 and 
   );
 });
 
+test("soundmix: a Greeter's laser's blip is heard on its own screen at no volume as its laser stops at an end of its sweep, each Greeter of a screen's, and one in the background's as one at half scale", () => {
+  const blips = (way, name, ticks) => {
+    const memo = newMemo(),
+      out = [];
+    for (let tick = 1; tick <= ticks; tick++)
+      for (const asked of hear(way.frame(tick), way.cam(name), memo).heard)
+        if (asked.effect === "MenuNavigation")
+          out.push(`${asked.tick}:${asked.volume}${asked.half ? "h" : ""}`);
+    return out.join(" ");
+  };
+  // Necrum's one, then the Brewery's two in the background
+  assert.equal(blips(shipped("AE", "NE", 5), "NEP05C12", 230), "39:0 132:0 225:0");
+  assert.equal(blips(shipped("AE", "BR", 19), "BRP19C04", 80), "20:0h 20:0h 75:0h 75:0h");
+});
+
 test("soundmix: a Glukkon's chuckle and its laugh are heard on its own screen at the one volume its speech routine plays them at, FeeCo Depot's and, in the background, the Brewery's alike", () => {
   const words = (way, name, ticks) => {
     const memo = newMemo(),

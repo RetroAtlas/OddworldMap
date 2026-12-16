@@ -688,6 +688,31 @@ test("roam: a greeter's wheel squeaks on each update of its patrol whose frame c
   );
 });
 
+test("roam: a greeter's detector blips on each update that finds its laser at an end of its sweep, 93 updates apart and 55 at half scale, whatever its Greeter does, by the camera's call at none, as one at half scale in the background, the record its flare is drawn as alone asking", () => {
+  const bounds = [
+    tlv("ScrabLeftBound", 200, 76, 224, 100),
+    tlv("ScrabRightBound", 800, 76, 824, 100),
+  ];
+  const greeter = (part, half = false) => {
+    const w = world("AE", [[0, 100, 1000, 100, half ? 4 : 0]], bounds, { x: 500, y: 90 }, half);
+    const own = part === "body" ? "Greeter_Moving" : "MotionDetector_Flare";
+    return walker(own, "greeter", { part, flip: false }, w, 500, 100, false);
+  };
+  const blips = (r, to) => {
+    const out = [];
+    for (let T = 1; T <= to; T++)
+      for (const s of resolveSounds(r, roamSet(0), T).shots)
+        if (s.tick === T && s.effect === "MenuNavigation")
+          out.push(`${T}:${s.volume}@${s.pitch}${s.half ? "h" : ""}`);
+    return out.join(" ");
+  };
+  // the laser gains two units an update on its Greeter and stops past 75, through the word at 71 and
+  // the turn at 98, waits fifteen frames and comes back
+  assert.equal(blips(greeter("flare"), 230), "39:0@null 132:0@null 225:0@null");
+  assert.equal(blips(greeter("flare", true), 135), "20:0@nullh 75:0@nullh 130:0@nullh");
+  for (const part of ["body", "laser"]) assert.equal(blips(greeter(part), 230), "", part);
+});
+
 test("roam: a bat hangs its while, takes off along its line and returns to its perch at the chain's end", () => {
   const track = [[100, 50, 700, 50, 8]];
   const w = world("AO", track, [], { x1: 90, y1: 40, x2: 114, y2: 64 });

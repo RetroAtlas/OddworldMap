@@ -20968,6 +20968,43 @@
      ]
     },
     {
+     "id": "its-laser-stops",
+     "label": "Its laser stops at an end",
+     "group": "Blipping",
+     "record": {
+      "scale": 0
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "2b89eab36686@1496",
+       "routine": "camera",
+       "effect": "MenuNavigation",
+       "volume": 0,
+       "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "its-laser-stops-in-the-background",
+     "label": "Its laser stops in the background",
+     "group": "Blipping",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "2b89eab36686@1496",
+       "routine": "camera",
+       "effect": "MenuNavigation",
+       "volume": 0,
+       "pitch": 0,
+       "half": true
+      }
+     ]
+    },
+    {
      "id": "when-a-shot-knocks-it-back",
      "label": "A shot knocks it back",
      "group": "Fighting",
