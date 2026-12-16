@@ -30,6 +30,9 @@ setMessages({ AO: json("public/messages_ao.json"), AE: json("public/messages_ae.
 // the rows a statement's effect is one of
 const rowsOf = ({ effect }) => effect.roll ?? effect.of ?? [effect];
 
+// the class whose routine works the row it plays out of its word, as its card's call says it
+const WORKED = ["move"];
+
 const stated = (g) =>
   Object.entries(SOUNDS).flatMap(([by, held]) =>
     Object.entries(held)
@@ -37,7 +40,7 @@ const stated = (g) =>
       .map(([name, s]) => ({ by, name, ...s })),
   );
 
-test("soundcalls: a statement names a game's record, a routine and an effect by its id, and gives numbers and rolls' ends, a main table's call's volume left to its brain by the key alone, or of an effect a byte picks the values a byte picks its pitch among, or of a call by the camera the sides a byte picks among, or of a class's call the field of its record that holds its pitch or the words a byte picks among with their rows", () => {
+test("soundcalls: a statement names a game's record, a routine and an effect by its id, and gives numbers and rolls' ends, a main table's call's volume left to its brain by the key alone, or of an effect a byte picks the values a byte picks its pitch among, or of a call by the camera the sides a byte picks among, or of a class's call the field of its record that holds its pitch or the words a byte picks among with their rows, a call of the movement routine's the row its word plays", () => {
   const ends = (v) => Array.isArray(v) && v.length === 2 && v.every(Number.isInteger);
   const given = (v) => v === undefined || Number.isInteger(v) || ends(v);
   const several = (v) =>
@@ -95,9 +98,13 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
         // a call of a class's routine: its word's row of the class's table, or the rows from it on that the
         // routine rolls among, the volume and the pitch it hands the routine, what its loads hold, and the
         // two sides it is played at, a roll being one side for both, or the one volume
+        const table = calls[game].classes[routine];
         for (const [k, id] of rows.entries()) {
           const at = effect.of ? word.of[k] : word + k;
-          assert.ok(calls[game].classes[routine]?.[at] && id === `${routine}/${at}`, where);
+          const row = soundId(id);
+          if (WORKED.includes(routine))
+            assert.ok(Number.isInteger(at) && row?.table === routine && table?.[row.place], where);
+          else assert.ok(table?.[at] && id === `${routine}/${at}`, where);
         }
         const { volume: loud, pitch: to, ...other } = handed ?? { volume: 0 };
         assert.ok(isDeepStrictEqual(other, {}) && given(loud) && given(to), where);

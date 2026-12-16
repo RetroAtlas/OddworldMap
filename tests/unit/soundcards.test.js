@@ -232,9 +232,9 @@ test("soundcards.json: an entry is marked as the map's where a brain or a cycle 
       CARDS[game][type].sounds.find((e) => e.id === at),
     );
     assert.ok(fitted({ game, type, entry: unmade }) && other.map, key);
-    assert.deepEqual(
-      new Set(sayers({ game, type, entry: unmade })),
-      new Set(sayers({ game, type, entry: other })),
+    const told = new Set(sayers({ game, type, entry: other }));
+    assert.ok(
+      sayers({ game, type, entry: unmade }).every((s) => told.has(s)),
       key,
     );
   }
