@@ -25138,6 +25138,10 @@
      "id": "reloads",
      "label": "Reloads its gun",
      "group": "Fighting",
+     "record": {
+      "scale": 0
+     },
+     "map": true,
      "calls": [
       {
        "call": "a53ca403bf26@48",
@@ -25151,9 +25155,34 @@
      ]
     },
     {
+     "id": "reloads-in-the-background",
+     "label": "Reloads its gun in the background",
+     "group": "Fighting",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "a53ca403bf26@48",
+       "routine": "sligmove",
+       "word": 6,
+       "effect": "sligmove/6",
+       "left": 40,
+       "right": 40,
+       "pitch": 0,
+       "half": true
+      }
+     ]
+    },
+    {
      "id": "cocks-its-gun",
      "label": "Cocks its gun",
      "group": "Fighting",
+     "record": {
+      "scale": 0
+     },
+     "map": true,
      "calls": [
       {
        "call": "a53ca403bf26@48",
@@ -25163,6 +25192,27 @@
        "left": 60,
        "right": 60,
        "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "cocks-its-gun-in-the-background",
+     "label": "Cocks its gun in the background",
+     "group": "Fighting",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "a53ca403bf26@48",
+       "routine": "sligmove",
+       "word": 7,
+       "effect": "sligmove/7",
+       "left": 40,
+       "right": 40,
+       "pitch": 0,
+       "half": true
       }
      ]
     },

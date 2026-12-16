@@ -589,6 +589,8 @@ const BACKGROUND = [
   "AE Slig its-death-smoke", // BaseAnimatedWithPhysicsGameObject.cpp:570
   "AE Slig its-footsteps", // Sfx.cpp:236
   "AE Slig turns", // Sfx.cpp:236
+  "AE Slig reloads", // Sfx.cpp:236
+  "AE Slig cocks-its-gun", // Sfx.cpp:236
   "AE Slig snores-in", // Sfx.cpp:236
   "AE Slig snores-out", // Sfx.cpp:236
   "AE Greeter says-hi", // Sfx.cpp:236

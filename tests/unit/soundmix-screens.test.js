@@ -235,6 +235,20 @@ test("soundmix: a Slig's steps and its turn are heard on its own screen at the t
   );
 });
 
+test("soundmix: an Exoddus Slig's reload is heard on its own screen at the two sides its routine plays it at, the reload on the two ticks its second frame stands and the gun's cock on the two its fifth does", () => {
+  const loads = (...of) => routed("sligmove", [6, 7], ...of);
+  // Bonewerkz's one of a screen that stands at a wall, and two of another
+  assert.equal(
+    loads(shipped("AE", "BW", 14), "BWP14C04", 210),
+    "197:6:60/60 198:6:60/60 203:7:60/60 204:7:60/60",
+  );
+  assert.equal(
+    loads(shipped("AE", "BW", 2), "BWP02C18", 450),
+    "368:6:60/60 369:6:60/60 374:7:60/60 375:7:60/60 " +
+      "442:6:60/60 443:6:60/60 448:7:60/60 449:7:60/60",
+  );
+});
+
 test("soundmix: a sleeping Slig's snore is heard on its own screen at the two sides its routine plays it at, in on the frame counter's multiples of sixty and out twenty frames on, a sleeper in the background's at the sides its routine lowers them to", () => {
   const snores = (...of) => routed("sligmove", [4, 5], ...of);
   // Rupture Farms' one of a screen and the Mines' one, then in the background one of the Mines' and

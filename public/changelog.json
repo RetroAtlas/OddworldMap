@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-16",
+   "tag": "new",
+   "title": "A Slig reloading its gun is heard",
+   "detail": "With \"Sound effects\" on in Settings, an Exoddus Slig that reloads its gun is heard as the game sounds it: the reload and, a fifth of a second on, the cock of the gun. The five of Bonewerkz's Sligs that stand at a wall reload every five or six seconds: one is heard about six and a half seconds in, in the Executive Office Approach, and two stand on one screen of Annexes 3-6."
+  },
+  {
+   "date": "2026-12-16",
    "tag": "fixed",
    "title": "A slam door the game holds open is no longer drawn shut",
    "detail": "One slam door of Necrum Mines' Boiler Room Revisited, beside a lift, starts shut on the one switch the game always reads as on, so the game opens it before it is ever seen and never shuts it. The map drew it shut, and now draws no door there, as the game does."
@@ -16,7 +22,7 @@
    "date": "2026-12-16",
    "tag": "fixed",
    "title": "Exoddus's Sligs with no beat marked out no longer stand still",
-   "detail": "Seventeen of Exoddus's Sligs are set to patrol with no pair of bound markers that matches them, in Necrum Mines, the Slig Barracks, Bonewerkz and SoulStorm Brewery, and the map stood them still. The game never does: it walks such a Slig by whatever its memory happens to hold where the beat should be. With \"Patrols\" on they now move as the game moves one whose memory holds nothing there. Twelve turn about, where they stand or a few steps to their left, three of them held by stoppers whatever the memory holds; five in Bonewerkz come up against a wall and stand at it, reloading their guns, which makes no sound on the map yet."
+   "detail": "Seventeen of Exoddus's Sligs are set to patrol with no pair of bound markers that matches them, in Necrum Mines, the Slig Barracks, Bonewerkz and SoulStorm Brewery, and the map stood them still. The game never does: it walks such a Slig by whatever its memory happens to hold where the beat should be. With \"Patrols\" on they now move as the game moves one whose memory holds nothing there. Twelve turn about, where they stand or a few steps to their left, three of them held by stoppers whatever the memory holds; five in Bonewerkz come up against a wall and stand at it, reloading their guns."
   },
   {
    "date": "2026-12-16",

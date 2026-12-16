@@ -79,7 +79,7 @@ function sligWaitOrWalk(st, now, rnd) {
   else sligWalking(st, now, rnd);
 }
 
-// a Slig's step and its turn, at the two sides its class's routine hands the player on its own screen
+// a call of the Slig's class's routine, at the two sides it hands the player on its own screen
 const moved = (game, word, side, half) => ({
   game,
   object: "Slig",
@@ -100,6 +100,10 @@ SOUNDS.slig = {
   "AE step behind": moved("AE", 2, 36, true),
   "AE turn": moved("AE", 1, 35),
   "AE turn behind": moved("AE", 1, 23, true),
+  "AE reload": moved("AE", 6, 60),
+  "AE reload behind": moved("AE", 6, 40, true),
+  "AE cock": moved("AE", 7, 60),
+  "AE cock behind": moved("AE", 7, 40, true),
 };
 function stepped(st, what) {
   const behind = scaleOf(st) < 1 ? " behind" : "";
@@ -186,6 +190,8 @@ Object.assign(MOTIONS, {
     }
   },
   Slig_ReloadGun(st, last, frame, rnd, now) {
+    if (st.w.game === "AE" && (frame === 1 || frame === 4))
+      stepped(st, frame === 1 ? "reload" : "cock");
     if (last) sligToStand(st, now, rnd);
   },
 });

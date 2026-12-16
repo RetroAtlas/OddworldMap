@@ -182,6 +182,38 @@ test("patrol: a slig that comes on a wall in its stride stands at once, snapped 
   );
 });
 
+test("patrol: an Exoddus slig that would walk into a wall a grid ahead reloads once its stand's timer is past, sounding the reload on the two updates its second frame stands and its gun's cock on the two its fifth does, at two thirds of the sides at half scale, and an Oddysee one reloads in silence", () => {
+  const p = {
+    pauseTime: 0,
+    leftMin: 20,
+    leftMax: 20,
+    rightMin: 20,
+    rightMax: 20,
+    zone: { x: 200, w: 500 },
+  };
+  const set = { anims: PATROL_ANIMS, dice: new Array(256).fill(0) };
+  const stood = (game, x, floor, wall, half) =>
+    walker("Slig_Idle", "slig", p, world(game, [floor, wall], [], { x, y: 90 }, half), x, 100);
+  const front = stood("AE", 387, [0, 100, 1000, 100, 0], [400, 50, 400, 64, 1]);
+  assert.equal(
+    turns(front, set, 155),
+    "1:ReloadGun@387> 18:Idle@387> 138:ReloadGun@387> 155:Idle@387>",
+  );
+  assert.equal(
+    cries(front, set, 150, "sligmove"),
+    "4:6:60/60@null 5:6:60/60@null 10:7:60/60@null 11:7:60/60@null " +
+      "141:6:60/60@null 142:6:60/60@null 147:7:60/60@null 148:7:60/60@null",
+  );
+  const behind = stood("AE", 266, [0, 100, 1000, 100, 4], [275, 60, 275, 90, 5], true);
+  assert.equal(
+    cries(behind, set, 20, "sligmove"),
+    "4:6:40/40@nullh 5:6:40/40@nullh 10:7:40/40@nullh 11:7:40/40@nullh",
+  );
+  const oddysee = stood("AO", 390, [0, 100, 1000, 100, 0], [400, 50, 400, 70, 1]);
+  assert.equal(turns(oddysee, set, 20), "1:ReloadGun@390> 18:Idle@390>");
+  assert.equal(cries(oddysee, set, 150, "sligmove"), "");
+});
+
 test("patrol: a sleepy fleech's anger counts down from its field, and it dozes off once it is spent", () => {
   const floor = [[0, 100, 1000, 100, 0]];
   const w = world("AE", floor, [], { x: 500, y: 90 });

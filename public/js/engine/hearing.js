@@ -25,6 +25,8 @@ const TESTS = {
   "sligmove/2": onItsScreen,
   "sligmove/4": onItsScreen,
   "sligmove/5": onItsScreen,
+  "sligmove/6": onItsScreen,
+  "sligmove/7": onItsScreen,
   "sligmove/9": onItsScreen,
   "sligmove/10": onItsScreen,
   "sligmove/11": onItsScreen,

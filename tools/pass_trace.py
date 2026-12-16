@@ -50,9 +50,9 @@ HEARD = ("AirStream", "Bat1", "Bat2", "Chisel", "Clean1", "Clean2", "DrillCollis
          "MeatsawIdle", "MeatsawOffscreen", "MeatsawUp", "MenuNavigation", "ParticleBurst", "RedTick", "SlurgStop",
          "ZPop", "fleech/0", "fleech/14", "fleech/15", "fleech/16", "fleech/3", "fleech/4", "glukspeak/5",
          "glukspeak/7", "glukstep/0", "move/2", "paramite/4", "scrab/0", "scrab/4", "scrab/6", "scrab/8", "sligmove/1",
-         "sligmove/10", "sligmove/11", "sligmove/2", "sligmove/4", "sligmove/5", "sligmove/9", "sligspeak/0",
-         "sligspeak/1", "sligspeak/2", "sligspeak/3", "slog/10", "slog/11", "slog/2", "slog/3", "slog/4", "voice/28",
-         "voice/5")
+         "sligmove/10", "sligmove/11", "sligmove/2", "sligmove/4", "sligmove/5", "sligmove/6", "sligmove/7",
+         "sligmove/9", "sligspeak/0", "sligspeak/1", "sligspeak/2", "sligspeak/3", "slog/10", "slog/11", "slog/2",
+         "slog/3", "slog/4", "voice/28", "voice/5")
 # an asking: its game, its sound, a bank and its volume; the hum where a bank plays another body or other words
 OWN = (("AO", "HintFly", "MLSNDFX", 30), ("AO", "HintFly", "D1SNDFX", 30))
 LAWS = (("AE", "RedTick", "MINES", 35), ("AO", "RedTick", "RFSNDFX", 35))        # one asking under each game's law
@@ -88,6 +88,8 @@ SIDED = (("AO", "sligmove/2", "RFSNDFX", (60, 60), False), ("AO", "sligmove/1", 
          ("AO", "sligmove/4", "E1SNDFX", (20, 20), True), ("AO", "sligmove/5", "RFSNDFX", (20, 20), True),
          ("AE", "sligmove/4", "MINES", (60, 60), False), ("AE", "sligmove/5", "BARRACKS", (60, 60), False),
          ("AE", "sligmove/4", "BONEWERK", (40, 40), True), ("AE", "sligmove/5", "MINES", (40, 40), True),
+         ("AE", "sligmove/6", "BONEWERK", (60, 60), False), ("AE", "sligmove/7", "BWENDER", (60, 60), False),
+         ("AE", "sligmove/6", "FEECO", (40, 40), True), ("AE", "sligmove/7", "BARRACKS", (40, 40), True),
          ("AE", "fleech/3", "NECRUM", (35, 35), False), ("AE", "fleech/4", "PARVAULT", (35, 35), False),
          ("AE", "fleech/3", "SCRVAULT", (23, 23), True), ("AE", "fleech/4", "SVENDER", (23, 23), True),
          ("AE", "fleech/0", "NECRUM", (30, 30), False, -127), ("AE", "fleech/0", "SCRVAULT", (20, 20), True, -127),
