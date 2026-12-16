@@ -594,6 +594,30 @@ test("roam: a greeter rolls three units a tick, turns at bounds, stops to speak 
   assert.equal(resolveRecord(flare, set, speak + 2).name, "MotionDetector_Flare");
   assert.equal(resolveRecord(laser, set, speak + 2).name, "MotionDetector_Laser");
   assert.equal(resolveRecord(laser, set, speak + 3).x - resolveRecord(laser, set, speak + 2).x, -2);
+  // each loops on from the Greeter's first tick, through its word at 71 and its turn at 98
+  const looped = {
+    ...set,
+    anims: {
+      ...ROAMER_ANIMS,
+      MotionDetector_Flare: anim(4, 4, true),
+      MotionDetector_Laser: anim(12, 1, true),
+    },
+  };
+  for (const tick of [1, 12, 13, 70, 71, 72, 80, 98, 99, 105])
+    assert.deepEqual(
+      [laser, flare].map((r) => resolveRecord(r, looped, tick).frame),
+      [(tick - 1) % 12, Math.floor((tick - 1) / 4) % 4],
+      `${tick}`,
+    );
+  // with no floor in reach its parts stand where they were placed, each as itself
+  const floorless = world("AE", [[0, 300, 1000, 300, 0]], bounds, { x: 500, y: 90 });
+  for (const [name, own] of [
+    ["flare", "MotionDetector_Flare"],
+    ["laser", "MotionDetector_Laser"],
+  ]) {
+    const stood = resolveRecord(walker(own, "greeter", part(name), floorless, 500, 100), set, 5);
+    assert.deepEqual([stood.name, stood.x], [own, 500]);
+  }
 });
 
 test("roam: a greeter says the word its frame count's remainder by four names on the update its timer runs out on, at the two sides the Slig's speech routine plays it at and two thirds of them at half scale, its body alone asking", () => {

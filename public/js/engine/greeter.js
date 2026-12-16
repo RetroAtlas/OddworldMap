@@ -55,7 +55,7 @@ SOUNDS.greeter = {
 STARTS.greeter = (st, r) => {
   standOn(st, st.w.spawn.x, st.w.spawn.y, 24);
   st.part = st.p.part;
-  st.own = r.anim;
+  if (st.part !== "body") st.show = r.anim;
   st.right = st.p.flip; // FlipX: set means rolling toward +x
   st.cur = "Greeter_Moving";
   st.body = "Greeter_Moving";
@@ -143,6 +143,5 @@ BRAINS.greeter = (st, now, rnd) => {
   }
   st.cur = st.body;
   if (st.part === "body") st.flip = st.right;
-  else st.show = st.own;
   st.dx = (st.part === "laser" ? st.laserX : st.x) - st.x0;
 };

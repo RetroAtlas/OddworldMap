@@ -273,7 +273,7 @@ export function brainAt(r, set, tick) {
   stepTo(st, r, set, want);
   return {
     anim: (st.show ?? st.cur) + variantOf(r),
-    at: tick - st.set + 1,
+    at: st.show ? tick : tick - st.set + 1,
     flip: st.flip,
     state: st,
     dx: st.dx,

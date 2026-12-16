@@ -3,6 +3,12 @@
   {
    "date": "2026-12-16",
    "tag": "fixed",
+   "title": "A Greeter's glow and laser keep their own flicker",
+   "detail": "With \"Patrols\" on, the flicker of a Greeter's red glow and of its laser started over each time the Greeter stopped for a word or turned. Each now runs on from the moment the Greeter appears, as in the game."
+  },
+  {
+   "date": "2026-12-16",
+   "tag": "fixed",
    "title": "A Greeter keeps its glow and laser while it speaks",
    "detail": "With \"Patrols\" on, a Greeter's red glow and its laser vanished for the moment it stopped to say a word. The game keeps both lit, the laser sweeping on through the word, and so does the map now."
   },
