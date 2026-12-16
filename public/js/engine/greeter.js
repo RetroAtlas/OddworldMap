@@ -143,9 +143,6 @@ BRAINS.greeter = (st, now, rnd) => {
   }
   st.cur = st.body;
   if (st.part === "body") st.flip = st.right;
-  else {
-    st.show = st.own;
-    st.hidden = st.state === "speak";
-  }
+  else st.show = st.own;
   st.dx = (st.part === "laser" ? st.laserX : st.x) - st.x0;
 };

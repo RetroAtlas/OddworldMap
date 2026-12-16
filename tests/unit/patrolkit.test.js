@@ -589,7 +589,11 @@ test("roam: a greeter rolls three units a tick, turns at bounds, stops to speak 
   // the laser rides along and sweeps two units a tick past the body
   const dl = resolveRecord(laser, set, 10).x - resolveRecord(laser, set, 9).x;
   assert.equal(dl, -3 + 2, "the body's stride plus the sweep's own");
-  assert.equal(resolveRecord(laser, set, speak + 2), null, "hidden while it speaks");
+  // through a word both stay lit, and the laser sweeps on by the body standing
+  const flare = walker("MotionDetector_Flare", "greeter", part("flare"), w, 500, 100, false);
+  assert.equal(resolveRecord(flare, set, speak + 2).name, "MotionDetector_Flare");
+  assert.equal(resolveRecord(laser, set, speak + 2).name, "MotionDetector_Laser");
+  assert.equal(resolveRecord(laser, set, speak + 3).x - resolveRecord(laser, set, speak + 2).x, -2);
 });
 
 test("roam: a greeter says the word its frame count's remainder by four names on the update its timer runs out on, at the two sides the Slig's speech routine plays it at and two thirds of them at half scale, its body alone asking", () => {

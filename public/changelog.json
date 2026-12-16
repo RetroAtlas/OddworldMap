@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-16",
+   "tag": "fixed",
+   "title": "A Greeter keeps its glow and laser while it speaks",
+   "detail": "With \"Patrols\" on, a Greeter's red glow and its laser vanished for the moment it stopped to say a word. The game keeps both lit, the laser sweeping on through the word, and so does the map now."
+  },
+  {
+   "date": "2026-12-16",
    "tag": "new",
    "title": "A Greeter's wheel squeaks as it rolls",
    "detail": "With \"Sound effects\" on in Settings, an Exoddus Greeter is heard rolling its beat as the game sounds it: a faint squeak of its wheel about twice a second. The beat is counted afresh from each turn it makes, and the squeak is fainter still from one in the background. It is among the quietest sounds of the game: listen in the Necrum Vaults Hub, or between the words of the Greeters in FeeCo Depot's Main Lobby."
