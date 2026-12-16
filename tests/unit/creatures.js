@@ -1,4 +1,5 @@
-import { resolveRecord } from "../../public/js/engine/motion.js";
+import assert from "node:assert/strict";
+import { resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
 
 export const anim = (n, fps, loop, loopStart = 0) => ({
   fps,
@@ -167,4 +168,29 @@ export const ROAMER_ANIMS = {
   FlyingSlig_MoveUpTurnAround: anim(6, 1, false),
   FlyingSlig_MoveHorizontalToDown: anim(3, 1, false),
   FlyingSlig_HorizontalToUpMovement: anim(3, 1, false),
+};
+
+// a record's motion, place and facing at each tick of a run
+export const trail = (r, set, from, to, step = 1) => {
+  const out = [];
+  for (let t = from; t <= to; t += step) {
+    const s = resolveRecord(r, set, t);
+    out.push(`${t}:${s.name.replace(/^[A-Za-z]+_/, "")}@${Math.round(s.x)}${s.flip ? "<" : ">"}`);
+  }
+  return out;
+};
+
+// what a record asks its class's routine for through so many ticks, a scrab's but where another's is
+// named: each asking's tick, its word, its two sides and its pitch, with an h where it is made for
+// one at half scale
+export const cries = (r, set, to, routine = "scrab") => {
+  const out = [];
+  for (let T = 1; T <= to; T++)
+    for (const s of resolveSounds(r, set, T)?.shots ?? []) {
+      if (s.tick !== T) continue;
+      const [of, word] = s.effect.split("/");
+      assert.equal(of, routine);
+      out.push(`${T}:${word}:${s.sides.join("/")}@${s.pitch}${s.half ? "h" : ""}`);
+    }
+  return out.join(" ");
 };
