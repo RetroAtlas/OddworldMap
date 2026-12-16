@@ -5,7 +5,7 @@ import {
   SPAWN_FRAME,
   STARTS,
   enemyStopper,
-  follow,
+  followOverVoid,
   grid,
   place,
   randomRange,
@@ -137,7 +137,7 @@ BRAINS.slig = (st, now, rnd) => {
 };
 
 const sligMove = (st) => {
-  follow(st);
+  followOverVoid(st);
   place(st);
 };
 

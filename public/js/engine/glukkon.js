@@ -1,4 +1,4 @@
-import { onEndOfLine, snapX, tlvAt } from "./collide.js";
+import { onEndOfLine, tlvAt } from "./collide.js";
 import {
   BRAINS,
   MOTIONS,
@@ -6,6 +6,7 @@ import {
   STARTS,
   enemyStopper,
   follow,
+  followMe,
   fp16,
   grid,
   pick,
@@ -163,14 +164,9 @@ BRAINS.glukkon = (st, now, rnd) => {
   }
 };
 
-function glukkonSnap(st) {
-  st.x = snapX("AE", Math.trunc(st.x), st.w.half);
-  place(st);
-}
-
 function glukkonInput(st) {
   const idle = glukAnim(st, "Idle");
-  glukkonSnap(st);
+  followMe(st, true);
   if (st.next === null) {
     st.cur = idle;
     return;
@@ -219,7 +215,7 @@ for (const type of ["Normal", "Aslik", "Dripik", "Phleg"]) {
         st.cur = n("Idle");
         return;
       }
-      if (frame === 0 || frame === 9) glukkonSnap(st);
+      if (frame === 0 || frame === 9) followMe(st, true);
       if (GLUKKON_STEPS.includes(frame)) glukkonStep(st);
       if ((frame === 8 || frame === 17) && GLUKKON_STOPS.some((m) => st.next === n(m)))
         st.cur = frame === 8 ? n("EndSingleStep") : n("EndWalk");

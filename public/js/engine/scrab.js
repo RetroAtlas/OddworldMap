@@ -5,7 +5,7 @@ import {
   SOUNDS,
   STARTS,
   enemyStopper,
-  follow,
+  followOverVoid,
   fp16,
   grid,
   place,
@@ -288,7 +288,7 @@ function scrabAO(st, now, rnd) {
 }
 
 const scrabMove = (st) => {
-  follow(st);
+  followOverVoid(st);
   place(st);
   if (st.line === null) {
     scrabToStand(st);

@@ -5,6 +5,7 @@ import {
   boundingRect,
   camVoidX,
   camVoidY,
+  followX,
   moveOnLine,
   nextLine,
   onEndOfLine,
@@ -250,4 +251,52 @@ test("void: Oddysee's skippers carry a point in the gap between screens to the n
   assert.equal(camVoidY(300, 1, 12), null);
   assert.equal(camVoidY(400, 2, 12), 588, "falling lands twelve above the next screen's top");
   assert.equal(camVoidY(400, -2, 12), 372, "rising lands twelve under the first's bottom");
+});
+
+test("followX: within the cell of the camera in view Oddysee snaps where asked, and carries an object leaving a side of the screen a grid past the next screen's far column or short of its second", () => {
+  const at = (x, velx, snap = true, half = false) => followX(x, velx, half, 1024, 4096, snap);
+  assert.deepEqual(at(1324.4, 0), { x: 1314, carried: false });
+  assert.equal(at(1324.4, 0, false), null);
+  assert.deepEqual(at(1051.6, 0), { x: 1039, carried: false });
+  // a snap of 640 lies right of the screen, one of 615 on it
+  assert.deepEqual(at(1654, 2.7), { x: 2288, carried: true });
+  assert.deepEqual(at(1651, 2.7), { x: 1639, carried: false });
+  assert.deepEqual(at(1674, 0), { x: 1664, carried: false });
+  assert.deepEqual(at(1674, -2.7), { x: 1664, carried: false });
+  // a snap of 240 lies left of it, one of 265 on it
+  assert.deepEqual(at(1274, -2.7), { x: 640, carried: true });
+  assert.deepEqual(at(1274, -2.7, false), { x: 640, carried: true });
+  assert.deepEqual(at(1277, -2.7), { x: 1289, carried: false });
+  assert.deepEqual(at(1274, 2.7), { x: 1264, carried: false });
+  assert.deepEqual(at(1274, 0), { x: 1264, carried: false });
+  // at half scale the columns are thirteen apart from 245
+  assert.deepEqual(at(1274, -1.4, true, true), { x: 635, carried: true });
+  assert.deepEqual(at(1654, 1.4, true, true), { x: 2293, carried: true });
+  assert.deepEqual(at(1324, 0, true, true), { x: 1321, carried: false });
+});
+
+test("followX: an object leaving the path's first screen leftward or its last rightward stands unsnapped, the cell's own edges being no part of it", () => {
+  assert.equal(followX(250, -2.7, false, 0, 4096, true), null);
+  assert.equal(followX(1024, -2.7, false, 0, 4096, true), null);
+  assert.deepEqual(followX(1025, -2.7, false, 1024, 4096, true), { x: 640, carried: true });
+  assert.equal(followX(3722, 2.7, false, 3072, 4096, true), null);
+  assert.deepEqual(followX(2698, 2.7, false, 2048, 4096, true), { x: 3312, carried: true });
+  // an x on the cell's own edge is outside it
+  assert.equal(followX(1024, 0, false, 1024, 4096, true), null);
+  assert.equal(followX(2048, 0, false, 1024, 4096, true), null);
+});
+
+test("followX: outside the cell of the camera in view Oddysee snaps nothing, tests the screen's sides unsnapped and carries a column further", () => {
+  const at = (x, velx, half = false) => followX(x, velx, half, 0, 4096, true);
+  assert.equal(at(1324.4, 0), null);
+  assert.equal(at(1324.4, 2.7), null);
+  assert.deepEqual(at(1649.9, 2.7), { x: 2263, carried: true });
+  assert.equal(at(1648.9, 2.7), null);
+  assert.equal(at(1649.9, 0), null);
+  assert.deepEqual(at(1279.9, -2.7), { x: 665, carried: true });
+  assert.equal(at(1280, -2.7), null);
+  assert.equal(at(1279.9, 2.7), null);
+  assert.equal(at(1279.9, 0), null);
+  assert.deepEqual(at(1279.9, -1.4, true), { x: 648, carried: true });
+  assert.deepEqual(at(1649.9, 1.4, true), { x: 2280, carried: true });
 });

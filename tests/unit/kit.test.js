@@ -1,7 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { pick, randomRange, sound, voiced } from "../../public/js/engine/patrolkit.js";
+import {
+  follow,
+  followMe,
+  followOverVoid,
+  pick,
+  randomRange,
+  sound,
+  voiced,
+} from "../../public/js/engine/patrolkit.js";
 
 // the engine's roll as the model has it, each by its ends and the dice from the cursor on, a file
 // tools/voice_trace.py writes
@@ -147,4 +155,97 @@ test("sound: a pitch stated as the field of its record that holds it is the one 
       [90, -0x8000],
     ],
   );
+});
+
+// a walker's state as the kit reads it: a place on a line of a world made up
+const walking = (game, lines, at, more = {}) => ({
+  w: { game, half: false, lines, links: null, cam: 0, width: 4096, ...more.w },
+  line: 0,
+  x: at[0],
+  y: at[1],
+  x0: at[0],
+  y0: at[1],
+  velx: 0,
+  dx: 0,
+  dy: 0,
+  ...more.st,
+});
+
+test("followMe: Exoddus snaps the whole units of x to its grid where the call asks and leaves it where it does not, and says how far the object stands from its spawn", () => {
+  const floor = [[0, 200, 900, 200, 0]];
+  const st = walking("AE", floor, [130.7, 200]);
+  followMe(st, false);
+  assert.deepEqual([st.x, st.dx], [130.7, 0]);
+  followMe(st, true);
+  assert.deepEqual([st.x, st.dx], [137, 137 - 130.7]);
+  const low = walking("AE", floor, [124.9, 200]);
+  followMe(low, true);
+  assert.equal(low.x, 112);
+  const half = walking("AE", floor, [388.2, 200], { w: { half: true } });
+  followMe(half, true);
+  assert.equal(half.x, 394);
+});
+
+test("followMe: an Oddysee object carried over the gap takes the nearest line of its plane a probe finds within forty units above or below it, and keeps its line and height where there is none", () => {
+  const lines = [
+    [0, 200, 700, 200, 0],
+    [1200, 240, 1900, 240, 0],
+    [1200, 190, 1900, 190, 4],
+    [1200, 159, 1900, 159, 0],
+    [600, 180, 700, 180, 0],
+  ];
+  const st = walking("AO", lines, [654, 200], { st: { velx: 2.7 } });
+  followMe(st, true);
+  assert.deepEqual([st.x, st.y, st.line, st.dx, st.dy], [1264, 240, 1, 610, 40]);
+  const short = walking("AO", [lines[0], [1200, 241, 1900, 241, 0]], [654, 200], {
+    st: { velx: 2.7 },
+  });
+  followMe(short, true);
+  assert.deepEqual([short.x, short.y, short.line], [1264, 200, 0]);
+  const behind = walking("AO", lines, [654, 200], { w: { half: true }, st: { velx: 1.4 } });
+  followMe(behind, true);
+  assert.deepEqual([behind.x, behind.y, behind.line], [1269, 190, 2]);
+  // a line of the plane's third type is taken and one of its fourth is not
+  for (const [type, line] of [
+    [2, 1],
+    [3, 0],
+  ]) {
+    const on = walking("AO", [lines[0], [1200, 210, 1900, 210, type]], [654, 200], {
+      st: { velx: 2.7 },
+    });
+    followMe(on, true);
+    assert.equal(on.line, line, `type ${type}`);
+  }
+  // one that stands is snapped and keeps its line, as one that holds no line keeps none
+  const stood = walking("AO", lines, [650, 200]);
+  followMe(stood, false);
+  assert.equal(stood.x, 650);
+  followMe(stood, true);
+  assert.deepEqual([stood.x, stood.line, stood.y], [640, 0, 200]);
+  // the cell in view is its world's camera's: from the second cell the carry is a grid short
+  const beside = walking("AO", [[0, 200, 4000, 200, 0]], [1678, 200], {
+    w: { cam: 1024 },
+    st: { velx: 2.7 },
+  });
+  followMe(beside, true);
+  assert.equal(beside.x, 2288);
+  const fallen = walking("AO", lines, [654, 200], { st: { velx: 2.7, line: null } });
+  followMe(fallen, true);
+  assert.deepEqual([fallen.x, fallen.line, fallen.y], [1264, null, 200]);
+});
+
+test("follow: a step along the line carries nothing over Oddysee's gap, which the step of an object the engine carries as it carries Abe does, twelve units into the next screen", () => {
+  const lines = [[0, 200, 2000, 200, 0]];
+  const plain = walking("AO", lines, [638, 200], { st: { velx: 5 } });
+  follow(plain);
+  assert.equal(plain.x, 643);
+  const carried = walking("AO", lines, [638, 200], { st: { velx: 5, placedInVoid: false } });
+  followOverVoid(carried);
+  assert.equal(carried.x, 1268);
+  const placed = walking("AO", lines, [638, 200], { st: { velx: 5, placedInVoid: true } });
+  followOverVoid(placed);
+  assert.equal(placed.x, 643);
+  const exoddus = walking("AE", lines, [638, 200], { st: { velx: 5 } });
+  followOverVoid(exoddus);
+  assert.equal(exoddus.x, 643);
 });

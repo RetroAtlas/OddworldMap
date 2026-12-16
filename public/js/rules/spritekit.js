@@ -40,7 +40,8 @@ export const brain = (c, name, emo = false, p = null) => ({
   p,
 });
 // a brain on patrol walks the path: its lines and their links, its objects,
-// and the spawn the constructor's own raycast stands it on
+// the spawn the constructor's own raycast stands it on, the cell of the camera
+// that builds it and how wide the path is
 export const patrol = (c, name, p, spawn) => ({
   ...brain(c, name, false, p),
   patrol: true,
@@ -51,6 +52,8 @@ export const patrol = (c, name, p, spawn) => ({
     links: c.links,
     tlvs: c.path.tlvs,
     spawn,
+    cam: (filedCell(c.t, c.path, c.geo, c.game) % c.path.w) * c.geo.worldW,
+    width: c.path.w * c.geo.worldW,
   },
 });
 

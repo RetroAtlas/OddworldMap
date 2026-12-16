@@ -36,6 +36,34 @@ export function snapAt(game, geo, x, half) {
 // ScaleToGridSize: the grid a creature's probes and strides are measured in
 export const gridSize = (half) => (half ? 13 : 25);
 
+// MapFollowMe's x in Oddysee, whose screens stand apart: within the cell of the
+// camera in view an x whose snap lies off a side of the screen is carried into
+// the next screen along its velocity, and any other is snapped where asked;
+// outside that cell the sides are tested unsnapped, the carry lands a column
+// further and nothing is snapped. Null where the x stands
+const AO_CELL = 1024;
+const columnX = (half, column) => (half ? 13 * column + 245 : 25 * column + 240);
+const columns = (half) => (half ? 30 : 16);
+export function followX(x, velx, half, cam, width, snap) {
+  const whole = Math.trunc(x);
+  const cell = whole - (whole % AO_CELL);
+  const inView = x > cam && x < cam + AO_CELL;
+  const local = inView ? snapX("AO", Math.trunc(x - cam), half) : whole % AO_CELL;
+  const g = gridSize(half);
+  if (local < 256 && velx < 0) {
+    if (whole <= AO_CELL) return null;
+    return {
+      x: cell - AO_CELL + columnX(half, columns(half) - (inView ? 1 : 0)) + g,
+      carried: true,
+    };
+  }
+  if (local > 624 && velx > 0) {
+    if (whole >= width - AO_CELL) return null;
+    return { x: cell + AO_CELL + columnX(half, inView ? 1 : 0) - g, carried: true };
+  }
+  return inView && snap ? { x: cam + local, carried: false } : null;
+}
+
 // the engine's raycast: the nearest crossing along the ray of a line whose type
 // is among `types`, or null; a line parallel to the ray never counts
 export function raycast(lines, x1, y1, x2, y2, types) {

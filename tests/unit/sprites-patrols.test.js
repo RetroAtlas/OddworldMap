@@ -73,6 +73,14 @@ test("pinned patrols: Bonewerkz's Glukkons turn a grid short of their slam door 
   }
 });
 
+test("pinned patrols: a walker's world names the cell of the camera that builds it and how wide its path is", () => {
+  const yards = recordAt("AO", "E1", 2, "Slig", 4625, 197).cycle.world;
+  assert.deepEqual([yards.cam, yards.width], [4096, 6144]);
+  // Exoddus files a record by its rect's middle
+  const works = recordAt("AE", "BW", 1, "Slig", 3475, 300).cycle.world;
+  assert.deepEqual([works.cam, works.width], [3375, 3750]);
+});
+
 test("pinned patrols: a flying Slig turns back at the bound that ends its beat and at a line the path links nothing on from, wherever another line lies", () => {
   for (const [path, x, y] of [
     [2, 1650, 1080],

@@ -2,7 +2,17 @@
 // that walks a creature along the path's collision lines.
 // No DOM, so it stays importable in bare Node.
 
-import { camVoidX, camVoidY, gridSize, moveOnLine, raycast, tlvAt, wallHit } from "./collide.js";
+import {
+  camVoidX,
+  camVoidY,
+  followX,
+  gridSize,
+  moveOnLine,
+  raycast,
+  snapX,
+  tlvAt,
+  wallHit,
+} from "./collide.js";
 
 // the engine's frame counter stands far past any timer a brain sets as an
 // absolute frame by the time a screen has loaded
@@ -172,14 +182,9 @@ export function standOn(st, x, y, reach) {
 }
 
 // a step along the held line; a chain that ends leaves the creature standing
-// at its edge, where the game would have it fall. In Oddysee a step that lands
-// in the void between screens is carried into the next, onto the line a probe
-// finds there, as the engine carries Abe and its moving bombs; a walker placed
-// in the void walks it uncarried, as the game does, its beat running there
-export function follow(st, types = floorOf(st.w.half), yVelAgainstX = false) {
+// at its edge, where the game would have it fall
+export function follow(st) {
   if (st.line === null || st.velx === 0) return;
-  const ox = st.x,
-    oy = st.y;
   const r = moveOnLine(st.w.lines, st.w.links, st.line, st.x, st.y, st.velx, st.w.game === "AO");
   if (!r) {
     st.line = null;
@@ -189,7 +194,14 @@ export function follow(st, types = floorOf(st.w.half), yVelAgainstX = false) {
   st.line = r.line;
   st.x = r.x;
   st.y = r.y;
-  if (st.w.game !== "AO" || st.placedInVoid) return;
+}
+
+// a step carried over the void between Oddysee's screens; one placed in the void moves uncarried
+export function followOverVoid(st, types = floorOf(st.w.half), yVelAgainstX = false) {
+  const ox = st.x,
+    oy = st.y;
+  follow(st);
+  if (st.line === null || st.w.game !== "AO" || st.placedInVoid || st.velx === 0) return;
   const sx = camVoidX(ox, st.x - ox, 12);
   if (sx !== null) {
     st.x = sx;
@@ -214,6 +226,37 @@ export const place = (st) => {
   st.dx = st.x - st.x0;
   st.dy = st.y - st.y0;
 };
+
+// MapFollowMe: the whole units of x snapped to the grid where the call asks.
+// Oddysee's snaps within the cell of the camera in view, the one that built
+// the object, and carries an object leaving a screen's sides into the next,
+// onto the line a probe of forty units either way finds there
+const HELD = [0, 1, 2];
+export function followMe(st, snap) {
+  const { game, half, lines } = st.w;
+  if (game === "AE") {
+    if (snap) st.x = snapX("AE", Math.trunc(st.x), half);
+  } else {
+    const to = followX(st.x, st.velx, half, st.w.cam, st.w.width, snap);
+    if (to === null) return;
+    st.x = to.x;
+    if (to.carried && st.line !== null) {
+      const hit = raycast(
+        lines,
+        st.x,
+        st.y - 40,
+        st.x,
+        st.y + 40,
+        half ? HELD.map((t) => t + 4) : HELD,
+      );
+      if (hit) {
+        st.line = hit.line;
+        st.y = hit.y;
+      }
+    }
+  }
+  place(st);
+}
 
 export const scaleOf = (st) => (st.w ? (st.w.half ? 0.5 : 1) : st.r.scale);
 export const grid = (st) => gridSize(st.w.half);

@@ -3,7 +3,7 @@ import {
   BRAINS,
   STARTS,
   TRACK,
-  follow,
+  followOverVoid,
   place,
   randomRange,
   scaleOf,
@@ -32,7 +32,7 @@ const bombStopper = (st) => {
 BRAINS.bomb = (st, now, rnd) => {
   const p = st.p;
   const accel = scaleOf(st) * 0.5;
-  const ride = () => follow(st, TRACK, true);
+  const ride = () => followOverVoid(st, TRACK, true);
   switch (st.sub) {
     case 0:
       if (switchGet(st, p.switchId)) st.sub = 2;
