@@ -3,6 +3,12 @@
   {
    "date": "2026-12-16",
    "tag": "fixed",
+   "title": "Sligs walk their beats as on the PlayStation",
+   "detail": "With \"Patrols\" on, a Slig stands on the game's grid each time it stops, and one whose walk comes on a wall stops there and then, in Oddysee as in Exoddus. An Oddysee Slig whose beat spans two screens is now carried over the gap between them by the game's own rule for a walker, on the frames the game applies it. It lands a few units from where the map had put it."
+  },
+  {
+   "date": "2026-12-16",
+   "tag": "fixed",
    "title": "Creatures on patrol meet their bounds on the game's tick",
    "detail": "With \"Patrols\" on, a Scrab, a Slig, a Fleech or a Greeter turns at a bound or a stopper on the update the PlayStation turns it. The game looks for one from the whole units of where the creature stands, and the map looked from the fractions too, so a creature could turn a frame late."
   },

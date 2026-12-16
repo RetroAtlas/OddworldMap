@@ -40,6 +40,24 @@ test("pinned patrols: an Oddysee slig reads zero for a side without a bound and 
   assert.equal(recordAt("AE", "BR", 1, "Slig", 1615, 340).cycle, null);
 });
 
+test("pinned patrols: Scrabania's slig with no bound turns about where it stands whatever its zone holds, a stopper within its reach either way", () => {
+  const r = recordAt("AO", "D1", 8, "Slig", 4649, 311);
+  // the console leaves the zone as its memory was, so every reading of it is tried: none, the
+  // decomp's, one that is all edge and one too wide to meet
+  for (const zone of [
+    { x: 0, w: 0 },
+    { x: 12809, w: 6405 },
+    { x: 32767, w: -32768 },
+    { x: -32768, w: 32767 },
+  ]) {
+    const placed = { ...r, cycle: { ...r.cycle, p: { ...r.cycle.p, zone } } };
+    assert.deepEqual(xSpan(placed, sheets.AO), [r.x, r.x], JSON.stringify(zone));
+    const facings = new Set();
+    for (let t = 0; t <= PATROL_MINUTE; t++) facings.add(resolveRecord(placed, sheets.AO, t).flip);
+    assert.equal(facings.size, 2, JSON.stringify(zone));
+  }
+});
+
 test("pinned patrols: an Oddysee slig placed in the void beside its screen stays between its bounds", () => {
   const r = recordAt("AO", "F1", 9, "Slig", 660, 294);
   assert.deepEqual(r.cycle.p.zone, { x: 565, w: 673 });

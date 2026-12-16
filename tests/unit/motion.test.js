@@ -296,13 +296,13 @@ test("poseAt: what a record stands in and where, the frame it has come to left t
 
 test("poseAt: a creature on patrol stands where the patrols' own clock has it and is said to move, or on its spawn with none", () => {
   const p = { pauseTime: 10, zone: { x: 200, w: 500 } };
-  const w = world("AE", [[0, 100, 1000, 100, 0]], [], { x: 300, y: 90 });
-  const r = walker("Slig_Idle", "slig", p, w, 300, 100);
+  const w = world("AE", [[0, 100, 1000, 100, 0]], [], { x: 312, y: 90 });
+  const r = walker("Slig_Idle", "slig", p, w, 312, 100);
   const set = { anims: PATROL_ANIMS, dice: new Array(256).fill(0) };
   const at = (patrolAt) => {
     const { name, x, moved } = poseAt(r, set, 500, patrolAt);
     assert.equal(resolveRecord(r, set, 500, patrolAt).x, x, "and is shown there");
-    return [name, x > 300, moved];
+    return [name, x > 312, moved];
   };
   assert.deepEqual(at(null), ["Slig_Idle", false, false]);
   assert.deepEqual(at(9), ["Slig_Idle", false, true]);

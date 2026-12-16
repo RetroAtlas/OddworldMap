@@ -12,73 +12,106 @@ const trail = (r, set, from, to, step = 1) => {
   return out;
 };
 
+// a walker's changes of motion and facing, each by its tick and where it stands, and what it asks
+const turns = (r, set, to) => {
+  const out = [];
+  let was = null;
+  for (let t = 1; t <= to; t++) {
+    const s = resolveRecord(r, set, t);
+    const now = `${s.name}${s.flip}`;
+    const x = Math.round(s.x * 100) / 100;
+    if (now !== was)
+      out.push(`${t}:${s.name.replace(/^[A-Za-z]+_/, "")}@${x}${s.flip ? "<" : ">"}`);
+    was = now;
+  }
+  return out.join(" ");
+};
+const asks = (r, set, to) => {
+  const out = [];
+  for (let t = 1; t <= to; t++)
+    for (const shot of resolveSounds(r, set, t).shots)
+      if (shot.tick === t) out.push(`${t}:${shot.effect.split("/")[1]}`);
+  return out.join(" ");
+};
+const PAUSES = { leftMin: 30, leftMax: 60, rightMin: 30, rightMax: 60 };
+
 test("patrol: a slig walks to its zone's edge, waits the rolled pause, turns and walks back", () => {
   const floor = [[0, 100, 1000, 100, 0]];
-  const w = world("AE", floor, [], { x: 300, y: 90 });
-  const p = {
-    pauseTime: 10,
-    leftMin: 30,
-    leftMax: 60,
-    rightMin: 30,
-    rightMax: 60,
-    zone: { x: 200, w: 500 },
-  };
-  const r = walker("Slig_Idle", "slig", p, w, 300, 100);
+  const w = world("AE", floor, [], { x: 312, y: 90 });
+  const p = { pauseTime: 10, ...PAUSES, zone: { x: 200, w: 500 } };
+  const r = walker("Slig_Idle", "slig", p, w, 312, 100);
   const set = { anims: PATROL_ANIMS, dice: new Array(256).fill(0) };
   // the pause_time wait, then the walk starts: three transition frames, then the loop
   assert.equal(resolveRecord(r, set, 9).name, "Slig_Idle");
-  assert.equal(resolveRecord(r, set, 9).x, 300);
+  assert.equal(resolveRecord(r, set, 9).x, 312);
   assert.equal(resolveRecord(r, set, 10).name, "Slig_StandToWalk");
-  assert.ok(resolveRecord(r, set, 20).x > 300, "it has moved right");
-  assert.equal(resolveRecord(r, set, 20).name, "Slig_Walking");
   // a ninth of a grid a tick: 25/9 a tick once walking
   const dx = resolveRecord(r, set, 40).x - resolveRecord(r, set, 39).x;
   assert.ok(Math.abs(dx - 25 / 9) < 1e-9, `stride ${dx}`);
-  // the zone's edge is read two grids ahead, but a walk ends only at its eleventh
-  // frame, so it stops about at the edge; it idles the 30-tick pause, turns and heads left
-  let stopT = null,
-    turnT = null,
-    backT = null;
-  for (let t = 20; t < 600; t++) {
-    const s = resolveRecord(r, set, t);
-    if (stopT === null && s.name === "Slig_Idle") stopT = t;
-    if (stopT !== null && turnT === null && s.name === "Slig_TurnAroundStanding") turnT = t;
-    if (turnT !== null && s.name === "Slig_Walking" && s.flip) {
-      backT = t;
-      break;
-    }
-  }
-  // the pause is armed when the edge is read, while the walk still has up to
-  // twenty ticks to run, so the standing part of it is shorter than the field;
-  // the ticks are a trace pinned from the port, not derived from the fields
-  assert.deepEqual([stopT, turnT, backT], [82, 96, 109]);
-  const atStop = resolveRecord(r, set, stopT);
-  assert.ok(Math.abs(atStop.x - 500) < 1e-9, `stops at the edge: ${atStop.x}`);
-  assert.equal(resolveRecord(r, set, turnT).flip, false);
+  // the zone's edge is read two grids ahead and a walk ends at its eleventh frame, so it stands
+  // on the grid short of the edge; the pause is armed as the edge is read, so the standing part
+  // of it is shorter than the field. The ticks are the console's, by a model of its routines
   assert.equal(
-    resolveRecord(r, set, turnT + 9).flip,
-    true,
-    "the facing flips at the turn's last frame",
+    turns(r, set, 222),
+    "1:Idle@312> 10:StandToWalk@312> 13:Walking@320.33> 61:WalkToStand@453.67> 64:Idle@462> " +
+      "91:TurnAroundStanding@462> 100:Idle@462< 101:StandToWalk@462< 104:Walking@453.67< " +
+      "188:WalkToStand@220.33< 191:Idle@212< 209:TurnAroundStanding@212< 218:Idle@212> " +
+      "219:StandToWalk@212> 222:Walking@220.33>",
   );
-  assert.ok(resolveRecord(r, set, backT + 30).x < atStop.x, "it walks back left");
+  // a step on the walk's sixth and fifteenth frames, a turn on every update of the turn
+  assert.equal(
+    asks(r, set, 120),
+    "19:2 28:2 37:2 46:2 55:2 92:1 93:1 94:1 95:1 96:1 97:1 98:1 99:1 100:1 110:2 119:2",
+  );
   // and keeps patrolling: it is somewhere inside the zone much later, still moving
   const late = trail(r, set, 3000, 3600, 100);
   assert.ok(new Set(late.map((s) => s.split("@")[1])).size > 1, late.join(" "));
 });
 
+test("patrol: a slig stands again at the end of the walk that brings it to a stand, each stand a roll of the dice", () => {
+  const w = world("AE", [[0, 100, 1000, 100, 0]], [], { x: 312, y: 90 });
+  const p = { pauseTime: 10, ...PAUSES, zone: { x: 200, w: 500 } };
+  const r = walker("Slig_Idle", "slig", p, w, 312, 100);
+  const dice = Array.from({ length: 256 }, (_, k) => (k * 7 + 3) & 255);
+  // the second pause's roll reads the byte the stands before it leave it
+  assert.equal(
+    turns(r, { anims: PATROL_ANIMS, dice }, 264),
+    "1:Idle@312> 10:StandToWalk@312> 13:Walking@320.33> 61:WalkToStand@453.67> 64:Idle@462> " +
+      "108:TurnAroundStanding@462> 117:Idle@462< 118:StandToWalk@462< 121:Walking@453.67< " +
+      "205:WalkToStand@220.33< 208:Idle@212< 251:TurnAroundStanding@212< 260:Idle@212> " +
+      "261:StandToWalk@212> 264:Walking@220.33>",
+  );
+});
+
+test("patrol: a walking slig follows the camera once on each visit of its step's frames, however many updates the frame stands, and steps on every one of them", () => {
+  const w = world("AE", [[0, 100, 1000, 100, 0]], [], { x: 312, y: 90 });
+  const p = { pauseTime: 10, ...PAUSES, zone: { x: 200, w: 500 } };
+  const r = walker("Slig_Idle", "slig", p, w, 312, 100);
+  const held = { ...PATROL_ANIMS, Slig_Walking: anim(18, 2, true) };
+  const set = { anims: held, dice: new Array(256).fill(0) };
+  // a snap on the frame's second update would take back the stride between the two
+  assert.equal(
+    turns(r, set, 198),
+    "1:Idle@312> 10:StandToWalk@312> 13:Walking@320.33> 72:WalkToStand@495.33> 75:Idle@512> " +
+      "87:TurnAroundStanding@512> 96:Idle@512< 97:StandToWalk@512< 100:Walking@503.67< " +
+      "195:WalkToStand@228.67< 198:Idle@212<",
+  );
+  assert.equal(asks(r, set, 61), "24:2 25:2 42:2 43:2 60:2 61:2");
+});
+
 test("patrol: a slig at its bound pauses in place, turns, and walks the open way", () => {
   const floor = [[0, 100, 1000, 100, 0]];
-  const w = world("AO", floor, [], { x: 300, y: 90 });
-  // Oddysee's unset zone reads 12809..6405: facing left it is always at the bound
+  const w = world("AO", floor, [], { x: 315, y: 90 });
+  // placed facing left within two grids of its left bound
   const p = {
     pauseTime: 0,
     leftMin: 20,
     leftMax: 20,
     rightMin: 20,
     rightMax: 20,
-    zone: { x: 12809, w: 6405 },
+    zone: { x: 280, w: 700 },
   };
-  const r = walker("Slig_Idle", "slig", p, w, 300, 100, true);
+  const r = walker("Slig_Idle", "slig", p, w, 315, 100, true);
   const set = { anims: PATROL_ANIMS, dice: new Array(256).fill(0) };
   const steps = trail(r, set, 1, 400);
   const names = steps.map((s) => s.split(":")[1].split("@")[0]);
@@ -90,7 +123,7 @@ test("patrol: a slig at its bound pauses in place, turns, and walks the open way
     "stands until the turn",
   );
   assert.ok(
-    resolveRecord(r, set, 400).x > 300 && !resolveRecord(r, set, 400).flip,
+    resolveRecord(r, set, 100).x > 315 && !resolveRecord(r, set, 100).flip,
     "then walks right",
   );
 });
@@ -109,16 +142,53 @@ test("patrol: an Oddysee slig walks under a wall an Exoddus one stops at, its pr
     zone: { x: 200, w: 500 },
   };
   const set = { anims: PATROL_ANIMS, dice: new Array(256).fill(0) };
-  const reach = (game, x = 300) => {
+  const reach = (game, x) => {
     const w = world(game, lines, [], { x, y: 90 });
     const r = walker("Slig_Idle", "slig", p, w, x, 100);
     return Math.max(...trail(r, set, 1, 300).map((s) => +s.split("@")[1].slice(0, -1)));
   };
-  assert.ok(reach("AE") < 400, `Exoddus probes 45 up and meets the wall: ${reach("AE")}`);
-  assert.ok(reach("AO") >= 490, `Oddysee probes 35 up and walks under it: ${reach("AO")}`);
+  // Exoddus probes 45 up and meets the wall two and a half grids ahead on its walk's twelfth
+  // frame; Oddysee probes 35 up and walks under it to its zone's edge
+  assert.equal(reach("AE", 312), 362);
+  assert.equal(reach("AO", 315), 465);
   // a grid short of the wall the stand-to-walk probe is the one that answers
-  assert.equal(reach("AE", 375), 375, "Exoddus never sets off");
-  assert.ok(reach("AO", 375) > 450, `Oddysee walks to its zone's edge: ${reach("AO", 375)}`);
+  assert.equal(reach("AE", 387), 387, "Exoddus never sets off");
+  assert.equal(reach("AO", 390), 490);
+});
+
+test("patrol: a slig that comes on a wall in its stride stands at once, snapped back to its grid, in either game", () => {
+  const p = {
+    pauseTime: 0,
+    leftMin: 20,
+    leftMax: 20,
+    rightMin: 20,
+    rightMax: 20,
+    zone: { x: 100, w: 900 },
+  };
+  const set = { anims: PATROL_ANIMS, dice: new Array(256).fill(0) };
+  const walked = (game, x, wall, top) => {
+    const lines = [
+      [0, 100, 1000, 100, 0],
+      [wall, top, wall, 70, 1],
+    ];
+    return turns(
+      walker("Slig_Idle", "slig", p, world(game, lines, [], { x, y: 90 }), x, 100),
+      set,
+      47,
+    );
+  };
+  // a wall past the grid the walk's start probes: the walk's own probe, two strides ahead,
+  // meets it eleven strides on, where it stands on its seventh frame
+  assert.equal(
+    walked("AO", 315, 350, 50),
+    "1:StandToWalk@315> 4:Walking@323.33> 13:Idle@340> 34:TurnAroundStanding@340> 43:Idle@340< " +
+      "44:StandToWalk@340< 47:Walking@331.67<",
+  );
+  assert.equal(
+    walked("AE", 312, 347, 40),
+    "1:StandToWalk@312> 4:Walking@320.33> 13:Idle@337> 34:TurnAroundStanding@337> 43:Idle@337< " +
+      "44:StandToWalk@337< 47:Walking@328.67<",
+  );
 });
 
 test("patrol: an Exoddus scrab walks to its bound and turns, waiting the side's rolled delay", () => {
@@ -494,64 +564,75 @@ test("patrol: a fleech cries on every update that finds its cry on frame 0, the 
   assert.equal(started(5, true), "6:0:20/20@-117h 7:0:20/20@-107h");
 });
 
-test("patrol: an Oddysee slig whose bounds sit on two screens crosses the gap between them and comes back", () => {
-  // two screens' floors each run some way into the gap, with nothing between
-  const floors = [
-    [452, 215, 770, 215, 0],
-    [1129, 215, 1816, 215, 0],
+test("patrol: an Oddysee slig whose bounds sit on two screens is carried over the gap on a frame its walk follows the camera, a column further from outside the cell of the camera that builds it", () => {
+  // two screens' floors each run some way into the gap, with nothing between, the second lower
+  const floors = (type) => [
+    [452, 215, 770, 215, type],
+    [1129, 250, 1816, 250, type],
   ];
-  const bounds = [
-    tlv("SligBoundLeft", 478, 195, 502, 219),
-    tlv("SligBoundRight", 1428, 192, 1452, 216),
-  ];
-  const w = world("AO", floors, bounds, { x: 503, y: 194 });
-  const p = {
-    pauseTime: 10,
-    leftMin: 30,
-    leftMax: 60,
-    rightMin: 30,
-    rightMax: 60,
-    zone: { x: 478, w: 1428 },
-  };
-  const r = walker("Slig_Idle", "slig", p, w, 503, 215);
+  const p = { pauseTime: 10, ...PAUSES, zone: { x: 478, w: 1428 } };
   const set = { anims: PATROL_ANIMS, dice: new Array(256).fill(0) };
-  const steps = trail(r, set, 1, 2000);
-  const xs = steps.map((s) => +s.split("@")[1].slice(0, -1));
-  // the step that lands in the gap is the one carried across, so no tick stands deep in it
-  assert.ok(
-    !xs.some((x) => x > 660 && x < 1250),
-    `never stands in the gap: ${xs.filter((x) => x > 660 && x < 1250)[0]}`,
+  const crossings = (half, cam, x, flip) => {
+    const w = world("AO", floors(half ? 4 : 0), [], { x, y: cam ? 230 : 194 }, half, cam);
+    const r = walker("Slig_Idle", "slig", p, w, x, cam ? 250 : 215, flip);
+    const out = [];
+    let was = resolveRecord(r, set, 1);
+    for (let t = 2; t <= 500 && out.length < 2; t++) {
+      const now = resolveRecord(r, set, t);
+      if (Math.abs(now.x - was.x) > 60)
+        out.push(`${t}:${Math.round(was.x * 100) / 100}/${was.y} to ${now.x}/${now.y}`);
+      was = now;
+    }
+    return out.join(" ");
+  };
+  // built by the first screen: over on its walk's sixth frame to a grid short of the second
+  // screen's second column, and back from there, outside its camera's cell, a column further
+  assert.equal(
+    crossings(false, 0, 515, false),
+    "55:637.22/215 to 1264/250 201:1266.78/250 to 665/215",
   );
-  assert.ok(Math.max(...xs) > 1300, `reaches the second screen: ${Math.max(...xs)}`);
-  const back = xs.findIndex((x, i) => i > 0 && xs[i - 1] > 1250 && x < 660);
-  assert.ok(back > 0, "and steps back across");
-  assert.ok(Math.min(...xs.slice(back)) < 540, "to walk its first screen again");
-  assert.ok(
-    steps.every((s) => !s.includes("@NaN")),
-    "stays on its floor throughout",
+  // built by the second: back a grid past the first screen's last column, then a column short
+  assert.equal(
+    crossings(false, 1024, 1415, true),
+    "64:1266.78/250 to 640/215 200:637.22/215 to 1239/250",
+  );
+  // at half scale the columns are thirteen apart
+  assert.equal(
+    crossings(true, 0, 518, false),
+    "91:633.56/215 to 1269/250 324:1270.44/250 to 648/215",
+  );
+  assert.equal(
+    crossings(true, 1024, 1412, true),
+    "109:1270.44/250 to 635/215 340:633.56/215 to 1256/250",
   );
 });
 
-test("patrol: an Oddysee slig placed in the void walks it uncarried, between its own bounds", () => {
-  // a floor from beside the first screen far into the void, the zone across the screen's edge
-  const floor = [[127, 317, 894, 317, 4]];
-  const w = world("AO", floor, [], { x: 661, y: 294 }, true);
-  const p = {
-    pauseTime: 10,
-    leftMin: 30,
-    leftMax: 60,
-    rightMin: 30,
-    rightMax: 60,
-    zone: { x: 565, w: 673 },
-  };
-  const r = walker("Slig_Idle", "slig", p, w, 661, 317, true);
+test("patrol: an Oddysee slig whose walk ends past its screen's side is carried as the walk ends, ahead of its stand", () => {
+  const floors = [
+    [452, 215, 770, 215, 0],
+    [1129, 250, 1816, 250, 0],
+  ];
+  const p = { pauseTime: 10, ...PAUSES, zone: { x: 478, w: 660 } };
+  const r = walker("Slig_Idle", "slig", p, world("AO", floors, [], { x: 540, y: 194 }), 540, 215);
+  // the walk's last snap stands on the screen's last column, and its end a grid past it
+  assert.equal(
+    turns(r, { anims: PATROL_ANIMS, dice: new Array(256).fill(0) }, 149),
+    "1:Idle@540> 10:StandToWalk@540> 13:Walking@548.33> 43:WalkToStand@631.67> 46:Idle@1264> " +
+      "67:TurnAroundStanding@1264> 76:Idle@1264< 77:StandToWalk@1264< 80:Walking@1255.67< " +
+      "146:WalkToStand@498.33< 149:Idle@490<",
+  );
+});
+
+test("patrol: a slig that walks off its floor's end stands idle short of it, where the game would have it fall, and asks for nothing more", () => {
+  const w = world("AE", [[0, 100, 400, 100, 0]], [], { x: 312, y: 90 });
+  const p = { pauseTime: 10, ...PAUSES, zone: { x: 200, w: 900 } };
+  const r = walker("Slig_Idle", "slig", p, w, 312, 100);
   const set = { anims: PATROL_ANIMS, dice: new Array(256).fill(0) };
-  const xs = trail(r, set, 1, 1800).map((s) => +s.split("@")[1].slice(0, -1));
-  const [lo, hi] = [Math.min(...xs), Math.max(...xs)];
-  assert.ok(lo >= 565 && hi <= 673, `paces between its bounds: ${lo}..${hi}`);
-  // the screen counts to 636 with the skippers' margin
-  const out = xs.findIndex((x, i) => i > 0 && xs[i - 1] <= 636 && x > 636);
-  assert.ok(lo < 636 && out > 0, "walks onto its screen and back out into the void");
+  assert.equal(
+    turns(r, set, 400),
+    "1:Idle@312> 10:StandToWalk@312> 13:Walking@320.33> 42:Idle@398.11>",
+  );
+  assert.equal(asks(r, set, 400), "19:2 28:2 37:2");
 });
 
 test("patrol: a moving bomb follows its track, pauses at a stopper and carries on", () => {

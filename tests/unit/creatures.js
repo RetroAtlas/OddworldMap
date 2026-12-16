@@ -104,14 +104,16 @@ export const PATROL_ANIMS = {
   MovingBomb: anim(15, 2, true),
 };
 
-// a flat world: one floor line, the objects given, no links
-export const world = (game, lines, tlvs, spawn, half = false) => ({
+// a flat world: one floor line, the objects given, no links, built by the path's first camera
+export const world = (game, lines, tlvs, spawn, half = false, cam = 0) => ({
   game,
   half,
   lines,
   links: null,
   tlvs,
   spawn,
+  cam,
+  width: 8192,
 });
 export const tlv = (name, x1, y1, x2, y2, fields = {}) => ({ name, x1, y1, x2, y2, fields });
 export const walker = (animName, name, p, w, x, y, flip = false, seed = 0) => ({

@@ -5,7 +5,8 @@ import {
   SPAWN_FRAME,
   STARTS,
   enemyStopper,
-  followOverVoid,
+  follow,
+  followMe,
   grid,
   place,
   randomRange,
@@ -24,6 +25,7 @@ function sligToStand(st, now, rnd) {
   st.velx = 0;
   st.cur = "Slig_Idle";
   st.reloadT = randomRange(st, rnd, 0, 60) + now + 120;
+  followMe(st, true);
 }
 
 function sligMainMovement(st, now, rnd) {
@@ -137,7 +139,7 @@ BRAINS.slig = (st, now, rnd) => {
 };
 
 const sligMove = (st) => {
-  followOverVoid(st);
+  follow(st);
   place(st);
 };
 
@@ -154,25 +156,27 @@ Object.assign(MOTIONS, {
     const ao = st.w.game === "AO";
     const g = grid(st);
     if (!ao) st.velx = (st.flip ? -g : g) / 9;
-    if (wall(st, (ao ? 35 : 45) * scaleOf(st), st.velx * 2)) {
-      if (!ao || last) sligToStand(st, now, rnd);
-      return;
-    }
+    if (wall(st, (ao ? 35 : 45) * scaleOf(st), st.velx * 2)) return sligToStand(st, now, rnd);
     sligMove(st);
     if (st.line === null) {
-      sligToStand(st, now, rnd);
+      st.cur = "Slig_Idle";
       return;
     }
-    if (frame === 5 || frame === 14) stepped(st, "step");
-    if (frame === 11) {
+    if (frame === 5 || frame === 14) {
+      stepped(st, "step");
+      if (!st.followed) followMe(st, true);
+      st.followed = true;
+    } else if (frame === 11) {
       if (wall(st, (ao ? 35 : 45) * scaleOf(st), (st.flip ? -g : g) * 2.5))
         st.cur = "Slig_WalkToStand";
       else if (st.next !== null) st.cur = "Slig_WalkToStand";
-    }
+    } else st.followed = false;
   },
   Slig_WalkToStand(st, last, frame, rnd, now) {
     sligMove(st);
-    if (last) sligMainMovement(st, now, rnd);
+    if (!last) return;
+    followMe(st, true);
+    if (!sligMainMovement(st, now, rnd)) sligToStand(st, now, rnd);
   },
   Slig_TurnAroundStanding(st, last, frame, rnd, now) {
     stepped(st, "turn");
