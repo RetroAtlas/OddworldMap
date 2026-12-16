@@ -8,7 +8,16 @@ import { armFieldData } from "../../public/js/model/fields.js";
 import { setMessages } from "../../public/js/model/messages.js";
 import { soundId } from "../../public/js/model/soundid.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
-import { FIELDS, NEXT, ROUTINES, TURNS, fits, makes as madeBy, scaled } from "./soundrows.js";
+import {
+  CARRIED,
+  FIELDS,
+  NEXT,
+  ROUTINES,
+  TURNS,
+  fits,
+  makes as madeBy,
+  scaled,
+} from "./soundrows.js";
 
 // every sound a brain or a cycle states, held to the table of the game's own calls for one
 
@@ -524,6 +533,30 @@ test("soundcalls: a call no object owns fits a type that every unit linking it b
   assert.ok(madeBy({ game: "AE", object: "grenade" }, bounce), "the type the decomp names its own");
   assert.ok(!madeBy({ game: "AE", object: "BoomMachine" }, bounce), "and no other");
   assert.ok(!madeBy({ game: "AO", object: "grenade" }, bounce), "in its own game alone");
+});
+
+test("soundcalls: a call of an object another's builds and carries is one that object's update makes, linked in every unit that links the carrier's own update, and fits the carrier's type and no type that carries none", () => {
+  for (const g of GAMES)
+    for (const [call, carriers] of Object.entries(CARRIED[g] ?? {})) {
+      const rows = calls[g].calls;
+      const row = rows.find((r) => `${r.function}@${r.at}` === call);
+      assert.ok(row?.owners.length > 0, call);
+      assert.ok(
+        row.owners.every((owner) => owner.endsWith(": update")),
+        call,
+      );
+      for (const type of carriers) {
+        const own = rows.filter((r) => r.owners.includes(`${type}: update`));
+        assert.ok(own.length > 0, `${g} ${type}`);
+        for (const r of own)
+          assert.ok(
+            r.linked.every((unit) => row.linked.includes(unit)),
+            `${call}: ${type} in ${r.linked}`,
+          );
+        assert.ok(madeBy({ game: g, object: type }, row), `${call}: ${type}`);
+      }
+      assert.ok(!madeBy({ game: g, object: "Slig" }, row), `${call}: a type that carries none`);
+    }
 });
 
 test("soundcalls: a call of a class's routine fits a row that reads its word out of an overlay's table by the byte the table holds where its loads point", () => {

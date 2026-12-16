@@ -17,7 +17,7 @@ import {
 import { sanitizeSoundCards } from "../../public/js/model/soundcatalogue.js";
 import { isDemoPath } from "../../public/js/model/demo.js";
 import { CARDS, CENSUS, ENTRIES, INDEXES, data } from "./soundfiles.js";
-import { LET_GO, fits } from "./soundrows.js";
+import { CARRIED, LET_GO, fits } from "./soundrows.js";
 
 // the words a row of a game's speech says, by the decomp's name for the row
 const SPOKEN = {
@@ -173,12 +173,19 @@ test("soundcards.json: every call of an entry is the census's row it names, ever
         fits({ ...call, object: type, game }, row, CENSUS[game].effects, true),
         `${where}: ${call.call}`,
       );
-      // a sound the map plays is asked for by its object's update, as the brains and cycles ask
-      if (entry.map)
+      // a sound the map plays is asked for by its object's update, as the brains and cycles ask, or
+      // by the update of an object its own builds and carries
+      if (entry.map) {
+        const carried = CARRIED[game]?.[call.call]?.includes(type);
         assert.ok(
-          row.owners.some((owner) => [`${type}: update`, `${type}: under update`].includes(owner)),
+          row.owners.some((owner) =>
+            carried
+              ? owner.endsWith(": update")
+              : [`${type}: update`, `${type}: under update`].includes(owner),
+          ),
           `${where}: ${call.call} is no call of its update's`,
         );
+      }
     }
 });
 

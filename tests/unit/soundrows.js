@@ -308,15 +308,22 @@ export const LET_GO = {
   AO: ["318b072e73f2@192", "617e3504a580@596", "617e3504a580@804"],
   AE: ["fa250e076f33@192", "837953e82adf@748"],
 };
+// the calls of an object a record's object builds and carries with it, each by the types that carry
+// it, which are taken to make them
+export const CARRIED = {
+  AE: { "2b89eab36686@1496": ["Greeter"] }, // its own motion detector: Greeter.cpp:81
+};
 const letGo = (s, row) =>
   LET_GO[s.game]?.includes(`${row.function}@${row.at}`) &&
   row.owners.some((owner) => CARDS[s.game][owner.split(": ")[0]]?.stands?.from?.includes(s.object));
 // whether a statement's object makes a row's call: one of its owners, a type the next screens' loops
-// are started for or one whose records let go what makes it, or for a call no object owns, the type
-// the decomp names its function's or a type every unit linking the call builds
+// are started for, one whose records let go what makes it or one that carries what makes it, or for
+// a call no object owns, the type the decomp names its function's or a type every unit linking the
+// call builds
 export const makes = (s, row) =>
   NEXT[s.game]?.[`${row.function}@${row.at}`]?.includes(s.object) ||
   letGo(s, row) ||
+  CARRIED[s.game]?.[`${row.function}@${row.at}`]?.includes(s.object) ||
   (row.owners.length
     ? row.owners.some((owner) => owner.split(": ")[0] === s.object)
     : OWNED[s.game]?.[row.function] === s.object ||
