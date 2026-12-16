@@ -8,7 +8,7 @@ const PATROL = { game: "AE", level: "MI", path: 1, name: "Slig", x1: 800, y1: 11
 // the Mines' first lift, its ropes tiled from MIP01C18 down to MIP01C16 over a cell with no screen
 const LIFT = { game: "AE", level: "MI", path: 1, name: "LiftPoint", x1: 4000, y1: 1500 };
 
-// a Stockyards Scrab placed on E1P06C08, which walks onto E1P06C09 by scene tick 21 and stays
+// a Stockyards Scrab placed on E1P06C08, which is carried onto E1P06C09 on scene tick 22 and stays
 const SCRAB = { game: "AO", level: "E1", path: 6, name: "Scrab", x1: 2551, y1: 1260 };
 
 // a Brewery flying Slig placed on BRP09C03, over BRP09C04 beneath it from scene tick 17 to 77
@@ -206,7 +206,7 @@ test("a paint that draws no sprites leaves no record stepped", async ({ page }) 
 
 test("a creature on patrol is left with the screen it has walked onto", async ({ page }) => {
   const errors = trackErrors(page);
-  await at(page, SCRAB, 21);
+  await at(page, SCRAB, 22);
   expect((await left(page, SCRAB)).screens).toEqual(["E1P06C09"]);
   expect(errors).toEqual([]);
 });

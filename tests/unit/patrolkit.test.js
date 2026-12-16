@@ -233,7 +233,7 @@ test("patrol: a fleech facing left asks for a stopper at its own x, one facing r
   assert.equal(span(stopper(518, 532, 1), false)[1], 500);
 });
 
-test("patrol: a slam door the switches hold shut turns a scrab, a Glukkon and a fleech as a wall would", () => {
+test("patrol: a slam door the switches hold shut turns a scrab, a Glukkon and a fleech by its marker alone, where no wall of their plane stands with it", () => {
   const floor = [[0, 100, 1000, 100, 0]];
   const bounds = [
     tlv("ScrabLeftBound", 100, 76, 124, 100),
@@ -249,13 +249,11 @@ test("patrol: a slam door the switches hold shut turns a scrab, a Glukkon and a 
   const forties = new Array(256).fill(40);
   const scrab = { chance: 0, leftMin: 20, leftMax: 40, rightMin: 20, rightMax: 40 };
   const far = (d) => spanOf(steps(d, "Scrab_Idle", "scrab", scrab, 400, forties))[1];
-  assert.ok(
-    far(door(580, 1, 7)) < 580,
-    "the scrab turns short of a door shut until its switch is thrown",
-  );
-  assert.ok(far(door(580, 0, 7)) > 650, "and walks through one open until then");
-  assert.ok(far(door(580, 0, 1)) < 580, "a door the always-on switch shuts turns it too");
-  assert.ok(far(door(580, 1, 1)) > 650, "and one that switch opens is walked through");
+  // asked to turn a grid short of the door, the scrab ends its walk under the marker
+  assert.equal(far(door(580, 1, 7)), 587, "a door shut until its switch is thrown turns the scrab");
+  assert.equal(far(door(580, 0, 7)), 712, "and it walks through one open until then");
+  assert.equal(far(door(580, 0, 1)), 587, "a door the always-on switch shuts turns it too");
+  assert.equal(far(door(580, 1, 1)), 712, "and one that switch opens is walked through");
   const gluk = { type: "Normal", checkWalls: true };
   const gfar = (d) => spanOf(steps(d, "Glukkon_Normal_Idle", "glukkon", gluk, 400, forties))[1];
   assert.ok(gfar(door(580, 1, 7)) < 580, "the Glukkon turns at it");

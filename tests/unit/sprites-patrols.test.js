@@ -257,7 +257,6 @@ const FALLS = new Map([
   ["AO E1 P6 Scrab (2551,1260)", "runs right off its floor"],
   ["AO D2 P4 Scrab (2501,299)", "turns at its right bound and walks left off its floor"],
   ["AO D2 P4 Scrab (4526,1242)", "turns at its right bound and walks left off its floor"],
-  ["AE SV P2 Scrab (53,550)", "runs right off its floor, with no bound before the edge"],
   ["AE BA P5 MovingBomb (3101,2261)", "rides off the end of its track"],
 ]);
 

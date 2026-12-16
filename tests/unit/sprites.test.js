@@ -129,7 +129,6 @@ const SHIPPED_AHEAD = {
     "Mudokon_TurnWheel", // an angry worker at its wheel
     "Mudokon_TurnWheelBegin",
     "ObjectShadow", // a creature's drop shadow
-    "Scrab_Knockback", // a scrab walking into a wall
     "Scrab_Landing", // a scrab landing from a fall
     "SlapLock_Shaking", // a slap lock holding its ghost
     "Status_Light_Green", // a status light whose switch is on

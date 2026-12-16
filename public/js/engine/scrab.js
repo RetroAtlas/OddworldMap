@@ -5,8 +5,9 @@ import {
   SOUNDS,
   STARTS,
   enemyStopper,
-  followOverVoid,
-  fp16,
+  follow,
+  followMe,
+  fpDiv,
   grid,
   place,
   randomRange,
@@ -14,43 +15,50 @@ import {
   slamDoorBlocks,
   sound,
   standOn,
+  switchGet,
   voiced,
   wall,
 } from "./patrolkit.js";
 
 // ---- Scrab: walks or runs to its bound, turns, waits, and howls now and then
-const SCRAB_WALK = fp16([
+// each motion's stride a frame, in raw 16.16
+const SCRAB_WALK = [
   102930, 103419, 99987, 102573, 104637, 242098, 259357, 260279, 216749, 172338, 142077, 132519,
   118230, 105285, 173137, 176018, 175184, 176362, 91533, 90242, 90225, 141864,
-]);
-const SCRAB_RUN = fp16([
+];
+const SCRAB_RUN = [
   622509, 637911, 628107, 599066, 596319, 627575, 611255, 567207, 346759, 280505, 225862, 222655,
   249941, 337964,
-]);
-const SCRAB_RUN_TO_STAND = fp16([
-  490908, 453112, 254902, 155230, 49871, 42004, 46393, 50715, 47541, 0,
-]);
-const SCRAB_STAND_TO_WALK = [1.1195, 2.3692, 3.2077];
-const SCRAB_WALK_TO_STAND = [1.0415, 3.2936, 2.8589];
-const SCRAB_STAND_TO_RUN = [2.2977, 2.6964, 3.8795];
+];
+const SCRAB_RUN_TO_STAND = [
+  490908, 453112, 254902, 155230, 49871, 42004, 46393, 50715, 47541, 47764,
+];
+const SCRAB_STAND_TO_WALK = [73368, 155265, 210217];
+const SCRAB_WALK_TO_STAND = [68254, 215851, 187361];
+const SCRAB_STAND_TO_RUN = [150580, 176709, 254245];
 const SCRAB_STOPS = new Set(["Scrab_Idle", "Scrab_Turn", "Scrab_HowlBegin", "Scrab_Shriek"]);
 // the chance a patrol type runs rather than walks, as a roll to beat
 const SCRAB_RUN_CHANCE = { 0: 256, 1: 192, 2: 128, 3: 64, 4: 0, 5: 0 };
 
-const scrabVel = (st, table, frame) => {
-  const v = (table[frame] ?? 0) * scaleOf(st);
-  st.velx = st.flip ? -v : v;
-};
+// a frame's stride at the object's scale, cut down: Oddysee's signed first, Exoddus's after
+function scrabVel(st, table, frame) {
+  const raw = table[frame] ?? 0;
+  const cut = (v) => (scaleOf(st) < 1 ? Math.floor(v / 2) : v);
+  const left = st.flip ? -1 : 1;
+  st.velx = (st.w.game === "AO" ? cut(left * raw) : left * cut(raw)) / 65536;
+}
+
+const scrabReach = (st) => (st.w.game === "AO" ? 30 : 45) * scaleOf(st);
+const scrabAhead = (st, grids) => (st.flip ? -grids : grids) * grid(st);
 
 function scrabToStand(st) {
   st.velx = 0;
   st.cur = "Scrab_Idle";
+  followMe(st, true);
 }
 
 function scrabToNextMotion(st) {
-  const ao = st.w.game === "AO";
-  const g = grid(st);
-  const probe = (ao ? 30 : 45) * scaleOf(st);
+  followMe(st, true);
   switch (st.next) {
     case "Scrab_Turn":
     case "Scrab_HowlBegin":
@@ -59,14 +67,14 @@ function scrabToNextMotion(st) {
       st.next = null;
       return 1;
     case "Scrab_Run":
-      if (wall(st, probe, st.flip ? -g : g)) return 0;
-      st.velx = (st.flip ? -g : g) / 3.5;
+      if (wall(st, scrabReach(st), scrabAhead(st, 1))) return 0;
+      st.velx = scrabAhead(st, 1) / 3.5;
       st.cur = "Scrab_StandToRun";
       st.next = null;
       return 1;
     case "Scrab_Walk":
-      if (wall(st, probe, st.flip ? -g : g)) return 0;
-      st.velx = (st.flip ? -g : g) / 7;
+      if (wall(st, scrabReach(st), scrabAhead(st, 1))) return 0;
+      st.velx = scrabAhead(st, 1) / 7;
       st.cur = "Scrab_StandToWalk";
       st.next = null;
       return 1;
@@ -81,14 +89,29 @@ const scrabTryMoveOrStand = (st) => {
   if (!scrabToNextMotion(st)) scrabToStand(st);
 };
 
-// Exoddus's bound probe: a wall, a stopper or the bound of the facing side,
-// one grid ahead or two at a run
+// Exoddus's Scrab thrown back off a wall
+function scrabKnockBack(st) {
+  const back = fpDiv(fpDiv(grid(st) * 65536, 0x38000), 0x20000) / 65536;
+  st.velx = st.flip ? back : -back;
+  followMe(st, true);
+  st.cur = "Scrab_Knockback";
+}
+
+// a wall met in a stride: Oddysee's Scrab stands at it, Exoddus's is knocked back
+function scrabHitsWall(st, ahead) {
+  if (!wall(st, scrabReach(st), ahead)) return false;
+  if (st.w.game === "AO") scrabToStand(st);
+  else scrabKnockBack(st);
+  return true;
+}
+
+// Exoddus's bound probe: a wall, a slam door, a stopper or the facing side's bound, twice as far at a run
 function scrabAtBound(st) {
-  const g = grid(st) * (Math.abs(st.velx) > 5 ? 2 : 1);
-  const ahead = st.flip ? -g : g;
-  if (wall(st, 45 * scaleOf(st), ahead)) return true;
+  const run = Math.abs(st.velx) > 5 ? 2 : 1;
+  const ahead = scrabAhead(st, run);
+  if (wall(st, scrabReach(st), ahead * 1.5)) return true;
   if (slamDoorBlocks(st, st.x, st.y, st.x + ahead, st.y - grid(st))) return true;
-  if (enemyStopper(st, Math.abs(st.velx) > 5 ? 2 : 1, st.flip, true)) return true;
+  if (enemyStopper(st, run, st.flip, true)) return true;
   return (
     tlvAt(
       st.w.tlvs,
@@ -287,22 +310,61 @@ function scrabAO(st, now, rnd) {
   }
 }
 
+// a step along the line; a Scrab whose floor ends stands short of the fall
 const scrabMove = (st) => {
-  followOverVoid(st);
+  follow(st);
   place(st);
   if (st.line === null) {
-    scrabToStand(st);
+    st.cur = "Scrab_Idle";
     st.next = null;
   }
 };
 
-Object.assign(MOTIONS, {
+// the frames a walk or a run follows the camera on, once a visit in Oddysee
+function scrabFollows(st, on) {
+  if (st.w.game === "AE") {
+    if (on) followMe(st, true);
+    return;
+  }
+  if (on && !st.followed) followMe(st, true);
+  st.followed = on;
+}
+
+// what Exoddus's update makes of the objects its point's camera lists at its point once a motion
+// has moved it: a stopper among them puts it back across, by the first two words of the first
+// object there, which are a stopper's own direction and switch where it comes first
+function scrabStopped(st, x, y) {
+  if (st.w.game !== "AE" || (st.x === x && st.y === y)) return;
+  const [px, py] = [Math.trunc(st.x), Math.trunc(st.y)];
+  const here = st.w
+    .filed(px, py)
+    .filter((t) => t.x1 <= px && px <= t.x2 && t.y1 <= py && py <= t.y2);
+  if (!here.some((t) => t.name === "EnemyStopper")) return;
+  const [way, id] = st.w.words(here[0]);
+  const against = way === 2 || (way === 0 && st.x < x) || (way === 1 && st.x > x);
+  if (!against || switchGet(st, id) === 0) return;
+  st.x = x;
+  place(st);
+}
+const moved = (motions) =>
+  Object.fromEntries(
+    Object.entries(motions).map(([name, motion]) => [
+      name,
+      (st, ...frame) => {
+        const [x, y] = [st.x, st.y];
+        motion(st, ...frame);
+        scrabStopped(st, x, y);
+      },
+    ]),
+  );
+
+const SCRAB_MOTIONS = {
   Scrab_Idle(st) {
-    scrabToNextMotion(st);
+    if (st.line !== null) scrabToNextMotion(st);
   },
   Scrab_StandToWalk(st, last, frame) {
-    scrabVel(st, SCRAB_STAND_TO_WALK, frame & 3);
-    if (st.w.game === "AO" && wall(st, 30 * scaleOf(st), st.velx)) return scrabToStand(st);
+    scrabVel(st, SCRAB_STAND_TO_WALK, frame);
+    if (st.w.game === "AO" && scrabHitsWall(st, st.velx)) return;
     scrabMove(st);
     if (last && st.cur === "Scrab_StandToWalk") st.cur = "Scrab_Walk";
   },
@@ -310,29 +372,26 @@ Object.assign(MOTIONS, {
     const ao = st.w.game === "AO";
     if (ao && [3, 8, 13, 18].includes(frame)) cry(st, "step");
     scrabVel(st, SCRAB_WALK, frame);
-    // Oddysee probes the wall before its stride, Exoddus after it and knocks back,
-    // which the map draws as a stand since no knockback art ships
-    if (ao && wall(st, 30 * scaleOf(st), st.velx * 1.5)) return scrabToStand(st);
+    // Oddysee probes half a stride past its stride before it, Exoddus half a grid after
+    if (ao && scrabHitsWall(st, st.velx + Math.floor(st.velx * 32768) / 65536)) return;
     scrabMove(st);
     if (st.cur !== "Scrab_Walk") return;
-    if (!ao && wall(st, 45 * scaleOf(st), (st.flip ? -0.5 : 0.5) * grid(st)))
-      return scrabToStand(st);
+    if (!ao && scrabHitsWall(st, scrabAhead(st, 0.5))) return;
     if (!ao && [3, 7, 13, 18].includes(frame)) cry(st, "step");
     if (frame === 5 || frame === 15) {
-      const g = grid(st);
-      if (!ao && wall(st, 45 * scaleOf(st), st.flip ? -g : g)) st.cur = "Scrab_WalkToStand";
+      if (!ao && wall(st, scrabReach(st), scrabAhead(st, 1.5))) st.cur = "Scrab_WalkToStand";
       else if (SCRAB_STOPS.has(st.next)) st.cur = "Scrab_WalkToStand";
-    }
+    } else scrabFollows(st, frame === 7 || frame === 18);
   },
   Scrab_WalkToStand(st, last, frame) {
-    scrabVel(st, SCRAB_WALK_TO_STAND, frame & 3);
-    if (st.w.game === "AO" && wall(st, 30 * scaleOf(st), st.velx)) return scrabToStand(st);
+    scrabVel(st, SCRAB_WALK_TO_STAND, frame);
+    if (st.w.game === "AO" && scrabHitsWall(st, st.velx)) return;
     scrabMove(st);
     if (last && st.cur === "Scrab_WalkToStand") scrabTryMoveOrStand(st);
   },
   Scrab_StandToRun(st, last, frame) {
-    scrabVel(st, SCRAB_STAND_TO_RUN, frame & 3);
-    if (wall(st, (st.w.game === "AO" ? 30 : 45) * scaleOf(st), st.velx)) return scrabToStand(st);
+    scrabVel(st, SCRAB_STAND_TO_RUN, frame);
+    if (scrabHitsWall(st, st.velx)) return;
     scrabMove(st);
     if (last && st.cur === "Scrab_StandToRun") st.cur = "Scrab_Run";
   },
@@ -341,18 +400,25 @@ Object.assign(MOTIONS, {
     const steps = [0, 5, 7, 12].includes(frame);
     if (ao && steps) cry(st, "step");
     scrabVel(st, SCRAB_RUN, frame);
-    if (wall(st, (ao ? 30 : 45) * scaleOf(st), ao ? st.velx : (st.flip ? -0.5 : 0.5) * grid(st)))
-      return scrabToStand(st);
+    if (scrabHitsWall(st, ao ? st.velx : scrabAhead(st, 0.5))) return;
     scrabMove(st);
     if (st.cur !== "Scrab_Run") return;
     if (!ao && steps) cry(st, "step");
-    if ((frame === 3 || frame === 10) && SCRAB_STOPS.has(st.next)) st.cur = "Scrab_RunToStand";
+    const stops = frame === 3 || frame === 10;
+    if (stops && SCRAB_STOPS.has(st.next)) st.cur = "Scrab_RunToStand";
+    scrabFollows(st, stops);
   },
   Scrab_RunToStand(st, last, frame) {
     scrabVel(st, SCRAB_RUN_TO_STAND, frame);
-    if (wall(st, (st.w.game === "AO" ? 30 : 45) * scaleOf(st), st.velx)) return scrabToStand(st);
+    if (scrabHitsWall(st, st.velx)) return;
     scrabMove(st);
-    if (last && st.cur === "Scrab_RunToStand") scrabTryMoveOrStand(st);
+    if (!last || st.cur !== "Scrab_RunToStand") return;
+    followMe(st, true);
+    scrabTryMoveOrStand(st);
+  },
+  Scrab_Knockback(st, last) {
+    scrabMove(st);
+    if (last && st.cur === "Scrab_Knockback") scrabToStand(st);
   },
   Scrab_Turn(st, last, frame) {
     if ([5, 9, 11].includes(frame)) cry(st, "step");
@@ -369,10 +435,11 @@ Object.assign(MOTIONS, {
     } else st.cur = "Scrab_HowlEnd";
   },
   Scrab_HowlEnd(st, last) {
-    if (last) scrabTryMoveOrStand(st);
+    if (last) scrabToNextMotion(st);
   },
   Scrab_Shriek(st, last, frame, rnd, now) {
     if (frame === 4 && now & 1) cry(st, "shriek");
     if (last) scrabTryMoveOrStand(st);
   },
-});
+};
+Object.assign(MOTIONS, moved(SCRAB_MOTIONS));

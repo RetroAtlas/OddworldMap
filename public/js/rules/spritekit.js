@@ -63,9 +63,39 @@ function walled(path) {
   return lines;
 }
 
-// a brain on patrol walks the path: its lines and their links, its objects,
-// the spawn the constructor's own raycast stands it on, the cell of the camera
-// that builds it and how wide the path is
+// the objects the camera of a point's cell lists, in its list's order, which is as far as the
+// console's search for an object at a point looks
+const FILED = new WeakMap();
+export function filedBy(c) {
+  let cells = FILED.get(c.path);
+  if (!cells) {
+    cells = new Map();
+    for (const o of c.path.tlvs) {
+      const cell = filedCell(o, c.path, c.geo, c.game);
+      if (!cells.has(cell)) cells.set(cell, []);
+      cells.get(cell).push(o);
+    }
+    FILED.set(c.path, cells);
+  }
+  return (x, y) => {
+    const col = Math.floor(x / c.geo.worldW);
+    const cell = Math.floor(y / c.geo.worldH) * c.path.w + col;
+    return (col >= 0 && col < c.path.w && cells.get(cell)) || [];
+  };
+}
+
+// the types whose first field is four bytes wide
+const WIDE_FIRST = { AE: ["SecurityClaw", "TrainDoor"] };
+// the first two words of an object's record: its first two fields, or after a first field of four
+// bytes or an only one a word no field holds, none in every record of the discs
+export const firstWords = (game, t) => {
+  const [first = 0, second = 0] = Object.values(t.fields ?? {});
+  return [first, WIDE_FIRST[game]?.includes(t.name) ? 0 : second];
+};
+
+// a brain on patrol walks the path: its lines and their links, its objects, those a point's camera
+// lists and an object's first two words, the spawn the constructor's own raycast stands it on, the
+// cell of the camera that builds it and how wide the path is
 export const patrol = (c, name, p, spawn) => ({
   ...brain(c, name, false, p),
   patrol: true,
@@ -75,6 +105,8 @@ export const patrol = (c, name, p, spawn) => ({
     lines: walled(c.path),
     links: c.links,
     tlvs: c.path.tlvs,
+    filed: filedBy(c),
+    words: (t) => firstWords(c.game, t),
     spawn,
     cam: (filedCell(c.t, c.path, c.geo, c.game) % c.path.w) * c.geo.worldW,
     width: c.path.w * c.geo.worldW,

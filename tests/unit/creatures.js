@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
+import { firstWords } from "../../public/js/rules/spritekit.js";
 
 export const anim = (n, fps, loop, loopStart = 0) => ({
   fps,
@@ -91,6 +92,7 @@ export const PATROL_ANIMS = {
   Scrab_Run: anim(14, 1, true),
   Scrab_Turn: anim(12, 1, false),
   Scrab_RunToStand: anim(10, 1, false),
+  Scrab_Knockback: anim(6, 1, false),
   Scrab_StandToWalk: anim(3, 1, false),
   Scrab_StandToRun: anim(3, 1, false),
   Scrab_WalkToStand: anim(3, 1, false),
@@ -105,13 +107,16 @@ export const PATROL_ANIMS = {
   MovingBomb: anim(15, 2, true),
 };
 
-// a flat world: one floor line, the objects given, no links, built by the path's first camera
+// a flat world: one floor line, the objects given, all of one camera's list, no links, built by
+// the path's first camera
 export const world = (game, lines, tlvs, spawn, half = false, cam = 0) => ({
   game,
   half,
   lines,
   links: null,
   tlvs,
+  filed: () => tlvs,
+  words: (t) => firstWords(game, t),
   spawn,
   cam,
   width: 8192,
