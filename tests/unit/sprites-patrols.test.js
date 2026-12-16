@@ -91,6 +91,62 @@ test("pinned patrols: Bonewerkz's Glukkons turn a grid short of their slam door 
   }
 });
 
+test("pinned patrols: a slam door a fresh game's switches hold shut stands in its path's walkers' world as two walls a grid apart, eighty units up from its floor and forty at half scale, behind the path's own lines, and a door that stands open as none", () => {
+  const walls = (lv, pid, name, x, y) => {
+    const own = data.AE.levels.find((l) => l.short === lv).paths.find((p) => p.id === pid).lines;
+    const { lines } = recordAt("AE", lv, pid, name, x, y).cycle.world;
+    assert.deepEqual(lines.slice(0, own.length), own, `${lv} path ${pid}`);
+    return lines.slice(own.length);
+  };
+  // a shut door at 174 to 198 over a floor at 460, and one that starts open
+  assert.deepEqual(walls("SV", 12, "Fleech", 133, 369), [
+    [173, 380, 173, 460, 2],
+    [198, 380, 198, 460, 1],
+  ]);
+  // a shut door of the background at 519 to 534 over a floor at 339, ahead of one in front
+  assert.deepEqual(walls("SV", 3, "Fleech", 523, 180), [
+    [519, 299, 519, 339, 6],
+    [532, 299, 532, 339, 5],
+    [1349, 380, 1349, 460, 2],
+    [1374, 380, 1374, 460, 1],
+  ]);
+  // one door, which starts open
+  assert.deepEqual(walls("BA", 3, "MovingBomb", 238, 55), []);
+  // Mudanchee Vault path 5's one door under the switch a fresh game holds on
+  const lvl = data.AE.levels.find((l) => l.short === "SV");
+  const under = (start_shut) => {
+    const path = structuredClone(lvl.paths.find((p) => p.id === 5));
+    Object.assign(path.tlvs.find((t) => t.name === "SlamDoor").fields, {
+      start_shut,
+      switch_id: 1,
+    });
+    const scrab = path.tlvs.find((t) => t.name === "Scrab");
+    const [r] = spriteDraws(data.AE, lvl, path, scrab, sheets.AE);
+    return r.cycle.world.lines.length - path.lines.length;
+  };
+  assert.deepEqual(
+    [under(1), under(0)],
+    [0, 2],
+    "open where it starts shut, shut where it starts open",
+  );
+  let paths = 0,
+    stood = 0;
+  for (const lvl of data.AE.levels)
+    for (const path of lvl.paths) {
+      const doors = path.tlvs.filter((t) => t.name === "SlamDoor");
+      const walker = path.tlvs
+        .flatMap((t) => spriteDraws(data.AE, lvl, path, t, sheets.AE))
+        .find((r) => r.cycle?.patrol);
+      if (!doors.length || !walker) continue;
+      const shut = doors.filter((t) => t.fields.start_shut === 1 && t.fields.switch_id !== 1);
+      const added = walker.cycle.world.lines.length - path.lines.length;
+      assert.equal(added, 2 * shut.length, `${lvl.short} path ${path.id}`);
+      paths++;
+      stood += added;
+    }
+  assert.deepEqual([paths, stood], [62, 360]);
+});
+
 test("pinned patrols: a walker's world names the cell of the camera that builds it and how wide its path is", () => {
   const yards = recordAt("AO", "E1", 2, "Slig", 4625, 197).cycle.world;
   assert.deepEqual([yards.cam, yards.width], [4096, 6144]);

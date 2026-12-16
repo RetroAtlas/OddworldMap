@@ -3,7 +3,7 @@
 // builders, and the table a rule registers into, one entry per type and game.
 // Nothing here reads the DOM, so the kit and every rule module import in bare Node.
 
-import { snapAt as snapWorldX } from "../engine/collide.js";
+import { gridSize, raycastDown, snapAt as snapWorldX } from "../engine/collide.js";
 import { filedCell } from "../model/model.js";
 
 // collision-line types a constructor raycasts against; the background plane's
@@ -39,6 +39,30 @@ export const brain = (c, name, emo = false, p = null) => ({
   emo,
   p,
 });
+// a slam door a fresh game's switches hold shut stands in its path as two walls a grid apart
+const DOORS = new WeakMap();
+function walled(path) {
+  let lines = DOORS.get(path);
+  if (lines) return lines;
+  lines = [...path.lines];
+  for (const t of path.tlvs) {
+    if (t.name !== "SlamDoor") continue;
+    const f = t.fields ?? {};
+    const on = f.switch_id === 1;
+    if (f.start_shut === 1 ? on : !on) continue;
+    const half = f.scale === 1;
+    const g = gridSize(half);
+    const x = trunc(mid(t) - g / 2);
+    const y = trunc(
+      raycastDown(path.lines, mid(t), t.y1, t.y1 + 24, planeTypes(half, FLOOR)) ?? t.y1,
+    );
+    const top = trunc(y - (half ? 40 : 80));
+    lines.push([x, top, x, y, half ? 6 : 2], [x + g, top, x + g, y, half ? 5 : 1]);
+  }
+  DOORS.set(path, lines);
+  return lines;
+}
+
 // a brain on patrol walks the path: its lines and their links, its objects,
 // the spawn the constructor's own raycast stands it on, the cell of the camera
 // that builds it and how wide the path is
@@ -48,7 +72,7 @@ export const patrol = (c, name, p, spawn) => ({
   world: {
     game: c.game,
     half: c.half,
-    lines: c.lines,
+    lines: walled(c.path),
     links: c.links,
     tlvs: c.path.tlvs,
     spawn,

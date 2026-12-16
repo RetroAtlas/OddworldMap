@@ -3,6 +3,12 @@
   {
    "date": "2026-12-16",
    "tag": "fixed",
+   "title": "Shut slam doors stand in a creature's way",
+   "detail": "With \"Patrols\" on, an Exoddus creature meets a slam door that starts shut as the two walls the game stands there. The map's creatures knew a door by its marker alone, which turns a creature about but does not stop its stride. So one could come to rest under the door, find it on both sides and turn about on the spot from then on: five Scrabs and two Fleeches of Mudanchee Vault did, and now pace their beats."
+  },
+  {
+   "date": "2026-12-16",
+   "tag": "fixed",
    "title": "Sligs walk their beats as on the PlayStation",
    "detail": "With \"Patrols\" on, a Slig stands on the game's grid each time it stops, and one whose walk comes on a wall stops there and then, in Oddysee as in Exoddus. An Oddysee Slig whose beat spans two screens is now carried over the gap between them by the game's own rule for a walker, on the frames the game applies it. It lands a few units from where the map had put it."
   },
