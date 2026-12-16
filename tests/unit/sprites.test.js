@@ -606,6 +606,27 @@ test("pinned placements: of two start points on one lift shaft in a camera, the 
   }
 });
 
+test("pinned placements: a slam door is drawn where a fresh game builds it shut, its start against its switch, and one the always-on switch holds open is drawn as nothing", () => {
+  // the Boiler Room Revisited's three: one that starts open, one that starts shut on the switch that
+  // always reads on, and one that starts shut on a switch that is off
+  const drawn = (x, y) => recordsAt("AE", "MI", 6, "SlamDoor", x, y).map((r) => r.anim);
+  assert.deepEqual(
+    [drawn(2200, 1120), drawn(2000, 1480), drawn(2925, 1360)],
+    [[], [], ["Slam_Door_Industrial_Closed"]],
+  );
+  // a copy of the path with the first on that switch, which shuts a door that starts open
+  const lvl = data.AE.levels.find((l) => l.short === "MI");
+  const path = structuredClone(lvl.paths.find((p) => p.id === 6));
+  const door = path.tlvs.find((t) => t.name === "SlamDoor" && t.x1 === 2200);
+  const built = (start_shut, switch_id) => {
+    Object.assign(door.fields, { start_shut, switch_id });
+    return spriteDraws(data.AE, lvl, path, door, sheets.AE).length;
+  };
+  assert.deepEqual([built(0, 1), built(2, 0), built(2, 1), built(-1, 7)], [1, 1, 0, 1]);
+  const doors = allRecords("AE").filter(({ t }) => t.name === "SlamDoor");
+  assert.equal(doors.length, 226);
+});
+
 test("a lift at rest holds both its wheels on their first frame", () => {
   for (const g of GAMES) {
     const set = sheets[g];

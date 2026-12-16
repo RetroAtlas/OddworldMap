@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-16",
+   "tag": "fixed",
+   "title": "A slam door the game holds open is no longer drawn shut",
+   "detail": "One slam door of Necrum Mines' Boiler Room Revisited, beside a lift, starts shut on the one switch the game always reads as on, so the game opens it before it is ever seen and never shuts it. The map drew it shut, and now draws no door there, as the game does."
+  },
+  {
+   "date": "2026-12-16",
    "tag": "new",
    "title": "A Scrab knocked back off a wall is heard",
    "detail": "With \"Sound effects\" on in Settings, an Exoddus Scrab that runs into a wall is heard as the game sounds it: a thud as it is thrown back and the Scrab's own sound of the hit two frames on. Both are quieter from a Scrab in the background. Four of Mudanchee Vault's Scrabs run into walls: one is heard about four seconds in, in the Mudanchee Vaults themselves, and another in Trial 2. The Scrab's card had the sound as \"Lands from a fall\", a moment the game never plays it for, and now says \"Knocked back\"."

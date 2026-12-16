@@ -39,7 +39,10 @@ export const brain = (c, name, emo = false, p = null) => ({
   emo,
   p,
 });
-// a slam door a fresh game's switches hold shut stands in its path as two walls a grid apart
+// whether a fresh game builds a slam door shut: its start against its switch, the always-on id reading on
+export const builtShut = (f) => !f.start_shut === (f.switch_id === 1);
+
+// a slam door a fresh game builds shut stands in its path as two walls a grid apart
 const DOORS = new WeakMap();
 function walled(path) {
   let lines = DOORS.get(path);
@@ -48,8 +51,7 @@ function walled(path) {
   for (const t of path.tlvs) {
     if (t.name !== "SlamDoor") continue;
     const f = t.fields ?? {};
-    const on = f.switch_id === 1;
-    if (f.start_shut === 1 ? on : !on) continue;
+    if (!builtShut(f)) continue;
     const half = f.scale === 1;
     const g = gridSize(half);
     const x = trunc(mid(t) - g / 2);

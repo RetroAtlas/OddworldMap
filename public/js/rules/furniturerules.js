@@ -14,6 +14,7 @@ import {
   AO_STOCKYARDS,
   NE_TINT,
   brain,
+  builtShut,
   draw,
   bound,
   rules,
@@ -189,7 +190,7 @@ rule("AO", "TrapDoor", (c) => {
 
 rule("AE", "SlamDoor", (c) => {
   const { t, f } = c;
-  if (f.start_shut !== 1) return [];
+  if (!builtShut(f)) return [];
   const s = c.half ? 0.5 : 1;
   const x = mid(t);
   const hit = raycastDown(c.lines, x, t.y1, t.y1 + 24, planeTypes(c.half, FLOOR));
