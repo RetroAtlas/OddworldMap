@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-16",
+   "tag": "new",
+   "title": "Slogs bark and growl at their posts",
+   "detail": "With \"Sound effects\" on in Settings, an awake Slog can be heard as it fidgets. It barks as it lifts its head, now and then growls as the head comes back down, and growls once more a while after a bark, as in the game. Both games' Slogs do, and Exoddus's in the background bark and growl at a higher pitch, as the game voices them. Listen outside Scrabania's temple, where two Slogs share a screen, in the Bonewerkz's Annex 8, where two of three stand in the background, or in SoulStorm Brewery's Zulag 7. A Slog's scratching and its panting stay silent."
+  },
+  {
+   "date": "2026-12-16",
    "tag": "fixed",
    "title": "Awake Slogs fidget as on the PlayStation",
    "detail": "An awake Slog growls, scratches and lifts its head by the PlayStation game's own timing. In Exoddus the growl that follows a bark holds still for two frames, where the map held it for fourteen as Oddysee's game does, and a Slog starts to fidget a frame sooner. In Oddysee a Slog rolls the dice once more as it lowers its head, as the game does, so its later head-raises fall on other frames."

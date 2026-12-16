@@ -188,6 +188,9 @@ const UNMADE = {
   "AO Paramite steps-softly": "turns", // its patrol turns where it stands and never walks
   "AE Paramite steps-softly": "turns", // its patrol turns where it stands and never walks
   "AO particle burst sticks-and-stones-bounce": "sticks-bounce", // each of its levels' items waits on a switch
+  "AO Slog barks": "raises-its-head", // its anger passes its bark level only where a player raises it
+  "AE Slog barks": "raises-its-head", // its anger passes its bark level only where a player raises it
+  "AO Slog wakes-up": "lowers-its-head", // noise or speech near it wakes a sleeper, and the map makes none
 };
 
 // the statements for a record at half scale that no level places, each by its type's entry at full
@@ -594,6 +597,9 @@ const BACKGROUND = [
   "AE FlyingSlig its-propeller", // Sfx.cpp:236
   "AE Slog snores", // Slog.cpp:3090
   "AE Slog snores-again", // Slog.cpp:3090
+  "AE Slog raises-its-head", // Slog.cpp:3090
+  "AE Slog lowers-its-head", // Slog.cpp:3090
+  "AE Slog growls", // Slog.cpp:3090
   "AE Fleech crawls", // Fleech.cpp:2076
   "AE Fleech cries-on-patrol", // Fleech.cpp:2076
   "AE Fleech snores-in", // Fleech.cpp:2076

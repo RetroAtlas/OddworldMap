@@ -8857,6 +8857,7 @@
      "label": "Raises its head",
      "group": "Barking",
      "alike": "barks",
+     "map": true,
      "calls": [
       {
        "call": "51fb8fa59c58@32",
@@ -8876,6 +8877,7 @@
      "id": "growls",
      "label": "Growls",
      "group": "Barking",
+     "map": true,
      "calls": [
       {
        "call": "033943083956@48",
@@ -8892,6 +8894,7 @@
      "id": "lowers-its-head",
      "label": "Lowers its head, growling",
      "group": "Barking",
+     "map": true,
      "calls": [
       {
        "call": "51fb8fa59c58@96",
@@ -26723,6 +26726,10 @@
      "id": "raises-its-head",
      "label": "Raises its head",
      "group": "Barking",
+     "record": {
+      "scale": 0
+     },
+     "map": true,
      "alike": "barks",
      "calls": [
       {
@@ -26740,9 +26747,37 @@
      ]
     },
     {
+     "id": "raises-its-head-in-the-background",
+     "label": "Raises its head in the background",
+     "group": "Barking",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "16ecda127a90@32",
+       "routine": "slog",
+       "word": 2,
+       "effect": "slog/2",
+       "left": 100,
+       "right": 100,
+       "pitch": [
+        1268,
+        1524
+       ],
+       "half": true
+      }
+     ]
+    },
+    {
      "id": "lowers-its-head",
      "label": "Lowers its head, growling",
      "group": "Barking",
+     "record": {
+      "scale": 0
+     },
+     "map": true,
      "calls": [
       {
        "call": "16ecda127a90@96",
@@ -26762,9 +26797,40 @@
      ]
     },
     {
+     "id": "lowers-its-head-in-the-background",
+     "label": "Lowers its head in the background",
+     "group": "Barking",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "16ecda127a90@96",
+       "routine": "slog",
+       "word": 4,
+       "before": [
+        [
+         0,
+         100
+        ]
+       ],
+       "effect": "slog/4",
+       "left": 50,
+       "right": 50,
+       "pitch": 1524,
+       "half": true
+      }
+     ]
+    },
+    {
      "id": "growls",
      "label": "Growls",
      "group": "Barking",
+     "record": {
+      "scale": 0
+     },
+     "map": true,
      "calls": [
       {
        "call": "2577f2feb4a7@48",
@@ -26774,6 +26840,27 @@
        "left": 60,
        "right": 60,
        "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "growls-in-the-background",
+     "label": "Growls in the background",
+     "group": "Barking",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "2577f2feb4a7@48",
+       "routine": "slog",
+       "word": 3,
+       "effect": "slog/3",
+       "left": 60,
+       "right": 60,
+       "pitch": 1524,
+       "half": true
       }
      ]
     },

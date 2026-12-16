@@ -396,6 +396,25 @@ test("soundmix: a sleeping Slog's snore is heard on its own screen at the two si
   );
 });
 
+test("soundmix: an awake Slog's bark, its growl and the growl its head comes down on are heard on its own screen at the two sides its routine plays each at, one in the background's at the pitch the routine raises it to", () => {
+  const fidgets = (...of) => routed("slog", [2, 3, 4], ...of);
+  // Scrabania's two of a screen, FeeCo Depot's two, the first raising its head on its first update,
+  // and the Bonewerkz's three, two of them in the background
+  assert.equal(
+    fidgets(shipped("AO", "D1", 9), "D1P09C05", 120),
+    "35:2:100/100@-256 36:2:100/100@-70 42:4:50/50 96:3:60/60 116:2:100/100@-448 117:2:100/100@-92",
+  );
+  assert.equal(
+    fidgets(shipped("AE", "FD", 4), "FDP04C10", 60),
+    "2:2:100/100@-91 8:4:50/50 13:3:60/60",
+  );
+  assert.equal(
+    fidgets(shipped("AE", "BW", 4), "BWP04C23", 80),
+    "42:2:100/100@1207h 43:2:100/100@1208h 46:2:100/100@-316 47:2:100/100@1421h " +
+      "49:4:50/50@1524h 52:4:50/50 71:3:60/60@1524h 75:3:60/60@1524h",
+  );
+});
+
 test("soundmix: a sleeping Fleech's snore is heard on its own screen at the two sides its routine plays it at, in on its sleep's first frame and out on its fifth where the frame counter is a multiple of four, on the ground or hanging, one in the background's at the sides its routine lowers them to", () => {
   const snores = (...of) => routed("fleech", [3, 4], ...of);
   // one hanging in Mudomo Vault, then two on the ground of a screen of Mudanchee Vault and two in the

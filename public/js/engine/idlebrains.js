@@ -173,6 +173,36 @@ SOUNDS.drill = {
   },
 };
 
+// an awake slog's sound through its class's routine, at the two sides it hands the player on its
+// own screen and, for one of Exoddus's at half scale, the pitch it raises the row to
+const slogSound = (game, word, side, pitch, half, before) => ({
+  game,
+  object: "Slog",
+  routine: "slog",
+  word,
+  ...(before && { before }),
+  effect: `slog/${word}`,
+  left: side,
+  right: side,
+  pitch,
+  ...(half && { half }),
+});
+SOUNDS.slog = {
+  "AO bark": slogSound("AO", 2, 100, [-256, 0]),
+  "AO growl": slogSound("AO", 3, 60, 0),
+  "AO lowers": slogSound("AO", 4, 50, 0),
+  "AE bark": slogSound("AE", 2, 100, [-256, 0]),
+  "AE bark behind": slogSound("AE", 2, 100, [1268, 1524], true),
+  "AE growl": slogSound("AE", 3, 60, 0),
+  "AE growl behind": slogSound("AE", 3, 60, 1524, true),
+  "AE lowers": slogSound("AE", 4, 50, 0, false, [[0, 100]]),
+  "AE lowers behind": slogSound("AE", 4, 50, 1524, true, [[0, 100]]),
+};
+function slogSays(st, name) {
+  const behind = st.game === "AE" && scaleOf(st) < 1; // Oddysee's routine reads no scale
+  sound(st, voiced(st), SOUNDS.slog[`${st.game} ${name}${behind ? " behind" : ""}`]);
+}
+
 const DIRECTION_DOWN = 0,
   DIRECTION_LEFT = 2;
 const FP = 65536;
@@ -663,9 +693,12 @@ Object.assign(MOTIONS, {
     if (last) st.cur = "Mudokon_CrouchIdle";
   },
   Slog_MoveHeadUpwards(st, last, frame, rnd) {
-    if (frame === 0) st.woof = true;
+    if (frame === 0 && st.tick !== st.set) {
+      slogSays(st, "bark");
+      st.woof = true;
+    }
     if (last) {
-      randomRange(st, rnd, 0, 100);
+      if (randomRange(st, rnd, 0, 100) < 30) slogSays(st, "lowers");
       if (st.game === "AO") st.seed2++; // its return to idle rolls a timer nothing reads
       st.cur = "Slog_Idle";
       st.next = null;
@@ -681,6 +714,7 @@ Object.assign(MOTIONS, {
   // ticks on, past which it sets it stepping again
   Slog_Growl(st, last, frame, rnd, now) {
     if (frame === 3 && st.woof) {
+      slogSays(st, "growl");
       st.woof = false;
       st.still = true;
       st.growlT = now + 12;

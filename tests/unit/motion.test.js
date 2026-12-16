@@ -307,7 +307,9 @@ test("poseAt: a creature on patrol stands where the patrols' own clock has it an
   assert.deepEqual(at(null), ["Slig_Idle", false, false]);
   assert.deepEqual(at(9), ["Slig_Idle", false, true]);
   assert.deepEqual(at(20), ["Slig_Walking", true, true]);
-  assert.equal(poseAt(creature("Slog_Idle", "slog"), set, 20).moved, false, "one at its post");
+  const dog = creature("Slog_Idle", "slog");
+  dog.cycle.game = "AO";
+  assert.equal(poseAt(dog, set, 20).moved, false, "one at its post");
 });
 
 test("cycle: the chime lock's ball bobs on two cosines, five wide at four steps a tick and three high at three", () => {

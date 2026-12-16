@@ -51,7 +51,7 @@ HEARD = ("AirStream", "Bat1", "Bat2", "Chisel", "Clean1", "Clean2", "DrillCollis
          "ZPop", "fleech/0", "fleech/14", "fleech/15", "fleech/16", "fleech/3", "fleech/4", "glukspeak/5",
          "glukspeak/7", "glukstep/0", "paramite/4", "scrab/0", "scrab/6", "scrab/8", "sligmove/1", "sligmove/10",
          "sligmove/11", "sligmove/2", "sligmove/4", "sligmove/5", "sligmove/9", "sligspeak/0", "sligspeak/1",
-         "sligspeak/2", "sligspeak/3", "slog/10", "slog/11", "voice/28", "voice/5")
+         "sligspeak/2", "sligspeak/3", "slog/10", "slog/11", "slog/2", "slog/3", "slog/4", "voice/28", "voice/5")
 # an asking: its game, its sound, a bank and its volume; the hum where a bank plays another body or other words
 OWN = (("AO", "HintFly", "MLSNDFX", 30), ("AO", "HintFly", "D1SNDFX", 30))
 LAWS = (("AE", "RedTick", "MINES", 35), ("AO", "RedTick", "RFSNDFX", 35))        # one asking under each game's law
@@ -95,6 +95,11 @@ SIDED = (("AO", "sligmove/2", "RFSNDFX", (60, 60), False), ("AO", "sligmove/1", 
          ("AO", "slog/10", "RFSNDFX", (70, 70), False), ("AO", "slog/11", "E1SNDFX", (70, 70), False),
          ("AE", "slog/10", "BONEWERK", (70, 70), False), ("AE", "slog/11", "BREWERY", (70, 70), False),
          ("AE", "slog/10", "MINES", (70, 70), True, 1524), ("AE", "slog/11", "MINES", (70, 70), True, 1524),
+         ("AO", "slog/2", "E1SNDFX", (100, 100), False, -256), ("AO", "slog/3", "D1SNDFX", (60, 60), False),
+         ("AO", "slog/4", "F2SNDFX", (50, 50), False), ("AE", "slog/2", "BREWERY", (100, 100), False, -256),
+         ("AE", "slog/3", "BONEWERK", (60, 60), False), ("AE", "slog/4", "FEECO", (50, 50), False),
+         ("AE", "slog/2", "FEECO", (100, 100), True, 1268), ("AE", "slog/3", "BREWERY", (60, 60), True, 1524),
+         ("AE", "slog/4", "BONEWERK", (50, 50), True, 1524),
          ("AO", "paramite/4", "F2SNDFX", (40, 40), False, -520),
          ("AE", "paramite/4", "PARVAULT", (40, 40), False, -520),
          ("AE", "paramite/4", "PVENDER", (26, 26), True, -520),
@@ -118,10 +123,10 @@ SIDED = (("AO", "sligmove/2", "RFSNDFX", (60, 60), False), ("AO", "sligmove/1", 
          ("AE", "sligmove/10", "FEENDER", (60, 60), True), ("AE", "sligmove/11", "BONEWERK", (60, 60), True),
          ("AO", "ParticleBurst", "RFSNDFX", (34, 11), False, -1), ("AO", "ParticleBurst", "RFSNDFX", (10, 30), False, -1),
          ("AE", "ParticleBurst", "PARVAULT", (9, 28), False, -1), ("AE", "ParticleBurst", "BONEWERK", (38, 12), False, -1))
-# what is asked at two sides in front alone: Oddysee's Slog's routine and its Paramite's read no scale, and a burst's
-# bounce is called by the camera from a side whatever its burst's scale
-FRONT_ALONE = {("AO", "slog/10"), ("AO", "slog/11"), ("AO", "paramite/4"), ("AO", "ParticleBurst"),
-               ("AE", "ParticleBurst")}
+# what is asked at two sides in front alone: Oddysee's Slog's routine and its Paramite's read no scale, and a
+# burst's bounce is called by the camera from a side whatever its burst's scale
+FRONT_ALONE = {("AO", "slog/10"), ("AO", "slog/11"), ("AO", "slog/2"), ("AO", "slog/3"), ("AO", "slog/4"),
+               ("AO", "paramite/4"), ("AO", "ParticleBurst"), ("AE", "ParticleBurst")}
 # what can be heard that a game's map never asks for: Oddysee's patrol never shrieks, it has no Greeter, and it
 # places no worker in a mood, and Exoddus's bursts throw no meat
 UNASKED = {("AO", "scrab/0"), ("AO", "sligspeak/0"), ("AO", "sligspeak/1"), ("AO", "sligspeak/2"),

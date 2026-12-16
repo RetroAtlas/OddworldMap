@@ -351,6 +351,54 @@ test("brain: Oddysee's slog spends a byte of its own dice as its head comes back
   ]);
 });
 
+test("brain: an awake slog barks on each update that finds a head-raise on its first frame, growls as its head comes down on a roll under thirty and on the frame the growl after a bark stops on, at the sides its class's routine plays each at, Exoddus's in the background at the pitch the routine raises it to", () => {
+  const asked = (r, set, ticks) => {
+    const out = [];
+    for (let T = 1; T <= ticks; T++)
+      for (const s of resolveSounds(r, set, T)?.shots ?? [])
+        if (s.tick === T) out.push([T, s.effect, s.sides, s.pitch, s.half ?? false]);
+    return out;
+  };
+  // a woof at once: Oddysee's update sets the head-raise as the idle stands on its first frame
+  const front = [
+    [2, "slog/2", [100, 100], -249, false],
+    [3, "slog/2", [100, 100], -256, false],
+    [9, "slog/4", [50, 50], null, false],
+    [14, "slog/3", [60, 60], null, false],
+  ];
+  assert.deepEqual(asked(slog("AO"), woofing(0), 60), front);
+  assert.deepEqual(asked(slog("AO", 0.5), woofing(0), 60), front);
+  // and Exoddus's first update sets it ahead of the idle's first frame
+  assert.deepEqual(asked(slog("AE"), woofing(0), 60), [
+    [2, "slog/2", [100, 100], -249, false],
+    [8, "slog/4", [50, 50], null, false],
+    [13, "slog/3", [60, 60], null, false],
+  ]);
+  assert.deepEqual(asked(slog("AE", 0.5), woofing(0), 60), [
+    [2, "slog/2", [100, 100], 1275, true],
+    [8, "slog/4", [50, 50], 1524, true],
+    [13, "slog/3", [60, 60], 1524, true],
+  ]);
+  // a later woof, its head down on a byte that rolls 29 of 0 to 100 and one that rolls 30, and its
+  // growl held ahead of its first frame
+  const rolling = (roll) => {
+    const set = woofing(29);
+    set.dice[2] = roll;
+    return set;
+  };
+  assert.deepEqual(asked(slog("AO"), rolling(130), 100), [
+    [31, "slog/2", [100, 100], -256, false],
+    [32, "slog/2", [100, 100], -380, false],
+    [38, "slog/4", [50, 50], null, false],
+    [70, "slog/3", [60, 60], null, false],
+  ]);
+  assert.deepEqual(asked(slog("AO"), rolling(131), 100), [
+    [31, "slog/2", [100, 100], -256, false],
+    [32, "slog/2", [100, 100], -381, false],
+    [70, "slog/3", [60, 60], null, false],
+  ]);
+});
+
 const paramite = (game, scale = 1) => {
   const r = creature("Paramite_Idle", "paramite");
   return { ...r, scale, cycle: { ...r.cycle, game } };

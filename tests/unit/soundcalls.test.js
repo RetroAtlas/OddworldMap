@@ -123,6 +123,9 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
 
 // the calls whose order of dice the census cannot tell that a type's brain states all the same
 const READ = {
+  AO: {
+    "51fb8fa59c58@96": "Slog", // its head-raise makes it where a roll of 0 to 100 comes under 30 (D3.OVL 0x800b7644)
+  },
   AE: {
     "dbf303598b4c@2356": "FlyingSlig", // its move rolls nothing ahead of the byte unless it throws (BA.OVL 0x800af7a0)
   },
@@ -159,7 +162,7 @@ const SOUNDING = {
     LCDScreen: 25,
     Mudokon: 99,
     Slig: 129,
-    Slog: 14,
+    Slog: 24,
     SlogHut: 10,
     Paramite: 23,
     Scrab: 28,
@@ -177,7 +180,7 @@ const SOUNDING = {
     LCD: 60,
     Mudokon: 326,
     Slig: 238,
-    Slog: 33,
+    Slog: 72,
     CrawlingSlig: 23,
     FlyingSlig: 37,
     Fleech: 189,
@@ -345,9 +348,9 @@ test("soundcalls: a shipped record's asking of a call handed its object's scale 
     "AE Slig at 1": 139,
     "AE Slig at 0.5": 99,
     "AE CrawlingSlig at 1": 23,
-    "AO Slog at 1": 14,
-    "AE Slog at 1": 30,
-    "AE Slog at 0.5": 3,
+    "AO Slog at 1": 24,
+    "AE Slog at 1": 56,
+    "AE Slog at 0.5": 16,
     "AE Fleech at 1": 164,
     "AE Fleech at 0.5": 25,
     "AE FlyingSlig at 1": 27,
