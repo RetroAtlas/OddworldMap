@@ -601,7 +601,15 @@ test("roam: a greeter says the word its frame count's remainder by four names on
     const w = world("AE", [[0, 100, 1000, 100, half ? 4 : 0]], bounds, { x: 500, y: 90 }, half);
     return walker("Greeter_Moving", "greeter", { part, flip: false }, w, 500, 100, false);
   };
-  const said = (...of) => cries(...of, 580, "sligspeak");
+  // each word's tick, its word, its sides and its pitch, with an h where it is said at half scale
+  const said = (r, set) => {
+    const out = [];
+    for (let T = 1; T <= 580; T++)
+      for (const s of resolveSounds(r, set, T).shots)
+        if (s.tick === T && s.effect.startsWith("sligspeak/"))
+          out.push(`${T}:${s.effect.at(-1)}:${s.sides.join("/")}@${s.pitch}${s.half ? "h" : ""}`);
+    return out.join(" ");
+  };
   // zero dice: the timer runs out at frame counts of 1071, 1240, 1409 and 1578
   assert.equal(
     said(greeter("body"), roamSet(0)),
@@ -612,6 +620,44 @@ test("roam: a greeter says the word its frame count's remainder by four names on
     "71:3:66/66@700h 240:0:66/66@700h 409:1:66/66@700h 578:2:66/66@700h",
   );
   for (const part of ["flare", "laser"]) assert.equal(said(greeter(part), roamSet(0)), "", part);
+});
+
+test("roam: a greeter's wheel squeaks on each update of its patrol whose frame count less the frame of its last turn divides by fourteen, counted from none until it first turns and through a word it stops for, at 10 and a pitch rolled on the dice of its sounds, as one at half scale in the background, its body alone asking", () => {
+  const bounds = [
+    tlv("ScrabLeftBound", 200, 76, 224, 100),
+    tlv("ScrabRightBound", 800, 76, 824, 100),
+  ];
+  const greeter = (part, half = false) => {
+    const w = world("AE", [[0, 100, 1000, 100, half ? 4 : 0]], bounds, { x: 500, y: 90 }, half);
+    return walker("Greeter_Moving", "greeter", { part, flip: false }, w, 500, 100, false);
+  };
+  const squeaks = (r, set, to) => {
+    const out = [];
+    for (let T = 1; T <= to; T++)
+      for (const s of resolveSounds(r, set, T).shots)
+        if (s.tick === T && s.effect === "WheelSqueak")
+          out.push(`${T}:${s.volume}@${s.pitch}${s.half ? "h" : ""}`);
+    return out.join(" ");
+  };
+  // the timer of 70 stops it for a word from 71 to 79, where frame 1078 passes unsqueaked, and it
+  // turns at its bound on frame 1098, which its beat counts from once the turn is over
+  const dice = { anims: ROAMER_ANIMS, dice: Array.from({ length: 256 }, (_, k) => k) };
+  assert.equal(
+    squeaks(greeter("body"), dice, 145),
+    "8:10@-1 22:10@0 36:10@1 50:10@-1 64:10@0 92:10@1 112:10@-1 126:10@0 140:10@1",
+  );
+  assert.equal(
+    squeaks(greeter("body", true), dice, 70),
+    "8:10@-1h 22:10@0h 36:10@1h 50:10@-1h 64:10@0h",
+  );
+  for (const part of ["flare", "laser"]) assert.equal(squeaks(greeter(part), dice, 145), "", part);
+  // a timer of 77 runs out on frame 1078, which squeaks ahead of the word
+  assert.deepEqual(
+    resolveSounds(greeter("body"), roamSet(7), 78)
+      .shots.filter((s) => s.tick === 78)
+      .map((s) => s.effect),
+    ["WheelSqueak", "sligspeak/2"],
+  );
 });
 
 test("roam: a bat hangs its while, takes off along its line and returns to its perch at the chain's end", () => {

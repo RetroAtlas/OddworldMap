@@ -20896,6 +20896,7 @@
      "record": {
       "scale": 0
      },
+     "map": true,
      "calls": [
       {
        "call": "3547f14e75a7@240",
@@ -20916,6 +20917,7 @@
      "record": {
       "scale": 1
      },
+     "map": true,
      "calls": [
       {
        "call": "3547f14e75a7@240",

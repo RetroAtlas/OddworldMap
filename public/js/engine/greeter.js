@@ -31,12 +31,26 @@ const said = (word, side, half) => ({
   ...(word > 0 && { reads: { "w[0x8007e3f8]": word } }),
   ...(half && { half }),
 });
-SOUNDS.greeter = Object.fromEntries(
-  [0, 1, 2, 3].flatMap((word) => [
-    [`${word}`, said(word, 100)],
-    [`${word} behind`, said(word, 66, true)],
-  ]),
-);
+// its wheel's squeak, by the call by the camera from its own point
+const squeak = (half) => ({
+  game: "AE",
+  object: "Greeter",
+  routine: "camera",
+  effect: "WheelSqueak",
+  volume: 10,
+  pitch: [-1, 1],
+  ...(half && { half }),
+});
+SOUNDS.greeter = {
+  ...Object.fromEntries(
+    [0, 1, 2, 3].flatMap((word) => [
+      [`${word}`, said(word, 100)],
+      [`${word} behind`, said(word, 66, true)],
+    ]),
+  ),
+  squeak: squeak(),
+  "squeak behind": squeak(true),
+};
 
 STARTS.greeter = (st, r) => {
   standOn(st, st.w.spawn.x, st.w.spawn.y, 24);
@@ -47,13 +61,15 @@ STARTS.greeter = (st, r) => {
   st.body = "Greeter_Moving";
   st.state = "patrol";
   st.speakT = SPAWN_FRAME + randomRange(st, () => st.dice[st.seed++ & 255], 70, 210);
+  st.turnT = 0; // the frame of its last turn, which nothing sets until it turns
   st.laserX = st.x;
   st.sweep = "right";
   st.sweepT = 0;
 };
 
-function greeterTurn(st) {
+function greeterTurn(st, now) {
   st.state = "turn";
+  st.turnT = now;
   st.velx = 0;
   st.body = "Greeter_Turn";
 }
@@ -62,6 +78,8 @@ BRAINS.greeter = (st, now, rnd) => {
   if (st.line === null) return;
   const s = scaleOf(st);
   if (st.state === "patrol") {
+    if (st.part === "body" && (now - st.turnT) % 14 === 0)
+      sound(st, voiced(st), SOUNDS.greeter[`squeak${s < 1 ? " behind" : ""}`]);
     st.velx = st.right ? 3 * s : -3 * s;
     st.body = "Greeter_Moving";
     if (now > st.speakT) {
@@ -90,13 +108,13 @@ BRAINS.greeter = (st, now, rnd) => {
       (st.right && at("ScrabRightBound")) ||
       at("EnemyStopper")
     )
-      greeterTurn(st);
+      greeterTurn(st, now);
     else if (
       (st.right && onEndOfLine(st.w.game, st.w.lines, st.x, st.y, st.w.half, false, 1)) ||
       wall(st, 40 * s, st.velx * 3) ||
       (!st.right && onEndOfLine(st.w.game, st.w.lines, st.x, st.y, st.w.half, true, 1))
     )
-      greeterTurn(st);
+      greeterTurn(st, now);
     st.x += st.velx;
   }
   // the laser rides along and sweeps two units a tick between the ends of

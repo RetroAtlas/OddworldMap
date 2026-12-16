@@ -3,6 +3,12 @@
   {
    "date": "2026-12-16",
    "tag": "new",
+   "title": "A Greeter's wheel squeaks as it rolls",
+   "detail": "With \"Sound effects\" on in Settings, an Exoddus Greeter is heard rolling its beat as the game sounds it: a faint squeak of its wheel about twice a second. The beat is counted afresh from each turn it makes, and the squeak is fainter still from one in the background. It is among the quietest sounds of the game: listen in the Necrum Vaults Hub, or between the words of the Greeters in FeeCo Depot's Main Lobby."
+  },
+  {
+   "date": "2026-12-16",
+   "tag": "new",
    "title": "A Slig reloading its gun is heard",
    "detail": "With \"Sound effects\" on in Settings, an Exoddus Slig that reloads its gun is heard as the game sounds it: the reload and, a fifth of a second on, the cock of the gun. The five of Bonewerkz's Sligs that stand at a wall reload every five or six seconds: one is heard about six and a half seconds in, in the Executive Office Approach, and two stand on one screen of Annexes 3-6."
   },

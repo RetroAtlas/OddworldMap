@@ -361,6 +361,33 @@ test("soundmix: a Greeter's words are heard on its own screen at the two sides t
   );
 });
 
+test("soundmix: a Greeter's wheel's squeak is heard on its own screen at 10 and a pitch rolled on the dice of its sounds, every fourteenth frame of its patrol from its last turn, each Greeter of a screen's on its own beat, and one in the background's as one at half scale", () => {
+  const squeaks = (way, name, ticks) => {
+    const memo = newMemo(),
+      out = [];
+    for (let tick = 1; tick <= ticks; tick++)
+      for (const asked of hear(way.frame(tick), way.cam(name), memo).heard)
+        if (asked.effect === "WheelSqueak")
+          out.push(`${asked.tick}:${asked.volume}@${asked.pitch}${asked.half ? "h" : ""}`);
+    return out.join(" ");
+  };
+  // Necrum's one, which turns on its tenth tick, FeeCo Depot's two of a screen, which turn on their
+  // 23rd and 14th, and the Brewery's two in the background
+  assert.equal(
+    squeaks(shipped("AE", "NE", 5), "NEP05C12", 120),
+    "8:10@1 24:10@0 38:10@-1 57:10@-1 71:10@0 90:10@0 104:10@0 118:10@1",
+  );
+  assert.equal(
+    squeaks(shipped("AE", "FD", 2), "FDP02C17", 60),
+    "8:10@-1 8:10@-1 22:10@-1 28:10@0 37:10@0 42:10@1 51:10@1 56:10@-1",
+  );
+  assert.equal(
+    squeaks(shipped("AE", "BR", 19), "BRP19C04", 80),
+    "8:10@-1h 8:10@1h 22:10@0h 22:10@1h 36:10@1h 36:10@1h 50:10@1h 50:10@1h " +
+      "64:10@-1h 64:10@1h 78:10@-1h 78:10@1h",
+  );
+});
+
 test("soundmix: a Glukkon's chuckle and its laugh are heard on its own screen at the one volume its speech routine plays them at, FeeCo Depot's and, in the background, the Brewery's alike", () => {
   const words = (way, name, ticks) => {
     const memo = newMemo(),

@@ -65,6 +65,7 @@ const TESTS = {
   ParticleBurst: onItsScreen,
   RedTick: onItsScreen,
   SlurgStop: onItsScreen,
+  WheelSqueak: onItsScreen,
   ZPop: onItsScreen,
 };
 
