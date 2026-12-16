@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-16",
+   "tag": "new",
+   "title": "A Scrab knocked back off a wall is heard",
+   "detail": "With \"Sound effects\" on in Settings, an Exoddus Scrab that runs into a wall is heard as the game sounds it: a thud as it is thrown back and the Scrab's own sound of the hit two frames on. Both are quieter from a Scrab in the background. Four of Mudanchee Vault's Scrabs run into walls: one is heard about four seconds in, in the Mudanchee Vaults themselves, and another in Trial 2. The Scrab's card had the sound as \"Lands from a fall\", a moment the game never plays it for, and now says \"Knocked back\"."
+  },
+  {
+   "date": "2026-12-16",
    "tag": "fixed",
    "title": "Exoddus's Sligs with no beat marked out no longer stand still",
    "detail": "Seventeen of Exoddus's Sligs are set to patrol with no pair of bound markers that matches them, in Necrum Mines, the Slig Barracks, Bonewerkz and SoulStorm Brewery, and the map stood them still. The game never does: it walks such a Slig by whatever its memory happens to hold where the beat should be. With \"Patrols\" on they now move as the game moves one whose memory holds nothing there. Twelve turn about, where they stand or a few steps to their left, three of them held by stoppers whatever the memory holds; five in Bonewerkz come up against a wall and stand at it, reloading their guns, which makes no sound on the map yet."

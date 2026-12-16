@@ -312,6 +312,29 @@ test("soundmix: a Scrab's steps, its howl and its shriek are heard on its own sc
   );
 });
 
+test("soundmix: an Exoddus Scrab knocked back off a wall is heard on its own screen, the thud at the one volume the movement routine plays it at and the hit two updates on at its own routine's two sides, and one in the background at two thirds of the thud and half the hit, each asking saying so", () => {
+  const knocks = (way, name, ticks) => {
+    const memo = newMemo(),
+      out = [];
+    for (let tick = 1; tick <= ticks; tick++)
+      for (const asked of hear(way.frame(tick), way.cam(name), memo).heard)
+        if (["move/2", "scrab/4"].includes(asked.effect))
+          out.push(
+            `${asked.tick}:${asked.effect}:${asked.sides?.join("/") ?? asked.volume}@${asked.pitch}${asked.half ? "h" : ""}`,
+          );
+    return out.join(" ");
+  };
+  // Mudanchee Vault's: one whose run ends on a wall at tick 78, and one in the background at tick 520
+  assert.equal(
+    knocks(shipped("AE", "SV", 5), "SVP05C07", 90),
+    "79:move/2:80@-71 81:scrab/4:60/60@35",
+  );
+  assert.equal(
+    knocks(shipped("AE", "SV", 2), "SVP02C05", 530),
+    "521:move/2:53@-36h 523:scrab/4:30/30@-82h",
+  );
+});
+
 test("soundmix: a Greeter's words are heard on its own screen at the two sides the Slig's speech routine plays them at, each Greeter of a screen's once, and one in the background's at two thirds of them", () => {
   const words = (...of) => routed("sligspeak", [0, 1, 2, 3], ...of);
   // FeeCo Depot's two of a screen and one that laughs, then the Brewery's two in the background

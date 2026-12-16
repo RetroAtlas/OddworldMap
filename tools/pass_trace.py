@@ -49,9 +49,10 @@ HEARD = ("AirStream", "Bat1", "Bat2", "Chisel", "Clean1", "Clean2", "DrillCollis
          "GlukkonKillHim1", "GlukkonKillHim2", "GreenTick", "HintFly", "KillEffect", "LCDScreen", "Leaf", "MeatsawDown",
          "MeatsawIdle", "MeatsawOffscreen", "MeatsawUp", "MenuNavigation", "ParticleBurst", "RedTick", "SlurgStop",
          "ZPop", "fleech/0", "fleech/14", "fleech/15", "fleech/16", "fleech/3", "fleech/4", "glukspeak/5",
-         "glukspeak/7", "glukstep/0", "paramite/4", "scrab/0", "scrab/6", "scrab/8", "sligmove/1", "sligmove/10",
-         "sligmove/11", "sligmove/2", "sligmove/4", "sligmove/5", "sligmove/9", "sligspeak/0", "sligspeak/1",
-         "sligspeak/2", "sligspeak/3", "slog/10", "slog/11", "slog/2", "slog/3", "slog/4", "voice/28", "voice/5")
+         "glukspeak/7", "glukstep/0", "move/2", "paramite/4", "scrab/0", "scrab/4", "scrab/6", "scrab/8", "sligmove/1",
+         "sligmove/10", "sligmove/11", "sligmove/2", "sligmove/4", "sligmove/5", "sligmove/9", "sligspeak/0",
+         "sligspeak/1", "sligspeak/2", "sligspeak/3", "slog/10", "slog/11", "slog/2", "slog/3", "slog/4", "voice/28",
+         "voice/5")
 # an asking: its game, its sound, a bank and its volume; the hum where a bank plays another body or other words
 OWN = (("AO", "HintFly", "MLSNDFX", 30), ("AO", "HintFly", "D1SNDFX", 30))
 LAWS = (("AE", "RedTick", "MINES", 35), ("AO", "RedTick", "RFSNDFX", 35))        # one asking under each game's law
@@ -75,7 +76,8 @@ TICKED = (
     ("AO", "MeatsawOffscreen", "RFSNDFX", 45), ("AO", "MeatsawIdle", "RFENDER", 45),
     ("AO", "MeatsawDown", "RFSNDFX", 50), ("AO", "MeatsawUp", "RFENDER", 50),
     ("AE", "DrillCollision", "MINES", 50), ("AE", "DrillCollision", "BONEWERK", 50),
-    ("AO", "AirStream", "RFSNDFX", 50), ("AE", "AirStream", "BONEWERK", 50), ("AE", "AirStream", "PARVAULT", 25))
+    ("AO", "AirStream", "RFSNDFX", 50), ("AE", "AirStream", "BONEWERK", 50), ("AE", "AirStream", "PARVAULT", 25),
+    ("AE", "move/2", "SCRVAULT", 80), ("AE", "move/2", "SVENDER", 53))
 # an asking at two sides: its game, its sound, a bank, its sides, whether it is made for an object at half scale
 # and, where its routine changes its pitch, the pitch, a roll by its low end
 SIDED = (("AO", "sligmove/2", "RFSNDFX", (60, 60), False), ("AO", "sligmove/1", "E1SNDFX", (50, 50), False),
@@ -108,6 +110,7 @@ SIDED = (("AO", "sligmove/2", "RFSNDFX", (60, 60), False), ("AO", "sligmove/1", 
          ("AE", "scrab/6", "SCRVAULT", (40, 40), False, -511), ("AE", "scrab/6", "SVENDER", (20, 20), True, -511),
          ("AE", "scrab/8", "SVENDER", (110, 110), False, -1600), ("AE", "scrab/8", "SCRVAULT", (55, 55), True, -1600),
          ("AE", "scrab/0", "SCRVAULT", (55, 55), False), ("AE", "scrab/0", "SVENDER", (27, 27), True),
+         ("AE", "scrab/4", "SCRVAULT", (60, 60), False, -127), ("AE", "scrab/4", "SVENDER", (30, 30), True, -127),
          ("AE", "sligspeak/0", "NECRUM", (100, 100), False, 700),
          ("AE", "sligspeak/1", "FEECO", (100, 100), False, 700),
          ("AE", "sligspeak/2", "BAENDER", (100, 100), False, 700),
@@ -127,10 +130,10 @@ SIDED = (("AO", "sligmove/2", "RFSNDFX", (60, 60), False), ("AO", "sligmove/1", 
 # burst's bounce is called by the camera from a side whatever its burst's scale
 FRONT_ALONE = {("AO", "slog/10"), ("AO", "slog/11"), ("AO", "slog/2"), ("AO", "slog/3"), ("AO", "slog/4"),
                ("AO", "paramite/4"), ("AO", "ParticleBurst"), ("AE", "ParticleBurst")}
-# what can be heard that a game's map never asks for: Oddysee's patrol never shrieks, it has no Greeter, and it
-# places no worker in a mood, and Exoddus's bursts throw no meat
-UNASKED = {("AO", "scrab/0"), ("AO", "sligspeak/0"), ("AO", "sligspeak/1"), ("AO", "sligspeak/2"),
-           ("AO", "sligspeak/3"), ("AO", "voice/5"), ("AE", "KillEffect")}
+# what can be heard that a game's map never asks for: Oddysee's patrol never shrieks nor is knocked back, it has
+# no Greeter, and it places no worker in a mood, and Exoddus's bursts throw no meat
+UNASKED = {("AO", "scrab/0"), ("AO", "scrab/4"), ("AO", "move/2"), ("AO", "sligspeak/0"), ("AO", "sligspeak/1"),
+           ("AO", "sligspeak/2"), ("AO", "sligspeak/3"), ("AO", "voice/5"), ("AE", "KillEffect")}
 # askings of what ticks made for an object at half scale, and whether each game's call lowers them
 HALVED = ((("AE", "MenuNavigation", "BWENDER", 0), True), (("AE", "RedTick", "BAENDER", 35), True),
           (("AO", "MenuNavigation", "E2SNDFX", 0), True), (("AO", "RedTick", "RFSNDFX", 35), False),

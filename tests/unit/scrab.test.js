@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { resolveRecord } from "../../public/js/engine/motion.js";
+import { resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
 import { filedBy, firstWords } from "../../public/js/rules/spritekit.js";
 import { PATROL_ANIMS, cries, tlv, trail, walker, world } from "./creatures.js";
 
@@ -266,8 +266,35 @@ test("patrol: an Oddysee scrab steps on the update a wall stops its stride on, i
   assert.deepEqual([named(ran, 9), named(ran, 10)], ["Run", "Idle"]);
   // an Exoddus run at half scale is knocked back at tick 12, on frame 7
   const run = crier("AE", { chance: 4, half: true, right: 900, wall: 438 });
-  assert.equal(cries(run, filled(40), 13), each([5, 10], "6:23/23@-471h"));
+  assert.equal(cries(run, filled(40), 12), each([5, 10], "6:23/23@-471h"));
   assert.deepEqual([named(run, 11), named(run, 12)], ["Run", "Knockback"]);
+});
+
+test("patrol: an Exoddus scrab knocked back sounds the movement routine's thud on the update that finds its knockback on its first frame, at the one volume it is handed and a pitch rolled between its two ends, and its own hit on its third, at the row's two sides and a pitch rolled over the row's range, and at half scale two thirds of the thud and half the hit, each asking saying so", () => {
+  // dice that differ: a thud takes two of them and a hit one, after a step's three
+  const set = {
+    anims: PATROL_ANIMS,
+    dice: Array.from({ length: 256 }, (_, n) => (n * 37 + 11) & 255),
+  };
+  const knocks = (r, to) => {
+    const out = [];
+    for (let T = 1; T <= to; T++)
+      for (const s of resolveSounds(r, set, T).shots)
+        if (s.tick === T && s.effect !== "scrab/6")
+          out.push(
+            `${T}:${s.effect}:${s.sides?.join("/") ?? s.volume}@${s.pitch}${s.half ? "h" : ""}`,
+          );
+    return out.join(" ");
+  };
+  // a walk knocked back at tick 20, and a run in the background at tick 12
+  assert.equal(
+    knocks(crier("AE", { spawn: 412, right: 900, wall: 468 }), 30),
+    "21:move/2:80@254 23:scrab/4:60/60@35",
+  );
+  assert.equal(
+    knocks(crier("AE", { chance: 4, half: true, right: 900, wall: 438 }), 20),
+    "13:move/2:53@-273h 15:scrab/4:30/30@-76h",
+  );
 });
 
 test("patrol: an Exoddus scrab sounds its howl and its shriek once each, on the update of the two its frame stands that finds the frame count odd", () => {

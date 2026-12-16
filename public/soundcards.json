@@ -24130,8 +24130,12 @@
     },
     {
      "id": "lands-from-a-fall",
-     "label": "Lands from a fall",
+     "label": "Knocked back",
      "group": "Moving",
+     "record": {
+      "scale": 0
+     },
+     "map": true,
      "calls": [
       {
        "call": "081a950e5aa4@84",
@@ -24162,6 +24166,49 @@
         -127,
         127
        ]
+      }
+     ]
+    },
+    {
+     "id": "lands-from-a-fall-in-the-background",
+     "label": "Knocked back in the background",
+     "group": "Moving",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "081a950e5aa4@84",
+       "routine": "move",
+       "word": 6,
+       "given": {
+        "volume": 80,
+        "pitch": 400
+       },
+       "effect": "move/2",
+       "volume": 53,
+       "pitch": [
+        400,
+        1
+       ],
+       "half": true
+      },
+      {
+       "call": "081a950e5aa4@124",
+       "routine": "scrab",
+       "word": 4,
+       "given": {
+        "pitch": 32767
+       },
+       "effect": "scrab/4",
+       "left": 30,
+       "right": 30,
+       "pitch": [
+        -127,
+        127
+       ],
+       "half": true
       }
      ]
     },

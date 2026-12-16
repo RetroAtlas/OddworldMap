@@ -153,6 +153,19 @@ const step = (game, side, half) =>
 const howl = (game, side, half) =>
   cried(game, 8, { pitch: [-1600, -900] }, side, [-1600, -900], half);
 const shriek = (side, half) => cried("AE", 0, { pitch: 32767 }, side, 0, half);
+const hit = (side, half) => cried("AE", 4, { pitch: 32767 }, side, [-127, 127], half);
+// the thud a knockback opens on, at the one volume the movement routine hands the player
+const thud = (volume, half) => ({
+  game: "AE",
+  object: "Scrab",
+  routine: "move",
+  word: 6,
+  given: { volume: 80, pitch: 400 },
+  effect: "move/2",
+  volume,
+  pitch: [400, 1],
+  ...(half && { half }),
+});
 SOUNDS.scrab = {
   "AO step": step("AO", [40, 50]),
   "AO step behind": step("AO", [20, 25], true),
@@ -164,6 +177,10 @@ SOUNDS.scrab = {
   "AE howl behind": howl("AE", 55, true),
   "AE shriek": shriek(55),
   "AE shriek behind": shriek(27, true),
+  "AE thud": thud(80),
+  "AE thud behind": thud(53, true),
+  "AE hit": hit(60),
+  "AE hit behind": hit(30, true),
 };
 // a volume the call hands the routine as a roll is rolled here, and halved as the routine halves it
 function cry(st, what) {
@@ -416,8 +433,10 @@ const SCRAB_MOTIONS = {
     followMe(st, true);
     scrabTryMoveOrStand(st);
   },
-  Scrab_Knockback(st, last) {
+  Scrab_Knockback(st, last, frame) {
     scrabMove(st);
+    if (frame === 0) cry(st, "thud");
+    else if (frame === 2) cry(st, "hit");
     if (last && st.cur === "Scrab_Knockback") scrabToStand(st);
   },
   Scrab_Turn(st, last, frame) {
