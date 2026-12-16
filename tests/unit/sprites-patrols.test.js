@@ -26,7 +26,7 @@ test("pinned patrols: a slig with two bounds of a side in reach takes the last, 
   assert.ok(hi - lo > 80, `and does pace: ${lo}..${hi}`);
 });
 
-test("pinned patrols: an Oddysee slig reads zero for a side without a bound and the decomp's hack values for none, an Exoddus one short of a side stands", () => {
+test("pinned patrols: a slig reads zero for a side of its zone no bound gives it, and an Oddysee one no bound matches at all the decomp's hack values", () => {
   const oneSided = recordAt("AO", "R2", 4, "Slig", 2639, 655);
   assert.deepEqual(oneSided.cycle.p.zone, { x: 2605, w: 0 });
   // at an edge whichever way it faces, it turns where it stands
@@ -35,26 +35,37 @@ test("pinned patrols: an Oddysee slig reads zero for a side without a bound and 
   for (let t = 0; t <= PATROL_MINUTE; t++) facings.add(resolveRecord(oneSided, sheets.AO, t).flip);
   assert.equal(facings.size, 2);
   assert.deepEqual(recordAt("AO", "D1", 8, "Slig", 4649, 311).cycle.p.zone, { x: 12809, w: 6405 });
-  // the side Exoddus never sets is memory nobody can read, so neither walks
-  assert.equal(recordAt("AE", "MI", 2, "Slig", 1800, 840).cycle, null);
-  assert.equal(recordAt("AE", "BR", 1, "Slig", 1615, 340).cycle, null);
+  // Exoddus's with none, with a left bound alone and with a right alone
+  assert.deepEqual(recordAt("AE", "MI", 2, "Slig", 1800, 840).cycle.p.zone, { x: 0, w: 0 });
+  assert.deepEqual(recordAt("AE", "BR", 1, "Slig", 1615, 340).cycle.p.zone, { x: 1550, w: 0 });
+  assert.deepEqual(recordAt("AE", "MI", 2, "Slig", 775, 860).cycle.p.zone, { x: 0, w: 1835 });
 });
 
-test("pinned patrols: Scrabania's slig with no bound turns about where it stands whatever its zone holds, a stopper within its reach either way", () => {
-  const r = recordAt("AO", "D1", 8, "Slig", 4649, 311);
-  // the console leaves the zone as its memory was, so every reading of it is tried: none, the
+test("pinned patrols: a slig short of a bound that stoppers hold either way turns about where it stands whatever its zone holds", () => {
+  // the console leaves a missed side as its memory was, so every reading of it is tried: none, the
   // decomp's, one that is all edge and one too wide to meet
-  for (const zone of [
-    { x: 0, w: 0 },
-    { x: 12809, w: 6405 },
-    { x: 32767, w: -32768 },
-    { x: -32768, w: 32767 },
+  for (const [game, level, path, x, y, given] of [
+    ["AO", "D1", 8, 4649, 311, {}],
+    ["AE", "MI", 2, 775, 860, { w: 1835 }],
+    ["AE", "BA", 1, 1950, 680, {}],
+    ["AE", "BR", 17, 575, 700, {}],
   ]) {
-    const placed = { ...r, cycle: { ...r.cycle, p: { ...r.cycle.p, zone } } };
-    assert.deepEqual(xSpan(placed, sheets.AO), [r.x, r.x], JSON.stringify(zone));
-    const facings = new Set();
-    for (let t = 0; t <= PATROL_MINUTE; t++) facings.add(resolveRecord(placed, sheets.AO, t).flip);
-    assert.equal(facings.size, 2, JSON.stringify(zone));
+    const r = recordAt(game, level, path, "Slig", x, y);
+    for (const missed of [
+      { x: 0, w: 0 },
+      { x: 12809, w: 6405 },
+      { x: 32767, w: -32768 },
+      { x: -32768, w: 32767 },
+    ]) {
+      const zone = { ...missed, ...given };
+      const placed = { ...r, cycle: { ...r.cycle, p: { ...r.cycle.p, zone } } };
+      const at = `${game} ${level} ${path} ${JSON.stringify(zone)}`;
+      assert.deepEqual(xSpan(placed, sheets[game]), [r.x, r.x], at);
+      const facings = new Set();
+      for (let t = 0; t <= PATROL_MINUTE; t++)
+        facings.add(resolveRecord(placed, sheets[game], t).flip);
+      assert.equal(facings.size, 2, at);
+    }
   }
 });
 
@@ -144,7 +155,7 @@ test("pinned patrols: a slam door a fresh game's switches hold shut stands in it
       paths++;
       stood += added;
     }
-  assert.deepEqual([paths, stood], [62, 360]);
+  assert.deepEqual([paths, stood], [63, 364]);
 });
 
 test("pinned patrols: a walker's world names the cell of the camera that builds it and how wide its path is", () => {

@@ -3,6 +3,12 @@
   {
    "date": "2026-12-16",
    "tag": "fixed",
+   "title": "Exoddus's Sligs with no beat marked out no longer stand still",
+   "detail": "Seventeen of Exoddus's Sligs are set to patrol with no pair of bound markers that matches them, in Necrum Mines, the Slig Barracks, Bonewerkz and SoulStorm Brewery, and the map stood them still. The game never does: it walks such a Slig by whatever its memory happens to hold where the beat should be. With \"Patrols\" on they now move as the game moves one whose memory holds nothing there. Twelve turn about, where they stand or a few steps to their left, three of them held by stoppers whatever the memory holds; five in Bonewerkz come up against a wall and stand at it, reloading their guns, which makes no sound on the map yet."
+  },
+  {
+   "date": "2026-12-16",
+   "tag": "fixed",
    "title": "Scrabs walk their beats as on the PlayStation",
    "detail": "With \"Patrols\" on, a Scrab stands on the game's grid each time it stops, and is set on it again on the frames of its walk and its run that the PlayStation game sets it on. So it stops and turns where the game's code has it. An Exoddus Scrab looks a grid and a half ahead for a wall, and one that still runs into a wall is thrown back off it, where the map had it stand there. Four of Mudanchee Vault's Scrabs are thrown back so, among them one in the background that had run off the end of its floor and now keeps its beat. An Oddysee Scrab whose beat spans two screens walks a few steps past its screen's edge and is put just inside the next on the frames the game moves it."
   },
