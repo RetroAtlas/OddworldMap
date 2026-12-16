@@ -137,6 +137,15 @@ test("tlvAt: the first object of the name whose rectangle meets the probe, edges
   assert.equal(tlvAt(tlvs, 20, 5, 30, 10, "T"), tlvs[0], "touching at a corner counts");
   assert.equal(tlvAt(tlvs, 21, 5, 30, 10, "T"), null);
   assert.equal(tlvAt(tlvs, 20, 5, 30, 10, "U"), null);
+  // the probe's ends are cut to whole units, toward zero
+  assert.equal(tlvAt(tlvs, 20.9, 5, 30, 10, "T"), tlvs[0]);
+  assert.equal(tlvAt(tlvs, 0, 0, 9.9, 15, "T"), null);
+  assert.equal(tlvAt(tlvs, 15, 20.9, 15, 30, "T"), tlvs[0]);
+  assert.equal(tlvAt(tlvs, 15, 0, 15, 9.9, "T"), null);
+  assert.equal(tlvAt(tlvs, 30, 5, 20.9, 10, "T"), tlvs[0]);
+  assert.equal(tlvAt(tlvs, 15, 30, 15, 20.9, "T"), tlvs[0]);
+  const edge = [{ name: "T", x1: 0, y1: 0, x2: 5, y2: 5 }];
+  assert.equal(tlvAt(edge, -0.9, -0.9, -0.5, -0.5, "T"), edge[0]);
 });
 
 // the slope's end with a line nine units on, one eight units on, and a wall down from that one's end

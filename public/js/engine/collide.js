@@ -253,12 +253,13 @@ export function boundingRect(frame, x, y, scale, flip) {
 export const rectsMeet = (a, b) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
 
 // TLV_Get_At: the first object of the name whose rectangle meets the probe
-// rectangle, edges inclusive
+// rectangle, edges inclusive, the probe's ends cut to whole units
 export function tlvAt(tlvs, x1, y1, x2, y2, name) {
-  const minX = Math.min(x1, x2),
-    maxX = Math.max(x1, x2),
-    minY = Math.min(y1, y2),
-    maxY = Math.max(y1, y2);
+  const [ax, ay, bx, by] = [x1, y1, x2, y2].map(Math.trunc);
+  const minX = Math.min(ax, bx),
+    maxX = Math.max(ax, bx),
+    minY = Math.min(ay, by),
+    maxY = Math.max(ay, by);
   for (const t of tlvs)
     if (t.name === name && minX <= t.x2 && maxX >= t.x1 && maxY >= t.y1 && minY <= t.y2) return t;
   return null;

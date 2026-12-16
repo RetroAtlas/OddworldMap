@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-16",
+   "tag": "fixed",
+   "title": "Creatures on patrol meet their bounds on the game's tick",
+   "detail": "With \"Patrols\" on, a Scrab, a Slig, a Fleech or a Greeter turns at a bound or a stopper on the update the PlayStation turns it. The game looks for one from the whole units of where the creature stands, and the map looked from the fractions too, so a creature could turn a frame late."
+  },
+  {
+   "date": "2026-12-16",
    "tag": "new",
    "title": "Slogs bark and growl at their posts",
    "detail": "With \"Sound effects\" on in Settings, an awake Slog can be heard as it fidgets. It barks as it lifts its head, now and then growls as the head comes back down, and growls once more a while after a bark, as in the game. Both games' Slogs do, and Exoddus's in the background bark and growl at a higher pitch, as the game voices them. Listen outside Scrabania's temple, where two Slogs share a screen, in the Bonewerkz's Annex 8, where two of three stand in the background, or in SoulStorm Brewery's Zulag 7. A Slog's scratching and its panting stay silent."
