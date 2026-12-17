@@ -31,6 +31,7 @@ export const SETTINGS_DEFAULTS = {
   animate: true,
   labelScenery: false,
   sound: false,
+  reverb: true,
   get reduceMotion() {
     return systemMotion()?.matches ?? false;
   },

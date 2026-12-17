@@ -143,6 +143,9 @@ export function initSettings() {
   bind("sSound", "sound", () =>
     window.dispatchEvent(new CustomEvent("settings-changed", { detail: { key: "sound" } })),
   );
+  bind("sReverb", "reverb", () =>
+    window.dispatchEvent(new CustomEvent("settings-changed", { detail: { key: "reverb" } })),
+  );
   // the library opens in this dialog's place, and closing it returns to the gear
   $("sLibrary").onclick = () =>
     window.dispatchEvent(

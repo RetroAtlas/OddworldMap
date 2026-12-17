@@ -79,9 +79,11 @@ function page() {
 
 const still = () => quietPass(audio(), passed, new Map());
 
-// the maker of a reverb's network once the page's context holds its worklet, asked of the context a
-// pass first finds running and again after a retry where it did not come
+// the maker of a reverb's network while the setting asks for the reverb, once the page's context
+// holds its worklet, asked of the context a pass first finds running and again after a retry where
+// it did not come
 function reverb() {
+  if (!getSettings().reverb) return null;
   if (wired === null) {
     wired = undefined;
     worklets().then((held) => {

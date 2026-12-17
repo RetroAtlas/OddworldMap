@@ -141,6 +141,27 @@ test("the setting switched off lets the map's reverb go", async ({ page }) => {
   await expect.poll(() => sending(page), POLL).toEqual({ made: 1, share: 0, live: 0 });
 });
 
+test("a visit that kept Reverb off makes the map no reverb, and the switch makes one", async ({
+  page,
+}) => {
+  await atHint(page, { reverb: false });
+  await woken(page);
+  await ticksOn(page, 5);
+  expect(await sending(page)).toEqual({ made: 0, share: 0, live: 0 });
+  await page.evaluate(() => document.getElementById("sReverb").click());
+  await expect.poll(() => sending(page), POLL).toEqual({ made: 1, share: 1, live: 1 });
+});
+
+test("Reverb switched off lets the map's reverb go and its voices sound on", async ({ page }) => {
+  await atHint(page);
+  await woken(page);
+  await expect.poll(() => sending(page), POLL).toMatchObject({ live: 1 });
+  await page.evaluate(() => document.getElementById("sReverb").click());
+  await expect.poll(() => sending(page), POLL).toEqual({ made: 1, share: 0, live: 0 });
+  const before = await started(page);
+  await expect.poll(() => started(page), POLL).toBeGreaterThan(before);
+});
+
 test("a map whose reverb's worklet did not come sounds dry, and through its reverb once the setting is switched on again", async ({
   page,
 }) => {

@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-17",
+   "tag": "new",
+   "title": "A switch for the reverb",
+   "detail": "Settings has a second switch under Sound, \"Reverb\", on until you turn it off. With it on, the map's sounds and a card's ring in the PlayStation's reverb, as deep as the game sets it for the level; with it off every sound plays dry, as its sample is on the disc."
+  },
+  {
+   "date": "2026-12-17",
    "tag": "improved",
    "title": "The map's sounds ring in each level's reverb",
    "detail": "With \"Sound effects\" on in Settings, what the objects sound is heard through the PlayStation's reverb, set as deep as the game sets it for the level you are looking at, as a card's press already was. A step, a snore or a bark now rings on for a moment after it. Every sound the map plays in Exoddus goes through it. In Oddysee the game sends its sounds to it in Rupture Farms and its Board Room, Monsaic Lines, the two temples and the escapes from them. In the Stock Yards, Paramonia and Scrabania it sends only the hint flies' hum and a motion detector's blip, so the rest there stays as dry as the game has it. Until now the map's own sounds were all dry."

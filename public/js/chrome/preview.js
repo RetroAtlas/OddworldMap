@@ -4,6 +4,7 @@
 
 import { REVERB_WAIT_MS } from "../config.js";
 import { refreshSounds } from "../data/data.js";
+import { getSettings } from "../data/settings.js";
 import { DORMANT } from "../engine/reverb.js";
 import { HERTZ } from "../engine/spu.js";
 import { buffer, pressPlayer, ready, worklets } from "../ui/audio.js";
@@ -34,13 +35,16 @@ function drawn(voice, bytes) {
   return buffer(samples, HERTZ);
 }
 
+// the network a press is heard through, none while the setting asks for no reverb
+const reverb = (context, heard) => (getSettings().reverb ? network(context, heard) : null);
+
 export function initPreview() {
   const player = pressPlayer({
     ready,
     worklets,
     bodies,
     drawn,
-    reverb: network,
+    reverb,
     voicesOf,
     session: navigator.audioSession ?? null,
     online: () => navigator.onLine !== false,
@@ -55,6 +59,11 @@ export function initPreview() {
     e.preventDefault();
     player.heard(e.detail);
   });
+  // the reverb switched off lets go of a press with its echo
+  window.addEventListener(
+    "settings-changed",
+    (e) => e.detail.key === "reverb" && !getSettings().reverb && player.hush(),
+  );
   document.addEventListener("visibilitychange", () => document.hidden && player.hush());
   window.addEventListener("pagehide", player.hush);
 }

@@ -44,13 +44,13 @@ async function recording(page) {
   });
 }
 
-// the hint fly's card open in the Free-Fire Zone with its Sounds, Sound effects off, and
-// the page's audio module in reach
-async function card(page) {
-  await page.addInitScript(() => {
-    localStorage.setItem("owm:settings", JSON.stringify({ sound: false }));
+// the hint fly's card open in the Free-Fire Zone with its Sounds, Sound effects off beside the
+// settings a visit kept, and the page's audio module in reach
+async function card(page, kept = {}) {
+  await page.addInitScript((kept) => {
+    localStorage.setItem("owm:settings", JSON.stringify({ sound: false, ...kept }));
     localStorage.setItem("owm:folds", JSON.stringify({ sounds: true }));
-  });
+  }, kept);
   await page.goto("/#AO/E1/1");
   await settle(page, ZONE);
   await page.evaluate(async () => {
@@ -73,9 +73,9 @@ const reverbed = (page) =>
   }));
 
 // the circling hum pressed on its card, its body one that holds its voice sounding
-async function humming(page) {
+async function humming(page, kept) {
   await page.route(`**${HUM}`, (route) => route.fulfill({ body: LONG }));
-  await card(page);
+  await card(page, kept);
   await sound(page, CIRCLING).click();
   await expect.poll(async () => (await preview(page)).sounding, POLL).toBe(1);
 }
@@ -217,6 +217,36 @@ test("closing a card's Sounds once its press has played out cuts the press's ech
   await spelled(page);
   await page.locator(".tc-sounds > summary").click();
   await expect(page.locator(".tc-sounds")).toHaveJSProperty("open", false);
+  await expect.poll(() => reverbs(page), POLL).toEqual({ made: 1, share: 0, live: 0 });
+});
+
+test("a press with Reverb off asks for no network and is heard dry", async ({ page }) => {
+  await recording(page);
+  await sharing(page, 1);
+  await humming(page, { reverb: false });
+  const { sent, networks } = await reverbed(page);
+  expect(sent).toEqual({ made: 0, share: 0, live: 0 });
+  expect(networks).toEqual([]);
+});
+
+test("another setting's switch with Reverb off, and Reverb switched on, leave a press in hand playing", async ({
+  page,
+}) => {
+  await humming(page, { reverb: false });
+  for (const id of ["sFullNames", "sReverb"]) {
+    const was = await page.evaluate((id) => document.getElementById(id).checked, id);
+    await page.evaluate((id) => document.getElementById(id).click(), id);
+    expect(await page.evaluate((id) => document.getElementById(id).checked, id)).toBe(!was);
+    expect((await preview(page)).sounding).toBe(1);
+  }
+});
+
+test("Reverb switched off lets go of a press and cuts its reverb", async ({ page }) => {
+  await sharing(page, 1);
+  await humming(page);
+  await expect.poll(() => reverbs(page), POLL).toMatchObject({ made: 1, live: 1 });
+  await page.evaluate(() => document.getElementById("sReverb").click());
+  await expect.poll(async () => (await preview(page)).sounding, POLL).toBe(0);
   await expect.poll(() => reverbs(page), POLL).toEqual({ made: 1, share: 0, live: 0 });
 });
 
