@@ -85,6 +85,22 @@ test("pinned patrols: a stacked slig walks from its own place, its stack offset 
   assert.deepEqual([lo, Math.round(hi)], [1361, 1461]);
 });
 
+test("pinned patrols: the four Fleeches of a screen of Mudanchee Vault that go to sleep lie down as their anger runs out, 88 updates in, through the five frames their sheet holds eight updates each, and sleep 33 updates on", () => {
+  for (const [x, y] of [
+    [1575, 440],
+    [1597, 440],
+    [1623, 440],
+    [1551, 440],
+  ]) {
+    const r = recordAt("AE", "SV", 1, "Fleech", x, y);
+    assert.deepEqual(
+      [87, 88, 120, 121].map((t) => resolveRecord(r, sheets.AE, t).name),
+      ["Fleech_Idle", "Fleech_Unused", "Fleech_Unused", "Fleech_Sleeping"],
+      `the one placed at ${x}`,
+    );
+  }
+});
+
 test("pinned patrols: Bonewerkz's Glukkons turn a grid short of their slam door and still pace nine thousand ticks on", () => {
   for (const [path, y] of [
     [9, 460],

@@ -122,7 +122,6 @@ const SHIPPED_AHEAD = {
     "Fleech_Fall", // a fleech dropping off its floor
     "Fleech_Land",
     "Fleech_DeathByFalling",
-    "Fleech_Unused", // a fleech lying down to sleep
     "Lever_Pull_Left", // a lever an angry worker pulls
     "Lever_Pull_Release_Left",
     "Lever_Pull_Release_Right",

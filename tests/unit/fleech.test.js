@@ -3,29 +3,8 @@ import assert from "node:assert/strict";
 import { resolveRecord } from "../../public/js/engine/motion.js";
 import { PATROL_ANIMS, anim, cries, tlv, walker, world } from "./creatures.js";
 
-test("patrol: a sleepy fleech's anger counts down from its field, and it dozes off once it is spent", () => {
-  const floor = [[0, 100, 1000, 100, 0]];
-  const w = world("AE", floor, [], { x: 500, y: 90 });
-  const anims = { ...PATROL_ANIMS, Fleech_Sleeping: anim(9, 4, true) };
-  const set = { anims, dice: new Array(256).fill(7) };
-  // anger starts at 2 + (increaser - 2) / 2 and drops one every 32 ticks; at 1 the fleech sleeps
-  const dozes = (increaser) => {
-    const r = walker(
-      "Fleech_Idle",
-      "fleech",
-      { goesToSleep: true, increaser, range: 0 },
-      w,
-      500,
-      100,
-    );
-    for (let t = 1; t < 600; t++) if (resolveRecord(r, set, t).name === "Fleech_Sleeping") return t;
-    return null;
-  };
-  assert.equal(dozes(4), 56);
-  assert.equal(dozes(8), 120);
-});
-
-// a fleech on its grid, on a floor to as far as is given with a wall where one is, or on the lines given
+// a fleech on its grid, on a floor to as far as is given with a wall where one is, or on the lines
+// given, one that goes to sleep with the anger its increaser leaves it
 const crawler = ({
   range = 0,
   half = false,
@@ -35,11 +14,12 @@ const crawler = ({
   lines,
   links = null,
   objects = [],
+  increaser = 0,
 } = {}) => {
   const x = half ? 511 : 512;
   const laid = lines ?? [[0, 100, floor, 100, half ? 4 : 0]];
   if (wall) laid.push([wall, 40, wall, 100, half ? 5 : 1]);
-  const p = { goesToSleep: false, increaser: 4, range };
+  const p = { goesToSleep: increaser > 0, increaser: increaser || 4, range };
   return walker(
     "Fleech_Idle",
     "fleech",
@@ -51,7 +31,12 @@ const crawler = ({
   );
 };
 // sevens, which start no turn and no cry, but for the dice given by their places
-const sevens = (at = {}, anims = PATROL_ANIMS) => ({
+const ANIMS = {
+  ...PATROL_ANIMS,
+  Fleech_Unused: anim(5, 8, true),
+  Fleech_Sleeping: anim(8, 4, true),
+};
+const sevens = (at = {}, anims = ANIMS) => ({
   anims,
   dice: Object.assign(new Array(256).fill(7), at),
 });
@@ -110,7 +95,7 @@ test("patrol: a fleech crawls for a target a whole number of units off, the byte
   );
   // frames that stand two updates each: the last frame's second update finds it on a target fifty
   // units off, a byte of 43 over a room of 300, and it stands on its grid on the first alone
-  const held = { ...PATROL_ANIMS, Fleech_Crawl: anim(7, 2, true) };
+  const held = { ...ANIMS, Fleech_Crawl: anim(7, 2, true) };
   assert.equal(
     walk(crawler({ range: 300 }), 30, aimed(43, held)),
     "1:Idle@512> 4:Crawl@512> 18:StopMidCrawlCycle@564.229202> 25:Idle@562>",
@@ -175,7 +160,7 @@ test("patrol: a fleech set to crawl asks over the grid ahead of it, from its own
 test("patrol: an awake fleech turns about, cries and crawls, a turn begun on its idle's last frame over at once, and facing away past its range crawls a grid further at a time", () => {
   const dice = Array.from({ length: 256 }, (_, i) => (i * 97 + 13) & 255);
   assert.equal(
-    walk(crawler({ range: 75 }), 150, { anims: PATROL_ANIMS, dice }),
+    walk(crawler({ range: 75 }), 150, { anims: ANIMS, dice }),
     "1:Idle@512> 11:Knockback@512> 12:Idle@512< 17:Crawl@512< 24:StopMidCrawlCycle@487< " +
       "31:Idle@487< 41:PatrolCry@487< 48:Idle@487< 53:Crawl@487< 74:StopMidCrawlCycle@412< " +
       "81:Idle@412< 103:PatrolCry@412< 110:Idle@412< 115:Crawl@412< 122:StopMidCrawlCycle@387< " +
@@ -218,4 +203,32 @@ test("patrol: a fleech cries on every update that finds its cry on frame 0, the 
   assert.equal(started(11), "11:0:30/30@-117 12:0:30/30@-107 13:0:30/30@-97");
   assert.equal(started(10), "");
   assert.equal(started(5, true), "6:0:20/20@-117h 7:0:20/20@-107h");
+});
+
+test("patrol: a fleech that goes to sleep lies down once its anger, one more than half its increaser, is under two, a count taken down on every 32nd frame, through an animation of five frames that stand eight updates, and sleeps on the update that finds it on the last: at once where it is built with no anger to spend, after a cry or a turn it is in, and off the last frame of a crawl, from its grid", () => {
+  assert.equal(
+    walk(crawler({ increaser: 4 }), 160, sevens()),
+    "1:Idle@512> 56:Unused@512> 89:Sleeping@512>",
+  );
+  assert.equal(
+    walk(crawler({ increaser: 8 }), 200, sevens()),
+    "1:Idle@512> 120:Unused@512> 153:Sleeping@512>",
+  );
+  assert.equal(
+    walk(crawler({ increaser: 3 }), 80, sevens()),
+    "1:Idle@512> 2:Unused@512> 35:Sleeping@512>",
+  );
+  // a cry begun at tick 54, and a turn the update that would lie it down begins
+  assert.equal(
+    walk(crawler({ increaser: 4 }), 160, sevens({ 106: 64 })),
+    "1:Idle@512> 54:PatrolCry@512> 61:Idle@512> 62:Unused@512> 95:Sleeping@512>",
+  );
+  assert.equal(
+    walk(crawler({ increaser: 4 }), 160, sevens({ 109: 32 })),
+    "1:Idle@512> 56:Knockback@512> 57:Idle@512< 58:Unused@512< 91:Sleeping@512<",
+  );
+  assert.equal(
+    walk(crawler({ increaser: 4, range: 300 }), 160),
+    "1:Idle@512> 4:Crawl@512> 60:Unused@712> 93:Sleeping@712>",
+  );
 });

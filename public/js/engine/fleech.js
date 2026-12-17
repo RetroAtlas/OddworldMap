@@ -41,6 +41,9 @@ function fleechBarred(st) {
   return slamDoorBlocks(st, st.x, st.y, to, st.y);
 }
 
+// the motion a Fleech lies down to sleep through, named as the decomp names its animation
+const LIES_DOWN = "Fleech_Unused";
+
 function fleechToIdle(st) {
   followMe(st, true);
   st.velx = 0;
@@ -98,6 +101,13 @@ BRAINS.fleech = (st, now) => {
       st.centre = st.x;
       st.sub = st.anger > 2 || !p.goesToSleep ? 4 : 3;
       return;
+    case 3:
+      if (st.cur === "Fleech_Idle") st.next = LIES_DOWN;
+      if (st.cur !== LIES_DOWN) return;
+      st.anger = 0;
+      st.next = "Fleech_Sleeping";
+      st.sub = 1;
+      return;
     case 4: {
       if (now % 32 === 0 && st.anger > 0) st.anger--;
       if (own() % 32 === 0 && st.cur === "Fleech_Idle") {
@@ -125,8 +135,8 @@ BRAINS.fleech = (st, now) => {
         if (own() % 64 === 0 && st.cur === "Fleech_Idle") st.cur = "Fleech_PatrolCry";
       } else {
         st.anger = 0;
-        st.next = "Fleech_Sleeping";
-        st.sub = 1;
+        st.next = LIES_DOWN;
+        st.sub = 3;
       }
       return;
     }
@@ -143,6 +153,12 @@ Object.assign(MOTIONS, {
       else st.cur = "Fleech_Crawl";
       st.next = null;
     } else if (st.next !== null) {
+      st.cur = st.next;
+      st.next = null;
+    }
+  },
+  [LIES_DOWN](st, last) {
+    if (st.next !== null && last) {
       st.cur = st.next;
       st.next = null;
     }

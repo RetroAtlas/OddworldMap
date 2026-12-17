@@ -3,6 +3,12 @@
   {
    "date": "2026-12-17",
    "tag": "fixed",
+   "title": "Fleeches lie down before they sleep",
+   "detail": "With \"Patrols\" on, four Fleeches on a screen of Mudanchee Vault tire of their beat three seconds in and go to sleep. Each now stretches and lies down first, a second's worth, as in the PlayStation game, where the map had dropped it asleep at once."
+  },
+  {
+   "date": "2026-12-17",
+   "tag": "fixed",
    "title": "Fleeches crawl their beats as on the PlayStation",
    "detail": "With \"Patrols\" on, an Exoddus Fleech stands on the game's grid each time it comes to rest and as each loop of its crawl ends, so a loop carries it one grid. It crawls to a spot a whole number of units off, as the PlayStation game has it. One that comes to the end of its floor turns about, where the map had left it standing there. Before it sets off it looks over the whole grid ahead for a stopper or a shut slam door, where the map had looked at one point. What a Fleech does off its floor is still left out. The game has one that comes under a hoist climb it, as 21 of the 90 on patrol would, most within ten seconds, and drops the nine it places in the air."
   },
