@@ -385,13 +385,15 @@ function settled(row, reads) {
   return out;
 }
 // whether a statement of a sequence's player is a row's call: its sequence, either of the two the bomb
-// takes in turn, the times it plays, its two sides, each a number of the row's or the ends of a roll
-// the row works both out of, and its dice
+// takes in turn, the times it plays, whether it starts one still playing over where the statement
+// says, its two sides, each a number of the row's or the ends of a roll the row works both out of,
+// and its dice
 function sequenced(s, row, untold) {
   const name = soundId(s.effect)?.name;
   const turned = TURNS[s.game]?.[`${row.function}@${row.at}`] ?? [];
   if (!oneOf(row.sequence).includes(name) && !turned.includes(name)) return false;
   if (!says(row.repeat, s.repeat)) return false;
+  if (s.restart !== undefined && !says(row.restart, s.restart)) return false;
   const sided = row.routine === "seqsides";
   const side = (what) => says(row[what], s[what]) || isDeepStrictEqual(rolled(row[what]), s[what]);
   if (sided && !(side("left") && side("right"))) return false;

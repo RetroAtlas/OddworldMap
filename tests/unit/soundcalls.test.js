@@ -49,7 +49,7 @@ const stated = (g) =>
       .map(([name, s]) => ({ by, name, ...s })),
   );
 
-test("soundcalls: a statement names a game's record, a routine and an effect by its id, and gives numbers and rolls' ends, a main table's call's volume left to its brain by the key alone, or of an effect a byte picks the values a byte picks its pitch among, or of a call by the camera the sides a byte picks among, or of a class's call the field of its record that holds its pitch or the words a byte picks among with their rows, a call of the movement routine's the row its word plays", () => {
+test("soundcalls: a statement names a game's record, a routine and an effect by its id, and gives numbers and rolls' ends, a main table's call's volume left to its brain by the key alone, or of an effect a byte picks the values a byte picks its pitch among, or of a call by the camera the sides a byte picks among, or of a class's call the field of its record that holds its pitch or the words a byte picks among with their rows, a call of the movement routine's the row its word plays, or of a sequence's player a sequence the census names, the times it plays and whether one still playing is started over", () => {
   const ends = (v) => Array.isArray(v) && v.length === 2 && v.every(Number.isInteger);
   const given = (v) => v === undefined || Number.isInteger(v) || ends(v);
   const several = (v) =>
@@ -84,12 +84,21 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
       const { game, object, routine, effect, before = [], volume, pitch, half = true, ...all } = s;
       const { picked, direction, ...more } = all;
       const { word, left, right, given: handed, reads = {}, ...rest } = more;
-      assert.deepEqual([rest, half], [{}, true], where);
       assert.ok(GAMES.includes(game), where);
       assert.ok(
         data[game].levels.some((l) => l.paths.some((p) => p.tlvs.some((t) => t.name === object))),
         where,
       );
+      // a call of the player of a sequence at its table's volume says nothing else
+      if (routine === "seq") {
+        const said = ["game", "object", "routine", "effect", "repeat", "restart"];
+        assert.deepEqual(Object.keys(s), said, where);
+        const id = soundId(effect);
+        assert.ok(id?.kind === "seq" && id.name in calls[game].sequences, where);
+        assert.ok(Number.isInteger(s.repeat) && s.repeat >= 0 && [0, 1].includes(s.restart), where);
+        continue;
+      }
+      assert.deepEqual([rest, half], [{}, true], where);
       // an effect is a row by its id, or the rows a roll lands among, or of a class's call the rows of
       // the words a byte picks among
       const among = typeof effect !== "string";
@@ -446,11 +455,16 @@ const pitched = (s, to, fields) =>
       : [s.pitch].flat().some(Boolean)
         ? gives(s.pitch, to)
         : to === null;
+// an asking of a sequence's player is its statement's sequence, times and start over, and no more
+const played = ({ effect, repeat, restart }, shot) =>
+  isDeepStrictEqual(shot, { effect, tick: shot.tick, repeat, restart });
 const makes = (s, shot, fields) =>
-  rowsOf(s).includes(shot.effect) &&
-  (s.half ?? false) === (shot.half ?? false) &&
-  loud(s, shot) &&
-  (s.pitch === undefined || pitched(s, shot.pitch, fields));
+  s.repeat !== undefined
+    ? played(s, shot)
+    : rowsOf(s).includes(shot.effect) &&
+      (s.half ?? false) === (shot.half ?? false) &&
+      loud(s, shot) &&
+      (s.pitch === undefined || pitched(s, shot.pitch, fields));
 
 test("soundcalls: every sound a shipped record asks for is one its own statements make", () => {
   for (const g of GAMES)

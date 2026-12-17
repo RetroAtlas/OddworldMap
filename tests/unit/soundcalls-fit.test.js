@@ -682,7 +682,7 @@ test("soundcalls: a call fits a row by the arithmetic it works out at what the s
   );
 });
 
-test("soundcalls: a call of a sequence's player fits a row by its sequence, the times it plays and its sides, one roll's ends its row works both out of among them, by one way's values together, a next screen's loop by its maker and the bomb's by either of the two its count takes in turn, and a row whose dice the census cannot tell where it rolls only its own", () => {
+test("soundcalls: a call of a sequence's player fits a row by its sequence, the times it plays, whether it starts one still playing over where it says and its sides, one roll's ends its row works both out of among them, by one way's values together, a next screen's loop by its maker and the bomb's by either of the two its count takes in turn, and a row whose dice the census cannot tell where it rolls only its own", () => {
   const is = (statement, held, why) => assert.ok(fits(statement, held, {}), why);
   const not = (statement, held, why) => assert.ok(!fits(statement, held, {}), why);
   const scratch = { owners: ["Slog: update"], function: "f", at: 36, linked: ["EXE"] };
@@ -693,6 +693,8 @@ test("soundcalls: a call of a sequence's player fits a row by its sequence, the 
   not({ ...s, repeat: 0, hold: 300 }, scratch, "played for good");
   not({ ...s, object: "Paramite" }, scratch, "another object");
   not({ ...s, routine: "seqsides", left: 55, right: 55 }, scratch, "at two sides");
+  is({ ...s, restart: 1 }, scratch, "started over while it plays, as its row says");
+  not({ ...s, restart: 0 }, scratch, "let be while it plays, where its row starts it over");
   is({ ...s, effect: "seq/WHISTLE2" }, { ...scratch, sequence: ["WHISTLE1", "WHISTLE2"] });
   not({ ...s, effect: "seq/OOPS" }, { ...scratch, sequence: ["WHISTLE1", "WHISTLE2"] });
   const chant = { owners: ["Mudokon: update"], function: "g", at: 8, linked: ["EXE"] };

@@ -183,6 +183,18 @@ test("sound: a pitch stated as the field of its record that holds it is the one 
   );
 });
 
+test("sound: a call of a sequence's player leaves its asking the sequence, the times it is to play and whether one still playing is started over, and rolls nothing", () => {
+  const st = { tick: 9, seed: 4, sounds: [] };
+  const rnd = () => st.seed++;
+  sound(st, rnd, { effect: "seq/BATSQUEK", repeat: 1, restart: 1 });
+  sound(st, rnd, { effect: "seq/PANTING", repeat: 0, restart: 0 });
+  assert.deepEqual(st.sounds, [
+    { effect: "seq/BATSQUEK", tick: 9, repeat: 1, restart: 1 },
+    { effect: "seq/PANTING", tick: 9, repeat: 0, restart: 0 },
+  ]);
+  assert.equal(st.seed, 4);
+});
+
 // a walker's state as the kit reads it: a place on a line of a world made up
 const walking = (game, lines, at, more = {}) => ({
   w: { game, half: false, lines, links: null, cam: 0, width: 4096, ...more.w },

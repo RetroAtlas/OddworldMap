@@ -88,14 +88,17 @@ const stating = (game, type, call) => ({
   ),
 });
 // a card's call as a statement states it: one that leaves its volume to its brain less the volume
-// and the loads the card works it out of
+// and the loads the card works it out of, and one of a sequence's player with what the statement
+// says of a sequence still playing, which no press meets
 const stands = (s, card) =>
   "volume" in s && s.volume === undefined
     ? {
         ...Object.fromEntries(Object.entries(card).filter(([k]) => k !== "reads")),
         volume: undefined,
       }
-    : card;
+    : card.routine === "seq" && s.routine === "seq"
+      ? { ...card, restart: s.restart }
+      : card;
 
 // a page that plays its sounds, the two lasting silences with their lines, and the passing ones
 const PLAYING = {
@@ -251,7 +254,8 @@ test("soundcards.json: an entry is marked as the map's where a brain or a cycle 
     entriesOf(s.game, s.object).some((entry) =>
       entry.calls.some((call) => {
         const card = stands(s, stating(s.game, s.object, call));
-        return isDeepStrictEqual(s.pitch === undefined ? { ...card, pitch: undefined } : card, s);
+        const left = "pitch" in s && s.pitch === undefined;
+        return isDeepStrictEqual(left ? { ...card, pitch: undefined } : card, s);
       }),
     );
   const unoffered = new Set();
