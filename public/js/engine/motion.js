@@ -360,8 +360,8 @@ export function poseAt(r, set, tick, patrolAt = tick) {
     } else if (cy.kind === "pulse") {
       bright = lightLevel(set, tick) / 255;
     } else if (cy.kind === "chime") {
-      x = cy.x + 5 * cos256(4 * tick);
-      y = cy.y + 3 * cos256(3 * tick);
+      x = cy.x - (5 * sine16(4 * tick)) / 65536;
+      y = cy.y - (3 * sine16(3 * tick)) / 65536;
     } else if (cy.kind === "orbit") {
       const a = cy.phase + 4 * tick;
       let rx = cy.rx;

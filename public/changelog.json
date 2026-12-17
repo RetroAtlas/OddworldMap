@@ -3,6 +3,12 @@
   {
    "date": "2026-12-17",
    "tag": "fixed",
+   "title": "The chime lock's ball bobs as on the PlayStation",
+   "detail": "With \"Objects as themselves\" on, the ball that hangs before the bells of an Oddysee chime lock traced another figure than the game's, starting five units to the right of its resting point. It now starts from that point and bobs left and up first, along the figure the PlayStation game draws."
+  },
+  {
+   "date": "2026-12-17",
+   "tag": "fixed",
    "title": "Creatures walk over lifts at rest",
    "detail": "With \"Patrols\" on, a creature's floor ended wherever a lift's platform interrupted it, though both games treat a lift standing at its stop as floor. A Scrab of Mudanchee Vault that turned about on the spot beside its lift now crosses the platform and paces its whole beat, and a Slig of the Slig Barracks that stood at a platform's edge walks on over it."
   },

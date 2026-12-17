@@ -286,9 +286,12 @@ test("cycle: an electric wall flips every eight ticks, the pose it stands in fac
 
 test("poseAt: what a record stands in and where, the frame it has come to left to resolveRecord", () => {
   const chime = cycled("ChimeLock_Ball", { kind: "chime", x: 100, y: 200 });
-  const pose = poseAt(chime, cycleSet, 0),
-    { frame, ...shown } = resolveRecord(chime, cycleSet, 0);
-  assert.deepEqual([pose.name, pose.x, pose.y], ["ChimeLock_Ball", 105, 203]);
+  const pose = poseAt(chime, cycleSet, 48),
+    { frame, ...shown } = resolveRecord(chime, cycleSet, 48);
+  assert.deepEqual(
+    [pose.name, pose.x, pose.y],
+    ["ChimeLock_Ball", 100 + 327675 / 65536, 200 + 4773 / 4096],
+  );
   assert.equal(frame, 0);
   for (const k in shown) assert.deepEqual(pose[k], shown[k], k);
   assert.equal(poseAt({ ...chime, anim: null }, cycleSet, 0), null);
@@ -312,15 +315,15 @@ test("poseAt: a creature on patrol stands where the patrols' own clock has it an
   assert.equal(poseAt(dog, set, 20).moved, false, "one at its post");
 });
 
-test("cycle: the chime lock's ball bobs on two cosines, five wide at four steps a tick and three high at three", () => {
+test("cycle: the chime lock's ball bobs about its point by minus the engine's sine, five wide at four steps a tick and three high at three", () => {
   const r = cycled("ChimeLock_Ball", { kind: "chime", x: 100, y: 200 });
-  const at = (t) => resolveRecord(r, cycleSet, t);
-  assert.equal(at(0).x, 105);
-  assert.equal(at(0).y, 203);
-  assert.ok(Math.abs(at(16).x - 100) < 1e-9, "a quarter turn of the 256-step wheel at tick 16");
-  assert.ok(Math.abs(at(32).x - 95) < 1e-9, "and the far side at 32");
-  assert.ok(Math.abs(at(64).x - 105) < 1e-9, "x round in 64 ticks");
-  assert.ok(Math.abs(at(43).y - 197) < 0.02, "y round in about 85, the far side near 43");
+  const at = (t) => [resolveRecord(r, cycleSet, t).x, resolveRecord(r, cycleSet, t).y];
+  assert.deepEqual(at(0), [100, 200]);
+  assert.deepEqual(at(1), [100 - 32625 / 65536, 200 - 14691 / 65536]);
+  assert.deepEqual(at(16), [100 - 327675 / 65536, 200 - 45753 / 16384], "furthest left at tick 16");
+  assert.deepEqual(at(32), [100, 200 - 68637 / 32768], "over its point again at 32");
+  assert.deepEqual(at(48), [100 + 327675 / 65536, 200 + 4773 / 4096], "and furthest right at 48");
+  assert.deepEqual(at(64), [100, 200 + 196605 / 65536], "x round in 64 ticks, y furthest down");
 });
 
 test("cycle: the portal doves orbit at four angle steps a tick, an Abe portal's ring breathing its width", () => {
