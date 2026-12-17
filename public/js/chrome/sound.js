@@ -11,7 +11,7 @@ import { open } from "../engine/sequencer.js";
 import { HERTZ, decode } from "../engine/spu.js";
 import { bankOf, soundless } from "../model/soundcards.js";
 import { stepped } from "../painter/spritepaint.js";
-import { armAudio, audio, ready } from "../ui/audio.js";
+import { armAudio, audio, ready, worklets } from "../ui/audio.js";
 import { $, cv, embedded } from "../ui/dom.js";
 import { SPEAKER_SVG } from "../ui/icons.js";
 import { asking, bodyBuffer, newMemo, onGrid, quietPass, silence, soundPass } from "./soundmix.js";
@@ -24,6 +24,7 @@ const banks = new Map(); // a bank's file to what the map plays of it: null whil
 const fetched = new Map(); // a body's file to the promise of its bytes, a failed one forgotten
 const bodies = new Map(); // a body's file to its buffer: null while coming, false once failed
 const landing = new Map(); // a body's file to the promise of its buffer
+let wired = null; // whether the page's context holds the reverb's worklet: undefined while it is asked
 
 const wanted = () => getSettings().sound && !embedded;
 
@@ -78,6 +79,18 @@ function page() {
 
 const still = () => quietPass(audio(), passed, new Map());
 
+// the maker of a reverb's network once the page's context holds its worklet, asked of the context a
+// pass first finds running and again after a retry where it did not come
+function reverb() {
+  if (wired === null) {
+    wired = undefined;
+    worklets().then((held) => {
+      wired = held;
+    });
+  }
+  return wired ? network : null;
+}
+
 function pass() {
   if (!wanted()) return;
   const mix = audio();
@@ -92,10 +105,12 @@ function pass() {
     stepped,
     view,
     path: state.path,
+    lvl: state.lvl,
     layout: LAYOUT,
     sounds,
     bank: held,
     buffers: bodies,
+    reverb: reverb(),
   });
 }
 
@@ -207,6 +222,7 @@ function retry() {
   for (const id of Object.keys(indexes)) if (indexes[id] === false) delete indexes[id];
   for (const [file, held] of banks) if (held === false) banks.delete(file);
   for (const [file, held] of bodies) if (held === false) forget(file);
+  if (wired === false) wired = null;
   sync();
 }
 

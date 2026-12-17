@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-17",
+   "tag": "improved",
+   "title": "The map's sounds ring in each level's reverb",
+   "detail": "With \"Sound effects\" on in Settings, what the objects sound is heard through the PlayStation's reverb, set as deep as the game sets it for the level you are looking at, as a card's press already was. A step, a snore or a bark now rings on for a moment after it. Every sound the map plays in Exoddus goes through it. In Oddysee the game sends its sounds to it in Rupture Farms and its Board Room, Monsaic Lines, the two temples and the escapes from them. In the Stock Yards, Paramonia and Scrabania it sends only the hint flies' hum and a motion detector's blip, so the rest there stays as dry as the game has it. Until now the map's own sounds were all dry."
+  },
+  {
+   "date": "2026-12-17",
    "tag": "fixed",
    "title": "Oddysee's Paramites settle onto the grid",
    "detail": "With \"Objects as themselves\" on, a Paramite on patrol in the Paramonian Temple or Paramonia Escape shifts up to twelve units onto the game's grid as its first turn or hiss ends, as on the PlayStation. The game builds it where its record puts it and stands it on the grid only then, and 21 of the 23 shift so. Exoddus's are built on the grid and stay."

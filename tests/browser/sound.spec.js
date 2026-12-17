@@ -44,6 +44,9 @@ async function bare(page) {
     ).result.value;
 }
 
+// the reverbs the effects' bus has made and holds, with its share of them
+const sending = (page) => page.evaluate(() => window.__audio.reverbCounts().effects);
+
 // edit mode entered and left, so that it is entered again with nothing to fetch
 async function armed(page) {
   await page.keyboard.press("e");
@@ -96,12 +99,68 @@ test("on Exoddus a key wakes a kept setting's sound, and the UXBs' ticks start v
   expect(errors).toEqual([]);
 });
 
-test("the map sends its voices to no reverb", async ({ page }) => {
+test("the map sends its voices to a reverb the page makes of its level's depth once the reverb's worklet is in", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await page.addInitScript(() => {
+    window.__networks = [];
+    const add = AudioWorklet.prototype.addModule;
+    const held = new Promise((come) => (window.__come = come));
+    AudioWorklet.prototype.addModule = function (url) {
+      return held.then(() => add.call(this, url));
+    };
+    const Made = window.AudioWorkletNode;
+    window.AudioWorkletNode = class extends Made {
+      constructor(context, name, options) {
+        window.__networks.push(structuredClone(options.processorOptions));
+        super(context, name, options);
+      }
+    };
+  });
   await atHint(page);
   await woken(page);
-  expect(await page.evaluate(() => window.__audio.reverbCounts())).toEqual({
-    effects: { made: 0, share: 0, live: 0 },
+  await ticksOn(page, 5);
+  expect(await sending(page)).toEqual({ made: 0, share: 0, live: 0 });
+  await page.evaluate(() => window.__come());
+  await expect.poll(() => sending(page), POLL).toEqual({ made: 1, share: 1, live: 1 });
+  const { registers, start } = await page.evaluate(
+    async () => (await (await fetch("sounds_ao.json")).json()).reverb,
+  );
+  expect(await page.evaluate(() => window.__networks)).toEqual([
+    { registers, start, volumes: [0x1020, 0x1020], main: 0x3fff / 0x4000 },
+  ]);
+  expect(errors).toEqual([]);
+});
+
+test("the setting switched off lets the map's reverb go", async ({ page }) => {
+  await atHint(page);
+  await woken(page);
+  await expect.poll(() => sending(page), POLL).toMatchObject({ live: 1 });
+  await page.evaluate(() => document.getElementById("sSound").click());
+  await expect.poll(() => sending(page), POLL).toEqual({ made: 1, share: 0, live: 0 });
+});
+
+test("a map whose reverb's worklet did not come sounds dry, and through its reverb once the setting is switched on again", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.__lost = true;
+    const add = AudioWorklet.prototype.addModule;
+    AudioWorklet.prototype.addModule = function (url) {
+      return window.__lost ? Promise.reject(new Error("no module")) : add.call(this, url);
+    };
   });
+  await atHint(page);
+  await woken(page);
+  await ticksOn(page, 5);
+  expect(await sending(page)).toEqual({ made: 0, share: 0, live: 0 });
+  await page.evaluate(() => {
+    window.__lost = false;
+    document.getElementById("sSound").click();
+    document.getElementById("sSound").click();
+  });
+  await expect.poll(() => sending(page), POLL).toMatchObject({ made: 1, live: 1 });
 });
 
 test("an embed makes no context, at a click or as the setting is switched off and on", async ({
