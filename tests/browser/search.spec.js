@@ -159,7 +159,7 @@ const games = (page) =>
     async () => (await import(new URL("js/data/state.js", location.href).href)).state.games.length,
   );
 
-// a visit with Sound effects on the map off and long bodies, a query typed once the page stands
+// a visit with Sound effects off and long bodies, a query typed once the page stands
 async function search(page, query, { hash = "/#AO/E1/1", at = ZONE, both = true } = {}) {
   await page.addInitScript(() =>
     localStorage.setItem("owm:settings", JSON.stringify({ sound: false })),

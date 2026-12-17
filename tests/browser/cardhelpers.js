@@ -17,7 +17,7 @@ export async function opened(page, type) {
   await expect(page.locator("#typeCardOverlay")).toHaveClass(/open/);
 }
 
-// a visit with Sound effects on the map off and the folds it kept, at a place with a card open
+// a visit with Sound effects off and the folds it kept, at a place with a card open
 export async function card(page, type, { folds = null, at = ZONE, hash = "/#AO/E1/1" } = {}) {
   await page.addInitScript(
     ({ folds }) => {

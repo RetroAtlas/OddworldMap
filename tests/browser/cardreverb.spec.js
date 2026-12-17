@@ -44,7 +44,7 @@ async function recording(page) {
   });
 }
 
-// the hint fly's card open in the Free-Fire Zone with its Sounds, Sound effects on the map off, and
+// the hint fly's card open in the Free-Fire Zone with its Sounds, Sound effects off, and
 // the page's audio module in reach
 async function card(page) {
   await page.addInitScript(() => {

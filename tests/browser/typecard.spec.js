@@ -335,9 +335,7 @@ test("on a release a card's Sounds say none plays, and ask for no sound", async 
   expect(asked).toEqual([]);
 });
 
-test("a press with Sound effects on the map off plays the sound on the preview bus", async ({
-  page,
-}) => {
+test("a press with Sound effects off plays the sound on the preview bus", async ({ page }) => {
   const errors = trackErrors(page);
   await humming(page);
   await expect(sound(page, CIRCLING)).toHaveAttribute("aria-pressed", "true");

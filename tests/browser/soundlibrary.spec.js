@@ -16,7 +16,7 @@ const preview = (page) =>
     () => window.__audio.voiceCounts().preview ?? { started: 0, cut: 0, ended: 0, sounding: 0 },
   );
 
-// a visit with Sound effects on the map off, every body one that sounds a while, and the library
+// a visit with Sound effects off, every body one that sounds a while, and the library
 // opened from Settings by its link
 async function library(page, { hash = "/#AO/E1/1", at = ZONE } = {}) {
   await page.addInitScript(() =>
