@@ -529,7 +529,7 @@ test("soundmix: a Fleech's crawl and its cry on patrol are heard on its own scre
   // two of a screen of Mudanchee Vault, and Mudomo Vault's eleven of a screen
   assert.equal(
     cries(shipped("AE", "SV", 2), "SVP02C04", 45),
-    "19:15:60/60@30 23:0:30/30@87 24:0:30/30@-115 36:14:62/62@78 43:14:70/70@-127",
+    "19:15:60/60@30 23:0:30/30@87 24:0:30/30@-115 36:14:62/62@78",
   );
   assert.equal(
     cries(shipped("AE", "PV", 7), "PVP07C08", 20),
@@ -538,19 +538,23 @@ test("soundmix: a Fleech's crawl and its cry on patrol are heard on its own scre
   );
 });
 
-test("soundmix: the four Fleeches of a screen of Mudanchee Vault that doze off on their patrol are heard snoring there once they have lain down, three in and out together and the one a wall stops in its crawl four updates behind them", () => {
+test("soundmix: the four Fleeches of a screen of Mudanchee Vault that doze off on their patrol are heard snoring there once they have lain down, two in and out together, the one that stopped in its crawl eight updates behind them and the one that climbed a hoist first 32", () => {
   const snores = (...of) => routed("fleech", [3, 4], ...of);
-  const three = (asked) => new Array(3).fill(asked).join(" ");
   assert.equal(
     snores(shipped("AE", "SV", 1), "SVP01C05", 160),
-    [
-      three("124:3:35/35"),
-      "128:3:35/35",
-      three("140:4:35/35"),
-      "144:4:35/35",
-      three("156:3:35/35"),
-      "160:3:35/35",
-    ].join(" "),
+    "124:3:35/35 124:3:35/35 132:3:35/35 140:4:35/35 140:4:35/35 148:4:35/35 " +
+      "156:3:35/35 156:3:35/35 156:3:35/35",
+  );
+});
+
+test("soundmix: a Fleech that climbs a hoist is heard on its own screen as its tongue is shot, at the row's 55 a side and two thirds of it in the background, and on each update its swing meets a wall, as its landing is", () => {
+  const climbs = (...of) => routed("fleech", [9, 11], ...of);
+  // one of Mudanchee Vault's that go to sleep, and two in the background whose swing meets a wall
+  assert.equal(climbs(shipped("AE", "SV", 1), "SVP01C05", 40), "13:11:55/55");
+  assert.equal(
+    climbs(shipped("AE", "SV", 3), "SVP03C05", 290),
+    "224:11:36/36h 229:9:66/66@297h 230:9:66/66@332h 231:9:66/66@382h 278:11:36/36h " +
+      "283:9:66/66@284h 284:9:66/66@382h 285:9:66/66@285h",
   );
 });
 

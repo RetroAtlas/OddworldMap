@@ -85,14 +85,14 @@ test("pinned patrols: a stacked slig walks from its own place, its stack offset 
   assert.deepEqual([lo, Math.round(hi)], [1361, 1461]);
 });
 
-test("pinned patrols: the four Fleeches of a screen of Mudanchee Vault that go to sleep lie down as their anger runs out, 88 updates in, or once the crawl one is in is over, through the five frames their sheet holds eight updates each, and sleep 33 updates on", () => {
-  // two idle as their anger runs out, one whose crawl ends on its last frame an update on, and one a
-  // wall stands back on its grid three updates on
+test("pinned patrols: the four Fleeches of a screen of Mudanchee Vault that go to sleep lie down as their anger runs out, 88 updates in, or once the crawl one is in is over, and the one that has climbed a hoist 32 updates later, its anger not counted down as it climbed, through the five frames their sheet holds eight updates each, and sleep 33 updates on", () => {
+  // one idle as its anger runs out, one whose crawl ends on its last frame an update on, one idle
+  // again from a crawl it was stopped in, and one that climbed
   for (const [x, lies, from] of [
-    [1623, 88, "Fleech_Idle"],
-    [1551, 88, "Fleech_Idle"],
-    [1597, 89, "Fleech_Crawl"],
-    [1575, 92, "Fleech_Idle"],
+    [1597, 88, "Fleech_Idle"],
+    [1575, 89, "Fleech_Crawl"],
+    [1551, 95, "Fleech_Idle"],
+    [1623, 120, "Fleech_Idle"],
   ]) {
     const r = recordAt("AE", "SV", 1, "Fleech", x, 440);
     assert.deepEqual(
@@ -360,6 +360,62 @@ test("pinned patrols: the five Fleeches built over a trap door their camera's li
       `${lv} path ${pid} at ${x}`,
     );
   }
+});
+
+test("pinned patrols: 22 of the 90 Fleeches on patrol climb a hoist in their first 600 updates: Necrum's one of a screen two, one over the other, and one in the background of Mudanchee Vault a hoist whose top is a unit over its ledge, which it drops onto as its idle comes round", () => {
+  const trail = (r, ...ticks) =>
+    ticks.map((t) => {
+      const { name, x, y } = resolveRecord(r, sheets.AE, t);
+      return [name.slice(7), x, Math.round(y * 1e6) / 1e6];
+    });
+  const twice = recordAt("AE", "NE", 4, "Fleech", 1000, 900);
+  assert.deepEqual(trail(twice, 184, 185, 194, 212, 222, 223, 232, 257, 268), [
+    ["Idle", 937, 920],
+    ["RaiseHead", 937, 920],
+    ["Climb", 933, 920],
+    ["SettleOnGround", 937, 860],
+    ["Idle", 937, 860],
+    ["RaiseHead", 937, 860],
+    ["Climb", 933, 860],
+    ["SettleOnGround", 937, 720],
+    ["Idle", 937, 720],
+  ]);
+  // its tongue as its first bend bows it, and straight nine updates into its climb
+  const tongue = (t) => resolveEffects(twice, sheets.AE, t).find((e) => e.kind === "strip").pts;
+  assert.deepEqual(tongue(196), [
+    [935, 899],
+    [931, 889],
+    [930, 879],
+    [932, 869],
+    [937, 860],
+  ]);
+  assert.deepEqual(tongue(203), [
+    [936, 893],
+    [936, 884],
+    [936, 876],
+    [936, 868],
+    [937, 860],
+  ]);
+  const dropped = recordAt("AE", "SV", 6, "Fleech", 3812, 607);
+  assert.deepEqual(trail(dropped, 3, 12, 31, 39, 40, 42, 53), [
+    ["RaiseHead", 3808, 619],
+    ["Climb", 3812, 619],
+    ["SettleOnGround", 3806, 578],
+    ["Idle", 3808, 578],
+    ["Fall", 3808, 578],
+    ["Land", 3808, 578.996094],
+    ["Idle", 3808, 578.996094],
+  ]);
+  let climbers = 0;
+  for (const { t, r } of allRecords("AE")) {
+    if (t.name !== "Fleech" || r.cycle.brain !== "fleech") continue;
+    for (let tick = 1; tick <= 600; tick++)
+      if (resolveRecord(r, sheets.AE, tick).name === "Fleech_Climb") {
+        climbers++;
+        break;
+      }
+  }
+  assert.equal(climbers, 22);
 });
 
 test("pinned patrols: a walker's world names the cell of the camera that builds it and how wide its path is", () => {

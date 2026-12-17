@@ -199,7 +199,6 @@ const UNMADE = {
   "AE Slog barks": "raises-its-head", // its anger passes its bark level only where a player raises it
   "AO Slog wakes-up": "lowers-its-head", // noise or speech near it wakes a sleeper, and the map makes none
   "AE Scrab lands": "lands-from-a-fall", // only a chase has it leap
-  "AE Fleech climbs": "lands", // the climb of a hoist, which the map leaves out
 };
 
 // the statements for a record at half scale that no level places, each by its type's entry at full
@@ -618,6 +617,8 @@ const BACKGROUND = [
   "AE Slog lowers-its-head", // Slog.cpp:3090
   "AE Slog growls", // Slog.cpp:3090
   "AE Fleech lands", // Fleech.cpp:2076
+  "AE Fleech climbs", // Fleech.cpp:2076
+  "AE Fleech hoists-itself-up", // Fleech.cpp:2076
   "AE Fleech crawls", // Fleech.cpp:2076
   "AE Fleech cries-on-patrol", // Fleech.cpp:2076
   "AE Fleech snores-in", // Fleech.cpp:2076

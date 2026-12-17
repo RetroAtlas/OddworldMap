@@ -10,6 +10,7 @@ const TESTS = {
   "fleech/3": onItsScreen,
   "fleech/4": onItsScreen,
   "fleech/9": onItsScreen,
+  "fleech/11": onItsScreen,
   "fleech/14": onItsScreen,
   "fleech/15": onItsScreen,
   "fleech/16": onItsScreen,

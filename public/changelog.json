@@ -3,6 +3,12 @@
   {
    "date": "2026-12-17",
    "tag": "new",
+   "title": "Fleeches climb ledges by their tongues",
+   "detail": "With \"Patrols\" on, a Fleech that comes under a ledge it can reach stops, raises its head, shoots its tongue up and swings itself onto the ledge, then patrols up there, as on the PlayStation. Twenty-two of them do in their first twenty seconds. With \"Sound effects\" on in Settings the tongue's shot is heard, and a thump where the swing meets a wall. The Fleech's card lists both as sounds the map plays."
+  },
+  {
+   "date": "2026-12-17",
+   "tag": "new",
    "title": "Hanging Fleeches hang by their tongues",
    "detail": "With \"Objects as themselves\" on, a Fleech that sleeps hanging is drawn with its tongue, a thin strip from its mouth up to where it holds on, shaded as on the PlayStation. Until now it hung in the air."
   },

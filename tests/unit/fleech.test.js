@@ -19,6 +19,7 @@ const crawler = ({
   off = [0, 0],
   at,
   over,
+  ground = 100,
 } = {}) => {
   const x = at ?? (half ? 511 : 512);
   const laid = lines ?? [[0, 100, floor, 100, half ? 4 : 0]];
@@ -28,9 +29,9 @@ const crawler = ({
     "Fleech_Idle",
     "fleech",
     p,
-    { ...world("AE", laid, objects, { x, y: over ?? 90 }, half), links },
+    { ...world("AE", laid, objects, { x, y: over ?? ground - 10 }, half), links },
     x + off[0],
-    over ?? 100,
+    over ?? ground,
     flip,
   );
   return { ...r, cycle: { ...r.cycle, game: "AE" } };
@@ -42,6 +43,9 @@ const ANIMS = {
   Fleech_Sleeping: anim(8, 4, true),
   Fleech_Fall: anim(17, 1, true, 3),
   Fleech_Land: anim(11, 1, false),
+  Fleech_RaiseHead: anim(9, 1, true, 2),
+  Fleech_Climb: anim(11, 1, true, 5),
+  Fleech_SettleOnGround: anim(8, 1, false),
 };
 const sevens = (at = {}, anims = ANIMS) => ({
   anims,
@@ -517,4 +521,364 @@ test("patrol: a fleech's idle probes across its feet on its first frame, from fi
     cries(edged, sevens(FAR), 45, "fleech"),
     "9:16:63/63@73 16:9:100/100@265 29:9:100/100@377 42:9:100/100@296",
   );
+});
+
+// a floor with a ledge sixty units over it from the Fleech's column on, the same at half scale thirty
+// over it, and a hoist by its rect, the way it is grabbed from and its scale
+const LEDGE = [
+  [0, 100, 1000, 100, 0],
+  [500, 40, 1000, 40, 0],
+];
+const HALF_LEDGE = [
+  [0, 100, 1000, 100, 4],
+  [500, 70, 1000, 70, 4],
+];
+const hoist = (x1, y1, x2, y2, { kind = 0, grab = 1, scale = 0 } = {}) =>
+  tlv("Hoist", x1, y1, x2, y2, { hoist_type: kind, grab_direction: grab, switch_id: 0, scale });
+const climber = (objects, more = {}) => crawler({ range: 300, lines: LEDGE, objects, ...more });
+const tongue = (r, set, tick) =>
+  resolveEffects(r, set, tick).find((e) => e.kind === "strip")?.pts ?? null;
+
+test("patrol: a fleech under a hoist it faces raises its head, backing a unit an update for four, shoots its tongue with its sound, hangs six updates as the tongue is put to the hoist's point and bent, then climbs, 0.7 of a unit faster each update, swinging from where it stood over the hoist's column and back, stands on the hoist's point, settles on the floor there and patrols about it", () => {
+  const far = sevens(FAR);
+  const r = climber([hoist(500, 40, 524, 80)]);
+  assert.equal(
+    walk(r, 70),
+    "1:Idle@512> 3:RaiseHead@512> 12:Climb@508> 30:SettleOnGround@512> 38:Idle@512> " +
+      "42:Crawl@512> 56:StopMidCrawlCycle@562> 63:Idle@562>",
+  );
+  assert.deepEqual(stands(r, far, 4, 7, 11, 17, 18, 19, 22, 25, 28, 29, 31), [
+    [511, 100],
+    [508, 100],
+    [508, 100],
+    [508, 100],
+    [508.000061, 98.300003],
+    [508.41864, 95.900009],
+    [512, 84.500046],
+    [514.072632, 66.80011],
+    [512.535278, 42.800201],
+    [512, 40],
+    [512, 40],
+  ]);
+  assert.equal(cries(r, far, 60, "fleech"), "13:11:55/55@null 47:16:63/63@73 54:14:79/79@-87");
+  // its tongue: to the point midway as it is shot, to the hoist's the update after, bowed by 6, -6, 3
+  // and -3 across its way, most at its middle joint, then straight
+  assert.equal(tongue(r, far, 11), null);
+  assert.deepEqual(
+    [12, 13, 14, 15, 16, 17, 18].map((t) => tongue(r, far, t)),
+    [
+      [
+        [515, 86],
+        [513, 82],
+        [512, 78],
+        [511, 74],
+        [510, 70],
+      ],
+      [
+        [512, 82],
+        [512, 71],
+        [512, 61],
+        [512, 50],
+        [512, 40],
+      ],
+      [
+        [510, 79],
+        [506, 69],
+        [505, 59],
+        [507, 49],
+        [512, 40],
+      ],
+      [
+        [509, 82],
+        [514, 71],
+        [516, 61],
+        [515, 50],
+        [512, 40],
+      ],
+      [
+        [509, 82],
+        [507, 71],
+        [507, 60],
+        [509, 50],
+        [512, 40],
+      ],
+      [
+        [509, 84],
+        [511, 73],
+        [513, 62],
+        [513, 51],
+        [512, 40],
+      ],
+      [
+        [509, 82],
+        [509, 71],
+        [510, 61],
+        [511, 50],
+        [512, 40],
+      ],
+    ],
+  );
+  // it leans by its two ends: at its first bow its first stretch runs back and it leans on
+  assert.equal(resolveEffects(r, far, 14).find((e) => e.kind === "strip").lean, 1);
+  // its mouth by each frame of the climb, round its loop, and by the settling's first three, the
+  // tongue let go on the settling's first and drawn two updates more
+  assert.deepEqual(
+    [19, 20, 21, 22, 23, 29, 30, 31, 32].map((t) => tongue(r, far, t)[0]),
+    [
+      [509, 81],
+      [511, 78],
+      [511, 73],
+      [513, 65],
+      [514, 63],
+      [513, 24],
+      [510, 29],
+      [512, 30],
+      [515, 31],
+    ],
+  );
+  assert.equal(tongue(r, far, 33), null);
+});
+
+test("patrol: a fleech climbs a hoist facing left as one facing right, across the other way, and at half scale by half the reach, half the speed and its mouth's points halved, its sounds at two thirds", () => {
+  const far = sevens(FAR);
+  const left = climber([hoist(500, 40, 524, 80, { grab: 0 })], { flip: true });
+  assert.equal(
+    walk(left, 45),
+    "1:Idle@512< 3:RaiseHead@512< 12:Climb@516< 30:SettleOnGround@512< 38:Idle@512< 42:Crawl@512<",
+  );
+  assert.deepEqual(stands(left, far, 7, 19), [
+    [516, 100],
+    [515.581345, 95.900009],
+  ]);
+  assert.deepEqual(
+    [12, 14].map((t) => tongue(left, far, t)),
+    [
+      [
+        [509, 86],
+        [510, 82],
+        [511, 78],
+        [512, 74],
+        [514, 70],
+      ],
+      [
+        [514, 79],
+        [509, 69],
+        [507, 59],
+        [508, 49],
+        [512, 40],
+      ],
+    ],
+  );
+  const behind = crawler({
+    range: 300,
+    half: true,
+    lines: HALF_LEDGE,
+    objects: [hoist(505, 70, 529, 90, { scale: 1 })],
+  });
+  assert.equal(
+    walk(behind, 60),
+    "1:Idle@511> 3:RaiseHead@511> 12:Climb@507> 29:SettleOnGround@511> 37:Idle@511> 41:Crawl@511>",
+  );
+  assert.deepEqual(stands(behind, far, 7, 18, 19, 27, 28), [
+    [507, 100],
+    [507.000061, 98.650009],
+    [507.480118, 96.950027],
+    [511.64502, 70.750504],
+    [511, 70],
+  ]);
+  assert.equal(
+    cries(behind, far, 60, "fleech"),
+    "13:11:36/36@nullh 46:16:42/42@73h 53:14:52/52@-87h 60:15:52/52@-120h",
+  );
+  assert.deepEqual(
+    [12, 14, 31, 32].map((t) => tongue(behind, far, t)),
+    [
+      [
+        [510, 93],
+        [509, 91],
+        [509, 89],
+        [509, 87],
+        [509, 85],
+      ],
+      [
+        [508, 89],
+        [504, 83],
+        [503, 78],
+        [506, 74],
+        [511, 70],
+      ],
+      [
+        [512, 65],
+        [511, 66],
+        [511, 67],
+        [511, 68],
+        [511, 70],
+      ],
+      null,
+    ],
+  );
+});
+
+test("patrol: a fleech facing away from its hoist's point turns about first; a hoist that leads off the screen is climbed to the top of the one over it; and a wall of its plane the swing meets sounds as a landing does and turns the swing about, one of the first kind with the angle under 64 or over 192, one of the second with it from 65 to 127 or 129 to 191", () => {
+  const far = sevens(FAR);
+  const turned = climber([hoist(505, 40, 529, 80, { grab: 2 })], { flip: true });
+  assert.equal(
+    walk(turned, 45),
+    "1:Idle@512< 3:Knockback@512< 4:Idle@512> 5:RaiseHead@512> 14:Climb@508> " +
+      "32:SettleOnGround@517> 40:Idle@512> 44:Crawl@512>",
+  );
+  assert.deepEqual(stands(turned, far, 20, 21, 31, 33), [
+    [508.000137, 98.300003],
+    [508.941956, 95.900009],
+    [517, 40],
+    [512, 40],
+  ]);
+  assert.equal(cries(turned, far, 40, "fleech"), "15:11:55/55@null");
+  const shelf = [
+    [0, 100, 1000, 100, 0],
+    [400, 40, 1000, 40, 0],
+  ];
+  const righted = crawler({
+    range: 300,
+    lines: shelf,
+    objects: [hoist(495, 40, 519, 80, { grab: 2 })],
+  });
+  assert.equal(
+    walk(righted, 45),
+    "1:Idle@512> 3:Knockback@512> 4:Idle@512< 5:RaiseHead@512< 14:Climb@516< " +
+      "32:SettleOnGround@507< 40:Idle@512< 44:Crawl@512<",
+  );
+  // one whose column lies in a hoist's rect while its own point, in a crawl, does not is stopped in
+  // the crawl's loop, and patrols about where its climb leaves it
+  const crawling = crawler({
+    range: 300,
+    flip: true,
+    at: 537,
+    lines: shelf,
+    objects: [hoist(488, 40, 512, 80, { grab: 0 })],
+  });
+  assert.equal(
+    walk(crawling, 110),
+    "1:Idle@537< 4:Crawl@537< 11:StopMidCrawlCycle@512< 18:Idle@512< 19:RaiseHead@512< " +
+      "28:Climb@516< 46:SettleOnGround@500< 54:Idle@512< 96:Crawl@512< " +
+      "103:StopMidCrawlCycle@487< 110:Idle@487<",
+  );
+  assert.equal(
+    cries(crawling, far, 110, "fleech"),
+    "9:16:63/63@73 29:11:55/55@null 101:14:79/79@-87",
+  );
+  const lines = [
+    [0, 300, 1000, 300, 0],
+    [500, 160, 1000, 160, 0],
+  ];
+  const off = [hoist(500, 240, 524, 280, { kind: 2 }), hoist(500, 160, 524, 210)];
+  const led = crawler({ range: 300, lines, objects: off, ground: 300 });
+  assert.equal(
+    walk(led, 60),
+    "1:Idle@512> 3:RaiseHead@512> 12:Climb@508> 37:SettleOnGround@512> 45:Idle@512> 49:Crawl@512>",
+  );
+  assert.deepEqual(stands(led, far, 26, 35, 36), [
+    [515.051331, 259.500137],
+    [511.58139, 162.300522],
+    [512, 160],
+  ]);
+  // its tongue runs off the top of its screen, where a joint is cut toward the screen's corner
+  assert.deepEqual(tongue(led, far, 13), [
+    [512, 282],
+    [512, 252],
+    [512, 221],
+    [512, 191],
+    [512, 160],
+  ]);
+  // a swing nine units wide, over its column from its 23rd update
+  const wide = [hoist(505, 40, 529, 80)];
+  assert.deepEqual(stands(climber(wide), far, 23, 27, 28), [
+    [519.592697, 79.300064],
+    [519.695206, 51.500168],
+    [518.204407, 42.800201],
+  ]);
+  const first = climber(wide, { lines: [...LEDGE, [522, 41, 522, 48, 1]] });
+  assert.equal(cries(first, far, 40, "fleech"), "13:11:55/55@null 27:9:100/100@258");
+  assert.deepEqual(stands(first, far, 27, 28), [
+    [519.695206, 51.500168],
+    [518.72496, 42.800201],
+  ]);
+  // one of the first kind met with the angle at 144 sounds and turns nothing
+  const held = climber(wide, { lines: [...LEDGE, [518, 70, 518, 78, 1]] });
+  assert.equal(cries(held, far, 40, "fleech"), "13:11:55/55@null 23:9:100/100@258");
+  assert.deepEqual(stands(held, far, 23, 28), [
+    [519.592697, 79.300064],
+    [518.204407, 42.800201],
+  ]);
+  // one of the second kind turns it at 80 and, met again at 64, sounds and turns nothing
+  const second = climber(wide, { lines: [...LEDGE, [505, 86, 505, 93, 2]] });
+  assert.equal(
+    cries(second, far, 40, "fleech"),
+    "13:11:55/55@null 19:9:100/100@258 20:9:100/100@301",
+  );
+  assert.deepEqual(stands(second, far, 19, 20, 21, 28), [
+    [508.941956, 95.900009],
+    [508.615219, 92.800018],
+    [509.702209, 89.000031],
+    [518.72496, 42.800201],
+  ]);
+  const third = climber(wide, { lines: [...LEDGE, [518, 70, 518, 78, 2]] });
+  assert.equal(cries(third, far, 40, "fleech"), "13:11:55/55@null 23:9:100/100@258");
+  assert.deepEqual(stands(third, far, 23, 24, 28), [
+    [519.592697, 79.300064],
+    [517, 73.400085],
+    [515.275024, 42.800201],
+  ]);
+  // and one met with the angle at 128, as it hangs straight, sounds and turns nothing
+  const level = climber(wide, { lines: [...LEDGE, [510, 80, 518, 80, 2]] });
+  assert.equal(cries(level, far, 40, "fleech"), "13:11:55/55@null 22:9:100/100@258");
+  assert.deepEqual(stands(level, far, 22, 28), [
+    [517, 84.500046],
+    [518.204407, 42.800201],
+  ]);
+});
+
+test("patrol: a fleech leaves a hoist be that is of the other scale, to be grabbed the other way, whose top is over five and a half reaches up, that a wall stands before that a stopper bars at its own point, or that it passes as it falls", () => {
+  const plain = "1:Idle@512> 4:Crawl@512>";
+  assert.equal(walk(climber([hoist(500, 40, 524, 80, { scale: 1 })]), 30), plain);
+  assert.equal(walk(climber([hoist(500, 40, 524, 80, { grab: 0 })]), 30), plain);
+  // its rect is asked for from one reach over the Fleech's feet to two, a reach ten units at half scale
+  const raised = "1:Idle@512> 3:RaiseHead@512>";
+  assert.equal(walk(climber([hoist(500, 40, 524, 59)]), 8), plain);
+  assert.equal(walk(climber([hoist(500, 40, 524, 60)]), 8), raised);
+  assert.equal(walk(climber([hoist(500, 80, 524, 95)]), 8), raised);
+  assert.equal(walk(climber([hoist(500, 81, 524, 95)]), 8), plain);
+  const behind = (foot) =>
+    crawler({
+      range: 300,
+      half: true,
+      lines: HALF_LEDGE,
+      objects: [hoist(505, 70, 529, foot, { scale: 1 })],
+    });
+  assert.equal(walk(behind(79), 8), "1:Idle@511> 4:Crawl@511>");
+  assert.equal(walk(behind(80), 8), "1:Idle@511> 3:RaiseHead@511>");
+  // a stopper against its way at its own point bars the hoist, and one ahead of it only its crawl
+  const stopper = (x1, x2) =>
+    tlv("EnemyStopper", x1, 76, x2, 100, { stop_direction: 1, switch_id: 1 });
+  assert.equal(walk(climber([hoist(500, 40, 524, 80), stopper(505, 520)]), 30), "1:Idle@512>");
+  assert.equal(
+    walk(climber([hoist(500, 40, 524, 80), stopper(520, 530)]), 30),
+    "1:Idle@512> 3:RaiseHead@512> 12:Climb@508> 30:SettleOnGround@512>",
+  );
+  const under = (top) =>
+    crawler({
+      range: 300,
+      ground: 500,
+      lines: [
+        [0, 500, 1000, 500, 0],
+        [500, top, 1000, top, 0],
+      ],
+      objects: [hoist(500, top, 524, 480)],
+    });
+  assert.equal(walk(under(389), 30), plain);
+  assert.equal(walk(under(390), 30), "1:Idle@512> 3:RaiseHead@512> 12:Climb@508>");
+  const walled = climber([hoist(505, 40, 529, 80)], { lines: [...LEDGE, [515, 60, 515, 100, 1]] });
+  assert.equal(walk(walled, 30), "1:Idle@512>");
+  const passed = crawler({ over: 60, objects: [hoist(500, 45, 524, 55)] });
+  assert.equal(walk(passed, 40, sevens()), "1:Idle@512> 2:Fall@512> 9:Land@512> 20:Idle@512>");
 });

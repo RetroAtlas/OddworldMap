@@ -31962,6 +31962,10 @@
      "label": "Climbs",
      "group": "Moving",
      "alike": "lands",
+     "record": {
+      "scale": 0
+     },
+     "map": true,
      "calls": [
       {
        "call": "a74763581466@608",
@@ -31978,9 +31982,38 @@
      ]
     },
     {
+     "id": "climbs-in-the-background",
+     "label": "Climbs, in the background",
+     "group": "Moving",
+     "alike": "lands-in-the-background",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "a74763581466@608",
+       "routine": "fleech",
+       "word": 9,
+       "effect": "fleech/9",
+       "left": 66,
+       "right": 66,
+       "pitch": [
+        256,
+        384
+       ],
+       "half": true
+      }
+     ]
+    },
+    {
      "id": "hoists-itself-up",
      "label": "Its tongue hoists it up a ledge",
      "group": "Moving",
+     "record": {
+      "scale": 0
+     },
+     "map": true,
      "calls": [
       {
        "call": "fd9de7e0ce1d@296",
@@ -31990,6 +32023,27 @@
        "left": 55,
        "right": 55,
        "pitch": 0
+      }
+     ]
+    },
+    {
+     "id": "hoists-itself-up-in-the-background",
+     "label": "Its tongue hoists it in the background",
+     "group": "Moving",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "fd9de7e0ce1d@296",
+       "routine": "fleech",
+       "word": 11,
+       "effect": "fleech/11",
+       "left": 36,
+       "right": 36,
+       "pitch": 0,
+       "half": true
       }
      ]
     },

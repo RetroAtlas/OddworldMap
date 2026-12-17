@@ -500,6 +500,7 @@ test("soundmix: a sound the catalogue says the game makes as it makes another pr
     "AE pause menu goes-on 14",
     "AE shrykull roars-over 4",
     "AE Fleech climbs 6",
+    "AE Fleech climbs-in-the-background 6",
     "AE Fleech snores-in-hanging 5",
     "AE Fleech snores-out-hanging 5",
   ]);

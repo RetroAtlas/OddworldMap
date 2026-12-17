@@ -372,7 +372,7 @@ SOUNDS.fleechSleep = {
 };
 BRAINS.fleechSleep = breathed;
 // the frame the tick's step of a brain's animation shows it on, where that step shows a frame anew
-function shownAnew(st) {
+export function shownAnew(st) {
   const a = st.anims[st.cur];
   const t = st.tick - st.set;
   if (!a || t % a.fps) return null;
