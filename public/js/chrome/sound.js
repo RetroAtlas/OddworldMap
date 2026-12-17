@@ -1,11 +1,12 @@
 // The live map heard: a pass a frame, the files a path sounds from, each body kept as the promise of
-// its buffer, the setting's line and the speaker that switches it from the map.
+// its buffer, the network a reverb is heard through, the setting's line and the speaker that switches
+// it from the map.
 
 import { REVERB_GAIN, SOUND_GAIN } from "../config.js";
 import { loadBank, loadBytes, loadSounds, refreshSounds, soundsOutdated } from "../data/data.js";
 import { getSettings } from "../data/settings.js";
 import { LAYOUT, state } from "../data/state.js";
-import { MODULE } from "../engine/reverb.js";
+import { MODULE, PROCESSOR } from "../engine/reverb.js";
 import { open } from "../engine/sequencer.js";
 import { HERTZ, decode } from "../engine/spu.js";
 import { bankOf, soundless } from "../model/soundcards.js";
@@ -155,6 +156,23 @@ export function bytesFor(file) {
       }),
     );
   return fetched.get(file);
+}
+
+// the network a reverb is heard through, as the context's worklet runs it at the SPU's own rate, or
+// none in a context of another rate or one whose worklet holds no network
+export function network(context, { registers, start, volumes, main }) {
+  if (context.sampleRate !== HERTZ) return null;
+  try {
+    return new AudioWorkletNode(context, PROCESSOR, {
+      outputChannelCount: [2],
+      channelCount: 2,
+      channelCountMode: "explicit",
+      channelInterpretation: "speakers",
+      processorOptions: { registers, start, volumes, main },
+    });
+  } catch {
+    return null;
+  }
 }
 
 // a body asked for once a visit, drawn onto its grid as it lands

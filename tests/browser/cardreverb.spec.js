@@ -171,7 +171,7 @@ test("a press's network, as a card makes it, gives a mono voice's wet on both ch
   const got = await page.evaluate(async () => {
     const at = (file) => import(new URL(`js/${file}`, location.href).href);
     const [{ network }, reverb] = await Promise.all([
-      at("chrome/preview.js"),
+      at("chrome/sound.js"),
       at("engine/reverb.js"),
     ]);
     const { registers, start } = (await (await fetch("sounds_ao.json")).json()).reverb;
