@@ -159,8 +159,9 @@ const HEARD = 3;
 const brainStates = new WeakMap();
 const variantOf = (r) => (r.anim?.includes("@") ? r.anim.slice(r.anim.indexOf("@")) : "");
 
-// a brain's state as its object's constructor leaves it
-function freshState(r, set, gen) {
+// a brain's state as its object's constructor leaves it, a copy stepped beside another's knowing the
+// state that steps it as its host
+function freshState(r, set, gen, host = null) {
   const cy = r.cycle;
   const variant = variantOf(r);
   const st = {
@@ -192,6 +193,7 @@ function freshState(r, set, gen) {
     voice: cy.seed,
     dice: set.dice,
     sw: {},
+    host,
   };
   // another object as this one meets it in its step at tick T: a copy of its
   // brain stepped beside this one, through T where its update comes first in
@@ -213,7 +215,7 @@ function freshState(r, set, gen) {
       };
     }
     let ps = peers.get(rec);
-    if (!ps || ps.tick > at) peers.set(rec, (ps = freshState(rec, set, gen)));
+    if (!ps || ps.tick > at) peers.set(rec, (ps = freshState(rec, set, gen, st)));
     stepTo(ps, rec, set, at);
     const a = set.anims[ps.cur + variantOf(rec)];
     return {

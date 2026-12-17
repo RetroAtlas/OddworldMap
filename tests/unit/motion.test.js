@@ -950,3 +950,25 @@ test("sounds: a stated sound is asked at its statement's volume and pitch, a vol
   assert.deepEqual(said({ ...chime, volume: [18, 24], pitch: [-127, 127] }), rolled);
   assert.deepEqual(said({ ...chime, volume: [18, 24] }, [-127, 127]), rolled, "the brain's ends");
 });
+
+test("peer: a copy of a brain stepped beside another knows the state that steps it as its host, and a brain stepped for itself knows none", () => {
+  const seen = [];
+  BRAINS.hosted = (st) => {
+    seen.push([st.p.name, st.host?.p.name ?? null, st.tick]);
+    if (st.p.beside) st.peer(st.p.beside, st.tick, true);
+  };
+  try {
+    const inner = creature(null, "hosted", { name: "inner" });
+    const outer = creature(null, "hosted", { name: "outer", beside: inner });
+    const set = { anims: {}, dice: new Array(256).fill(0) };
+    brainAt(outer, set, 2);
+    assert.deepEqual(seen, [
+      ["outer", null, 1],
+      ["inner", "outer", 1],
+      ["outer", null, 2],
+      ["inner", "outer", 2],
+    ]);
+  } finally {
+    delete BRAINS.hosted;
+  }
+});
