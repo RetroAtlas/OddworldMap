@@ -6,6 +6,7 @@ import {
   STARTS,
   floorOf,
   follow,
+  followMe,
   grid,
   place,
   randomRange,
@@ -13,15 +14,35 @@ import {
   slamDoorBlocks,
   sound,
   standOn,
-  stopperBlocks,
+  switchGet,
   voiced,
   wall,
 } from "./patrolkit.js";
 
 // ---- Fleech: an awake one on the ground turns, cries and crawls about its perch
-const FLEECH_CRAWL = [3.8364, 3.3688, 4.6883, 4.9884, 2.5774, 3.3114, 2.2292];
+// each frame's stride of the crawl, in raw 16.16
+const FLEECH_CRAWL = [251423, 220780, 307251, 326921, 168913, 217015, 146093];
+
+// a frame's stride at the object's scale, signed and then cut down
+function fleechVel(st, frame) {
+  const raw = st.flip ? -FLEECH_CRAWL[frame] : FLEECH_CRAWL[frame];
+  st.velx = (scaleOf(st) < 1 ? Math.floor(raw / 2) : raw) / 65536;
+}
+
+const fleechAhead = (st) => (st.flip ? -grid(st) : grid(st));
+const fleechWall = (st) => wall(st, st.w.half ? 5 : 10, fleechAhead(st));
+
+// a stopper set against the way it faces whose switch is on, or a slam door the switches hold shut,
+// anywhere over the grid ahead
+function fleechBarred(st) {
+  const to = st.x + fleechAhead(st);
+  const f = tlvAt(st.w.tlvs, st.x, st.y, to, st.y, "EnemyStopper")?.fields;
+  if (f && f.stop_direction === (st.flip ? 0 : 1) && switchGet(st, f.switch_id) !== 0) return true;
+  return slamDoorBlocks(st, st.x, st.y, to, st.y);
+}
 
 function fleechToIdle(st) {
+  followMe(st, true);
   st.velx = 0;
   st.cur = "Fleech_Idle";
   st.next = null;
@@ -64,6 +85,7 @@ STARTS.fleech = (st) => {
   st.target = null;
   st.centre = st.x;
   st.rndCrawl = 0;
+  st.followed = false;
 };
 
 BRAINS.fleech = (st, now) => {
@@ -85,15 +107,19 @@ BRAINS.fleech = (st, now) => {
       if (
         st.cur === "Fleech_Crawl" &&
         st.target !== null &&
-        (st.velx > 0 ? st.x >= st.target : st.x <= st.target)
+        (st.flip ? st.x <= st.target : st.x >= st.target)
       )
         st.next = "Fleech_StopMidCrawlCycle";
-      if (st.cur === "Fleech_Idle" && p.range > 0 && --st.rndCrawl <= 0) {
-        st.target = st.flip
-          ? st.x - (own() * (st.x + p.range - st.centre)) / 255
-          : st.x + (own() * (p.range + st.centre - st.x)) / 255;
-        st.rndCrawl = own() & 0x3f;
-        st.next = "Fleech_Crawl";
+      if (st.cur === "Fleech_Idle" && p.range > 0) {
+        if (st.rndCrawl > 0) st.rndCrawl--;
+        else {
+          // the byte's share of its room, cut to whole units toward zero
+          const room = st.flip ? st.x + p.range - st.centre : p.range + st.centre - st.x;
+          const far = Math.trunc((own() * room) / 255);
+          st.target = st.flip ? st.x - far : st.x + far;
+          st.rndCrawl = own() & 0x3f;
+          st.next = "Fleech_Crawl";
+        }
       }
       if (!p.goesToSleep || st.anger >= 2) {
         if (own() % 64 === 0 && st.cur === "Fleech_Idle") st.cur = "Fleech_PatrolCry";
@@ -113,17 +139,7 @@ Object.assign(MOTIONS, {
       st.cur = st.next;
       st.next = null;
     } else if (st.next === "Fleech_Crawl") {
-      const g = grid(st);
-      st.velx = (st.flip ? -g : g) / 7;
-      // the fleech asks at one point: a grid ahead facing right, its own x facing left
-      const px = st.x + (st.flip ? -g : g);
-      const sx = st.flip ? st.x : px;
-      if (
-        wall(st, st.w.half ? 5 : 10, st.flip ? -g : g) ||
-        stopperBlocks(st, tlvAt(st.w.tlvs, sx, st.y, sx, st.y, "EnemyStopper"), st.flip) ||
-        slamDoorBlocks(st, px, st.y, px, st.y)
-      )
-        fleechToIdle(st);
+      if (fleechWall(st) || fleechBarred(st)) fleechToIdle(st);
       else st.cur = "Fleech_Crawl";
       st.next = null;
     } else if (st.next !== null) {
@@ -133,24 +149,26 @@ Object.assign(MOTIONS, {
   },
   Fleech_Crawl(st, last, frame) {
     const f = frame % 7;
-    const v = FLEECH_CRAWL[f] * scaleOf(st);
-    st.velx = st.flip ? -v : v;
-    const g = grid(st);
-    if (wall(st, st.w.half ? 5 : 10, st.flip ? -g : g)) return fleechToIdle(st);
+    fleechVel(st, f);
+    if (fleechWall(st)) return fleechToIdle(st);
     const before = { line: st.line, x: st.x, y: st.y };
     follow(st);
-    if (st.line === null) {
-      Object.assign(st, before);
-      fleechToIdle(st);
-    } else if (!floorOf(st.w.half).includes(st.w.lines[st.line][4])) {
-      // a line the fleech cannot crawl: the step is taken back and it turns
+    if (st.line === null || !floorOf(st.w.half).includes(st.w.lines[st.line][4])) {
+      // its floor's end or a line it cannot crawl: the step is taken back and it turns
       Object.assign(st, before);
       st.cur = "Fleech_Knockback";
     }
     place(st);
     if (st.cur !== "Fleech_Crawl") return;
-    if (f === 4) cry(st, "crawl");
-    if (f !== 6) return;
+    if (f === 4) return cry(st, "crawl");
+    if (f !== 6) {
+      st.followed = false;
+      return;
+    }
+    if (!st.followed) {
+      st.followed = true;
+      followMe(st, true);
+    }
     if (st.next === "Fleech_Idle") st.cur = "Fleech_StopMidCrawlCycle";
     else if (st.next !== null) {
       st.cur = st.next;
@@ -158,8 +176,7 @@ Object.assign(MOTIONS, {
     }
   },
   Fleech_StopMidCrawlCycle(st, last) {
-    const g = grid(st);
-    if (last || wall(st, st.w.half ? 5 : 10, st.flip ? -g : g)) fleechToIdle(st);
+    if (last || fleechWall(st)) fleechToIdle(st);
   },
   Fleech_PatrolCry(st, last, frame) {
     if (frame === 0) cry(st, "cry");

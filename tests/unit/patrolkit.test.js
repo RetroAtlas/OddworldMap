@@ -239,14 +239,14 @@ test("patrol: a slam door the switches hold shut turns a scrab, a Glukkon and a 
   const gfar = (d) => spanOf(steps(d, "Glukkon_Normal_Idle", "glukkon", gluk, 400, forties))[1];
   assert.ok(gfar(door(580, 1, 7)) < 580, "the Glukkon turns at it");
   assert.ok(gfar(door(580, 0, 7)) > 650);
-  // a fleech probes the door only as a crawl starts, a grid ahead: with these dice
+  // a fleech probes the door only as a crawl starts, over the grid ahead: with these dice
   // every crawl would head right into it, so it stands all the while
   const fleech = { goesToSleep: false, increaser: 4, range: 300 };
   const table = Array.from({ length: 256 }, (_, i) => (i * 200 + 13) & 255);
-  const shut = steps(door(520, 1, 7), "Fleech_Idle", "fleech", fleech, 500, table);
+  const shut = steps(door(520, 1, 7), "Fleech_Idle", "fleech", fleech, 512, table);
   assert.deepEqual([...kinds(shut)], ["Idle"], "it never sets off into the door");
-  assert.deepEqual(spanOf(shut), [500, 500]);
-  const open = steps(door(520, 0, 7), "Fleech_Idle", "fleech", fleech, 500, table);
+  assert.deepEqual(spanOf(shut), [512, 512]);
+  const open = steps(door(520, 0, 7), "Fleech_Idle", "fleech", fleech, 512, table);
   assert.ok(spanOf(open)[1] > 600, "an open door is crawled through");
 });
 

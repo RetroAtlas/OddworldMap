@@ -511,15 +511,19 @@ test("soundmix: a sleeping Fleech's snore is heard on its own screen at the two 
 
 test("soundmix: a Fleech's crawl and its cry on patrol are heard on its own screen at the two sides its routine plays them at, a crawl's row and its one roll of a volume for both sides rolled anew each loop, and a Fleech in the background's at two thirds of them", () => {
   const cries = (...of) => routed("fleech", [0, 14, 15, 16], ...of);
-  // Necrum's one of a screen, which crawls three loops and cries, and Mudanchee Vault's one in the
-  // background of a screen
+  // Necrum's one of a screen, which crawls a loop and then three, Mudanchee Vault's one of a screen,
+  // which cries and crawls, and its one in the background of a screen
   assert.equal(
-    cries(shipped("AE", "NE", 4), "NEP04C03", 48),
-    "9:16:75/75@107 16:15:66/66@81 23:16:74/74@-107 47:0:30/30@46 48:0:30/30@-41",
+    cries(shipped("AE", "NE", 4), "NEP04C03", 86),
+    "10:16:75/75@107 72:15:66/66@81 79:16:74/74@-107 86:16:62/62@1",
   );
   assert.equal(
-    cries(shipped("AE", "SV", 6), "SVP06C02", 38),
-    "14:0:20/20@-102h 15:0:20/20@-123h 38:16:52/52@54h",
+    cries(shipped("AE", "SV", 8), "SVP08C08", 55),
+    "18:0:30/30@-90 19:0:30/30@77 55:15:69/69@-29",
+  );
+  assert.equal(
+    cries(shipped("AE", "SV", 6), "SVP06C02", 39),
+    "14:0:20/20@-102h 15:0:20/20@-123h 39:16:52/52@54h",
   );
 });
 

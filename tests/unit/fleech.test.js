@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { resolveRecord } from "../../public/js/engine/motion.js";
-import { PATROL_ANIMS, anim, cries, tlv, trail, walker, world } from "./creatures.js";
+import { PATROL_ANIMS, anim, cries, tlv, walker, world } from "./creatures.js";
 
 test("patrol: a sleepy fleech's anger counts down from its field, and it dozes off once it is spent", () => {
   const floor = [[0, 100, 1000, 100, 0]];
@@ -25,100 +25,188 @@ test("patrol: a sleepy fleech's anger counts down from its field, and it dozes o
   assert.equal(dozes(8), 120);
 });
 
-test("patrol: a fleech facing left asks for a stopper at its own x, one facing right a grid ahead", () => {
-  const floor = [[0, 100, 1000, 100, 0]];
-  const stopper = (x1, x2, dir) =>
-    tlv("EnemyStopper", x1, 76, x2, 100, { stop_direction: dir, switch_id: 1 });
-  const table = Array.from({ length: 256 }, (_, i) => (i * 200 + 13) & 255);
-  const span = (s, flip) => {
-    const w = world("AE", floor, [s], { x: 500, y: 90 });
-    const r = walker(
-      "Fleech_Idle",
-      "fleech",
-      { goesToSleep: false, increaser: 4, range: 300 },
-      w,
-      500,
-      100,
-      flip,
-    );
-    const xs = trail(r, { anims: PATROL_ANIMS, dice: table }, 1, 1500).map(
-      (q) => +q.split("@")[1].slice(0, -1),
-    );
-    return [Math.min(...xs), Math.max(...xs)];
-  };
-  // facing left it crawls left: a stopper under it holds it, one a grid to its left is not asked about
-  assert.equal(span(stopper(495, 505, 0), true)[0], 500);
-  assert.ok(span(stopper(468, 482, 0), true)[0] < 450);
-  // facing right it crawls right: one under it is not asked about, one a grid ahead holds it
-  assert.ok(span(stopper(495, 505, 1), false)[1] > 550);
-  assert.equal(span(stopper(518, 532, 1), false)[1], 500);
-});
-
-test("patrol: an awake fleech turns on the spot, cries, and crawls within its range", () => {
-  const floor = [[0, 100, 1000, 100, 0]];
-  const w = world("AE", floor, [], { x: 500, y: 90 });
-  const p = { goesToSleep: false, increaser: 4, range: 75 };
-  const r = walker("Fleech_Idle", "fleech", p, w, 500, 100);
-  const table = Array.from({ length: 256 }, (_, i) => (i * 97 + 13) & 255);
-  const set = { anims: PATROL_ANIMS, dice: table };
-  const steps = trail(r, set, 1, 4000);
-  const names = new Set(steps.map((s) => s.split(":")[1].split("@")[0]));
-  assert.ok(
-    names.has("Crawl") && names.has("Knockback") && names.has("PatrolCry"),
-    [...names].join(),
-  );
-  const xs = steps.map((s) => +s.split("@")[1].slice(0, -1));
-  // a crawl stops at its loop's last frame, so it overruns its target by a few strides
-  assert.ok(
-    Math.min(...xs) >= 500 - 75 - 30 && Math.max(...xs) <= 500 + 75 + 30,
-    `${Math.min(...xs)}..${Math.max(...xs)}`,
-  );
-  assert.ok(new Set(xs).size > 10, "it does wander");
-});
-
-// a fleech on a floor to as far as is given, with a wall where one is
-const crawler = ({ range = 0, half = false, floor = 1000, wall = 0 } = {}) => {
-  const lines = [[0, 100, floor, 100, half ? 4 : 0]];
-  if (wall) lines.push([wall, 40, wall, 100, half ? 5 : 1]);
+// a fleech on its grid, on a floor to as far as is given with a wall where one is, or on the lines given
+const crawler = ({
+  range = 0,
+  half = false,
+  flip = false,
+  floor = 1000,
+  wall = 0,
+  lines,
+  links = null,
+  objects = [],
+} = {}) => {
+  const x = half ? 511 : 512;
+  const laid = lines ?? [[0, 100, floor, 100, half ? 4 : 0]];
+  if (wall) laid.push([wall, 40, wall, 100, half ? 5 : 1]);
   const p = { goesToSleep: false, increaser: 4, range };
   return walker(
     "Fleech_Idle",
     "fleech",
     p,
-    world("AE", lines, [], { x: 500, y: 90 }, half),
-    500,
+    { ...world("AE", laid, objects, { x, y: 90 }, half), links },
+    x,
     100,
+    flip,
   );
 };
 // sevens, which start no turn and no cry, but for the dice given by their places
-const sevens = (at = {}) => ({
-  anims: PATROL_ANIMS,
+const sevens = (at = {}, anims = PATROL_ANIMS) => ({
+  anims,
   dice: Object.assign(new Array(256).fill(7), at),
 });
-// a crawl set off at tick 3 for a far target, whose loops find frame 4 at ticks 8, 15 and 22
-const FAR = { 0: 2, 1: 45, 2: 200, 3: 9, 4: 250, 5: 40 };
+// a wait of two updates, then a crawl set off at tick 4 for a far target, whose loops find frame 4 at
+// ticks 9, 16 and 23
+const FAR = { 0: 2, 1: 45, 2: 200, 3: 9, 4: 250, 5: 40, 6: 250, 7: 40 };
+// the same crawl with the byte given for its target
+const aimed = (byte, anims) => sevens({ ...FAR, 6: byte }, anims);
+// a walker's changes of motion and facing through so many ticks, each by its tick and where it
+// stands to six places, and where it stands at a tick
+const place = (r, t, set) => Math.round(resolveRecord(r, set, t).x * 1e6) / 1e6;
+const walk = (r, to, set = sevens(FAR)) => {
+  const out = [];
+  let was = null;
+  for (let t = 1; t <= to; t++) {
+    const s = resolveRecord(r, set, t);
+    const now = `${s.name}${s.flip}`;
+    if (now !== was)
+      out.push(
+        `${t}:${s.name.replace(/^[A-Za-z]+_/, "")}@${place(r, t, set)}${s.flip ? "<" : ">"}`,
+      );
+    was = now;
+  }
+  return out.join(" ");
+};
+
+test("patrol: a fleech waits out its count an update at a time, sets off on the update after it is spent and crawls by its stride of each frame, a grid to a loop, standing on its grid on the crawl's last frame, and at half scale each stride is cut down once it is signed", () => {
+  const places = (r) => [6, 10, 11, 12, 25].map((t) => place(r, t, sevens(FAR)));
+  assert.equal(walk(crawler({ range: 300 }), 25), "1:Idle@512> 4:Crawl@512>");
+  assert.deepEqual(places(crawler({ range: 300 })), [519.205246, 534.770737, 537, 540.836411, 587]);
+  assert.deepEqual(
+    places(crawler({ range: 300, flip: true })),
+    [504.794754, 489.229263, 487, 483.163589, 437],
+  );
+  // a stride leftward is a sixty-five thousandth of a unit longer where its half is cut
+  assert.deepEqual(
+    places(crawler({ range: 300, half: true })),
+    [514.602615, 522.38533, 524, 525.918198, 550],
+  );
+  assert.deepEqual(
+    places(crawler({ range: 300, half: true, flip: true })),
+    [507.397369, 499.614594, 498, 496.081787, 472],
+  );
+});
+
+test("patrol: a fleech crawls for a target a whole number of units off, the byte's share of its room cut toward zero, and stops on the crawl's last frame once it has come to its target or past it", () => {
+  // a byte of 20 over a room of 292 is 22.9 units, and over one of 294 is 23.06: the crawl stands
+  // 22.77 on as its sixth frame ends
+  assert.equal(
+    walk(crawler({ range: 292 }), 20, aimed(20)),
+    "1:Idle@512> 4:Crawl@512> 11:StopMidCrawlCycle@537> 18:Idle@537>",
+  );
+  assert.equal(
+    walk(crawler({ range: 294 }), 25, aimed(20)),
+    "1:Idle@512> 4:Crawl@512> 18:StopMidCrawlCycle@562> 25:Idle@562>",
+  );
+  // frames that stand two updates each: the last frame's second update finds it on a target fifty
+  // units off, a byte of 43 over a room of 300, and it stands on its grid on the first alone
+  const held = { ...PATROL_ANIMS, Fleech_Crawl: anim(7, 2, true) };
+  assert.equal(
+    walk(crawler({ range: 300 }), 30, aimed(43, held)),
+    "1:Idle@512> 4:Crawl@512> 18:StopMidCrawlCycle@564.229202> 25:Idle@562>",
+  );
+  const far = crawler({ range: 300 });
+  assert.deepEqual(
+    [17, 18, 19].map((t) => place(far, t, sevens(FAR, held))),
+    [562, 564.229202, 568.065613],
+  );
+});
+
+test("patrol: a fleech that comes on its floor's end in its stride, or on a line of another kind, is put back and turns about", () => {
+  const turned = "1:Idle@512> 4:Crawl@512> 12:Knockback@537> 13:Idle@537< 54:Crawl@537<";
+  assert.equal(walk(crawler({ range: 300, floor: 540 }), 60), turned);
+  const lines = [
+    [0, 100, 540, 100, 0],
+    [540, 100, 1000, 100, 4],
+  ];
+  assert.equal(walk(crawler({ range: 300, lines }), 60), turned);
+  const links = [
+    [-1, 1],
+    [0, -1],
+  ];
+  assert.equal(walk(crawler({ range: 300, lines, links }), 60), turned, "the two linked");
+});
+
+test("patrol: a fleech stands back on its grid as a wall comes within a grid of it in its crawl, never sets off for one as near, and ends its stop at once for one", () => {
+  assert.equal(
+    walk(crawler({ range: 300, wall: 570 }), 40),
+    "1:Idle@512> 4:Crawl@512> 15:Idle@537>",
+  );
+  assert.equal(walk(crawler({ range: 300, wall: 530 }), 12), "1:Idle@512>");
+  assert.equal(
+    walk(crawler({ range: 292, wall: 560 }), 20, aimed(20)),
+    "1:Idle@512> 4:Crawl@512> 11:StopMidCrawlCycle@537> 12:Idle@537>",
+  );
+});
+
+test("patrol: a fleech set to crawl asks over the grid ahead of it, from its own point, for a stopper set against its way whose switch is on and for a slam door the switches hold shut", () => {
+  const stopper = (x1, x2, stop_direction, switch_id = 1) =>
+    tlv("EnemyStopper", x1, 76, x2, 100, { stop_direction, switch_id });
+  const door = (x1, x2, start_shut, switch_id) =>
+    tlv("SlamDoor", x1, 76, x2, 100, { start_shut, switch_id });
+  const sets = (object, flip = false) =>
+    resolveRecord(crawler({ range: 300, flip, objects: [object] }), sevens(FAR), 5).name ===
+    "Fleech_Crawl";
+  // facing right it asks from 512 to 537, facing left from 487 to 512
+  assert.ok(!sets(stopper(520, 530, 1)), "one within the grid ahead");
+  assert.ok(sets(stopper(538, 560, 1)), "one past it");
+  assert.ok(!sets(stopper(495, 505, 0), true), "one within the grid ahead, facing left");
+  assert.ok(sets(stopper(470, 486, 0), true), "one past it, facing left");
+  assert.ok(sets(stopper(520, 530, 0)), "one set the other way");
+  assert.ok(sets(stopper(520, 530, 2)), "one set both ways");
+  assert.ok(sets(stopper(520, 530, 1, 7)), "one whose switch is off");
+  assert.ok(!sets(door(520, 530, 1, 7)), "a door shut until its switch is thrown");
+  assert.ok(sets(door(520, 530, 0, 7)), "a door open until then");
+  assert.ok(!sets(door(520, 530, 0, 1)), "a door the always-on switch shuts");
+  assert.ok(sets(door(520, 530, 1, 1)), "a door that switch opens");
+  assert.ok(!sets(door(495, 505, 1, 7), true), "a shut door, facing left");
+});
+
+test("patrol: an awake fleech turns about, cries and crawls, a turn begun on its idle's last frame over at once, and facing away past its range crawls a grid further at a time", () => {
+  const dice = Array.from({ length: 256 }, (_, i) => (i * 97 + 13) & 255);
+  assert.equal(
+    walk(crawler({ range: 75 }), 150, { anims: PATROL_ANIMS, dice }),
+    "1:Idle@512> 11:Knockback@512> 12:Idle@512< 17:Crawl@512< 24:StopMidCrawlCycle@487< " +
+      "31:Idle@487< 41:PatrolCry@487< 48:Idle@487< 53:Crawl@487< 74:StopMidCrawlCycle@412< " +
+      "81:Idle@412< 103:PatrolCry@412< 110:Idle@412< 115:Crawl@412< 122:StopMidCrawlCycle@387< " +
+      "129:Idle@387< 133:PatrolCry@387< 140:Idle@387< 149:Idle@387>",
+  );
+});
 
 test("patrol: a fleech sounds a crawl on the update that finds its crawl on frame 4, once a loop, its row rolled among three, then one roll about the row's volume for both sides, then the player's pitch, and at half scale two thirds of the volume, cut whole, each asking saying so", () => {
   assert.equal(
-    cries(crawler({ range: 300 }), sevens(FAR), 22, "fleech"),
-    "8:16:63/63@73 15:14:79/79@-87 22:15:67/67@-120",
+    cries(crawler({ range: 300 }), sevens(FAR), 23, "fleech"),
+    "9:16:63/63@73 16:14:79/79@-87 23:15:79/79@-120",
   );
   assert.equal(
-    cries(crawler({ range: 300, half: true }), sevens(FAR), 22, "fleech"),
-    "8:16:42/42@73h 15:14:52/52@-87h 22:15:44/44@-120h",
+    cries(crawler({ range: 300, half: true }), sevens(FAR), 23, "fleech"),
+    "9:16:42/42@73h 16:14:52/52@-87h 23:15:52/52@-120h",
   );
 });
 
 test("patrol: a fleech sounds no crawl on an update that stops it, at a wall its probe meets ahead of the stride or at its floor's end under the stride", () => {
-  const stands = (r, at) => resolveRecord(r, sevens(FAR), at).name === "Fleech_Idle";
-  // the stride of frame 4 carries it from 516.88 to 519.46
-  const on = crawler({ range: 300, floor: 520 });
-  assert.equal(cries(on, sevens(FAR), 8, "fleech"), "8:16:63/63@73");
-  assert.ok(!stands(on, 8) && stands(on, 9));
-  for (const stopped of [{ floor: 518 }, { wall: 540 }]) {
+  const named = (r, at) => resolveRecord(r, sevens(FAR), at).name;
+  // the stride of frame 4 carries it from 528.88 to 531.46
+  const on = crawler({ range: 300, floor: 532 });
+  assert.equal(cries(on, sevens(FAR), 9, "fleech"), "9:16:63/63@73");
+  assert.deepEqual([named(on, 9), named(on, 10)], ["Fleech_Crawl", "Fleech_Knockback"]);
+  for (const [stopped, as] of [
+    [{ floor: 531 }, "Fleech_Knockback"],
+    [{ wall: 553 }, "Fleech_Idle"],
+  ]) {
     const r = crawler({ range: 300, ...stopped });
-    assert.equal(cries(r, sevens(FAR), 22, "fleech"), "", JSON.stringify(stopped));
-    assert.ok(!stands(r, 7) && stands(r, 8), JSON.stringify(stopped));
+    assert.equal(cries(r, sevens(FAR), 23, "fleech"), "", as);
+    assert.deepEqual([named(r, 8), named(r, 9)], ["Fleech_Crawl", as]);
   }
 });
 
