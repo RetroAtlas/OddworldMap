@@ -42,13 +42,25 @@ export const brain = (c, name, emo = false, p = null) => ({
 // whether a fresh game builds a slam door shut: its start against its switch, the always-on id reading on
 export const builtShut = (f) => !f.start_shut === (f.switch_id === 1);
 
-// a slam door a fresh game builds shut stands in its path as two walls a grid apart
+// whether a fresh game builds a trap door closed: its start state another than its switch's
+export const builtClosed = (f) => (f.start_state || 0) !== (f.switch_id === 1 ? 1 : 0);
+
+// a slam door a fresh game builds shut stands in its path as two walls a grid apart, and a trap door
+// it builds closed as a floor across its top, of its plane in Exoddus; each line with the object
+// that adds it
 const DOORS = new WeakMap();
-function walled(path) {
+const ADDED = new WeakMap();
+function walled(path, game) {
   let lines = DOORS.get(path);
   if (lines) return lines;
   lines = [...path.lines];
+  const added = new Map();
+  ADDED.set(path, added);
   for (const t of path.tlvs) {
+    const from = lines.length;
+    if (t.name === "TrapDoor" && builtClosed(t.fields ?? {}))
+      lines.push([t.x1, t.y1, t.x2, t.y1, game === "AE" && t.fields?.scale === 1 ? 4 : 0]);
+    for (let at = from; at < lines.length; at++) added.set(at, t);
     if (t.name !== "SlamDoor") continue;
     const f = t.fields ?? {};
     if (!builtShut(f)) continue;
@@ -60,9 +72,23 @@ function walled(path) {
     );
     const top = trunc(y - (half ? 40 : 80));
     lines.push([x, top, x, y, half ? 6 : 2], [x + g, top, x + g, y, half ? 5 : 1]);
+    for (let at = from; at < lines.length; at++) added.set(at, t);
   }
   DOORS.set(path, lines);
   return lines;
+}
+
+// a path's lines as its walkers find them, and as an object finds them while it is built: those its
+// camera's list holds after it have added none of theirs
+export const worldLines = (c) => walled(c.path, c.game);
+const UNBUILT = [0, 0, 0, 0, -1];
+export function linesAsBuilt(c) {
+  const lines = worldLines(c);
+  const cell = (o) => filedCell(o, c.path, c.geo, c.game);
+  const here = cell(c.t);
+  const late = (o) => cell(o) === here && c.path.tlvs.indexOf(o) > c.index;
+  const added = ADDED.get(c.path);
+  return lines.map((line, at) => (added.has(at) && late(added.get(at)) ? UNBUILT : line));
 }
 
 // the objects the camera of a point's cell lists, in its list's order, which is as far as the
@@ -104,7 +130,7 @@ export const patrol = (c, name, p, spawn) => ({
   world: {
     game: c.game,
     half: c.half,
-    lines: walled(c.path),
+    lines: worldLines(c),
     links: c.links,
     tlvs: c.path.tlvs,
     filed: filedBy(c),

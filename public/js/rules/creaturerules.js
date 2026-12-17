@@ -1,4 +1,4 @@
-import { raycastDiag, raycastDown } from "../engine/collide.js";
+import { raycast, raycastDiag, raycastDown } from "../engine/collide.js";
 import { onBackgroundPlane } from "../model/fields.js";
 import { filedCell, sligBounds, tlvCell } from "../model/model.js";
 import { hintSpelling, hintWords, lcdMessages } from "../model/messages.js";
@@ -16,6 +16,7 @@ import {
   NE_TINT,
   brain,
   patrol,
+  linesAsBuilt,
   draw,
   rule,
   both,
@@ -235,11 +236,13 @@ function fleechDice(c, alone) {
 
 function fleech(c, alone = false) {
   const { t, f } = c;
-  const hit = raycastDown(c.lines, t.x1, t.y1, t.y1 + 24, planeTypes(c.half, FLOOR));
+  // its floor is the one under its record's corner as it is built, and it stands on its grid after
+  const floors = planeTypes(c.half, FLOOR);
+  const stood = raycast(linesAsBuilt(c), t.x1, t.y1, t.x1, t.y1 + 24, floors);
   const spawnX = snapAt(c, t.x1);
   const off = [stackOffset(c), 0];
   let x = spawnX + off[0];
-  let y = hit ?? t.y1;
+  let y = stood?.y ?? t.y1;
   let anim = f.asleep === 1 ? "Fleech_Sleeping" : "Fleech_Idle";
   let cycle = null;
   if (f.hanging === 1) {
@@ -259,7 +262,7 @@ function fleech(c, alone = false) {
       pack,
       asleep,
     };
-    cycle = patrol(c, "fleech", p, { x: spawnX, y: t.y1 });
+    cycle = patrol(c, "fleech", p, { x: spawnX, y, line: stood?.line ?? null });
   }
   return [
     draw(c, anim, x, y, {

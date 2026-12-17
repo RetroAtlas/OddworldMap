@@ -85,7 +85,10 @@ function cry(st, what) {
 }
 
 STARTS.fleech = (st) => {
-  standOn(st, st.w.spawn.x, st.w.spawn.y, 24);
+  // on the line its record's rule found as it was built, or the one a probe down from it finds
+  const { x, y, line } = st.w.spawn;
+  if (line === undefined) standOn(st, x, y, 24);
+  else Object.assign(st, { line, x, y, x0: x, y0: y, velx: 0 });
   st.anger = 2 + Math.trunc((st.p.increaser - 2) / 2);
   st.target = null;
   st.centre = st.x;

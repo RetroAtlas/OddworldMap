@@ -161,13 +161,17 @@ test("pinned patrols: Bonewerkz's Glukkons turn a grid short of their slam door 
   }
 });
 
+// the lines a walker's world holds behind its path's own, and whether one is a wall
+const added = (g, lv, pid, name, x, y) => {
+  const own = data[g].levels.find((l) => l.short === lv).paths.find((p) => p.id === pid).lines;
+  const { lines } = recordAt(g, lv, pid, name, x, y).cycle.world;
+  assert.deepEqual(lines.slice(0, own.length), own, `${lv} path ${pid}`);
+  return lines.slice(own.length);
+};
+const wall = (line) => [1, 2, 5, 6].includes(line[4]);
+
 test("pinned patrols: a slam door a fresh game's switches hold shut stands in its path's walkers' world as two walls a grid apart, eighty units up from its floor and forty at half scale, behind the path's own lines, and a door that stands open as none", () => {
-  const walls = (lv, pid, name, x, y) => {
-    const own = data.AE.levels.find((l) => l.short === lv).paths.find((p) => p.id === pid).lines;
-    const { lines } = recordAt("AE", lv, pid, name, x, y).cycle.world;
-    assert.deepEqual(lines.slice(0, own.length), own, `${lv} path ${pid}`);
-    return lines.slice(own.length);
-  };
+  const walls = (lv, pid, name, x, y) => added("AE", lv, pid, name, x, y).filter(wall);
   // a shut door at 174 to 198 over a floor at 460, and one that starts open
   assert.deepEqual(walls("SV", 12, "Fleech", 133, 369), [
     [173, 380, 173, 460, 2],
@@ -192,7 +196,7 @@ test("pinned patrols: a slam door a fresh game's switches hold shut stands in it
     });
     const scrab = path.tlvs.find((t) => t.name === "Scrab");
     const [r] = spriteDraws(data.AE, lvl, path, scrab, sheets.AE);
-    return r.cycle.world.lines.length - path.lines.length;
+    return r.cycle.world.lines.slice(path.lines.length).filter(wall).length;
   };
   assert.deepEqual(
     [under(1), under(0)],
@@ -209,12 +213,116 @@ test("pinned patrols: a slam door a fresh game's switches hold shut stands in it
         .find((r) => r.cycle?.patrol);
       if (!doors.length || !walker) continue;
       const shut = doors.filter((t) => t.fields.start_shut === 1 && t.fields.switch_id !== 1);
-      const added = walker.cycle.world.lines.length - path.lines.length;
-      assert.equal(added, 2 * shut.length, `${lvl.short} path ${path.id}`);
+      const walled = walker.cycle.world.lines.slice(path.lines.length).filter(wall).length;
+      assert.equal(walled, 2 * shut.length, `${lvl.short} path ${path.id}`);
       paths++;
-      stood += added;
+      stood += walled;
     }
   assert.deepEqual([paths, stood], [63, 364]);
+});
+
+test("pinned patrols: a trap door a fresh game builds closed, its start state another than its switch's, stands in its path's walkers' world as a floor across its top, of its plane in Exoddus, behind the path's own lines, and one it builds open as none", () => {
+  const floors = (...at) => added(...at).filter((l) => !wall(l));
+  // a path of Mudanchee Vault's four, two of which meet under two Fleeches, and a path of Rupture
+  // Farms' two, one under a Slig's beat
+  assert.deepEqual(floors("AE", "SV", 8, "Fleech", 600, 180), [
+    [550, 100, 600, 100, 0],
+    [550, 200, 600, 200, 0],
+    [600, 200, 650, 200, 0],
+    [75, 380, 125, 380, 0],
+  ]);
+  assert.deepEqual(floors("AO", "R1", 16, "Slig", 3600, 291), [
+    [3527, 313, 3551, 313, 0],
+    [6623, 314, 6647, 314, 0],
+  ]);
+  // the first of Mudanchee Vault path 8's four under the switch a fresh game holds on, and in the
+  // background
+  const lvl = data.AE.levels.find((l) => l.short === "SV");
+  const with_ = (fields) => {
+    const path = structuredClone(lvl.paths.find((p) => p.id === 8));
+    Object.assign(path.tlvs.find((t) => t.name === "TrapDoor").fields, fields);
+    const [r] = spriteDraws(data.AE, lvl, path, path.tlvs[7], sheets.AE);
+    return r.cycle.world.lines.slice(path.lines.length).filter((l) => !wall(l));
+  };
+  assert.deepEqual(
+    [
+      with_({ start_state: 1, switch_id: 1 }).length,
+      with_({ start_state: 0, switch_id: 1 }).length,
+      with_({ start_state: 2, switch_id: 1 }).length,
+      with_({ start_state: 2, switch_id: 0 }).length,
+    ],
+    [3, 4, 4, 4],
+    "open where its start is on, closed where off or another value",
+  );
+  assert.deepEqual(with_({ scale: 1 })[0], [550, 100, 600, 100, 4]);
+  // Oddysee's constructor leaves the line a floor of the front plane whatever its scale
+  const farms = data.AO.levels.find((l) => l.short === "R1");
+  const yard = structuredClone(farms.paths.find((p) => p.id === 16));
+  yard.tlvs.find((t) => t.name === "TrapDoor").fields.scale = 1;
+  const slig = yard.tlvs.find((t) => t.name === "Slig");
+  const [walker] = spriteDraws(data.AO, farms, yard, slig, sheets.AO);
+  assert.deepEqual(walker.cycle.world.lines[yard.lines.length], [3527, 313, 3551, 313, 0]);
+  const laid = {};
+  for (const g of GAMES) {
+    let paths = 0,
+      stood = 0;
+    for (const lvl of data[g].levels)
+      for (const path of lvl.paths) {
+        const doors = path.tlvs.filter((t) => t.name === "TrapDoor");
+        const walker = path.tlvs
+          .flatMap((t) => spriteDraws(data[g], lvl, path, t, sheets[g]))
+          .find((r) => r.cycle?.patrol);
+        if (!doors.length || !walker) continue;
+        const closed = doors.filter(
+          ({ fields: f }) => f.start_state !== (f.switch_id === 1 ? 1 : 0),
+        );
+        const floored = walker.cycle.world.lines.slice(path.lines.length).filter((l) => !wall(l));
+        assert.equal(floored.length, closed.length, `${g} ${lvl.short} path ${path.id}`);
+        paths++;
+        stood += floored.length;
+      }
+    laid[g] = [paths, stood];
+  }
+  assert.deepEqual(laid, { AO: [9, 18], AE: [36, 113] });
+});
+
+test("pinned patrols: a Slig whose floor a closed trap door interrupts walks on over it, in either game", () => {
+  // the Oddysee one's floors meet a trap door at 3527 to 3551, the Exoddus one's at 1750 to 1800
+  const [lo, hi] = xSpan(recordAt("AO", "R1", 16, "Slig", 3600, 291), sheets.AO);
+  assert.deepEqual([lo, Math.round(hi)], [3462, 3662]);
+  const [left, right] = xSpan(recordAt("AE", "BR", 14, "Slig", 1650, 440), sheets.AE);
+  assert.deepEqual([left, Math.round(right)], [1612, 1812]);
+});
+
+test("pinned patrols: a Fleech is built on the floor a probe 24 units down from its record's corner finds among the lines there as it is built, and only then stood on its grid: on a trap door its camera's list holds ahead of it, on the one under its corner where two meet, and on none over one its list holds after it", () => {
+  const built = (...at) => {
+    const { spawn, lines } = recordAt("AE", ...at).cycle.world;
+    return [spawn.x, spawn.y, spawn.line === null ? null : lines[spawn.line]];
+  };
+  assert.deepEqual(built("SV", 8, "Fleech", 600, 180), [612, 200, [550, 200, 600, 200, 0]]);
+  assert.deepEqual(built("SV", 8, "Fleech", 575, 180), [587, 200, [550, 200, 600, 200, 0]]);
+  assert.deepEqual(built("PV", 13, "Fleech", 475, 320), [487, 340, [475, 340, 499, 340, 0]]);
+  assert.deepEqual(built("PV", 13, "Fleech", 500, 280), [512, 280, null]);
+  assert.deepEqual(built("SV", 7, "Fleech", 925, 800), [937, 800, null]);
+  let unfloored = 0;
+  for (const { t, r } of allRecords("AE"))
+    if (t.name === "Fleech" && r.cycle.brain === "fleech" && r.cycle.world.spawn.line === null)
+      unfloored++;
+  assert.equal(unfloored, 5);
+  // one built on none stays as it is placed, and the one built on the line that ends twelve units
+  // behind where it stands is carried on from that end by its first stride
+  const shown = new Set();
+  const hung = recordAt("AE", "PV", 13, "Fleech", 500, 280);
+  for (let t = 0; t <= PATROL_MINUTE; t++) {
+    const { name, x, flip } = resolveRecord(hung, sheets.AE, t);
+    shown.add(`${name} ${x} ${flip}`);
+  }
+  assert.deepEqual([...shown], ["Fleech_Idle 515 false"]);
+  const joined = recordAt("AE", "SV", 8, "Fleech", 600, 180);
+  assert.deepEqual(
+    [20, 21, 22].map((t) => Math.round(resolveRecord(joined, sheets.AE, t).x * 1e6) / 1e6),
+    [612, 591.836411, 588.467575],
+  );
 });
 
 test("pinned patrols: a walker's world names the cell of the camera that builds it and how wide its path is", () => {
