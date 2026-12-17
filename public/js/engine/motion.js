@@ -6,7 +6,7 @@
 import { LOGIC_FPS } from "../config.js";
 import { BRAINS, MOTIONS, SOUNDS, SPAWN_FRAME, STARTS, burstParts, stepEffects } from "./brains.js";
 import { boundingRect, rectsMeet } from "./collide.js";
-import { angleOf, sine16, sound } from "./patrolkit.js";
+import { angleOf, cosine16, sine16, sound } from "./patrolkit.js";
 
 // an animation holds each frame `fps` ticks: at construction frame 0 stands
 // with its counter at 1, so the first tick decodes frame 0 again and loads the
@@ -123,10 +123,6 @@ export function setPatrolsRunning(on) {
   patrolsOn = on;
 }
 export const patrolTick = () => (patrolsOn ? sceneTick() - patrolEpoch : null);
-
-// angles in the engine's 256 steps to a turn, not read off its sine table
-const sin256 = (a) => Math.sin(((a & 255) * Math.PI) / 128);
-const cos256 = (a) => Math.cos(((a & 255) * Math.PI) / 128);
 
 // the ticks a laser rests at an end: the engine's timer and three about it
 const LASER_REST = 15 + 3;
@@ -371,8 +367,8 @@ export function poseAt(r, set, tick, patrolAt = tick) {
         const w = 30 - Math.abs((t % 60) - 30);
         rx = w * (cy.rx / 30);
       }
-      x = cy.cx + sin256(a) * rx;
-      y = cy.cy + cos256(a) * cy.ry;
+      x = cy.cx + Math.floor(cosine16(a) * rx) / 65536;
+      y = cy.cy + Math.floor(-sine16(a) * cy.ry) / 65536;
     }
   }
   const a = anims[anim];

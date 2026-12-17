@@ -3,6 +3,12 @@
   {
    "date": "2026-12-17",
    "tag": "fixed",
+   "title": "Portal doves circle as on the PlayStation",
+   "detail": "With \"Objects as themselves\" on, the doves that circle a bird portal flew a quarter turn behind the game's. In Exoddus the ring of a portal Abe travels by began closed. The PlayStation game begins the first such ring after it starts up wide and closing, and the map now begins every one so. Each dove now circles as the game circles it, in both games."
+  },
+  {
+   "date": "2026-12-17",
+   "tag": "fixed",
    "title": "The chime lock's ball bobs as on the PlayStation",
    "detail": "With \"Objects as themselves\" on, the ball that hangs before the bells of an Oddysee chime lock traced another figure than the game's, starting five units to the right of its resting point. It now starts from that point and bobs left and up first, along the figure the PlayStation game draws."
   },

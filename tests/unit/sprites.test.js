@@ -895,3 +895,12 @@ test("pinned strokes: a drill whose speed is the quarter code steps 0x3333 of a 
   const r = recordAt("AE", "SV", 2, "Drill", 50, 780);
   assert.equal(resolveRecord(r, sheets.AE, 11).y, r.y - 222 + (10 * 0x3333) / 65536);
 });
+
+test("pinned circles: the doves of a portal Abe travels by ring it from thirty wide and closing in either game, and another portal's circle it whole", () => {
+  const ring = (...at) => recordsAt(...at).find((r) => r.cycle?.kind === "orbit").cycle.abe;
+  assert.deepEqual(ring("AO", "R1", 15, "BirdPortal", 8749, 774), { width: 30, dir: -1 });
+  assert.deepEqual(ring("AE", "NE", 3, "BirdPortal", 2450, 960), { width: 30, dir: -1 });
+  assert.deepEqual(ring("AE", "SV", 2, "BirdPortal", 52, 708), { width: 30, dir: -1 });
+  assert.equal(ring("AE", "MI", 1, "BirdPortal", 3550, 960), null);
+  assert.equal(ring("AO", "R1", 15, "BirdPortal", 9519, 773), null);
+});

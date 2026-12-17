@@ -326,52 +326,39 @@ test("cycle: the chime lock's ball bobs about its point by minus the engine's si
   assert.deepEqual(at(64), [100, 200 + 196605 / 65536], "x round in 64 ticks, y furthest down");
 });
 
-test("cycle: the portal doves orbit at four angle steps a tick, an Abe portal's ring breathing its width", () => {
-  const r = cycled("Dove_Flying", { kind: "orbit", cx: 100, cy: 200, rx: 30, ry: 35, phase: 0 });
-  const at = (t) => resolveRecord(r, cycleSet, t);
-  const near = (a, b) => Math.abs(a - b) < 1e-9;
-  assert.ok(near(at(0).x, 100) && near(at(0).y, 235), "angle 0 sits below the centre");
-  assert.ok(near(at(16).x, 130) && near(at(16).y, 200), "a quarter round after 16 ticks");
-  assert.ok(near(at(32).y, 165), "half round at 32");
-  assert.ok(near(at(64).x, 100) && near(at(64).y, 235), "sixty-four ticks a revolution");
-  const phased = cycled("Dove_Flying", {
-    kind: "orbit",
-    cx: 100,
-    cy: 200,
-    rx: 30,
-    ry: 35,
-    phase: 64,
-  });
-  assert.ok(near(resolveRecord(phased, cycleSet, 0).x, 130), "a dove's phase is its start angle");
-  // the ring's width walks between 30 and 0 a unit a tick, turning at each end; a
-  // dove starting at angle 64 is back at the ring's full width every 32 ticks, so
-  // the width reads off its x there
-  const ring = (width, dir) =>
-    cycled("Dove_Flying", {
-      kind: "orbit",
-      cx: 100,
-      cy: 200,
-      rx: 30,
-      ry: 35,
-      phase: 64,
-      abe: { width, dir },
-    });
+test("cycle: the portal doves circle at four angle steps a tick, by the engine's cosine across and minus its sine down, cut down at half scale, an Abe portal's ring breathing its width", () => {
+  const dove = (more) =>
+    cycled("Dove_Flying", { kind: "orbit", cx: 100, cy: 200, rx: 30, ry: 35, phase: 0, ...more });
+  const at = (r, t) => [resolveRecord(r, cycleSet, t).x, resolveRecord(r, cycleSet, t).y];
+  const r = dove();
+  assert.deepEqual(at(r, 1), [100 + 978135 / 32768, 200 - 228375 / 65536]);
+  assert.deepEqual(at(r, 16), [100, 200 - 2293725 / 65536], "over the centre after 16 ticks");
+  assert.deepEqual(at(r, 32), [100 - 983025 / 32768, 200], "half round at 32, to its left");
+  assert.deepEqual(at(r, 48), [100, 200 + 2293725 / 65536]);
+  assert.deepEqual(at(r, 64), [100 + 983025 / 32768, 200], "sixty-four ticks a revolution");
+  assert.deepEqual(at(dove({ phase: 64 }), 0), at(r, 16), "a dove's phase is its start angle");
+  assert.deepEqual(at(dove({ rx: 15, ry: 17.5 }), 16), [100, 200 - 1146863 / 65536]);
+  const narrow = dove({ rx: 15, ry: 17.5, abe: { width: 30, dir: -1 } });
+  assert.deepEqual(at(narrow, 17), [100 - 42413 / 65536, 200 - 570579 / 32768]);
+  // the ring's width walks between 30 and 0 a unit a tick, turning at each end; a dove starting at
+  // angle 0 is at the ring's full width every 32 ticks, so the width reads off its x there
+  const ring = (width, dir) => dove({ abe: { width, dir } });
   const widthAt = (rec, t) =>
     Math.round(Math.abs(resolveRecord(rec, cycleSet, t).x - 100) * 1e6) / 1e6;
-  const sides = [0, 32, 64, 96];
+  const sides = [32, 64, 96];
   assert.deepEqual(
     sides.map((t) => widthAt(ring(0, 1), t)),
-    [0, 28, 4, 24],
+    [27.999573, 3.999939, 23.999634],
     "opening from closed",
   );
   assert.deepEqual(
     sides.map((t) => widthAt(ring(30, -1), t)),
-    [30, 2, 26, 6],
+    [1.999969, 25.999603, 5.999908],
     "closing from open",
   );
   assert.deepEqual(
     sides.map((t) => widthAt(ring(12, -1), t)),
-    [12, 20, 8, 24],
+    [19.999695, 7.999878, 23.999634],
     "closing from 12 wide",
   );
 });

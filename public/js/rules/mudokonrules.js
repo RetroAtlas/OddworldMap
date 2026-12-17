@@ -181,7 +181,7 @@ both("BirdPortal", (c) => {
   const px = ae ? mid(t) : t.x1;
   const py = hit.y - 55 * s;
   const rgb = ae ? [127, 127, 127] : AO_YARDS_TINT(c, [30, 30, 30], [105, 105, 105]);
-  const abe = f.portal_type === 0 ? (ae ? { width: 0, dir: 1 } : { width: 30, dir: -1 }) : null;
+  const abe = f.portal_type === 0 ? { width: 30, dir: -1 } : null;
   const out = [];
   for (let i = 0; i < 6; i++)
     out.push(
