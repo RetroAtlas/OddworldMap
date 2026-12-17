@@ -1,9 +1,11 @@
-// The listener a view elects, the zoom's gain, a page's silences and a pass over a paint's records.
+// The listener a view elects, the zoom's gain, a page's silences, a pass over a paint's records and
+// the reverb a bank is heard through.
 
-import { LOGIC_FPS, SOUND_GRID, SPRITE_ZOOM } from "../config.js";
+import { LOGIC_FPS, REVERB_GAIN, SOUND_GRID, SPRITE_ZOOM } from "../config.js";
 import { SOUNDS } from "../engine/brains.js";
 import { audible, heardAs } from "../engine/hearing.js";
 import { resolveSounds } from "../engine/motion.js";
+import { depth } from "../engine/reverb.js";
 import { RATE } from "../engine/sequencer.js";
 import {
   HERTZ,
@@ -294,6 +296,28 @@ const lone = (sounds, effect, bank, volume, pitch) =>
 
 // a body's bytes as what a voice of it plays: its grid, at the rate the SPU gives its frames
 export const bodyBuffer = (bytes) => buffer(grid(bytes, SOUND_GRID), HERTZ);
+
+// the reverb a bank is heard through at a share of it: the game's preset at the depth the levels
+// that load the bank name, the gain of the main volume the voices sent to it carry, and the game
+// and bank it is kept under; none at a share of none, where the index carries no preset or where
+// those levels name no one depth
+export function reverbOf(sounds, bank, share = REVERB_GAIN) {
+  const named = Object.values(sounds.levels)
+    .flatMap((level) => (level ? [level, level.ender] : []))
+    .filter((held) => held && held.bank === bank);
+  const words = new Set(named.map((held) => held.reverb));
+  if (!(share > 0) || !sounds.reverb || words.size !== 1) return null;
+  const volume = depth([...words][0]);
+  const { registers, start } = sounds.reverb;
+  return {
+    key: `${sounds.game}/${bank}`,
+    registers,
+    start,
+    volumes: [volume, volume],
+    main: gainOf(main(sounds.volume)),
+    share,
+  };
+}
 
 const EFFECTS = "effects"; // the bus the objects' sounds play on
 

@@ -1,9 +1,8 @@
 // What a press of a card's sound plays: the calls it asks, their voices scheduled on a pool of the
 // press's own, the reverb it is heard through and the files it waits on. Importable in bare Node.
 
-import { PREVIEW_GAIN, REVERB_GAIN } from "../config.js";
+import { PREVIEW_GAIN } from "../config.js";
 import { randomRange, sideOf, sidesFrom, sound } from "../engine/patrolkit.js";
-import { depth } from "../engine/reverb.js";
 import { open, play, stop, still, tick, volumes } from "../engine/sequencer.js";
 import {
   LONGEST,
@@ -34,7 +33,7 @@ import {
 } from "../engine/voice.js";
 import { effectsOf } from "../model/soundcards.js";
 import { SLICE } from "../ui/audio.js";
-import { BLANK, BLANKS, voices } from "./soundmix.js";
+import { BLANK, BLANKS, reverbOf, voices } from "./soundmix.js";
 
 // what a press asks of a card's calls, each as a brain stating it asks, on dice of the press's own,
 // the pitch their object is made with rolled before all else where one rises from it:
@@ -92,28 +91,6 @@ export function pressed(calls, rnd) {
     if (side) asked.sides = sidesFrom(loud, side);
   }
   return st.sounds;
-}
-
-// the reverb a press in a bank is heard through at a share of it: the game's preset at the depth
-// the levels that load the bank name, the gain of the main volume its voices carry, and the game
-// and bank it is kept under; none at a share of none, where the index carries no preset or where
-// those levels name no one depth
-export function pressReverb(sounds, bank, share = REVERB_GAIN) {
-  const named = Object.values(sounds.levels)
-    .flatMap((level) => (level ? [level, level.ender] : []))
-    .filter((held) => held && held.bank === bank);
-  const words = new Set(named.map((held) => held.reverb));
-  if (!(share > 0) || !sounds.reverb || words.size !== 1) return null;
-  const volume = depth([...words][0]);
-  const { registers, start } = sounds.reverb;
-  return {
-    key: `${sounds.game}/${bank}`,
-    registers,
-    start,
-    volumes: [volume, volume],
-    main: gain(main(sounds.volume)),
-    share,
-  };
 }
 
 const KIND = 0; // the kind a press's sequence keys its voices under, its slot's and its track's
@@ -344,7 +321,7 @@ function* voicing({ sounds, bank, calls: stated, through }, rnd, held) {
         wet: v.reverb,
       });
     }
-  const reverb = pressReverb(sounds, through ?? bank?.bank);
+  const reverb = reverbOf(sounds, through ?? bank?.bank);
   return { level: PREVIEW_GAIN, main: gain(main(sounds.volume)), reverb, voices: voiced };
 }
 

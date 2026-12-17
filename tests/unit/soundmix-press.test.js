@@ -4,13 +4,12 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import {
   pressFrames,
-  pressReverb,
   pressSequence,
   pressTold,
   pressVoices,
   pressed,
 } from "../../public/js/chrome/press.js";
-import { voices } from "../../public/js/chrome/soundmix.js";
+import { reverbOf, voices } from "../../public/js/chrome/soundmix.js";
 import { LOGIC_FPS, PREVIEW_GAIN } from "../../public/js/config.js";
 import { HERTZ, heard, lasting } from "../../public/js/engine/spu.js";
 import {
@@ -611,11 +610,11 @@ test("soundmix: a press of a call of the player of a note with no row plays what
     [],
     "in a bank keying its note, not its own",
   );
-  assert.deepEqual(press.reverb, pressReverb(sounds, "BARRACKS"));
-  assert.notDeepEqual(press.reverb, pressReverb(sounds, "MINES"));
+  assert.deepEqual(press.reverb, reverbOf(sounds, "BARRACKS"));
+  assert.notDeepEqual(press.reverb, reverbOf(sounds, "MINES"));
   assert.deepEqual(
     pressVoices({ ...request, through: undefined }, rolls([0])).reverb,
-    pressReverb(sounds, "MINES"),
+    reverbOf(sounds, "MINES"),
     "its own bank's, where it sounds through no other",
   );
 });

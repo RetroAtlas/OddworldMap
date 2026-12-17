@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { pressReverb, pressVoices } from "../../public/js/chrome/press.js";
+import { pressVoices } from "../../public/js/chrome/press.js";
+import { reverbOf } from "../../public/js/chrome/soundmix.js";
 import { REVERB_GAIN } from "../../public/js/config.js";
 import { FILES, INDEXES } from "./soundfiles.js";
 
@@ -24,12 +25,12 @@ test("soundmix: a press is heard through its game's preset at the depth the leve
     );
     const opened = Object.keys(FILES[game]).filter((bank) => !named.has(bank));
     assert.deepEqual(opened, ["MONK"], game);
-    assert.equal(pressReverb(sounds, "MONK", 0.5), null, game);
+    assert.equal(reverbOf(sounds, "MONK", 0.5), null, game);
     const heardAt = Object.fromEntries(
       Object.keys(FILES[game])
         .filter((bank) => named.has(bank))
         .map((bank) => {
-          const reverb = pressReverb(sounds, bank, 0.5);
+          const reverb = reverbOf(sounds, bank, 0.5);
           assert.deepEqual(
             [reverb.key, reverb.registers, reverb.start, reverb.main, reverb.share],
             [`${game}/${bank}`, sounds.reverb.registers, sounds.reverb.start, MAINS[game], 0.5],
@@ -51,7 +52,7 @@ test("soundmix: a press is heard through its reverb at the shipped share, in eve
   for (const [game, sounds] of Object.entries(INDEXES))
     for (const [bank, file] of Object.entries(FILES[game])) {
       const press = pressVoices({ sounds, bank: file, calls: [] }, () => 0);
-      assert.deepEqual(press.reverb, pressReverb(sounds, bank, REVERB_GAIN), bank);
+      assert.deepEqual(press.reverb, reverbOf(sounds, bank, REVERB_GAIN), bank);
       assert.equal(press.main, MAINS[game], bank);
     }
 });
@@ -61,7 +62,7 @@ test("soundmix: a press keyed in one bank that sounds through another is heard a
     const [keyed] = Object.values(FILES[game]);
     for (const bank of Object.keys(FILES[game])) {
       const press = pressVoices({ sounds, bank: keyed, calls: [], through: bank }, () => 0);
-      assert.deepEqual(press.reverb, pressReverb(sounds, bank, REVERB_GAIN), bank);
+      assert.deepEqual(press.reverb, reverbOf(sounds, bank, REVERB_GAIN), bank);
     }
   }
 });
@@ -69,11 +70,11 @@ test("soundmix: a press keyed in one bank that sounds through another is heard a
 test("soundmix: a press is heard through no reverb at a share of none, nor where the index carries no preset or the levels that load its bank name no one depth", () => {
   for (const [game, sounds] of Object.entries(INDEXES))
     for (const bank of Object.keys(FILES[game]))
-      assert.equal(pressReverb(sounds, bank, 0), null, bank);
+      assert.equal(reverbOf(sounds, bank, 0), null, bank);
   const sounds = INDEXES.AO;
-  assert.equal(pressReverb({ ...sounds, reverb: undefined }, "E1SNDFX", 1), null);
-  assert.equal(pressReverb(sounds, undefined, 1), null, "a bank's file of no bank");
+  assert.equal(reverbOf({ ...sounds, reverb: undefined }, "E1SNDFX", 1), null);
+  assert.equal(reverbOf(sounds, undefined, 1), null, "a bank's file of no bank");
   const levels = { ...sounds.levels, R1: { ...sounds.levels.R1, bank: "E1SNDFX", reverb: 23 } };
-  assert.equal(pressReverb({ ...sounds, levels }, "E1SNDFX", 1), null, "two depths for one bank");
-  assert.equal(pressReverb(sounds, "E1SNDFX", 1).key, "AO/E1SNDFX");
+  assert.equal(reverbOf({ ...sounds, levels }, "E1SNDFX", 1), null, "two depths for one bank");
+  assert.equal(reverbOf(sounds, "E1SNDFX", 1).key, "AO/E1SNDFX");
 });
