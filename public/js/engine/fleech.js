@@ -1,4 +1,5 @@
 import { tlvAt } from "./collide.js";
+import { breathed } from "./effects.js";
 import {
   BRAINS,
   MOTIONS,
@@ -70,6 +71,7 @@ SOUNDS.fleech = {
   "crawl behind": cried(14, CRAWLS, [40, 53], true),
   cry: cried(0, "fleech/0", 30),
   "cry behind": cried(0, "fleech/0", 20, true),
+  ...SOUNDS.fleechSleep,
 };
 // the routine rolls a crawl's volume after its row, and plays two thirds of a volume at half scale
 function cry(st, what) {
@@ -91,7 +93,7 @@ STARTS.fleech = (st) => {
   st.followed = false;
 };
 
-BRAINS.fleech = (st, now) => {
+BRAINS.fleech = (st, now, rnd) => {
   if (st.line === null) return;
   const own = () => st.dice[st.seed2++ & 255];
   const p = st.p;
@@ -100,6 +102,9 @@ BRAINS.fleech = (st, now) => {
       st.rndCrawl = own() & 0x3f;
       st.centre = st.x;
       st.sub = st.anger > 2 || !p.goesToSleep ? 4 : 3;
+      return;
+    case 1:
+      if (st.cur === "Fleech_Sleeping") breathed(st, now, rnd);
       return;
     case 3:
       if (st.cur === "Fleech_Idle") st.next = LIES_DOWN;

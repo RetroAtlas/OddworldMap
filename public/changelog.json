@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-17",
+   "tag": "new",
+   "title": "Fleeches that doze off snore",
+   "detail": "The four Fleeches of Mudanchee Vault that go to sleep on their beat breathe out their Zs once they are asleep and, with \"Sound effects\" on in Settings, snore in and out, as a Fleech placed asleep does. Until now they slept in silence. The Fleech's card lists the snore for these four."
+  },
+  {
+   "date": "2026-12-17",
    "tag": "fixed",
    "title": "Fleeches lie down before they sleep",
    "detail": "With \"Patrols\" on, four Fleeches on a screen of Mudanchee Vault tire of their beat three seconds in and go to sleep. Each now stretches and lies down first, a second's worth, as in the PlayStation game, where the map had dropped it asleep at once."

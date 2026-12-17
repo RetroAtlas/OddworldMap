@@ -32173,11 +32173,17 @@
      "id": "snores-in",
      "label": "Snores in",
      "group": "Sleeping",
-     "record": {
-      "asleep": 1,
-      "hanging": 0,
-      "scale": 0
-     },
+     "record": [
+      {
+       "asleep": 1,
+       "hanging": 0,
+       "scale": 0
+      },
+      {
+       "goes_to_sleep": 1,
+       "scale": 0
+      }
+     ],
      "map": true,
      "calls": [
       {
@@ -32195,11 +32201,17 @@
      "id": "snores-in-in-the-background",
      "label": "Snores in, in the background",
      "group": "Sleeping",
-     "record": {
-      "asleep": 1,
-      "hanging": 0,
-      "scale": 1
-     },
+     "record": [
+      {
+       "asleep": 1,
+       "hanging": 0,
+       "scale": 1
+      },
+      {
+       "goes_to_sleep": 1,
+       "scale": 1
+      }
+     ],
      "map": true,
      "calls": [
       {
@@ -32218,11 +32230,17 @@
      "id": "snores-out",
      "label": "Snores out",
      "group": "Sleeping",
-     "record": {
-      "asleep": 1,
-      "hanging": 0,
-      "scale": 0
-     },
+     "record": [
+      {
+       "asleep": 1,
+       "hanging": 0,
+       "scale": 0
+      },
+      {
+       "goes_to_sleep": 1,
+       "scale": 0
+      }
+     ],
      "map": true,
      "calls": [
       {
@@ -32240,11 +32258,17 @@
      "id": "snores-out-in-the-background",
      "label": "Snores out, in the background",
      "group": "Sleeping",
-     "record": {
-      "asleep": 1,
-      "hanging": 0,
-      "scale": 1
-     },
+     "record": [
+      {
+       "asleep": 1,
+       "hanging": 0,
+       "scale": 1
+      },
+      {
+       "goes_to_sleep": 1,
+       "scale": 1
+      }
+     ],
      "map": true,
      "calls": [
       {

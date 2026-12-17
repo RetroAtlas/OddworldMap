@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resolveRecord } from "../../public/js/engine/motion.js";
+import { resolveEffects, resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
 import { PATROL_ANIMS, anim, cries, tlv, walker, world } from "./creatures.js";
 
 // a fleech on its grid, on a floor to as far as is given with a wall where one is, or on the lines
-// given, one that goes to sleep with the anger its increaser leaves it
+// given, one that goes to sleep with the anger its increaser leaves it, drawn its stack's offset across
 const crawler = ({
   range = 0,
   half = false,
@@ -15,20 +15,22 @@ const crawler = ({
   links = null,
   objects = [],
   increaser = 0,
+  off = [0, 0],
 } = {}) => {
   const x = half ? 511 : 512;
   const laid = lines ?? [[0, 100, floor, 100, half ? 4 : 0]];
   if (wall) laid.push([wall, 40, wall, 100, half ? 5 : 1]);
-  const p = { goesToSleep: increaser > 0, increaser: increaser || 4, range };
-  return walker(
+  const p = { goesToSleep: increaser > 0, increaser: increaser || 4, range, off };
+  const r = walker(
     "Fleech_Idle",
     "fleech",
     p,
     { ...world("AE", laid, objects, { x, y: 90 }, half), links },
-    x,
+    x + off[0],
     100,
     flip,
   );
+  return { ...r, cycle: { ...r.cycle, game: "AE" } };
 };
 // sevens, which start no turn and no cry, but for the dice given by their places
 const ANIMS = {
@@ -231,4 +233,69 @@ test("patrol: a fleech that goes to sleep lies down once its anger, one more tha
     walk(crawler({ increaser: 4, range: 300 }), 160),
     "1:Idle@512> 4:Crawl@512> 60:Unused@712> 93:Sleeping@712>",
   );
+});
+
+// the Zs a record has let go at a tick, each by where it stands a step into its rise, and the ticks
+// its Zs pop on through so many
+const zs = (r, set, tick) =>
+  resolveEffects(r, set, tick)
+    .filter((e) => e.kind === "z")
+    .map((z) => [z.x, Math.round(z.y * 1e6) / 1e6]);
+const pops = (r, set, to) => {
+  const out = [];
+  for (let T = 1; T <= to; T++)
+    for (const s of resolveSounds(r, set, T)?.shots ?? [])
+      if (s.tick === T && s.effect === "ZPop") out.push(T);
+  return out;
+};
+// where a Z stands a step into its rise from a height, by the byte it rolled its rise on
+const risen = (y, byte = 7) => Math.round((y - 0.35 - (0.15 * byte) / 256) * 1e6) / 1e6;
+
+test("patrol: a fleech asleep on its patrol snores in on an update that finds its sleep on its first frame and out on one that finds it on its fifth, where the frame count divides by four, at the row's 35 a side and two thirds of it at half scale, and lets a Z go with each breath out, from ten units ahead of its own point and twenty up, at its scale, which pops as a sleeper's does", () => {
+  const front = crawler({ increaser: 4 });
+  assert.equal(
+    cries(front, sevens(), 160, "fleech"),
+    "92:3:35/35@null 108:4:35/35@null 124:3:35/35@null 140:4:35/35@null 156:3:35/35@null",
+  );
+  assert.deepEqual(zs(front, sevens(), 107), []);
+  assert.deepEqual(zs(front, sevens(), 108), [[523, risen(80)]]);
+  assert.equal(zs(front, sevens(), 140).length, 2);
+  assert.deepEqual(zs(crawler({ increaser: 4, flip: true }), sevens(), 108), [[503, risen(80)]]);
+  assert.deepEqual(pops(front, sevens(), 200), [165, 197]);
+  const behind = crawler({ increaser: 4, half: true });
+  assert.equal(
+    cries(behind, sevens(), 126, "fleech"),
+    "92:3:23/23@nullh 108:4:23/23@nullh 124:3:23/23@nullh",
+  );
+  assert.deepEqual(zs(behind, sevens(), 108), [[517, risen(90)]]);
+  assert.deepEqual(zs(crawler({ increaser: 4, half: true, flip: true }), sevens(), 108), [
+    [507, risen(90)],
+  ]);
+  // one built with no anger to spend, and one that sleeps a turn later
+  assert.equal(
+    cries(crawler({ increaser: 3 }), sevens(), 70, "fleech"),
+    "36:3:35/35@null 52:4:35/35@null 68:3:35/35@null",
+  );
+  assert.equal(
+    cries(crawler({ increaser: 4 }), sevens({ 109: 32 }), 110, "fleech"),
+    "92:3:35/35@null 108:4:35/35@null",
+  );
+});
+
+test("patrol: the Z of a fleech asleep on its patrol leaves from where its crawl has brought it, down a slope too, less the offset its sprite is drawn at", () => {
+  const far = crawler({ increaser: 4, range: 300, off: [3, 0] });
+  assert.equal(
+    cries(far, sevens(FAR), 112, "fleech").split(" ").slice(-2).join(" "),
+    "96:3:35/35@null 112:4:35/35@null",
+  );
+  assert.equal(resolveRecord(far, sevens(FAR), 112).x, 715);
+  assert.deepEqual(zs(far, sevens(FAR), 112), [[723, risen(80, 2)]]);
+  const slope = crawler({ increaser: 4, range: 300, lines: [[0, 0, 1000, 200, 0]] });
+  // its strides have brought it 39.223131 down the slope, each snap moving it across alone
+  const lain = resolveRecord(slope, sevens(FAR), 112);
+  assert.deepEqual(
+    [lain.name, lain.x, Math.round(lain.y * 1e6) / 1e6],
+    ["Fleech_Sleeping", 712, 139.223131],
+  );
+  assert.deepEqual(zs(slope, sevens(FAR), 112), [[723, risen(119.223131, 2)]]);
 });

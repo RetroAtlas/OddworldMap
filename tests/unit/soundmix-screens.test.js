@@ -527,6 +527,15 @@ test("soundmix: a Fleech's crawl and its cry on patrol are heard on its own scre
   );
 });
 
+test("soundmix: the four Fleeches of a screen of Mudanchee Vault that doze off on their patrol are heard snoring there once they have lain down, in and out together", () => {
+  const snores = (...of) => routed("fleech", [3, 4], ...of);
+  const four = (asked) => new Array(4).fill(asked).join(" ");
+  assert.equal(
+    snores(shipped("AE", "SV", 1), "SVP01C05", 160),
+    ["124:3:35/35", "140:4:35/35", "156:3:35/35"].map(four).join(" "),
+  );
+});
+
 test("soundmix: a Bat's call is heard on its own screen on every third tick of its flight, one of two effects by a roll, at a volume and a pitch rolled anew", () => {
   // each asking of a Bat's as its tick, its effect, its volume and its pitch
   const calls = (way, name, ticks) => {

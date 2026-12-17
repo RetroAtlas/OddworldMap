@@ -222,6 +222,7 @@ rule("AE", "Fleech", (c) => {
       goesToSleep: f.goes_to_sleep === 1,
       increaser: f.attack_anger_increaser + 2,
       range: (f.patrol_range || 0) * (c.half ? 13 : 25),
+      off,
     };
     cycle = patrol(c, "fleech", p, { x: spawnX, y: t.y1 });
   }

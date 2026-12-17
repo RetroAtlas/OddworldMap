@@ -261,7 +261,7 @@ const zAt = (st, rnd, ox, oy) => {
   const s = scaleOf(st);
   const u = st.game === "AO" ? 1 : s; // Oddysee places its sleepers' Zs unscaled
   const [dx, dy] = st.p?.off ?? [0, 0];
-  emitZ(st, rnd, st.ax + st.dx - dx + ox * u, st.ay - dy + oy * u, st.r.layer, s);
+  emitZ(st, rnd, st.ax + st.dx - dx + ox * u, st.ay + st.dy - dy + oy * u, st.r.layer, s);
 };
 
 // a sleeping Slog's snore, as its class's routine hands it to the player on its own screen
@@ -354,7 +354,7 @@ const fleechSnore = (word, side, half) => ({
   ...(half && { half }),
 });
 // a sleeping Fleech breathes in on its first frame and out, with a Z, on its fifth
-function breathed(st, now, rnd) {
+export function breathed(st, now, rnd) {
   if (st.tick === st.set || now % 4 !== 0 || (st.m.frame !== 0 && st.m.frame !== 4)) return;
   const way = st.m.frame === 0 ? "in" : "out";
   sound(st, voiced(st), SOUNDS[st.r.cycle.brain][`${way}${scaleOf(st) < 1 ? " behind" : ""}`]);

@@ -521,6 +521,11 @@ test("soundcards.json: a sound Abe makes with an object is made in the places wh
   assert.deepEqual(levelledIn.sort(), Object.keys(BY_LEVEL).sort());
 });
 
+// a Fleech's records that sleep on the ground at a scale: one placed asleep and one that goes to sleep
+const slept = (scale) => [
+  { asleep: 1, hanging: 0, scale },
+  { goes_to_sleep: 1, scale },
+];
 // the moments a type's routine makes for its records of one kind alone, by a field the census does not
 // read, each by the record and the decomp's test of it
 const KIND = {
@@ -546,10 +551,10 @@ const KIND = {
   "AE Slog snores-again": { asleep: 1, scale: 0 }, // Slog.cpp:204, 3090
   "AE Slog snores-in-the-background": { asleep: 1, scale: 1 }, // Slog.cpp:204, 3090
   "AE Slog snores-again-in-the-background": { asleep: 1, scale: 1 }, // Slog.cpp:204, 3090
-  "AE Fleech snores-in": { asleep: 1, hanging: 0, scale: 0 }, // Fleech.cpp:177, 2076
-  "AE Fleech snores-out": { asleep: 1, hanging: 0, scale: 0 }, // Fleech.cpp:177, 2076
-  "AE Fleech snores-in-in-the-background": { asleep: 1, hanging: 0, scale: 1 }, // Fleech.cpp:177, 2076
-  "AE Fleech snores-out-in-the-background": { asleep: 1, hanging: 0, scale: 1 }, // Fleech.cpp:177, 2076
+  "AE Fleech snores-in": slept(0), // Fleech.cpp:177, 3152, 2076
+  "AE Fleech snores-out": slept(0), // Fleech.cpp:177, 3152, 2076
+  "AE Fleech snores-in-in-the-background": slept(1), // Fleech.cpp:177, 3152, 2076
+  "AE Fleech snores-out-in-the-background": slept(1), // Fleech.cpp:177, 3152, 2076
   "AE Fleech snores-in-hanging": { hanging: 1 }, // Fleech.cpp:168
   "AE Fleech snores-out-hanging": { hanging: 1 }, // Fleech.cpp:168
   "AO WellLocal leaves": { emit_leaves: 1 }, // Well.cpp:70
