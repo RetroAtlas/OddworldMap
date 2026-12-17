@@ -159,6 +159,24 @@ export function sine16(a) {
   return a < 192 ? -QUARTER_SINE[a - 128] : -QUARTER_SINE[255 - a];
 }
 export const cosine16 = (a) => sine16(a + 64);
+// the engine's angle of a way up and across in 16.16, in whole steps of that circle
+const EIGHTHS = [
+  [0, 1],
+  [2, -1],
+  [4, -1],
+  [2, 1],
+  [8, -1],
+  [6, 1],
+  [4, 1],
+  [6, -1],
+];
+export function angleOf(up, across) {
+  const [a, b] = [Math.abs(up), Math.abs(across)];
+  if (a === 0 && b === 0) return 0;
+  const [quarter, way] = EIGHTHS[(up < 0 ? 4 : 0) + (across < 0 ? 2 : 0) + (b < a ? 1 : 0)];
+  const share = fpDiv(Math.min(a, b), Math.max(a, b));
+  return Math.floor((32 * (quarter * 65536 + way * share)) / 65536) & 255;
+}
 
 // ---- the creatures on patrol -------------------------------------------------
 // A patrol brain owns a position on the path's collision lines and walks it

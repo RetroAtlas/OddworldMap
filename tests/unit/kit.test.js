@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
+  angleOf,
   follow,
   followMe,
   followOverVoid,
@@ -23,6 +24,31 @@ test("roll: a span past a byte takes two bytes, read as one signed number whose 
     const got = randomRange(st, () => st.dice[st.seed++ & 255], low, high);
     assert.deepEqual([got, st.seed], [rolled, moved], `${low}..${high} on ${taken}`);
   }
+});
+
+test("angle: the engine's angle of a way is an eighth of a turn by the lesser side's share of the greater, on or back from the quarter it lies by, cut to whole steps", () => {
+  const FP = 65536;
+  for (const [up, across, turn] of [
+    [3, 4, 24],
+    [5, 5, 32],
+    [1, 3, 10],
+    [9, 0, 64],
+    [33, -1, 64],
+    [32, -1, 65],
+    [5, -5, 96],
+    [3, -4, 104],
+    [0, -1, 128],
+    [-5, -5, 160],
+    [-9, -1, 188],
+    [-9, 0, 192],
+    [-9, 1, 195],
+    [-3, 1, 202],
+    [-5, 5, 224],
+    [-1, 3, 245],
+    [0, 1, 0],
+    [0, 0, 0],
+  ])
+    assert.equal(angleOf(up * FP, across * FP), turn, `${up} up, ${across} across`);
 });
 
 test("roll: a brain's sounds roll the dice at a cursor of their own, which moves no roll of the brain's", () => {

@@ -70,14 +70,21 @@ export function paintSprites(f, dim) {
   if (live)
     for (const [r, , , t] of recs)
       if (t !== f.held?.to) stepped.set(r, { set, tick, patrolAt, cam: null });
-  // what the brains give off joins the records, on layers of its own; where a
-  // record draws nothing itself, its effects are what its object is pointed at,
-  // but for those that fly free of it
+  // what the brains give off joins the records, on layers of its own, a strip
+  // under the record that holds it; where a record draws nothing itself, its
+  // effects are what its object is pointed at, but for those that fly free of it
   const fx = [];
   for (const [r, order, k, t] of recs)
     if (r.cycle?.kind === "brain")
       resolveEffects(r, set, ...ticksOf(f, t)).forEach((e, i) =>
-        fx.push([e, order, k + 1 + i / 1000, t, true, r.anim === null && !r.cycle.free]),
+        fx.push([
+          e,
+          order,
+          e.kind === "strip" ? k - 0.5 : k + 1 + i / 1000,
+          t,
+          true,
+          r.anim === null && !r.cycle.free,
+        ]),
       );
   recs.push(...fx);
   recs.sort((a, b) => a[0].layer - b[0].layer || b[1] - a[1] || a[2] - b[2]);
@@ -261,6 +268,35 @@ function paintText(ctx, layout, cam, set, e, view) {
   }
 }
 
+// a strip a brain holds, as the engine's two gouraud quads to a stretch between its points,
+// the far stretches first: one two units deep over one skewed across it and half clear, each
+// shaded from its colour's share at the stretch's near end to that at its far end
+function paintStrip(ctx, cam, e) {
+  const n = e.pts.length - 1;
+  const at = ([x, y]) => [cam.dx + (x - cam.wx), cam.dy + (y - cam.wy)];
+  const shade = (k) => `rgb(${e.rgb.map((v) => Math.trunc((v * k) / n)).join(",")})`;
+  for (let i = n - 1; i >= 0; i--) {
+    const [ax, ay] = at(e.pts[i]);
+    const [bx, by] = at(e.pts[i + 1]);
+    const g = ctx.createLinearGradient(ax, ay, bx, by);
+    g.addColorStop(0, shade(i));
+    g.addColorStop(1, shade(i + 1));
+    ctx.fillStyle = g;
+    for (const [skew, alpha] of [
+      [e.lean, 0.5],
+      [0, 1],
+    ]) {
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.moveTo(ax - skew, ay - 1);
+      ctx.lineTo(bx - skew, by - 1);
+      ctx.lineTo(bx + skew, by + 1);
+      ctx.lineTo(ax + skew, ay + 1);
+      ctx.fill();
+    }
+  }
+}
+
 // an effect a brain gave off, drawn additively unless it says otherwise, any
 // lines as the engine's gouraud lines, and clipped to the camera it names or
 // else the one its point falls in; a sprite's answer is where it was drawn
@@ -272,7 +308,8 @@ function paintEffect(ctx, layout, set, e, ae, view) {
   ctx.beginPath();
   ctx.rect(cam.dx, cam.dy, layout.visW, layout.visH);
   ctx.clip();
-  ctx.globalCompositeOperation = e.kind === "sprite" && e.blend === 0 ? "source-over" : "lighter";
+  const opaque = (e.kind === "sprite" && e.blend === 0) || e.kind === "strip";
+  ctx.globalCompositeOperation = opaque ? "source-over" : "lighter";
   let box = null;
   if (e.kind === "sprite") {
     const frame = e.anim.frames[e.frame];
@@ -282,6 +319,7 @@ function paintEffect(ctx, layout, set, e, ae, view) {
       box = drawFrame(ctx, cam, tile, frame, r, { flip: false }, ae, e.x, e.y);
     }
   } else if (e.kind === "text") paintText(ctx, layout, cam, set, e, view);
+  else if (e.kind === "strip") paintStrip(ctx, cam, e);
   else {
     const px = cam.dx + (e.x - cam.wx),
       py = cam.dy + (e.y - cam.wy);

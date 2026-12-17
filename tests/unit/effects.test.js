@@ -297,6 +297,45 @@ test("effects: a Zzz spawner breathes out on its interval while its switch is of
   }
 });
 
+BRAINS.ribbon = (st) => {
+  const pts = [[0, 0], st.p?.to ?? [4, -st.tick]];
+  st.strip = st.tick < 3 ? null : { kind: "strip", x: 2, y: 5, pts, rgb: [150, 100, 100] };
+};
+
+test("effects: a strip a brain holds is given off with its record's layer and the way its half-clear quads lean for as long as the brain holds it", () => {
+  const r = fxCreature("Slog_Sleeping", "ribbon");
+  const set = fxSet(0);
+  assert.deepEqual(resolveEffects(r, set, 2), []);
+  const held = { kind: "strip", x: 2, y: 5, rgb: [150, 100, 100], layer: 27, lean: 1 };
+  assert.deepEqual(resolveEffects(r, set, 3), [
+    {
+      ...held,
+      pts: [
+        [0, 0],
+        [4, -3],
+      ],
+    },
+  ]);
+  assert.deepEqual(resolveEffects(r, set, 9)[0].pts[1], [4, -9]);
+  // it leans back only where its last point lies left of its first by the engine's angle, which
+  // one under a 32nd as far left as it is high, and one straight up or down, does not
+  for (const [to, lean] of [
+    [[-4, -3], -1],
+    [[-1, -33], 1],
+    [[-1, -32], -1],
+    [[0, -9], 1],
+    [[0, 9], 1],
+    [[-1, 9], -1],
+    [[1, 9], 1],
+    [[-1, 0], -1],
+    [[1, 0], 1],
+  ])
+    assert.equal(
+      resolveEffects(fxCreature("Slog_Sleeping", "ribbon", { to }), set, 3)[0].lean,
+      lean,
+    );
+});
+
 test("effects: a hanging fleech swings two steps a tick from the angle its roll gave it, the byte at its own place in the dice or at the place it is handed", () => {
   const r = fxCreature("Fleech_SleepingWithTongue", "fleechHang", null, "AE");
   const set = fxSet(64);

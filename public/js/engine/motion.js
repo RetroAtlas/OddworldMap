@@ -6,7 +6,7 @@
 import { LOGIC_FPS } from "../config.js";
 import { BRAINS, MOTIONS, SOUNDS, SPAWN_FRAME, STARTS, burstParts, stepEffects } from "./brains.js";
 import { boundingRect, rectsMeet } from "./collide.js";
-import { sine16, sound } from "./patrolkit.js";
+import { angleOf, sine16, sound } from "./patrolkit.js";
 
 // an animation holds each frame `fps` ticks: at construction frame 0 stands
 // with its counter at 1, so the first tick decodes frame 0 again and loads the
@@ -393,6 +393,13 @@ export function resolveRecord(r, set, tick, patrolAt = tick) {
 
 const RAW_RGB = [128, 128, 128];
 
+// the way a strip's half-clear quads are skewed: back where its last point lies left of its first
+function leanOf(pts) {
+  const [[x0, y0], [x1, y1]] = [pts[0], pts.at(-1)];
+  const turn = angleOf((y0 - y1) * 65536, (x1 - x0) * 65536);
+  return turn > 64 && turn < 192 ? -1 : 1;
+}
+
 // what a record's brain has given off at a tick, each with its place and layer
 export function resolveEffects(r, set, tick, patrolAt = tick) {
   const cy = r.cycle;
@@ -480,6 +487,7 @@ export function resolveEffects(r, set, tick, patrolAt = tick) {
     }
   }
   if (st.text) out.push({ ...st.text, layer: r.layer });
+  if (st.strip) out.push({ ...st.strip, layer: r.layer, lean: leanOf(st.strip.pts) });
   return out;
 }
 
