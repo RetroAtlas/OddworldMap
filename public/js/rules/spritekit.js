@@ -121,24 +121,27 @@ export const firstWords = (game, t) => {
   return [first, WIDE_FIRST[game]?.includes(t.name) ? 0 : second];
 };
 
-// a brain on patrol walks the path: its lines and their links, its objects, those a point's camera
+// the path as a brain stands in it: its lines and their links, its objects, those a point's camera
 // lists and an object's first two words, the spawn the constructor's own raycast stands it on, the
 // cell of the camera that builds it and how wide the path is
+export const worldOf = (c, spawn) => ({
+  game: c.game,
+  half: c.half,
+  lines: worldLines(c),
+  links: c.links,
+  tlvs: c.path.tlvs,
+  filed: filedBy(c),
+  words: (t) => firstWords(c.game, t),
+  spawn,
+  cam: (filedCell(c.t, c.path, c.geo, c.game) % c.path.w) * c.geo.worldW,
+  width: c.path.w * c.geo.worldW,
+});
+
+// a brain on patrol walks the path
 export const patrol = (c, name, p, spawn) => ({
   ...brain(c, name, false, p),
   patrol: true,
-  world: {
-    game: c.game,
-    half: c.half,
-    lines: worldLines(c),
-    links: c.links,
-    tlvs: c.path.tlvs,
-    filed: filedBy(c),
-    words: (t) => firstWords(c.game, t),
-    spawn,
-    cam: (filedCell(c.t, c.path, c.geo, c.game) % c.path.w) * c.geo.worldW,
-    width: c.path.w * c.geo.worldW,
-  },
+  world: worldOf(c, spawn),
 });
 
 // the record a rule returns, with the engine's defaults: full scale on layer

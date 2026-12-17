@@ -7,6 +7,7 @@ import {
   SOUNDS,
   SPAWN_FRAME,
   STARTS,
+  followMe,
   randomRange,
   scaleOf,
   sound,
@@ -136,6 +137,12 @@ const turn = (game, side = 40, half = false) => ({
 });
 SOUNDS.paramite = { AO: turn("AO"), AE: turn("AE"), "AE behind": turn("AE", 26, true) };
 
+// a Paramite back at its idle is stood on its grid
+function paramiteIdle(st) {
+  st.cur = "Paramite_Idle";
+  followMe(st, true);
+}
+
 // whether a point of an object's lies on the screen of the camera that built it, by the camera's
 // test of its window in whole units, where a call by the camera is its own screen's
 const onScreen = (st, x, y) => {
@@ -236,6 +243,13 @@ Object.assign(STARTS, {
     st.growlT = 0;
     st.scratchT = 0;
     if (st.game === "AE") st.sub = 4;
+  },
+  // the paramite stands where its constructor stood it
+  paramite(st) {
+    st.x = st.x0 = st.w.spawn.x;
+    st.y = st.y0 = st.w.spawn.y;
+    st.velx = 0;
+    st.line = null;
   },
   // the drill rests at the far end of its travel, or at the near end
   drill(st) {
@@ -734,7 +748,7 @@ Object.assign(MOTIONS, {
     if (frame === 0) sound(st, voiced(st), SOUNDS.paramite[`${st.game}${behind ? " behind" : ""}`]);
     if (last) {
       st.flip = !st.flip;
-      st.cur = "Paramite_Idle";
+      paramiteIdle(st);
     }
   },
   Paramite_GameSpeakBegin(st, last) {
@@ -745,7 +759,7 @@ Object.assign(MOTIONS, {
   },
   Paramite_GameSpeakEnd(st, last) {
     if (last) {
-      st.cur = "Paramite_Idle";
+      paramiteIdle(st);
       st.next = null;
     }
   },

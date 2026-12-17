@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { resolveEffects, resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
-import { IDLE_ANIMS, WORK_ANIMS, anim, creature, segments, worker } from "./creatures.js";
+import { IDLE_ANIMS, WORK_ANIMS, anim, creature, segments, worker, world } from "./creatures.js";
 
 // dice that always roll zero: the shortest timer of every range, and a sad or
 // angry worker stands up at every break
@@ -399,9 +399,10 @@ test("brain: an awake slog barks on each update that finds a head-raise on its f
   ]);
 });
 
-const paramite = (game, scale = 1) => {
+const paramite = (game, scale = 1, x = 0, cam = 0) => {
   const r = creature("Paramite_Idle", "paramite");
-  return { ...r, scale, cycle: { ...r.cycle, game } };
+  const w = world(game, [], [], { x, y: 0 }, scale === 0.5, cam);
+  return { ...r, x, scale, cycle: { ...r.cycle, game, world: w } };
 };
 
 test("brain: a patrolling paramite waits, then turns or draws a hiss, and waits again", () => {
@@ -443,6 +444,23 @@ test("brain: a paramite sounds its turn once, on the first update that finds the
     "Turn 54-60",
     "Idle 61-61",
   ]);
+});
+
+test("brain: a paramite is stood on its grid as it returns to its idle, from its turn and from its hiss, Oddysee's within the cell of the camera that built it", () => {
+  const shift = (r, set, T) => resolveRecord(r, set, T).x - r.x;
+  // sevens turn, the turn ending on tick 60; zeros draw the hiss, which ends on tick 67
+  assert.deepEqual(
+    [60, 61, 160].map((T) => shift(paramite("AO", 1, 483), dice(7), T)),
+    [0, 7, 7],
+  );
+  assert.deepEqual(
+    [67, 68, 105].map((T) => shift(paramite("AO", 1, 671), dice(0), T)),
+    [0, -6, -6],
+  );
+  assert.equal(shift(paramite("AO", 0.5, 483), dice(7), 61), -4);
+  assert.equal(shift(paramite("AO", 1, 483, 1024), dice(7), 61), 0, "another camera's cell");
+  assert.equal(shift(paramite("AE", 1, 1230), dice(7), 61), 7);
+  assert.equal(shift(paramite("AE", 1, 1237), dice(7), 61), 0, "on its grid as built");
 });
 
 const saw = (over) =>

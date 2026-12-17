@@ -16,6 +16,7 @@ import {
   NE_TINT,
   brain,
   patrol,
+  worldOf,
   linesAsBuilt,
   draw,
   rule,
@@ -173,12 +174,12 @@ both("Paramite", (c) => {
   let x = ae ? t.x1 + 12 : t.x1;
   const hit = raycastDown(c.lines, x, t.y1, t.y1 + 24, ae ? planeTypes(c.half, FLOOR) : FLOOR);
   if (ae || f.enter_from_web === 1) x = snapAt(c, x);
-  x += stackOffset(c);
+  const y = hit ?? t.y1;
   const patrol = ae ? f.entrance_type === 0 : f.enter_from_web === 0;
   return [
-    draw(c, "Paramite_Idle", x, hit ?? t.y1, {
+    draw(c, "Paramite_Idle", x + stackOffset(c), y, {
       rgb: [105, 105, 105],
-      cycle: patrol ? brain(c, "paramite") : null,
+      cycle: patrol ? { ...brain(c, "paramite"), world: worldOf(c, { x, y }) } : null,
     }),
   ];
 });

@@ -418,6 +418,29 @@ test("pinned patrols: 22 of the 90 Fleeches on patrol climb a hoist in their fir
   assert.equal(climbers, 22);
 });
 
+test("pinned patrols: an Oddysee Paramite, built where its record puts it, is stood on its grid as its first turn or hiss ends, its place in its stack kept, and Exoddus's, built on its grid, stays", () => {
+  const shift = (r, set, T) => resolveRecord(r, set, T).x - r.x;
+  // the Paramonian Temple's second of a stack, whose record is at 555 of its screen, and one at 671
+  const stacked = recordAt("AO", "F2", 5, "Paramite", 4651, 1257);
+  assert.equal(stacked.x, 4654);
+  assert.deepEqual(stacked.cycle.world.spawn, { x: 4651, y: 1278 });
+  assert.deepEqual(
+    [122, 123, 600].map((T) => shift(stacked, sheets.AO, T)),
+    [0, 10, 10],
+  );
+  const back = recordAt("AO", "F2", 2, "Paramite", 7839, 299);
+  assert.deepEqual(
+    [79, 80, 600].map((T) => shift(back, sheets.AO, T)),
+    [0, -6, -6],
+  );
+  const vault = recordAt("AE", "PV", 6, "Paramite", 1225, 460);
+  assert.equal(vault.x, 1237);
+  assert.deepEqual(
+    [1, 300, 600].map((T) => shift(vault, sheets.AE, T)),
+    [0, 0, 0],
+  );
+});
+
 test("pinned patrols: a walker's world names the cell of the camera that builds it and how wide its path is", () => {
   const yards = recordAt("AO", "E1", 2, "Slig", 4625, 197).cycle.world;
   assert.deepEqual([yards.cam, yards.width], [4096, 6144]);
