@@ -669,6 +669,22 @@
    "anim": 1
   }
  },
+ "Fleech_DeathByFalling": {
+  "family": "Fleech",
+  "ae": {
+   "file": "FLEECH.BAN",
+   "rid": 900,
+   "anim": 15
+  }
+ },
+ "Fleech_Fall": {
+  "family": "Fleech",
+  "ae": {
+   "file": "FLEECH.BAN",
+   "rid": 900,
+   "anim": 10
+  }
+ },
  "Fleech_Idle": {
   "family": "Fleech",
   "ae": {
@@ -683,6 +699,14 @@
    "file": "FLEECH.BAN",
    "rid": 900,
    "anim": 7
+  }
+ },
+ "Fleech_Land": {
+  "family": "Fleech",
+  "ae": {
+   "file": "FLEECH.BAN",
+   "rid": 900,
+   "anim": 11
   }
  },
  "Fleech_PatrolCry": {
@@ -731,6 +755,14 @@
    "file": "FLEECH.BAN",
    "rid": 900,
    "anim": 9
+  }
+ },
+ "Fleech_Unused": {
+  "family": "Fleech",
+  "ae": {
+   "file": "FLEECH.BAN",
+   "rid": 900,
+   "anim": 6
   }
  },
  "FlintGlow": {
