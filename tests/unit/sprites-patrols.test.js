@@ -290,7 +290,10 @@ test("pinned patrols: a trap door a fresh game builds closed, its start state an
         const closed = doors.filter(
           ({ fields: f }) => f.start_state !== (f.switch_id === 1 ? 1 : 0),
         );
-        const floored = walker.cycle.world.lines.slice(path.lines.length).filter((l) => !wall(l));
+        const tops = new Set(doors.map((t) => `${t.x1},${t.y1},${t.x2}`));
+        const floored = walker.cycle.world.lines
+          .slice(path.lines.length)
+          .filter((l) => !wall(l) && tops.has(`${l[0]},${l[1]},${l[2]}`));
         assert.equal(floored.length, closed.length, `${g} ${lvl.short} path ${path.id}`);
         paths++;
         stood += floored.length;
@@ -298,6 +301,90 @@ test("pinned patrols: a trap door a fresh game builds closed, its start state an
     laid[g] = [paths, stood];
   }
   assert.deepEqual(laid, { AO: [9, 18], AE: [36, 113] });
+});
+
+test("pinned patrols: a lift a fresh game stands at rest, at its shaft's start point, stands in its path's walkers' world as a floor across its record's top, of its plane in either game, behind the path's own lines, and a stop that is no start point, or a second start point a camera lists on one shaft, as none", () => {
+  const floors = (...at) => added(...at).filter((l) => !wall(l));
+  // Mudanchee Vault path 2's one lift of three stops, and Slig Barracks path 13's of two
+  assert.deepEqual(floors("AE", "SV", 2, "Scrab", 125, 980), [[150, 1000, 226, 1000, 0]]);
+  assert.deepEqual(floors("AE", "BA", 13, "Slig", 275, 180), [[150, 200, 228, 200, 0]]);
+  // that path's lift with its start point at its other stop, in the background, and with both stops
+  // start points, which lie on two screens
+  const laid = (g, lv, pid, edit) => {
+    const lvl = data[g].levels.find((l) => l.short === lv);
+    const path = structuredClone(lvl.paths.find((p) => p.id === pid));
+    edit(
+      path.tlvs.filter((t) => t.name === "LiftPoint"),
+      path,
+    );
+    const walker = path.tlvs
+      .flatMap((t) => spriteDraws(data[g], lvl, path, t, sheets[g]))
+      .find((r) => r.cycle?.patrol);
+    return walker.cycle.world.lines.slice(path.lines.length).filter((l) => !wall(l));
+  };
+  const swapped = (stops) => stops.forEach((t) => (t.fields.start_point ^= 1));
+  assert.deepEqual(laid("AE", "BA", 13, swapped), [[151, 460, 229, 460, 0]]);
+  const behind = (stops) => stops.forEach((t) => (t.fields.scale = 1));
+  assert.deepEqual(laid("AE", "BA", 13, behind), [[150, 200, 228, 200, 4]]);
+  const both = (stops) => stops.forEach((t) => (t.fields.start_point = 1));
+  assert.equal(laid("AE", "BA", 13, both).length, 2);
+  // and a second shaft its screen lists after it, a hundred units to its left
+  const beside = ([stop], path) =>
+    path.tlvs.push({ ...structuredClone(stop), x1: stop.x1 - 100, x2: stop.x2 - 100 });
+  assert.deepEqual(laid("AE", "BA", 13, beside), [
+    [150, 200, 228, 200, 0],
+    [50, 200, 128, 200, 0],
+  ]);
+  // an Oddysee lift's in the background, and the second of two start points a screen of Scrabania
+  // lists on one shaft
+  assert.deepEqual(
+    laid("AO", "R1", 20, behind).find((l) => l[1] === 1272),
+    [454, 1272, 529, 1272, 4],
+  );
+  const shaft = data.AO.levels.find((l) => l.short === "D1").paths.find((p) => p.id === 7);
+  const starts = shaft.tlvs.filter((t) => t.name === "LiftPoint" && t.fields.start_point === 1);
+  assert.deepEqual(
+    starts.map((t) => [t.x1, t.y1]),
+    [
+      [6522, 1179],
+      [6523, 1259],
+    ],
+  );
+  const tops = floors("AO", "D1", 7, "Slig", 5600, 1170).map((l) => l[1]);
+  assert.ok(tops.includes(1179) && !tops.includes(1259));
+  const stood = {};
+  for (const g of GAMES) {
+    let paths = 0,
+      lifts = 0;
+    for (const lvl of data[g].levels)
+      for (const path of lvl.paths) {
+        const stops = path.tlvs.filter((t) => t.name === "LiftPoint");
+        const walker = path.tlvs
+          .flatMap((t) => spriteDraws(data[g], lvl, path, t, sheets[g]))
+          .find((r) => r.cycle?.patrol);
+        if (!stops.length || !walker) continue;
+        const tops = new Set(stops.map((t) => `${t.x1},${t.y1},${t.x2}`));
+        const drawn = stops.filter(
+          (t) => spriteDraws(data[g], lvl, path, t, sheets[g]).length > 0,
+        ).length;
+        const floored = walker.cycle.world.lines
+          .slice(path.lines.length)
+          .filter((l) => !wall(l) && tops.has(`${l[0]},${l[1]},${l[2]}`));
+        assert.equal(floored.length, drawn, `${g} ${lvl.short} path ${path.id}`);
+        paths++;
+        lifts += floored.length;
+      }
+    stood[g] = [paths, lifts];
+  }
+  assert.deepEqual(stood, { AO: [19, 27], AE: [30, 71] });
+});
+
+test("pinned patrols: a Scrab and a Slig whose floor a lift at rest interrupts walk on over it", () => {
+  // the Scrab's floor meets the lift's platform at 150 to 226, the Slig's at 150 to 228
+  const [lo, hi] = xSpan(recordAt("AE", "SV", 2, "Scrab", 125, 980), sheets.AE);
+  assert.deepEqual([lo, Math.round(hi)], [137, 237]);
+  const [left, right] = xSpan(recordAt("AE", "BA", 13, "Slig", 275, 180), sheets.AE);
+  assert.deepEqual([left, Math.round(right)], [87, 287]);
 });
 
 test("pinned patrols: a Slig whose floor a closed trap door interrupts walks on over it, in either game", () => {

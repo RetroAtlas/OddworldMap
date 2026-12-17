@@ -4,6 +4,7 @@
 // Nothing here reads the DOM, so the kit and every rule module import in bare Node.
 
 import { gridSize, raycastDown, snapAt as snapWorldX } from "../engine/collide.js";
+import { onBackgroundPlane } from "../model/fields.js";
 import { filedCell } from "../model/model.js";
 
 // collision-line types a constructor raycasts against; the background plane's
@@ -45,12 +46,31 @@ export const builtShut = (f) => !f.start_shut === (f.switch_id === 1);
 // whether a fresh game builds a trap door closed: its start state another than its switch's
 export const builtClosed = (f) => (f.start_state || 0) !== (f.switch_id === 1 ? 1 : 0);
 
+// whether a fresh game stands a lift at a lift's record: its shaft's start point, the first of two
+// its camera lists on one shaft, the factory giving a start point none where one already stands
+// within its span, Exoddus's asking for the same lift id too
+export function liftBuilt(t, path, geo, game) {
+  if (t.fields?.start_point !== 1) return false;
+  const cell = (o) => filedCell(o, path, geo, game);
+  const built = [];
+  for (const o of path.tlvs) {
+    if (o.name !== "LiftPoint" || o.fields?.start_point !== 1 || cell(o) !== cell(t)) continue;
+    const id = o.fields.lift_point_id;
+    const standing = built.some(
+      (b) => o.x1 <= b.x && b.x <= o.x2 && (game === "AO" || b.id === id),
+    );
+    if (o === t) return !standing;
+    if (!standing) built.push({ x: snapWorldX(game, geo, mid(o), onBackgroundPlane(game, o)), id });
+  }
+  return true;
+}
+
 // a slam door a fresh game builds shut stands in its path as two walls a grid apart, and a trap door
-// it builds closed as a floor across its top, of its plane in Exoddus; each line with the object
-// that adds it
+// it builds closed, or a lift it stands at rest, as a floor across its top, a lift's of its plane
+// and a trap door's of its plane in Exoddus; each line with the object that adds it
 const DOORS = new WeakMap();
 const ADDED = new WeakMap();
-function walled(path, game) {
+function walled(path, game, geo) {
   let lines = DOORS.get(path);
   if (lines) return lines;
   lines = [...path.lines];
@@ -60,6 +80,8 @@ function walled(path, game) {
     const from = lines.length;
     if (t.name === "TrapDoor" && builtClosed(t.fields ?? {}))
       lines.push([t.x1, t.y1, t.x2, t.y1, game === "AE" && t.fields?.scale === 1 ? 4 : 0]);
+    if (t.name === "LiftPoint" && liftBuilt(t, path, geo, game))
+      lines.push([t.x1, t.y1, t.x2, t.y1, t.fields.scale === 1 ? 4 : 0]);
     for (let at = from; at < lines.length; at++) added.set(at, t);
     if (t.name !== "SlamDoor") continue;
     const f = t.fields ?? {};
@@ -80,7 +102,7 @@ function walled(path, game) {
 
 // a path's lines as its walkers find them, and as an object finds them while it is built: those its
 // camera's list holds after it have added none of theirs
-export const worldLines = (c) => walled(c.path, c.game);
+export const worldLines = (c) => walled(c.path, c.game, c.geo);
 const UNBUILT = [0, 0, 0, 0, -1];
 export function linesAsBuilt(c) {
   const lines = worldLines(c);

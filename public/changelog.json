@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-17",
+   "tag": "fixed",
+   "title": "Creatures walk over lifts at rest",
+   "detail": "With \"Patrols\" on, a creature's floor ended wherever a lift's platform interrupted it, though both games treat a lift standing at its stop as floor. A Scrab of Mudanchee Vault that turned about on the spot beside its lift now crosses the platform and paces its whole beat, and a Slig of the Slig Barracks that stood at a platform's edge walks on over it."
+  },
+  {
+   "date": "2026-12-17",
    "tag": "new",
    "title": "A switch for the reverb",
    "detail": "Settings has a second switch under Sound, \"Reverb\", on until you turn it off. With it on, the map's sounds and a card's ring in the PlayStation's reverb, as deep as the game sets it for the level; with it off every sound plays dry, as its sample is on the disc."
