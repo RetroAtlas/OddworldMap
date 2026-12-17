@@ -554,6 +554,15 @@ test("soundmix: the four Fleeches of a screen of Mudanchee Vault that doze off o
   );
 });
 
+test("soundmix: the Fleeches built over a trap door are heard landing on it on their own screen, eight updates in, at the two sides the routine plays the landing at, each at a pitch of its own roll", () => {
+  const lands = (...of) => routed("fleech", [9], ...of);
+  assert.equal(lands(shipped("AE", "PV", 13), "PVP13C01", 30), "8:9:100/100@291 8:9:100/100@348");
+  assert.equal(
+    lands(shipped("AE", "SV", 7), "SVP07C08", 30),
+    "8:9:100/100@364 8:9:100/100@369 8:9:100/100@371",
+  );
+});
+
 test("soundmix: a Bat's call is heard on its own screen on every third tick of its flight, one of two effects by a roll, at a volume and a pitch rolled anew", () => {
   // each asking of a Bat's as its tick, its effect, its volume and its pitch
   const calls = (way, name, ticks) => {

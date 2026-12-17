@@ -421,6 +421,7 @@ test("soundmix: what records of a game's types ask for is what the brains and cy
     "fleech/15",
     "fleech/16",
     "fleech/0",
+    "fleech/9",
   ]);
   assert.deepEqual(stated("AO", new Set(["LCD", "Lever", "Door"])), []);
 });

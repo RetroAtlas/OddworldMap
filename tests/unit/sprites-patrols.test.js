@@ -309,20 +309,43 @@ test("pinned patrols: a Fleech is built on the floor a probe 24 units down from 
     if (t.name === "Fleech" && r.cycle.brain === "fleech" && r.cycle.world.spawn.line === null)
       unfloored++;
   assert.equal(unfloored, 5);
-  // one built on none stays as it is placed, and the one built on the line that ends twelve units
-  // behind where it stands is carried on from that end by its first stride
-  const shown = new Set();
-  const hung = recordAt("AE", "PV", 13, "Fleech", 500, 280);
-  for (let t = 0; t <= PATROL_MINUTE; t++) {
-    const { name, x, flip } = resolveRecord(hung, sheets.AE, t);
-    shown.add(`${name} ${x} ${flip}`);
-  }
-  assert.deepEqual([...shown], ["Fleech_Idle 515 false"]);
+  // the one built on the line that ends twelve units behind where it stands is carried on from that
+  // end by its first stride
   const joined = recordAt("AE", "SV", 8, "Fleech", 600, 180);
   assert.deepEqual(
     [20, 21, 22].map((t) => Math.round(resolveRecord(joined, sheets.AE, t).x * 1e6) / 1e6),
     [612, 591.836411, 588.467575],
   );
+});
+
+test("pinned patrols: the five Fleeches built over a trap door their camera's list holds after them fall the twenty units onto it from their second update, land fourteen 256ths short of it and stand there", () => {
+  const dropped = recordAt("AE", "PV", 13, "Fleech", 500, 280);
+  const fell = [1, 2, 3, 6, 7, 17, 18].map((t) => {
+    const { name, x, y } = resolveRecord(dropped, sheets.AE, t);
+    return [name, x, Math.round(y * 1e6) / 1e6];
+  });
+  assert.deepEqual(fell, [
+    ["Fleech_Idle", 515, 280],
+    ["Fleech_Fall", 515, 280],
+    ["Fleech_Fall", 515, 281.799988],
+    ["Fleech_Fall", 515, 297.999878],
+    ["Fleech_Land", 515, 299.945313],
+    ["Fleech_Land", 515, 299.945313],
+    ["Fleech_Idle", 515, 299.945313],
+  ]);
+  for (const [lv, pid, x, y] of [
+    ["PV", 13, 475, 280],
+    ["SV", 7, 925, 800],
+    ["SV", 7, 975, 800],
+    ["SV", 7, 900, 800],
+  ]) {
+    const r = recordAt("AE", lv, pid, "Fleech", x, y);
+    assert.deepEqual(
+      [1, 2, 7, 18].map((t) => resolveRecord(r, sheets.AE, t).name),
+      ["Fleech_Idle", "Fleech_Fall", "Fleech_Land", "Fleech_Idle"],
+      `${lv} path ${pid} at ${x}`,
+    );
+  }
 });
 
 test("pinned patrols: a walker's world names the cell of the camera that builds it and how wide its path is", () => {

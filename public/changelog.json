@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-17",
+   "tag": "new",
+   "title": "Fleeches drop onto their trap doors",
+   "detail": "With \"Patrols\" on, five Fleeches of the vaults that the game builds a moment before the trap door under them drop the short way onto it as their screen opens, as on the PlayStation. With \"Sound effects\" on in Settings each lands with a thump. The Fleech's card lists the landing as a sound the map plays."
+  },
+  {
+   "date": "2026-12-17",
    "tag": "fixed",
    "title": "Creatures walk over closed trap doors",
    "detail": "With \"Patrols\" on, a creature's floor ended wherever a trap door interrupted it, though both games treat a closed trap door as floor. Ten Sligs, three of them in Oddysee, now pace on over the trap doors on their beats, and six Fleeches of the vaults that had hung in the air stand on theirs, four of them crawling and two asleep. Five more Fleeches still hang over trap doors that the game builds a moment after them."

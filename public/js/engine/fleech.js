@@ -1,4 +1,4 @@
-import { tlvAt } from "./collide.js";
+import { raycast, raycastFixed, tlvAt } from "./collide.js";
 import { breathed } from "./effects.js";
 import {
   BRAINS,
@@ -45,6 +45,13 @@ function fleechBarred(st) {
 // the motion a Fleech lies down to sleep through, named as the decomp names its animation
 const LIES_DOWN = "Fleech_Unused";
 
+// a fall in raw 16.16 at full scale: what it gathers a tick, its most, and the most of the stride
+// it keeps
+const FP = 65536;
+const FALL = { gain: 0x1cccc, most: 0x140000, stride: 0x39249 };
+// the console's product of two 16.16 numbers, cut down
+const mul = (a, b) => Math.floor((a * b) / FP);
+
 function fleechToIdle(st) {
   followMe(st, true);
   st.velx = 0;
@@ -71,6 +78,8 @@ SOUNDS.fleech = {
   "crawl behind": cried(14, CRAWLS, [40, 53], true),
   cry: cried(0, "fleech/0", 30),
   "cry behind": cried(0, "fleech/0", 20, true),
+  land: { ...cried(9, "fleech/9", 100), pitch: [256, 384] },
+  "land behind": { ...cried(9, "fleech/9", 66, true), pitch: [256, 384] },
   ...SOUNDS.fleechSleep,
 };
 // the routine rolls a crawl's volume after its row, and plays two thirds of a volume at half scale
@@ -94,6 +103,7 @@ STARTS.fleech = (st) => {
   st.centre = st.x;
   st.rndCrawl = 0;
   st.followed = false;
+  st.vely = 0;
   // the one cursor into the dice its camera's Fleeches roll on, its own where it is stepped for itself
   st.pack = st.host?.pack ?? { at: st.p.cursor ?? st.seed2, of: st };
 };
@@ -104,7 +114,6 @@ BRAINS.fleech = (st, now, rnd) => {
     for (const { rec, first } of st.p.pack ?? []) if (!first) st.peer(rec, st.tick, false);
     for (const { rec, first } of st.p.pack ?? []) if (first) st.peer(rec, st.tick, true);
   }
-  if (st.line === null) return;
   const own = () => st.dice[st.pack.at++ & 255];
   const p = st.p;
   switch (st.sub) {
@@ -161,7 +170,7 @@ BRAINS.fleech = (st, now, rnd) => {
 };
 
 Object.assign(MOTIONS, {
-  Fleech_Idle(st) {
+  Fleech_Idle(st, last, frame) {
     if (st.next === "Fleech_Knockback") {
       st.cur = st.next;
       st.next = null;
@@ -172,6 +181,44 @@ Object.assign(MOTIONS, {
     } else if (st.next !== null) {
       st.cur = st.next;
       st.next = null;
+    } else if (frame === 0 && st.tick !== st.set) {
+      // on its idle's first frame it probes across its feet for its floor, and falls where none is
+      const { x, y } = st;
+      if (!raycast(st.w.lines, x - 5, y - 5, x + 5, y + 1, floorOf(st.w.half)))
+        st.cur = "Fleech_Fall";
+    }
+  },
+  // it gathers speed to its most, keeps the stride it fell with, and is tested from ten units over
+  // where it stood, five at half scale, to where it comes: a floor of its plane stands it there on
+  // its grid, and a wall of its plane stops it across
+  Fleech_Fall(st) {
+    const scale = scaleOf(st) * FP;
+    st.vely = Math.min(st.vely + mul(scale, FALL.gain), mul(scale, FALL.most));
+    const across = Math.max(-FALL.stride, Math.min(FALL.stride, Math.round(st.velx * FP)));
+    const [x1, y1] = [Math.round(st.x * FP), Math.round(st.y * FP)];
+    const [x2, y2] = [x1 + across, y1 + st.vely];
+    st.velx = across / FP;
+    st.x = x2 / FP;
+    st.y = y2 / FP;
+    const { half, lines } = st.w;
+    const over = y1 - (half ? 5 : 10) * FP;
+    const hit = raycastFixed(lines, x1, over, x2, y2, half ? [4, 5, 6, 7] : [0, 1, 2, 3]);
+    const kind = hit && lines[hit.line][4];
+    if (hit && floorOf(half).includes(kind)) {
+      Object.assign(st, { line: hit.line, x: hit.x / FP, y: hit.y / FP });
+      followMe(st, true);
+      st.cur = "Fleech_Land";
+    } else if (hit && (half ? [5, 6] : [1, 2]).includes(kind)) {
+      Object.assign(st, { x: (hit.x - across) / FP, y: hit.y / FP, velx: 0 });
+      followMe(st, true);
+    }
+    place(st);
+  },
+  Fleech_Land(st, last, frame) {
+    if (frame === 0) cry(st, "land");
+    if (last) {
+      st.vely = 0;
+      fleechToIdle(st);
     }
   },
   [LIES_DOWN](st, last) {
@@ -184,6 +231,11 @@ Object.assign(MOTIONS, {
     const f = frame % 7;
     fleechVel(st, f);
     if (fleechWall(st)) return fleechToIdle(st);
+    if (st.line === null) {
+      // on no floor it falls from where it stands, keeping its stride
+      st.cur = "Fleech_Fall";
+      return;
+    }
     const before = { line: st.line, x: st.x, y: st.y };
     follow(st);
     if (st.line === null || !floorOf(st.w.half).includes(st.w.lines[st.line][4])) {

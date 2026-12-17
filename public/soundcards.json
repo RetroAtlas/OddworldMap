@@ -31914,6 +31914,10 @@
      "id": "lands",
      "label": "Lands",
      "group": "Moving",
+     "record": {
+      "scale": 0
+     },
+     "map": true,
      "calls": [
       {
        "call": "51066b4bf899@32",
@@ -31926,6 +31930,30 @@
         256,
         384
        ]
+      }
+     ]
+    },
+    {
+     "id": "lands-in-the-background",
+     "label": "Lands, in the background",
+     "group": "Moving",
+     "record": {
+      "scale": 1
+     },
+     "map": true,
+     "calls": [
+      {
+       "call": "51066b4bf899@32",
+       "routine": "fleech",
+       "word": 9,
+       "effect": "fleech/9",
+       "left": 66,
+       "right": 66,
+       "pitch": [
+        256,
+        384
+       ],
+       "half": true
       }
      ]
     },

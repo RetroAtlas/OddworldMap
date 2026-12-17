@@ -5,7 +5,7 @@ import { PATROL_ANIMS, anim, cries, tlv, walker, world } from "./creatures.js";
 
 // a fleech on its grid, on a floor to as far as is given with a wall where one is, or on the lines
 // given, one that goes to sleep with the anger its increaser leaves it, drawn its stack's offset across,
-// at the place given
+// at the place given, or built at a height with whatever floor a probe 24 units down from it finds
 const crawler = ({
   range = 0,
   half = false,
@@ -18,6 +18,7 @@ const crawler = ({
   increaser = 0,
   off = [0, 0],
   at,
+  over,
 } = {}) => {
   const x = at ?? (half ? 511 : 512);
   const laid = lines ?? [[0, 100, floor, 100, half ? 4 : 0]];
@@ -27,9 +28,9 @@ const crawler = ({
     "Fleech_Idle",
     "fleech",
     p,
-    { ...world("AE", laid, objects, { x, y: 90 }, half), links },
+    { ...world("AE", laid, objects, { x, y: over ?? 90 }, half), links },
     x + off[0],
-    100,
+    over ?? 100,
     flip,
   );
   return { ...r, cycle: { ...r.cycle, game: "AE" } };
@@ -39,6 +40,8 @@ const ANIMS = {
   ...PATROL_ANIMS,
   Fleech_Unused: anim(5, 8, true),
   Fleech_Sleeping: anim(8, 4, true),
+  Fleech_Fall: anim(17, 1, true, 3),
+  Fleech_Land: anim(11, 1, false),
 };
 const sevens = (at = {}, anims = ANIMS) => ({
   anims,
@@ -112,11 +115,11 @@ test("patrol: a fleech crawls for a target a whole number of units off, the byte
 });
 
 test("patrol: a fleech that comes on its floor's end in its stride, or on a line of another kind, is put back and turns about", () => {
-  const turned = "1:Idle@512> 4:Crawl@512> 12:Knockback@537> 13:Idle@537< 54:Crawl@537<";
-  assert.equal(walk(crawler({ range: 300, floor: 540 }), 60), turned);
+  const turned = "1:Idle@512> 4:Crawl@512> 14:Knockback@544.205246> 15:Idle@537< 56:Crawl@537<";
+  assert.equal(walk(crawler({ range: 300, floor: 545 }), 60), turned);
   const lines = [
-    [0, 100, 540, 100, 0],
-    [540, 100, 1000, 100, 4],
+    [0, 100, 545, 100, 0],
+    [545, 100, 1000, 100, 4],
   ];
   assert.equal(walk(crawler({ range: 300, lines }), 60), turned);
   const links = [
@@ -396,5 +399,122 @@ test("patrol: a camera's fleeches roll on the one cursor into the dice, each in 
         "58:Crawl@1112> 65:StopMidCrawlCycle@1137> 72:Idle@1137> 94:Knockback@1137> " +
         "95:Idle@1137< 120:Knockback@1137<",
     ],
+  );
+});
+
+// where a record stands at each of some ticks, to six places
+const stands = (r, set, ...ticks) =>
+  ticks.map((t) => {
+    const { x, y } = resolveRecord(r, set, t);
+    return [Math.round(x * 1e6) / 1e6, Math.round(y * 1e6) / 1e6];
+  });
+
+test("patrol: a fleech built with no floor in reach falls from the update that finds its idle on its first frame, its second, gathering 1.8 units of its scale a tick, lands where a ray from ten units over where it stood, five at half scale, meets a floor of its plane, a few 256ths short of it, and sounds its landing on the landing's first frame at the row's 100 a side, two thirds of it at half scale", () => {
+  const dropped = crawler({ over: 60 });
+  assert.equal(walk(dropped, 40, sevens()), "1:Idle@512> 2:Fall@512> 9:Land@512> 20:Idle@512>");
+  assert.deepEqual(stands(dropped, sevens(), 2, 3, 4, 5, 6, 7, 8, 9, 20), [
+    [512, 60],
+    [512, 61.799988],
+    [512, 65.399963],
+    [512, 70.799927],
+    [512, 77.999878],
+    [512, 86.999817],
+    [512, 97.799744],
+    [512, 99.980469],
+    [512, 99.980469],
+  ]);
+  assert.equal(cries(dropped, sevens(), 40, "fleech"), "10:9:100/100@263");
+  const behind = crawler({ over: 60, half: true });
+  assert.equal(walk(behind, 40, sevens()), "1:Idle@511> 2:Fall@511> 11:Land@511> 22:Idle@511>");
+  assert.deepEqual(stands(behind, sevens(), 3, 6, 10, 11), [
+    [511, 60.899994],
+    [511, 68.999939],
+    [511, 92.39978],
+    [511, 99.984375],
+  ]);
+  assert.equal(cries(behind, sevens(), 40, "fleech"), "12:9:66/66@263h");
+});
+
+test("patrol: a fleech that sets off on no floor falls from where it stands and keeps its stride, 25 sevenths of a unit a tick at the most, stands on its grid where it lands, and where its fall meets a wall of its plane is put a tick's stride back from the wall, on its grid, and falls on straight", () => {
+  // a first wait of none sets it off on its second update
+  const off = sevens({ 0: 64, 2: 250 });
+  const striding = crawler({ over: 60, range: 300 });
+  assert.equal(
+    walk(striding, 40, off),
+    "1:Idle@512> 2:Crawl@512> 3:Fall@512> 10:Land@537> 21:Idle@537> 29:Crawl@537> " +
+      "36:StopMidCrawlCycle@562>",
+  );
+  assert.deepEqual(stands(striding, off, 3, 4, 9, 10), [
+    [512, 60],
+    [515.571426, 61.799988],
+    [533.428558, 97.799744],
+    [537, 99.980469],
+  ]);
+  assert.equal(cries(striding, off, 40, "fleech"), "11:9:100/100@320 34:15:79/79@-120");
+  const lines = [
+    [0, 100, 1000, 100, 0],
+    [535, 80, 535, 100, 1],
+  ];
+  const walled = crawler({ over: 60, range: 300, lines });
+  assert.equal(
+    walk(walled, 40, off),
+    "1:Idle@512> 2:Crawl@512> 3:Fall@512> 11:Land@537> 22:Idle@537> 30:Crawl@537> " +
+      "37:StopMidCrawlCycle@562>",
+  );
+  assert.deepEqual(stands(walled, off, 9, 10, 11), [
+    [533.428558, 97.799744],
+    [537, 97.769531],
+    [537, 99.96875],
+  ]);
+  // a floor met before a grid's middle the fall has crossed, and a wall that stands past one
+  const low = crawler({ over: 60, range: 300, lines: [[0, 164, 1000, 164, 0]] });
+  assert.equal(
+    walk(low, 30, off),
+    "1:Idle@512> 2:Crawl@512> 3:Fall@512> 14:Land@537> 25:Idle@537>",
+  );
+  assert.deepEqual(stands(low, off, 13, 14), [
+    [547.714264, 158.999329],
+    [537, 163.894531],
+  ]);
+  const past = [
+    [0, 175, 1000, 175, 0],
+    [550, 120, 550, 175, 1],
+  ];
+  const stopped = crawler({ over: 60, range: 300, lines: past });
+  assert.equal(
+    walk(stopped, 30, off),
+    "1:Idle@512> 2:Crawl@512> 3:Fall@512> 15:Land@537> 26:Idle@537>",
+  );
+  assert.deepEqual(stands(stopped, off, 13, 14, 15), [
+    [547.714264, 158.999329],
+    [537, 168.085938],
+    [537, 174.960938],
+  ]);
+});
+
+test("patrol: a fleech's idle probes across its feet on its first frame, from five units behind and above it to five ahead and one below, and one whose floor ends within four units ahead of it falls, lands where it stands and sounds its landing, each time its idle comes round", () => {
+  const lines = [
+    [0, 100, 540, 100, 0],
+    [400, 200, 1000, 200, 0],
+  ];
+  // one whose floor ends four units ahead of it stands
+  assert.equal(
+    walk(crawler({ range: 300, floor: 541 }), 60),
+    "1:Idle@512> 4:Crawl@512> 13:Knockback@540.836411> 14:Idle@537< 55:Crawl@537<",
+  );
+  const edged = crawler({ range: 300, lines });
+  assert.equal(
+    walk(edged, 45),
+    "1:Idle@512> 4:Crawl@512> 12:Knockback@537> 13:Idle@537< 14:Fall@537< 15:Land@537< " +
+      "26:Idle@537< 27:Fall@537< 28:Land@537< 39:Idle@537< 40:Fall@537< 41:Land@537<",
+  );
+  assert.deepEqual(stands(edged, sevens(FAR), 13, 14, 20), [
+    [537, 100],
+    [537, 100],
+    [537, 99.996094],
+  ]);
+  assert.equal(
+    cries(edged, sevens(FAR), 45, "fleech"),
+    "9:16:63/63@73 16:9:100/100@265 29:9:100/100@377 42:9:100/100@296",
   );
 });
