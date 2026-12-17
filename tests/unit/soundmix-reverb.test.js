@@ -2,9 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { pressVoices } from "../../public/js/chrome/press.js";
-import { reverbOf } from "../../public/js/chrome/soundmix.js";
+import { newMemo, quietPass, reverbOf, soundPass } from "../../public/js/chrome/soundmix.js";
 import { REVERB_GAIN } from "../../public/js/config.js";
-import { FILES, INDEXES } from "./soundfiles.js";
+import { pitches } from "./fixtures.js";
+import { FILES, INDEXES, data } from "./soundfiles.js";
 
 // the reverb's model's runs, a file tools/reverb_trace.py writes
 const RUNS = JSON.parse(
@@ -77,4 +78,114 @@ test("soundmix: a press is heard through no reverb at a share of none, nor where
   const levels = { ...sounds.levels, R1: { ...sounds.levels.R1, bank: "E1SNDFX", reverb: 23 } };
   assert.equal(reverbOf({ ...sounds, levels }, "E1SNDFX", 1), null, "two depths for one bank");
   assert.equal(reverbOf(sounds, "E1SNDFX", 1).key, "AO/E1SNDFX");
+});
+
+// a mixer that keeps what its buses are asked to send
+const mixer = () => {
+  const sent = [];
+  const bus = () => ({ cut() {}, level() {}, main() {}, send: (...asked) => sent.push(asked) });
+  return { sent, bus };
+};
+// a network as a scene makes one: what it is made of
+const made = (context, settings) => ({ context, settings });
+// a pass's scene of a path that steps no record, by its level and its place among the level's
+const sceneOf = (game, short, nth, reverb = made) => {
+  const lvl = data[game].levels.find((l) => l.short === short);
+  return {
+    stepped: new Map(),
+    view: { x: 0, y: 0, w: 640, h: 480, z: 1 },
+    path: lvl.paths[nth],
+    lvl,
+    layout: pitches(data[game].geometry)[0],
+    sounds: INDEXES[game],
+    bank: null,
+    buffers: new Map(),
+    reverb,
+  };
+};
+const keys = (mix) => mix.sent.map(([share, key]) => [share, key]);
+
+test("soundmix: a pass sends the effects to the reverb its scene makes of its path's bank, once, at the shipped share and under its game, bank and level, now or at a time of the mixer's clock", () => {
+  const mix = mixer(),
+    memo = newMemo();
+  const scene = sceneOf("AO", "E1", 0);
+  soundPass(mix, memo, scene);
+  soundPass(mix, memo, scene);
+  assert.equal(mix.sent.length, 1);
+  const [[share, key, make, at]] = mix.sent;
+  assert.deepEqual([share, key, at], [REVERB_GAIN, "AO/E1SNDFX/E1", undefined]);
+  assert.deepEqual(make("a context"), {
+    context: "a context",
+    settings: reverbOf(INDEXES.AO, "E1SNDFX"),
+  });
+  const timed = mixer();
+  soundPass(timed, newMemo(), scene, 2.5);
+  assert.equal(timed.sent[0][3], 2.5);
+});
+
+test("soundmix: a level's reverb stands from path to path, a level under the same bank has its own, as the game's loader clears it at every change of level, a level's ender is heard through the ender's, and another game's index through its own", () => {
+  const mix = mixer(),
+    memo = newMemo();
+  assert.equal(INDEXES.AO.levels.R1.bank, INDEXES.AO.levels.R2.bank);
+  const ender = data.AE.levels.find((l) => l.short === "PV").paths.findIndex((p) => p.section);
+  for (const scene of [
+    sceneOf("AO", "R1", 0),
+    sceneOf("AO", "R1", 1),
+    sceneOf("AO", "R2", 0),
+    sceneOf("AO", "R1", 1),
+    sceneOf("AE", "PV", 0),
+    sceneOf("AE", "PV", ender),
+  ])
+    soundPass(mix, memo, scene);
+  assert.deepEqual(keys(mix), [
+    [REVERB_GAIN, "AO/RFSNDFX/R1"],
+    [REVERB_GAIN, "AO/RFSNDFX/R2"],
+    [REVERB_GAIN, "AO/RFSNDFX/R1"],
+    [REVERB_GAIN, "AE/PARVAULT/PV"],
+    [REVERB_GAIN, "AE/PVENDER/PV"],
+  ]);
+  const [, , make] = mix.sent.at(-1);
+  assert.deepEqual(make("a context").settings, reverbOf(INDEXES.AE, "PVENDER"));
+});
+
+test("soundmix: a scene that makes no reverb sends the effects to none, one that comes to make one is sent to from then on, and one that makes none again has it let go, as a bank no one depth is named for and an index with no preset do", () => {
+  const mix = mixer(),
+    memo = newMemo();
+  soundPass(mix, memo, sceneOf("AO", "E1", 0, null));
+  assert.deepEqual(mix.sent, []);
+  soundPass(mix, memo, sceneOf("AO", "E1", 0));
+  soundPass(mix, memo, sceneOf("AO", "E1", 0, null));
+  assert.deepEqual(keys(mix), [
+    [REVERB_GAIN, "AO/E1SNDFX/E1"],
+    [0, null],
+  ]);
+  assert.equal(mix.sent[1][2], null);
+  const sounds = INDEXES.AO;
+  const levels = { ...sounds.levels, R1: { ...sounds.levels.R1, bank: "E1SNDFX", reverb: 23 } };
+  for (const index of [
+    { ...sounds, levels },
+    { ...sounds, reverb: undefined },
+  ]) {
+    const none = mixer();
+    soundPass(none, newMemo(), { ...sceneOf("AO", "E1", 0), sounds: index });
+    assert.deepEqual(none.sent, []);
+  }
+});
+
+test("soundmix: a quiet pass lets the effects' reverb go, once, the next pass sending anew, and one with no mixer leaves it standing for the next with one", () => {
+  const mix = mixer(),
+    memo = newMemo();
+  const scene = sceneOf("AO", "E1", 0);
+  quietPass(mix, memo, new Map());
+  assert.deepEqual(mix.sent, []);
+  soundPass(mix, memo, scene);
+  quietPass(mix, memo, new Map());
+  quietPass(mix, memo, new Map());
+  assert.deepEqual(mix.sent.slice(1), [[0]]);
+  soundPass(mix, memo, scene);
+  quietPass(null, memo, new Map());
+  soundPass(mix, memo, scene);
+  assert.deepEqual(keys(mix).slice(2), [[REVERB_GAIN, "AO/E1SNDFX/E1"]]);
+  quietPass(mix, memo, new Map());
+  assert.deepEqual(mix.sent.slice(3), [[0]]);
 });

@@ -30,7 +30,7 @@ import {
 } from "../engine/voice.js";
 import { drawX, drawY, worldX, worldY } from "../model/geometry.js";
 import { cellAt } from "../model/model.js";
-import { UNPLAYED, effectsOf, soundless } from "../model/soundcards.js";
+import { UNPLAYED, bankOf, effectsOf, soundless } from "../model/soundcards.js";
 import { soundId } from "../model/soundid.js";
 import { showing } from "../painter/artorder.js";
 import { buffer } from "../ui/audio.js";
@@ -82,9 +82,9 @@ export function silence(page) {
   return null;
 }
 
-// what a pass keeps for the next: the tick each record is heard through, the records it held and
-// the effects' voices
-export const newMemo = () => ({ through: new WeakMap(), last: new Set(), kept: null });
+// what a pass keeps for the next: the tick each record is heard through, the records it held, the
+// effects' voices and the key of the reverb they are sent to
+export const newMemo = () => ({ through: new WeakMap(), last: new Set(), kept: null, sent: null });
 
 // the Mines that sound: the game keeps a word for the one that does, which a camera with no past
 // gives the first Mine its list holds
@@ -328,8 +328,8 @@ const EFFECTS = "effects"; // the bus the objects' sounds play on
 const keep = (sounds, tick) => ({ sounds, tick, places: 0, held: new Map() });
 
 // what a view's elected screen hears of a paint's stepped records, cut and started on a mixer, each
-// voice in a place of its own, beside whatever else sounds, and what a record's brain stops of the
-// voices it keeps let fall under its release
+// voice in a place of its own, beside whatever else sounds, what a record's brain stops of the
+// voices it keeps let fall under its release, and the effects sent to the reverb the scene makes
 export function soundPass(mix, memo, scene, when = 0) {
   const { stepped, view, path, layout, sounds, bank, buffers } = scene;
   const bus = mix.bus(EFFECTS);
@@ -347,6 +347,13 @@ export function soundPass(mix, memo, scene, when = 0) {
   }
   const kept = memo.kept;
   kept.tick = tick;
+  // one reverb a level, as the game's loader clears its own at every change of level
+  const through = scene.reverb ? reverbOf(sounds, bankOf(sounds, scene.lvl, path)) : null;
+  const sent = through && `${through.key}/${scene.lvl.short}`;
+  if (sent !== memo.sent) {
+    bus.send(through?.share ?? 0, sent, through && ((made) => scene.reverb(made, through)), at);
+    memo.sent = sent;
+  }
   // a voice is held from its tick to its body's end at its rate, and cut where its record is
   for (const [place, voice] of kept.held) {
     const gone = voice.ends > tick && cut.includes(voice.record);
@@ -380,10 +387,14 @@ export function soundPass(mix, memo, scene, when = 0) {
   return { listener: cam, gain, heard: heard.length, started };
 }
 
-// a pass that plays nothing: the stepped records are passed over, no voice is left sounding and
-// the passes' voices are let go
+// a pass that plays nothing: the stepped records are passed over, no voice is left sounding, the
+// passes' voices are let go and, on a mixer, the reverb they were sent to
 export function quietPass(mix, memo, stepped) {
   hear(stepped, null, memo);
-  mix?.bus(EFFECTS).cut();
+  const bus = mix?.bus(EFFECTS);
+  bus?.cut();
   memo.kept = null;
+  if (!bus || !memo.sent) return;
+  bus.send(0);
+  memo.sent = null;
 }
