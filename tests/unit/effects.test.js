@@ -94,7 +94,8 @@ test("effects: a sleeping slog breathes out a Z on the minute's ticks, which ris
 
 test("effects: a sleeper's Z leaves from its sleeper's own point, the record's less the offsets its brain is handed, whole at either scale and in either game, on the side its facing gives, a hanging Fleech's from where its swing left it the tick before", () => {
   const set = fxSet(0);
-  const swing = 4 * Math.cos((38 * Math.PI) / 128);
+  // nineteen updates from a start of none its angle is 36, and the swing's table gives 51237
+  const swing = -51237 / 16384;
   for (const [game, scale] of [
     ["AE", 1],
     ["AE", 0.5],
@@ -343,9 +344,11 @@ test("effects: a hanging fleech swings two steps a tick from the angle its roll 
   const handed = fxCreature("Fleech_SleepingWithTongue", "fleechHang", { roll: 64 }, "AE");
   assert.equal(resolveRecord(handed, counted, 1).x, resolveRecord(r, set, 1).x);
   const own = fxCreature("Fleech_SleepingWithTongue", "fleechHang", null, "AE");
-  assert.ok(Math.abs(resolveRecord(own, counted, 1).x - 4 * Math.cos((2 * Math.PI) / 128)) < 1e-9);
-  // angle 64 is a quarter turn: the cosine is zero there, so the swing starts at the middle
-  assert.ok(Math.abs(resolveRecord(r, set, 1).x - 4 * Math.cos(((64 + 2) * Math.PI) / 128)) < 1e-9);
-  assert.ok(Math.abs(resolveRecord(r, set, 32).x - -4) < 1e-9, "half a turn on: the far left");
-  assert.ok(Math.abs(resolveRecord(r, set, 96).x - 4) < 1e-9);
+  assert.ok(Math.abs(resolveRecord(own, counted, 1).x) < 1e-9, "an angle of none: the middle");
+  // angle 64 is a quarter turn, where the swing stands furthest left: minus the sine's table's most
+  assert.equal(resolveRecord(r, set, 1).x, -65535 / 16384);
+  assert.equal(resolveRecord(r, set, 2).x, -65453 / 16384);
+  assert.ok(Math.abs(resolveRecord(r, set, 33).x) < 1e-9, "a quarter turn on: the middle");
+  assert.equal(resolveRecord(r, set, 65).x, 65535 / 16384);
+  assert.ok(Math.abs(resolveRecord(r, set, 97).x) < 1e-9);
 });

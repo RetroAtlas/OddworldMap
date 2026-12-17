@@ -7,6 +7,7 @@ import {
   fpMul,
   randomRange,
   scaleOf,
+  sine16,
   sound,
   switchGet,
   voiced,
@@ -381,8 +382,8 @@ SOUNDS.fleechHang = {
 };
 BRAINS.fleechHang = (st, now, rnd) => {
   breathed(st, now, rnd);
+  st.dx = (-4 * sine16(st.angle)) / FP;
   st.angle = (st.angle + 2) & 255;
-  st.dx = 4 * Math.cos((st.angle * Math.PI) / 128);
 };
 // a Zzz spawner breathes out a Z on its interval while its switch is off
 SOUNDS.zzz = { "AO pop": pop("AO", "SlogHut"), "AE pop": pop("AE", "ZzzSpawner") };
