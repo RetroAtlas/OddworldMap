@@ -509,13 +509,14 @@ test("soundmix: a sleeping Fleech's snore is heard on its own screen at the two 
   assert.equal(snores(vault, "SVP03C04", 60), ground.replaceAll("35/35", "23/23h"));
 });
 
-test("soundmix: a Fleech's crawl and its cry on patrol are heard on its own screen at the two sides its routine plays them at, a crawl's row and its one roll of a volume for both sides rolled anew each loop, and a Fleech in the background's at two thirds of them", () => {
+test("soundmix: a Fleech's crawl and its cry on patrol are heard on its own screen at the two sides its routine plays them at, a crawl's row and its one roll of a volume for both sides rolled anew each loop, a Fleech in the background's at two thirds of them, and a screen's Fleeches each by the bytes the one cursor they share leaves it", () => {
   const cries = (...of) => routed("fleech", [0, 14, 15, 16], ...of);
-  // Necrum's one of a screen, which crawls a loop and then three, Mudanchee Vault's one of a screen,
-  // which cries and crawls, and its one in the background of a screen
+  // Necrum's one of a screen, whose cursor a hanging Fleech steps as it is built and on its first
+  // update, Mudanchee Vault's one of a screen, which cries and crawls, and its one in the background
+  // of a screen
   assert.equal(
     cries(shipped("AE", "NE", 4), "NEP04C03", 86),
-    "10:16:75/75@107 72:15:66/66@81 79:16:74/74@-107 86:16:62/62@1",
+    "8:0:30/30@4 9:0:30/30@-70 10:0:30/30@107 47:0:30/30@48 48:0:30/30@68 84:15:77/77@-8",
   );
   assert.equal(
     cries(shipped("AE", "SV", 8), "SVP08C08", 55),
@@ -525,14 +526,31 @@ test("soundmix: a Fleech's crawl and its cry on patrol are heard on its own scre
     cries(shipped("AE", "SV", 6), "SVP06C02", 39),
     "14:0:20/20@-102h 15:0:20/20@-123h 39:16:52/52@54h",
   );
+  // two of a screen of Mudanchee Vault, and Mudomo Vault's eleven of a screen
+  assert.equal(
+    cries(shipped("AE", "SV", 2), "SVP02C04", 45),
+    "19:15:60/60@30 23:0:30/30@87 24:0:30/30@-115 36:14:62/62@78 43:14:70/70@-127",
+  );
+  assert.equal(
+    cries(shipped("AE", "PV", 7), "PVP07C08", 20),
+    "2:0:30/30@-27 3:0:30/30@33 4:0:30/30@-106 7:0:30/30@54 8:0:30/30@-47 8:0:30/30@-47 " +
+      "9:0:30/30@-60 11:15:76/76@33 15:0:30/30@60 16:0:30/30@80 18:14:69/69@-93",
+  );
 });
 
-test("soundmix: the four Fleeches of a screen of Mudanchee Vault that doze off on their patrol are heard snoring there once they have lain down, in and out together", () => {
+test("soundmix: the four Fleeches of a screen of Mudanchee Vault that doze off on their patrol are heard snoring there once they have lain down, three in and out together and the one a wall stops in its crawl four updates behind them", () => {
   const snores = (...of) => routed("fleech", [3, 4], ...of);
-  const four = (asked) => new Array(4).fill(asked).join(" ");
+  const three = (asked) => new Array(3).fill(asked).join(" ");
   assert.equal(
     snores(shipped("AE", "SV", 1), "SVP01C05", 160),
-    ["124:3:35/35", "140:4:35/35", "156:3:35/35"].map(four).join(" "),
+    [
+      three("124:3:35/35"),
+      "128:3:35/35",
+      three("140:4:35/35"),
+      "144:4:35/35",
+      three("156:3:35/35"),
+      "160:3:35/35",
+    ].join(" "),
   );
 });
 

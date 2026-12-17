@@ -368,9 +368,9 @@ SOUNDS.fleechSleep = {
   "AE pop": pop("AE", "Fleech"),
 };
 BRAINS.fleechSleep = breathed;
-// a hanging fleech swings on its tongue, two angle steps a tick from a rolled start
+// a hanging fleech swings on its tongue, two angle steps a tick from a start rolled as it is built
 STARTS.fleechHang = (st) => {
-  st.angle = st.dice[st.seed2++ & 255];
+  st.angle = st.dice[(st.p?.roll ?? st.seed2) & 255];
 };
 SOUNDS.fleechHang = {
   in: fleechSnore(3, 35),

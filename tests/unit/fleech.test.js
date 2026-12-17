@@ -4,7 +4,8 @@ import { resolveEffects, resolveRecord, resolveSounds } from "../../public/js/en
 import { PATROL_ANIMS, anim, cries, tlv, walker, world } from "./creatures.js";
 
 // a fleech on its grid, on a floor to as far as is given with a wall where one is, or on the lines
-// given, one that goes to sleep with the anger its increaser leaves it, drawn its stack's offset across
+// given, one that goes to sleep with the anger its increaser leaves it, drawn its stack's offset across,
+// at the place given
 const crawler = ({
   range = 0,
   half = false,
@@ -16,8 +17,9 @@ const crawler = ({
   objects = [],
   increaser = 0,
   off = [0, 0],
+  at,
 } = {}) => {
-  const x = half ? 511 : 512;
+  const x = at ?? (half ? 511 : 512);
   const laid = lines ?? [[0, 100, floor, 100, half ? 4 : 0]];
   if (wall) laid.push([wall, 40, wall, 100, half ? 5 : 1]);
   const p = { goesToSleep: increaser > 0, increaser: increaser || 4, range, off };
@@ -298,4 +300,101 @@ test("patrol: the Z of a fleech asleep on its patrol leaves from where its crawl
     ["Fleech_Sleeping", 712, 139.223131],
   );
   assert.deepEqual(zs(slope, sevens(FAR), 112), [[723, risen(119.223131, 2)]]);
+});
+
+// a camera's Fleeches as their rule hands each the others on patrol beside it, with whether each
+// updates first, how many asleep the list holds after it, and all the place their one cursor stands at
+const camera = (cursor, ...of) => {
+  const alone = of.map(({ asleep = 0, ...o }) => {
+    const r = crawler({ floor: 2000, ...o });
+    return { ...r, cycle: { ...r.cycle, p: { ...r.cycle.p, cursor, pack: [], asleep } } };
+  });
+  return alone.map((r, k) => ({
+    ...r,
+    cycle: {
+      ...r.cycle,
+      p: {
+        ...r.cycle.p,
+        pack: alone.flatMap((rec, j) => (j === k ? [] : [{ rec, first: j < k }])),
+      },
+    },
+  }));
+};
+
+test("patrol: a camera's fleeches roll on the one cursor into the dice, each in its turn of an update in the order the camera's list holds them, from the place the cursor stands at once the camera has built them, one asleep in the list rolling once, in its turn of the first update", () => {
+  const set = { anims: ANIMS, dice: Array.from({ length: 256 }, (_, i) => (i * 37 + 5) & 255) };
+  // two that stand where they are: every turn and the one cry fall to the first
+  const pair = (cursor) => camera(cursor, { at: 512 }, { at: 712, flip: true });
+  const [first, second] = pair(0);
+  assert.equal(
+    walk(first, 60, set),
+    "1:Idle@512> 9:PatrolCry@512> 16:Idle@512> 17:Knockback@512> 18:Idle@512< " +
+      "25:Knockback@512< 26:Idle@512> 33:Knockback@512> 34:Idle@512< 41:Knockback@512< " +
+      "42:Idle@512> 49:Knockback@512> 50:Idle@512< 57:Knockback@512< 58:Idle@512>",
+  );
+  assert.equal(walk(second, 60, set), "1:Idle@712<");
+  assert.equal(cries(first, set, 60, "fleech"), "10:0:30/30@-122 11:0:30/30@-85");
+  assert.equal(cries(second, set, 60, "fleech"), "");
+  // the same two from the cursor's tenth byte
+  const [later, still] = pair(9);
+  assert.equal(
+    walk(later, 60, set),
+    "1:Idle@512> 7:Knockback@512> 8:Idle@512< 15:Knockback@512< 16:Idle@512> " +
+      "23:Knockback@512> 24:Idle@512< 31:Knockback@512< 32:Idle@512> 39:Knockback@512> " +
+      "40:Idle@512< 47:Knockback@512< 48:Idle@512> 55:Knockback@512> 56:Idle@512<",
+  );
+  assert.equal(walk(still, 60, set), "1:Idle@712<");
+  // three that crawl
+  const trio = camera(
+    0,
+    { at: 512, range: 100 },
+    { at: 812, range: 100, flip: true },
+    { at: 1112, range: 100 },
+  );
+  assert.deepEqual(
+    trio.map((r) => walk(r, 120, set)),
+    [
+      "1:Idle@512> 7:Crawl@512> 35:StopMidCrawlCycle@612> 42:Idle@612> 48:PatrolCry@612> " +
+        "55:Idle@612> 69:PatrolCry@612> 76:Idle@612> 104:Crawl@612> " +
+        "111:StopMidCrawlCycle@637> 118:Idle@637>",
+      "1:Idle@812< 27:Knockback@812< 28:Idle@812> 46:Crawl@812> 74:StopMidCrawlCycle@912> " +
+        "81:Idle@912> 100:PatrolCry@912> 107:Idle@912> 110:PatrolCry@912> 117:Idle@912>",
+      "1:Idle@1112> 6:Knockback@1112> 7:Idle@1112< 11:Knockback@1112< 12:Idle@1112> " +
+        "21:Crawl@1112> 49:StopMidCrawlCycle@1212> 56:Idle@1212> 79:Knockback@1212> " +
+        "80:Idle@1212< 81:Crawl@1212< 102:StopMidCrawlCycle@1137< 109:Idle@1137< " +
+        "120:PatrolCry@1137<",
+    ],
+  );
+  assert.deepEqual(
+    trio.map((r) => cries(r, set, 120, "fleech")),
+    [
+      "12:16:60/60@-48 19:16:66/66@63 26:16:68/68@-82 33:15:74/74@29 49:0:30/30@66 " +
+        "50:0:30/30@103 70:0:30/30@-116 71:0:30/30@-79 109:15:77/77@32",
+      "51:16:60/60@-48 58:16:66/66@63 65:16:68/68@-82 72:15:74/74@29 100:0:30/30@66 " +
+        "101:0:30/30@103 102:0:30/30@-116 111:0:30/30@-79 112:0:30/30@-42",
+      "26:16:60/60@-48 33:16:66/66@63 40:16:68/68@-82 47:15:74/74@29 86:15:80/80@-116 " +
+        "93:14:61/61@-5 100:14:67/67@106",
+    ],
+  );
+  // the same three with one asleep listed after the first of them and two after the last
+  const dozy = camera(
+    0,
+    { at: 512, range: 100, asleep: 1 },
+    { at: 812, range: 100, flip: true },
+    { at: 1112, range: 100, asleep: 2 },
+  );
+  assert.deepEqual(
+    dozy.map((r) => walk(r, 120, set)),
+    [
+      "1:Idle@512> 6:PatrolCry@512> 13:Idle@512> 14:Crawl@512> 35:StopMidCrawlCycle@587> " +
+        "42:Idle@587> 53:Knockback@587> 54:Idle@587< 79:PatrolCry@587< 86:Idle@587< " +
+        "100:Knockback@587< 101:Idle@587> 112:Crawl@587> 119:StopMidCrawlCycle@612>",
+      "1:Idle@812< 16:Knockback@812< 17:Idle@812> 19:Crawl@812> 40:StopMidCrawlCycle@887> " +
+        "47:Idle@887> 58:Knockback@887> 59:Idle@887< 63:Knockback@887< 64:Idle@887> " +
+        "88:Crawl@887> 95:StopMidCrawlCycle@912> 102:Idle@912> 110:PatrolCry@912> 117:Idle@912>",
+      "1:Idle@1112> 26:Knockback@1112> 27:Idle@1112< 47:Knockback@1112< 48:Idle@1112> " +
+        "58:Crawl@1112> 65:StopMidCrawlCycle@1137> 72:Idle@1137> 94:Knockback@1137> " +
+        "95:Idle@1137< 120:Knockback@1137<",
+    ],
+  );
 });

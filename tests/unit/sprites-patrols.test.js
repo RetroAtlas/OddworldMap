@@ -85,20 +85,63 @@ test("pinned patrols: a stacked slig walks from its own place, its stack offset 
   assert.deepEqual([lo, Math.round(hi)], [1361, 1461]);
 });
 
-test("pinned patrols: the four Fleeches of a screen of Mudanchee Vault that go to sleep lie down as their anger runs out, 88 updates in, through the five frames their sheet holds eight updates each, and sleep 33 updates on", () => {
-  for (const [x, y] of [
-    [1575, 440],
-    [1597, 440],
-    [1623, 440],
-    [1551, 440],
+test("pinned patrols: the four Fleeches of a screen of Mudanchee Vault that go to sleep lie down as their anger runs out, 88 updates in, or once the crawl one is in is over, through the five frames their sheet holds eight updates each, and sleep 33 updates on", () => {
+  // two idle as their anger runs out, one whose crawl ends on its last frame an update on, and one a
+  // wall stands back on its grid three updates on
+  for (const [x, lies, from] of [
+    [1623, 88, "Fleech_Idle"],
+    [1551, 88, "Fleech_Idle"],
+    [1597, 89, "Fleech_Crawl"],
+    [1575, 92, "Fleech_Idle"],
   ]) {
-    const r = recordAt("AE", "SV", 1, "Fleech", x, y);
+    const r = recordAt("AE", "SV", 1, "Fleech", x, 440);
     assert.deepEqual(
-      [87, 88, 120, 121].map((t) => resolveRecord(r, sheets.AE, t).name),
-      ["Fleech_Idle", "Fleech_Unused", "Fleech_Unused", "Fleech_Sleeping"],
+      [lies - 1, lies, lies + 32, lies + 33].map((t) => resolveRecord(r, sheets.AE, t).name),
+      [from, "Fleech_Unused", "Fleech_Unused", "Fleech_Sleeping"],
       `the one placed at ${x}`,
     );
   }
+});
+
+test("pinned patrols: a camera's Fleeches are handed the one cursor into the dice they roll on, the place of the first its list holds stepped by each hanging one it builds: a hanging one the byte it takes on the way, and one on patrol where the cursor stands after them all and after the first update's roll of each asleep its list holds ahead of the first on patrol, with how many asleep roll after it, the others on patrol beside it and whether each updates first", () => {
+  const beside = {};
+  const dozing = {};
+  const hung = { own: 0, another: 0 };
+  let stepped = 0;
+  for (const { path, t, r } of allRecords("AE")) {
+    if (t.name !== "Fleech") continue;
+    const place = path.tlvs.indexOf(t);
+    const { brain, p } = r.cycle;
+    if (brain === "fleechHang") hung[p.roll === place ? "own" : "another"]++;
+    if (brain !== "fleech") continue;
+    beside[p.pack.length] = (beside[p.pack.length] ?? 0) + 1;
+    dozing[p.asleep] = (dozing[p.asleep] ?? 0) + 1;
+    if (p.cursor !== place) stepped++;
+    for (const { rec, first } of p.pack) {
+      const { brain: its, seed, p: handed } = rec.cycle;
+      assert.deepEqual([its, handed.cursor, handed.pack], ["fleech", p.cursor, []]);
+      assert.equal(first, seed < place, `the one at ${seed} beside the one at ${place}`);
+    }
+  }
+  assert.deepEqual(beside, { 0: 6, 1: 16, 2: 21, 3: 20, 4: 5, 10: 22 });
+  assert.deepEqual(dozing, { 0: 84, 1: 4, 3: 2 });
+  assert.equal(stepped, 64, "on patrol, their cursor at another place than their own");
+  assert.deepEqual(hung, { own: 45, another: 17 });
+  // two hanging over a screen of Necrum, whose list holds another ahead of them, the one on patrol
+  // of a screen where one hangs, and one of four on patrol where none does
+  const handed = (...at) => recordAt("AE", ...at).cycle.p;
+  assert.equal(handed("NE", 1, "Fleech", 425, 619).roll, 18);
+  assert.equal(handed("NE", 1, "Fleech", 525, 620).roll, 19);
+  assert.equal(handed("NE", 4, "Fleech", 1000, 900).cursor, 32);
+  assert.equal(handed("SV", 1, "Fleech", 1597, 440).cursor, 35);
+  // the one of that screen of Necrum, ahead of the one that hangs, one a screen of Mudanchee Vault
+  // lists after one that hangs and one asleep, and one it lists ahead of three asleep
+  assert.equal(handed("NE", 4, "Fleech", 1000, 900).asleep, 1);
+  assert.deepEqual(
+    [handed("SV", 9, "Fleech", 1326, 319).cursor, handed("SV", 9, "Fleech", 1326, 319).asleep],
+    [29, 0],
+  );
+  assert.equal(handed("SV", 4, "Fleech", 276, 369).asleep, 3);
 });
 
 test("pinned patrols: Bonewerkz's Glukkons turn a grid short of their slam door and still pace nine thousand ticks on", () => {

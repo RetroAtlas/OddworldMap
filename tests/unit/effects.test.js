@@ -297,9 +297,14 @@ test("effects: a Zzz spawner breathes out on its interval while its switch is of
   }
 });
 
-test("effects: a hanging fleech swings two steps a tick from the angle its roll gave it", () => {
+test("effects: a hanging fleech swings two steps a tick from the angle its roll gave it, the byte at its own place in the dice or at the place it is handed", () => {
   const r = fxCreature("Fleech_SleepingWithTongue", "fleechHang", null, "AE");
   const set = fxSet(64);
+  const counted = { anims: FX_ANIMS, dice: Array.from({ length: 256 }, (_, at) => at) };
+  const handed = fxCreature("Fleech_SleepingWithTongue", "fleechHang", { roll: 64 }, "AE");
+  assert.equal(resolveRecord(handed, counted, 1).x, resolveRecord(r, set, 1).x);
+  const own = fxCreature("Fleech_SleepingWithTongue", "fleechHang", null, "AE");
+  assert.ok(Math.abs(resolveRecord(own, counted, 1).x - 4 * Math.cos((2 * Math.PI) / 128)) < 1e-9);
   // angle 64 is a quarter turn: the cosine is zero there, so the swing starts at the middle
   assert.ok(Math.abs(resolveRecord(r, set, 1).x - 4 * Math.cos(((64 + 2) * Math.PI) / 128)) < 1e-9);
   assert.ok(Math.abs(resolveRecord(r, set, 32).x - -4) < 1e-9, "half a turn on: the far left");

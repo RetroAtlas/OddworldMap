@@ -50,7 +50,7 @@ function fleechToIdle(st) {
   st.velx = 0;
   st.cur = "Fleech_Idle";
   st.next = null;
-  st.dice[st.seed2++ & 255];
+  st.pack.at++;
 }
 
 // a Fleech's sounds, at the two sides its class's routine hands the player on its own screen
@@ -91,15 +91,24 @@ STARTS.fleech = (st) => {
   st.centre = st.x;
   st.rndCrawl = 0;
   st.followed = false;
+  // the one cursor into the dice its camera's Fleeches roll on, its own where it is stepped for itself
+  st.pack = st.host?.pack ?? { at: st.p.cursor ?? st.seed2, of: st };
 };
 
 BRAINS.fleech = (st, now, rnd) => {
+  // its camera's other Fleeches update beside it in the list's order, those after it a tick behind
+  if (st.pack.of === st) {
+    for (const { rec, first } of st.p.pack ?? []) if (!first) st.peer(rec, st.tick, false);
+    for (const { rec, first } of st.p.pack ?? []) if (first) st.peer(rec, st.tick, true);
+  }
   if (st.line === null) return;
-  const own = () => st.dice[st.seed2++ & 255];
+  const own = () => st.dice[st.pack.at++ & 255];
   const p = st.p;
   switch (st.sub) {
     case 0:
       st.rndCrawl = own() & 0x3f;
+      // those asleep the list holds after it roll once too, on this their first update
+      st.pack.at += p.asleep ?? 0;
       st.centre = st.x;
       st.sub = st.anger > 2 || !p.goesToSleep ? 4 : 3;
       return;

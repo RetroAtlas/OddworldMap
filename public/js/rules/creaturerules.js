@@ -1,4 +1,5 @@
 import { raycastDiag, raycastDown } from "../engine/collide.js";
+import { onBackgroundPlane } from "../model/fields.js";
 import { filedCell, sligBounds, tlvCell } from "../model/model.js";
 import { hintSpelling, hintWords, lcdMessages } from "../model/messages.js";
 import { AE_MUDOKONS_IN_LEVEL, AO_MUDOKONS, TALLY_EDGE, lcdIds } from "../engine/lcd.js";
@@ -202,7 +203,37 @@ rule("AE", "ParamiteWebLine", (c) => {
   ];
 });
 
-rule("AE", "Fleech", (c) => {
+// a camera's Fleeches roll on one cursor into the dice, which stands at the place of the first its
+// list holds as it builds them: the byte each hanging one takes as it is built, where the cursor
+// stands for the first on patrol, how many asleep roll once after this one and before the next on
+// patrol, and those others on patrol, each with whether it updates first
+const hangs = (o) => o.fields?.hanging === 1;
+const patrols = (o) => !hangs(o) && o.fields?.asleep !== 1;
+function fleechDice(c, alone) {
+  const cell = (o) => filedCell(o, c.path, c.geo, c.game);
+  const here = cell(c.t);
+  const listed = c.path.tlvs
+    .map((o, index) => ({ o, index }))
+    .filter(({ o }) => o.name === "Fleech" && cell(o) === here);
+  const hung = listed.filter(({ o }) => hangs(o));
+  const start = listed[0].index;
+  const on = listed.map(({ o }) => patrols(o));
+  const own = listed.findIndex(({ o }) => o === c.t);
+  let asleep = 0;
+  while (on[own + 1 + asleep] === false) asleep++;
+  const beside = ({ o, index }) => {
+    const of = { ...c, t: o, f: o.fields || {}, index, half: onBackgroundPlane(c.game, o) };
+    return { rec: fleech(of, true)[0], first: index < c.index };
+  };
+  return {
+    roll: (start + hung.findIndex(({ o }) => o === c.t)) & 255,
+    cursor: (start + hung.length + Math.max(on.indexOf(true), 0)) & 255,
+    asleep,
+    pack: alone ? [] : listed.filter(({ o }) => o !== c.t && patrols(o)).map(beside),
+  };
+}
+
+function fleech(c, alone = false) {
   const { t, f } = c;
   const hit = raycastDown(c.lines, t.x1, t.y1, t.y1 + 24, planeTypes(c.half, FLOOR));
   const spawnX = snapAt(c, t.x1);
@@ -215,14 +246,18 @@ rule("AE", "Fleech", (c) => {
     anim = "Fleech_SleepingWithTongue";
     x = mid(t);
     y += t.y2 - t.y1;
-    cycle = brain(c, "fleechHang", false, { off });
+    cycle = brain(c, "fleechHang", false, { off, roll: fleechDice(c, true).roll });
   } else if (f.asleep === 1) cycle = brain(c, "fleechSleep", false, { off });
   else {
+    const { cursor, pack, asleep } = fleechDice(c, alone);
     const p = {
       goesToSleep: f.goes_to_sleep === 1,
       increaser: f.attack_anger_increaser + 2,
       range: (f.patrol_range || 0) * (c.half ? 13 : 25),
       off,
+      cursor,
+      pack,
+      asleep,
     };
     cycle = patrol(c, "fleech", p, { x: spawnX, y: t.y1 });
   }
@@ -234,7 +269,8 @@ rule("AE", "Fleech", (c) => {
       cycle,
     }),
   ];
-});
+}
+rule("AE", "Fleech", (c) => fleech(c));
 
 rule("AE", "Slurg", (c) => {
   const { t, f } = c;
