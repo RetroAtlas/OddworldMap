@@ -24,6 +24,9 @@ const LIGHT = { game: "AO", level: "R1", path: 15, x1: 4405, y1: 233, x2: 4429, 
 const PULLEY = { game: "AE", level: "MI", path: 1, x1: 4025, y1: 925, x2: 4049, y2: 949 };
 const WHEEL = { x1: 4032, y1: 900, x2: 4046, y2: 920 };
 
+// a Fleech that hangs in Necrum
+const HANGER = { game: "AE", level: "NE", path: 1, x1: 425, y1: 619 };
+
 // a Bonewerkz crate that falls through the foot of BWP01C01, the camera that builds it: its
 // eighteenth move, on scene tick 31, takes its anchor into the cell below with its rect
 // still on its own screen; a band of its frame at that screen's foot, and the band at the
@@ -358,6 +361,107 @@ test("a hint fly's label stands above the cell its letters take", async ({ page 
   });
   // the letters stand from eight units above the hint's point, the rect's corner
   expect(drawn.labels).toEqual([{ text: "HintFly", x: drawn.box.x, y: drawn.box.y - 9 - 3 / 2 }]);
+  expect(errors).toEqual([]);
+});
+
+test("a hanging Fleech's tongue is painted between its mouth and its hoist", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await seedView(page, { show: { objects: true }, cats: ALL_CATS });
+  await page.goto("/#AE/NE/1");
+  await settle(page, HANGER);
+  await settleArtwork(page);
+  // the pixel midway along the tongue's second stretch, with the tongue and with its brain made to
+  // let it go
+  const read = await page.evaluate(async (w) => {
+    const u = (m) => new URL("js/" + m, location.href).href;
+    const st = await import(u("data/state.js"));
+    const model = await import(u("model/model.js"));
+    const motion = await import(u("engine/motion.js"));
+    const render = await import(u("painter/render.js"));
+    const spriteart = await import(u("painter/spriteart.js"));
+    const { data, lvl, path } = st.state;
+    const set = spriteart.setOf(data);
+    const t = path.tlvs.find((o) => o.name === "Fleech" && o.x1 === w.x1 && o.y1 === w.y1);
+    const [r] = spriteart.spriteRecords(data, lvl, path, set).get(t);
+    const brain = motion.brainAt(r, set, 0).state;
+    const [[ax, ay], [bx, by]] = brain.strip.pts.slice(1, 3);
+    const at = { x: st.dX((ax + bx) / 2), y: st.dY((ay + by) / 2), z: 2 };
+    const cv = document.getElementById("cv");
+    Object.assign(st.state.cam, model.centerCam(at, cv.clientWidth, cv.clientHeight));
+    const pixel = () => {
+      render.draw();
+      const [x, y] = [Math.round(cv.width / 2), Math.round(cv.height / 2)];
+      return [...cv.getContext("2d").getImageData(x, y, 1, 1).data];
+    };
+    const held = brain.strip;
+    const drawn = pixel();
+    brain.strip = null;
+    const bare = pixel();
+    brain.strip = held;
+    return { drawn, bare };
+  }, HANGER);
+  expect(read.drawn).not.toEqual(read.bare);
+  expect(errors).toEqual([]);
+});
+
+test("a strip's half-clear quad is painted skewed across its opaque one, the way its lean says", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await seedView(page, { show: { objects: true }, cats: ALL_CATS });
+  await page.goto("/#AE/NE/1");
+  await settle(page, HANGER);
+  await settleArtwork(page);
+  // a strip made to run forty units across and thirty up from the tongue's hold point, each way: a
+  // point a unit and a half over its middle, which its half-clear quad alone covers, and one three over
+  const read = await page.evaluate(async (w) => {
+    const u = (m) => new URL("js/" + m, location.href).href;
+    const st = await import(u("data/state.js"));
+    const model = await import(u("model/model.js"));
+    const motion = await import(u("engine/motion.js"));
+    const render = await import(u("painter/render.js"));
+    const spriteart = await import(u("painter/spriteart.js"));
+    const { data, lvl, path } = st.state;
+    const set = spriteart.setOf(data);
+    const t = path.tlvs.find((o) => o.name === "Fleech" && o.x1 === w.x1 && o.y1 === w.y1);
+    const [r] = spriteart.spriteRecords(data, lvl, path, set).get(t);
+    const brain = motion.brainAt(r, set, 0).state;
+    const cv = document.getElementById("cv");
+    const pixel = (x, y) => {
+      const at = { x: st.dX(x), y: st.dY(y), z: 6 };
+      Object.assign(st.state.cam, model.centerCam(at, cv.clientWidth, cv.clientHeight));
+      render.draw();
+      const [px, py] = [Math.round(cv.width / 2), Math.round(cv.height / 2)];
+      return [...cv.getContext("2d").getImageData(px, py, 1, 1).data];
+    };
+    const held = brain.strip;
+    const [x, y] = held.pts[4];
+    const out = [];
+    for (const way of [1, -1]) {
+      const spots = [
+        [x + 20 * way, y - 16.4],
+        [x + 20 * way, y - 18],
+      ];
+      brain.strip = {
+        ...held,
+        pts: [
+          [x, y],
+          [x + 40 * way, y - 30],
+        ],
+      };
+      const drawn = spots.map((spot) => pixel(...spot));
+      brain.strip = null;
+      out.push({ drawn, bare: spots.map((spot) => pixel(...spot)) });
+    }
+    brain.strip = held;
+    return out;
+  }, HANGER);
+  for (const { drawn, bare } of read) {
+    expect(drawn[0]).not.toEqual(bare[0]);
+    expect(drawn[1]).toEqual(bare[1]);
+  }
   expect(errors).toEqual([]);
 });
 

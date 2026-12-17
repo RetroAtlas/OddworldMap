@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
-import { resolveRecord } from "../../public/js/engine/motion.js";
+import { resolveEffects, resolveRecord } from "../../public/js/engine/motion.js";
 import { patrolZone, sligBounds } from "../../public/js/model/model.js";
 import { drawX } from "../../public/js/model/geometry.js";
 import { GAMES, PATROL_MINUTE, allRecords, data, recordAt, sheets } from "./spriterecords.js";
@@ -142,6 +142,20 @@ test("pinned patrols: a camera's Fleeches are handed the one cursor into the dic
     [29, 0],
   );
   assert.equal(handed("SV", 4, "Fleech", 276, 369).asleep, 3);
+});
+
+test("pinned patrols: a hanging Fleech is handed the top of its record's middle to hold its tongue to, and its tongue runs there from its mouth, 23 units over its feet", () => {
+  const r = recordAt("AE", "NE", 1, "Fleech", 425, 619);
+  assert.deepEqual(r.cycle.p.hoist, [437, 619]);
+  const tongue = resolveEffects(r, sheets.AE, 1).find((e) => e.kind === "strip");
+  assert.equal(tongue.layer, 34);
+  assert.deepEqual(tongue.pts, [
+    [435, 678],
+    [435, 663],
+    [436, 648],
+    [436, 633],
+    [437, 619],
+  ]);
 });
 
 test("pinned patrols: Bonewerkz's Glukkons turn a grid short of their slam door and still pace nine thousand ticks on", () => {

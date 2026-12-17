@@ -3,6 +3,8 @@ import {
   BRAINS,
   SOUNDS,
   STARTS,
+  angleOf,
+  cosine16,
   fpDiv,
   fpMul,
   randomRange,
@@ -369,7 +371,62 @@ SOUNDS.fleechSleep = {
   "AE pop": pop("AE", "Fleech"),
 };
 BRAINS.fleechSleep = breathed;
-// a hanging fleech swings on its tongue, two angle steps a tick from a start rolled as it is built
+// the frame the tick's step of a brain's animation shows it on, where that step shows a frame anew
+function shownAnew(st) {
+  const a = st.anims[st.cur];
+  const t = st.tick - st.set;
+  if (!a || t % a.fps) return null;
+  const k = t / a.fps;
+  const n = a.frames.length;
+  if (k < n) return k;
+  return a.loop ? a.loop_start + ((k - a.loop_start) % (n - a.loop_start)) : null;
+}
+// where a frame's own point puts a Fleech's mouth: the whole part of the point its sprite is drawn
+// at with the frame's added at its scale, across by the way it faces
+export function mouthAt(st, [px, py], x, y) {
+  const s = scaleOf(st);
+  return [Math.trunc(x + (st.flip ? -s : s) * px), Math.trunc(y + s * py)];
+}
+// the console's product of two 16.16 numbers, cut down
+const mul = (a, b) => Math.floor((a * b) / FP);
+// a Fleech's tongue, a strip of four stretches from its mouth to the point it holds, as its render
+// lays it on its screen: bowed across its way by `bend`, most at its middle joint
+const TONGUE_RGB = [150, 100, 100];
+export function tongueTo(st, from, to, bend = 0) {
+  const [x, y] = [st.ax + st.dx, st.ay + st.dy];
+  const [left, top] = [Math.floor(x / 375) * 375, Math.floor(y / 260) * 260];
+  const [x0, y0, x4, y4] = [from[0] - left, from[1] - top, to[0] - left, to[1] - top].map(
+    (v) => v * FP,
+  );
+  const far = Math.floor(Math.sqrt((mul(x0 - x4, x0 - x4) + mul(y0 - y4, y0 - y4)) * FP));
+  const turn = angleOf(y0 - y4, x4 - x0);
+  const [down, along] = [-sine16(turn), cosine16(turn)];
+  const laid = [0, 1, 2, 3, 4].map((i) => {
+    const reach = Math.floor((far * i) / 4);
+    const bow = -sine16(32 * i) * bend;
+    return [x0 + mul(along, reach) - mul(bow, down), y0 + mul(along, bow) + mul(down, reach)];
+  });
+  // the last is put on the point held, each by its share of that, and cut whole by 65535
+  const [ex, ey] = [laid[4][0] - x4, laid[4][1] - y4];
+  const pts = laid.map(([jx, jy], i) => [
+    left + Math.trunc((jx - Math.floor((ex * i) / 4)) / 65535),
+    top + Math.trunc((jy - Math.floor((ey * i) / 4)) / 65535),
+  ]);
+  st.strip = { kind: "strip", x, y, pts, rgb: TONGUE_RGB };
+}
+// a hanging fleech swings on its tongue, two angle steps a tick from a start rolled as it is built,
+// its tongue from the mouth of the frame last shown anew to the top of its record's middle
+const HUNG = [
+  [1, -23],
+  [1, -23],
+  [1, -23],
+  [0, -24],
+  [-1, -23],
+  [0, -23],
+  [0, -23],
+  [1, -22],
+  [1, -23],
+];
 STARTS.fleechHang = (st) => {
   st.angle = st.dice[(st.p?.roll ?? st.seed2) & 255];
 };
@@ -384,6 +441,9 @@ BRAINS.fleechHang = (st, now, rnd) => {
   breathed(st, now, rnd);
   st.dx = (-4 * sine16(st.angle)) / FP;
   st.angle = (st.angle + 2) & 255;
+  const shown = shownAnew(st);
+  if (shown !== null && st.p?.hoist)
+    tongueTo(st, mouthAt(st, HUNG[shown], st.ax + st.dx, st.ay), st.p.hoist);
 };
 // a Zzz spawner breathes out a Z on its interval while its switch is off
 SOUNDS.zzz = { "AO pop": pop("AO", "SlogHut"), "AE pop": pop("AE", "ZzzSpawner") };

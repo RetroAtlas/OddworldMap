@@ -249,7 +249,11 @@ function fleech(c, alone = false) {
     anim = "Fleech_SleepingWithTongue";
     x = mid(t);
     y += t.y2 - t.y1;
-    cycle = brain(c, "fleechHang", false, { off, roll: fleechDice(c, true).roll });
+    cycle = brain(c, "fleechHang", false, {
+      off,
+      roll: fleechDice(c, true).roll,
+      hoist: [mid(t), t.y1],
+    });
   } else if (f.asleep === 1) cycle = brain(c, "fleechSleep", false, { off });
   else {
     const { cursor, pack, asleep } = fleechDice(c, alone);

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { BRAINS } from "../../public/js/engine/brains.js";
+import { tongueTo } from "../../public/js/engine/effects.js";
 import { resolveEffects, resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
 import { ROAMER_ANIMS, anim, creature, worker } from "./creatures.js";
 
@@ -351,4 +352,93 @@ test("effects: a hanging fleech swings two steps a tick from the angle its roll 
   assert.ok(Math.abs(resolveRecord(r, set, 33).x) < 1e-9, "a quarter turn on: the middle");
   assert.equal(resolveRecord(r, set, 65).x, 65535 / 16384);
   assert.ok(Math.abs(resolveRecord(r, set, 97).x) < 1e-9);
+});
+
+test("effects: a hanging fleech's tongue runs in four stretches from its mouth to the point it is handed, the mouth where the frame its animation last showed anew puts it from where its sprite then swung to, whole, at its scale and by the way it faces", () => {
+  const set = fxSet(64);
+  const hung = (p = {}, more = {}) => ({
+    ...fxCreature(
+      "Fleech_SleepingWithTongue",
+      "fleechHang",
+      { off: [0, 0], hoist: [100, 140], ...p },
+      "AE",
+    ),
+    x: 100,
+    y: 200,
+    ...more,
+  });
+  const tongue = (r, tick) => resolveEffects(r, set, tick).find((e) => e.kind === "strip");
+  const r = hung();
+  // from its first frame's point one unit across and 23 up of where its swing's far left stands it
+  assert.deepEqual(tongue(r, 1), {
+    kind: "strip",
+    x: 100 - 65535 / 16384,
+    y: 200,
+    pts: [
+      [97, 177],
+      [97, 167],
+      [98, 158],
+      [99, 149],
+      [100, 140],
+    ],
+    rgb: [150, 100, 100],
+    layer: 27,
+    lean: 1,
+  });
+  // a frame stands four updates: the mouth is put again on every fourth, by each of the nine
+  // frames' points and then round again
+  const ticks = [1, 4, 5, 8, 9, 12, 13, 17, 21, 25, 29, 33, 37, 49];
+  assert.deepEqual(
+    ticks.map((tick) => tongue(r, tick).pts[0]),
+    [
+      [97, 177],
+      [97, 177],
+      [97, 177],
+      [97, 177],
+      [97, 177],
+      [97, 177],
+      [96, 176],
+      [96, 177],
+      [97, 177],
+      [98, 177],
+      [100, 178],
+      [101, 177],
+      [101, 177],
+      [102, 176],
+    ],
+  );
+  assert.equal(tongue(r, 8).x, 100 - 64235 / 16384);
+  // one held to a point well aside of it
+  assert.deepEqual(tongue(hung({ hoist: [120, 140] }), 1).pts, [
+    [97, 177],
+    [102, 167],
+    [108, 158],
+    [114, 149],
+    [120, 140],
+  ]);
+  assert.deepEqual(tongue(hung({}, { flip: true }), 1).pts[0], [95, 177]);
+  assert.deepEqual(tongue(hung({}, { scale: 0.5 }), 1).pts[0], [96, 188]);
+  assert.deepEqual(tongue(hung({ off: [3, 0] }), 5).pts[0], [97, 177]);
+  assert.equal(
+    tongue(fxCreature("Fleech_SleepingWithTongue", "fleechHang", null, "AE"), 5),
+    undefined,
+  );
+});
+
+test("effects: a tongue's joints are laid as its render lays them, each cut to a whole unit of its Fleech's screen by a divide by 65535, toward the screen's corner where the tongue runs off its left", () => {
+  // each a mouth, the point held, the bend and where its Fleech is drawn, on the screen at 375,260
+  for (const [from, to, bend, at, pts] of [
+    [[400, 371], [404, 380], 0, [399, 384], "400,371 401,373 402,375 403,377 404,380"],
+    [[410, 303], [402, 303], 6, [411, 308], "410,303 408,307 406,309 404,307 402,303"],
+    [[397, 367], [369, 335], 3, [399, 372], "397,367 388,360 380,352 375,344 369,335"],
+    [[432, 407], [420, 376], 3, [435, 416], "432,407 426,399 423,392 420,384 420,376"],
+    [[382, 285], [376, 289], 6, [384, 285], "382,285 382,289 381,292 379,291 376,289"],
+    [[375, 275], [379, 271], 0, [376, 275], "375,275 376,274 377,273 378,272 379,271"],
+    [[400, 300], [400, 297], -6, [400, 300], "400,300 404,299 406,298 404,297 400,297"],
+    [[400, 300], [403, 300], -3, [400, 300], "400,300 400,302 401,303 402,302 403,300"],
+  ]) {
+    const st = { ax: at[0], ay: at[1], dx: 0, dy: 0 };
+    tongueTo(st, from, to, bend);
+    assert.equal(st.strip.pts.join(" "), pts, `${from} to ${to} bent ${bend}`);
+  }
 });
