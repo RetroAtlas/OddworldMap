@@ -47,7 +47,8 @@ SWARMS = (("E1", 1, 44, "E1SNDFX", 20), ("D7", 11, 113, "D2ENDER", 20))
 SCREENS = (("AO", "R1", 15, 3, "R1P15C01", 60), ("AE", "MI", 1, 19, "MIP01C09", 100))
 # the sounds that can be heard
 HEARD = ("AirStream", "Bat1", "Bat2", "Chisel", "Clean1", "Clean2", "Dove", "DrillCollision", "Empty#105",
-         "Empty#106", "FallingItemHit", "GlukkonKillHim1", "GlukkonKillHim2", "GreenTick", "HintFly", "KillEffect",
+         "Empty#106", "FallingItemHit", "FallingItemLand", "GlukkonKillHim1", "GlukkonKillHim2", "GreenTick",
+         "HintFly", "KillEffect",
          "LCDScreen", "Leaf", "MeatsawDown", "MeatsawIdle", "MeatsawOffscreen", "MeatsawUp", "MenuNavigation",
          "ParticleBurst", "RedTick", "SlurgStop", "WheelSqueak", "ZPop", "fleech/0", "fleech/11", "fleech/14",
          "fleech/15", "fleech/16",
@@ -82,7 +83,9 @@ TICKED = (
     ("AO", "MeatsawDown", "RFSNDFX", 50), ("AO", "MeatsawUp", "RFENDER", 50),
     ("AE", "DrillCollision", "MINES", 50), ("AE", "DrillCollision", "BONEWERK", 50),
     ("AO", "AirStream", "RFSNDFX", 50), ("AE", "AirStream", "BONEWERK", 50), ("AE", "AirStream", "PARVAULT", 25),
-    ("AO", "FallingItemHit", "RFSNDFX", 33),
+    ("AO", "FallingItemHit", "RFSNDFX", 33), ("AE", "FallingItemHit", "BONEWERK", 110),
+    ("AE", "FallingItemHit", "PARVAULT", 55), ("AE", "FallingItemLand", "BONEWERK", 0),
+    ("AE", "FallingItemLand", "PARVAULT", 0), ("AO", "FallingItemLand", "D1SNDFX", 0),
     ("AE", "move/2", "SCRVAULT", 80), ("AE", "move/2", "SVENDER", 53),
     ("AE", "WheelSqueak", "NECRUM", 10), ("AE", "WheelSqueak", "BREWERY", 10),
     ("AO", "Dove", "E1SNDFX", 35), ("AE", "Dove", "BARRACKS", 35))
@@ -143,15 +146,15 @@ SIDED = (("AO", "sligmove/2", "RFSNDFX", (60, 60), False), ("AO", "sligmove/1", 
 FRONT_ALONE = {("AO", "slog/10"), ("AO", "slog/11"), ("AO", "slog/2"), ("AO", "slog/3"), ("AO", "slog/4"),
                ("AO", "paramite/4"), ("AO", "ParticleBurst"), ("AE", "ParticleBurst")}
 # what can be heard that a game's map never asks for: Oddysee's patrol never shrieks nor is knocked back, it has
-# no Greeter, and it places no worker in a mood, and Exoddus's bursts throw no meat
+# no Greeter and it places no worker in a mood, and Exoddus's bursts throw no meat
 UNASKED = {("AO", "scrab/0"), ("AO", "scrab/4"), ("AO", "move/2"), ("AO", "sligspeak/0"), ("AO", "sligspeak/1"),
            ("AO", "sligspeak/2"), ("AO", "sligspeak/3"), ("AO", "voice/5"), ("AO", "WheelSqueak"),
-           ("AE", "KillEffect"), ("AE", "FallingItemHit")}
+           ("AE", "KillEffect")}
 # askings of what ticks made for an object at half scale, and whether each game's call lowers them
 HALVED = ((("AE", "MenuNavigation", "BWENDER", 0), True), (("AE", "RedTick", "BAENDER", 35), True),
           (("AO", "MenuNavigation", "E2SNDFX", 0), True), (("AO", "RedTick", "RFSNDFX", 35), False),
           (("AE", "Chisel", "MINES", 0), True), (("AE", "WheelSqueak", "BREWERY", 10), True),
-          (("AE", "Dove", "BARRACKS", 35), True))
+          (("AE", "Dove", "BARRACKS", 35), True), (("AE", "FallingItemLand", "PARVAULT", 0), True))
 # a game, a bank and the sounds asked of it, none for those that can be heard
 FILES = (
     ("AO", "E1SNDFX", None), ("AO", "MLSNDFX", None), ("AO", "RFSNDFX", None), ("AE", "MINES", None),

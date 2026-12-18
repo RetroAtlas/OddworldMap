@@ -221,6 +221,35 @@ test("soundmix: an item of the farms that lands out of its camera's sight is hea
   assert.deepEqual(farms(shipped("AO", "F2", 5)), [false, false, false, false, false]);
 });
 
+test("soundmix: an Exoddus item's landing is heard on its own screen on the update after it lands, its landing at its row's own volume and then its thud at 110 and a pitch of -1536, one in the background's landing as an object at half scale and its thud at 55, and from no other screen", () => {
+  // each asking of a landing's as its tick, its item's place, its effect's eleventh letter, its
+  // volume, whether it is made for an object at half scale and its pitch where it has one
+  const lands = (way, name, ticks) => {
+    const memo = newMemo(),
+      out = [];
+    for (let tick = 1; tick <= ticks; tick++)
+      for (const asked of hear(way.frame(tick), way.cam(name), memo).heard) {
+        if (!["FallingItemLand", "FallingItemHit"].includes(asked.effect)) continue;
+        const { at } = way.records.find(({ record }) => record === asked.record);
+        const told = `${asked.effect[11]}${asked.volume}${asked.half ? "h" : ""}`;
+        out.push(`${asked.tick}:${at}:${told}${asked.pitch ? `@${asked.pitch}` : ""}`);
+      }
+    return out.join(" ");
+  };
+  // the Bonewerkz's crate of one screen, and Mudomo Vault's two rocks of a screen and two of the
+  // next, in the background
+  const land = (tick, at) => `${tick}:${at}:L0 ${tick}:${at}:H110@-1536`;
+  const behind = (tick, at) => `${tick}:${at}:L0h ${tick}:${at}:H55@-1536`;
+  assert.equal(lands(shipped("AE", "BW", 1), "BWP01C01", 110), `${land(53, 6)} ${land(106, 6)}`);
+  const vault = shipped("AE", "PV", 5);
+  assert.equal(lands(vault, "PVP05C04", 110), `${behind(107, 33)} ${behind(107, 34)}`);
+  assert.equal(
+    lands(vault, "PVP05C03", 80),
+    `${behind(37, 18)} ${behind(57, 17)} ${behind(74, 18)}`,
+  );
+  assert.equal(lands(vault, "PVP05C01", 110), "");
+});
+
 test("soundmix: a meat saw's two hums and its strokes are heard on its own screen, each saw of a screen's on its own count and its own strokes, one built on its way up from its second tick, and one that waits on a switch humming alone", () => {
   // each asking of a saw's as its tick, its effect's letter past the saw's name, its saw's place and its volume
   const saws = (way, name, ticks) => {

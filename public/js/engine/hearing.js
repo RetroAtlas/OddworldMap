@@ -61,6 +61,7 @@ const TESTS = {
   "Empty#105": onItsScreen,
   "Empty#106": onItsScreen,
   FallingItemHit: onItsScreen,
+  FallingItemLand: onItsScreen,
   GlukkonKillHim1: onItsScreen,
   GlukkonKillHim2: onItsScreen,
   GreenTick: onItsScreen,

@@ -619,14 +619,14 @@ function shipped(type, word, game, short, id, bank) {
     .filter((t) => t.name === type)
     .flatMap((t) => spriteDraws(held, lvl, on, t, set))
     .map((r) => [r, worldCam(Math.trunc(r.x), Math.trunc(r.y), on, held.geometry)]);
-  const { file } = index.sounds[word];
+  const file = index.sounds[word]?.file;
   const scene = {
     path: on,
     layout,
     sounds: index,
     bank: pub(index.banks[bank]),
     buffers: { get: (file) => ({ ...BODY, file }) },
-    sequences: new Map([[file, raw(file)]]),
+    sequences: new Map(file ? [[file, raw(file)]] : []),
   };
   const mix = mixer(),
     memo = newMemo();
@@ -834,4 +834,36 @@ test("soundmix: a farms' falling item's smash out of its camera's sight plays on
   through(41, 51);
   assert.equal(first.length, 6);
   assert.deepEqual(told(through(52, 52)), told(first));
+});
+
+test("soundmix: an Exoddus falling item's landing plays on its own screen as the models' press of the card's entry has it, its landing's four tones and its thud, the two tones whose decay ends in a fall each under its envelope to none, and one in the background's as its own entry has it", () => {
+  for (const [short, id, bank, cam, tick, entry] of [
+    ["BW", 1, "BONEWERK", "BWP01C01", 53, "as-it-lands"],
+    ["PV", 5, "PARVAULT", "PVP05C03", 37, "as-it-lands-in-the-background"],
+  ]) {
+    const press = pressOf(bank, "AE", "FallingItem", entry);
+    const files = new Set(press.map(({ file }) => file));
+    const { mix, pass } = shipped("FallingItem", null, "AE", short, id, bank);
+    for (let before = 1; before < tick; before++) pass(before, cam);
+    const earlier = plays(mix).length;
+    pass(tick, cam);
+    const landed = plays(mix)
+      .slice(earlier)
+      .filter(({ buffer }) => files.has(buffer.file));
+    assert.equal(press.length, 5, entry);
+    assert.deepEqual(
+      landed.map(({ buffer, left, right, wet }) => [buffer.file, left, right, wet]),
+      press.map(({ file, left, right, wet }) => [file, left, right, wet]),
+      entry,
+    );
+    const words = (n) => [press[n].adsr1, press[n].adsr2];
+    assert.deepEqual(
+      landed.flatMap(({ rise: under }, n) => (under ? [[...words(n), under.curve.at(-1)]] : [])),
+      [
+        [0x80c0, 0xc026, 0],
+        [0x80e3, 0xc9a6, 0],
+      ],
+      entry,
+    );
+  }
 });

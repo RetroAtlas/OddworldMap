@@ -19574,6 +19574,7 @@
      "id": "as-it-lands",
      "label": "Lands",
      "group": "Falling",
+     "map": true,
      "record": {
       "scale": 0
      },
@@ -19598,6 +19599,7 @@
      "id": "as-it-lands-in-the-background",
      "label": "Lands in the background",
      "group": "Falling",
+     "map": true,
      "record": {
       "scale": 1
      },

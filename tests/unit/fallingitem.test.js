@@ -284,20 +284,25 @@ test("debris: a piece turned back short of the eye rolls for its sound, and the 
 });
 
 // every asking of an item's through a tick, each as its tick, its effect, its volume or its two
-// sides, its pitch and, where it is kept, its name; and of those the ones of its debris
+// sides, its pitch, where it is kept its name and where it is made for an object at half scale
+// that it is; and of those the ones of its fall's air, of its landing and of its debris
 const said = (r, set, through) => {
   const out = [];
   for (let tick = 1; tick <= through; tick++)
     for (const shot of resolveSounds(r, set, tick)?.shots ?? [])
       if (shot.tick === tick) {
-        assert.equal(shot.half, undefined);
         const asked = [tick, shot.effect, shot.sides ?? shot.volume, shot.pitch];
-        out.push(shot.kept ? [...asked, shot.kept] : asked);
+        out.push([...asked, ...(shot.kept ? [shot.kept] : []), ...(shot.half ? ["half"] : [])]);
       }
   return out;
 };
+const LANDING = ["FallingItemLand", "FallingItemHit"];
+const aired = (r, set, through) =>
+  said(r, set, through).filter(([, effect]) => effect === "AirStream");
+const landed = (r, set, through) =>
+  said(r, set, through).filter(([, effect]) => LANDING.includes(effect));
 const bounced = (r, set, through) =>
-  said(r, set, through).filter(([, effect]) => effect !== "AirStream");
+  said(r, set, through).filter(([, effect]) => effect !== "AirStream" && !LANDING.includes(effect));
 // the ticks of an item's stops of a name through a tick
 const stopped = (r, set, through, name = "fall") => {
   const out = [];
@@ -313,28 +318,46 @@ test("falling item: it asks for its fall's air on the update that finds its dela
   // stop the interval runs again
   const air = (tick, volume = 50) => [tick, "AirStream", volume, -2600, "fall"];
   const front = fallingItem();
-  assert.deepEqual(said(front, set, 60), [air(11), air(38)]);
+  assert.deepEqual(aired(front, set, 60), [air(11), air(38)]);
   assert.deepEqual(stopped(front, set, 60), [27, 54]);
   assert.deepEqual(resolveSounds(front, set, 11).shots, [
     { effect: "AirStream", tick: 11, volume: 50, pitch: -2600, kept: "fall" },
   ]);
   // an item in the background falls eight moves further, to its own floor
   const behind = fallingItem({}, 0.5);
-  assert.deepEqual(said(behind, set, 60), [air(11, 25), air(46, 25)]);
+  assert.deepEqual(aired(behind, set, 60), [air(11, 25), air(46, 25)]);
   assert.deepEqual(stopped(behind, set, 60), [35]);
   // Oddysee's branches on no scale
   for (const scale of [1, 0.5])
-    assert.deepEqual(said(fallingItem({}, scale, "AO"), set, 30), [air(11)], `${scale}`);
+    assert.deepEqual(aired(fallingItem({}, scale, "AO"), set, 30), [air(11)], `${scale}`);
   // no interval is a tick's all the same, an item that retires stops its fall as it does, and one
   // whose switch is off asks for nothing
   assert.deepEqual(said(fallingItem({ interval: 0 }), set, 5), [air(2)]);
   const once = fallingItem({ max: 1 });
-  assert.deepEqual([said(once, set, 90), stopped(once, set, 90)], [[air(11)], [27]]);
+  assert.deepEqual([aired(once, set, 90), stopped(once, set, 90)], [[air(11)], [27]]);
   const waits = fallingItem({ switchId: 2 });
   assert.deepEqual([said(waits, set, 90), stopped(waits, set, 90)], [[], []]);
 });
 
-test("falling item: one of Oddysee's farms that lands out of the window of the camera that built it asks, on the update after its landing, for the chipper's sequence once at 65 a side by the player at two sides, then its smash at 90 and a pitch of -700, its thud at 33 and the saw's stroke at 80 and -400; one that lands in the window, to its last row, for its smash at 127 and -700 and its thud at 110; and one of another level asks for none of them", () => {
+test("falling item: Exoddus's asks on the update after its landing for its landing at its row's own volume and then its thud at 110 and a pitch of -1536, one in the background for its landing as an object at half scale and its thud at 55, at each fall, and Oddysee's of a level other than the farms as Exoddus's in front does at either scale, its calls handed no object", () => {
+  const set = itemSet();
+  const land = (tick, ...half) => [tick, "FallingItemLand", 0, null, ...half];
+  const thud = (tick, volume = 110) => [tick, "FallingItemHit", volume, -1536];
+  assert.deepEqual(landed(fallingItem(), set, 60), [land(27), thud(27), land(54), thud(54)]);
+  const behind = fallingItem({}, 0.5);
+  assert.deepEqual(landed(behind, set, 60), [land(35, "half"), thud(35, 55)]);
+  assert.deepEqual(resolveSounds(behind, set, 35).shots, [
+    { effect: "FallingItemLand", tick: 35, volume: 0, pitch: null, half: true },
+    { effect: "FallingItemHit", tick: 35, volume: 55, pitch: -1536 },
+  ]);
+  // one that retires lands as it does, and one a drill stops lands where it stands
+  assert.deepEqual(landed(fallingItem({ max: 1 }), set, 90), [land(27), thud(27)]);
+  const rock = (scale) => landed(fallingItem({}, scale, "AO"), set, 60);
+  assert.deepEqual(rock(1), [land(27), thud(27), land(54), thud(54)]);
+  assert.deepEqual(rock(0.5), [land(35), thud(35)]);
+});
+
+test("falling item: one of Oddysee's farms that lands out of the window of the camera that built it asks, on the update after its landing, for the chipper's sequence once at 65 a side by the player at two sides, then its smash at 90 and a pitch of -700, its thud at 33 and the saw's stroke at 80 and -400; one that lands in the window, to its last row, for its smash at 127 and -700 and its thud at 110; and one of another level, wherever it lands, for its landing at its row's own volume and its thud at 110 and -1536", () => {
   const set = itemSet();
   // what an item says through its first fall but its fall's air, its floor at 200 a hundred along
   const smash = (p) => {
@@ -366,7 +389,15 @@ test("falling item: one of Oddysee's farms that lands out of the window of the c
   assert.equal(smash({ win: [101, -5, 469, 235] }).length, 4, "left of its window");
   assert.deepEqual(smash({ win: [-268, -5, 100, 235] }), seen, "its last column");
   assert.equal(smash({ win: [-269, -5, 99, 235] }).length, 4, "right of it");
-  assert.deepEqual(smash({ win: [0, -5, 368, 199], farms: false }), [], "of another level");
+  const landed = [
+    { effect: "FallingItemLand", tick: 27, volume: 0, pitch: null },
+    { effect: "FallingItemHit", tick: 27, volume: 110, pitch: -1536 },
+  ];
+  for (const win of [
+    [0, -5, 368, 199],
+    [0, -5, 368, 200],
+  ])
+    assert.deepEqual(smash({ win, farms: false }), landed, "of another level");
 });
 
 test("falling item: Oddysee's item that hums for its screen asks for its distant hum on every 87th frame it has stood and its near hum on every 25th, each at 45, whatever it does, until it has retired, and no other item hums", () => {

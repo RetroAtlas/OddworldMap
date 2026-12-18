@@ -3,6 +3,12 @@
   {
    "date": "2026-12-18",
    "tag": "new",
+   "title": "Exoddus's falling rocks and crates land with a crash",
+   "detail": "With \"Sound effects\" on in Settings, the Bonewerkz's falling crates and Mudomo Vault's falling rocks now crash and thud each time they land, the ones in the background more quietly."
+  },
+  {
+   "date": "2026-12-18",
+   "tag": "new",
    "title": "Falling meat smashes in the grinder",
    "detail": "With \"Sound effects\" on in Settings, the chunks of meat that fall down the shaft in Rupture Farms Return now smash as they land out of sight below. Each time one comes down there is the chipper's clatter, the crunch and thud of the landing and a stroke of the saw."
   },

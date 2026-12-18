@@ -211,6 +211,8 @@ const UNMADE = {
 const UNPLACED = {
   "AO FallingItem as-it-smashes":
     "each of the farms' three that fall lands out of its camera's sight",
+  "AO FallingItem as-it-lands":
+    "every item outside the farms waits on a switch a fresh game leaves off",
 };
 
 // the statements for a record at half scale that no level places, each by its type's entry at full

@@ -52,8 +52,8 @@ const hum = (effect) => ({
   volume: 45,
   pitch: 0,
 });
-// what one of the farms' says as it smashes, in its camera's sight and out of it after the chipper's
-// sequence
+// what Oddysee's says as it smashes: one of the farms' in its camera's sight, one out of it after the
+// chipper's sequence, and one of another level as it lands
 const smashed = (routine, effect, volume, pitch) => ({
   game: "AO",
   object: "FallingItem",
@@ -92,9 +92,40 @@ SOUNDS.fallingItem = {
   "AO crush": smashed("pitched", "KillEffect", 90, -700),
   "AO thud": smashed("plain", "FallingItemHit", 33, 0),
   "AO chop": smashed("pitched", "MeatsawUp", 80, -400),
+  "AO land": smashed("plain", "FallingItemLand", 0, 0),
+  "AO hit": smashed("pitched", "FallingItemHit", 110, -1536),
 };
 const SEEN = ["AO crush near", "AO thud near"];
 const UNSEEN = ["AO chipper", "AO crush", "AO thud", "AO chop"];
+const ELSEWHERE = ["AO land", "AO hit"];
+// what Exoddus's says as it lands
+const landing = (half) => ({
+  game: "AE",
+  object: "FallingItem",
+  routine: "plain",
+  effect: "FallingItemLand",
+  volume: 0,
+  pitch: 0,
+  ...(half && { half }),
+});
+const thud = (volume) => ({
+  game: "AE",
+  object: "FallingItem",
+  routine: "pitched",
+  effect: "FallingItemHit",
+  volume,
+  pitch: -1536,
+});
+Object.assign(SOUNDS.fallingItem, {
+  "AE land": landing(false),
+  "AE land behind": landing(true),
+  "AE thud": thud(110),
+  "AE thud behind": thud(55),
+});
+const LANDED = [
+  ["AE land", "AE thud"],
+  ["AE land behind", "AE thud behind"],
+];
 // whether a point lies in the window of the camera that built the item, by the camera's own test
 const inWindow = ([left, top, right, bottom], x, y) =>
   Math.trunc(x) >= left &&
@@ -183,10 +214,12 @@ BRAINS.fallingItem = (st, now, rnd) => {
     }
     case "smashed":
       stop(st, "fall");
-      if (p.farms) {
+      if (st.game === "AO") {
         const seen = inWindow(p.win, p.x, st.y / FP);
-        for (const name of seen ? SEEN : UNSEEN) sound(st, voiced(st), said[name]);
+        for (const name of !p.farms ? ELSEWHERE : seen ? SEEN : UNSEEN)
+          sound(st, voiced(st), said[name]);
       }
+      if (st.game === "AE") for (const name of LANDED[+(s < FP)]) sound(st, voiced(st), said[name]);
       if (p.switchId && p.reset) st.sw[p.switchId] = 0;
       st.left--;
       if ((p.max !== 0 && st.left <= 0) || !p.stays) st.state = "gone";

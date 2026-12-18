@@ -417,6 +417,8 @@ test("soundcalls: a shipped record's asking of a call handed its object's scale 
     "AE Glukkon at 0.5": 1,
     "AE BirdPortal at 1": 113,
     "AE BirdPortal at 0.5": 14,
+    "AE FallingItem at 1": 27,
+    "AE FallingItem at 0.5": 66,
   });
 });
 
