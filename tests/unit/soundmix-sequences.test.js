@@ -67,17 +67,18 @@ const mixer = () => {
 const path = data.levels.find((l) => l.short === "E1").paths.find((p) => p.id === 1);
 const VIEW = { x: 0, y: 0, w: 640, h: 480, z: 1 };
 const CAM = listener(VIEW, path, PACKED);
-// a pass at a tick over records on one screen of the Stock Yards' first path, the view on it
+// a pass at a tick over records on one screen of the Stock Yards' first path, the view on it, a
+// record given with a screen standing on that one
 const passAt = (mix, memo, tick, records, more = {}, when = 0) =>
   soundPass(
     mix,
     memo,
     {
       stepped: new Map(
-        records.map((record) => [
-          record,
-          { set: { anims: {}, dice: [] }, tick, patrolAt: tick, cam: CAM },
-        ]),
+        records.map((held) => {
+          const [record, cam = CAM] = [held].flat();
+          return [record, { set: { anims: {}, dice: [] }, tick, patrolAt: tick, cam }];
+        }),
       ),
       view: VIEW,
       path,
@@ -110,6 +111,30 @@ const through = (last, more, from = 1, mix = mixer(), memo = newMemo()) => {
   if (from === 1) resetScene();
   const record = more?.record ?? caller({ 2: [call(1)] });
   for (let tick = from; tick <= last; tick++) passAt(mix, memo, tick, [record], more?.scene);
+  return { mix, memo, record };
+};
+
+// a view whose listener is a screen of the path, and a screen the records do not stand on
+const over = ({ cell }) => ({
+  ...VIEW,
+  x: ((cell % path.w) + 0.5) * PACKED.cellW - VIEW.w / 2,
+  y: (Math.floor(cell / path.w) + 0.5) * PACKED.cellH - VIEW.h / 2,
+});
+const FAR = path.cams.find((cam) => cam !== CAM);
+const AWAY = { view: over(FAR) };
+// the statement of a stop of the sequence the word stands for, stated while a case runs
+const stopping = (run, game = "AO") => {
+  try {
+    STATED.caller = { stop: { game, object: "Caller", routine: "seqstop", effect: WORD } };
+    return run();
+  } finally {
+    delete STATED.caller;
+  }
+};
+// passes over a record that calls at tick 2, the listener moved to the other screen from a tick on
+const left = (from, last, scene = AWAY, record = caller({ 2: [call(0)] })) => {
+  const { mix, memo } = through(from - 1, { record });
+  through(last, { record, scene }, from, mix, memo);
   return { mix, memo, record };
 };
 
@@ -408,4 +433,48 @@ test("soundmix: a sequence is played at the volume its table gives it, held betw
     for (const [volume, as] of Object.entries(held))
       assert.deepEqual(gains(game, Number(volume)), gains(game, as), `${game} ${volume}`);
   }
+});
+
+test("soundmix: where the listener moves to a screen that hears no call of a sequence an object of the game states a stop of, the game's stop lets fall every voice it keys and it keys no more, a listener none among them; one no object of the game states a stop of plays on, as does one whose listener never moved, from its first tick", () => {
+  assert.deepEqual(
+    [listener(over(CAM), path, PACKED), listener(AWAY.view, path, PACKED)],
+    [CAM, FAR],
+  );
+  assert.equal(laid(left(7, 24).mix), SQUEAKED);
+  assert.equal(laid(stopping(() => left(7, 24)).mix), "+0 ~0 +1'1 ~1");
+  const none = { view: { ...VIEW, z: 0.01 } };
+  assert.equal(laid(stopping(() => left(7, 24, none)).mix), "+0 ~0 +1'1 ~1");
+  assert.equal(laid(stopping(() => left(7, 24), "AE").mix), SQUEAKED);
+  const first = caller({ 1: [call(0)] });
+  assert.equal(laid(stopping(() => through(24, { record: first })).mix), SQUEAKED);
+});
+
+test("soundmix: a sequence stopped as its listener moved plays again from its start at a later call the listener hears, one the screen moved to calls for on that tick is let be, and the stop waits for the first tick heard from the new screen", () => {
+  const far = (calls) => [caller(calls), FAR];
+  const again = stopping(() => {
+    const { mix, memo, record } = left(7, 11);
+    const other = far({ 14: [call(0)] });
+    for (let tick = 12; tick <= 36; tick++) passAt(mix, memo, tick, [record, other], AWAY);
+    return laid(mix);
+  });
+  const shifted = SQUEAKED.replace(
+    /([+~])(\d+)/g,
+    (_, sign, place) => `${sign}${Number(place) + 2}`,
+  );
+  assert.equal(again, `+0 ~0 +1'1 ~1 ${shifted}`);
+  const letBe = stopping(() => {
+    const { mix, memo, record } = through(6, { record: caller({ 2: [call(0)] }) });
+    const other = far({ 7: [call(0)] });
+    for (let tick = 7; tick <= 24; tick++) passAt(mix, memo, tick, [record, other], AWAY);
+    return laid(mix);
+  });
+  assert.equal(letBe, SQUEAKED);
+  const waited = stopping(() => {
+    const { mix, memo, record } = through(7, { record: caller({ 2: [call(0)] }) });
+    passAt(mix, memo, 7, [record], AWAY);
+    const untold = laid(mix);
+    through(24, { record }, 8, mix, memo);
+    return [untold, laid(mix)];
+  });
+  assert.deepEqual(waited, ["+0 ~0 +1'1", SQUEAKED]);
 });

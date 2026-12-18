@@ -49,7 +49,7 @@ const stated = (g) =>
       .map(([name, s]) => ({ by, name, ...s })),
   );
 
-test("soundcalls: a statement names a game's record, a routine and an effect by its id, and gives numbers and rolls' ends, a main table's call's volume left to its brain by the key alone, or of an effect a byte picks the values a byte picks its pitch among, or of a call by the camera the sides a byte picks among, or of a class's call the field of its record that holds its pitch or the words a byte picks among with their rows, a call of the movement routine's the row its word plays, or of a sequence's player a sequence the census names, the times it plays and whether one still playing is started over", () => {
+test("soundcalls: a statement names a game's record, a routine and an effect by its id, and gives numbers and rolls' ends, a main table's call's volume left to its brain by the key alone, or of an effect a byte picks the values a byte picks its pitch among, or of a call by the camera the sides a byte picks among, or of a class's call the field of its record that holds its pitch or the words a byte picks among with their rows, a call of the movement routine's the row its word plays, or of a sequence's player a sequence the census names, the times it plays and whether one still playing is started over, or of the game's stop of a sequence one its object states a call for and nothing more", () => {
   const ends = (v) => Array.isArray(v) && v.length === 2 && v.every(Number.isInteger);
   const given = (v) => v === undefined || Number.isInteger(v) || ends(v);
   const several = (v) =>
@@ -89,13 +89,21 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
         data[game].levels.some((l) => l.paths.some((p) => p.tlvs.some((t) => t.name === object))),
         where,
       );
-      // a call of the player of a sequence at its table's volume says nothing else
-      if (routine === "seq") {
-        const said = ["game", "object", "routine", "effect", "repeat", "restart"];
-        assert.deepEqual(Object.keys(s), said, where);
+      // a call of the player of a sequence at its table's volume says nothing else, and a stop of
+      // one the sequence alone
+      if (["seq", "seqstop"].includes(routine)) {
+        const said = ["game", "object", "routine", "effect"];
+        const plays = routine === "seq";
+        assert.deepEqual(Object.keys(s), plays ? [...said, "repeat", "restart"] : said, where);
         const id = soundId(effect);
         assert.ok(id?.kind === "seq" && id.name in calls[game].sequences, where);
-        assert.ok(Number.isInteger(s.repeat) && s.repeat >= 0 && [0, 1].includes(s.restart), where);
+        const called = (o) => o.object === object && o.effect === effect && o.repeat !== undefined;
+        if (plays)
+          assert.ok(
+            Number.isInteger(s.repeat) && s.repeat >= 0 && [0, 1].includes(s.restart),
+            where,
+          );
+        else assert.ok(stated(game).some(called), where);
         continue;
       }
       assert.deepEqual([rest, half], [{}, true], where);
@@ -571,6 +579,17 @@ test("soundcalls: a call of an object another's builds and carries is one that o
       }
       assert.ok(!madeBy({ game: g, object: "Slig" }, row), `${call}: a type that carries none`);
     }
+});
+
+test("soundcalls: a stop of a sequence fits a row of the game's stop of that sequence that its object owns, and no row of its player's", () => {
+  const row = { owners: ["Paramite: update"], routine: "seqstop", sequence: "PARAPANT" };
+  const s = { game: "AO", object: "Paramite", routine: "seqstop", effect: "seq/PARAPANT" };
+  assert.ok(fits(s, row, {}));
+  assert.ok(!fits({ ...s, effect: "seq/PANTING" }, row, {}), "another sequence");
+  assert.ok(!fits({ ...s, object: "Slog" }, row, {}), "another object's");
+  assert.ok(!fits(s, { ...row, routine: "seq", repeat: 1, restart: 0 }, {}), "the player's call");
+  const call = { ...s, routine: "seq", repeat: 1, restart: 0 };
+  assert.ok(!fits(call, row, {}), "a call of the player's held to a stop");
 });
 
 test("soundcalls: a call of a class's routine fits a row that reads its word out of an overlay's table by the byte the table holds where its loads point", () => {

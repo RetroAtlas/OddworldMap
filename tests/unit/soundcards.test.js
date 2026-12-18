@@ -249,7 +249,7 @@ test("soundcards.json: an entry is marked as the map's where a brain or a cycle 
       key,
     );
   }
-  // a pitch a brain leaves out is its own to give, of a call the card gives one
+  // a pitch a brain leaves out is its own to give, of a call the card gives one; a stop is no sound
   const offered = (s) =>
     entriesOf(s.game, s.object).some((entry) =>
       entry.calls.some((call) => {
@@ -259,7 +259,7 @@ test("soundcards.json: an entry is marked as the map's where a brain or a cycle 
       }),
     );
   const unoffered = new Set();
-  for (const s of statements) {
+  for (const s of statements.filter(({ routine }) => routine !== "seqstop")) {
     const key = `${s.game} ${s.object} ${s.effect}`;
     const full = s.half && UNOFFERED[key];
     assert.equal(offered(s), !full, key);

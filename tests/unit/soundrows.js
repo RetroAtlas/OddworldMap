@@ -612,6 +612,8 @@ export function fits(s, given, effects, untold = false) {
   if (s.word !== undefined) return row.routine === s.routine && classed(s, row, untold);
   if (["seq", "seqsides"].includes(s.routine))
     return row.routine === s.routine && sequenced(s, row, untold);
+  if (s.routine === "seqstop")
+    return row.routine === "seqstop" && oneOf(row.sequence).includes(soundId(s.effect)?.name);
   if (s.routine === "note") return row.routine === "note" && noted(s, row, untold);
   if (["mono", "stereo"].includes(s.routine))
     return row.routine === s.routine && played(s, row, effects, untold);

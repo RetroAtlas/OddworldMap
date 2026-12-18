@@ -6,7 +6,16 @@ import { SOUNDS } from "../engine/brains.js";
 import { audible, heardAs } from "../engine/hearing.js";
 import { resolveSounds } from "../engine/motion.js";
 import { depth } from "../engine/reverb.js";
-import { RATE, open, play, still, stop, tick as step, volumes } from "../engine/sequencer.js";
+import {
+  RATE,
+  open,
+  play,
+  playing,
+  still,
+  stop,
+  tick as step,
+  volumes,
+} from "../engine/sequencer.js";
 import {
   HERTZ,
   LONGEST,
@@ -350,10 +359,17 @@ export function reverbOf(sounds, bank, share = REVERB_GAIN) {
 const EFFECTS = "effects"; // the bus the objects' sounds play on
 
 // the effects' voices as the passes keep them: the index they are voiced by, the tick passed
-// through, how many places have been given, and by its place each voice started and neither cut nor
-// played out since, one of an asking kept with its name, its asking's tick, the tick it started on
-// and its envelope's words
-const keep = (sounds, tick) => ({ sounds, tick, places: 0, held: new Map(), playing: new Map() });
+// through, the screen last listened from, how many places have been given, and by its place each
+// voice started and neither cut nor played out since, one of an asking kept with its name, its
+// asking's tick, the tick it started on and its envelope's words
+const keep = (sounds, tick, cell) => ({
+  sounds,
+  tick,
+  cell,
+  places: 0,
+  held: new Map(),
+  playing: new Map(),
+});
 
 // a voice held let fall under its release from a tick, at a time of the mixer's clock or now
 function letFall(bus, place, voice, now, at) {
@@ -365,6 +381,13 @@ function letFall(bus, place, voice, now, at) {
 }
 
 const LATE = 3; // the ticks a pass still sounds a sequence's notes of, an asking's own reach
+
+// the sequences a game's objects state a stop of
+const stopped = (game) =>
+  Object.values(SOUNDS)
+    .flatMap((held) => Object.values(held))
+    .filter((s) => s.game === game && s.routine === "seqstop")
+    .map((s) => s.effect);
 
 // what a blank's calls of a sequence ask of the map's voices: each key-off, then each tone keyed on
 function blanked(word, { seq, record }, calls, sounds, bank) {
@@ -387,8 +410,9 @@ function blanked(word, { seq, record }, calls, sounds, bank) {
 }
 
 // the sequences a pass keeps, stepped the blanks of the ticks since the last, the calls it heard
-// made ahead of its own tick's: how many voices it started
-function sequenced(mix, kept, calls, scene, ticks, when) {
+// made ahead of its own tick's, and where the listener has moved to a screen that calls for none
+// of one its objects state a stop of, the stop: how many voices it started
+function sequenced(mix, kept, calls, scene, ticks, when, moved) {
   const { sounds, bank, buffers } = scene;
   const bus = mix.bus(EFFECTS);
   let started = 0;
@@ -427,7 +451,7 @@ function sequenced(mix, kept, calls, scene, ticks, when) {
     const body = entry?.in.includes(bank?.bank) ? scene.sequences?.get(entry.file) : null;
     if (!body) continue;
     let held = kept.playing.get(effect);
-    if (held && !still(held.seq)) {
+    if (held && playing(held.seq)) {
       if (!restart) continue;
       lay(effect, held, stop(held.seq), 0);
     }
@@ -437,6 +461,12 @@ function sequenced(mix, kept, calls, scene, ticks, when) {
     const side = clamp(sounds.game === "AE" ? (volume << 24) >> 24 : volume & 0xffff);
     volumes(held.seq, side, side);
     play(held.seq, repeat);
+  }
+  // the game's stop, which an object out of the camera in view makes where none in it calls
+  for (const word of moved ? stopped(sounds.game) : []) {
+    const held = kept.playing.get(word);
+    if (held && playing(held.seq) && !calls.some(({ effect }) => effect === word))
+      lay(word, held, stop(held.seq), 0);
   }
   if (ticks > 0) for (let n = 0; n < BLANKS; n++) blank(n, true);
   return started;
@@ -454,15 +484,19 @@ export function soundPass(mix, memo, scene, when = 0) {
   const { heard, cut, stops = [] } = hear(stepped, cam, memo);
   const [asked] = stepped.values();
   const tick = asked?.tick ?? memo.kept?.tick ?? 0;
+  const cell = cam ? cam.cell : null;
   // the voices start over with an index of another game and where the scene's ticks began again
   if (memo.kept?.sounds !== sounds || tick < memo.kept.tick) {
     for (const place of memo.kept?.held.keys() ?? []) bus.cut(place, at);
-    memo.kept = keep(sounds, tick);
+    memo.kept = keep(sounds, tick, cell);
     bus.main(gainOf(main(sounds.volume)), at);
   }
   const kept = memo.kept;
   const ticks = tick - kept.tick;
   kept.tick = tick;
+  // a listener is told moved on the first tick heard from its new screen
+  const moved = ticks > 0 && cell !== kept.cell;
+  if (ticks > 0) kept.cell = cell;
   // one reverb a level, as the game's loader clears its own at every change of level
   const through = scene.reverb ? reverbOf(sounds, bankOf(sounds, scene.lvl, path)) : null;
   const sent = through && `${through.key}/${scene.lvl.short}`;
@@ -500,7 +534,7 @@ export function soundPass(mix, memo, scene, when = 0) {
       letFall(bus, place, voice, tick, at);
     }
   const calls = heard.filter(({ repeat }) => repeat !== undefined);
-  started += sequenced(mix, kept, calls, scene, ticks, when);
+  started += sequenced(mix, kept, calls, scene, ticks, when, moved);
   return { listener: cam, gain, heard: heard.length, started };
 }
 
