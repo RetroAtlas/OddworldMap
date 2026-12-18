@@ -332,7 +332,7 @@ test("a sound whose tone the map cannot play has none of its bodies asked for, a
     const response = await route.fetch();
     const held = await response.json();
     held.tones = held.tones.map((tone) =>
-      `/${tone.file}` === BODY ? { ...tone, adsr1: 0x80af } : tone,
+      `/${tone.file}` === BODY ? { ...tone, adsr1: 0x81af } : tone,
     );
     await route.fulfill({ response, json: held });
   });

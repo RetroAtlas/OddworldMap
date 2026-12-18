@@ -38,7 +38,8 @@ from oddmap import fixture, spu, voice  # noqa: E402
 SETTLED = 32                        # the frames past its attack's end by which a tone the map plays has come to rest
 UNDER = 8                           # how far under the top it may rest
 FOLLOWED = 60                       # the seconds an attack is followed for to its end
-POINTS = 256                        # the most steps a rise's curve, a sustain's or a release's, is drawn in
+POINTS = 256                        # the most steps a rise's curve or a release's is drawn in, and a sustain's first
+BOUND = 49                          # how far, of the top, a sustain's curve's line may lie from the level it follows
 REST = {"seed": 37, "ticks": 80}    # a swarm at rest: where its cursors start, and the ticks it is heard through
 # a swarm a path places: its level, its path, its place among the path's objects, its level's bank and the ticks
 SWARMS = (("E1", 1, 44, "E1SNDFX", 20), ("D7", 11, 113, "D2ENDER", 20))
@@ -167,8 +168,7 @@ MARKED = {"tones": ["marked", "HUM"], "volume": 30}                             
 BELL = {"tone": "shifted", "own": 90}                                           # an effect of a row and a tone of its own
 BELLED = ((30, None), (30, 0), (30, 77), (0, None), (0, 0), (0, 77))            # the volumes and pitches it is asked at
 PANNED = {"tone": "panned", "main": 100, "volume": 24, "pitch": -40}            # a panned tone under a main volume
-# a tone's envelope words, by why, and whether the map takes its level to move once its attack has ended and
-# before a key-off as no gain it plays a voice under follows
+# a tone's envelope words, by why, and whether no gain the map plays a voice under follows its envelope
 MOVING = (
     ("a sustain that falls at the rate of all ones, which never steps", 0x80FF, 0xDFE0, False),
     ("the same, its step's field all ones", 0x80FF, 0x5FE3, False),
@@ -179,8 +179,14 @@ MOVING = (
     ("an attack a shift slower", 0x84FF, 0xDFE0, False),
     ("an attack at shift 16, which takes seconds to rise", 0xC0FF, 0xDFE0, False),
     ("an attack at the rate of all ones, which never steps", 0xFFFF, 0xDFE0, True),
-    ("a decay at shift 10", 0x80AF, 0xDFE0, True),
-    ("a sustain level under the top", 0x80FE, 0xDFE0, True),
+    ("a decay at shift 10", 0x80AF, 0xDFE0, False),
+    ("the same after an attack a step slower than the fastest", 0x81AF, 0xDFE0, True),
+    ("a sustain level under the top", 0x80FE, 0xDFE0, False),
+    ("the same after such an attack", 0x81FE, 0xDFE0, True),
+    ("one that rises from a sustain level under the top", 0x80F0, 0x0E80, False),
+    ("a layer of a falling item's landing, a decay to the lowest level and a fall at its fastest", 0x80C0, 0xC026,
+     False),
+    ("another, a decay to a quarter and a slower fall", 0x80E3, 0xC9A6, False),
     ("a sustain that falls a step at a time", 0x80FF, 0xDFA0, False),
     ("the security orb's, which rings out", 0x80FF, 0xCEAB, False),
     ("a sustain that falls at its fastest", 0x80FF, 0xC000, False),
@@ -189,7 +195,7 @@ MOVING = (
     ("one that falls in a line after such an attack", 0x81FF, 0x4A2B, True),
     ("one that rises ever slower after such an attack", 0x81FF, 0x9FC0, False),
     ("one that falls after an attack at shift 16", 0xC0FF, 0xDAEB, True),
-    ("one that falls from a sustain level under the top", 0x80FE, 0xDAEB, True))
+    ("one that falls from a sustain level under the top", 0x80FE, 0xDAEB, False))
 # an attack that rises, by why: the first envelope word of a tone the map plays under a rise
 RISING = (
     ("a step slower than the fastest, over in a few frames", 0x81FF),
@@ -197,7 +203,7 @@ RISING = (
     ("the same at a shift slower", 0xAFFF),
     ("one that rises in a line, a step every four samples", 0x34FF),
     ("one at shift 16, which takes seconds to rise", 0xC0FF))
-# a sustain that falls after an attack at its fastest, by why: a tone's two envelope words and the frames its
+# a level that moves after an attack at its fastest, by why: a tone's two envelope words and the frames its
 # body lasts
 SUSTAINED = (
     ("the Slig's shot's low layer, five parts in 32,767 at a step", 0x80FF, 0xDAEB, 150000),
@@ -207,7 +213,18 @@ SUSTAINED = (
     ("one that falls after a decay at shift 12", 0x80CF, 0xC020, 30000),
     ("one that falls in a line", 0x80FF, 0x4A2B, 100000),
     ("one whose body outlasts the time a voice is followed for", 0x80FF, 0xDAEB, 3000000),
-    ("one whose body is a dozen frames", 0x80FF, 0xDFA0, 12))
+    ("one whose body is a dozen frames", 0x80FF, 0xDFA0, 12),
+    ("a fall at its fastest from a decay's end, which wants a point a frame", 0x8080, 0xC026, 2000),
+    ("a layer of a falling item's landing, whose decay meets its fall at a knee", 0x80E3, 0xC9A6, 60000),
+    ("the security orb's, its body over within a step of the frame it rings out at", 0x80FF, 0xCEAB, 107000),
+    ("one whose line lies between the bound and twice it from its level at the most steps", 0x80FF, 0xC800, 1078),
+    ("one whose line lies off its level on the frame before a move alone", 0x8080, 0xDAEB, 1548),
+    ("one whose line lies off its level on the frame of a move alone", 0x80A3, 0x4900, 3864),
+    ("one whose line lies by the level after a move on the frame before it", 0x80FF, 0x4800, 260),
+    ("one that moves on the frame after its last point", 0x8087, 0x4000, 356),
+    ("the landing's layer again, its body over within its decay", 0x80E3, 0xC9A6, 30000),
+    ("one that rests under the top", 0x80FE, 0xDFE0, 20000),
+    ("one that rises from a sustain level under the top", 0x80F0, 0x0E80, 100000))
 # a release, by why: a tone's two envelope words, the frames from its key-on to its key-off and the frames it has
 # left then
 FALLING = (
@@ -265,26 +282,33 @@ def rests(adsr1, adsr2):
     return spu.QUIET + last - 1 <= top + SETTLED and level >= spu.LOUDEST - UNDER
 
 
-def sinks(adsr1, adsr2):
-    """whether the model brings a tone's envelope to the top within a few frames of its key-on and never
-    raises its level again"""
+def struck(adsr1, adsr2):
+    """whether the model brings a tone's envelope to the top within a few frames of its key-on"""
     top = risen(adsr1, adsr2)
-    if top is None or top > spu.QUIET + SETTLED:
-        return False
-    steps = spu.Envelope(adsr1, adsr2).run(FOLLOWED * voice.HERTZ)
-    after = [level for done, level in steps if spu.QUIET + done - 1 > top]
-    return after == sorted(after, reverse=True)
+    return top is not None and top <= spu.QUIET + SETTLED
+
+
+def follows(levels, top, step, last):
+    """whether the line between a curve's points, a step apart, lies by the model's level at every frame before
+    the last point's, the level taken as the top through the attack's end"""
+    def level(at):
+        return levels[max(at, top)]
+
+    return all(abs(level(at - at % step) * (step - at % step) + level(at - at % step + step) * (at % step)
+                   - level(at) * step) <= BOUND * step for at in range(last))
 
 
 def sustain(adsr1, adsr2, frames):
-    """[the frame an attack ends at, the frames between two points of a falling sustain's curve, the model's
-    level at each point from the key-on, the top until the attack's end, to the frame the level comes to none
-    or the last of the body's frames]"""
+    """[the frame an attack ends at, the frames between two points of a sustain's curve, the model's level at
+    each point from the key-on, the top through the attack's end, to the frame the level comes to none or the
+    last of the body's frames], the frames between two halved until the line between them lies by the level"""
     span = min(frames, FOLLOWED * voice.HERTZ)
     top = risen(adsr1, adsr2)
     levels = spu.envelope(adsr1, adsr2, span - -span // POINTS + 1)
     length = next((at for at in range(top + 1, span + 1) if not levels[at]), span)
     step = -(-length // POINTS)
+    while step > 1 and not follows(levels, top, step, -(-length // step) * step):
+        step = -(-step // 2)
     return [top, step, [levels[max(at, top)] for at in range(0, length + step, step)]]
 
 
@@ -392,15 +416,16 @@ def played(hum):
         (held,) = voice_trace.call(hum.games[game_key], word, name)
         bodies[said] = held["file"]
     for why, adsr1, adsr2, moves in MOVING:
-        holds(f"the model rests {why} at its top once its attack has ended, or falls from it for good",
-              moves or rests(adsr1, adsr2) or sinks(adsr1, adsr2))
+        holds(f"the model rests {why} at its top once its attack has ended, or brings it there within a few "
+              "frames of its key-on",
+              moves or rests(adsr1, adsr2) or struck(adsr1, adsr2))
     rising = [[why, adsr1, *rise(adsr1)] for why, adsr1 in RISING]
     holds("an attack that rises is drawn in no more steps than the most, each a level no lower than the last",
           all(len(levels) <= POINTS + 1 and levels == sorted(levels) for *_, levels in rising))
     sustained = [[*row, *sustain(*row[1:])] for row in SUSTAINED]
-    holds("a sustain that falls is drawn in no more steps than the most, from the top, no step above the last, to "
-          "none or to the last of its body's frames within the time a voice is followed for",
-          all(len(levels) <= POINTS + 1 and levels[0] == spu.LOUDEST and levels == sorted(levels, reverse=True)
+    holds("a sustain is drawn from the top to none or to the last of its body's frames within the time a voice is "
+          "followed for",
+          all(levels[0] == spu.LOUDEST
               and (not levels[-1] or (len(levels) - 1) * step >= min(frames, FOLLOWED * voice.HERTZ))
               for *_, frames, _top, step, levels in sustained))
     falling = [[*row, *fall(*row[1:])] for row in FALLING]

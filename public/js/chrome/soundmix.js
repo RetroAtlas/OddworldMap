@@ -227,18 +227,50 @@ export function fall(adsr1, adsr2, frames, left) {
 // whether a tone's sustain falls, its rate one that steps
 const falls = (adsr2) => ((adsr2 >> 14) & 1) === 1 && ((adsr2 >> 6) & 0x7f) !== 0x7f;
 
-// the gain a voice whose sustain falls after an attack at its fastest is played under: its
-// envelope's level over the top at every so many frames from its key-on, the first as its attack
-// ends, to the frame its level comes to none or the last of its body's frames, and the seconds
-// between the two; null for a body over by its attack's end
-export function sustained(adsr1, adsr2, frames) {
-  const span = Math.min(Math.floor(frames), LONGEST);
-  const top = risen(adsr1);
-  if (top === null || !(span > top)) return null;
+// whether a tone's decay leaves its level at rest by the top: one at shift 11 or more into the top
+// sustain level
+const settles = (adsr1) => ((adsr1 >> 4) & 15) >= 11 && (adsr1 & 15) === 15;
+
+const BOUND = 49; // how far, of the top, a curve's line may lie from the level it follows
+
+// whether the line between a curve's points, a step apart, lies by the level it follows on each
+// side of each of the level's moves, [frame, level] past the frame it stands at the top through
+function follows(moves, step, last) {
+  let [at, was] = [0, LOUDEST];
+  const point = (frame) => {
+    while (at < moves.length && moves[at][0] <= frame) was = moves[at++][1];
+    return was;
+  };
+  let [from, to, edge] = [LOUDEST, LOUDEST, 0];
+  const near = (frame, level) => {
+    while (edge <= frame) {
+      [from, edge] = [to, edge + step];
+      to = point(edge);
+    }
+    const line = from * (edge - frame) + to * (frame - edge + step);
+    return Math.abs(line - level * step) <= BOUND * step;
+  };
+  let before = LOUDEST;
+  for (const [frame, level] of moves) {
+    if (frame > last || !near(frame - 1, before)) return frame > last;
+    if (!near(frame, level)) return false;
+    before = level;
+  }
+  return true;
+}
+
+// a curve of a level that moves after an attack at its fastest, over so many frames: the level over
+// the top at every so many frames, the top through the attack's end, to the frame the level comes
+// to none or the last, the frames between two halved until the line between them lies by the level
+function drawn(adsr1, adsr2, span, top) {
   const held = newEnvelope(adsr1, adsr2, 0);
-  const none = run({ ...held }, span - QUIET + 1).find(([, level]) => level === 0);
-  const length = none ? QUIET + none[0] - 1 : span;
-  const step = Math.ceil(length / POINTS);
+  const moves = run({ ...held }, span - QUIET + 1 + Math.ceil(span / POINTS))
+    .map(([done, level]) => [QUIET + done - 1, level])
+    .filter(([frame]) => frame > top);
+  const length = moves.find(([frame, level]) => level === 0 && frame <= span)?.[0] ?? span;
+  let step = Math.ceil(length / POINTS);
+  while (step > 1 && !follows(moves, step, Math.ceil(length / step) * step))
+    step = Math.ceil(step / 2);
   const curve = new Float32Array(Math.ceil(length / step) + 1);
   let ran = 0;
   for (let k = 0; k < curve.length; k++) {
@@ -250,18 +282,33 @@ export function sustained(adsr1, adsr2, frames) {
   return { curve, seconds: ((curve.length - 1) * step) / HERTZ };
 }
 
-// the gain a voice of a tone is played under from its key-on over the frames its body lasts: its
-// attack's rise, or the fall of its sustain, or none
-export const under = ({ adsr1, adsr2 }, frames) =>
-  rise(adsr1) ?? (falls(adsr2) ? sustained(adsr1, adsr2, frames) : null);
+const KEPT = 64; // the curves kept of the last made
 
-// whether a tone's envelope moves once its attack has ended and before a key-off as no gain a
-// voice is played under follows: all but a decay at shift 11 or more into the top sustain level,
-// there to rise, never to step or, after an attack at its fastest, to fall, after an attack that ends
+// the gain a voice whose level moves after an attack at its fastest is played under, from its key-on
+// over the frames its body lasts, and the seconds it runs; null for a body over by its attack's end
+const made = new Map();
+export function sustained(adsr1, adsr2, frames) {
+  const span = Math.min(Math.floor(frames), LONGEST);
+  const top = risen(adsr1);
+  if (top === null || !(span > top)) return null;
+  const key = `${adsr1}/${adsr2}/${span}`;
+  if (!made.has(key)) {
+    if (made.size >= KEPT) made.clear();
+    made.set(key, drawn(adsr1, adsr2, span, top));
+  }
+  return made.get(key);
+}
+
+// the gain a voice of a tone is played under from its key-on over the frames its body lasts: its
+// attack's rise, or its envelope from an attack at its fastest where its level moves after, or none
+export const under = ({ adsr1, adsr2 }, frames) =>
+  rise(adsr1) ?? (settles(adsr1) && !falls(adsr2) ? null : sustained(adsr1, adsr2, frames));
+
+// whether no gain a voice is played under follows a tone's envelope: an attack that never ends, and
+// one that rises ahead of a level that moves once it has ended
 export function moving({ adsr1, adsr2 }) {
-  const top = ((adsr1 >> 4) & 15) >= 11 && (adsr1 & 15) === 15;
   const rises = ((adsr1 >> 8) & 0x7f) !== 0;
-  return !top || (falls(adsr2) && rises) || risen(adsr1) === null;
+  return risen(adsr1) === null || (rises && (!settles(adsr1) || falls(adsr2)));
 }
 
 // whether a tone's body goes round, which no grid holds

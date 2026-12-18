@@ -288,14 +288,14 @@ test("soundmix: a bank's files are the bodies the tones of the effects given tha
   assert.deepEqual(bodyFiles(index, { tones: [], keys: {} }, ["HintFly"]), []);
 });
 
-test("soundmix: the map plays no tone whose envelope moves once its attack has ended and before a key-off, but by a sustain that falls after an attack at its fastest, or whose body goes round, a bank's file as it plays it keying no row that keys one, which leaves every sound a brain or a cycle states and none of the security orb's hum", () => {
+test("soundmix: the map plays no tone whose attack never ends or rises ahead of a level that moves once it has ended, or whose body goes round, a bank's file as it plays it keying no row that keys one, which leaves every sound a brain or a cycle states and none of the security orb's hum", () => {
   for (const [why, adsr1, adsr2, moves] of RUNS.moving)
     assert.equal(moving({ adsr1, adsr2 }), moves, why);
   assert.deepEqual(
     [looping({ repeat: true }), looping({ repeat: false }), looping({})],
     [true, false, false],
   );
-  const [flat, fading, round] = [HUM, { ...HUM, adsr1: 0x80af }, { ...HUM, repeat: true }];
+  const [flat, fading, round] = [HUM, { ...HUM, adsr1: 0x81af }, { ...HUM, repeat: true }];
   const rising = { ...HUM, adsr1: 0x84ff };
   const bank = {
     tones: [flat, fading, round, rising],
@@ -652,7 +652,7 @@ const MADE = Object.fromEntries(
     EASED: [{ ...toned(0), adsr2: 0xdfeb }],
     UNEASED: [{ ...toned(0), adsr2: 0xdffe }],
     DRAWN: [{ ...toned(0), adsr1: 0xc0ff, adsr2: 0xdffe }],
-    FADING: [{ ...toned(0), adsr1: 0x80af }],
+    FADING: [{ ...toned(0), adsr1: 0x81af }],
     FALLING: [{ ...toned(0, "long", 1), adsr2: 0xdfa0 }],
   }).map(([name, held]) => [name, filed(SOUNDS.sounds.HintFly, held)]),
 );
