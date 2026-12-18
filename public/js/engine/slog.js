@@ -25,6 +25,15 @@ const slogSound = (game, word, side, pitch, half, before) => ({
   pitch,
   ...(half && { half }),
 });
+// its scratch, a sequence started over
+const scratch = (game) => ({
+  game,
+  object: "Slog",
+  routine: "seq",
+  effect: "seq/SSCRATCH",
+  repeat: 1,
+  restart: 1,
+});
 SOUNDS.slog = {
   "AO bark": slogSound("AO", 2, 100, [-256, 0]),
   "AO growl": slogSound("AO", 3, 60, 0),
@@ -35,6 +44,8 @@ SOUNDS.slog = {
   "AE growl behind": slogSound("AE", 3, 60, 1524, true),
   "AE lowers": slogSound("AE", 4, 50, 0, false, [[0, 100]]),
   "AE lowers behind": slogSound("AE", 4, 50, 1524, true, [[0, 100]]),
+  "AO scratch": scratch("AO"),
+  "AE scratch": scratch("AE"),
 };
 function slogSays(st, name) {
   const behind = st.game === "AE" && scaleOf(st) < 1; // Oddysee's routine reads no scale
@@ -88,7 +99,8 @@ Object.assign(MOTIONS, {
       st.next = null;
     }
   },
-  Slog_Scratch(st, last) {
+  Slog_Scratch(st, last, frame) {
+    if (frame === 4) sound(st, null, SOUNDS.slog[`${st.game} scratch`]);
     if (st.next && last) {
       st.cur = st.next;
       st.next = null;

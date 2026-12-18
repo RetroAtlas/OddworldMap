@@ -3,6 +3,12 @@
   {
    "date": "2026-12-18",
    "tag": "new",
+   "title": "Slogs are heard scratching",
+   "detail": "With \"Sound effects\" on in Settings, an awake Slog that stops to scratch itself is now heard at it, in both games: two quick scrapes at each scratch, every four or five seconds. A screen's Slogs share the one sound, as they do in the game, so a Slog that scratches while another's scratch still sounds starts it over."
+  },
+  {
+   "date": "2026-12-18",
+   "tag": "new",
    "title": "Bats squeak in flight",
    "detail": "In Oddysee, with \"Sound effects\" on in Settings, a Bat in flight now squeaks as well as chirps, a short run of notes. It squeaks first within three seconds of taking off and then every four to eight seconds for as long as it flies. A screen's Bats share the one squeak, as they do in the game, so a Bat that squeaks while another's squeak still sounds starts it over. It is the first of the games' sequenced sounds to play on the map itself and not on a card alone."
   },

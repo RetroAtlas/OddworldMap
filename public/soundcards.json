@@ -8981,6 +8981,7 @@
      "id": "scratches",
      "label": "Scratches",
      "group": "Sleeping",
+     "map": true,
      "calls": [
       {
        "call": "01a0b45ec6ce@36",
@@ -27147,6 +27148,7 @@
      "id": "scratches",
      "label": "Scratches",
      "group": "Sleeping",
+     "map": true,
      "calls": [
       {
        "call": "2363647c252a@36",

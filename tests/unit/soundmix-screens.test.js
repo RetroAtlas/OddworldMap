@@ -494,6 +494,28 @@ test("soundmix: an awake Slog's bark, its growl and the growl its head comes dow
   );
 });
 
+test("soundmix: an awake Slog's scratch is heard on its own screen on each update that finds its scratch on its fifth frame, a call of the sequence's player for one play of it that starts a scratch still playing over, each Slog of a screen's in its own time and one in the background's alike", () => {
+  // each call a screen's Slogs make, as its tick and its Slog's place in the path
+  const scratches = (way, name, ticks) => {
+    const memo = newMemo(),
+      out = [];
+    for (let tick = 1; tick <= ticks; tick++)
+      for (const asked of hear(way.frame(tick), way.cam(name), memo).heard)
+        if (asked.effect === "seq/SSCRATCH") {
+          assert.deepEqual([asked.repeat, asked.restart], [1, 1]);
+          out.push(`${asked.tick}/${way.records.find(({ record }) => record === asked.record).at}`);
+        }
+    return out.join(" ");
+  };
+  // Scrabania's two of a screen, FeeCo Depot's two and the Bonewerkz's three, two in the background
+  assert.equal(scratches(shipped("AO", "D1", 9), "D1P09C05", 300), "15/9 15/10 166/10 192/9");
+  assert.equal(scratches(shipped("AE", "FD", 4), "FDP04C10", 300), "14/151 23/150 163/151");
+  assert.equal(
+    scratches(shipped("AE", "BW", 4), "BWP04C23", 300),
+    "14/1 14/2 14/3 137/2 144/1 150/3 261/2 300/3",
+  );
+});
+
 test("soundmix: a sleeping Fleech's snore is heard on its own screen at the two sides its routine plays it at, in on its sleep's first frame and out on its fifth where the frame counter is a multiple of four, on the ground or hanging, one in the background's at the sides its routine lowers them to", () => {
   const snores = (...of) => routed("fleech", [3, 4], ...of);
   // one hanging in Mudomo Vault, then two on the ground of a screen of Mudanchee Vault and two in the

@@ -356,7 +356,7 @@ test("brain: an awake slog barks on each update that finds a head-raise on its f
     const out = [];
     for (let T = 1; T <= ticks; T++)
       for (const s of resolveSounds(r, set, T)?.shots ?? [])
-        if (s.tick === T) out.push([T, s.effect, s.sides, s.pitch, s.half ?? false]);
+        if (s.tick === T && s.sides) out.push([T, s.effect, s.sides, s.pitch, s.half ?? false]);
     return out;
   };
   // a woof at once: Oddysee's update sets the head-raise as the idle stands on its first frame
@@ -397,6 +397,46 @@ test("brain: an awake slog barks on each update that finds a head-raise on its f
     [32, "slog/2", [100, 100], -381, false],
     [70, "slog/3", [60, 60], null, false],
   ]);
+});
+
+test("brain: an awake slog's scratch calls the sequence's player on each update that finds its animation on its fifth frame, for one play started over where it still plays: once a scratch, once more on the update that sets one as the idle stands on its fifth, and never where one set on the idle's last ends at once", () => {
+  // the ticks a slog calls on
+  const scratched = (r, set, ticks) => {
+    const out = [];
+    for (let T = 1; T <= ticks; T++)
+      for (const s of resolveSounds(r, set, T)?.shots ?? [])
+        if (s.tick === T && s.repeat !== undefined) {
+          assert.deepEqual(s, { effect: "seq/SSCRATCH", tick: T, repeat: 1, restart: 1 });
+          out.push(T);
+        }
+    return out.join(" ");
+  };
+  // sevens set the first scratch as the idle stands on its first frame
+  assert.equal(scratched(slog("AO"), dice(7), 130), "15");
+  assert.equal(scratched(slog("AE"), dice(7), 130), "14");
+  assert.equal(scratched(slog("AE", 0.5), dice(7), 130), "14");
+  // a second scratch due so many updates on, the idle then thirty updates old and more
+  const due = (wait) => {
+    const table = new Array(256).fill(32);
+    table[0] = table[2] = 31;
+    table[1] = 32 + wait;
+    return { anims: IDLE_ANIMS, dice: table };
+  };
+  // on the idle's fourth frame, on either update of its fifth, on either of its last, on its first
+  assert.deepEqual(
+    [2, 3, 4, 5, 6, 7].map((wait) => scratched(slog("AO"), due(wait), 175)),
+    ["15 138", "15 134 139", "15 135 140", "15", "15", "15 143"],
+  );
+  assert.deepEqual(
+    [2, 3, 4, 5, 6, 7].map((wait) => scratched(slog("AE"), due(wait), 175)),
+    ["14 137", "14 133 138", "14 134 139", "14", "14", "14 142"],
+  );
+  assert.deepEqual(segments(slog("AO"), due(3), 101, 175), [
+    "Idle 101-133",
+    "Scratch 134-153",
+    "Idle 154-175",
+  ]);
+  assert.deepEqual(segments(slog("AO"), due(5), 101, 175), ["Idle 101-175"]);
 });
 
 const paramite = (game, scale = 1, x = 0, cam = 0) => {
