@@ -21,21 +21,34 @@ const fxCreature = (animName, name, p = null, game = "AO") => ({
   cycle: { kind: "brain", brain: name, game, seed: 0, emo: false, p },
 });
 
-test("effects: a sit-chanting Mudokon lets off a chant orb every eight ticks that plays once", () => {
+test("effects: a sit-chanting Mudokon lets off a chant orb as it is built and on every eighth tick, each by the next two bytes of its dice, that plays once", () => {
   const r = fxCreature("Mudokon_CrouchChant", "chant");
-  const set = fxSet(0);
-  assert.deepEqual(resolveEffects(r, set, 7), []);
-  const [orb] = resolveEffects(r, set, 8);
-  assert.equal(orb.name, "ChantOrb_Particle");
-  // zero dice: ten units left and ten up of the mud
-  assert.deepEqual([orb.x, orb.y, orb.layer, orb.blend], [-10, -10, 36, 1]);
-  assert.equal(orb.frame, 0);
-  assert.equal(resolveEffects(r, set, 9)[0].frame, 0);
-  assert.equal(resolveEffects(r, set, 10)[0].frame, 1);
-  // the eight frames at two ticks each show through tick 22, and the next orb joins at 16
-  assert.equal(resolveEffects(r, set, 16).length, 2);
-  assert.equal(resolveEffects(r, set, 22).length, 2);
-  assert.equal(resolveEffects(r, set, 23).length, 1);
+  const set = { anims: FX_ANIMS, dice: Array.from({ length: 256 }, (_, n) => (37 * n) & 255) };
+  const at = (tick) => resolveEffects(r, set, tick).map(({ x, y, frame }) => [x, y, frame]);
+  const [orb] = resolveEffects(r, set, 1);
+  assert.deepEqual([orb.name, orb.layer, orb.blend], ["ChantOrb_Particle", 36, 1]);
+  // bytes 0 and 37: ten units left and twelve up of the mud; 74 and 111: two left and eighteen up
+  assert.deepEqual(at(1), [[-10, -12, 0]]);
+  assert.deepEqual(at(2), [[-10, -12, 1]]);
+  assert.deepEqual(at(7), [[-10, -12, 3]]);
+  const second = [-2, -18];
+  assert.deepEqual(at(8), [
+    [-10, -12, 4],
+    [...second, 0],
+  ]);
+  assert.deepEqual(at(10)[1], [...second, 1]);
+  // the eight frames at two ticks each show through the fourteenth tick after an orb's own
+  assert.deepEqual(at(14), [
+    [-10, -12, 7],
+    [...second, 3],
+  ]);
+  assert.deepEqual(at(15), [[...second, 3]]);
+  assert.deepEqual(at(16), [
+    [...second, 4],
+    [7, -24, 0],
+  ]);
+  assert.equal(at(22).length, 2);
+  assert.equal(at(23).length, 1);
   assert.equal(
     resolveRecord(r, set, 100).name,
     "Mudokon_CrouchChant",

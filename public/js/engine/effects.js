@@ -2,6 +2,7 @@ import { camVoidX, camVoidY } from "./collide.js";
 import {
   BRAINS,
   SOUNDS,
+  SPAWN_FRAME,
   STARTS,
   angleOf,
   cosine16,
@@ -454,7 +455,8 @@ BRAINS.zzz = (st, now, rnd) => {
     st.timer = now + st.p.interval;
   }
 };
-// Oddysee's sit-chanting Mudokon lets off a chant orb every eight ticks
+// Oddysee's sit-chanting Mudokon lets off a chant orb on every eighth frame of the game's count,
+// the update its constructor ends on among them
 BRAINS.chant = (st, now, rnd) => {
   if (now % 8 !== 0) return;
   const s = scaleOf(st);
@@ -466,3 +468,4 @@ BRAINS.chant = (st, now, rnd) => {
     s === 0.5 ? 17 : 36,
   );
 };
+STARTS.chant = (st) => BRAINS.chant(st, SPAWN_FRAME, () => st.dice[st.seed++ & 255]);

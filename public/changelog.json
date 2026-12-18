@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-18",
+   "tag": "fixed",
+   "title": "A chanting Mudokon's first orb goes as its screen is drawn",
+   "detail": "Oddysee's sit-chanting Mudokons let off their first chant orb as their screen is drawn, as the game's do where its frame count allows, and no longer a quarter of a second in."
+  },
+  {
+   "date": "2026-12-18",
    "tag": "new",
    "title": "A bird portal's doves coo",
    "detail": "With \"Sound effects\" on in Settings, the doves that circle a waiting bird portal now coo in both games, a soft coo every second or so, each portal in its own time. Those in the background of Exoddus are quieter, as in the game. In the levels whose sounds hold a flock's cooing, Oddysee's Monsaic Lines, Paramonia and Scrabania and Exoddus's Necrum, a portal's doves start that cooing too, as doves on the ground do, and a bird portal's card now lists it."
