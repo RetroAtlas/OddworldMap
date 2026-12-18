@@ -141,6 +141,7 @@ export function hear(stepped, cam, memo) {
           ...(shot.kept && { kept: shot.kept }),
           ...(shot.repeat !== undefined && { repeat: shot.repeat, restart: shot.restart }),
           ...(shot.flagged && { flagged: true }),
+          ...(shot.ended && { ended: true }),
         });
     }
     for (const { name, tick } of got.stops) {
@@ -413,7 +414,7 @@ function blanked(word, { seq, record }, calls, sounds, bank) {
 }
 
 // the sequences a pass keeps, stepped the blanks of the ticks since the last, the calls it heard
-// made ahead of its own tick's, one under a flag where its sequence does not play, and the stops
+// made ahead of its own tick's, one under a guard where its sequence does not play, and the stops
 // its objects state: ahead of the calls, the one an object makes as it is destroyed, of what
 // played as the listener moved a tick before, and as it moves to a screen that calls for none of
 // a sequence, the one an update makes; how many voices it started
@@ -460,21 +461,21 @@ function sequenced(mix, kept, calls, scene, ticks, when, moved, dying) {
   };
   for (const word of dying) halt(word);
   if (moved) kept.dying = stopped(sounds.game, true).filter(going);
-  // the game's player: a sequence still playing started over or let be, at its table's volume
-  for (const { record, effect, repeat, restart, flagged } of calls) {
+  // the game's players: one still playing started over or let be, at its table's volume or two sides
+  for (const { record, effect, repeat, restart, flagged, sides, ended } of calls) {
     const entry = sounds.sounds[effect];
     const body = entry?.in.includes(bank?.bank) ? scene.sequences?.get(entry.file) : null;
     if (!body) continue;
     let held = kept.playing.get(effect);
     if (held && playing(held.seq)) {
-      if (flagged || !restart) continue;
+      if (flagged || ended || !(restart || sides)) continue;
       lay(effect, held, stop(held.seq), 0);
     }
     if (!held) kept.playing.set(effect, (held = { seq: open(body, sounds.game) }));
     held.record = record;
     const { volume } = entry;
     const side = clamp(sounds.game === "AE" ? (volume << 24) >> 24 : volume & 0xffff);
-    volumes(held.seq, side, side);
+    volumes(held.seq, ...(sides ? sides.map((v) => clamp((v << 16) >> 16)) : [side, side]));
     play(held.seq, repeat);
   }
   // the game's stop, which an object out of the camera in view makes where none in it calls

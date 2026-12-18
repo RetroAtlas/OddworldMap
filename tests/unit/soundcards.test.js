@@ -98,7 +98,9 @@ const stands = (s, card) =>
       }
     : card.routine === "seq" && s.routine === "seq"
       ? { ...card, restart: s.restart, ...(s.flagged && { flagged: true }) }
-      : card;
+      : card.routine === "seqsides" && s.ended
+        ? { ...card, ended: true }
+        : card;
 
 // a page that plays its sounds, the two lasting silences with their lines, and the passing ones
 const PLAYING = {

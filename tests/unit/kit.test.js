@@ -183,16 +183,20 @@ test("sound: a pitch stated as the field of its record that holds it is the one 
   );
 });
 
-test("sound: a call of a sequence's player leaves its asking the sequence, the times it is to play, whether one still playing is started over and, where a flag guards it, that one does, and rolls nothing", () => {
+test("sound: a call of a sequence's player leaves its asking the sequence, the times it is to play, whether one still playing is started over, or of the player at two sides the sides, and, where a flag or the sequence's end guards it, that one does, and rolls nothing", () => {
   const st = { tick: 9, seed: 4, sounds: [] };
   const rnd = () => st.seed++;
   sound(st, rnd, { effect: "seq/BATSQUEK", repeat: 1, restart: 1 });
   sound(st, rnd, { effect: "seq/PANTING", repeat: 0, restart: 0 });
   sound(st, rnd, { effect: "seq/PIGEONS", repeat: 0, restart: 1, flagged: true });
+  sound(st, rnd, { effect: "seq/MUDOHM", repeat: 1, left: 50, right: 30 });
+  sound(st, rnd, { effect: "seq/MUDOHM", repeat: 2, left: 30, right: 30, ended: true });
   assert.deepEqual(st.sounds, [
     { effect: "seq/BATSQUEK", tick: 9, repeat: 1, restart: 1 },
     { effect: "seq/PANTING", tick: 9, repeat: 0, restart: 0 },
     { effect: "seq/PIGEONS", tick: 9, repeat: 0, restart: 1, flagged: true },
+    { effect: "seq/MUDOHM", tick: 9, repeat: 1, sides: [50, 30] },
+    { effect: "seq/MUDOHM", tick: 9, repeat: 2, sides: [30, 30], ended: true },
   ]);
   assert.equal(st.seed, 4);
 });

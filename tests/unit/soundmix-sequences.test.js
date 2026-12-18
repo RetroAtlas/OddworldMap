@@ -548,6 +548,42 @@ test("soundmix: the stop an object of the game makes as it is destroyed is made 
   );
 });
 
+test("soundmix: a call of the player at two sides plays a sequence at the two sides it hands, each held between 10 and 127 as a half signed in either game, and starts one still playing over, every voice it keyed let fall; one its object makes only at its sequence's end is passed over while the sequence plays and made once it has played out", () => {
+  const sided = (left, right, more) => ({ effect: WORD, repeat: 1, left, right, ...more });
+  const gains = (game, made, volume = 55) => {
+    const scene = { sounds: { ...indexed({ ...SQUEAK, volume }), game } };
+    const { mix } = through(8, { record: caller({ 2: [made] }), scene });
+    return plays(mix).map(({ left, right }) => [left, right]);
+  };
+  for (const game of ["AO", "AE"]) {
+    const tabled = (volume) => gains(game, call(1), volume);
+    const [lefts, rights] = [0, 1].map((side) => (sides) => sides.map((pair) => pair[side]));
+    const leant = gains(game, sided(90, 20));
+    assert.deepEqual(lefts(leant), lefts(tabled(90)), game);
+    assert.deepEqual(rights(leant), rights(tabled(20)), game);
+    assert.notDeepEqual(lefts(leant), rights(leant), game);
+    for (const [side, as] of [
+      [3, 10],
+      [300, 127],
+      [65531, 10],
+      [65591, 55],
+    ])
+      assert.deepEqual(gains(game, sided(side, side)), tabled(as), `${game} ${side}`);
+  }
+  for (const [more, told] of [
+    [{}, "+0 ~0 +1'1 ~1 +2 ~2 +3'1"],
+    [{ ended: true }, "+0 ~0 +1'1 ~1'1 +2'1 ~2 +3"],
+  ]) {
+    const record = caller({ 2: [sided(55, 55, more)], 8: [sided(55, 55, more)] });
+    const { mix, memo } = through(10, { record });
+    passAt(mix, memo, 10, [record]);
+    through(13, { record }, 11, mix, memo);
+    assert.equal(laid(mix), told, JSON.stringify(more));
+  }
+  const every = caller(each(2, 24, sided(55, 55, { ended: true })));
+  assert.equal(laid(through(24, { record: every }).mix), `${SQUEAKED} +6 ~6`);
+});
+
 // a shipped path's records of a type as the rules draw them, each with its screen, heard on a mixer
 // from a screen at a time through the path's own bank, a sequence's bytes in and every body as long
 // as the one made up

@@ -222,7 +222,7 @@ test("soundmix: an asking at two sides is voiced by the player at two sides, in 
   }
   // a statement of an effect rolled or picked among rows says each of them
   const stated = all
-    .filter((s) => s.left !== undefined)
+    .filter((s) => s.left !== undefined && s.repeat === undefined)
     .flatMap((s) =>
       (s.effect.roll ?? s.effect.of ?? [s.effect]).map((effect) => said({ ...s, effect })),
     );

@@ -41,6 +41,13 @@ const rowsOf = ({ effect }) => effect.roll ?? effect.of ?? [effect];
 
 // the class whose routine works the row it plays out of its word, as its card's call says it
 const WORKED = ["move"];
+// what a statement of each routine of a sequence says past its game, object, routine and effect, and
+// the guard it may say
+const SEQUENCED = {
+  seq: [["repeat", "restart"], "flagged"],
+  seqsides: [["repeat", "left", "right"], "ended"],
+  seqstop: [[], "destructor"],
+};
 
 const stated = (g) =>
   Object.entries(SOUNDS).flatMap(([by, held]) =>
@@ -89,27 +96,24 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
         data[game].levels.some((l) => l.paths.some((p) => p.tlvs.some((t) => t.name === object))),
         where,
       );
-      // a call of the player of a sequence at its table's volume says nothing else but that a flag
-      // guards it, and a stop of one the sequence alone, or that a destructor makes it
-      if (["seq", "seqstop"].includes(routine)) {
-        const said = ["game", "object", "routine", "effect"];
-        const plays = routine === "seq";
-        const { flagged, destructor, ...told } = s;
-        assert.deepEqual(Object.keys(told), plays ? [...said, "repeat", "restart"] : said, where);
+      // a call of a sequence's player says nothing else but its guard, a flag at the table's volume
+      // and the sequence's end at two sides, and a stop the sequence alone, or that a destructor makes it
+      if (routine in SEQUENCED) {
+        const [more, guard] = SEQUENCED[routine];
+        const { [guard]: guarded, ...told } = s;
         assert.deepEqual(
-          [plays ? destructor : flagged, [undefined, true].includes(plays ? flagged : destructor)],
-          [undefined, true],
+          Object.keys(told),
+          ["game", "object", "routine", "effect", ...more],
           where,
         );
+        assert.ok([undefined, true].includes(guarded), where);
         const id = soundId(effect);
         assert.ok(id?.kind === "seq" && id.name in calls[game].sequences, where);
         const called = (o) => o.object === object && o.effect === effect && o.repeat !== undefined;
-        if (plays)
-          assert.ok(
-            Number.isInteger(s.repeat) && s.repeat >= 0 && [0, 1].includes(s.restart),
-            where,
-          );
-        else assert.ok(stated(game).some(called), where);
+        if (routine === "seqstop") assert.ok(stated(game).some(called), where);
+        else assert.ok(Number.isInteger(s.repeat) && s.repeat >= 0, where);
+        if (routine === "seq") assert.ok([0, 1].includes(s.restart), where);
+        if (routine === "seqsides") assert.ok([left, right].every(Number.isInteger), where);
         continue;
       }
       assert.deepEqual([rest, half], [{}, true], where);
@@ -481,15 +485,16 @@ const pitched = (s, to, fields) =>
       : [s.pitch].flat().some(Boolean)
         ? gives(s.pitch, to)
         : to === null;
-// an asking of a sequence's player is its statement's sequence, times, start over and flag, and no
-// more
-const played = ({ effect, repeat, restart, flagged }, shot) =>
+// an asking of a sequence's player is its statement's sequence, times, start over or sides and
+// guard, and no more
+const played = ({ effect, repeat, restart, left, right, flagged, ended }, shot) =>
   isDeepStrictEqual(shot, {
     effect,
     tick: shot.tick,
     repeat,
-    restart,
+    ...(left === undefined ? { restart } : { sides: [left, right] }),
     ...(flagged && { flagged }),
+    ...(ended && { ended }),
   });
 const makes = (s, shot, fields) =>
   s.repeat !== undefined
