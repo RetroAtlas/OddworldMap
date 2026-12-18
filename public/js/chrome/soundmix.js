@@ -224,13 +224,44 @@ export function fall(adsr1, adsr2, frames, left) {
   return { curve, seconds: ((curve.length - 1) * step) / HERTZ };
 }
 
-// whether a tone's envelope moves once its attack has ended and before a key-off, which a buffer
-// under one rise cannot follow: all but a decay at shift 11 or more into the top sustain level, there
-// to rise or never step, after an attack that ends
+// whether a tone's sustain falls, its rate one that steps
+const falls = (adsr2) => ((adsr2 >> 14) & 1) === 1 && ((adsr2 >> 6) & 0x7f) !== 0x7f;
+
+// the gain a voice whose sustain falls after an attack at its fastest is played under: its
+// envelope's level over the top at every so many frames from its key-on, the first as its attack
+// ends, to the frame its level comes to none or the last of its body's frames, and the seconds
+// between the two; null for a body over by its attack's end
+export function sustained(adsr1, adsr2, frames) {
+  const span = Math.min(Math.floor(frames), LONGEST);
+  const top = risen(adsr1);
+  if (top === null || !(span > top)) return null;
+  const held = newEnvelope(adsr1, adsr2, 0);
+  const none = run({ ...held }, span - QUIET + 1).find(([, level]) => level === 0);
+  const length = none ? QUIET + none[0] - 1 : span;
+  const step = Math.ceil(length / POINTS);
+  const curve = new Float32Array(Math.ceil(length / step) + 1);
+  let ran = 0;
+  for (let k = 0; k < curve.length; k++) {
+    const to = Math.max(k * step, top) - QUIET + 1;
+    run(held, to - ran);
+    ran = to;
+    curve[k] = held.level / LOUDEST;
+  }
+  return { curve, seconds: ((curve.length - 1) * step) / HERTZ };
+}
+
+// the gain a voice of a tone is played under from its key-on over the frames its body lasts: its
+// attack's rise, or the fall of its sustain, or none
+export const under = ({ adsr1, adsr2 }, frames) =>
+  rise(adsr1) ?? (falls(adsr2) ? sustained(adsr1, adsr2, frames) : null);
+
+// whether a tone's envelope moves once its attack has ended and before a key-off as no gain a
+// voice is played under follows: all but a decay at shift 11 or more into the top sustain level,
+// there to rise, never to step or, after an attack at its fastest, to fall, after an attack that ends
 export function moving({ adsr1, adsr2 }) {
   const top = ((adsr1 >> 4) & 15) >= 11 && (adsr1 & 15) === 15;
-  const falls = ((adsr2 >> 14) & 1) === 1 && ((adsr2 >> 6) & 0x7f) !== 0x7f;
-  return !top || falls || risen(adsr1) === null;
+  const rises = ((adsr1 >> 8) & 0x7f) !== 0;
+  return !top || (falls(adsr2) && rises) || risen(adsr1) === null;
 }
 
 // whether a tone's body goes round, which no grid holds
@@ -441,7 +472,7 @@ function sequenced(mix, kept, calls, scene, ticks, when, moved, dying) {
       const place = kept.places++;
       const ends = now + buffer.length / (rate * TICK);
       kept.held.set(place, { record, ends, word, program, note, since: now, adsr1, adsr2 });
-      const rising = rise(adsr1);
+      const rising = under(voice, buffer.length / rate);
       bus.play({ buffer, rate, left, right, wet, key: place, when: at, rise: rising, kept: true });
       started++;
     }
@@ -536,7 +567,8 @@ export function soundPass(mix, memo, scene, when = 0) {
     const place = kept.places++;
     const ends = tick + buffer.length / (rate * BLANK * BLANKS);
     kept.held.set(place, { record, ends, ...(name && { name, from, since: tick, adsr1, adsr2 }) });
-    const played = { buffer, rate, left, right, wet, key: place, when, rise: rise(adsr1) };
+    const rising = under(voice, buffer.length / rate);
+    const played = { buffer, rate, left, right, wet, key: place, when, rise: rising };
     bus.play(name ? { ...played, kept: true } : played);
     started++;
   }

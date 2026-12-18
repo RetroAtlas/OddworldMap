@@ -17,6 +17,7 @@ import {
   rise,
   soundPass,
   stated,
+  sustained,
   voices,
 } from "../../public/js/chrome/soundmix.js";
 import { SOUNDS as STATED } from "../../public/js/engine/brains.js";
@@ -287,14 +288,14 @@ test("soundmix: a bank's files are the bodies the tones of the effects given tha
   assert.deepEqual(bodyFiles(index, { tones: [], keys: {} }, ["HintFly"]), []);
 });
 
-test("soundmix: the map plays no tone whose envelope moves once its attack has ended and before a key-off, or whose body goes round, a bank's file as it plays it keying no row that keys one, which leaves every sound a brain or a cycle states and none of the security orb's hum", () => {
+test("soundmix: the map plays no tone whose envelope moves once its attack has ended and before a key-off, but by a sustain that falls after an attack at its fastest, or whose body goes round, a bank's file as it plays it keying no row that keys one, which leaves every sound a brain or a cycle states and none of the security orb's hum", () => {
   for (const [why, adsr1, adsr2, moves] of RUNS.moving)
     assert.equal(moving({ adsr1, adsr2 }), moves, why);
   assert.deepEqual(
     [looping({ repeat: true }), looping({ repeat: false }), looping({})],
     [true, false, false],
   );
-  const [flat, fading, round] = [HUM, { ...HUM, adsr2: 0xdfa0 }, { ...HUM, repeat: true }];
+  const [flat, fading, round] = [HUM, { ...HUM, adsr1: 0x80af }, { ...HUM, repeat: true }];
   const rising = { ...HUM, adsr1: 0x84ff };
   const bank = {
     tones: [flat, fading, round, rising],
@@ -383,17 +384,19 @@ test("soundmix: a tone whose attack rises is played under a gain that follows th
     "E2SNDFX 325",
     "F2SNDFX 130",
   ]);
-  // a pass hands its bus the rise of a voice's tone, and none with a tone of an attack at its fastest
+  // a pass hands its bus the rise of a voice's tone, the fall of its sustain over the frames its
+  // body lasts at its rate, and none with a tone at rest from an attack at its fastest
   const record = asker({ 1: 1 });
   for (const [bank, handed] of [
-    ["RISING", rise(0x34ff)],
-    ["LOW", null],
+    ["RISING", () => rise(0x34ff)],
+    ["LOW", () => null],
+    ["FALLING", ({ buffer, rate }) => sustained(HUM.adsr1, 0xdfa0, buffer.length / rate)],
   ]) {
     const mix = mixer();
     assert.equal(passAt(mix, newMemo(), 1, onGrid(MADE[bank]), [record]).started, 1, bank);
     const [, , voice] = mix.asked.find(([, what]) => what === "play");
-    assert.equal(voice.rise, handed, bank);
-    assert.equal(handed === null, bank === "LOW");
+    assert.deepEqual(voice.rise, handed(voice), bank);
+    assert.equal(voice.rise === null, bank === "LOW");
   }
 });
 
@@ -649,7 +652,8 @@ const MADE = Object.fromEntries(
     EASED: [{ ...toned(0), adsr2: 0xdfeb }],
     UNEASED: [{ ...toned(0), adsr2: 0xdffe }],
     DRAWN: [{ ...toned(0), adsr1: 0xc0ff, adsr2: 0xdffe }],
-    FADING: [{ ...toned(0), adsr2: 0xdfa0 }],
+    FADING: [{ ...toned(0), adsr1: 0x80af }],
+    FALLING: [{ ...toned(0, "long", 1), adsr2: 0xdfa0 }],
   }).map(([name, held]) => [name, filed(SOUNDS.sounds.HintFly, held)]),
 );
 // a body's buffer by the vertical blanks it lasts at its grid's own rate, 735 frames a blank

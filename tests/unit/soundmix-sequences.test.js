@@ -11,6 +11,7 @@ import {
   quietPass,
   rise,
   soundPass,
+  sustained,
 } from "../../public/js/chrome/soundmix.js";
 import { SOUNDS as STATED } from "../../public/js/engine/brains.js";
 import { resetScene, resolveSounds } from "../../public/js/engine/motion.js";
@@ -438,6 +439,27 @@ test("soundmix: a note of a tone whose attack rises is played under its rise, an
   assert.equal(laid(mix), SQUEAKED);
   assert.ok(rise(adsr1));
   for (const voice of plays(mix)) assert.equal(voice.rise, rise(adsr1));
+  const falls = mix.asked.filter(([, what]) => what === "release").map(([, , , under]) => under);
+  const held = pressOf("D1SNDFX").map(({ on, off }) => off - on);
+  assert.deepEqual(
+    falls,
+    held.map((blanks) => fall(adsr1, adsr2, blanks * BLANK, (last - blanks) * BLANK)),
+  );
+});
+
+test("soundmix: a note of a tone whose sustain falls after an attack at its fastest is played under the fall over the frames its body lasts at its rate, and a voice let fall then falls from the level its sustain has brought it to", () => {
+  const [adsr1, adsr2, last] = [0x80ff, 0xceab, 12];
+  const sinking = BANK.tones.map((tone) => ({ ...tone, adsr1, adsr2 }));
+  const body = { length: BLANK * GRID * last };
+  const buffers = new Map([SHORT, LONG].map((file) => [file, body]));
+  const { mix } = through(24, { scene: { bank: { ...BANK, tones: sinking }, buffers } });
+  assert.equal(laid(mix), SQUEAKED);
+  for (const { rate, rise: under } of plays(mix)) {
+    assert.deepEqual(under, sustained(adsr1, adsr2, body.length / rate));
+    // the twelve blanks its body lasts, by whose end the level has come to four fifths of the top
+    assert.equal(Math.round(under.seconds * 44100), last * BLANK);
+    assert.equal(Math.round(under.curve.at(-1) * 1000), 804);
+  }
   const falls = mix.asked.filter(([, what]) => what === "release").map(([, , , under]) => under);
   const held = pressOf("D1SNDFX").map(({ on, off }) => off - on);
   assert.deepEqual(
