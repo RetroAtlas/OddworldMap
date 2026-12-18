@@ -1,4 +1,4 @@
-import { raycast, raycastDiag, raycastDown } from "../engine/collide.js";
+import { inCamera, raycast, raycastDiag, raycastDown } from "../engine/collide.js";
 import { onBackgroundPlane } from "../model/fields.js";
 import { filedCell, sligBounds, tlvCell } from "../model/model.js";
 import { hintSpelling, hintWords, lcdMessages } from "../model/messages.js";
@@ -15,7 +15,6 @@ import {
   AO_YARDS_TINT,
   NE_TINT,
   brain,
-  inCamera,
   patrol,
   worldOf,
   linesAsBuilt,

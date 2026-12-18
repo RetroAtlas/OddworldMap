@@ -265,6 +265,15 @@ export function tlvAt(tlvs, x1, y1, x2, y2, name) {
   return null;
 }
 
+// the console's test of a point against the camera in view, taken to be its cell's: on the camera's
+// window in whole units, the window's far ends among them
+export function inCamera(geo, x, y) {
+  const [wx, wy] = [Math.trunc(x), Math.trunc(y)];
+  const across = wx - Math.floor(wx / geo.worldW) * geo.worldW - geo.winX;
+  const down = wy - Math.floor(wy / geo.worldH) * geo.worldH - geo.winY;
+  return across >= 0 && across <= geo.visW && down >= 0 && down <= geo.visH;
+}
+
 // CamX_VoidSkipper and CamY_VoidSkipper: Oddysee's screens sit 368 by 240 in
 // cells of 1024 by 480, and the engine carries a point that lands in the void
 // between them to `margin` units inside the next screen along its velocity;
