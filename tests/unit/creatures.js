@@ -107,6 +107,17 @@ export const PATROL_ANIMS = {
   MovingBomb: anim(15, 2, true),
 };
 
+// a record of a cycle with no brain
+export const cycled = (animName, cycle) => ({
+  anim: animName,
+  x: 100,
+  y: 200,
+  scale: 1,
+  layer: 20,
+  flip: false,
+  frame: 0,
+  cycle,
+});
 // a flat world: one floor line, the objects given, all of one camera's list, no links, built by
 // the path's first camera
 export const world = (game, lines, tlvs, spawn, half = false, cam = 0) => ({
