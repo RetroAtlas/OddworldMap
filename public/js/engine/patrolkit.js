@@ -71,11 +71,13 @@ export function sidesFrom(volume, side) {
 // which the brain gives as it is asked, after the effect's roll, and a call
 // by the camera from the side a byte picks, read after the volume's roll,
 // the sides its routine hands the player from that side
-// a sequence's player's call leaves the times it plays and whether one still playing starts over
+// a sequence's player's call leaves the times it plays, whether one still playing starts over and
+// whether a flag of the game's guards it
 export function sound(st, rnd, stated, own, side) {
   const { effect, volume, left, right, pitch = own, half, direction } = stated;
   if (stated.repeat !== undefined) {
-    st.sounds.push({ effect, tick: st.tick, repeat: stated.repeat, restart: stated.restart });
+    const { repeat, restart, flagged } = stated;
+    st.sounds.push({ effect, tick: st.tick, repeat, restart, ...(flagged && { flagged }) });
     return;
   }
   // a field that holds the word a player takes for no pitch given leaves the row its own

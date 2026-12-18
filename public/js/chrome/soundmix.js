@@ -140,6 +140,7 @@ export function hear(stepped, cam, memo) {
           ...handed,
           ...(shot.kept && { kept: shot.kept }),
           ...(shot.repeat !== undefined && { repeat: shot.repeat, restart: shot.restart }),
+          ...(shot.flagged && { flagged: true }),
         });
     }
     for (const { name, tick } of got.stops) {
@@ -410,8 +411,9 @@ function blanked(word, { seq, record }, calls, sounds, bank) {
 }
 
 // the sequences a pass keeps, stepped the blanks of the ticks since the last, the calls it heard
-// made ahead of its own tick's, and where the listener has moved to a screen that calls for none
-// of one its objects state a stop of, the stop: how many voices it started
+// made ahead of its own tick's, one under a flag where its sequence does not play, and where the
+// listener has moved to a screen that calls for none of one its objects state a stop of, the
+// stop: how many voices it started
 function sequenced(mix, kept, calls, scene, ticks, when, moved) {
   const { sounds, bank, buffers } = scene;
   const bus = mix.bus(EFFECTS);
@@ -446,13 +448,13 @@ function sequenced(mix, kept, calls, scene, ticks, when, moved) {
   for (let back = ticks - 1; back > 0; back--)
     for (let n = 0; n < BLANKS; n++) blank(0, back < LATE);
   // the game's player: a sequence still playing started over or let be, at its table's volume
-  for (const { record, effect, repeat, restart } of calls) {
+  for (const { record, effect, repeat, restart, flagged } of calls) {
     const entry = sounds.sounds[effect];
     const body = entry?.in.includes(bank?.bank) ? scene.sequences?.get(entry.file) : null;
     if (!body) continue;
     let held = kept.playing.get(effect);
     if (held && playing(held.seq)) {
-      if (!restart) continue;
+      if (flagged || !restart) continue;
       lay(effect, held, stop(held.seq), 0);
     }
     if (!held) kept.playing.set(effect, (held = { seq: open(body, sounds.game) }));

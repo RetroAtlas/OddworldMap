@@ -89,12 +89,14 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
         data[game].levels.some((l) => l.paths.some((p) => p.tlvs.some((t) => t.name === object))),
         where,
       );
-      // a call of the player of a sequence at its table's volume says nothing else, and a stop of
-      // one the sequence alone
+      // a call of the player of a sequence at its table's volume says nothing else but that a flag
+      // guards it, and a stop of one the sequence alone
       if (["seq", "seqstop"].includes(routine)) {
         const said = ["game", "object", "routine", "effect"];
         const plays = routine === "seq";
-        assert.deepEqual(Object.keys(s), plays ? [...said, "repeat", "restart"] : said, where);
+        const { flagged, ...told } = s;
+        assert.deepEqual(Object.keys(told), plays ? [...said, "repeat", "restart"] : said, where);
+        assert.ok(flagged === undefined || (plays && flagged === true), where);
         const id = soundId(effect);
         assert.ok(id?.kind === "seq" && id.name in calls[game].sequences, where);
         const called = (o) => o.object === object && o.effect === effect && o.repeat !== undefined;
@@ -463,9 +465,16 @@ const pitched = (s, to, fields) =>
       : [s.pitch].flat().some(Boolean)
         ? gives(s.pitch, to)
         : to === null;
-// an asking of a sequence's player is its statement's sequence, times and start over, and no more
-const played = ({ effect, repeat, restart }, shot) =>
-  isDeepStrictEqual(shot, { effect, tick: shot.tick, repeat, restart });
+// an asking of a sequence's player is its statement's sequence, times, start over and flag, and no
+// more
+const played = ({ effect, repeat, restart, flagged }, shot) =>
+  isDeepStrictEqual(shot, {
+    effect,
+    tick: shot.tick,
+    repeat,
+    restart,
+    ...(flagged && { flagged }),
+  });
 const makes = (s, shot, fields) =>
   s.repeat !== undefined
     ? played(s, shot)

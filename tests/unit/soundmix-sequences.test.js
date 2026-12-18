@@ -139,6 +139,10 @@ const left = (from, last, scene = AWAY, record = caller({ 2: [call(0)] })) => {
   through(last, { record, scene }, from, mix, memo);
   return { mix, memo, record };
 };
+// a call under a flag that asks to start its sequence over, and one on each tick from one to another
+const flagged = (repeat = 1) => ({ ...call(1, repeat), flagged: true });
+const each = (from, last, made = flagged(0)) =>
+  Object.fromEntries(Array.from({ length: last - from + 1 }, (_, n) => [from + n, [made]]));
 
 // a chunk made up of events a blank apart, or none where a delta is none
 const bytes = (hex) => Uint8Array.from(hex.match(/../g), (pair) => parseInt(pair, 16));
@@ -335,6 +339,14 @@ test("soundmix: a call for a sequence still playing starts it over where it says
   }
   const { mix } = through(32, { record: caller({ 2: [call(0)], 30: [call(0)] }) });
   assert.equal(laid(mix), `${SQUEAKED} +6 ~6`);
+});
+
+test("soundmix: a call made under a flag of the game's is passed over while its sequence plays, though it asks to start one over, and made once the sequence has played out", () => {
+  const record = caller({ 2: [flagged()], 8: [flagged()] });
+  const { mix } = through(13, { record });
+  assert.equal(laid(mix), "+0 ~0 +1'1 ~1'1 +2'1 ~2 +3");
+  const every = caller(each(2, 24, flagged()));
+  assert.equal(laid(through(24, { record: every }).mix), `${SQUEAKED} +6 ~6`);
 });
 
 test("soundmix: a call of another record's starts a sequence over as its own would, and the voices are then that record's to be cut with", () => {
