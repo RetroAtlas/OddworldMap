@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { POLL, settleArtwork, trackErrors } from "./helpers.js";
+import { ALL_CATS, POLL, settleArtwork, trackErrors } from "./helpers.js";
 import {
   ASIDE,
   CAMPS,
@@ -96,6 +96,27 @@ test("on Exoddus a key wakes a kept setting's sound, and the UXBs' ticks start v
   await at(page, "/#AE/BA/5/3559/1420/1.00", CAMPS, {}, TICKING);
   await page.keyboard.press("g");
   await expect.poll(() => started(page), POLL).toBeGreaterThanOrEqual(5);
+  expect(errors).toEqual([]);
+});
+
+test("a Bat's squeak plays on the map, a note of a tick's second blank started a sixtieth of a second on", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await page.addInitScript(() => {
+    window.__late = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (when = 0, ...rest) {
+      if (when > 0) window.__late.push(when - this.context.currentTime);
+      return start.call(this, when, ...rest);
+    };
+  });
+  const yards = { game: "AO", level: "E1", path: 2 };
+  await at(page, "/#AO/E1/2/1464/240/1.00", yards, {}, ALL_CATS, { patrols: true });
+  await page.keyboard.press("g");
+  await expect.poll(() => page.evaluate(() => window.__late.length), POLL).toBeGreaterThan(0);
+  const [late] = await page.evaluate(() => window.__late);
+  expect(late).toBeCloseTo(1 / 60, 2);
   expect(errors).toEqual([]);
 });
 

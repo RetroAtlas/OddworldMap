@@ -7,6 +7,7 @@ import {
   listener,
   newMemo,
   noteFiles,
+  onGrid,
   quietPass,
   rise,
   soundPass,
@@ -187,6 +188,28 @@ test("soundmix: a path asks for the file of a sequence its records state where i
     }
   } finally {
     delete STATED.caller;
+  }
+});
+
+test("soundmix: a path of Bats asks for the squeak's file and, behind its call's bodies, the two its notes key, and every note of a sequence a brain states is one the grid plays in every bank the index carries it in, so none plays in part", () => {
+  const bats = new Set(["Bat"]);
+  const chunks = new Map([[SQUEAK.file, CHUNK]]);
+  const asked = asking(SOUNDS, "AO", "D1SNDFX", bats, onGrid(BANK), chunks);
+  assert.deepEqual([asked.sequences, asked.files.slice(-2)], [[SQUEAK.file], [SHORT, LONG]]);
+  assert.ok(asked.files.length > 2);
+  const sequences = Object.values(STATED)
+    .flatMap((held) => Object.values(held))
+    .filter(({ repeat }) => repeat !== undefined);
+  assert.ok(sequences.some(({ effect }) => effect === "seq/BATSQUEK"));
+  for (const { game, effect } of sequences) {
+    const index = pub(`sounds_${game.toLowerCase()}.json`);
+    const { file, in: carried } = index.sounds[effect];
+    for (const bank of carried) {
+      const held = pub(index.banks[bank]);
+      const keyed = noteFiles(index, held, raw(file), 2);
+      assert.ok(keyed.length, `${effect} ${bank}`);
+      assert.deepEqual(noteFiles(index, onGrid(held), raw(file), 2), keyed, `${effect} ${bank}`);
+    }
   }
 });
 

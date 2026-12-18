@@ -24,14 +24,16 @@ const bankFile = (game, bank) =>
   "/" +
   JSON.parse(readFileSync(new URL(`../../public/sounds_${game}.json`, import.meta.url), "utf8"))
     .banks[bank];
-// the Free-Fire Zone's index, its bank's file and the body of its hint fly's hum
+// the Free-Fire Zone's index, its bank's file, the body of its hint fly's hum and its Bats' squeak
 const INDEX = "/sounds_ao.json",
   BANK = bankFile("ao", "E1SNDFX"),
-  BODY = "/sounds/ao/e65f2a6fe42f.vb";
+  BODY = "/sounds/ao/e65f2a6fe42f.vb",
+  SQUEAK = "/sounds/ao/d7f697cb5a80.seq";
 // the bodies that bank plays of what the path's records ask for, in the order the path asks for
 // them: the sleeping Sligs' two snores and their Zs' pop, the scrubbers' two strokes, the Sligs'
-// step and turn, the Bats' call, the hum's, then the UXBs' and the Mines' ticks, and the Scrabs' step
-// and howl and the motion detector's blip of the level's sixth path, which the path asks for besides
+// step and turn, the Bats' call, the hum's, then the UXBs' and the Mines' ticks, the two the
+// squeak's notes key, and the Scrabs' step and howl and the motion detector's blip of the level's
+// sixth path, which the path asks for besides
 const SLEEPS = [
     "/sounds/ao/d8c303adc159.vb",
     "/sounds/ao/75128317266f.vb",
@@ -40,8 +42,9 @@ const SLEEPS = [
   STROKES = ["/sounds/ao/200da8a7f69b.vb", "/sounds/ao/83b7c4d0fca9.vb"],
   STEPS = ["/sounds/ao/e316226b5ae8.vb", "/sounds/ao/2ddd2323c62e.vb"],
   CALL = "/sounds/ao/346c7aed69aa.vb",
-  TICKS = ["/sounds/ao/98d040cbc914.vb", "/sounds/ao/c26623e8284f.vb"];
-const BODIES = [...SLEEPS, ...STROKES, ...STEPS, CALL, BODY, ...TICKS],
+  TICKS = ["/sounds/ao/98d040cbc914.vb", "/sounds/ao/c26623e8284f.vb"],
+  NOTES = ["/sounds/ao/5c287a9a625e.vb", "/sounds/ao/1aea1d2b3812.vb"];
+const BODIES = [...SLEEPS, ...STROKES, ...STEPS, CALL, BODY, ...TICKS, ...NOTES],
   CRIES = ["/sounds/ao/26b73cf99a36.vb", "/sounds/ao/e86d0498dadd.vb"],
   BLIP = "/sounds/ao/53dadcc3cf51.vb";
 // a Monsaic Lines hint fly, whose level's bank plays the other body
@@ -88,15 +91,19 @@ function soundFiles(page) {
   return asked;
 }
 
-// a file of a kind that fails the first time it is asked for, or comes as bytes that are none of its
-async function failingOnce(page, glob, garbled = false) {
+// a file of a kind that fails the first time it is asked for, or comes as bytes that are none of its,
+// once a request it is to fail after has been made
+async function failingOnce(page, glob, garbled = false, after = null) {
   let failed = false;
-  await page.route(glob, (route) => {
+  await page.route(glob, async (route) => {
     if (failed) return route.continue();
     failed = true;
+    await after;
     return garbled ? route.fulfill({ body: "no sample body" }) : route.abort();
   });
 }
+// the request for the last file the hint fly's path asks for, the body of the squeak's second note
+const lastAsked = (page) => page.waitForRequest(`**${NOTES[1]}`);
 
 // a path left and come back to, the view where it was
 async function awayAndBack(page) {
@@ -152,7 +159,7 @@ test("with the setting on, a path asks once for its game's index, its bank's fil
   await page.goBack();
   await settle(page, HINT);
   await ticksOn(page, 5);
-  expect(asked).toEqual([INDEX, BANK, ...BODIES, ...CRIES, BLIP, OTHER_BANK, OTHER_BODY]);
+  expect(asked).toEqual([INDEX, BANK, SQUEAK, ...BODIES, ...CRIES, BLIP, OTHER_BANK, OTHER_BODY]);
   expect(errors).toEqual([]);
 });
 
@@ -245,6 +252,8 @@ for (const [what, glob, file, garbled] of [
   ["a bank's file that comes as no bank's", `**${BANK}`, BANK, true],
   ["a body that fails", `**${BODY}`, BODY, false],
   ["a body that comes as no body", `**${BODY}`, BODY, true],
+  ["a sequence's file that fails", `**${SQUEAK}`, SQUEAK, false],
+  ["a sequence's file that comes as no sequence", `**${SQUEAK}`, SQUEAK, true],
 ])
   test(`${what} is said by the row as it fails, and asked for again only as the setting is switched off and on`, async ({
     page,
@@ -289,7 +298,7 @@ test("a sound whose tone the map cannot play has none of its bodies asked for, a
   await ticksOn(page, 5);
   await expect
     .poll(() => asked.filter((f) => f.endsWith(".vb")), POLL)
-    .toEqual([...SLEEPS, ...STROKES, ...STEPS, CALL, ...TICKS]);
+    .toEqual([...SLEEPS, ...STROKES, ...STEPS, CALL, ...TICKS, ...NOTES]);
   await page.click("#settingsBtn");
   await expect(why(page)).toBeHidden();
 });
@@ -309,13 +318,13 @@ test("an index of a format other than the page's has the row say the map has bee
 
 test("the connection coming back asks again for a sound file that failed", async ({ page }) => {
   const asked = soundFiles(page);
-  await failingOnce(page, `**${BODY}`);
+  await failingOnce(page, `**${BODY}`, false, lastAsked(page));
   await atHint(page);
   await openSettings(page);
   await expect(why(page)).toHaveText(FAILED);
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
   await expect(why(page)).toBeHidden();
-  await expect.poll(() => asked, POLL).toEqual([INDEX, BANK, ...BODIES, INDEX, BODY]);
+  await expect.poll(() => asked, POLL).toEqual([INDEX, BANK, SQUEAK, ...BODIES, INDEX, BODY]);
 });
 
 test("a body gone missing has the game's index asked for again, and the body the new index names is asked for", async ({
@@ -340,10 +349,16 @@ test("a body gone missing has the game's index asked for again, and the body the
       body: readFileSync(site(BANK), "utf8").replaceAll(BODY.slice(1), moved.slice(1)),
     }),
   );
-  await page.route(`**${BODY}`, (route) => route.abort());
+  const last = lastAsked(page);
+  await page.route(`**${BODY}`, async (route) => {
+    await last;
+    await route.abort();
+  });
   await page.route(`**${moved}`, (route) => route.fulfill({ body: readFileSync(site(BODY)) }));
   await atHint(page);
-  await expect.poll(() => asked, POLL).toEqual([INDEX, BANK, ...BODIES, INDEX, renamed, moved]);
+  await expect
+    .poll(() => asked, POLL)
+    .toEqual([INDEX, BANK, SQUEAK, ...BODIES, INDEX, renamed, moved]);
 });
 
 test("the setting switched on in its row wakes the sound and asks for its files, with no press after it", async ({
@@ -355,7 +370,7 @@ test("the setting switched on in its row wakes the sound and asks for its files,
   expect(await audioState(page)).toBe("none");
   await page.check("#sSound");
   expect(await audioState(page)).toBe("running");
-  await expect.poll(() => asked, POLL).toEqual([INDEX, BANK, ...BODIES]);
+  await expect.poll(() => asked, POLL).toEqual([INDEX, BANK, SQUEAK, ...BODIES]);
   await closeSettings(page);
   await expect.poll(() => started(page), POLL).toBeGreaterThan(0);
 });

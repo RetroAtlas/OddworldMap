@@ -15,7 +15,7 @@ STARTS.bat = (st) => {
   st.timer = null;
 };
 
-// a Bat's call as it flies, one of two rows by a roll
+// a Bat's call as it flies, one of two rows by a roll, and its squeak, a sequence started over
 SOUNDS.bat = {
   AO: {
     game: "AO",
@@ -24,6 +24,14 @@ SOUNDS.bat = {
     effect: { roll: ["Bat1", "Bat2"] },
     volume: [20, 26],
     pitch: [-127, 127],
+  },
+  "AO squeak": {
+    game: "AO",
+    object: "Bat",
+    routine: "seq",
+    effect: "seq/BATSQUEK",
+    repeat: 1,
+    restart: 1,
   },
 };
 
@@ -53,11 +61,15 @@ BRAINS.bat = (st, now, rnd) => {
       if (st.m.last) {
         st.state = "flying";
         st.cur = "Bat_Flying";
-        randomRange(st, rnd, 0, 90);
+        st.timer = now + randomRange(st, rnd, 0, 90);
       }
       break;
     case "flying":
       if (st.m.frame % 3 === 0) sound(st, voiced(st), SOUNDS.bat.AO);
+      if (now > st.timer) {
+        sound(st, null, SOUNDS.bat["AO squeak"]);
+        st.timer = now + randomRange(st, rnd, 120, 240);
+      }
       if (!fly()) {
         const perch = raycast(
           st.w.lines,

@@ -589,6 +589,27 @@ test("soundmix: a Bat's call is heard on its own screen on every third tick of i
   );
 });
 
+test("soundmix: a Bat's squeak is heard on its own screen on the update of its flight that finds its timer past, a call of the sequence's player for one play of it that starts a squeak still playing over, each Bat of a screen on a timer of its own", () => {
+  // the ticks a screen's Bats squeak on
+  const squeaks = (way, name, ticks) => {
+    const memo = newMemo(),
+      out = [];
+    for (let tick = 1; tick <= ticks; tick++)
+      for (const { effect, tick: at, repeat, restart } of hear(way.frame(tick), way.cam(name), memo)
+        .heard)
+        if (repeat !== undefined) {
+          assert.deepEqual([effect, repeat, restart], ["seq/BATSQUEK", 1, 1]);
+          out.push(at);
+        }
+    return out.join(" ");
+  };
+  // Scrabania's one of a screen, the Paramonian Temple's one and the Stock Yards' three, one of
+  // whose squeaks comes fourteen ticks into another's
+  assert.equal(squeaks(shipped("AO", "D1", 1), "D1P01C05", 320), "100 301");
+  assert.equal(squeaks(shipped("AO", "F2", 7), "F2P07C03", 380), "41 185 372");
+  assert.equal(squeaks(shipped("AO", "E1", 2), "E1P02C03", 160), "14 35 94 108 128 150");
+});
+
 test("soundmix: a Board Room Glukkon's lines are heard on its own screen on the update that starts each, the line a byte picks at a volume and a pitch rolled anew, each of the screen's six in its turn", () => {
   // each asking of a line as its tick, its effect, its volume and its pitch
   const lines = (way, name, ticks) => {

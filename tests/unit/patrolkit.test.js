@@ -608,7 +608,8 @@ test("roam: a bat calls on every update of its flight that finds it on a frame t
     const out = [];
     for (let T = 1; T <= 60; T++)
       for (const s of resolveSounds(r, set, T)?.shots ?? [])
-        if (s.tick === T) out.push(`${T}:${s.effect}:${s.volume}@${s.pitch}`);
+        if (s.tick === T && s.volume !== undefined)
+          out.push(`${T}:${s.effect}:${s.volume}@${s.pitch}`);
     return [out.join(" "), resolveRecord(r, set, 60).name];
   };
   const calls = "30:Bat1:21@-125 33:Bat2:24@-122 36:Bat1:20@-119 39:Bat2:23@-116";
@@ -616,6 +617,30 @@ test("roam: a bat calls on every update of its flight that finds it on a frame t
   // 12, and one that ends at 190 on tick 41, its frame 11
   assert.deepEqual(flown(195), [`${calls} 42:Bat1:26@-113`, "Bat"]);
   assert.deepEqual(flown(190), [calls, "Bat"]);
+});
+
+test("roam: a bat squeaks on each update of its flight that finds the frame count past its timer, set none to ninety frames on as its take-off ends and a hundred and twenty to two hundred and forty at each squeak, after its call and ahead of its move, by a call of the sequence's player that starts a squeak still playing over", () => {
+  const dice = Array.from({ length: 256 }, (_, k) => [30, 200, 5][k] ?? 0);
+  const set = { anims: ROAMER_ANIMS, dice };
+  // the ticks a bat on a line to as far as is given squeaks on, with a + where a call comes first
+  const squeaks = (end, through) => {
+    const w = world("AO", [[100, 50, end, 50, 8]], [], { x1: 90, y1: 40, x2: 114, y2: 64 });
+    const r = walker("Bat", "bat", { wait: 20, speed: 1280 / 256 }, w, 100, 55);
+    const out = [];
+    for (let T = 1; T <= through; T++) {
+      const shots = (resolveSounds(r, set, T)?.shots ?? []).filter((s) => s.tick === T);
+      const at = shots.findIndex((s) => s.repeat !== undefined);
+      if (at < 0) continue;
+      assert.deepEqual(shots[at], { effect: "seq/BATSQUEK", tick: T, repeat: 1, restart: 1 });
+      out.push(`${T}${at ? "+" : ""}`);
+    }
+    return out.join(" ");
+  };
+  // its flight begins at tick 30 with the timer at 59; a line that ends at 281 carries it off on
+  // tick 60, and one that ends at 280 a tick sooner, its timer gone with the flight
+  assert.equal(squeaks(3000, 400), "60+ 260 386");
+  assert.equal(squeaks(281, 150), "60+ 95 150+");
+  assert.equal(squeaks(280, 150), "107+ 148+");
 });
 
 test("roam: a wall-checking Glukkon paces to its bound, pauses, turns, and has a word", () => {

@@ -23,6 +23,7 @@ const TESTS = {
   "scrab/4": onItsScreen,
   "scrab/6": onItsScreen,
   "scrab/8": onItsScreen,
+  "seq/BATSQUEK": onItsScreen,
   "sligmove/1": onItsScreen,
   "sligmove/2": onItsScreen,
   "sligmove/4": onItsScreen,

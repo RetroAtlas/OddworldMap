@@ -308,8 +308,8 @@ test("soundmix: the map plays no tone whose envelope moves once its attack has e
     [SOUNDS, BANKS.AO],
     [EXODDUS, BANKS.AE],
   ])
-    for (const [effect, { program, note, in: keyed }] of Object.entries(index.sounds))
-      for (const bank of keyed.filter(() => audible(effect)))
+    for (const [effect, { program, note, file, in: keyed }] of Object.entries(index.sounds))
+      for (const bank of keyed.filter(() => audible(effect) && !file))
         assert.ok(onGrid(banks[bank]).keys[`${program}/${note}`], `${effect} ${bank}`);
   const orb = `${SOUNDS.sounds.SecurityOrb.program}/${SOUNDS.sounds.SecurityOrb.note}`;
   assert.deepEqual(

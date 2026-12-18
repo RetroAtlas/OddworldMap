@@ -17,8 +17,8 @@ export const EMBED = `/?embed=1${hintLink().slice(1)}`,
   EUROPE = `${hintLink()}/eu`;
 
 // a visit's kept settings and its view, seeded ahead of the page
-export async function seeded(page, kept = {}, cats = CATS) {
-  await seedView(page, { show: { objects: true }, cats });
+export async function seeded(page, kept = {}, cats = CATS, show = {}) {
+  await seedView(page, { show: { objects: true, ...show }, cats });
   await page.addInitScript((kept) => localStorage.setItem("owm:settings", JSON.stringify(kept)), {
     sound: true,
     ...kept,
@@ -26,15 +26,15 @@ export async function seeded(page, kept = {}, cats = CATS) {
 }
 
 // a place opened with its objects shown and the settings a visit kept
-export async function opened(page, link, place, kept, cats) {
-  await seeded(page, kept, cats);
+export async function opened(page, link, place, kept, cats, show) {
+  await seeded(page, kept, cats, show);
   await page.goto(link);
   await settle(page, place);
 }
 
 // that place with its sprites moving, the page's own audio and motion modules in reach
-export async function at(page, link, place, kept, cats) {
-  await opened(page, link, place, kept, cats);
+export async function at(page, link, place, kept, cats, show) {
+  await opened(page, link, place, kept, cats, show);
   await settleArtwork(page);
   await page.evaluate(async () => {
     const u = (m) => new URL("js/" + m, location.href).href;

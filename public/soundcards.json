@@ -2361,6 +2361,7 @@
      "id": "as-it-squeaks",
      "label": "Squeaks",
      "group": "Calling",
+     "map": true,
      "calls": [
       {
        "call": "035d018c6b64@596",
