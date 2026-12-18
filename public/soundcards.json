@@ -5876,6 +5876,7 @@
      "record": {
       "scale": 0
      },
+     "map": true,
      "alike": "chants-again",
      "calls": [
       {
@@ -5895,6 +5896,7 @@
      "record": {
       "scale": 1
      },
+     "map": true,
      "calls": [
       {
        "call": "21f73566366d@392",

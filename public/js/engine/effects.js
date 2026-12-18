@@ -455,17 +455,41 @@ BRAINS.zzz = (st, now, rnd) => {
     st.timer = now + st.p.interval;
   }
 };
-// Oddysee's sit-chanting Mudokon lets off a chant orb on every eighth frame of the game's count,
-// the update its constructor ends on among them
+// a sit-chanting Mudokon's chant, at the two sides its motion hands the player at its scale once the
+// sequence has ended, and the stop its destructor makes
+const chanted = (side) => ({
+  game: "AO",
+  object: "Mudokon",
+  routine: "seqsides",
+  effect: "seq/MUDOHM",
+  repeat: 1,
+  left: side,
+  right: side,
+  ended: true,
+});
+SOUNDS.chant = {
+  chant: chanted(50),
+  "chant behind": chanted(30),
+  hush: {
+    game: "AO",
+    object: "Mudokon",
+    routine: "seqstop",
+    effect: "seq/MUDOHM",
+    destructor: true,
+  },
+};
+// Oddysee's sit-chanting Mudokon lets off a chant orb on every eighth frame of the game's count and
+// asks for its chant on every update, the one its constructor ends on among them
 BRAINS.chant = (st, now, rnd) => {
-  if (now % 8 !== 0) return;
   const s = scaleOf(st);
-  emitSprite(
-    st,
-    "ChantOrb_Particle",
-    st.ax + s * (Math.trunc((30 * rnd()) / 256) - 10),
-    st.ay - s * (Math.trunc((20 * rnd()) / 256) + 10),
-    s === 0.5 ? 17 : 36,
-  );
+  if (now % 8 === 0)
+    emitSprite(
+      st,
+      "ChantOrb_Particle",
+      st.ax + s * (Math.trunc((30 * rnd()) / 256) - 10),
+      st.ay - s * (Math.trunc((20 * rnd()) / 256) + 10),
+      s === 0.5 ? 17 : 36,
+    );
+  sound(st, null, SOUNDS.chant[s === 0.5 ? "chant behind" : "chant"]);
 };
 STARTS.chant = (st) => BRAINS.chant(st, SPAWN_FRAME, () => st.dice[st.seed++ & 255]);

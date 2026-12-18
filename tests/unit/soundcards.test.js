@@ -204,6 +204,7 @@ const UNMADE = {
   "AE Slog barks": "raises-its-head", // its anger passes its bark level only where a player raises it
   "AO Slog wakes-up": "lowers-its-head", // noise or speech near it wakes a sleeper, and the map makes none
   "AE Scrab lands": "lands-from-a-fall", // only a chase has it leap
+  "AO Mudokon chants-again": "chants-again-crouched", // it stands to chant only as it gives a ring
 };
 
 // the statements for a record at half scale that no level places, each by its type's entry at full

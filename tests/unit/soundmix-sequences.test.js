@@ -746,3 +746,35 @@ test("soundmix: a waiting portal's doves' cooing plays from the first tick its s
     assert.equal(plays(mix).at(-1).buffer.file, press[0].file, there);
   }
 });
+
+test("soundmix: a screen's sit-chanting Mudokons' chant plays from the first tick their screen is listened from, its notes the models' press of the chant at their scale's sides, the three's calls starting it once; a tick after another chanter's screen is first listened from it is stopped and that screen's starts it over at its own sides, a screen with none leaves it stopped, and one that has played out starts again", () => {
+  // the sequence's voices alone, a scrubber's strokes left out
+  const chanted = ({ asked }) =>
+    laid({ asked: asked.filter(([, what, voice]) => what !== "play" || voice.kept) });
+  const notes = (mix) =>
+    plays(mix)
+      .filter((voice) => voice.kept)
+      .map(({ buffer, left, right, wet }) => [buffer.file, left, right, wet]);
+  const pressed = (id, from, to) =>
+    pressOf("MLSNDFX", "AO", "Mudokon", id)
+      .slice(from, to)
+      .map(({ file, left, right, wet }) => [file, left, right, wet]);
+  const [BEHIND, FRONT] = ["chants-again-crouched-in-the-background", "chants-again-crouched"];
+  const { mix, pass } = shipped("Mudokon", "seq/MUDOHM", "AO", "L1", 2, "MLSNDFX");
+  for (let tick = 1; tick <= 12; tick++) pass(tick, "L1P02C10");
+  assert.equal(chanted(mix), "+0 +1");
+  assert.deepEqual(notes(mix), pressed(BEHIND, 0, 2));
+  pass(13, "L1P02C07");
+  assert.equal(chanted(mix), "+0 +1");
+  for (let tick = 14; tick <= 40; tick++) pass(tick, "L1P02C07");
+  assert.equal(chanted(mix), "+0 +1 ~0 ~1 +2 +3 ~2'1 ~3'1 +4'1 +5'1 +6'1");
+  assert.deepEqual(notes(mix).slice(2), pressed(FRONT, 0, 5));
+  for (let tick = 41; tick <= 60; tick++) pass(tick, "L1P02C12");
+  const HUSHED = "+0 +1 ~0 ~1 +2 +3 ~2'1 ~3'1 +4'1 +5'1 +6'1 ~4 ~5 ~6";
+  assert.equal(chanted(mix), HUSHED);
+  for (let tick = 61; tick <= 243; tick++) pass(tick, "L1P02C10");
+  assert.equal(chanted(mix).slice(0, HUSHED.length + 6), `${HUSHED} +7 +8`);
+  assert.deepEqual(notes(mix).slice(7), pressed(BEHIND, 0, 22));
+  pass(244, "L1P02C10");
+  assert.deepEqual(notes(mix).slice(29), pressed(BEHIND, 0, 2));
+});

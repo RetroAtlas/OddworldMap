@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-18",
+   "tag": "new",
+   "title": "The Monsaic Lines' Mudokons chant",
+   "detail": "With \"Sound effects\" on in Settings, Oddysee's sit-chanting Mudokons, the natives of the Monsaic Lines, now chant. The chant plays through and starts again for as long as their screen is the one in view, quieter from those who sit in the background, and stops as the view moves on."
+  },
+  {
+   "date": "2026-12-18",
    "tag": "fixed",
    "title": "A chanting Mudokon's first orb goes as its screen is drawn",
    "detail": "Oddysee's sit-chanting Mudokons let off their first chant orb as their screen is drawn, as the game's do where its frame count allows, and no longer a quarter of a second in."

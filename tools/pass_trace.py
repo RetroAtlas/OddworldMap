@@ -51,8 +51,9 @@ HEARD = ("AirStream", "Bat1", "Bat2", "Chisel", "Clean1", "Clean2", "Dove", "Dri
          "SlurgStop", "WheelSqueak", "ZPop", "fleech/0", "fleech/11", "fleech/14", "fleech/15", "fleech/16",
          "fleech/3", "fleech/4", "fleech/9",
          "glukspeak/5", "glukspeak/7", "glukstep/0", "move/2", "paramite/4", "scrab/0", "scrab/4", "scrab/6", "scrab/8",
-         "seq/BATSQUEK", "seq/PANTING", "seq/PARAPANT", "seq/PIGEONS", "seq/SSCRATCH", "sligmove/1", "sligmove/10",
-         "sligmove/11", "sligmove/2", "sligmove/4", "sligmove/5", "sligmove/6", "sligmove/7", "sligmove/9",
+         "seq/BATSQUEK", "seq/MUDOHM", "seq/PANTING", "seq/PARAPANT", "seq/PIGEONS", "seq/SSCRATCH", "sligmove/1",
+         "sligmove/10", "sligmove/11", "sligmove/2", "sligmove/4", "sligmove/5", "sligmove/6", "sligmove/7",
+         "sligmove/9",
          "sligspeak/0", "sligspeak/1", "sligspeak/2", "sligspeak/3", "slog/10", "slog/11", "slog/2", "slog/3", "slog/4",
          "voice/28", "voice/5")
 # an asking: its game, its sound, a bank and its volume; the hum where a bank plays another body or other words

@@ -24,6 +24,7 @@ const TESTS = {
   "scrab/6": onItsScreen,
   "scrab/8": onItsScreen,
   "seq/BATSQUEK": onItsScreen,
+  "seq/MUDOHM": onItsScreen,
   "seq/PANTING": onItsScreen,
   "seq/PARAPANT": onItsScreen,
   "seq/PIGEONS": onItsScreen,

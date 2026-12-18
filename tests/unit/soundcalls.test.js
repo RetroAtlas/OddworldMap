@@ -203,7 +203,7 @@ const SOUNDING = {
     Mine: 152,
     MotionDetector: 12,
     LCDScreen: 25,
-    Mudokon: 99,
+    Mudokon: 110,
     Slig: 129,
     Slog: 24,
     SlogHut: 10,

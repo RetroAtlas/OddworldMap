@@ -56,6 +56,24 @@ test("effects: a sit-chanting Mudokon lets off a chant orb as it is built and on
   );
 });
 
+test("effects: a sit-chanting Mudokon asks for its chant on every update, the one its constructor ends on among them, by the player at two sides once the sequence has ended, at 50 a side and at 30 at half scale", () => {
+  const set = fxSet(0);
+  const asked = (r, tick) => resolveSounds(r, set, tick).shots;
+  const chant = (tick, side) => ({
+    effect: "seq/MUDOHM",
+    tick,
+    repeat: 1,
+    sides: [side, side],
+    ended: true,
+  });
+  const front = fxCreature("Mudokon_CrouchChant", "chant");
+  assert.deepEqual(asked(front, 1), [chant(0, 50), chant(1, 50)]);
+  assert.deepEqual(asked(front, 9), [chant(7, 50), chant(8, 50), chant(9, 50)]);
+  const behind = { ...fxCreature("Mudokon_CrouchChant", "chant"), scale: 0.5 };
+  assert.deepEqual(asked(behind, 2), [chant(0, 30), chant(1, 30), chant(2, 30)]);
+  assert.deepEqual(resolveSounds(front, set, 9).stops, []);
+});
+
 test("effects: a chiselling Mudokon strikes sparks on the odd ticks of its stroke's last frame", () => {
   const r = {
     ...worker("chisel"),
