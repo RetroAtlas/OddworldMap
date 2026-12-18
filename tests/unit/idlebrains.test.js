@@ -439,6 +439,26 @@ test("brain: an awake slog's scratch calls the sequence's player on each update 
   assert.deepEqual(segments(slog("AO"), due(5), 101, 175), ["Idle 101-175"]);
 });
 
+test("brain: Oddysee's slog pants on every update that runs its idle with its point in the camera, by a call of the sequence's player for one play that lets one still playing be, and neither one out of the camera nor Exoddus's calls", () => {
+  // the ticks a slog calls on, a run of them as its two ends
+  const panted = (r, ticks) => {
+    const runs = [];
+    for (let T = 1; T <= ticks; T++)
+      for (const s of resolveSounds(r, dice(7), T)?.shots ?? [])
+        if (s.tick === T && s.effect === "seq/PANTING") {
+          assert.deepEqual(s, { effect: "seq/PANTING", tick: T, repeat: 1, restart: 0 });
+          if (runs.at(-1)?.[1] === T - 1) runs.at(-1)[1] = T;
+          else runs.push([T, T]);
+        }
+    return runs.map(([from, to]) => (from === to ? `${from}` : `${from}-${to}`)).join(" ");
+  };
+  const placed = (r, seen) => ({ ...r, cycle: { ...r.cycle, p: { seen } } });
+  // the update a growl or a scratch is set on runs it, and so does the one it ends on
+  assert.equal(panted(placed(slog("AO"), true), 100), "1 31-69 78-100");
+  assert.equal(panted(placed(slog("AO"), false), 100), "");
+  assert.equal(panted(placed(slog("AE"), true), 100), "");
+});
+
 const paramite = (game, scale = 1, x = 0, cam = 0) => {
   const r = creature("Paramite_Idle", "paramite");
   const w = world(game, [], [], { x, y: 0 }, scale === 0.5, cam);

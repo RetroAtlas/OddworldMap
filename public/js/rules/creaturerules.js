@@ -15,6 +15,7 @@ import {
   AO_YARDS_TINT,
   NE_TINT,
   brain,
+  inCamera,
   patrol,
   worldOf,
   linesAsBuilt,
@@ -139,7 +140,9 @@ both("Slog", (c) => {
       layer: ae ? 34 : c.half ? 15 : 34,
       flip: f.start_direction === 0,
       rgb,
-      cycle: asleep ? brain(c, "slogSleep", false, { off: [x - t.x1, yOff] }) : brain(c, "slog"),
+      cycle: asleep
+        ? brain(c, "slogSleep", false, { off: [x - t.x1, yOff] })
+        : brain(c, "slog", false, { seen: inCamera(c.geo, x, y) }),
     }),
   ];
 });

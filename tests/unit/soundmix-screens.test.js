@@ -516,6 +516,33 @@ test("soundmix: an awake Slog's scratch is heard on its own screen on each updat
   );
 });
 
+test("soundmix: an Oddysee Slog's panting is heard on its own screen on every update that runs its idle, a call of the sequence's player for one play that lets one still playing be, each Slog of a screen's in its own time, and one whose point lies beside its camera's window is never heard to pant", () => {
+  // each Slog's calls on a screen, as its place in the path and the ticks it calls on, runs as ends
+  const pants = (way, name, ticks) => {
+    const memo = newMemo(),
+      runs = new Map();
+    for (let tick = 1; tick <= ticks; tick++)
+      for (const asked of hear(way.frame(tick), way.cam(name), memo).heard)
+        if (asked.effect === "seq/PANTING") {
+          assert.deepEqual([asked.repeat, asked.restart], [1, 0]);
+          const { at } = way.records.find(({ record }) => record === asked.record);
+          const mine = runs.get(at) ?? runs.set(at, []).get(at);
+          if (mine.at(-1)?.[1] === asked.tick - 1) mine.at(-1)[1] = asked.tick;
+          else mine.push([asked.tick, asked.tick]);
+        }
+    return [...runs]
+      .map(([at, held]) => `${at}: ${held.map(([a, b]) => (a === b ? a : `${a}-${b}`)).join(" ")}`)
+      .join(", ");
+  };
+  // Scrabania's two of a screen, and Rupture Farms Return's one 49 units past its window's end
+  assert.equal(
+    pants(shipped("AO", "D1", 9), "D1P09C05", 120),
+    "9: 1 31-34 43-65 67-115, 10: 1 31-33 42-91",
+  );
+  assert.equal(pants(shipped("AO", "R2", 18), "R2P18C04", 120), "");
+  assert.equal(pants(shipped("AE", "FD", 4), "FDP04C10", 120), "");
+});
+
 test("soundmix: a sleeping Fleech's snore is heard on its own screen at the two sides its routine plays it at, in on its sleep's first frame and out on its fifth where the frame counter is a multiple of four, on the ground or hanging, one in the background's at the sides its routine lowers them to", () => {
   const snores = (...of) => routed("fleech", [3, 4], ...of);
   // one hanging in Mudomo Vault, then two on the ground of a screen of Mudanchee Vault and two in the

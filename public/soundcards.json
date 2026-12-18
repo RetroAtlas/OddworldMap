@@ -8912,6 +8912,7 @@
      "id": "pants",
      "label": "Pants",
      "group": "Barking",
+     "map": true,
      "calls": [
       {
        "call": "6f9b2a7375eb@164",

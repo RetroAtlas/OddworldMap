@@ -25,14 +25,14 @@ const slogSound = (game, word, side, pitch, half, before) => ({
   pitch,
   ...(half && { half }),
 });
-// its scratch, a sequence started over
-const scratch = (game) => ({
+// its scratch, a sequence started over, and its panting, one let be while it plays
+const played = (game, effect, restart) => ({
   game,
   object: "Slog",
   routine: "seq",
-  effect: "seq/SSCRATCH",
+  effect,
   repeat: 1,
-  restart: 1,
+  restart,
 });
 SOUNDS.slog = {
   "AO bark": slogSound("AO", 2, 100, [-256, 0]),
@@ -44,8 +44,9 @@ SOUNDS.slog = {
   "AE growl behind": slogSound("AE", 3, 60, 1524, true),
   "AE lowers": slogSound("AE", 4, 50, 0, false, [[0, 100]]),
   "AE lowers behind": slogSound("AE", 4, 50, 1524, true, [[0, 100]]),
-  "AO scratch": scratch("AO"),
-  "AE scratch": scratch("AE"),
+  "AO scratch": played("AO", "seq/SSCRATCH", 1),
+  "AE scratch": played("AE", "seq/SSCRATCH", 1),
+  "AO pant": played("AO", "seq/PANTING", 0),
 };
 function slogSays(st, name) {
   const behind = st.game === "AE" && scaleOf(st) < 1; // Oddysee's routine reads no scale
@@ -87,6 +88,10 @@ BRAINS.slog = (st, now, rnd) => {
 };
 
 Object.assign(MOTIONS, {
+  // Oddysee's idle pants on every update that finds its point in the camera
+  Slog_Idle(st) {
+    if (st.game === "AO" && st.p?.seen) sound(st, null, SOUNDS.slog["AO pant"]);
+  },
   Slog_MoveHeadUpwards(st, last, frame, rnd) {
     if (frame === 0 && st.tick !== st.set) {
       slogSays(st, "bark");
