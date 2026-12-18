@@ -303,11 +303,13 @@ test("soundcalls: every sound a shipped record states is a call of its object's,
           const sounds = made.filter((s) => s.object === t.name);
           assert.ok(sounds.length, `${where}: its brain states of other objects alone`);
           for (const s of sounds) {
-            // what a cycle asks for is its object's update's own to call
+            // what a cycle asks for is its object's update's own to call, and a stop it states its
+            // destructor's where it says so
+            const owner = `${s.object}: ${s.destructor ? "destructor" : "update"}`;
             const held = rows.filter(
               (row) =>
                 fit(g, s, row, effects) &&
-                (s.by in BRAINS || row.owners.includes(`${s.object}: update`)) &&
+                (s.by in BRAINS || row.owners.includes(owner)) &&
                 (row.linked.includes("EXE") || row.linked.includes(place.classes)),
             );
             assert.ok(held.length, `${where}: no call for ${s.by} ${s.name} in ${place.classes}`);
@@ -410,7 +412,7 @@ test("soundcalls: a shipped record's asking of a call handed its object's scale 
 // the updates a shipped record is asked of here
 const SPAN = 240;
 
-test("soundcalls: a shipped record with no brain asks by statements of its own kind and game, and each is asked by", () => {
+test("soundcalls: a shipped record with no brain asks by statements of its own kind and game, and each but a stop, which none asks, is asked by", () => {
   const asked = new Set();
   for (const g of GAMES)
     for (const lvl of data[g].levels)
@@ -429,7 +431,10 @@ test("soundcalls: a shipped record with no brain asks by statements of its own k
           }
   for (const kind of Object.keys(ASKS))
     for (const [name, s] of Object.entries(SOUNDS[kind]))
-      assert.ok(asked.has(s), `no shipped record asks by ${kind} ${name} in ${SPAN} updates`);
+      assert.ok(
+        s.routine === "seqstop" || asked.has(s),
+        `no shipped record asks by ${kind} ${name} in ${SPAN} updates`,
+      );
 });
 
 // whether a value is a number held or one a roll between two ends lands on, which over a span past a
