@@ -11,6 +11,7 @@
 export { BRAINS, MOTIONS, SOUNDS, SPAWN_FRAME, STARTS } from "./patrolkit.js";
 export { burstParts, stepEffects } from "./effects.js";
 import "./idlebrains.js";
+import "./slog.js";
 import "./slig.js";
 import "./scrab.js";
 import "./fleech.js";
