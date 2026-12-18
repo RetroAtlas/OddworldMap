@@ -52,6 +52,16 @@ const hum = (effect) => ({
   volume: 45,
   pitch: 0,
 });
+// what one of the farms' says as it smashes, in its camera's sight and out of it after the chipper's
+// sequence
+const smashed = (routine, effect, volume, pitch) => ({
+  game: "AO",
+  object: "FallingItem",
+  routine,
+  effect,
+  volume,
+  pitch,
+});
 SOUNDS.fallingItem = {
   "AO far": hum("MeatsawOffscreen"),
   "AO hum": hum("MeatsawIdle"),
@@ -68,7 +78,29 @@ SOUNDS.fallingItem = {
   },
   "AO bounce": bounce("AO"),
   "AE bounce": bounce("AE"),
+  "AO chipper": {
+    game: "AO",
+    object: "FallingItem",
+    routine: "seqsides",
+    effect: "seq/CHIPPER",
+    repeat: 1,
+    left: 65,
+    right: 65,
+  },
+  "AO crush near": smashed("pitched", "KillEffect", 127, -700),
+  "AO thud near": smashed("plain", "FallingItemHit", 110, 0),
+  "AO crush": smashed("pitched", "KillEffect", 90, -700),
+  "AO thud": smashed("plain", "FallingItemHit", 33, 0),
+  "AO chop": smashed("pitched", "MeatsawUp", 80, -400),
 };
+const SEEN = ["AO crush near", "AO thud near"];
+const UNSEEN = ["AO chipper", "AO crush", "AO thud", "AO chop"];
+// whether a point lies in the window of the camera that built the item, by the camera's own test
+const inWindow = ([left, top, right, bottom], x, y) =>
+  Math.trunc(x) >= left &&
+  Math.trunc(x) <= right &&
+  Math.trunc(y) >= top &&
+  Math.trunc(y) <= bottom;
 
 STARTS.fallingItem = (st) => {
   st.state = "switch";
@@ -151,6 +183,10 @@ BRAINS.fallingItem = (st, now, rnd) => {
     }
     case "smashed":
       stop(st, "fall");
+      if (p.farms) {
+        const seen = inWindow(p.win, p.x, st.y / FP);
+        for (const name of seen ? SEEN : UNSEEN) sound(st, voiced(st), said[name]);
+      }
       if (p.switchId && p.reset) st.sw[p.switchId] = 0;
       st.left--;
       if ((p.max !== 0 && st.left <= 0) || !p.stays) st.state = "gone";

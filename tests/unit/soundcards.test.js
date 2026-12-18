@@ -207,6 +207,12 @@ const UNMADE = {
   "AO Mudokon chants-again": "chants-again-crouched", // it stands to chant only as it gives a ring
 };
 
+// the entries a brain states each call of that no level's record makes on the map, each by why
+const UNPLACED = {
+  "AO FallingItem as-it-smashes":
+    "each of the farms' three that fall lands out of its camera's sight",
+};
+
 // the statements for a record at half scale that no level places, each by its type's entry at full
 // scale of the same call, and the decomp's test of the scale
 const UNOFFERED = {
@@ -222,7 +228,7 @@ const UNOFFERED = {
 const SCALED = ["volume", "left", "right", "half"];
 const unscaled = (s) => Object.fromEntries(Object.entries(s).filter(([k]) => !SCALED.includes(k)));
 
-test("soundcards.json: an entry is marked as the map's where a brain or a cycle states each of its calls for every type whose records make it, but one the map never makes, and every sound one states is a call of an entry its object's records make, or of one at full scale where no level places its record at half scale", () => {
+test("soundcards.json: an entry is marked as the map's where a brain or a cycle states each of its calls for every type whose records make it, but one the map never makes and one no level's record makes, and every sound one states is a call of an entry its object's records make, or of one at full scale where no level places its record at half scale", () => {
   const sayer = (card) => statements.find((s) => isDeepStrictEqual(s, stands(s, card)));
   // the statement that states each of an entry's calls for each type that makes it, none where unstated
   const sayers = ({ game, type, entry }) =>
@@ -234,10 +240,16 @@ test("soundcards.json: an entry is marked as the map's where a brain or a cycle 
     const key = `${game} ${type} ${entry.id}`;
     assert.equal(
       entry.map ?? false,
-      fitted({ game, type, entry }) && !(key in UNMADE),
+      fitted({ game, type, entry }) && !(key in UNMADE) && !(key in UNPLACED),
       `${game} ${type} "${entry.label}"`,
     );
+    assert.ok(!(key in UNPLACED) || fitted({ game, type, entry }), `${key}: unstated`);
   }
+  for (const key of Object.keys(UNPLACED))
+    assert.ok(
+      ENTRIES.some(({ game, type, entry }) => key === `${game} ${type} ${entry.id}`),
+      `${key}: no entry`,
+    );
   for (const [key, made] of Object.entries(UNMADE)) {
     const [game, ...words] = key.split(" ");
     const id = words.pop();

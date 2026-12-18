@@ -508,6 +508,7 @@ rule("AO", "FallingItem", (c) => {
     : { anim: "Explosion_Rock", type: "rocks", count: 25 };
   const sticks = { anim: "Explosion_Stick", type: "sticks", count: 25 };
   const { cam, cycle } = fallingItem(c, art, [debris, sticks]);
+  cycle.p.farms = farms;
   cycle.p.hums = farms && firstFiled(c, cam);
   return [
     draw(c, art[0], t.x1, t.y1, {

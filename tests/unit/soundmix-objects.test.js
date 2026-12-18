@@ -121,7 +121,7 @@ test("soundmix: a falling item's debris is heard on the item's screen as each pi
       out = [];
     for (let tick = 1; tick <= ticks; tick++)
       for (const asked of hear(way.frame(tick), way.cam(name), memo).heard)
-        if (["ParticleBurst", "KillEffect"].includes(asked.effect)) {
+        if (["ParticleBurst", "KillEffect"].includes(asked.effect) && asked.volume !== 90) {
           const { at } = way.records.find(({ record }) => record === asked.record);
           const loud = asked.sides ? asked.sides.join("/") : asked.volume;
           out.push(`${asked.tick}:${at}:${asked.effect[0]}${loud}@${asked.pitch}`);
@@ -184,6 +184,41 @@ test("soundmix: a falling item's fall is heard on its own screen as it starts an
   const vault = shipped("AE", "PV", 5);
   assert.equal(falls(vault, "PVP05C04", 110), "81Ak33:25 81Ak34:25 107!33 107!34");
   assert.equal(falls(vault, "PVP05C03", 30), "11Ak18:25");
+});
+
+test("soundmix: an item of the farms that lands out of its camera's sight is heard on its own screen on the update after each landing, the chipper's sequence once at 65 a side and then its smash at 90 and a pitch of -700, its thud at 33 and the saw's stroke at 80 and -400, and from no other screen", () => {
+  // each asking of a smash's as its tick, its item's place, its effect's first letter, its volume or
+  // its two sides, and its pitch where it has one
+  const smashes = (way, name, ticks) => {
+    const memo = newMemo(),
+      out = [];
+    for (let tick = 1; tick <= ticks; tick++)
+      for (const asked of hear(way.frame(tick), way.cam(name), memo).heard) {
+        const mine = ["seq/CHIPPER", "FallingItemHit", "MeatsawUp"].includes(asked.effect);
+        if (!mine && !(asked.effect === "KillEffect" && asked.volume === 90)) continue;
+        const { at } = way.records.find(({ record }) => record === asked.record);
+        const loud = asked.sides ? asked.sides.join("/") : asked.volume;
+        const letter = asked.effect.replace("seq/", "")[0];
+        out.push(`${asked.tick}:${at}:${letter}${loud}${asked.pitch ? `@${asked.pitch}` : ""}`);
+      }
+    return out.join(" ");
+  };
+  // Rupture Farms Return's three, one a screen down a shaft, each landing under its screen's window
+  const farm = shipped("AO", "R2", 7);
+  const smash = (tick, at) =>
+    `${tick}:${at}:C65/65 ${tick}:${at}:K90@-700 ${tick}:${at}:F33 ${tick}:${at}:M80@-400`;
+  assert.equal(smashes(farm, "R2P07C05", 60), `${smash(26, 109)} ${smash(52, 109)}`);
+  assert.equal(smashes(farm, "R2P07C04", 60), smash(48, 59));
+  assert.equal(smashes(farm, "R2P07C03", 80), smash(72, 42));
+  assert.equal(smashes(farm, "R2P07C06", 80), "");
+  // the rule tells an item of the two farms that it is one, and no other level's
+  const farms = (way) =>
+    way.records
+      .filter(({ record }) => record.cycle?.brain === "fallingItem")
+      .map(({ record }) => record.cycle.p.farms);
+  assert.deepEqual(farms(farm), [true, true, true]);
+  assert.deepEqual(farms(shipped("AO", "R1", 16)), [true, true]);
+  assert.deepEqual(farms(shipped("AO", "F2", 5)), [false, false, false, false, false]);
 });
 
 test("soundmix: a meat saw's two hums and its strokes are heard on its own screen, each saw of a screen's on its own count and its own strokes, one built on its way up from its second tick, and one that waits on a switch humming alone", () => {

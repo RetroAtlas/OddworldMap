@@ -800,3 +800,38 @@ test("soundmix: a screen's sit-chanting Mudokons' chant plays from the first tic
   pass(244, "L1P02C10");
   assert.deepEqual(notes(mix).slice(29), pressed(BEHIND, 0, 2));
 });
+
+test("soundmix: a farms' falling item's smash out of its camera's sight plays on its own screen as the models' press of the card's entry has it, its three effects and each tone of each note of the chipper's sequence in a place of its own, the low layer of each of its three low notes under its sustain's fall, and so again at the next smash", () => {
+  const press = pressOf("RFSNDFX", "AO", "FallingItem", "as-it-smashes-out-of-view");
+  const files = new Set(press.map(({ file }) => file));
+  const { mix, pass } = shipped("FallingItem", "seq/CHIPPER", "AO", "R2", 7, "RFSNDFX");
+  // the voices of the ticks from one through another but the fall's air, a hum's tick left out
+  const through = (from, to) => {
+    const before = plays(mix).length;
+    for (let tick = from; tick <= to; tick++) pass(tick, "R2P07C05");
+    return plays(mix)
+      .slice(before)
+      .filter(({ buffer }) => files.has(buffer.file));
+  };
+  const told = (voices) =>
+    voices.map(({ buffer, left, right, wet }) => [buffer.file, left, right, wet]);
+  assert.equal(press.length, 27);
+  assert.equal(through(1, 24).length, 0);
+  through(25, 25);
+  const first = through(26, 26);
+  const smash = [...first, ...through(27, 40)];
+  assert.deepEqual(
+    told(smash),
+    press.map(({ file, left, right, wet }) => [file, left, right, wet]),
+  );
+  const low = smash.filter(({ rise: under }) => under);
+  assert.deepEqual(
+    low.map(({ buffer }) => buffer.file),
+    new Array(3).fill("sounds/ao/dde1a099674e.vb"),
+  );
+  for (const { rise: under } of low) assert.ok(under.curve.at(-1) < 1);
+  // the next smash's first tick, its three effects and the notes of its first two blanks
+  through(41, 51);
+  assert.equal(first.length, 6);
+  assert.deepEqual(told(through(52, 52)), told(first));
+});

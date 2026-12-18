@@ -3,6 +3,12 @@
   {
    "date": "2026-12-18",
    "tag": "new",
+   "title": "Falling meat smashes in the grinder",
+   "detail": "With \"Sound effects\" on in Settings, the chunks of meat that fall down the shaft in Rupture Farms Return now smash as they land out of sight below. Each time one comes down there is the chipper's clatter, the crunch and thud of the landing and a stroke of the saw."
+  },
+  {
+   "date": "2026-12-18",
+   "tag": "new",
    "title": "The Monsaic Lines' Mudokons chant",
    "detail": "With \"Sound effects\" on in Settings, Oddysee's sit-chanting Mudokons, the natives of the Monsaic Lines, now chant. The chant plays through and starts again for as long as their screen is the one in view, quieter from those who sit in the background, and stops as the view moves on."
   },

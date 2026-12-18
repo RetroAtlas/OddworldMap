@@ -1603,7 +1603,13 @@
     "RFENDER",
     "RFSNDFX"
    ],
-   "silent": [],
+   "silent": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "F2SNDFX",
+    "MLSNDFX"
+   ],
    "recordings": [
     [
      "RFENDER",
@@ -3808,7 +3814,13 @@
    "in": [
     "RFSNDFX"
    ],
-   "silent": [],
+   "silent": [
+    "D1SNDFX",
+    "D2ENDER",
+    "D2SNDFX",
+    "F2SNDFX",
+    "MLSNDFX"
+   ],
    "recordings": [
     [
      "RFSNDFX"

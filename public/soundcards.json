@@ -3145,6 +3145,7 @@
      "id": "as-it-smashes-out-of-view",
      "label": "Smashes out of view",
      "group": "Falling",
+     "map": true,
      "levels": [
       "R1",
       "R2"

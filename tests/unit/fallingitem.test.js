@@ -334,11 +334,46 @@ test("falling item: it asks for its fall's air on the update that finds its dela
   assert.deepEqual([said(waits, set, 90), stopped(waits, set, 90)], [[], []]);
 });
 
+test("falling item: one of Oddysee's farms that lands out of the window of the camera that built it asks, on the update after its landing, for the chipper's sequence once at 65 a side by the player at two sides, then its smash at 90 and a pitch of -700, its thud at 33 and the saw's stroke at 80 and -400; one that lands in the window, to its last row, for its smash at 127 and -700 and its thud at 110; and one of another level asks for none of them", () => {
+  const set = itemSet();
+  // what an item says through its first fall but its fall's air, its floor at 200 a hundred along
+  const smash = (p) => {
+    const r = fallingItem({ farms: true, ...p }, 1, "AO");
+    const out = [];
+    for (let tick = 1; tick <= 30; tick++)
+      for (const shot of resolveSounds(r, set, tick).shots)
+        if (shot.tick === tick && shot.effect !== "AirStream") out.push(shot);
+    return out;
+  };
+  assert.deepEqual(smash({ win: [0, -5, 368, 199] }), [
+    { effect: "seq/CHIPPER", tick: 27, repeat: 1, sides: [65, 65] },
+    { effect: "KillEffect", tick: 27, volume: 90, pitch: -700 },
+    { effect: "FallingItemHit", tick: 27, volume: 33, pitch: null },
+    { effect: "MeatsawUp", tick: 27, volume: 80, pitch: -400 },
+  ]);
+  const seen = [
+    { effect: "KillEffect", tick: 27, volume: 127, pitch: -700 },
+    { effect: "FallingItemHit", tick: 27, volume: 110, pitch: null },
+  ];
+  assert.deepEqual(smash({ win: [0, -5, 368, 200] }), seen, "its window's last row");
+  // a floor that slopes a quarter of a unit by where the item meets it
+  const slope = { lines: [[0, 200, 400, 201, 0]] };
+  assert.deepEqual(smash({ win: [0, -5, 368, 200], ...slope }), seen, "a fraction past that row");
+  assert.equal(smash({ win: [0, -5, 368, 199], ...slope }).length, 4);
+  assert.deepEqual(smash({ win: [0, 200, 368, 440] }), seen, "its first");
+  assert.equal(smash({ win: [0, 201, 368, 441] }).length, 4, "over its window");
+  assert.deepEqual(smash({ win: [100, -5, 468, 235] }), seen, "its first column");
+  assert.equal(smash({ win: [101, -5, 469, 235] }).length, 4, "left of its window");
+  assert.deepEqual(smash({ win: [-268, -5, 100, 235] }), seen, "its last column");
+  assert.equal(smash({ win: [-269, -5, 99, 235] }).length, 4, "right of it");
+  assert.deepEqual(smash({ win: [0, -5, 368, 199], farms: false }), [], "of another level");
+});
+
 test("falling item: Oddysee's item that hums for its screen asks for its distant hum on every 87th frame it has stood and its near hum on every 25th, each at 45, whatever it does, until it has retired, and no other item hums", () => {
   const set = itemSet();
   const hums = (p, through, game = "AO") =>
     said(fallingItem(p, 1, game), set, through)
-      .filter(([, effect]) => effect !== "AirStream")
+      .filter(([, effect]) => effect.startsWith("Meatsaw"))
       .map(([tick, effect, volume, pitch]) => `${tick}${effect[7]}${volume}${pitch ?? ""}`)
       .join(" ");
   const waiting = "25I45 50I45 75I45 87O45 100I45 125I45 150I45 174O45 175I45";
