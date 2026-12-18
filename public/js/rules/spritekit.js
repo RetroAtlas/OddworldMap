@@ -23,6 +23,14 @@ export const mid = (t) => trunc((t.x1 + t.x2) / 2);
 export const midY = (t) => trunc((t.y1 + t.y2) / 2);
 export const cellOf = (geo, at) =>
   `${Math.floor(at.x / geo.worldW)},${Math.floor(at.y / geo.worldH)}`;
+// the console's test of a point against the camera in view, taken to be its cell's: on the camera's
+// window in whole units, the window's far ends among them
+export function inCamera(geo, x, y) {
+  const [wx, wy] = [Math.trunc(x), Math.trunc(y)];
+  const across = wx - Math.floor(wx / geo.worldW) * geo.worldW - geo.winX;
+  const down = wy - Math.floor(wy / geo.worldH) * geo.worldH - geo.winY;
+  return across >= 0 && across <= geo.visW && down >= 0 && down <= geo.visH;
+}
 export const ALL_LINES = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 // the levels whose themed art and tints differ
 export const AE_VAULTS = new Set(["NE", "PV", "SV"]);
