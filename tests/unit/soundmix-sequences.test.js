@@ -15,6 +15,8 @@ import {
 import { SOUNDS as STATED } from "../../public/js/engine/brains.js";
 import { resetScene } from "../../public/js/engine/motion.js";
 import { BRAINS, sound } from "../../public/js/engine/patrolkit.js";
+import { worldCam } from "../../public/js/model/model.js";
+import { spriteDraws } from "../../public/js/rules/sprites.js";
 import { creature } from "./creatures.js";
 import { pitches } from "./fixtures.js";
 
@@ -114,11 +116,11 @@ const through = (last, more, from = 1, mix = mixer(), memo = newMemo()) => {
   return { mix, memo, record };
 };
 
-// a view whose listener is a screen of the path, and a screen the records do not stand on
-const over = ({ cell }) => ({
+// a view whose listener is a screen of a path, and a screen the records do not stand on
+const over = ({ cell }, on = path, layout = PACKED) => ({
   ...VIEW,
-  x: ((cell % path.w) + 0.5) * PACKED.cellW - VIEW.w / 2,
-  y: (Math.floor(cell / path.w) + 0.5) * PACKED.cellH - VIEW.h / 2,
+  x: ((cell % on.w) + 0.5) * layout.cellW - VIEW.w / 2,
+  y: (Math.floor(cell / on.w) + 0.5) * layout.cellH - VIEW.h / 2,
 });
 const FAR = path.cams.find((cam) => cam !== CAM);
 const AWAY = { view: over(FAR) };
@@ -477,4 +479,64 @@ test("soundmix: a sequence stopped as its listener moved plays again from its st
     return [untold, laid(mix)];
   });
   assert.deepEqual(waited, ["+0 ~0 +1'1", SQUEAKED]);
+});
+
+// a shipped path's Paramites as the rules draw them, each with its screen, heard on a mixer from a
+// screen at a time through the path's own bank, every body as long as the one made up
+function paramites(game, short, id, bank) {
+  const lg = game.toLowerCase();
+  const [held, index, set] = ["map_data", "sounds", "sprites"].map((f) => pub(`${f}_${lg}.json`));
+  const lvl = held.levels.find((l) => l.short === short);
+  const on = lvl.paths.find((p) => p.id === id);
+  const [layout] = pitches(held.geometry);
+  const records = on.tlvs
+    .filter((t) => t.name === "Paramite")
+    .flatMap((t) => spriteDraws(held, lvl, on, t, set))
+    .map((r) => [r, worldCam(Math.trunc(r.x), Math.trunc(r.y), on, held.geometry)]);
+  const { file } = index.sounds["seq/PARAPANT"];
+  const scene = {
+    path: on,
+    layout,
+    sounds: index,
+    bank: pub(index.banks[bank]),
+    buffers: { get: () => BODY },
+    sequences: new Map([[file, raw(file)]]),
+  };
+  const mix = mixer(),
+    memo = newMemo();
+  resetScene();
+  const pass = (tick, name) => {
+    const stepped = records.map(([r, cam]) => [r, { set, tick, patrolAt: tick, cam }]);
+    const view = over(
+      on.cams.find((cam) => cam.name === name),
+      on,
+      layout,
+    );
+    soundPass(mix, memo, { ...scene, stepped: new Map(stepped), view });
+  };
+  return { mix, pass };
+}
+
+test("soundmix: a screen's Paramites' panting plays while their screen is listened from, is stopped on the first tick heard from a screen that holds none in its camera, the voice it keys let fall, and plays again from its start once such a screen is listened from, one hidden alone on its screen's among them", () => {
+  // the sequence's voices alone, a turn's sound left out
+  const panted = ({ asked }) =>
+    laid({ asked: asked.filter(([, what, voice]) => what !== "play" || voice.kept) });
+  const FIRST = "+0 ~0'1 +1'1 ~1'1 +2'1 ~2 +3 ~3'1 +4'1 ~4'1 +5'1 ~5'1 +6'1 ~6 +7";
+  const AGAIN = "+8 ~8'1 +9'1 ~9'1 +10'1 ~10 +11 ~11'1 +12'1";
+  for (const [game, short, id, bank, here, none] of [
+    ["AO", "F2", 2, "F2SNDFX", "F2P02C08", "F2P02C10"],
+    ["AO", "F2", 2, "F2SNDFX", "F2P02C08", "F2P02C14"],
+    ["AE", "PV", 1, "PARVAULT", "PVP01C16", "PVP01C01"],
+    ["AE", "PV", 6, "PARVAULT", "PVP06C08", "PVP06C06"],
+  ]) {
+    const { mix, pass } = paramites(game, short, id, bank);
+    for (let tick = 1; tick <= 20; tick++) pass(tick, here);
+    assert.equal(panted(mix), FIRST, here);
+    for (let tick = 21; tick <= 60; tick++) pass(tick, none);
+    assert.equal(panted(mix), `${FIRST} ~7`, none);
+    for (let tick = 61; tick <= 70; tick++) pass(tick, here);
+    assert.equal(panted(mix), `${FIRST} ~7 ${AGAIN}`, here);
+    pass(71, none);
+    assert.equal(panted(mix), `${FIRST} ~7 ${AGAIN} ~12`, none);
+  }
 });

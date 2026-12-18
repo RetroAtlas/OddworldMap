@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-18",
+   "tag": "new",
+   "title": "Paramites pant",
+   "detail": "With \"Sound effects\" on in Settings, the Paramites of a screen now pant in both games, those that pace and those that wait, in view or hidden, to drop on a web. Two seconds of breaths begin again as they end, one panting for the whole screen, as in the game. Moving to a screen with no Paramite stops it, its last note dying away. Exoddus's is very faint, as it is in that game."
+  },
+  {
+   "date": "2026-12-18",
    "tag": "fixed",
    "title": "A Slog's scratch is listed under Waiting",
    "detail": "A Slog's card listed \"Scratches\" among its sleeping sounds, though it is an awake Slog that scratches itself. In both games the sound now stands in a group of its own, Waiting, as the Elum's scratch does."

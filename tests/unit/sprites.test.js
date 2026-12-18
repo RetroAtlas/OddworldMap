@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { ownSheet, recordSheets, spriteDraws, spriteTypes } from "../../public/js/rules/sprites.js";
 import { setMessages } from "../../public/js/model/messages.js";
-import { brainAt, resolveEffects, resolveRecord } from "../../public/js/engine/motion.js";
+import { ASKS, brainAt, resolveEffects, resolveRecord } from "../../public/js/engine/motion.js";
 import { raycast } from "../../public/js/engine/collide.js";
 import { filedCell } from "../../public/js/model/model.js";
 import { cameraOf, frameRect } from "../../public/js/painter/placement.js";
@@ -197,7 +197,10 @@ test("records are well-formed: finite anchors, the engine's scales and layers, a
       );
       assert.equal(r.rgb.length, 3, `${where} rgb`);
       if (r.anim === null)
-        assert.ok(r.cycle?.kind === "brain", `${where} draws nothing and does nothing`);
+        assert.ok(
+          r.cycle?.kind === "brain" || r.cycle?.kind in ASKS,
+          `${where} draws nothing and does nothing`,
+        );
       else assert.ok(r.frame < sheets[g].anims[r.anim].frames.length, `${where} start frame`);
       if (r.tile) assert.ok(r.tile.top <= r.tile.bottom && r.tile.step > 0, `${where} tile`);
     }
@@ -236,7 +239,10 @@ test("a record draws only from its own animation's sheet, and with a brain the s
       }
       if (reach.text) assert.ok(asks.has(set.font.sheet), `${where}: its text needs the font`);
       if (r.anim === null)
-        assert.equal(r.cycle?.kind, "brain", `${where}: a record with no animation runs a brain`);
+        assert.ok(
+          r.cycle?.kind === "brain" || r.cycle?.kind in ASKS,
+          `${where}: a record with no animation runs a brain, or asks with none`,
+        );
     }
   }
 });
@@ -258,13 +264,17 @@ test("a path asks for the shared sheets only where one of its records runs a bra
   }
 });
 
-test("a record with no animation of its own names the sheet its brain draws from", () => {
+test("a record with no animation of its own names the sheet its brain draws from, and one with no brain none", () => {
   for (const g of GAMES) {
     const set = sheets[g];
     for (const { t, r } of sweep(g)) {
       if (r.anim !== null) continue;
       const want = { lcd: set.font.sheet, tally: set.font.sheet, zzz: null }[r.cycle.brain];
       const own = ownSheet(set, r);
+      if (r.cycle.kind !== "brain") {
+        assert.equal(own, null, `${g} ${t.name} asks as ${r.cycle.kind}`);
+        continue;
+      }
       if (r.cycle.brain === "hintfly")
         assert.equal(own, set.anims.HintFly.frames[0][0], `${g} ${t.name}`);
       else if (r.cycle.brain === "well")

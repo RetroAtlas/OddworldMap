@@ -6182,6 +6182,7 @@
      "id": "pants",
      "label": "Pants",
      "group": "Calling",
+     "map": true,
      "calls": [
       {
        "call": "2ebde6058088@104",
@@ -23868,6 +23869,7 @@
      "id": "pants",
      "label": "Pants",
      "group": "Calling",
+     "map": true,
      "quiet": true,
      "calls": [
       {

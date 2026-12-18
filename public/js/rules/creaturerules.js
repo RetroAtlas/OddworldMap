@@ -169,19 +169,31 @@ both("Scrab", (c) => {
   ];
 });
 
+// where Exoddus builds a Paramite hidden until it drops from its web: twenty units up, or a grid
+// to a side, by its entrance
+const hiddenAt = (c) => {
+  const grid = c.half ? 13 : 25;
+  return { 2: [0, -20], 3: [-grid, 0], 4: [grid, 0] }[c.f.entrance_type] ?? [0, 0];
+};
 both("Paramite", (c) => {
   const { t, f } = c;
   const ae = c.game === "AE";
-  if (ae && f.entrance_type >= 2) return []; // hidden until it drops from its web
-  let x = ae ? t.x1 + 12 : t.x1;
-  const hit = raycastDown(c.lines, x, t.y1, t.y1 + 24, ae ? planeTypes(c.half, FLOOR) : FLOOR);
+  const hidden = ae && f.entrance_type >= 2;
+  const [dx, dy] = hidden ? hiddenAt(c) : [0, 0];
+  let x = (ae ? t.x1 + 12 : t.x1) + dx;
+  const top = t.y1 + dy;
+  const hit = raycastDown(c.lines, x, top, top + 24, ae ? planeTypes(c.half, FLOOR) : FLOOR);
   if (ae || f.enter_from_web === 1) x = snapAt(c, x);
-  const y = hit ?? t.y1;
+  const y = hit ?? top;
+  // one with no brain pants all the same, where its point lies in the camera
+  const waits = { kind: "panting", game: c.game, seen: inCamera(c.geo, x, y) };
+  if (hidden) return [draw(c, null, x, y, { yOff: 0, cycle: { ...waits, free: true } })];
   const patrol = ae ? f.entrance_type === 0 : f.enter_from_web === 0;
+  const paces = { ...brain(c, "paramite", false, { geo: c.geo }), world: worldOf(c, { x, y }) };
   return [
     draw(c, "Paramite_Idle", x + stackOffset(c), y, {
       rgb: [105, 105, 105],
-      cycle: patrol ? { ...brain(c, "paramite"), world: worldOf(c, { x, y }) } : null,
+      cycle: patrol ? paces : waits,
     }),
   ];
 });

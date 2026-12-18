@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { resolveEffects, resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
 import { IDLE_ANIMS, WORK_ANIMS, anim, creature, segments, worker, world } from "./creatures.js";
+import { AE_GEOMETRY, AO_GEOMETRY } from "./fixtures.js";
 
 // dice that always roll zero: the shortest timer of every range, and a sad or
 // angry worker stands up at every break
@@ -504,6 +505,42 @@ test("brain: a paramite sounds its turn once, on the first update that finds the
     "Turn 54-60",
     "Idle 61-61",
   ]);
+});
+
+test("brain: a paramite pants on every update that finds its point in the camera as the update before left it, whatever its motion, by a call of the sequence's player for one play that lets one still playing be, and one with no brain where the rule found its point there", () => {
+  // the ticks a record calls on, a run of them as its two ends
+  const panted = (r, set, ticks) => {
+    const runs = [];
+    for (let T = 1; T <= ticks; T++)
+      for (const s of resolveSounds(r, set, T)?.shots ?? [])
+        if (s.tick === T && s.effect === "seq/PARAPANT") {
+          assert.deepEqual(s, { effect: "seq/PARAPANT", tick: T, repeat: 1, restart: 0 });
+          if (runs.at(-1)?.[1] === T - 1) runs.at(-1)[1] = T;
+          else runs.push([T, T]);
+        }
+    return runs.map(([from, to]) => (from === to ? `${from}` : `${from}-${to}`)).join(" ");
+  };
+  // one on patrol at a point of its world, handed its game's geometry
+  const placed = (game, x, y) => {
+    const r = paramite(game, 1, x);
+    const geo = game === "AO" ? AO_GEOMETRY : AE_GEOMETRY;
+    const w = { ...r.cycle.world, spawn: { x, y } };
+    return { ...r, cycle: { ...r.cycle, world: w, p: { geo } } };
+  };
+  // Oddysee's window lies from 256 to 624 across its cell and from 120 to 360 down it
+  assert.equal(panted(placed("AO", 483, 240), dice(7), 100), "1-100");
+  assert.equal(panted(placed("AO", 483, 119), dice(7), 100), "");
+  assert.equal(panted(placed("AO", 700, 240), dice(7), 100), "");
+  // one built two units past its window, which update 61, its turn's last, stands on its grid at 615
+  assert.equal(panted(placed("AO", 626, 240), dice(7), 100), "62-100");
+  assert.equal(panted(placed("AE", 1230, 0), dice(7), 100), "1-100");
+  assert.equal(panted(placed("AE", 1230, 241), dice(7), 100), "");
+  assert.equal(panted(paramite("AO", 1, 483), dice(7), 100), "", "one handed no geometry");
+  const waits = (game, seen) => ({ cycle: { kind: "panting", game, seen } });
+  for (const game of ["AO", "AE"]) {
+    assert.equal(panted(waits(game, true), dice(7), 100), "1-100");
+    assert.equal(panted(waits(game, false), dice(7), 100), "");
+  }
 });
 
 test("brain: a paramite is stood on its grid as it returns to its idle, from its turn and from its hiss, Oddysee's within the cell of the camera that built it", () => {

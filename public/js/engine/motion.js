@@ -529,6 +529,19 @@ ASKS.laser = ({ cycle }, set, T) => {
   return T % half === n + 1 ? SOUNDS.laser[cycle.game] : null;
 };
 
+// a Paramite with no brain pants as one with a brain does, on every update that finds its point in
+// the camera
+const panting = (game) => ({
+  game,
+  object: "Paramite",
+  routine: "seq",
+  effect: "seq/PARAPANT",
+  repeat: 1,
+  restart: 0,
+});
+SOUNDS.panting = { AO: panting("AO"), AE: panting("AE") };
+ASKS.panting = ({ cycle }) => (cycle.seen ? SOUNDS.panting[cycle.game] : null);
+
 // what a record sounds at a tick: what its brain, or with no brain its update,
 // asked the engine's player for on that tick and the two before it, with the
 // stops its brain made then of what it keeps, each dropped three ticks on so

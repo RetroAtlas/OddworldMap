@@ -14,6 +14,7 @@ import {
   switchGet,
   voiced,
 } from "./patrolkit.js";
+import { inCamera } from "./collide.js";
 import { emitSpark } from "./effects.js";
 
 // a sad or angry worker may stand up at a break, holding as the engine holds
@@ -135,7 +136,25 @@ const turn = (game, side = 40, half = false) => ({
   pitch: -520,
   ...(half && { half }),
 });
-SOUNDS.paramite = { AO: turn("AO"), AE: turn("AE"), "AE behind": turn("AE", 26, true) };
+// its panting, a sequence let be while it plays, and the stop its update makes of it
+const pant = (game) => ({
+  game,
+  object: "Paramite",
+  routine: "seq",
+  effect: "seq/PARAPANT",
+  repeat: 1,
+  restart: 0,
+});
+const rest = (game) => ({ game, object: "Paramite", routine: "seqstop", effect: "seq/PARAPANT" });
+SOUNDS.paramite = {
+  AO: turn("AO"),
+  AE: turn("AE"),
+  "AE behind": turn("AE", 26, true),
+  "AO pant": pant("AO"),
+  "AE pant": pant("AE"),
+  "AO rest": rest("AO"),
+  "AE rest": rest("AE"),
+};
 
 // a Paramite back at its idle is stood on its grid
 function paramiteIdle(st) {
@@ -365,8 +384,10 @@ Object.assign(BRAINS, {
     }
   },
   // a patrolling paramite with nobody about: a wait, then a turn, now and
-  // then a hiss drawn back
+  // then a hiss drawn back; its update pants first where its point lies in
+  // the camera
   paramite(st, now, rnd) {
+    if (st.p && inCamera(st.p.geo, st.x, st.y)) sound(st, null, SOUNDS.paramite[`${st.game} pant`]);
     switch (st.sub) {
       case 0:
         st.next = "Paramite_Idle";

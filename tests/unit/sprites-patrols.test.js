@@ -538,6 +538,53 @@ test("pinned patrols: an Oddysee Paramite, built where its record puts it, is st
   );
 });
 
+test("pinned patrols: a Paramite with no brain is told whether its point lies in the camera, 13 of Oddysee's 20 that wait to drop on a web and all 33 of Exoddus's, one on patrol is handed its game's geometry, and one Exoddus hides until it drops draws nothing from where it is built, twenty units up or a grid to a side", () => {
+  const paramites = (g) => allRecords(g).filter(({ t }) => t.name === "Paramite");
+  const told = (g) => {
+    const waits = paramites(g).filter(({ r }) => r.anim && r.cycle.kind === "panting");
+    return [waits.length, waits.filter(({ r }) => r.cycle.seen).length];
+  };
+  assert.deepEqual(
+    [told("AO"), told("AE")],
+    [
+      [20, 13],
+      [33, 33],
+    ],
+  );
+  for (const g of GAMES) {
+    const paces = paramites(g).filter(({ r }) => r.cycle.kind === "brain");
+    assert.ok(paces.length > 0 && paces.every(({ r }) => r.cycle.p.geo === data[g].geometry), g);
+  }
+  // Mudomo Vault's three, and the second with its entrance and its scale made up
+  const vault = data.AE.levels.find((l) => l.short === "PV");
+  const built = (id, x1, y1, fields = {}, at = {}) => {
+    const path = vault.paths.find((p) => p.id === id);
+    const t = path.tlvs.find((o) => o.name === "Paramite" && o.x1 === x1 && o.y1 === y1);
+    const made = { ...t, ...at, fields: { ...t.fields, ...fields } };
+    const [r, ...more] = spriteDraws(data.AE, vault, path, made, sheets.AE);
+    assert.deepEqual([more, r.anim, r.cycle.kind, r.cycle.free], [[], null, "panting", true]);
+    return [r.x, r.y, r.cycle.seen];
+  };
+  assert.deepEqual(built(5, 796, 260), [808, 240, true]);
+  assert.deepEqual(built(6, 950, 300), [962, 280, true]);
+  assert.deepEqual(built(7, 1325, 560), [1337, 540, true]);
+  assert.deepEqual(built(6, 950, 300, { entrance_type: 3 }), [937, 300, true]);
+  assert.deepEqual(built(6, 950, 300, { entrance_type: 4 }), [987, 300, true]);
+  assert.deepEqual(built(6, 950, 300, { entrance_type: 3, scale: 1 }), [951, 300, true]);
+  assert.deepEqual(built(6, 950, 300, { entrance_type: 4, scale: 1 }), [977, 300, true]);
+  // a grid is 25 units, and 13 at half scale: from these corners one a unit less lands elsewhere
+  assert.deepEqual(built(6, 950, 300, { entrance_type: 3 }, { x1: 962 }), [937, 300, true]);
+  assert.deepEqual(built(6, 950, 300, { entrance_type: 4, scale: 1 }, { x1: 946 }), [
+    977,
+    300,
+    true,
+  ]);
+  // one on patrol twenty units over its floor made hidden: its probe, from twenty units up, ends
+  // four under its record's corner, and finds the floor from a corner seventeen lower
+  assert.deepEqual(built(1, 1000, 440, { entrance_type: 2 }), [1012, 420, true]);
+  assert.deepEqual(built(1, 1000, 440, { entrance_type: 2 }, { y1: 457 }), [1012, 460, true]);
+});
+
 test("pinned patrols: a walker's world names the cell of the camera that builds it and how wide its path is", () => {
   const yards = recordAt("AO", "E1", 2, "Slig", 4625, 197).cycle.world;
   assert.deepEqual([yards.cam, yards.width], [4096, 6144]);
