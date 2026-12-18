@@ -276,6 +276,29 @@ test("soundmix: a motion detector's blip is heard on its own screen, at no volum
   );
 });
 
+test("soundmix: a waiting portal's coo is heard on its own screen at 35, on its second update and then as its timer runs out, each portal of a screen's in its own time, and one in the background of Exoddus's as one at half scale", () => {
+  const coos = (...of) => only("D", heardOn(...of));
+  // the Stock Yards' two of a screen and one in the background, then the Mines'
+  assert.equal(
+    coos(shipped("AO", "E1", 1), "E1P01C08", 125),
+    "2D84 2D86 32D86 40D84 59D86 68D84 85D86 98D84 113D86 125D84",
+  );
+  const yards = shipped("AO", "E1", 6);
+  assert.equal(coos(yards, "E1P06C04", 135), "2D30 32D30 68D30 98D30 135D30");
+  const mines = shipped("AE", "MI", 1);
+  assert.equal(
+    coos(mines, "MIP01C17", 143),
+    "2D55 2D56 30D56 36D55 64D55 67D56 101D55 107D56 141D55 143D56",
+  );
+  assert.equal(coos(mines, "MIP01C05", 127), "2D152 27D152 51D152 88D152 127D152");
+  const first = (way, name) =>
+    hear(way.frame(2), way.cam(name), newMemo()).heard.find((asked) => asked.effect === "Dove");
+  const said = { record: null, effect: "Dove", tick: 2, pitch: null, volume: 35 };
+  assert.deepEqual({ ...first(yards, "E1P06C04"), record: null }, said);
+  assert.deepEqual({ ...first(mines, "MIP01C17"), record: null }, said);
+  assert.deepEqual({ ...first(mines, "MIP01C05"), record: null }, { ...said, half: true });
+});
+
 test("soundmix: each screen of a path hears what ticks on it and nothing of another's", () => {
   // Free-Fire Zone IV Revisited: three detectors and a Zzz spawner on one screen, three and two
   // Mines on another, and a hint fly on a third

@@ -170,3 +170,86 @@ test("sounds: a motion detector with no speed asks for nothing, nor does a detec
   assert.equal(flare.anim, "MotionDetector_Flare");
   assert.equal(resolveSounds(flare, shipped.AO.set, 15), null);
 });
+
+// a set whose dice hold the bytes given from a place on, the rest none
+const rolls = (from, bytes) => {
+  const dice = new Array(256).fill(0);
+  bytes.forEach((byte, n) => (dice[(from + n) & 255] = byte));
+  return { anims: {}, dice };
+};
+
+test("sounds: a waiting portal coos on its second update and then as its timer runs out, set 24 updates on and a byte's remainder by seventeen each time, the bytes from its record's place in the dice, at 35 and no pitch, one of Exoddus's in the background as one at half scale", () => {
+  const portal = (game, seed, half = false) => ({
+    anim: null,
+    cycle: { kind: "coo", game, seed, half },
+  });
+  // remainders of 16, 0, 0, 5, 0 and 15 from place 250, round the table's end to 3 and 9
+  const set = rolls(250, [16, 17, 0, 5, 255, 100, 3, 9]);
+  const TICKS = [2, 42, 66, 90, 119, 143, 182, 209, 242];
+  const cooed = (r, ticks = 242) => {
+    const out = [];
+    for (let tick = 0; tick <= ticks; tick++)
+      for (const s of resolveSounds(r, set, tick).shots) if (s.tick === tick) out.push(s);
+    return out;
+  };
+  for (const game of ["AO", "AE"]) {
+    const asked = cooed(portal(game, 250));
+    assert.deepEqual(
+      asked.map((s) => s.tick),
+      TICKS,
+      game,
+    );
+    assert.deepEqual(asked[1], { effect: "Dove", tick: 42, volume: 35, pitch: null }, game);
+  }
+  assert.deepEqual(cooed(portal("AE", 250, true), 2), [
+    { effect: "Dove", tick: 2, volume: 35, pitch: null, half: true },
+  ]);
+  assert.deepEqual(cooed(portal("AO", 250, true), 2), [
+    { effect: "Dove", tick: 2, volume: 35, pitch: null },
+  ]);
+  // a tick asked behind one asked answers as it did, and a frame come late hears a coo two ticks on
+  const r = portal("AO", 250);
+  const late = (tick) => resolveSounds(r, set, tick).shots.map((s) => s.tick);
+  assert.deepEqual([late(150), late(44), late(45), late(1)], [[], [42], [], []]);
+  const other = resolveSounds(r, rolls(250, []), 26).shots.map((s) => s.tick);
+  assert.deepEqual(other, [26], "under other dice");
+  assert.deepEqual(
+    cooed(portal("AO", 3), 60).map((s) => s.tick),
+    [2, 26, 50],
+    "another place of the dice",
+  );
+});
+
+test("sounds: a portal's dove asks for its flock's cooing on every update from the one that builds it, the sequence for good under the game's flag, and a placed portal is its six doves and a record that draws nothing, which coos", () => {
+  for (const [g, short, id, place, half, ticks] of [
+    ["AO", "E1", 1, 84, false, [2, 40, 68, 98, 125]],
+    ["AO", "E1", 6, 30, true, [2, 32, 68, 98, 135]],
+    ["AE", "MI", 1, 55, false, [2, 36, 64, 101, 141]],
+    ["AE", "MI", 1, 152, true, [2, 27, 51, 88, 127]],
+  ]) {
+    const [portal, ...doves] = placed(g, short, id, place);
+    const where = `${g} ${short} P${id} #${place}`;
+    assert.deepEqual([portal.anim, doves.map((r) => r.anim)], [null, Array(6).fill("Dove_Flying")]);
+    assert.deepEqual(portal.cycle, { kind: "coo", game: g, seed: place, half }, where);
+    const asked = askings(g, portal, 143);
+    assert.deepEqual(
+      asked.map((s) => s.tick),
+      ticks,
+      where,
+    );
+    const said = { effect: "Dove", tick: 2, volume: 35, pitch: null };
+    assert.deepEqual(asked[0], g === "AE" && half ? { ...said, half: true } : said, where);
+    for (const dove of doves)
+      assert.deepEqual(
+        askings(g, dove, 3),
+        [1, 2, 3].map((tick) => ({
+          effect: "seq/PIGEONS",
+          tick,
+          repeat: 0,
+          restart: 1,
+          flagged: true,
+        })),
+        where,
+      );
+  }
+});

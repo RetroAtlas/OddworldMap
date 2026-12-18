@@ -4074,7 +4074,16 @@
     "F1SNDFX",
     "MLSNDFX"
    ],
-   "silent": [],
+   "silent": [
+    "D2ENDER",
+    "D2SNDFX",
+    "E1SNDFX",
+    "E2SNDFX",
+    "F2ENDER",
+    "F2SNDFX",
+    "RFENDER",
+    "RFSNDFX"
+   ],
    "recordings": [
     [
      "D1SNDFX",

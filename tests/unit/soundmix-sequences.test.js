@@ -677,3 +677,36 @@ test("soundmix: a screen's doves' cooing plays from the first tick their screen 
     assert.equal(laid(mix), `${FIRST} ~2 +3 ${AGAIN} +6 ~6`, none);
   }
 });
+
+test("soundmix: a waiting portal's doves' cooing plays from the first tick its screen is listened from, its notes the models' press of the flock's sequence, the six doves' calls starting it once; a tick after a screen with no dove is first listened from it is stopped and stays so, and a portal of a screen moved to starts it over there", () => {
+  // the sequence's voices alone, the portal's own coo left out
+  const cooed = ({ asked }) =>
+    laid({ asked: asked.filter(([, what, voice]) => what !== "play" || voice.kept) });
+  const FIRST = "+1 ~1'1 +2'1 ~2 +3";
+  for (const [game, short, id, bank, here, none, there] of [
+    ["AO", "L1", 2, "MLSNDFX", "L1P02C01", "L1P02C02"],
+    ["AO", "D1", 9, "D1SNDFX", "D1P09C07", "D1P09C06"],
+    ["AO", "F1", 9, "F1SNDFX", "F1P09C02", "F1P09C01"],
+    ["AE", "NE", 5, "NECRUM", "NEP05C10", "NEP05C01", "NEP05C12"],
+  ]) {
+    const press = pressOf(bank, game, "BirdPortal", "as-its-flock-coos").slice(0, 3);
+    const { mix, pass } = shipped("BirdPortal", "seq/PIGEONS", game, short, id, bank);
+    for (let tick = 1; tick <= 12; tick++) pass(tick, here);
+    assert.equal(cooed(mix), FIRST, here);
+    assert.deepEqual(
+      plays(mix)
+        .filter((voice) => voice.kept)
+        .map(({ buffer, left, right, wet }) => [buffer.file, left, right, wet]),
+      press.map(({ file, left, right, wet }) => [file, left, right, wet]),
+      here,
+    );
+    pass(13, none);
+    assert.equal(cooed(mix), `${FIRST} ~3 +4`, none);
+    for (let tick = 14; tick <= 40; tick++) pass(tick, none);
+    assert.equal(cooed(mix), `${FIRST} ~3 +4 ~4`, none);
+    if (!there) continue;
+    pass(41, there);
+    assert.equal(cooed(mix), `${FIRST} ~3 +4 ~4 +5`, there);
+    assert.equal(plays(mix).at(-1).buffer.file, press[0].file, there);
+  }
+});

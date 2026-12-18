@@ -45,11 +45,11 @@ SWARMS = (("E1", 1, 44, "E1SNDFX", 20), ("D7", 11, 113, "D2ENDER", 20))
 # an LCD screen: its game, level, path, place and camera, and the tick it is heard through
 SCREENS = (("AO", "R1", 15, 3, "R1P15C01", 60), ("AE", "MI", 1, 19, "MIP01C09", 100))
 # the sounds that can be heard
-HEARD = ("AirStream", "Bat1", "Bat2", "Chisel", "Clean1", "Clean2", "DrillCollision", "Empty#105", "Empty#106",
-         "GlukkonKillHim1", "GlukkonKillHim2", "GreenTick", "HintFly", "KillEffect", "LCDScreen", "Leaf", "MeatsawDown",
-         "MeatsawIdle", "MeatsawOffscreen", "MeatsawUp", "MenuNavigation", "ParticleBurst", "RedTick", "SlurgStop",
-         "WheelSqueak", "ZPop", "fleech/0", "fleech/11", "fleech/14", "fleech/15", "fleech/16", "fleech/3", "fleech/4",
-         "fleech/9",
+HEARD = ("AirStream", "Bat1", "Bat2", "Chisel", "Clean1", "Clean2", "Dove", "DrillCollision", "Empty#105",
+         "Empty#106", "GlukkonKillHim1", "GlukkonKillHim2", "GreenTick", "HintFly", "KillEffect", "LCDScreen", "Leaf",
+         "MeatsawDown", "MeatsawIdle", "MeatsawOffscreen", "MeatsawUp", "MenuNavigation", "ParticleBurst", "RedTick",
+         "SlurgStop", "WheelSqueak", "ZPop", "fleech/0", "fleech/11", "fleech/14", "fleech/15", "fleech/16",
+         "fleech/3", "fleech/4", "fleech/9",
          "glukspeak/5", "glukspeak/7", "glukstep/0", "move/2", "paramite/4", "scrab/0", "scrab/4", "scrab/6", "scrab/8",
          "seq/BATSQUEK", "seq/PANTING", "seq/PARAPANT", "seq/PIGEONS", "seq/SSCRATCH", "sligmove/1", "sligmove/10",
          "sligmove/11", "sligmove/2", "sligmove/4", "sligmove/5", "sligmove/6", "sligmove/7", "sligmove/9",
@@ -80,7 +80,8 @@ TICKED = (
     ("AE", "DrillCollision", "MINES", 50), ("AE", "DrillCollision", "BONEWERK", 50),
     ("AO", "AirStream", "RFSNDFX", 50), ("AE", "AirStream", "BONEWERK", 50), ("AE", "AirStream", "PARVAULT", 25),
     ("AE", "move/2", "SCRVAULT", 80), ("AE", "move/2", "SVENDER", 53),
-    ("AE", "WheelSqueak", "NECRUM", 10), ("AE", "WheelSqueak", "BREWERY", 10))
+    ("AE", "WheelSqueak", "NECRUM", 10), ("AE", "WheelSqueak", "BREWERY", 10),
+    ("AO", "Dove", "E1SNDFX", 35), ("AE", "Dove", "BARRACKS", 35))
 # an asking at two sides: its game, its sound, a bank, its sides, whether it is made for an object at half scale
 # and, where its routine changes its pitch, the pitch, a roll by its low end
 SIDED = (("AO", "sligmove/2", "RFSNDFX", (60, 60), False), ("AO", "sligmove/1", "E1SNDFX", (50, 50), False),
@@ -145,7 +146,8 @@ UNASKED = {("AO", "scrab/0"), ("AO", "scrab/4"), ("AO", "move/2"), ("AO", "sligs
 # askings of what ticks made for an object at half scale, and whether each game's call lowers them
 HALVED = ((("AE", "MenuNavigation", "BWENDER", 0), True), (("AE", "RedTick", "BAENDER", 35), True),
           (("AO", "MenuNavigation", "E2SNDFX", 0), True), (("AO", "RedTick", "RFSNDFX", 35), False),
-          (("AE", "Chisel", "MINES", 0), True), (("AE", "WheelSqueak", "BREWERY", 10), True))
+          (("AE", "Chisel", "MINES", 0), True), (("AE", "WheelSqueak", "BREWERY", 10), True),
+          (("AE", "Dove", "BARRACKS", 35), True))
 # a game, a bank and the sounds asked of it, none for those that can be heard
 FILES = (
     ("AO", "E1SNDFX", None), ("AO", "MLSNDFX", None), ("AO", "RFSNDFX", None), ("AE", "MINES", None),

@@ -212,6 +212,7 @@ const SOUNDING = {
     FallingItem: 21,
     MeatSaw: 19,
     Dove: 20,
+    BirdPortal: 80,
   },
   AE: {
     UXB: 62,
@@ -235,6 +236,7 @@ const SOUNDING = {
     FallingItem: 93,
     Drill: 181,
     Dove: 9,
+    BirdPortal: 127,
   },
 };
 
@@ -409,6 +411,8 @@ test("soundcalls: a shipped record's asking of a call handed its object's scale 
     "AE Greeter at 0.5": 6,
     "AE Glukkon at 1": 5,
     "AE Glukkon at 0.5": 1,
+    "AE BirdPortal at 1": 113,
+    "AE BirdPortal at 0.5": 14,
   });
 });
 

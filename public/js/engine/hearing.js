@@ -54,6 +54,7 @@ const TESTS = {
   Chisel: onItsScreen,
   Clean1: onItsScreen,
   Clean2: onItsScreen,
+  Dove: onItsScreen,
   DrillCollision: onItsScreen,
   "Empty#105": onItsScreen,
   "Empty#106": onItsScreen,

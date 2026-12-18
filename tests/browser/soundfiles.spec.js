@@ -31,9 +31,9 @@ const INDEX = "/sounds_ao.json",
   SQUEAK = "/sounds/ao/d7f697cb5a80.seq";
 // the bodies that bank plays of what the path's records ask for, in the order the path asks for
 // them: the sleeping Sligs' two snores and their Zs' pop, the scrubbers' two strokes, the Sligs'
-// step and turn, the Bats' call, the hum's, then the UXBs' and the Mines' ticks, the two the
-// squeak's notes key, and the Scrabs' step and howl and the motion detector's blip of the level's
-// sixth path, which the path asks for besides
+// step and turn, the Bats' call, the hum's, then the UXBs' and the Mines' ticks, the portals' coo,
+// the two the squeak's notes key, and the Scrabs' step and howl and the motion detector's blip of
+// the level's sixth path, which the path asks for besides
 const SLEEPS = [
     "/sounds/ao/d8c303adc159.vb",
     "/sounds/ao/75128317266f.vb",
@@ -43,8 +43,9 @@ const SLEEPS = [
   STEPS = ["/sounds/ao/e316226b5ae8.vb", "/sounds/ao/2ddd2323c62e.vb"],
   CALL = "/sounds/ao/346c7aed69aa.vb",
   TICKS = ["/sounds/ao/98d040cbc914.vb", "/sounds/ao/c26623e8284f.vb"],
+  COO = "/sounds/ao/8e0773e51058.vb",
   NOTES = ["/sounds/ao/5c287a9a625e.vb", "/sounds/ao/1aea1d2b3812.vb"];
-const BODIES = [...SLEEPS, ...STROKES, ...STEPS, CALL, BODY, ...TICKS, ...NOTES],
+const BODIES = [...SLEEPS, ...STROKES, ...STEPS, CALL, BODY, ...TICKS, COO, ...NOTES],
   CRIES = ["/sounds/ao/26b73cf99a36.vb", "/sounds/ao/e86d0498dadd.vb"],
   BLIP = "/sounds/ao/53dadcc3cf51.vb";
 // a Monsaic Lines hint fly, whose level's bank plays the other body, and the cooing of its path's doves
@@ -73,6 +74,7 @@ const EXODDUS_INDEX = "/sounds_ae.json",
   RED_TICK = "/sounds/ae/2af77889bef7.vb",
   CAMPS_STROKES = ["/sounds/ae/3bb4b43bf0f9.vb", "/sounds/ae/8fe6a1510192.vb"],
   CAMPS_LINES = ["/sounds/ae/6eac13be32b6.vb", "/sounds/ae/c739a80a5ec8.vb"],
+  CAMPS_COO = "/sounds/ae/abc7219bd36a.vb",
   EXODDUS_SLEEPS = [
     "/sounds/ae/298ccf385403.vb",
     "/sounds/ae/d352169d86a8.vb",
@@ -250,6 +252,7 @@ test("a path that carries a section asks for its level's ender's bank's file and
       ...CAMPS_STROKES,
       ...CAMPS_LINES,
       GREEN_TICK,
+      CAMPS_COO,
     ]);
 });
 
@@ -322,7 +325,7 @@ test("a sound whose tone the map cannot play has none of its bodies asked for, a
   await ticksOn(page, 5);
   await expect
     .poll(() => asked.filter((f) => f.endsWith(".vb")), POLL)
-    .toEqual([...SLEEPS, ...STROKES, ...STEPS, CALL, ...TICKS, ...NOTES]);
+    .toEqual([...SLEEPS, ...STROKES, ...STEPS, CALL, ...TICKS, COO, ...NOTES]);
   await page.click("#settingsBtn");
   await expect(why(page)).toBeHidden();
 });

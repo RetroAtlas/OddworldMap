@@ -311,7 +311,11 @@ export const LET_GO = {
 // the calls of an object a record's object builds and carries with it, each by the types that carry
 // it, which are taken to make them
 export const CARRIED = {
-  AE: { "2b89eab36686@1496": ["Greeter"] }, // its own motion detector: Greeter.cpp:81
+  AO: { "2558b36b7a0a@88": ["BirdPortal"] }, // its six doves: BirdPortal.cpp:313
+  AE: {
+    "2b89eab36686@1496": ["Greeter"], // its own motion detector: Greeter.cpp:81
+    "31dbeed3fbab@84": ["BirdPortal"], // its six doves: BirdPortal.cpp:1117
+  },
 };
 const letGo = (s, row) =>
   LET_GO[s.game]?.includes(`${row.function}@${row.at}`) &&

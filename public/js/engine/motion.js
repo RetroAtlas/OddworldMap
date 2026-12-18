@@ -563,6 +563,29 @@ const hush = (game) => ({
 SOUNDS.flock = { AO: cooing("AO"), AE: cooing("AE"), "AO hush": hush("AO"), "AE hush": hush("AE") };
 ASKS.flock = ({ cycle }) => (cycle.seen ? SOUNDS.flock[cycle.game] : null);
 
+// a portal's dove asks so too as it circles, in the camera or out of it
+SOUNDS.orbit = {
+  AO: { ...cooing("AO"), object: "BirdPortal" },
+  AE: { ...cooing("AE"), object: "BirdPortal" },
+};
+ASKS.orbit = ({ cycle }) => SOUNDS.orbit[cycle.game];
+
+// a waiting portal coos on its second update and then as its timer runs out, set a roll on each time
+const coo = (game) => plain(game, "BirdPortal", "Dove", 35);
+SOUNDS.coo = { AO: coo("AO"), AE: coo("AE"), "AE behind": { ...coo("AE"), half: true } };
+const COOS = new WeakMap();
+ASKS.coo = ({ cycle }, set, T) => {
+  let held = COOS.get(cycle);
+  if (held?.dice !== set.dice)
+    COOS.set(cycle, (held = { dice: set.dice, ticks: new Set([2]), last: 2, rolls: 0 }));
+  for (; held.last < T; held.rolls++) {
+    held.last += 24 + (set.dice[(cycle.seed + held.rolls) & 255] % 17);
+    held.ticks.add(held.last);
+  }
+  if (!held.ticks.has(T)) return null;
+  return SOUNDS.coo[cycle.game === "AE" && cycle.half ? "AE behind" : cycle.game];
+};
+
 // what a record sounds at a tick: what its brain, or with no brain its update,
 // asked the engine's player for on that tick and the two before it, with the
 // stops its brain made then of what it keeps, each dropped three ticks on so

@@ -3,6 +3,12 @@
   {
    "date": "2026-12-18",
    "tag": "new",
+   "title": "A bird portal's doves coo",
+   "detail": "With \"Sound effects\" on in Settings, the doves that circle a waiting bird portal now coo in both games, a soft coo every second or so, each portal in its own time. Those in the background of Exoddus are quieter, as in the game. In the levels whose sounds hold a flock's cooing, Oddysee's Monsaic Lines, Paramonia and Scrabania and Exoddus's Necrum, a portal's doves start that cooing too, as doves on the ground do, and a bird portal's card now lists it."
+  },
+  {
+   "date": "2026-12-18",
+   "tag": "new",
    "title": "Doves coo",
    "detail": "With \"Sound effects\" on in Settings, a screen with doves on the ground now coos, in Oddysee's Monsaic Lines, Paramonia and Scrabania and in Exoddus's Necrum, the levels whose sounds hold the cooing. A flock's cooing of about eighteen seconds goes round for as long as you stay, one for the whole screen however many doves it has, as in the game. Moving to another screen stops it, and a screen with doves of its own starts it from the beginning."
   },

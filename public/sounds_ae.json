@@ -5111,7 +5111,20 @@
    "in": [
     "NECRUM"
    ],
-   "silent": [],
+   "silent": [
+    "BAENDER",
+    "BARRACKS",
+    "BONEWERK",
+    "BRENDER",
+    "BREWERY",
+    "BWENDER",
+    "FEECO",
+    "FEENDER",
+    "MINES",
+    "PARVAULT",
+    "SCRVAULT",
+    "SVENDER"
+   ],
    "recordings": [
     [
      "NECRUM"

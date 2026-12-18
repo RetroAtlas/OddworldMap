@@ -183,7 +183,8 @@ both("BirdPortal", (c) => {
   const py = hit.y - 55 * s;
   const rgb = ae ? [127, 127, 127] : AO_YARDS_TINT(c, [30, 30, 30], [105, 105, 105]);
   const abe = f.portal_type === 0 ? { width: 30, dir: -1 } : null;
-  const out = [];
+  const coos = { kind: "coo", game: c.game, seed: c.index & 255, half: c.half };
+  const out = [draw(c, null, px, py + 30 * s, { cycle: coos })];
   for (let i = 0; i < 6; i++)
     out.push(
       draw(c, "Dove_Flying", px, py + 30 * s, {
@@ -191,6 +192,7 @@ both("BirdPortal", (c) => {
         rgb,
         cycle: {
           kind: "orbit",
+          game: c.game,
           cx: px,
           cy: py + 30 * s + c.yOff,
           phase: 42 * i,
