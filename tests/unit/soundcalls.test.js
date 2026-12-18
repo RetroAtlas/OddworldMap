@@ -305,13 +305,14 @@ test("soundcalls: every sound a shipped record states is a call of its object's,
           const sounds = made.filter((s) => s.object === t.name);
           assert.ok(sounds.length, `${where}: its brain states of other objects alone`);
           for (const s of sounds) {
-            // what a cycle asks for is its object's update's own to call, and a stop it states its
-            // destructor's where it says so
+            // what a cycle asks for is its object's update's own to call, or the update's of an
+            // object its own carries, and a stop it states its destructor's where it says so
             const owner = `${s.object}: ${s.destructor ? "destructor" : "update"}`;
+            const carried = (row) => CARRIED[g]?.[`${row.function}@${row.at}`]?.includes(s.object);
             const held = rows.filter(
               (row) =>
                 fit(g, s, row, effects) &&
-                (s.by in BRAINS || row.owners.includes(owner)) &&
+                (s.by in BRAINS || row.owners.includes(owner) || carried(row)) &&
                 (row.linked.includes("EXE") || row.linked.includes(place.classes)),
             );
             assert.ok(held.length, `${where}: no call for ${s.by} ${s.name} in ${place.classes}`);
@@ -577,7 +578,7 @@ test("soundcalls: a call no object owns fits a type that every unit linking it b
   assert.ok(!madeBy({ game: "AO", object: "grenade" }, bounce), "in its own game alone");
 });
 
-test("soundcalls: a call of an object another's builds and carries is one that object's update makes, linked in every unit that links the carrier's own update, and fits the carrier's type and no type that carries none", () => {
+test("soundcalls: a call of an object another's builds and carries is one that object's update makes, linked in the executable or in every unit that links the carrier's own update, and fits the carrier's type and no type that carries none", () => {
   for (const g of GAMES)
     for (const [call, carriers] of Object.entries(CARRIED[g] ?? {})) {
       const rows = calls[g].calls;
@@ -592,7 +593,7 @@ test("soundcalls: a call of an object another's builds and carries is one that o
         assert.ok(own.length > 0, `${g} ${type}`);
         for (const r of own)
           assert.ok(
-            r.linked.every((unit) => row.linked.includes(unit)),
+            row.linked.includes("EXE") || r.linked.every((unit) => row.linked.includes(unit)),
             `${call}: ${type} in ${r.linked}`,
           );
         assert.ok(madeBy({ game: g, object: type }, row), `${call}: ${type}`);

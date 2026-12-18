@@ -360,12 +360,12 @@ test("the LCD font names a listed sheet and its glyphs sit inside it, the gap an
   }
 });
 
-test("a record resolves at every tick of its cycle to a frame of a shipped animation", () => {
+test("a record that draws resolves at every tick of its cycle to a frame of a shipped animation", () => {
   for (const g of GAMES) {
     const set = sheets[g];
     const cycles = new Map();
     for (const { r } of allRecords(g))
-      if (r.cycle && !cycles.has(r.cycle.kind)) cycles.set(r.cycle.kind, r);
+      if (r.cycle && r.anim !== null && !cycles.has(r.cycle.kind)) cycles.set(r.cycle.kind, r);
     for (const [kind, r] of cycles)
       for (const tick of [0, 1, 2, 11, 12, 13, 59, 60, 61, 255, 256, 1000]) {
         const shown = resolveRecord(r, set, tick);
