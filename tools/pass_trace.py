@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Write what a pass of the map's sound hears and starts, off the models: the
-runs tests/unit/soundmix.test.js, tests/unit/soundmix-screens.test.js and
+runs tests/unit/soundmix.test.js, tests/unit/soundmix-objects.test.js and
 tests/unit/soundmix-pass.test.js hold the viewer's pass to.
 
     python3 tools/pass_trace.py --fixture tests/fixtures/pass-runs.json
