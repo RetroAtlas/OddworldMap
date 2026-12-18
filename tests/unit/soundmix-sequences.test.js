@@ -13,7 +13,7 @@ import {
   soundPass,
 } from "../../public/js/chrome/soundmix.js";
 import { SOUNDS as STATED } from "../../public/js/engine/brains.js";
-import { resetScene } from "../../public/js/engine/motion.js";
+import { resetScene, resolveSounds } from "../../public/js/engine/motion.js";
 import { BRAINS, sound } from "../../public/js/engine/patrolkit.js";
 import { worldCam } from "../../public/js/model/model.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
@@ -259,10 +259,9 @@ test("soundmix: a path of Bats asks for the squeak's file and, behind its call's
 });
 
 // the models' press of the squeak in a bank, each voice with the blanks it is keyed on and off at
-const pressOf = (bank) => {
+const pressOf = (bank, game = "AO", type = "Bat", id = "as-it-squeaks") => {
   const [, , , , , , voices] = PRESSED.find(
-    ([game, type, id, banks]) =>
-      game === "AO" && type === "Bat" && id === "as-it-squeaks" && banks.includes(bank),
+    (row) => row[0] === game && row[1] === type && row[2] === id && row[3].includes(bank),
   );
   return voices.map(([file, , adsr1, adsr2, off, , left, right, wet, ...timed]) => {
     const start = timed.length > 1 ? timed[0] : 0;
@@ -549,25 +548,26 @@ test("soundmix: the stop an object of the game makes as it is destroyed is made 
   );
 });
 
-// a shipped path's Paramites as the rules draw them, each with its screen, heard on a mixer from a
-// screen at a time through the path's own bank, every body as long as the one made up
-function paramites(game, short, id, bank) {
+// a shipped path's records of a type as the rules draw them, each with its screen, heard on a mixer
+// from a screen at a time through the path's own bank, a sequence's bytes in and every body as long
+// as the one made up
+function shipped(type, word, game, short, id, bank) {
   const lg = game.toLowerCase();
   const [held, index, set] = ["map_data", "sounds", "sprites"].map((f) => pub(`${f}_${lg}.json`));
   const lvl = held.levels.find((l) => l.short === short);
   const on = lvl.paths.find((p) => p.id === id);
   const [layout] = pitches(held.geometry);
   const records = on.tlvs
-    .filter((t) => t.name === "Paramite")
+    .filter((t) => t.name === type)
     .flatMap((t) => spriteDraws(held, lvl, on, t, set))
     .map((r) => [r, worldCam(Math.trunc(r.x), Math.trunc(r.y), on, held.geometry)]);
-  const { file } = index.sounds["seq/PARAPANT"];
+  const { file } = index.sounds[word];
   const scene = {
     path: on,
     layout,
     sounds: index,
     bank: pub(index.banks[bank]),
-    buffers: { get: () => BODY },
+    buffers: { get: (file) => ({ ...BODY, file }) },
     sequences: new Map([[file, raw(file)]]),
   };
   const mix = mixer(),
@@ -597,7 +597,7 @@ test("soundmix: a screen's Paramites' panting plays while their screen is listen
     ["AE", "PV", 1, "PARVAULT", "PVP01C16", "PVP01C01"],
     ["AE", "PV", 6, "PARVAULT", "PVP06C08", "PVP06C06"],
   ]) {
-    const { mix, pass } = paramites(game, short, id, bank);
+    const { mix, pass } = shipped("Paramite", "seq/PARAPANT", game, short, id, bank);
     for (let tick = 1; tick <= 20; tick++) pass(tick, here);
     assert.equal(panted(mix), FIRST, here);
     for (let tick = 21; tick <= 60; tick++) pass(tick, none);
@@ -606,5 +606,74 @@ test("soundmix: a screen's Paramites' panting plays while their screen is listen
     assert.equal(panted(mix), `${FIRST} ~7 ${AGAIN}`, here);
     pass(71, none);
     assert.equal(panted(mix), `${FIRST} ~7 ${AGAIN} ~12`, none);
+  }
+});
+
+test("sound: a dove in its camera asks for its flock's cooing on every update, the sequence for good under the game's flag, and one out of it for nothing, the camera's window to its last unit; every shipped dove stands in its own", () => {
+  for (const [game, count] of [
+    ["AO", 20],
+    ["AE", 9],
+  ]) {
+    const asked = (seen, tick) =>
+      resolveSounds({ cycle: { kind: "flock", game, seen } }, null, tick).shots;
+    const coo = (tick) => ({ effect: "seq/PIGEONS", tick, repeat: 0, restart: 1, flagged: true });
+    assert.deepEqual(asked(true, 1), [coo(1)]);
+    assert.deepEqual(asked(true, 9), [coo(7), coo(8), coo(9)]);
+    assert.deepEqual(asked(false, 9), []);
+    const [held, set] = ["map_data", "sprites"].map((f) => pub(`${f}_${game.toLowerCase()}.json`));
+    const doves = held.levels.flatMap((lvl) =>
+      lvl.paths.flatMap((on) => on.tlvs.filter((o) => o.name === "Dove").map((o) => [lvl, on, o])),
+    );
+    const cycles = (lvl, on, o) => spriteDraws(held, lvl, on, o, set).map((r) => r.cycle);
+    assert.deepEqual(
+      doves.flatMap((dove) => cycles(...dove)),
+      Array(count).fill({ kind: "flock", game, seen: true }),
+    );
+    const [lvl, on, dove] = doves[0];
+    const { worldW, worldH, winX, winY, visW, visH } = held.geometry;
+    const edge = Math.floor(dove.x1 / worldW) * worldW + winX + visW;
+    const foot = Math.floor(dove.y1 / worldH) * worldH + winY + visH;
+    const at = (x, y = dove.y1) => cycles(lvl, on, { ...dove, x1: x, x2: x, y1: y, y2: y })[0].seen;
+    assert.deepEqual([at(edge), at(edge + 1)], [true, false]);
+    // a dove's point is ten units under its record's
+    assert.deepEqual([at(dove.x1, foot - 10), at(dove.x1, foot - 9)], [true, false]);
+  }
+});
+
+test("soundmix: a screen's doves' cooing plays from the first tick their screen is listened from, its notes the models' press of the flock's sequence, and on while it is; a tick after another screen is first listened from it is stopped, its voice let fall, a flock of that screen's starting it over there and then, and a screen with no dove leaving it stopped", () => {
+  const FIRST = "+0 ~0'1 +1'1 ~1 +2";
+  const AGAIN = "~3 +4 ~4'1 +5'1 ~5";
+  for (const [game, short, id, bank, here, there, none] of [
+    ["AO", "L1", 1, "MLSNDFX", "L1P01C03", "L1P01C04", "L1P01C01"],
+    ["AO", "D1", 1, "D1SNDFX", "D1P01C05", "D1P01C04", "D1P01C03"],
+    ["AO", "F1", 1, "F1SNDFX", "F1P01C01", "F1P01C02", "F1P01C04"],
+    ["AE", "NE", 2, "NECRUM", "NEP02C05", "NEP02C04", "NEP02C10"],
+  ]) {
+    const press = pressOf(bank, game, "Dove", "as-its-flock-coos").slice(0, 4);
+    assert.deepEqual(
+      press.map(({ on, off }) => [on, off]),
+      [
+        [0, 7],
+        [7, 10],
+        [14, 22],
+        [22, 41],
+      ],
+    );
+    const { mix, pass } = shipped("Dove", "seq/PIGEONS", game, short, id, bank);
+    for (let tick = 1; tick <= 12; tick++) pass(tick, here);
+    assert.equal(laid(mix), FIRST, here);
+    pass(13, there);
+    assert.equal(laid(mix), `${FIRST} ~2 +3`, there);
+    assert.deepEqual(
+      plays(mix).map(({ buffer, left, right, wet }) => [buffer.file, left, right, wet]),
+      press.map(({ file, left, right, wet }) => [file, left, right, wet]),
+    );
+    for (let tick = 14; tick <= 20; tick++) pass(tick, there);
+    assert.equal(laid(mix), `${FIRST} ~2 +3 ${AGAIN}`, there);
+    assert.equal(plays(mix)[4].buffer.file, press[0].file);
+    pass(21, none);
+    assert.equal(laid(mix), `${FIRST} ~2 +3 ${AGAIN} +6`, none);
+    for (let tick = 22; tick <= 60; tick++) pass(tick, none);
+    assert.equal(laid(mix), `${FIRST} ~2 +3 ${AGAIN} +6 ~6`, none);
   }
 });

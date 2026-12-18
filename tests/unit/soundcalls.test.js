@@ -211,6 +211,7 @@ const SOUNDING = {
     WellExpress: 33,
     FallingItem: 21,
     MeatSaw: 19,
+    Dove: 20,
   },
   AE: {
     UXB: 62,
@@ -233,6 +234,7 @@ const SOUNDING = {
     WellExpress: 122,
     FallingItem: 93,
     Drill: 181,
+    Dove: 9,
   },
 };
 

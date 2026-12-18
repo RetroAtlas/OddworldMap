@@ -646,8 +646,8 @@ test("soundmix: a Bat's squeak is heard on its own screen on the update of its f
     for (let tick = 1; tick <= ticks; tick++)
       for (const { effect, tick: at, repeat, restart } of hear(way.frame(tick), way.cam(name), memo)
         .heard)
-        if (repeat !== undefined) {
-          assert.deepEqual([effect, repeat, restart], ["seq/BATSQUEK", 1, 1]);
+        if (effect === "seq/BATSQUEK") {
+          assert.deepEqual([repeat, restart], [1, 1]);
           out.push(at);
         }
     return out.join(" ");

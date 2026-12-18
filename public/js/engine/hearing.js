@@ -26,6 +26,7 @@ const TESTS = {
   "seq/BATSQUEK": onItsScreen,
   "seq/PANTING": onItsScreen,
   "seq/PARAPANT": onItsScreen,
+  "seq/PIGEONS": onItsScreen,
   "seq/SSCRATCH": onItsScreen,
   "sligmove/1": onItsScreen,
   "sligmove/2": onItsScreen,

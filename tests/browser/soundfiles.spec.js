@@ -47,10 +47,23 @@ const SLEEPS = [
 const BODIES = [...SLEEPS, ...STROKES, ...STEPS, CALL, BODY, ...TICKS, ...NOTES],
   CRIES = ["/sounds/ao/26b73cf99a36.vb", "/sounds/ao/e86d0498dadd.vb"],
   BLIP = "/sounds/ao/53dadcc3cf51.vb";
-// a Monsaic Lines hint fly, whose level's bank plays the other body
+// a Monsaic Lines hint fly, whose level's bank plays the other body, and the cooing of its path's doves
 const OTHER = { game: "AO", level: "L1", path: 5, x1: 2478, y1: 722 };
 const OTHER_BANK = bankFile("ao", "MLSNDFX"),
-  OTHER_BODY = "/sounds/ao/70dce2fd71b6.vb";
+  OTHER_BODY = "/sounds/ao/70dce2fd71b6.vb",
+  COOING = "/sounds/ao/c7b24d034ac7.seq",
+  COOS = [
+    "/sounds/ao/3b07e6bc6393.vb",
+    "/sounds/ao/8627010fc720.vb",
+    "/sounds/ao/10c0aa090c07.vb",
+    "/sounds/ao/9fbe4dad7aa7.vb",
+    "/sounds/ao/fb360a9093df.vb",
+    "/sounds/ao/2688508321f9.vb",
+    "/sounds/ao/567dbe746694.vb",
+    "/sounds/ao/8adcb8b478db.vb",
+    "/sounds/ao/6646c7fb16ce.vb",
+    "/sounds/ao/e0d8bee4e85f.vb",
+  ];
 // a path of the Barracks' ender's
 const ENDER = { game: "AE", level: "BA", path: 11 };
 const EXODDUS_INDEX = "/sounds_ae.json",
@@ -155,11 +168,22 @@ test("with the setting on, a path asks once for its game's index, its bank's fil
   await page.evaluate((o) => {
     location.hash = `#AO/${o.level}/${o.path}/${o.x1}/${o.y1}/1.00`;
   }, OTHER);
-  await expect.poll(() => asked, POLL).toContain(OTHER_BODY);
+  await expect.poll(() => asked, POLL).toContain(COOS.at(-1));
   await page.goBack();
   await settle(page, HINT);
   await ticksOn(page, 5);
-  expect(asked).toEqual([INDEX, BANK, SQUEAK, ...BODIES, ...CRIES, BLIP, OTHER_BANK, OTHER_BODY]);
+  expect(asked).toEqual([
+    INDEX,
+    BANK,
+    SQUEAK,
+    ...BODIES,
+    ...CRIES,
+    BLIP,
+    OTHER_BANK,
+    COOING,
+    OTHER_BODY,
+    ...COOS,
+  ]);
   expect(errors).toEqual([]);
 });
 

@@ -1,4 +1,4 @@
-import { raycastDiag, raycastDown } from "../engine/collide.js";
+import { inCamera, raycastDiag, raycastDown } from "../engine/collide.js";
 import {
   FLOOR,
   FLOOR_WALLS,
@@ -129,7 +129,8 @@ both("Dove", (c) => {
   const ae = c.game === "AE";
   const [x, y] = f.pixel_perfect === 1 ? [t.x1, t.y1 + 10] : [mid(t), midY(t) + 10];
   const rgb = ae ? [127, 127, 127] : AO_YARDS_TINT(c, [30, 30, 30], [105, 105, 105]);
-  return [draw(c, "Dove_Idle", x, y, { semi: false, rgb })];
+  const cycle = { kind: "flock", game: c.game, seen: inCamera(c.geo, x, y) };
+  return [draw(c, "Dove_Idle", x, y, { semi: false, rgb, cycle })];
 });
 
 rule("AE", "MineCar", (c) => {

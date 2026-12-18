@@ -2938,6 +2938,7 @@
      "id": "as-its-flock-coos",
      "label": "Its flock coos",
      "group": "Doves",
+     "map": true,
      "calls": [
       {
        "call": "2558b36b7a0a@88",
@@ -19257,6 +19258,7 @@
      "id": "as-its-flock-coos",
      "label": "Its flock coos",
      "group": "Cooing",
+     "map": true,
      "calls": [
       {
        "call": "31dbeed3fbab@84",

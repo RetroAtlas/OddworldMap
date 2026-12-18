@@ -542,6 +542,27 @@ const panting = (game) => ({
 SOUNDS.panting = { AO: panting("AO"), AE: panting("AE") };
 ASKS.panting = ({ cycle }) => (cycle.seen ? SOUNDS.panting[cycle.game] : null);
 
+// a dove in its camera asks for its flock's cooing on every update, a call its game makes for good
+// while its flag for the flock's is clear, and stops as the dove is destroyed
+const cooing = (game) => ({
+  game,
+  object: "Dove",
+  routine: "seq",
+  effect: "seq/PIGEONS",
+  repeat: 0,
+  restart: 1,
+  flagged: true,
+});
+const hush = (game) => ({
+  game,
+  object: "Dove",
+  routine: "seqstop",
+  effect: "seq/PIGEONS",
+  destructor: true,
+});
+SOUNDS.flock = { AO: cooing("AO"), AE: cooing("AE"), "AO hush": hush("AO"), "AE hush": hush("AE") };
+ASKS.flock = ({ cycle }) => (cycle.seen ? SOUNDS.flock[cycle.game] : null);
+
 // what a record sounds at a tick: what its brain, or with no brain its update,
 // asked the engine's player for on that tick and the two before it, with the
 // stops its brain made then of what it keeps, each dropped three ticks on so
