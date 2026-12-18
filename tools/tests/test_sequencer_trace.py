@@ -25,7 +25,7 @@ CALLS = [[0, "key_on", 0, 48, 100, 64], [7, "key_off", 0, 48], [14, "key_on", 0,
 class Runs(unittest.TestCase):
     def test_a_run_is_the_opens_timing_its_volumes_and_every_call_by_its_blank_with_their_digest(self):
         self.assertEqual(sequencer_trace.run("AO", TWO), {
-            "bpm": 120, "step": 160, "left": 127, "right": 127, "blanks": 30, "calls": CALLS,
+            "bpm": 120, "step": 160, "left": 127, "right": 127, "blanks": 30, "plays": 29, "calls": CALLS,
             "digest": hashlib.sha1(json.dumps(CALLS, separators=(",", ":")).encode()).hexdigest()})
         self.assertEqual(sequencer_trace.digest(CALLS), "a98ed5d78e72b0fd88db603ccdc1938b8052a6b1")
 
@@ -42,6 +42,15 @@ class Runs(unittest.TestCase):
                                                                          [12, "key_on", 0, 48, 100, 64]]))
         self.assertEqual({key: sequencer_trace.run("AO", TWO, limit=5)[key] for key in ("blanks", "calls")},
                          {"blanks": 5, "calls": CALLS[:1]})
+
+    def test_a_run_counts_how_often_the_test_says_it_plays_after_each_thing_done_later_and_each_blank(self):
+        def plays(*args, **said):
+            return sequencer_trace.run("AO", TWO, *args, **said)["plays"]
+        self.assertEqual(plays(), 29, "not in the blank its last play ends in")
+        self.assertEqual(plays(0, later=((9, "stop", None),)), 9, "nor from a stop's call on")
+        self.assertEqual(plays(later=((9, "stop", None), (12, "play", 1))), 39, "and again from a play's")
+        self.assertEqual(plays(later=((9, "stop", None), (9, "play", 1))), 39, "a stop and a play in one blank")
+        self.assertEqual(plays(later=((9, "play", 1),)), 30, "a play while it plays")
 
     def test_a_run_holds_its_fields_stood_by_hand_and_says_what_the_model_refuses(self):
         muted = sequencer_trace.run("AO", TWO, hand=(("mute", 1),))

@@ -238,3 +238,6 @@ export function tick(seq) {
 
 // whether a sequence stands still, neither playing nor stopping
 export const still = (seq) => !seq.flags;
+
+// the library's test that a sequence plays, which a stop's call ends a blank ahead of its standing still
+export const playing = (seq) => !!(seq.flags & PLAYING);

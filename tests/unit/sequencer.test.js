@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import {
   open,
   play,
+  playing,
   still,
   stop,
   tick,
@@ -26,7 +27,8 @@ const bytes = (hex) => Uint8Array.from(hex.match(/../g), (pair) => parseInt(pair
 // a sequence's run, as the trace runs one: opened, given its two volumes, played, the fields of its
 // record stood by hand, and stepped until it stands still with nothing more to be done to it or its
 // limit has passed, each of `later`, a blank and a stop or a play with its count, done before that
-// blank's tick; or the port's words for what it refuses
+// blank's tick, the test that it plays asked after each of them and after each blank's tick; or the
+// port's words for what it refuses
 function run(game, body, { repeat, left, right, rate, hand, later, limit }) {
   try {
     const seq = open(body, game, rate);
@@ -36,13 +38,17 @@ function run(game, body, { repeat, left, right, rate, hand, later, limit }) {
       if (value === undefined) seq[field] = at;
       else seq[field][at] = value;
     const calls = [];
-    let blanks = limit;
+    let blanks = limit,
+      plays = 0;
     for (let blank = 0; blank < limit; blank++) {
-      for (const [at, what, count] of later)
-        if (at === blank && what === "stop")
-          calls.push(...stop(seq).map((call) => [blank, ...call]));
-        else if (at === blank) play(seq, count);
+      for (const [at, what, count] of later) {
+        if (at !== blank) continue;
+        if (what === "stop") calls.push(...stop(seq).map((call) => [blank, ...call]));
+        else play(seq, count);
+        plays += playing(seq);
+      }
       calls.push(...tick(seq).map((call) => [blank, ...call]));
+      plays += playing(seq);
       if (still(seq) && later.every(([at]) => at <= blank)) {
         blanks = blank + 1;
         break;
@@ -54,6 +60,7 @@ function run(game, body, { repeat, left, right, rate, hand, later, limit }) {
       left: seq.left,
       right: seq.right,
       blanks,
+      plays,
       calls: calls.length,
       digest: digest(calls),
     };

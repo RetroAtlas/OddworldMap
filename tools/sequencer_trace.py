@@ -33,18 +33,19 @@ under kind none, and its bank is the caller's, which the calls leave out.
 
 Prints JSON. A run is the beats a minute and a blank's step its open sets
 (`bpm`, `step`), the two volumes its play is left with (`left`, `right`), the
-blank it stood still at (`blanks`), its `calls`, each the
-blank it is made at, what it asks of the library's voices and what it hands
-them: a note keyed on its program, note, velocity and pan (`key_on`), a note
-keyed off its program and note (`key_off`), a bend its program and value
-(`bend`), a change of a program's volume its program, value and pan
-(`volume`), and every voice of the sequence keyed off nothing (`off`); and the
-`digest`, the SHA-1 of the calls as compact JSON. A run the model refuses is
-what it says (`refused`). Of every sequence the census names, a run is its
-`blanks`, how many `calls` and their `digest`. A run by hand carries what it is
-for, the plan it is run under, what is done to it later each a blank and a
-stop or a play with its count, and the refusal its chunk says the model is
-to make of it (`refusal`).
+blank it stood still at (`blanks`), how often the library's test answered
+that it plays, asked after each thing done to it later and after each blank's
+tick (`plays`), its `calls`, each the blank it is made at, what it asks of the
+library's voices and what it hands them: a note keyed on its program, note,
+velocity and pan (`key_on`), a note keyed off its program and note (`key_off`),
+a bend its program and value (`bend`), a change of a program's volume its
+program, value and pan (`volume`), and every voice of the sequence keyed off
+nothing (`off`); and the `digest`, the SHA-1 of the calls as compact JSON. A
+run the model refuses is what it says (`refused`). Of every sequence the census
+names, a run is its `blanks`, how many `calls` and their `digest`. A run by
+hand carries what it is for, the plan it is run under, what is done to it later
+each a blank and a stop or a play with its count, and the refusal its chunk
+says the model is to make of it (`refusal`).
 """
 import argparse
 import hashlib
@@ -90,7 +91,8 @@ def run(game, body, repeat=1, left=127, right=127, rate=sequencer.RATE, later=()
     channel, with its number, and stepped until it stands still with nothing
     more to be done to it or `limit` blanks have passed, each of `later`, a
     blank and the library's stop or a play with its count, done before that
-    blank's tick"""
+    blank's tick, the library's test that it plays asked after each of them
+    and after each blank's tick"""
     try:
         seq = sequencer.Sequence(game, body, rate=rate)
         seq.volumes(left, right)
@@ -101,20 +103,24 @@ def run(game, body, repeat=1, left=127, right=127, rate=sequencer.RATE, later=()
             else:
                 setattr(seq, field, value)
         out, blanks = {"bpm": seq.bpm, "step": seq.step, "left": seq.left, "right": seq.right}, limit
-        calls = []
+        calls, plays = [], 0
         for tick in range(limit):
             for at, what, count in later:
-                if at == tick and what == "stop":
+                if at != tick:
+                    continue
+                if what == "stop":
                     calls += [[tick, call[0], *call[3:]] for call in seq.stop()]
-                elif at == tick:
+                else:
                     seq.play(count)
+                plays += seq.playing
             calls += [[tick, call[0], *call[3:]] for call in seq.tick()]
+            plays += seq.playing
             if not seq.flags and all(at <= tick for at, _what, _count in later):
                 blanks = tick + 1
                 break
     except sequencer.Refused as e:
         return {"refused": str(e)}
-    return {**out, "blanks": blanks, "calls": calls, "digest": digest(calls)}
+    return {**out, "blanks": blanks, "plays": plays, "calls": calls, "digest": digest(calls)}
 
 
 def digest(calls):
