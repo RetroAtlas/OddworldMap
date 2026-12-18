@@ -90,13 +90,17 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
         where,
       );
       // a call of the player of a sequence at its table's volume says nothing else but that a flag
-      // guards it, and a stop of one the sequence alone
+      // guards it, and a stop of one the sequence alone, or that a destructor makes it
       if (["seq", "seqstop"].includes(routine)) {
         const said = ["game", "object", "routine", "effect"];
         const plays = routine === "seq";
-        const { flagged, ...told } = s;
+        const { flagged, destructor, ...told } = s;
         assert.deepEqual(Object.keys(told), plays ? [...said, "repeat", "restart"] : said, where);
-        assert.ok(flagged === undefined || (plays && flagged === true), where);
+        assert.deepEqual(
+          [plays ? destructor : flagged, [undefined, true].includes(plays ? flagged : destructor)],
+          [undefined, true],
+          where,
+        );
         const id = soundId(effect);
         assert.ok(id?.kind === "seq" && id.name in calls[game].sequences, where);
         const called = (o) => o.object === object && o.effect === effect && o.repeat !== undefined;
@@ -590,10 +594,17 @@ test("soundcalls: a call of an object another's builds and carries is one that o
     }
 });
 
-test("soundcalls: a stop of a sequence fits a row of the game's stop of that sequence that its object owns, and no row of its player's", () => {
+test("soundcalls: a stop of a sequence fits a row of the game's stop of that sequence that its object owns, a destructor's where it says so and no destructor's where it does not, and no row of its player's", () => {
   const row = { owners: ["Paramite: update"], routine: "seqstop", sequence: "PARAPANT" };
   const s = { game: "AO", object: "Paramite", routine: "seqstop", effect: "seq/PARAPANT" };
   assert.ok(fits(s, row, {}));
+  const dying = { ...row, owners: ["Paramite: destructor"] };
+  assert.ok(fits({ ...s, destructor: true }, dying, {}));
+  assert.ok(!fits(s, dying, {}), "a destructor's stop no statement says is one");
+  assert.ok(
+    !fits({ ...s, destructor: true }, row, {}),
+    "an update's stop said to be a destructor's",
+  );
   assert.ok(!fits({ ...s, effect: "seq/PANTING" }, row, {}), "another sequence");
   assert.ok(!fits({ ...s, object: "Slog" }, row, {}), "another object's");
   assert.ok(!fits(s, { ...row, routine: "seq", repeat: 1, restart: 0 }, {}), "the player's call");

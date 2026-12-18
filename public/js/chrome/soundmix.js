@@ -360,13 +360,15 @@ export function reverbOf(sounds, bank, share = REVERB_GAIN) {
 const EFFECTS = "effects"; // the bus the objects' sounds play on
 
 // the effects' voices as the passes keep them: the index they are voiced by, the tick passed
-// through, the screen last listened from, how many places have been given, and by its place each
+// through, the screen last listened from and the sequences that played as the one before it was
+// left, for a tick, how many places have been given, and by its place each
 // voice started and neither cut nor played out since, one of an asking kept with its name, its
 // asking's tick, the tick it started on and its envelope's words
 const keep = (sounds, tick, cell) => ({
   sounds,
   tick,
   cell,
+  dying: [],
   places: 0,
   held: new Map(),
   playing: new Map(),
@@ -383,11 +385,11 @@ function letFall(bus, place, voice, now, at) {
 
 const LATE = 3; // the ticks a pass still sounds a sequence's notes of, an asking's own reach
 
-// the sequences a game's objects state a stop of
-const stopped = (game) =>
+// the sequences a game's objects state a stop of, an update's or one made as they are destroyed
+const stopped = (game, destructor = false) =>
   Object.values(SOUNDS)
     .flatMap((held) => Object.values(held))
-    .filter((s) => s.game === game && s.routine === "seqstop")
+    .filter((s) => s.game === game && s.routine === "seqstop" && !!s.destructor === destructor)
     .map((s) => s.effect);
 
 // what a blank's calls of a sequence ask of the map's voices: each key-off, then each tone keyed on
@@ -411,10 +413,11 @@ function blanked(word, { seq, record }, calls, sounds, bank) {
 }
 
 // the sequences a pass keeps, stepped the blanks of the ticks since the last, the calls it heard
-// made ahead of its own tick's, one under a flag where its sequence does not play, and where the
-// listener has moved to a screen that calls for none of one its objects state a stop of, the
-// stop: how many voices it started
-function sequenced(mix, kept, calls, scene, ticks, when, moved) {
+// made ahead of its own tick's, one under a flag where its sequence does not play, and the stops
+// its objects state: ahead of the calls, the one an object makes as it is destroyed, of what
+// played as the listener moved a tick before, and as it moves to a screen that calls for none of
+// a sequence, the one an update makes; how many voices it started
+function sequenced(mix, kept, calls, scene, ticks, when, moved, dying) {
   const { sounds, bank, buffers } = scene;
   const bus = mix.bus(EFFECTS);
   let started = 0;
@@ -447,6 +450,16 @@ function sequenced(mix, kept, calls, scene, ticks, when, moved) {
   };
   for (let back = ticks - 1; back > 0; back--)
     for (let n = 0; n < BLANKS; n++) blank(0, back < LATE);
+  const going = (word) => {
+    const held = kept.playing.get(word);
+    return held && playing(held.seq) ? held : null;
+  };
+  const halt = (word) => {
+    const held = going(word);
+    if (held) lay(word, held, stop(held.seq), 0);
+  };
+  for (const word of dying) halt(word);
+  if (moved) kept.dying = stopped(sounds.game, true).filter(going);
   // the game's player: a sequence still playing started over or let be, at its table's volume
   for (const { record, effect, repeat, restart, flagged } of calls) {
     const entry = sounds.sounds[effect];
@@ -465,11 +478,8 @@ function sequenced(mix, kept, calls, scene, ticks, when, moved) {
     play(held.seq, repeat);
   }
   // the game's stop, which an object out of the camera in view makes where none in it calls
-  for (const word of moved ? stopped(sounds.game) : []) {
-    const held = kept.playing.get(word);
-    if (held && playing(held.seq) && !calls.some(({ effect }) => effect === word))
-      lay(word, held, stop(held.seq), 0);
-  }
+  for (const word of moved ? stopped(sounds.game) : [])
+    if (!calls.some(({ effect }) => effect === word)) halt(word);
   if (ticks > 0) for (let n = 0; n < BLANKS; n++) blank(n, true);
   return started;
 }
@@ -496,9 +506,11 @@ export function soundPass(mix, memo, scene, when = 0) {
   const kept = memo.kept;
   const ticks = tick - kept.tick;
   kept.tick = tick;
-  // a listener is told moved on the first tick heard from its new screen
+  // a listener is told moved on the first tick heard from its new screen, and what died as it
+  // left the last is destroyed on the next
   const moved = ticks > 0 && cell !== kept.cell;
-  if (ticks > 0) kept.cell = cell;
+  const dying = ticks > 0 ? kept.dying : [];
+  if (ticks > 0) [kept.cell, kept.dying] = [cell, []];
   // one reverb a level, as the game's loader clears its own at every change of level
   const through = scene.reverb ? reverbOf(sounds, bankOf(sounds, scene.lvl, path)) : null;
   const sent = through && `${through.key}/${scene.lvl.short}`;
@@ -536,7 +548,7 @@ export function soundPass(mix, memo, scene, when = 0) {
       letFall(bus, place, voice, tick, at);
     }
   const calls = heard.filter(({ repeat }) => repeat !== undefined);
-  started += sequenced(mix, kept, calls, scene, ticks, when, moved);
+  started += sequenced(mix, kept, calls, scene, ticks, when, moved, dying);
   return { listener: cam, gain, heard: heard.length, started };
 }
 

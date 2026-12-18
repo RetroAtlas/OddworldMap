@@ -125,9 +125,10 @@ const over = ({ cell }, on = path, layout = PACKED) => ({
 const FAR = path.cams.find((cam) => cam !== CAM);
 const AWAY = { view: over(FAR) };
 // the statement of a stop of the sequence the word stands for, stated while a case runs
-const stopping = (run, game = "AO") => {
+const stopping = (run, game = "AO", more = {}) => {
   try {
-    STATED.caller = { stop: { game, object: "Caller", routine: "seqstop", effect: WORD } };
+    const stop = { game, object: "Caller", routine: "seqstop", effect: WORD, ...more };
+    STATED.caller = { stop };
     return run();
   } finally {
     delete STATED.caller;
@@ -143,6 +144,19 @@ const left = (from, last, scene = AWAY, record = caller({ 2: [call(0)] })) => {
 const flagged = (repeat = 1) => ({ ...call(1, repeat), flagged: true });
 const each = (from, last, made = flagged(0)) =>
   Object.fromEntries(Array.from({ length: last - from + 1 }, (_, n) => [from + n, [made]]));
+// what is laid after the passes of each tick from 7 to 9 over a record that calls so for good, the
+// listener moved at 7, a tick passed twice, each tick's scene given or one for the three
+const moving = (scene, records = [], calls = each(2, 9)) => {
+  const { mix, memo, record } = through(6, { record: caller(calls) });
+  const told = [];
+  for (let tick = 7; tick <= 9; tick++) {
+    const at = Array.isArray(scene) ? scene[tick - 7] : scene;
+    passAt(mix, memo, tick, [record, ...records], at);
+    if (tick === 7) passAt(mix, memo, tick, [record, ...records], at);
+    told.push(laid(mix));
+  }
+  return told;
+};
 
 // a chunk made up of events a blank apart, or none where a delta is none
 const bytes = (hex) => Uint8Array.from(hex.match(/../g), (pair) => parseInt(pair, 16));
@@ -491,6 +505,48 @@ test("soundmix: a sequence stopped as its listener moved plays again from its st
     return [untold, laid(mix)];
   });
   assert.deepEqual(waited, ["+0 ~0 +1'1", SQUEAKED]);
+});
+
+test("soundmix: the stop an object of the game makes as it is destroyed is made on the tick after the first heard from a screen the listener has moved to, or from none, of a sequence that played as it moved, ahead of that tick's calls and whatever the screen calls for, so that a call under a flag heard there starts the sequence over, where an update's stop lets it play on", () => {
+  const dying = (run) => stopping(run, "AO", { destructor: true });
+  const [ON, OFF] = ["+0 ~0 +1'1", "+0 ~0 +1'1 ~1"];
+  assert.deepEqual(
+    dying(() => moving(AWAY)),
+    [ON, OFF, OFF],
+  );
+  assert.deepEqual(
+    dying(() => moving({ view: { ...VIEW, z: 0.01 } })),
+    [ON, OFF, OFF],
+  );
+  assert.deepEqual(
+    stopping(() => moving(AWAY)),
+    [OFF, OFF, OFF],
+  );
+  assert.deepEqual(moving(AWAY), [ON, `${ON} ~1'1 +2'1`, `${ON} ~1'1 +2'1`]);
+  const there = [[caller(each(2, 9)), FAR]];
+  assert.deepEqual(
+    dying(() => moving(AWAY, there)),
+    [ON, `${OFF} +2`, `${OFF} +2`],
+  );
+  assert.deepEqual(
+    stopping(() => moving(AWAY, there)),
+    [ON, `${ON} ~1'1 +2'1`, `${ON} ~1'1 +2'1`],
+  );
+  assert.deepEqual(
+    stopping(() => moving(AWAY, there), "AE", { destructor: true })[2],
+    `${ON} ~1'1 +2'1`,
+  );
+  const first = caller({ 1: [call(0)] });
+  assert.equal(laid(dying(() => through(24, { record: first })).mix), SQUEAKED);
+  // a listener back a tick on, and one come to a screen that starts the sequence as it comes
+  assert.deepEqual(
+    dying(() => moving([AWAY, {}, {}])),
+    [ON, `${OFF} +2`, `${OFF} +2`],
+  );
+  assert.deepEqual(
+    dying(() => moving(AWAY, [[caller(each(7, 9)), FAR]], {})),
+    ["+0", "+0", "+0 ~0"],
+  );
 });
 
 // a shipped path's Paramites as the rules draw them, each with its screen, heard on a mixer from a

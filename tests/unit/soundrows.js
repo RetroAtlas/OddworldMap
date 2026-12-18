@@ -613,7 +613,11 @@ export function fits(s, given, effects, untold = false) {
   if (["seq", "seqsides"].includes(s.routine))
     return row.routine === s.routine && sequenced(s, row, untold);
   if (s.routine === "seqstop")
-    return row.routine === "seqstop" && oneOf(row.sequence).includes(soundId(s.effect)?.name);
+    return (
+      row.routine === "seqstop" &&
+      oneOf(row.sequence).includes(soundId(s.effect)?.name) &&
+      !!s.destructor === row.owners.some((owner) => owner.endsWith(": destructor"))
+    );
   if (s.routine === "note") return row.routine === "note" && noted(s, row, untold);
   if (["mono", "stereo"].includes(s.routine))
     return row.routine === s.routine && played(s, row, effects, untold);
