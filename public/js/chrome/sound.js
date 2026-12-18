@@ -24,32 +24,38 @@ const banks = new Map(); // a bank's file to what the map plays of it: null whil
 const fetched = new Map(); // a body's file to the promise of its bytes, a failed one forgotten
 const bodies = new Map(); // a body's file to its buffer: null while coming, false once failed
 const landing = new Map(); // a body's file to the promise of its buffer
+const chunks = new Map(); // a sequence's file to its bytes: null while coming, false once failed
 let wired = null; // whether the page's context holds the reverb's worklet: undefined while it is asked
 
 const wanted = () => getSettings().sound && !embedded;
 
 // the bank the standing path sounds through, its file, none where nothing its records state keys
-// there, and the bodies it plays there of what they state, by an index
+// there, the sequences they state there and the bodies it plays there of what they state, by an index
 let stood = {
   sounds: null,
   path: null,
   types: null,
   held: null,
+  landed: 0,
   bank: null,
   file: null,
+  sequences: [],
   files: [],
 };
 function standing(sounds) {
   if (stood.sounds !== sounds || stood.path !== state.path) {
     const bank = bankOf(sounds, state.lvl, state.path);
     const types = new Set(state.path.tlvs.map((t) => t.name));
-    stood = { sounds, path: state.path, types, held: null, bank, files: [] };
-    stood.file = asking(sounds, state.data.id, bank, types).file;
+    const { file, sequences } = asking(sounds, state.data.id, bank, types);
+    const path = state.path;
+    stood = { sounds, path, types, held: null, landed: 0, bank, file, sequences, files: [] };
   }
   const held = stood.file ? (banks.get(stood.file) ?? null) : null;
-  if (held !== stood.held) {
-    const { files } = asking(sounds, state.data.id, stood.bank, stood.types, held || null);
-    stood = { ...stood, held, files };
+  const landed = stood.sequences.filter((file) => chunks.get(file)).length;
+  if (held !== stood.held || landed !== stood.landed) {
+    const { id } = state.data;
+    const { files } = asking(sounds, id, stood.bank, stood.types, held || null, chunks);
+    stood = { ...stood, held, landed, files };
   }
   return stood;
 }
@@ -66,6 +72,7 @@ function page() {
       sounds === false ||
       (!!sounds &&
         (standing(sounds).held === false ||
+          standing(sounds).sequences.some((file) => chunks.get(file) === false) ||
           standing(sounds).files.some((file) => bodies.get(file) === false))),
     outdated: soundsOutdated(G.id),
     graph: state.graph,
@@ -112,6 +119,7 @@ function pass() {
     sounds,
     bank: held,
     buffers: bodies,
+    sequences: chunks,
     reverb: reverb(),
   });
 }
@@ -138,6 +146,7 @@ function ask() {
       sync();
     });
   }
+  for (const each of standing(sounds).sequences) chunk(each);
   for (const each of standing(sounds).files) body(each);
 }
 
@@ -192,6 +201,23 @@ export function network(context, { registers, start, volumes, main }) {
   }
 }
 
+// a file gone missing has the index asked for again, for the file a newer one names
+function missing() {
+  const game = state.data.id;
+  if (indexes[game]) refreshSounds(indexes[game]).then((latest) => adopt(game, latest));
+}
+
+// a sequence's bytes asked for once a visit, the bodies its notes key asked for as they land
+function chunk(file) {
+  if (chunks.has(file)) return;
+  chunks.set(file, null);
+  bytesFor(file).then((bytes) => {
+    chunks.set(file, bytes || false);
+    if (!bytes) missing();
+    sync();
+  });
+}
+
 // a body asked for once a visit, drawn onto its grid as it lands
 function body(file) {
   if (!landing.has(file)) {
@@ -204,9 +230,7 @@ function body(file) {
         /* bytes that are no body */
       }
       bodies.set(file, drawn);
-      const game = state.data.id;
-      if (!bytes && indexes[game])
-        refreshSounds(indexes[game]).then((latest) => adopt(game, latest));
+      if (!bytes) missing();
       say();
       return drawn;
     });
@@ -224,6 +248,7 @@ function retry() {
   for (const id of Object.keys(indexes)) if (indexes[id] === false) delete indexes[id];
   for (const [file, held] of banks) if (held === false) banks.delete(file);
   for (const [file, held] of bodies) if (held === false) forget(file);
+  for (const [file, held] of chunks) if (held === false) chunks.delete(file);
   if (wired === false) wired = null;
   sync();
 }

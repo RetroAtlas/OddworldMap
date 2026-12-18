@@ -429,10 +429,8 @@ test("soundmix: what records of a game's types ask for is what the brains and cy
 
 test("soundmix: a path asks for its bank's file only where a sound its records state keys there, and once it is in for the bodies it plays of those sounds", () => {
   const zone = new Set(["HintFly", "UXB", "Door"]);
-  assert.deepEqual(asking(SOUNDS, "AO", "E1SNDFX", zone), {
-    file: SOUNDS.banks.E1SNDFX,
-    files: [],
-  });
+  const none = { sequences: [], files: [] };
+  assert.deepEqual(asking(SOUNDS, "AO", "E1SNDFX", zone), { file: SOUNDS.banks.E1SNDFX, ...none });
   assert.deepEqual(asking(SOUNDS, "AO", "E1SNDFX", zone, BANKS.AO.E1SNDFX).files, [
     LONG,
     GREEN,
@@ -443,11 +441,12 @@ test("soundmix: a path asks for its bank's file only where a sound its records s
     ["E1SNDFX", new Set()],
     ["RFSNDFX", new Set(["HintFly"])],
   ])
-    assert.deepEqual(asking(SOUNDS, "AO", bank, types, BANKS.AO[bank]), { file: null, files: [] });
+    assert.deepEqual(asking(SOUNDS, "AO", bank, types, BANKS.AO[bank]), { file: null, ...none });
   // a path an edit gives a UXB asks for its bank's file and the ticks' bodies
   const edited = new Set(["Door", "UXB"]);
   assert.deepEqual(asking(SOUNDS, "AO", "E1SNDFX", edited, BANKS.AO.E1SNDFX), {
     file: SOUNDS.banks.E1SNDFX,
+    sequences: [],
     files: [GREEN, RED],
   });
 });

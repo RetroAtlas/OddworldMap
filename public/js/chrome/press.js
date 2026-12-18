@@ -4,16 +4,7 @@
 import { PREVIEW_GAIN } from "../config.js";
 import { randomRange, sideOf, sidesFrom, sound } from "../engine/patrolkit.js";
 import { open, play, stop, still, tick, volumes } from "../engine/sequencer.js";
-import {
-  LONGEST,
-  QUIET,
-  heard,
-  keyOff,
-  lasting,
-  newEnvelope,
-  run,
-  silentFrom,
-} from "../engine/spu.js";
+import { QUIET, heard, keyOff, lasting, newEnvelope, run, silentFrom } from "../engine/spu.js";
 import {
   EFFECT,
   allot,
@@ -33,7 +24,7 @@ import {
 } from "../engine/voice.js";
 import { effectsOf } from "../model/soundcards.js";
 import { SLICE } from "../ui/audio.js";
-import { BLANK, BLANKS, reverbOf, voices } from "./soundmix.js";
+import { BLANK, BLANKS, CHANNEL, MINUTE, noteFiles, reverbOf, voices } from "./soundmix.js";
 
 // what a press asks of a card's calls, each as a brain stating it asks, on dice of the press's own,
 // the pitch their object is made with rolled before all else where one rises from it:
@@ -94,8 +85,6 @@ export function pressed(calls, rnd) {
 }
 
 const KIND = 0; // the kind a press's sequence keys its voices under, its slot's and its track's
-const CHANNEL = 127; // a channel's volume, which no sequence the emit carries changes
-const MINUTE = LONGEST / BLANK; // the blanks a press follows a sequence through, the minute a voice is followed for
 
 // a voice of a sequence's level at a frame of its own, its envelope run on to it and keyed off at its
 // own frame, none from its body's end
@@ -351,15 +340,7 @@ function sequenceFiles({ sounds, bank, calls }) {
 // the bodies a press keys in its bank, by the bank's file, each once: those its sequences' notes key
 // over their laps, then those of its calls' rows
 function bodyFilesOf({ sounds, bank, calls }, sequences) {
-  const files = new Set();
-  for (const [body, laps] of sequences) {
-    const seq = open(body, sounds.game);
-    play(seq, laps);
-    for (let at = 0; !still(seq) && at <= laps * MINUTE; at++)
-      for (const [call, program, note] of tick(seq))
-        if (call === "key_on")
-          for (const { file } of tones({ program, note }, bank)) files.add(file);
-  }
+  const files = new Set(sequences.flatMap(([body, laps]) => noteFiles(sounds, bank, body, laps)));
   for (const call of calls.filter(({ repeat }) => repeat === undefined))
     for (const effect of effectsOf(call))
       if (sounds.sounds[effect]?.in?.includes(bank.bank))

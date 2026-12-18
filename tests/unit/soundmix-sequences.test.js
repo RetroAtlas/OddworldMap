@@ -1,0 +1,388 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import {
+  asking,
+  fall,
+  listener,
+  newMemo,
+  noteFiles,
+  quietPass,
+  rise,
+  soundPass,
+} from "../../public/js/chrome/soundmix.js";
+import { SOUNDS as STATED } from "../../public/js/engine/brains.js";
+import { resetScene } from "../../public/js/engine/motion.js";
+import { BRAINS, sound } from "../../public/js/engine/patrolkit.js";
+import { creature } from "./creatures.js";
+import { pitches } from "./fixtures.js";
+
+// the sequences a pass plays, held on a mixer that keeps what is asked of it
+
+const pub = (f) => JSON.parse(readFileSync(new URL(`../../public/${f}`, import.meta.url), "utf8"));
+const raw = (f) => new Uint8Array(readFileSync(new URL(`../../public/${f}`, import.meta.url)));
+const data = pub("map_data_ao.json");
+const SOUNDS = pub("sounds_ao.json");
+const [PACKED] = pitches(data.geometry);
+// the models' press of every card's sound, a file tools/press_trace.py writes
+const { pressed: PRESSED } = JSON.parse(
+  readFileSync(new URL("../fixtures/press-runs.json", import.meta.url), "utf8"),
+);
+
+// the Bat's squeak, a sequence the index carries in five banks, and its bytes
+const SQUEAK = SOUNDS.sounds["seq/BATSQUEK"];
+const CHUNK = raw(SQUEAK.file);
+// a word a listener hears, which an index made up carries a sequence under
+const WORD = "HintFly";
+const indexed = (entry) => ({ ...SOUNDS, sounds: { ...SOUNDS.sounds, [WORD]: entry } });
+const INDEX = indexed(SQUEAK);
+const BANKS = Object.fromEntries(SQUEAK.in.map((bank) => [bank, pub(SOUNDS.banks[bank])]));
+const BANK = BANKS.D1SNDFX;
+const [SHORT, LONG] = ["sounds/ao/5c287a9a625e.vb", "sounds/ao/1aea1d2b3812.vb"];
+const call = (restart, repeat = 1) => ({ effect: WORD, repeat, restart });
+BRAINS.caller = (st, now, rnd) => {
+  for (const stated of st.p[st.tick] ?? []) sound(st, rnd, stated);
+};
+const caller = (calls) => creature(null, "caller", calls);
+
+const BLANK = 735; // the frames the SPU gives from one blank to the next
+const LAST = 200; // the blanks a body made up lasts at a pitch of 0x1000
+const GRID = 4; // the frames of a grid to a sample, the rate a voice at that pitch plays it at
+const BODY = { length: BLANK * GRID * LAST };
+const BUFFERS = new Map([SHORT, LONG].map((file) => [file, BODY]));
+const NOW = 7; // the mixer's clock as a pass reads it
+const mixer = () => {
+  const asked = [];
+  const bus = (name) => ({
+    cut: (...args) => asked.push([name, "cut", ...args]),
+    level() {},
+    main() {},
+    send() {},
+    play: (voice) => asked.push([name, "play", voice]),
+    release: (...args) => asked.push([name, "release", ...args]),
+  });
+  return { asked, bus, context: { currentTime: NOW } };
+};
+const path = data.levels.find((l) => l.short === "E1").paths.find((p) => p.id === 1);
+const VIEW = { x: 0, y: 0, w: 640, h: 480, z: 1 };
+const CAM = listener(VIEW, path, PACKED);
+// a pass at a tick over records on one screen of the Stock Yards' first path, the view on it
+const passAt = (mix, memo, tick, records, more = {}, when = 0) =>
+  soundPass(
+    mix,
+    memo,
+    {
+      stepped: new Map(
+        records.map((record) => [
+          record,
+          { set: { anims: {}, dice: [] }, tick, patrolAt: tick, cam: CAM },
+        ]),
+      ),
+      view: VIEW,
+      path,
+      layout: PACKED,
+      sounds: INDEX,
+      bank: BANK,
+      buffers: BUFFERS,
+      sequences: new Map([[SQUEAK.file, CHUNK]]),
+      ...more,
+    },
+    when,
+  );
+// what was asked of the mixer: +3 a voice in place 3, ~3 it let fall, -3 it cut, '1 a blank on
+const laid = (mix, when = 0) =>
+  mix.asked
+    .map(([, what, of, , at]) => {
+      const [sign, place, time] =
+        what === "play"
+          ? ["+", of.key, of.when]
+          : what === "release"
+            ? ["~", of, at ?? 0]
+            : ["-", of ?? "all", 0];
+      const after = time ? Math.round((time - (when || NOW)) * 60) : 0;
+      return `${sign}${place}${after ? `'${after}` : ""}`;
+    })
+    .join(" ");
+const plays = (mix) => mix.asked.filter(([, what]) => what === "play").map(([, , voice]) => voice);
+// the passes of the ticks from one through another over a record that calls for the squeak at tick 2
+const through = (last, more, from = 1, mix = mixer(), memo = newMemo()) => {
+  if (from === 1) resetScene();
+  const record = more?.record ?? caller({ 2: [call(1)] });
+  for (let tick = from; tick <= last; tick++) passAt(mix, memo, tick, [record], more?.scene);
+  return { mix, memo, record };
+};
+
+// a chunk made up of events a blank apart, or none where a delta is none
+const bytes = (hex) => Uint8Array.from(hex.match(/../g), (pair) => parseInt(pair, 16));
+const chunk = (events) => bytes(`534551700000000101e007a1200402${events.replace(/ /g, "")}`);
+// a chord, a note of it keyed off, a note on and off in one blank, one keyed off unkeyed, a program
+const CHORD = chunk(
+  "00 903064 00 3264 00 913064 10 903000 10 903064 00 3000 10 3400 00 c001 10 ff2f00",
+);
+// three notes and the key-off of one in one blank, then a note in the blank the sequence ends in
+const BURST = chunk("00 903064 00 3264 00 913064 00 903000 10 903064 00 ff2f00");
+const toned = (file, centre) => ({ ...BANK.tones[BANK.keys["14/36"][0]], file, centre });
+// a bank made up that keys the chord's notes, the one its second lap alone keys and one never keyed
+const MADE = {
+  bank: "MADE",
+  tones: [toned("a", 48), toned("b", 50), toned("c", 48), toned("d", 50), toned("e", 52)],
+  keys: { "0/48": [0], "0/50": [1], "1/48": [2], "1/50": [3], "0/52": [4] },
+};
+const CHORDED = {
+  ...indexed({ file: "made.seq", volume: 55, in: ["MADE"] }),
+  banks: { ...SOUNDS.banks, MADE: "made.json" },
+};
+const chorded = {
+  sounds: CHORDED,
+  bank: MADE,
+  buffers: new Map(["a", "b", "c", "d", "e"].map((file) => [file, BODY])),
+  sequences: new Map([["made.seq", CHORD]]),
+};
+
+test("soundmix: the bodies a sequence's notes key in a bank are each tone's its notes key there, each once, over the laps it plays, and none in a bank that keys none of them", () => {
+  for (const [bank, file] of Object.entries(BANKS))
+    for (const laps of [1, 2]) assert.equal(noteFiles(SOUNDS, file, CHUNK, laps).length, 2, bank);
+  assert.deepEqual(noteFiles(SOUNDS, BANK, CHUNK, 1), [SHORT, LONG]);
+  assert.deepEqual(noteFiles(SOUNDS, { ...BANK, keys: {} }, CHUNK, 1), []);
+  const one = { ...BANK, keys: { "14/37": BANK.keys["14/37"] } };
+  assert.deepEqual(noteFiles(SOUNDS, one, CHUNK, 1), [LONG]);
+  assert.deepEqual(noteFiles(SOUNDS, MADE, CHORD, 1), ["a", "b", "c"]);
+  assert.deepEqual(noteFiles(SOUNDS, MADE, CHORD, 2), ["a", "b", "c", "d"]);
+});
+
+test("soundmix: a path asks for the file of a sequence its records state where its bank carries it, and once its bytes and the bank's file are in for the bodies its notes key, over one lap of a sequence it plays once and two of any other", () => {
+  const says = (...calls) =>
+    Object.fromEntries(
+      calls.map((made, n) => [n, { game: "AO", object: "Caller", routine: "seq", ...made }]),
+    );
+  const types = new Set(["Caller"]);
+  try {
+    STATED.caller = says(call(1));
+    const file = SOUNDS.banks.D1SNDFX;
+    const chunks = new Map([[SQUEAK.file, CHUNK]]);
+    const ask = (...held) => asking(INDEX, "AO", "D1SNDFX", types, ...held);
+    assert.deepEqual(ask(), { file, sequences: [SQUEAK.file], files: [] });
+    assert.deepEqual(ask(BANK).files, []);
+    assert.deepEqual(ask(BANK, new Map([[SQUEAK.file, false]])).files, []);
+    assert.deepEqual(ask(null, chunks).files, []);
+    assert.deepEqual(ask(BANK, chunks), { file, sequences: [SQUEAK.file], files: [SHORT, LONG] });
+    const none = { file: null, sequences: [], files: [] };
+    assert.deepEqual(asking(INDEX, "AO", "RFSNDFX", types, BANK, chunks), none);
+    assert.deepEqual(asking(INDEX, "AO", "D1SNDFX", new Set(["Door"]), BANK, chunks), none);
+    const ticking = asking(INDEX, "AO", "RFSNDFX", new Set(["Caller", "UXB"]), BANK, chunks);
+    assert.deepEqual([ticking.file, ticking.sequences], [SOUNDS.banks.RFSNDFX, []]);
+    for (const [stated, files] of [
+      [says(call(1)), ["a", "b", "c"]],
+      [says(call(1, 2)), ["a", "b", "c", "d"]],
+      [says(call(1, 0)), ["a", "b", "c", "d"]],
+      [says(call(1), call(0, 0)), ["a", "b", "c", "d"]],
+      [says(call(0, 0), call(1)), ["a", "b", "c", "d"]],
+    ]) {
+      STATED.caller = stated;
+      assert.deepEqual(asking(CHORDED, "AO", "MADE", types, MADE, chorded.sequences), {
+        file: "made.json",
+        sequences: ["made.seq"],
+        files,
+      });
+    }
+  } finally {
+    delete STATED.caller;
+  }
+});
+
+// the models' press of the squeak in a bank, each voice with the blanks it is keyed on and off at
+const pressOf = (bank) => {
+  const [, , , , , , voices] = PRESSED.find(
+    ([game, type, id, banks]) =>
+      game === "AO" && type === "Bat" && id === "as-it-squeaks" && banks.includes(bank),
+  );
+  return voices.map(([file, , adsr1, adsr2, off, , left, right, wet, ...timed]) => {
+    const start = timed.length > 1 ? timed[0] : 0;
+    const [on, over] = [start / BLANK, (start + off) / BLANK];
+    return { file, adsr1, adsr2, on, off: over, left, right, wet };
+  });
+};
+const SQUEAKED = "+0 ~0 +1'1 ~1'1 +2'1 ~2 +3 ~3'1 +4'1 ~4'1 +5'1 ~5";
+
+test("soundmix: a pass plays a sequence a record asks for as the models' press of it has it, two blanks a tick from the tick it is heard on, each tone of each note in a place of its own, the second blank's a sixtieth of a second on, and each note keyed off let fall by its tone's release", () => {
+  for (const bank of ["D1SNDFX", "D2SNDFX"]) {
+    const press = pressOf(bank);
+    assert.deepEqual(
+      press.map(({ on, off }) => [on, off]),
+      [
+        [0, 4],
+        [9, 13],
+        [13, 18],
+        [18, 29],
+        [29, 35],
+        [35, 38],
+      ],
+    );
+    assert.equal(press[0].wet, bank === "D2SNDFX");
+    resetScene();
+    const mix = mixer(),
+      memo = newMemo(),
+      record = caller({ 2: [call(1)] });
+    const starts = [];
+    for (let tick = 1; tick <= 24; tick++)
+      starts.push(passAt(mix, memo, tick, [record], { bank: BANKS[bank] }).started);
+    assert.deepEqual(starts.slice(0, 4), [0, 1, 0, 0]);
+    assert.equal(
+      starts.reduce((sum, n) => sum + n),
+      press.length,
+    );
+    const at = (blank) => (blank % 2 ? NOW + 1 / 60 : 0);
+    assert.deepEqual(
+      plays(mix),
+      press.map(({ file, on, left, right, wet }, place) => ({
+        buffer: BUFFERS.get(file),
+        rate: GRID,
+        left,
+        right,
+        wet,
+        key: place,
+        when: at(on),
+        rise: null,
+        kept: true,
+      })),
+    );
+    const falls = mix.asked.filter(([, what]) => what === "release").map(([, , ...of]) => of);
+    assert.deepEqual(
+      falls,
+      press.map(({ adsr1, adsr2, on, off }, place) => [
+        place,
+        fall(adsr1, adsr2, (off - on) * BLANK, (LAST - (off - on)) * BLANK),
+        at(off) || undefined,
+      ]),
+    );
+    assert.equal(laid(mix), SQUEAKED);
+    assert.equal(memo.kept.held.size, 0);
+  }
+});
+
+test("soundmix: a pass at a time of the mixer's clock lays a tick's first blank at it and its second a sixtieth of a second past it", () => {
+  const when = 2.5;
+  resetScene();
+  const mix = mixer(),
+    memo = newMemo(),
+    record = caller({ 2: [call(1)] });
+  for (let tick = 1; tick <= 8; tick++) passAt(mix, memo, tick, [record], {}, when);
+  assert.equal(laid(mix, when), "+0 ~0 +1'1 ~1'1 +2'1");
+  const times = mix.asked.map(([, what, of, , at]) => (what === "play" ? of.when : at));
+  assert.deepEqual(times, [when, when, when + 1 / 60, when + 1 / 60, when + 1 / 60]);
+});
+
+test("soundmix: a call for a sequence still playing starts it over where it says so, every voice it keyed let fall, and is let be where it does not; one that has played out plays again, and a pass at the tick of the last steps nothing", () => {
+  for (const [restart, told] of [
+    [1, "+0 ~0 +1'1 ~1 +2 ~2 +3'1"],
+    [0, "+0 ~0 +1'1 ~1'1 +2'1 ~2 +3"],
+  ]) {
+    const record = caller({ 2: [call(1)], 8: [call(restart)] });
+    const { mix, memo } = through(10, { record });
+    passAt(mix, memo, 10, [record]);
+    through(13, { record }, 11, mix, memo);
+    assert.equal(laid(mix), told, `restart ${restart}`);
+  }
+  const { mix } = through(32, { record: caller({ 2: [call(0)], 30: [call(0)] }) });
+  assert.equal(laid(mix), `${SQUEAKED} +6 ~6`);
+});
+
+test("soundmix: a call of another record's starts a sequence over as its own would, and the voices are then that record's to be cut with", () => {
+  resetScene();
+  const mix = mixer(),
+    memo = newMemo(),
+    first = caller({ 2: [call(1)] }),
+    second = caller({ 8: [call(1)] });
+  for (let tick = 1; tick <= 8; tick++) passAt(mix, memo, tick, [first, second]);
+  assert.equal(laid(mix), "+0 ~0 +1'1 ~1 +2");
+  for (let tick = 9; tick <= 12; tick++) passAt(mix, memo, tick, [second]);
+  assert.equal(laid(mix), "+0 ~0 +1'1 ~1 +2 ~2 +3'1");
+  for (let tick = 13; tick <= 24; tick++) passAt(mix, memo, tick, [first]);
+  assert.equal(laid(mix), "+0 ~0 +1'1 ~1 +2 ~2 +3'1 -3");
+});
+
+test("soundmix: a frame come late steps a sequence through every tick it missed, sounding the notes of its own tick and the two before it and no earlier one, each at once, and letting fall what the missed blanks keyed off", () => {
+  const { mix, memo, record } = through(3);
+  assert.equal(passAt(mix, memo, 9, [record]).started, 1);
+  assert.equal(laid(mix), "+0 ~0 +1");
+  assert.equal(passAt(mix, memo, 13, [record]).started, 1);
+  assert.equal(laid(mix), "+0 ~0 +1 ~1 +2");
+  through(16, { record }, 14, mix, memo);
+  assert.equal(laid(mix), "+0 ~0 +1 ~1 +2 ~2'1 +3'1");
+});
+
+test("soundmix: a sequence whose bytes are not in, or that the index does not carry in the bank, plays nothing, and is not heard again once they are; a note whose body's buffer is not in is given no place", () => {
+  for (const scene of [
+    { sequences: new Map() },
+    { sequences: new Map([[SQUEAK.file, false]]) },
+    { sequences: undefined },
+    { bank: { ...BANK, bank: "RFSNDFX" } },
+    { bank: null },
+  ]) {
+    const { mix, memo, record } = through(3, { scene });
+    through(12, { record }, 4, mix, memo);
+    assert.equal(laid(mix), "", JSON.stringify(Object.keys(scene)));
+  }
+  const short = { buffers: new Map([[LONG, BODY]]) };
+  assert.equal(laid(through(14, { scene: short }).mix), "+0");
+});
+
+test("soundmix: a quiet pass and a scene whose ticks begin again let a sequence go with its voices", () => {
+  for (const [again, cut] of [
+    [(mix, memo) => quietPass(mix, memo, new Map()), "-all"],
+    [(mix, memo, record) => passAt(mix, memo, 1, [record]), "-1 -2"],
+  ]) {
+    const { mix, memo, record } = through(8);
+    assert.equal(laid(mix), "+0 ~0 +1'1 ~1'1 +2'1");
+    again(mix, memo, record);
+    for (let tick = 2; tick <= 20; tick++) passAt(mix, memo, tick, [caller({})]);
+    assert.equal(laid(mix), `+0 ~0 +1'1 ~1'1 +2'1 ${cut}`);
+  }
+});
+
+test("soundmix: a note's key-off lets fall the voices of its program and note alone, a note keyed off in the blank it is keyed in is never keyed on, a sequence's end lets fall every voice it still keys, and one played twice goes round with the programs its first lap left", () => {
+  const once = through(8, { scene: chorded }).mix;
+  assert.equal(laid(once), "+0 +1 +2 ~0'1 ~1 ~2");
+  assert.deepEqual(
+    plays(once).map(({ buffer, rate, wet }) => [buffer, rate, wet]),
+    [0, 1, 2].map(() => [BODY, GRID, false]),
+  );
+  const record = caller({ 2: [call(1, 2)] });
+  const twice = through(12, { record, scene: chorded }).mix;
+  assert.equal(laid(twice), "+0 +1 +2 ~0'1 +3 +4 +5 ~2'1 ~3'1 ~5'1 ~1 ~4");
+  const burst = { ...chorded, sequences: new Map([["made.seq", BURST]]) };
+  assert.equal(laid(through(8, { scene: burst }).mix), "+0 +1 ~0'1 ~1'1");
+});
+
+test("soundmix: a note of a tone whose attack rises is played under its rise, and a voice let fall is let fall once, from the level its rise has brought it to, to its release's end or its body's", () => {
+  const [adsr1, adsr2, last] = [0x34ff, 0xdfeb, 12];
+  const slow = BANK.tones.map((tone) => ({ ...tone, adsr1, adsr2 }));
+  const body = { length: BLANK * GRID * last };
+  const buffers = new Map([SHORT, LONG].map((file) => [file, body]));
+  const { mix } = through(24, { scene: { bank: { ...BANK, tones: slow }, buffers } });
+  assert.equal(laid(mix), SQUEAKED);
+  assert.ok(rise(adsr1));
+  for (const voice of plays(mix)) assert.equal(voice.rise, rise(adsr1));
+  const falls = mix.asked.filter(([, what]) => what === "release").map(([, , , under]) => under);
+  const held = pressOf("D1SNDFX").map(({ on, off }) => off - on);
+  assert.deepEqual(
+    falls,
+    held.map((blanks) => fall(adsr1, adsr2, blanks * BLANK, (last - blanks) * BLANK)),
+  );
+});
+
+test("soundmix: a sequence is played at the volume its table gives it, held between 10 and 127 as the game's player holds it, Oddysee's reading a half unsigned and Exoddus's a byte signed", () => {
+  const gains = (game, volume) => {
+    const scene = { sounds: { ...indexed({ ...SQUEAK, volume }), game } };
+    return plays(through(8, { scene }).mix).map(({ left, right }) => [left, right]);
+  };
+  for (const [game, held] of [
+    ["AO", { 3: 10, 300: 127, 65531: 127, 65591: 55 }],
+    ["AE", { 3: 10, 200: 10, 256: 10, 311: 55 }],
+  ]) {
+    const [own, least, most] = [55, 10, 127].map((volume) => gains(game, volume));
+    assert.equal(new Set([own, least, most].map((sides) => sides[0][0])).size, 3, game);
+    for (const [volume, as] of Object.entries(held))
+      assert.deepEqual(gains(game, Number(volume)), gains(game, as), `${game} ${volume}`);
+  }
+});

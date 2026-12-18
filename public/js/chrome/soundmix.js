@@ -6,7 +6,7 @@ import { SOUNDS } from "../engine/brains.js";
 import { audible, heardAs } from "../engine/hearing.js";
 import { resolveSounds } from "../engine/motion.js";
 import { depth } from "../engine/reverb.js";
-import { RATE } from "../engine/sequencer.js";
+import { RATE, open, play, still, stop, tick as step, volumes } from "../engine/sequencer.js";
 import {
   HERTZ,
   LONGEST,
@@ -20,9 +20,11 @@ import {
 } from "../engine/spu.js";
 import {
   asked,
+  clamp,
   gain as gainOf,
   keyed,
   keyedLone,
+  keyedNote,
   keyedSides,
   main,
   sounded,
@@ -128,6 +130,7 @@ export function hear(stepped, cam, memo) {
           pitch: shot.pitch,
           ...handed,
           ...(shot.kept && { kept: shot.kept }),
+          ...(shot.repeat !== undefined && { repeat: shot.repeat, restart: shot.restart }),
         });
     }
     for (const { name, tick } of got.stops) {
@@ -142,16 +145,15 @@ export function hear(stepped, cam, memo) {
   return { heard, cut, ...(stops.length && { stops }) };
 }
 
+// what the brains and cycles of a game state for the types given
+const statements = (game, types) =>
+  Object.values(SOUNDS)
+    .flatMap((held) => Object.values(held))
+    .filter((s) => s.game === game && types.has(s.object));
+
 // the effects the brains and cycles of a game state for the types given, which are all the records
 // of those types ask for
-export const stated = (game, types) => [
-  ...new Set(
-    Object.values(SOUNDS)
-      .flatMap((held) => Object.values(held))
-      .filter((s) => s.game === game && types.has(s.object))
-      .flatMap(effectsOf),
-  ),
-];
+export const stated = (game, types) => [...new Set(statements(game, types).flatMap(effectsOf))];
 
 const POINTS = 256; // the most steps a rise's curve is drawn in
 
@@ -244,20 +246,46 @@ export const bodyFiles = (sounds, bank, effects) => [
   ),
 ];
 
-// what a path asks for of its game's sound by an index, from the bank it sounds through and the types
-// of its records: the bank's file, none where no sound they state that can be heard keys there, and
-// once the file is in, the bodies it plays of those sounds
-export function asking(sounds, game, bank, types, held = null) {
-  const effects = stated(game, types).filter(
-    (effect) => audible(effect) && sounds.sounds[effect]?.in.includes(bank),
-  );
-  const file = (effects.length && sounds.banks[bank]) || null;
-  return { file, files: file && held ? bodyFiles(sounds, held, effects) : [] };
-}
-
 export const BLANKS = RATE / LOGIC_FPS; // the vertical blanks to a tick of the engine's
 export const BLANK = HERTZ / RATE; // the frames the SPU gives from one blank to the next
 const TICK = BLANK * BLANKS; // the frames it gives to a tick
+export const CHANNEL = 127; // a channel's volume, which no sequence the emit carries changes
+export const MINUTE = LONGEST / BLANK; // the blanks in the minute a voice is followed for
+
+// the bodies a sequence's notes key in a bank over so many laps of it, by its bytes, each once
+export function noteFiles(sounds, bank, body, laps) {
+  const files = new Set();
+  const seq = open(body, sounds.game);
+  play(seq, laps);
+  for (let at = 0; !still(seq) && at <= laps * MINUTE; at++)
+    for (const [call, program, note] of step(seq))
+      if (call === "key_on") for (const { file } of tones({ program, note }, bank)) files.add(file);
+  return [...files];
+}
+
+// what a path asks for of its game's sound by an index, from the bank it sounds through and the types
+// of its records: the bank's file, none where no sound they state that can be heard keys there, the
+// files of the sequences they state there and, once the bank's file is in, the bodies it plays of
+// those sounds, a sequence's notes' once its bytes are in, over one lap of it where it plays once
+export function asking(sounds, game, bank, types, held = null, chunks = null) {
+  const made = statements(game, types);
+  const effects = [...new Set(made.flatMap(effectsOf))].filter(
+    (effect) => audible(effect) && sounds.sounds[effect]?.in.includes(bank),
+  );
+  const file = (effects.length && sounds.banks[bank]) || null;
+  if (!file) return { file, sequences: [], files: [] };
+  const laps = new Map();
+  for (const { effect, repeat } of made)
+    if (repeat !== undefined && effects.includes(effect))
+      laps.set(effect, Math.max(laps.get(effect) ?? 1, repeat === 1 ? 1 : 2));
+  const filed = (effect) => sounds.sounds[effect].file;
+  const keyed = ([effect, over]) => {
+    const body = chunks?.get(filed(effect));
+    return body ? noteFiles(sounds, held, body, over) : [];
+  };
+  const files = [...bodyFiles(sounds, held, effects), ...[...laps].flatMap(keyed)];
+  return { file, sequences: [...new Set([...laps.keys()].map(filed))], files: [...new Set(files)] };
+}
 
 // the voices to start for what a pass heard, by an index's rows and notes and the tones a bank's file
 // keys of them, a main table's asking made for an object at half scale at what its call asks its
@@ -325,7 +353,94 @@ const EFFECTS = "effects"; // the bus the objects' sounds play on
 // through, how many places have been given, and by its place each voice started and neither cut nor
 // played out since, one of an asking kept with its name, its asking's tick, the tick it started on
 // and its envelope's words
-const keep = (sounds, tick) => ({ sounds, tick, places: 0, held: new Map() });
+const keep = (sounds, tick) => ({ sounds, tick, places: 0, held: new Map(), playing: new Map() });
+
+// a voice held let fall under its release from a tick, at a time of the mixer's clock or now
+function letFall(bus, place, voice, now, at) {
+  const { adsr1, adsr2, since, ends } = voice;
+  const under = fall(adsr1, adsr2, (now - since) * TICK, (ends - now) * TICK);
+  if (!under) return;
+  bus.release(place, under, at);
+  voice.ends = Math.min(ends, now + under.seconds * LOGIC_FPS);
+}
+
+const LATE = 3; // the ticks a pass still sounds a sequence's notes of, an asking's own reach
+
+// what a blank's calls of a sequence ask of the map's voices: each key-off, then each tone keyed on
+function blanked(word, { seq, record }, calls, sounds, bank) {
+  const offs = [],
+    ons = [];
+  for (const [call, program, note, velocity, pan] of calls)
+    if (call === "key_on") {
+      const { left, right } = seq;
+      const struck = { program, note, velocity, pan, channel: CHANNEL, left, right };
+      for (const voice of keyedNote(sounds, bank, struck))
+        ons.push({ word, record, program, note, voice });
+    } else if (call === "key_off" || call === "off") {
+      const every = call === "off";
+      // a note keyed off in the blank it is keyed in is never keyed on
+      for (let n = ons.length - 1; n >= 0; n--)
+        if (every || (ons[n].program === program && ons[n].note === note)) ons.splice(n, 1);
+      offs.push({ program, note });
+    }
+  return { offs, ons };
+}
+
+// the sequences a pass keeps, stepped the blanks of the ticks since the last, the calls it heard
+// made ahead of its own tick's: how many voices it started
+function sequenced(mix, kept, calls, scene, ticks, when) {
+  const { sounds, bank, buffers } = scene;
+  const bus = mix.bus(EFFECTS);
+  let started = 0;
+  const lay = (word, held, asked, nth, sounding = true) => {
+    const now = kept.tick + nth / BLANKS;
+    const at = nth ? (when || mix.context.currentTime) + nth / RATE : when;
+    const { offs, ons } = blanked(word, held, asked, sounds, bank);
+    for (const off of offs)
+      for (const [place, voice] of kept.held) {
+        const { program = voice.program, note = voice.note } = off;
+        if (voice.word !== word || voice.program !== program || voice.note !== note) continue;
+        voice.word = null;
+        letFall(bus, place, voice, now, at || undefined);
+      }
+    for (const { record, program, note, voice } of sounding ? ons : []) {
+      const buffer = buffers.get(voice.file);
+      if (!buffer) continue;
+      const { rate, left, right } = sounded(voice, sounds.volume);
+      const { adsr1, adsr2, reverb: wet } = voice;
+      const place = kept.places++;
+      const ends = now + buffer.length / (rate * TICK);
+      kept.held.set(place, { record, ends, word, program, note, since: now, adsr1, adsr2 });
+      const rising = rise(adsr1);
+      bus.play({ buffer, rate, left, right, wet, key: place, when: at, rise: rising, kept: true });
+      started++;
+    }
+  };
+  const blank = (nth, sounding) => {
+    for (const [word, held] of kept.playing) lay(word, held, step(held.seq), nth, sounding);
+  };
+  for (let back = ticks - 1; back > 0; back--)
+    for (let n = 0; n < BLANKS; n++) blank(0, back < LATE);
+  // the game's player: a sequence still playing started over or let be, at its table's volume
+  for (const { record, effect, repeat, restart } of calls) {
+    const entry = sounds.sounds[effect];
+    const body = entry?.in.includes(bank?.bank) ? scene.sequences?.get(entry.file) : null;
+    if (!body) continue;
+    let held = kept.playing.get(effect);
+    if (held && !still(held.seq)) {
+      if (!restart) continue;
+      lay(effect, held, stop(held.seq), 0);
+    }
+    if (!held) kept.playing.set(effect, (held = { seq: open(body, sounds.game) }));
+    held.record = record;
+    const { volume } = entry;
+    const side = clamp(sounds.game === "AE" ? (volume << 24) >> 24 : volume & 0xffff);
+    volumes(held.seq, side, side);
+    play(held.seq, repeat);
+  }
+  if (ticks > 0) for (let n = 0; n < BLANKS; n++) blank(n, true);
+  return started;
+}
 
 // what a view's elected screen hears of a paint's stepped records, cut and started on a mixer, each
 // voice in a place of its own, beside whatever else sounds, what a record's brain stops of the
@@ -346,6 +461,7 @@ export function soundPass(mix, memo, scene, when = 0) {
     bus.main(gainOf(main(sounds.volume)), at);
   }
   const kept = memo.kept;
+  const ticks = tick - kept.tick;
   kept.tick = tick;
   // one reverb a level, as the game's loader clears its own at every change of level
   const through = scene.reverb ? reverbOf(sounds, bankOf(sounds, scene.lvl, path)) : null;
@@ -360,6 +476,8 @@ export function soundPass(mix, memo, scene, when = 0) {
     if (gone) bus.cut(place, at);
     if (gone || voice.ends <= tick) kept.held.delete(place);
   }
+  for (const [word, { record }] of kept.playing)
+    if (cut.includes(record)) kept.playing.delete(word);
   bus.level(gain, at);
   let started = 0;
   for (const voice of voices(heard, sounds, bank)) {
@@ -376,14 +494,13 @@ export function soundPass(mix, memo, scene, when = 0) {
   // a stop lets fall, under its release, each voice its record keeps under its name from before it
   for (const stop of stops)
     for (const [place, voice] of kept.held) {
-      const { record, name, from, since, ends, adsr1, adsr2 } = voice;
+      const { record, name, from } = voice;
       if (record !== stop.record || name !== stop.name || from >= stop.tick) continue;
       voice.name = null;
-      const under = fall(adsr1, adsr2, (tick - since) * TICK, (ends - tick) * TICK);
-      if (!under) continue;
-      bus.release(place, under, at);
-      voice.ends = Math.min(ends, tick + under.seconds * LOGIC_FPS);
+      letFall(bus, place, voice, tick, at);
     }
+  const calls = heard.filter(({ repeat }) => repeat !== undefined);
+  started += sequenced(mix, kept, calls, scene, ticks, when);
   return { listener: cam, gain, heard: heard.length, started };
 }
 
