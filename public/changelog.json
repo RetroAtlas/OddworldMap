@@ -3,6 +3,12 @@
   {
    "date": "2026-12-18",
    "tag": "fixed",
+   "title": "A Slog's scratch is listed under Waiting",
+   "detail": "A Slog's card listed \"Scratches\" among its sleeping sounds, though it is an awake Slog that scratches itself. In both games the sound now stands in a group of its own, Waiting, as the Elum's scratch does."
+  },
+  {
+   "date": "2026-12-18",
+   "tag": "fixed",
    "title": "Four missing lifts stand at their stops",
    "detail": "With \"Objects as themselves\" on, a lift whose shaft marks none of its stops as the one it starts at was not drawn at all. The game builds such a lift at the first of its stops to come on screen. So the lift by the way in to the Brewery's Zulag 7 now stands at its upper stop, where the floor from the door ends. Three demo areas, the Mines' Tunnel 1 and the Brewery's Zulag 2 and Zulag 6, each show the lift at their one stop."
   },

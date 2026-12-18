@@ -8981,7 +8981,7 @@
     {
      "id": "scratches",
      "label": "Scratches",
-     "group": "Sleeping",
+     "group": "Waiting",
      "map": true,
      "calls": [
       {
@@ -27148,7 +27148,7 @@
     {
      "id": "scratches",
      "label": "Scratches",
-     "group": "Sleeping",
+     "group": "Waiting",
      "map": true,
      "calls": [
       {
