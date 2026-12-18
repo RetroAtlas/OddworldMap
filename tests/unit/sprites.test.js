@@ -607,6 +607,47 @@ test("pinned placements: of two start points on one lift shaft in a camera, the 
   }
 });
 
+test("pinned placements: a lift shaft with no start point gets its lift at the first stop its path lists, a stop being of the shaft whose lift would stand in its span, in Exoddus of its id too", () => {
+  const platform = (r) => /^LiftPlatform/.test(r.anim);
+  const bare = (g) =>
+    allRecords(g)
+      .filter(({ t, r }) => platform(r) && t.fields.start_point !== 1)
+      .map(({ lvl, path, t }) => [lvl.short, path.id, t.x1, t.y1]);
+  assert.deepEqual(bare("AE"), [
+    ["MI", 8, 1750, 460],
+    ["BR", 6, 800, 200],
+    ["BR", 8, 25, 100],
+    ["BR", 13, 425, 100],
+  ]);
+  assert.deepEqual(bare("AO"), []);
+  const shaft = (g, ...stops) => {
+    const tlvs = stops.map(([x1, y1, start, id, name = "LiftPoint"]) => ({
+      name,
+      x1,
+      y1,
+      x2: x1 + 75,
+      y2: y1 + 24,
+      fields: { start_point: start, lift_point_id: id, scale: 0 },
+    }));
+    const path = { id: 1, w: 1, h: 3, cams: [], lines: [], tlvs };
+    const lvl = data[g].levels.find((l) => l.short === (g === "AO" ? "R1" : "MI"));
+    return tlvs
+      .filter((t) => t.name === "LiftPoint")
+      .map((t) => spriteDraws(data[g], lvl, path, t, sheets[g]).some(platform));
+  };
+  for (const g of GAMES) {
+    assert.deepEqual(shaft(g, [400, 100, 0, 1], [400, 180, 0, 1]), [true, false]);
+    assert.deepEqual(shaft(g, [400, 100, 0, 1, "Hoist"], [400, 180, 0, 1]), [true]);
+    assert.deepEqual(shaft(g, [410, 100, 0, 1], [445, 180, 0, 1]), [true, true]);
+    assert.deepEqual(shaft(g, [400, 100, 0, 1], [500, 100, 0, 1]), [true, true]);
+    assert.deepEqual(shaft(g, [400, 100, 0, 1], [400, 1100, 1, 1]), [false, true]);
+  }
+  assert.deepEqual(shaft("AO", [400, 100, 0, 1], [400, 180, 0, 2]), [true, false]);
+  assert.deepEqual(shaft("AE", [400, 100, 0, 1], [400, 180, 0, 2]), [true, true]);
+  assert.deepEqual(shaft("AO", [400, 100, 0, 1], [400, 180, 1, 2]), [false, true]);
+  assert.deepEqual(shaft("AE", [400, 100, 0, 1], [400, 180, 1, 2]), [true, true]);
+});
+
 test("pinned placements: a slam door is drawn where a fresh game builds it shut, its start against its switch, and one the always-on switch holds open is drawn as nothing", () => {
   // the Boiler Room Revisited's three: one that starts open, one that starts shut on the switch that
   // always reads on, and one that starts shut on a switch that is off

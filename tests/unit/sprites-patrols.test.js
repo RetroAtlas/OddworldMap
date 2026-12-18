@@ -303,7 +303,7 @@ test("pinned patrols: a trap door a fresh game builds closed, its start state an
   assert.deepEqual(laid, { AO: [9, 18], AE: [36, 113] });
 });
 
-test("pinned patrols: a lift a fresh game stands at rest, at its shaft's start point, stands in its path's walkers' world as a floor across its record's top, of its plane in either game, behind the path's own lines, and a stop that is no start point, or a second start point a camera lists on one shaft, as none", () => {
+test("pinned patrols: a lift a fresh game stands at rest, at its shaft's start point or at the first stop its path lists on a shaft with none, stands in its path's walkers' world as a floor across its record's top, of its plane in either game, behind the path's own lines, and another stop of its shaft, or a second start point a camera lists on one shaft, as none", () => {
   const floors = (...at) => added(...at).filter((l) => !wall(l));
   // Mudanchee Vault path 2's one lift of three stops, and Slig Barracks path 13's of two
   assert.deepEqual(floors("AE", "SV", 2, "Scrab", 125, 980), [[150, 1000, 226, 1000, 0]]);
@@ -328,6 +328,16 @@ test("pinned patrols: a lift a fresh game stands at rest, at its shaft's start p
   assert.deepEqual(laid("AE", "BA", 13, behind), [[150, 200, 228, 200, 4]]);
   const both = (stops) => stops.forEach((t) => (t.fields.start_point = 1));
   assert.equal(laid("AE", "BA", 13, both).length, 2);
+  // and with neither a start point, as its path lists them and the other way about
+  const bare = (stops) => stops.forEach((t) => (t.fields.start_point = 0));
+  assert.deepEqual(laid("AE", "BA", 13, bare), [[150, 200, 228, 200, 0]]);
+  const turned = (stops, path) => (bare(stops), path.tlvs.reverse());
+  assert.deepEqual(laid("AE", "BA", 13, turned), [[151, 460, 229, 460, 0]]);
+  // a path of the Mines' demos holds a stop alone beside a shaft with a start point
+  assert.deepEqual(floors("AE", "MI", 8, "Slig", 2100, 860), [
+    [1750, 460, 1826, 460, 0],
+    [2875, 980, 2951, 980, 0],
+  ]);
   // and a second shaft its screen lists after it, a hundred units to its left
   const beside = ([stop], path) =>
     path.tlvs.push({ ...structuredClone(stop), x1: stop.x1 - 100, x2: stop.x2 - 100 });
@@ -376,7 +386,7 @@ test("pinned patrols: a lift a fresh game stands at rest, at its shaft's start p
       }
     stood[g] = [paths, lifts];
   }
-  assert.deepEqual(stood, { AO: [19, 27], AE: [30, 71] });
+  assert.deepEqual(stood, { AO: [19, 27], AE: [30, 72] });
 });
 
 test("pinned patrols: a Scrab and a Slig whose floor a lift at rest interrupts walk on over it", () => {

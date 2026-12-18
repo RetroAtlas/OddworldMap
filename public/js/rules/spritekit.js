@@ -54,23 +54,33 @@ export const builtShut = (f) => !f.start_shut === (f.switch_id === 1);
 // whether a fresh game builds a trap door closed: its start state another than its switch's
 export const builtClosed = (f) => (f.start_state || 0) !== (f.switch_id === 1 ? 1 : 0);
 
-// whether a fresh game stands a lift at a lift's record: its shaft's start point, the first of two
-// its camera lists on one shaft, the factory giving a start point none where one already stands
-// within its span, Exoddus's asking for the same lift id too
+// whether a fresh game stands a lift at a stop: its shaft's start point, else the shaft's first stop
+const LIFTS = new WeakMap();
 export function liftBuilt(t, path, geo, game) {
-  if (t.fields?.start_point !== 1) return false;
-  const cell = (o) => filedCell(o, path, geo, game);
-  const built = [];
-  for (const o of path.tlvs) {
-    if (o.name !== "LiftPoint" || o.fields?.start_point !== 1 || cell(o) !== cell(t)) continue;
-    const id = o.fields.lift_point_id;
-    const standing = built.some(
-      (b) => o.x1 <= b.x && b.x <= o.x2 && (game === "AO" || b.id === id),
-    );
-    if (o === t) return !standing;
-    if (!standing) built.push({ x: snapWorldX(game, geo, mid(o), onBackgroundPlane(game, o)), id });
+  let built = LIFTS.get(path);
+  if (!built) {
+    built = new Map();
+    const stops = path.tlvs.filter((o) => o.name === "LiftPoint");
+    const cell = (o) => filedCell(o, path, geo, game);
+    const stands = (o, same) =>
+      [...built.values()].some(
+        (b) =>
+          o.x1 <= b.x &&
+          b.x <= o.x2 &&
+          (game === "AO" || b.id === o.fields?.lift_point_id) &&
+          (!same || b.cell === cell(o)),
+      );
+    for (const start of [true, false])
+      for (const o of stops)
+        if ((o.fields?.start_point === 1) === start && !stands(o, start))
+          built.set(o, {
+            x: snapWorldX(game, geo, mid(o), onBackgroundPlane(game, o)),
+            id: o.fields?.lift_point_id,
+            cell: cell(o),
+          });
+    LIFTS.set(path, built);
   }
-  return true;
+  return built.has(t);
 }
 
 // a slam door a fresh game builds shut stands in its path as two walls a grid apart, and a trap door

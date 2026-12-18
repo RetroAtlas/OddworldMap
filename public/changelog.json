@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-18",
+   "tag": "fixed",
+   "title": "Four missing lifts stand at their stops",
+   "detail": "With \"Objects as themselves\" on, a lift whose shaft marks none of its stops as the one it starts at was not drawn at all. The game builds such a lift at the first of its stops to come on screen. So the lift by the way in to the Brewery's Zulag 7 now stands at its upper stop, where the floor from the door ends. Three demo areas, the Mines' Tunnel 1 and the Brewery's Zulag 2 and Zulag 6, each show the lift at their one stop."
+  },
+  {
+   "date": "2026-12-18",
    "tag": "new",
    "title": "Oddysee's Slogs pant",
    "detail": "With \"Sound effects\" on in Settings, an awake Slog of Oddysee now pants while it lies idle on a screen: four seconds of breaths that begin again as they end, as in the game. A screen's Slogs share the one panting. Exoddus's discs hold no panting, so its Slogs make none, as in that game."
