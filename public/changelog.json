@@ -4,6 +4,13 @@
    "date": "2026-12-19",
    "tag": "fixed",
    "tiny": true,
+   "title": "A trap door is drawn as the game builds it",
+   "detail": "The games build a trap door open while its switch reads the state its record starts in, and closed otherwise. The map drew it by the start alone, so a trap door set on the switch that always reads on, which no level does, stood open where the game has it closed and closed where the game has it open. It is now drawn as the game builds it."
+  },
+  {
+   "date": "2026-12-19",
+   "tag": "fixed",
+   "tiny": true,
    "title": "A motion detector reads its off switch",
    "detail": "A motion detector's record names a switch that turns it off, and no level sets one on the switch that always reads on, so the map never read it. A detector set on it in edit mode now shows no laser and makes no sweep and no blip, as in the games; its red flare stays."
   },

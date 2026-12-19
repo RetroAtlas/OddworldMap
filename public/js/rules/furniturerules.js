@@ -14,6 +14,7 @@ import {
   AO_STOCKYARDS,
   NE_TINT,
   brain,
+  builtClosed,
   builtShut,
   draw,
   firstFiled,
@@ -155,7 +156,7 @@ rule("AE", "TrapDoor", (c) => {
   const theme = AE_TRAP_THEME[c.lvl.short];
   const name = (state) => (theme ? `Trap_Door_${theme}_${state}` : `Trap_Door_${state}`);
   const s = c.half ? 0.5 : 1;
-  const anim = name(f.start_state === 0 ? "Open" : "Closed");
+  const anim = name(builtClosed(f) ? "Closed" : "Open");
   return [
     draw(c, anim, mid(t) + (f.x_offset || 0), platformY(c, name("Closed"), s), {
       layer: c.half ? 7 : 26,
@@ -180,7 +181,7 @@ rule("AO", "TrapDoor", (c) => {
   const theme = AO_TRAP_THEME[c.lvl.short] || "Lines";
   const name = (state) => `${theme}_TrapDoor_${state}`;
   const s = c.half ? 0.5 : 1;
-  const anim = name(f.start_state === 0 ? "Open" : "Closed");
+  const anim = name(builtClosed(f) ? "Closed" : "Open");
   return [
     draw(c, anim, mid(t) + (f.x_offset || 0), platformY(c, name("Closed"), s), {
       yOff: 0,
