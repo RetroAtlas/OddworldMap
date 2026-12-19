@@ -587,19 +587,27 @@ SOUNDS.orbit = {
 };
 ASKS.orbit = ({ cycle }) => SOUNDS.orbit[cycle.game];
 
-// a waiting portal coos on its second update and then as its timer runs out, set a roll on each time
+// a timer set a roll ahead as it runs out: its place in the dice on a tick it does so, else nothing
+const TIMERS = new WeakMap();
+function timed(cycle, dice, T, first, calls) {
+  let held = TIMERS.get(cycle);
+  if (held?.dice !== dice) {
+    held = { dice, last: first, at: cycle.seed, runs: new Map([[first, cycle.seed]]) };
+    TIMERS.set(cycle, held);
+  }
+  while (held.last < T) {
+    held.last += 24 + (dice[(held.at + calls) & 255] % 17);
+    held.at += calls + 1;
+    held.runs.set(held.last, held.at);
+  }
+  return held.runs.get(T);
+}
+
+// a waiting portal coos on its second update and then as its timer runs out, its call rolling nothing
 const coo = (game) => plain(game, "BirdPortal", "Dove", 35);
 SOUNDS.coo = { AO: coo("AO"), AE: coo("AE"), "AE behind": { ...coo("AE"), half: true } };
-const COOS = new WeakMap();
 ASKS.coo = ({ cycle }, set, T) => {
-  let held = COOS.get(cycle);
-  if (held?.dice !== set.dice)
-    COOS.set(cycle, (held = { dice: set.dice, ticks: new Set([2]), last: 2, rolls: 0 }));
-  for (; held.last < T; held.rolls++) {
-    held.last += 24 + (set.dice[(cycle.seed + held.rolls) & 255] % 17);
-    held.ticks.add(held.last);
-  }
-  if (!held.ticks.has(T)) return null;
+  if (timed(cycle, set.dice, T, 2, 0) === undefined) return null;
   return SOUNDS.coo[cycle.game === "AE" && cycle.half ? "AE behind" : cycle.game];
 };
 
