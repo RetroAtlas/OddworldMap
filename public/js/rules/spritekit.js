@@ -5,7 +5,7 @@
 
 import { gridSize, raycastDown, snapAt as snapWorldX } from "../engine/collide.js";
 import { onBackgroundPlane } from "../model/fields.js";
-import { filedCell } from "../model/model.js";
+import { filedAt, filedCell } from "../model/model.js";
 
 // collision-line types a constructor raycasts against; the background plane's
 // copies sit four above the foreground's
@@ -23,6 +23,15 @@ export const mid = (t) => trunc((t.x1 + t.x2) / 2);
 export const midY = (t) => trunc((t.y1 + t.y2) / 2);
 export const cellOf = (geo, at) =>
   `${Math.floor(at.x / geo.worldW)},${Math.floor(at.y / geo.worldH)}`;
+// whether an object is the first of its type its camera builds, the camera building its objects in
+// its list's order
+export const firstFiled = (c) => {
+  const here = cellOf(c.geo, filedAt(c.t, c.game));
+  return !c.path.tlvs.some(
+    (o, index) =>
+      index < c.index && o.name === c.t.name && cellOf(c.geo, filedAt(o, c.game)) === here,
+  );
+};
 export const ALL_LINES = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 // the levels whose themed art and tints differ
 export const AE_VAULTS = new Set(["NE", "PV", "SV"]);
