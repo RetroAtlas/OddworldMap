@@ -28,3 +28,38 @@ test("built: a trap door is drawn closed where a fresh game's reading of its swi
     );
   }
 });
+
+test("built: a door stands as its record starts it whatever its switch, both discs' constructors taking the always-on id as none, Exoddus's shut at any start state but none and Oddysee's at any word of door_closed but none; an Exoddus tasks door whose eight hubs all read on sets a switch of its own as it is built and stands the other way", () => {
+  const ae = (fields) => drawn("AE", "MI", 1, "Door", fields).join();
+  const shut = "Door_Mines_Closed";
+  assert.deepEqual(
+    [0, 1, 7].map((switch_id) => [0, 1, 2].map((start_state) => ae({ start_state, switch_id }))),
+    Array(3).fill(["", shut, shut]),
+  );
+  // the record's hubs are all the always-on id
+  const tasks = (start_state, switch_id, more) =>
+    ae({ door_type: 3, start_state, switch_id, ...more });
+  assert.deepEqual(
+    [tasks(1, 7), tasks(0, 7), tasks(1, 1), tasks(1, 0), tasks(1, 7, { hub_8_id: 9 })],
+    ["", shut, shut, shut, shut],
+  );
+  assert.equal(ae({ door_type: 2, start_state: 1, switch_id: 7 }), shut, "another type of door");
+  const ao = (fields) => drawn("AO", "R1", 15, "Door", fields).join();
+  assert.deepEqual(
+    [0, 1, 7].map((switch_id) => [0, 1, 2].map((door_closed) => ao({ door_closed, switch_id }))),
+    Array(3).fill(["", "Door_RuptureFarms_Closed", "Door_RuptureFarms_Closed"]),
+  );
+  // the ten of Exoddus's on the always-on id, three shut
+  const always = data.AE.levels.flatMap((lvl) =>
+    lvl.paths.flatMap((path) =>
+      path.tlvs
+        .filter((t) => t.name === "Door" && t.fields.switch_id === 1)
+        .map((t) => [t.fields.start_state, spriteDraws(data.AE, lvl, path, t, sheets.AE).length]),
+    ),
+  );
+  assert.deepEqual(
+    [always.length, always.filter(([start, drawn]) => start === drawn).length],
+    [10, 10],
+  );
+  assert.equal(always.filter(([start]) => start === 1).length, 3);
+});

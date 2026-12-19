@@ -23,6 +23,7 @@ import {
   rules,
   rule,
   both,
+  switchRead,
 } from "./spritekit.js";
 
 // ---- doors and furniture ------------------------------------------------
@@ -42,11 +43,17 @@ const AE_DOOR_THEME = {
 // the Barracks paths whose overlay id picks the metal door
 const BARRACKS_METAL_PATHS = [3, 5, 10];
 
+// a tasks door whose eight hubs all read on sets its own switch as it is built
+const HUBS = [1, 2, 3, 4, 5, 6, 7, 8].map((k) => `hub_${k}_id`);
+const hubsSet = (f) => f.door_type === 3 && f.switch_id >= 2 && HUBS.every((k) => switchRead(f[k]));
+
 rule("AE", "Door", (c) => {
   const { t, f } = c;
   const lv = c.lvl.short;
   let theme = AE_DOOR_THEME[lv];
-  if (!theme || f.start_state === 0) return []; // an open door draws nothing
+  // an open door draws nothing: one that starts open, or starts shut on a switch that reads on,
+  // the always-on id counting as none
+  if (!theme || !f.start_state !== hubsSet(f)) return [];
   const metal = lv === "BA" && BARRACKS_METAL_PATHS.includes(c.path.id);
   if (metal) theme = "BarracksMetal";
   const s = c.half ? 0.5 : 1;
@@ -86,7 +93,7 @@ rule("AO", "Door", (c) => {
   const { t, f } = c;
   const lv = c.lvl.short;
   const set = AO_DOOR_SET[lv];
-  if (!set || f.door_closed !== 1) return [];
+  if (!set || !f.door_closed) return [];
   const kind = f.start_state;
   const xm = mid(t);
   let x, y, anim, layer, scale;

@@ -4,6 +4,13 @@
    "date": "2026-12-19",
    "tag": "fixed",
    "tiny": true,
+   "title": "A tasks door is drawn as the game builds it",
+   "detail": "An Exoddus door that starts closed and waits on eight task switches is built open where all eight are the switch that always reads on. No level sets one so, and the map drew it closed; it now draws it as the game builds it. The doors the levels set on the always-on switch were read on the discs too: the games take that switch as none for a door, so they stand as they were drawn."
+  },
+  {
+   "date": "2026-12-19",
+   "tag": "fixed",
+   "tiny": true,
    "title": "A trap door is drawn as the game builds it",
    "detail": "The games build a trap door open while its switch reads the state its record starts in, and closed otherwise. The map drew it by the start alone, so a trap door set on the switch that always reads on, which no level does, stood open where the game has it closed and closed where the game has it open. It is now drawn as the game builds it."
   },
