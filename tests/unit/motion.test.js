@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   ASKS,
+  KEEPS,
   advance,
   brainAt,
   frameAt,
@@ -628,7 +629,7 @@ test("sounds: an asking a brain keeps says its name, one kept as spare saying so
   assert.deepEqual(
     resolveSounds(gong(), cycleSet, 3).stops,
     [],
-    "a record with no brain makes none",
+    "a record with no brain whose kind keeps none makes none",
   );
   const spared = creature(null, "ringer", { asks: { 1: ["toll", true], 2: ["toll", false] } });
   assert.deepEqual(
@@ -730,6 +731,36 @@ test("sounds: a record with no brain counts its ticks in the scene's generation,
   const again = resolveSounds(r, cycleSet, 2);
   assert.notEqual(again.gen, scene, "a scene that starts over is a new one");
   assert.equal(again.gen, resolveSounds(bell(0, 0), bells, 2).gen, "the one its brains are in");
+});
+
+// a kind whose object keeps the voices of its call, asking as the gong does
+ASKS.knell = ASKS.gong;
+KEEPS.knell = "toll";
+
+test("sounds: a record with no brain whose kind keeps its call's voices is answered each asking kept under the kind's name and, ahead of it, a stop of what it keeps, each for its tick and the two after", () => {
+  const r = cycled("ElectricWall_Idle", { kind: "knell", every: 2, stated: GONG });
+  const said = (tick) => {
+    const { shots, stops } = resolveSounds(r, cycleSet, tick);
+    return [shots.map((s) => [s.tick, s.kept]), stops];
+  };
+  const stop2 = { name: "toll", tick: 2 },
+    stop4 = { name: "toll", tick: 4 };
+  assert.deepEqual([1, 2, 4, 5, 7].map(said), [
+    [[], []],
+    [[[2, "toll"]], [stop2]],
+    [
+      [
+        [2, "toll"],
+        [4, "toll"],
+      ],
+      [stop2, stop4],
+    ],
+    [[[4, "toll"]], [stop4]],
+    [[[6, "toll"]], [{ name: "toll", tick: 6 }]],
+  ]);
+  const [asked] = resolveSounds(r, cycleSet, 2).shots;
+  assert.deepEqual(asked, { effect: "Gong", tick: 2, volume: 40, pitch: null, kept: "toll" });
+  assert.equal("kept" in resolveSounds(gong(), cycleSet, 1).shots[0], false);
 });
 
 test("sounds: the engine's player rolls a pitch between the ends its call gives, and changes none where both are zero", () => {

@@ -6,7 +6,7 @@
 import { LOGIC_FPS } from "../config.js";
 import { BRAINS, MOTIONS, SOUNDS, SPAWN_FRAME, STARTS, burstParts, stepEffects } from "./brains.js";
 import { boundingRect, rectsMeet } from "./collide.js";
-import { angleOf, cosine16, sine16, sound } from "./patrolkit.js";
+import { angleOf, cosine16, keep, sine16, sound, stop } from "./patrolkit.js";
 
 // an animation holds each frame `fps` ticks: at construction frame 0 stands
 // with its counter at 1, so the first tick decodes frame 0 again and loads the
@@ -490,6 +490,8 @@ export function resolveEffects(r, set, tick, patrolAt = tick) {
 // what the update of a record with no brain asks the engine's player for at a
 // tick, by its cycle's kind: one of the kind's statements in SOUNDS, or nothing
 export const ASKS = {};
+// the name a kind's object keeps the voices of its call under, each call stopping the last's
+export const KEEPS = {};
 
 // the plain call for an effect whose row has no pitch of its own
 const plain = (game, object, effect, volume) => ({
@@ -588,7 +590,7 @@ ASKS.coo = ({ cycle }, set, T) => {
 
 // what a record sounds at a tick: what its brain, or with no brain its update,
 // asked the engine's player for on that tick and the two before it, with the
-// stops its brain made then of what it keeps, each dropped three ticks on so
+// stops made then of what it keeps, each dropped three ticks on so
 // that a frame come late plays no burst, and the generation those ticks count
 // in, the scene's or the patrols'; null where the record sounds nothing
 export function resolveSounds(r, set, tick, patrolAt = tick) {
@@ -597,12 +599,18 @@ export function resolveSounds(r, set, tick, patrolAt = tick) {
   if (cy.kind !== "brain") {
     const asks = ASKS[cy.kind];
     if (!asks) return null;
-    const shots = [];
+    const shots = [],
+      stops = [];
+    const name = KEEPS[cy.kind];
     for (let T = Math.max(tick - HEARD + 1, 1); T <= tick; T++) {
       const stated = asks(r, set, T);
-      if (stated) sound({ tick: T, sounds: shots }, null, stated);
+      if (!stated) continue;
+      const st = { tick: T, sounds: shots, stops };
+      if (name) stop(st, name);
+      sound(st, null, stated);
+      if (name) keep(st, name);
     }
-    return { gen: sceneGen, shots, stops: [] };
+    return { gen: sceneGen, shots, stops };
   }
   if (cy.patrol && patrolAt === null) return null;
   const at = cy.patrol ? patrolAt : tick;
