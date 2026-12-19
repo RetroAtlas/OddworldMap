@@ -763,6 +763,41 @@ test("sounds: a record with no brain whose kind keeps its call's voices is answe
   assert.equal("kept" in resolveSounds(gong(), cycleSet, 1).shots[0], false);
 });
 
+test("sounds: a patrol held in place asks as the kind its cycle names for its rest, on the scene's ticks and in a generation of its own, and by its brain alone once the patrols run, a brain that is no patrol asking on whatever the patrols do", () => {
+  const walked = bell(0, 0);
+  Object.assign(walked.cycle, { patrol: true, rest: "knell", every: 2, stated: GONG });
+  setPatrolsRunning(false);
+  assert.deepEqual(rung(bell(0, 0), 5, patrolTick()), [3, 4, 5]);
+  const held = resolveSounds(walked, cycleSet, 5, patrolTick());
+  assert.deepEqual(
+    held.shots.map((s) => [s.effect, s.tick, s.kept]),
+    [["Gong", 4, "toll"]],
+  );
+  assert.deepEqual(held.stops, [{ name: "toll", tick: 4 }]);
+  const scene = resolveSounds(gong(), cycleSet, 5).gen;
+  assert.notEqual(held.gen, scene, "no scene's generation");
+  assert.equal(resolveSounds(walked, cycleSet, 6, patrolTick()).gen, held.gen);
+  setPatrolsRunning(true);
+  const run = resolveSounds(walked, cycleSet, 7, 2);
+  assert.deepEqual(
+    run.shots.map((s) => [s.effect, s.tick]),
+    [
+      ["Bell", 1],
+      ["Bell", 2],
+    ],
+  );
+  assert.deepEqual(run.stops, []);
+  assert.notEqual(run.gen, held.gen, "nor the patrols'");
+  setPatrolsRunning(false);
+  resetScene();
+  const again = resolveSounds(walked, cycleSet, 2, patrolTick());
+  assert.notEqual(again.gen, held.gen, "a scene that starts over starts it a new one");
+  assert.deepEqual(
+    again.shots.map((s) => s.tick),
+    [2],
+  );
+});
+
 test("sounds: the engine's player rolls a pitch between the ends its call gives, and changes none where both are zero", () => {
   // dice of 127, the byte that rolls the middle of 255
   const pitch = (...ends) => resolveSounds(bell(...ends), bells, 1).shots[0].pitch;

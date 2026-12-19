@@ -592,16 +592,19 @@ ASKS.coo = ({ cycle }, set, T) => {
 // asked the engine's player for on that tick and the two before it, with the
 // stops made then of what it keeps, each dropped three ticks on so
 // that a frame come late plays no burst, and the generation those ticks count
-// in, the scene's or the patrols'; null where the record sounds nothing
+// in, the scene's or the patrols'; a patrol held in place asks as the kind its
+// cycle names for its rest; null where the record sounds nothing
 export function resolveSounds(r, set, tick, patrolAt = tick) {
   const cy = r.cycle;
   if (!cy) return null;
-  if (cy.kind !== "brain") {
-    const asks = ASKS[cy.kind];
+  const resting = cy.kind === "brain" && !!cy.patrol && patrolAt === null;
+  const kind = resting ? cy.rest : cy.kind;
+  if (kind !== "brain") {
+    const asks = ASKS[kind];
     if (!asks) return null;
     const shots = [],
       stops = [];
-    const name = KEEPS[cy.kind];
+    const name = KEEPS[kind];
     for (let T = Math.max(tick - HEARD + 1, 1); T <= tick; T++) {
       const stated = asks(r, set, T);
       if (!stated) continue;
@@ -610,9 +613,8 @@ export function resolveSounds(r, set, tick, patrolAt = tick) {
       sound(st, null, stated);
       if (name) keep(st, name);
     }
-    return { gen: sceneGen, shots, stops };
+    return { gen: resting ? `${sceneGen} at rest` : sceneGen, shots, stops };
   }
-  if (cy.patrol && patrolAt === null) return null;
   const at = cy.patrol ? patrolAt : tick;
   const st = brainAt(r, set, at).state;
   const held = (events) => events.filter((s) => s.tick <= at);
