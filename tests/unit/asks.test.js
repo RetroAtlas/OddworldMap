@@ -11,6 +11,7 @@ import {
   resolveSounds,
   setPatrolsRunning,
   statedAt,
+  wallMeets,
 } from "../../public/js/engine/motion.js";
 import { armFieldData } from "../../public/js/model/fields.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
@@ -322,6 +323,29 @@ test("sounds: a placed electric wall that is on is one record that sparks by its
   }
   assert.deepEqual(placed("AO", "R2", 18, 19), []);
   assert.deepEqual(placed("AE", "MI", 3, 46), []);
+});
+
+test("sounds: no living object a placed wall looks at touches it in 3,000 ticks, the patrols walking or held, and 49 come within its buzz's reach", () => {
+  let reached = 0;
+  for (const g of ["AO", "AE"]) {
+    const { data, set } = shipped[g];
+    for (const lvl of data.levels)
+      for (const path of lvl.paths)
+        for (const [place, t] of path.tlvs.entries()) {
+          if (t.name !== "ElectricWall") continue;
+          const [wall] = spriteDraws(data, lvl, path, t, set);
+          if (!wall) continue;
+          const near = wall.cycle.near.map(() => false);
+          for (let T = 1; T <= 3000; T++)
+            for (const patrolT of [T, null])
+              for (const [n, how] of wallMeets(wall, set, T, patrolT).entries()) {
+                assert.notEqual(how, "touch", `${g} ${lvl.short} P${path.id} #${place} at ${T}`);
+                if (how === "reach" && patrolT !== null) near[n] = true;
+              }
+          reached += near.filter(Boolean).length;
+        }
+  }
+  assert.equal(reached, 49);
 });
 
 test("sounds: a portal's dove asks for its flock's cooing on every update from the one that builds it, the sequence for good under the game's flag, and a placed portal is its six doves and a record that draws nothing, which coos", () => {

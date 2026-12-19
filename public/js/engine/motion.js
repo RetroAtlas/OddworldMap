@@ -712,6 +712,9 @@ function beside(r, set, T, see) {
     return rectsMeet(own, [x1 - REACH, y1, x2 + REACH, y2]) ? "reach" : null;
   });
 }
+// what a wall's update finds of each at scene tick T, the patrols at their own tick then or held
+export const wallMeets = (r, set, T, patrolT = T) =>
+  beside(r, set, T, (rec, first) => standing(rec, set, T, patrolT, first));
 ASKS.wall = (r, set, T, see) => {
   const { game, half, near } = r.cycle;
   const behind = game === "AE" && half ? " behind" : "";
