@@ -2,6 +2,13 @@
  "entries": [
   {
    "date": "2026-12-19",
+   "tag": "fixed",
+   "tiny": true,
+   "title": "An object set in the background makes its sound",
+   "detail": "No level sets a sleeping Slig of Oddysee's in the background, nor a sleeping crawling Slig, a hanging Fleech or a patrolling Paramite of Exoddus's. None sets a sad or angry worker there either, nor an Exoddus moving bomb or one of its motion detectors that sweeps. So the map had no sound for one set there in edit mode: it was silent, or as loud as one in front. Each now sounds as the game plays it there, more quietly."
+  },
+  {
+   "date": "2026-12-19",
    "tag": "new",
    "title": "Electric walls buzz at what stands by them",
    "detail": "With \"Sound effects\" on in Settings, an electric wall that is switched on now buzzes while something the game counts as living stands within fifty units of it. A scrubbing Mudokon sets it off, or a Slig or a flying Slig as it passes, and so does a mine, a bomb, a lift's platform, a trap door or a shut slam door beside it. Thirty-seven of the hundred walls buzz, most of them without a pause."
