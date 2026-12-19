@@ -598,11 +598,11 @@ BRAINS.ringer = (st, now, rnd) => {
   if (stops[st.tick]) stop(st, stops[st.tick]);
   if (asks[st.tick]) {
     play(st, rnd, "Bell", 1);
-    keep(st, asks[st.tick]);
+    keep(st, ...[asks[st.tick]].flat());
   }
 };
 
-test("sounds: an asking a brain keeps says its name, and a stop stands beside the askings as one does, for its tick and the two after", () => {
+test("sounds: an asking a brain keeps says its name, one kept as spare saying so, and a stop stands beside the askings as one does, for its tick and the two after", () => {
   const r = creature(null, "ringer", { asks: { 2: "toll" }, stops: { 1: "peal", 5: "toll" } });
   const said = (tick) => {
     const { shots, stops } = resolveSounds(r, bells, tick);
@@ -630,6 +630,15 @@ test("sounds: an asking a brain keeps says its name, and a stop stands beside th
     [],
     "a record with no brain makes none",
   );
+  const spared = creature(null, "ringer", { asks: { 1: ["toll", true], 2: ["toll", false] } });
+  assert.deepEqual(
+    resolveSounds(spared, bells, 2).shots.map((shot) => [shot.tick, shot.kept, "spare" in shot]),
+    [
+      [1, "toll", true],
+      [2, "toll", false],
+    ],
+  );
+  assert.equal(resolveSounds(spared, bells, 2).shots[0].spare, true);
 });
 
 test("sounds: a record's ticks count in its generation, the scene's or the patrols'", () => {

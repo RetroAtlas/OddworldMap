@@ -164,12 +164,13 @@ test("soundmix: a pass gives its bus the gain of the main volume its voices carr
 });
 
 // a record whose brain stops the names its record lists for a tick and then asks for the hum once
-// for each entry listed for it, keeping the asking under an entry that is a name
+// for each entry listed for it, keeping the asking under an entry that is a name, as spare where
+// the name ends in a question mark
 BRAINS.keeper = (st, now, rnd) => {
   for (const name of st.p.stops[st.tick] ?? []) stop(st, name);
   for (const name of st.p.asks[st.tick] ?? []) {
     play(st, rnd, "HintFly", 30);
-    if (name) keep(st, name);
+    if (name) keep(st, name.replace("?", ""), name.endsWith("?"));
   }
 };
 const keeper = (asks, stops = {}) => creature(null, "keeper", { asks, stops });
@@ -418,4 +419,49 @@ test("soundmix: a voice that goes round is let fall once, by its brain's stop or
     const first = Math.min(stops, moves) - 1;
     assert.deepEqual(released(mix)[0][3], fall(HUM.adsr1, 0xdfed, first * TICK, Infinity), why);
   }
+});
+
+test("soundmix: a call its object makes only where it keeps none is heard as spare and passed over while its record keeps a voice under its name, and made where it keeps none: none heard, one let fall or played out, another name's or another record's", () => {
+  for (const [why, asks, stops, after, bank = "LOW"] of [
+    ["kept and sounding", { 1: ["hum"], 2: ["hum?"], 3: ["hum?"] }, {}, "+0"],
+    ["nothing kept", { 2: ["hum?"], 3: ["hum?"] }, {}, "+0"],
+    ["kept under another name", { 1: ["fall"], 2: ["hum?"] }, {}, "+0 +1"],
+    ["not kept", { 1: [null], 2: ["hum?"] }, {}, "+0 +1"],
+    ["let fall by a stop", { 1: ["hum"], 3: ["hum?"], 4: ["hum?"] }, { 2: ["hum"] }, "+0 ~0 +1"],
+    ["played out", { 1: ["hum"], 5: ["hum?"], 6: ["hum?"], 7: ["hum?"] }, {}, "+0 +1", "NINE"],
+  ]) {
+    const mix = mixer(),
+      memo = newMemo(),
+      record = keeper(asks, stops);
+    for (let tick = 1; tick <= 7; tick++) passAt(mix, memo, tick, bank, [record]);
+    assert.equal(laid(mix), after, why);
+  }
+  // another record's voice under the name leaves it to be made
+  const mix = mixer(),
+    memo = newMemo(),
+    both = [keeper({ 1: ["hum"] }), keeper({ 2: ["hum?"] })];
+  for (let tick = 1; tick <= 3; tick++) passAt(mix, memo, tick, "LOW", both);
+  assert.equal(laid(mix), "+0 +1");
+  // a record first heard three ticks into its askings is given one voice
+  const late = mixer();
+  passAt(late, newMemo(), 3, "LOW", [keeper({ 1: ["hum?"], 2: ["hum?"], 3: ["hum?"] })]);
+  assert.equal(laid(late), "+0");
+  assert.equal(played(late)[0].kept, true);
+  // a listener that comes back to a voice its move let fall hears the call made again
+  const left = mixer(),
+    kept = newMemo(),
+    record = keeper({ 1: ["hum"], 2: ["hum?"], 3: ["hum?"], 4: ["hum?"], 5: ["hum?"] });
+  for (const [tick, view] of [[1], [2, AWAY], [3, AWAY], [4], [5]])
+    passAt(left, kept, tick, "ROUND", [record], OF_AO, 0, view);
+  assert.equal(laid(left), "+0 ~0 +1");
+  const frame = new Map([
+    [record, { set: { anims: {}, dice: [] }, tick: 2, patrolAt: 2, cam: STOOD.cam }],
+  ]);
+  assert.deepEqual(
+    hear(frame, STOOD.cam, newMemo()).heard.map((asked) => [asked.tick, asked.kept, asked.spare]),
+    [
+      [1, "hum", undefined],
+      [2, "hum", true],
+    ],
+  );
 });

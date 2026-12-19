@@ -140,6 +140,7 @@ export function hear(stepped, cam, memo) {
           pitch: shot.pitch,
           ...handed,
           ...(shot.kept && { kept: shot.kept }),
+          ...(shot.spare && { spare: true }),
           ...(shot.repeat !== undefined && { repeat: shot.repeat, restart: shot.restart }),
           ...(shot.flagged && { flagged: true }),
           ...(shot.ended && { ended: true }),
@@ -499,6 +500,12 @@ function letFall(bus, place, voice, now, at) {
   voice.ends = Math.min(ends, now + under.seconds * LOGIC_FPS);
 }
 
+// whether a record keeps a voice under an asking's name that has yet to be let fall
+const keeps = (kept, { record, kept: name }) =>
+  [...kept.held.values()].some(
+    (voice) => voice.record === record && voice.name === name && !voice.fell,
+  );
+
 const LATE = 3; // the ticks a pass still sounds a sequence's notes of, an asking's own reach
 
 // the sequences a game's objects state a stop of, an update's or one made as they are destroyed
@@ -638,10 +645,14 @@ export function soundPass(mix, memo, scene, when = 0) {
     for (const [place, voice] of kept.held) if (voice.round) letFall(bus, place, voice, tick, at);
   bus.level(gain, at);
   let started = 0;
-  for (const voice of voices(heard, sounds, bank)) {
-    const { record, kept: name, from } = voice;
-    const told = { record, ...(name && { name, from }) };
-    started += start(bus, kept, scene, voice, tick, when, told, !!name);
+  for (const asked of heard) {
+    // a call made only where its object keeps none is passed over while its record keeps a voice
+    if (asked.spare && keeps(kept, asked)) continue;
+    for (const voice of voices([asked], sounds, bank)) {
+      const { record, kept: name, from } = voice;
+      const told = { record, ...(name && { name, from }) };
+      started += start(bus, kept, scene, voice, tick, when, told, !!name);
+    }
   }
   // a stop lets fall, under its release, each voice its record keeps under its name from before it
   for (const stop of stops)

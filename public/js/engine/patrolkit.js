@@ -115,9 +115,10 @@ export function pick(st, rnd, among) {
 }
 
 // a call's voices as its object keeps them to stop: the asking just made, kept under a name of the
-// brain's, and the stop of what stands kept under one
-export function keep(st, name) {
-  st.sounds.at(-1).kept = name;
+// brain's, a call its object makes only where it keeps none said to be spare, and the stop of what
+// stands kept under one
+export function keep(st, name, spare = false) {
+  Object.assign(st.sounds.at(-1), { kept: name, ...(spare && { spare }) });
 }
 export function stop(st, name) {
   st.stops.push({ name, tick: st.tick });
