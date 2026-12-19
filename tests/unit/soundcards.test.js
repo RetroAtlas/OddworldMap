@@ -84,7 +84,7 @@ const stating = (game, type, call) => ({
   game,
   object: type,
   ...Object.fromEntries(
-    Object.entries(call).filter(([k]) => !["call", "tick", "pieces", "hold"].includes(k)),
+    Object.entries(call).filter(([k]) => !["call", "tick", "pieces", "hold", "rekey"].includes(k)),
   ),
 });
 // a card's call as a statement states it: one that leaves its volume to its brain less the volume
