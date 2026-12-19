@@ -28,6 +28,14 @@ SEQUENCED = ("seq", "seqsides", "seqvolume")
 NOTED = ("note",)           # the player of a note with no row
 OWN = 0x7FFF                # an end of the pitch a player is handed that asks for its row's own
 PLACES = 256                # the places of the dice
+# what a brain states of a class's routine for a record at half scale that no level places, so that no entry
+# offers it: the game, the type, its entry at full scale and what the routine plays of that entry's call there
+UNOFFERED = (
+    ("AO", "Slig", "snores-in", {"left": 20, "right": 20}), ("AO", "Slig", "snores-out", {"left": 20, "right": 20}),
+    ("AE", "CrawlingSlig", "snores-in", {"left": 40, "right": 40}),
+    ("AE", "CrawlingSlig", "snores-out", {"left": 40, "right": 40}),
+    ("AE", "Paramite", "turns", {"left": 26, "right": 26}),
+    ("AE", "Mudokon", "sighs-at-work", {"volume": 60}), ("AE", "Mudokon", "speaks-angrily", {"volume": 84}))
 
 
 def runs(calls):
@@ -301,6 +309,19 @@ class Shipped(unittest.TestCase):
                 for entry in held["sounds"]:
                     with self.subTest(game=game_key, kind=kind, entry=entry["id"]):
                         self.assertEqual(held_to(game_key, entry, tables, effects, values), [])
+
+    def test_a_call_stated_at_half_scale_for_a_record_no_level_places_is_what_the_model_makes_of_it(self):
+        cards = json.loads((SITE / "soundcards.json").read_text())
+        for game_key, kind, at, there in UNOFFERED:
+            tables, effects = site_tables(game_key)
+            entry = next(entry for entry in cards[game_key][kind]["sounds"] if entry["id"] == at)
+            values = placed_values(game_key, {kind})
+
+            def halved(**more):
+                return {**entry, "calls": [{**call, **more, "half": True} for call in entry["calls"]]}
+            with self.subTest(game=game_key, kind=kind, entry=at):
+                self.assertEqual(held_to(game_key, halved(**there), tables, effects, values), [])
+                self.assertNotEqual(held_to(game_key, halved(), tables, effects, values), [])
 
 
 class Silent(unittest.TestCase):
