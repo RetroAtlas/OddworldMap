@@ -357,15 +357,42 @@ const OTHER_SCALE = [
   "AE ZPop", // the particle's own, grown from four tenths of its maker's and a half at no pop (MI.OVL 0x800c3064, 0x800c3338)
 ];
 
-test("soundcalls: a shipped record's asking of a call handed its object's scale says half where the record stands at half scale, and nowhere else, but for a call handed a scale that is not its record's, and a record at half scale whose brain states none at half asks for none", () => {
+// the classes whose routine is handed its object and reads no scale, which the classes' model plays
+// alike at either
+const UNSCALED = ["AO slog", "AO paramite"];
+// whether a statement is of a call handed its object's scale, and of one that reads it as its record's
+const scales = (g, s) =>
+  calls[g].calls.some((row) => scaled(row) && fit(g, s, row, calls[g].effects));
+const reads = (g, s) =>
+  scales(g, s) &&
+  !OTHER_SCALE.includes(`${g} ${s.effect}`) &&
+  !UNSCALED.includes(`${g} ${s.routine}`);
+
+test("soundcalls: every statement of a call that reads its object's scale stands beside one of its brain's or its kind's for an object at half scale, whatever the levels place", () => {
+  const unread = new Set();
+  for (const g of GAMES)
+    for (const s of stated(g).filter((s) => !s.half && !(s.routine in SEQUENCED) && scales(g, s))) {
+      const twin = stated(g).some(
+        (o) =>
+          o.half &&
+          o.by === s.by &&
+          o.object === s.object &&
+          rowsOf(o).some((id) => rowsOf(s).includes(id)),
+      );
+      assert.equal(twin, reads(g, s), `${s.by} ${s.name}`);
+      if (!twin)
+        unread.add(OTHER_SCALE.find((key) => key === `${g} ${s.effect}`) ?? `${g} ${s.routine}`);
+    }
+  assert.deepEqual([...unread].sort(), [...OTHER_SCALE, ...UNSCALED].sort());
+});
+
+test("soundcalls: a shipped record's asking of a call that reads its object's scale says half where the record stands at half scale, and nowhere else", () => {
   const asked = {};
   for (const g of GAMES) {
-    const { effects, calls: rows } = calls[g];
-    const scales = (s) => rows.some((row) => scaled(row) && fit(g, s, row, effects));
-    const handed = (s) => scales(s) && !OTHER_SCALE.includes(`${g} ${s.effect}`);
+    const handed = (s) => reads(g, s);
     for (const key of OTHER_SCALE.filter((key) => key.startsWith(g)))
       assert.ok(
-        stated(g).some((s) => key === `${g} ${s.effect}` && scales(s)),
+        stated(g).some((s) => key === `${g} ${s.effect}` && scales(g, s)),
         key,
       );
     for (const s of stated(g))
@@ -383,13 +410,12 @@ test("soundcalls: a shipped record's asking of a call handed its object's scale 
             if (!own.length) continue;
             const where = `${g} ${t.name} at ${r.scale}`;
             asked[where] = (asked[where] ?? 0) + 1;
-            const silent = r.scale < 1 && !own.some((s) => s.half);
             for (let T = 1; T <= SPAN; T++)
               for (const shot of resolveSounds(r, sheets[g], T)?.shots ?? [])
                 if (own.some((s) => rowsOf(s).includes(shot.effect)))
-                  assert.deepEqual(
-                    [shot.half ?? false, silent],
-                    [r.scale < 1, false],
+                  assert.equal(
+                    shot.half ?? false,
+                    r.scale < 1,
                     `${where}, ${lvl.short} P${path.id} at ${T}`,
                   );
           }
@@ -404,14 +430,12 @@ test("soundcalls: a shipped record's asking of a call handed its object's scale 
     "AE Slig at 1": 154,
     "AE Slig at 0.5": 101,
     "AE CrawlingSlig at 1": 23,
-    "AO Slog at 1": 24,
     "AE Slog at 1": 56,
     "AE Slog at 0.5": 16,
     "AE Fleech at 1": 164,
     "AE Fleech at 0.5": 25,
     "AE FlyingSlig at 1": 27,
     "AE FlyingSlig at 0.5": 10,
-    "AO Paramite at 1": 23,
     "AE Paramite at 1": 48,
     "AO Scrab at 1": 27,
     "AO Scrab at 0.5": 1,
