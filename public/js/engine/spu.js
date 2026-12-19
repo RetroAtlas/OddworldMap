@@ -18,7 +18,10 @@ const FILTERS = [
 const DEEPEST = 12; // the greatest shift a nibble is moved down whole by
 export const FASTEST = 0x3fff; // the step a pitch is held to
 const SHORT = 12; // how many samples before a body's last a voice's end is taken up
-const PAD = 2; // the frames of silence a grid ends on, past which a browser's line reads none
+// the frames a grid holds past its last, of silence or of the lap a loop goes on with, which are all
+// a browser's line reads past it
+const PAD = 2;
+const LAPS = 8; // the laps a body that goes round is decoded through for one that comes again
 export const HERTZ = 44100; // the frames a second the SPU gives, and a grid is to be played at
 // an envelope's phases
 export const ATTACK = 0,
@@ -126,6 +129,25 @@ export function decode(body) {
   return { samples, loop: form.repeat ? SAMPLES * form.start : null };
 }
 
+// the samples a body that goes round comes again between, as a voice decodes it: the first of the
+// earliest lap a later one is, sample for sample, and that later one's first; null for one that ends
+export function again(body) {
+  const form = shape(body);
+  if (!form.repeat) return null;
+  const back = SAMPLES * form.start,
+    lap = SAMPLES * (form.end + 1) - back;
+  const source = stream(body);
+  for (let at = 0; at < back; at++) source.next();
+  const laps = [];
+  for (let later = 0; later < LAPS; later++) {
+    const drawn = Int16Array.from({ length: lap }, () => source.next().value);
+    const earlier = laps.findIndex((held) => held.every((sample, at) => sample === drawn[at]));
+    if (earlier >= 0) return [back + earlier * lap, back + later * lap];
+    laps.push(drawn);
+  }
+  throw new Error(`a body that goes round and comes again within no ${LAPS} laps`);
+}
+
 // the interpolator's sample of four of a body's, the oldest first, at an index of 256 to a sample
 export const gauss = (oldest, older, old, newest, index) =>
   (((GAUSS[0xff - index] * oldest) >> 14) +
@@ -174,12 +196,14 @@ export function voice(body, pitch, frames = null) {
   return out;
 }
 
-// a body's voice at so many frames to a sample, as parts of one: what a browser plays along a line
+// a body's voice at so many frames to a sample, as parts of one: what a browser plays along a line,
+// to its end or, of one that goes round, to the sample it comes again at
 export function grid(body, finer) {
   if (!(Number.isInteger(finer) && finer > 0 && Number.isInteger(0x1000 / finer)))
     throw new Error(`${finer} frames to a sample is no pitch a voice is drawn at`);
-  const frames = voice(body, 0x1000 / finer);
-  const out = new Float32Array(frames.length + PAD);
+  const round = again(body);
+  const frames = voice(body, 0x1000 / finer, round && finer * round[1] + PAD);
+  const out = new Float32Array(frames.length + (round ? 0 : PAD));
   for (let at = 0; at < frames.length; at++) out[at] = frames[at] / 0x8000;
   return out;
 }

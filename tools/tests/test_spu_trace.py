@@ -21,7 +21,8 @@ class Trace(unittest.TestCase):
                          bytes([0x12, 3]) + bytes([0xAB] * 14) + bytes([0, 1]) + bytes(14))
         self.assertEqual(spu_trace.flagged(4, 7), bytes([0, 4]) + bytes(14) + bytes([0, 7]) + bytes(14))
         self.assertEqual({len(data) % spu.BLOCK for data in spu_trace.BODIES.values()}, {0})
-        self.assertEqual(sorted(spu_trace.BODIES), ["FILTERS", "HELD", "LATER", "ONCE", "OPENS", "WAVE"])
+        self.assertEqual(sorted(spu_trace.BODIES),
+                         ["EIGHTH", "FILTERS", "HELD", "LATER", "NINTH", "ONCE", "OPENS", "OTHER", "WAVE"])
 
     def test_a_voice_sounds_to_its_body_s_end_or_to_the_frame_its_level_comes_to_none_after_it_has_sounded(self):
         once, wave = spu_trace.BODIES["ONCE"], spu_trace.BODIES["WAVE"]

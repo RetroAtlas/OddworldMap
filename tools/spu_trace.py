@@ -12,15 +12,18 @@ game's banks' files name as decoded and as drawn, every pair of envelope
 words they carry keyed off halfway through a run, the courses of the pairs
 the cards' sounds that swell, ring out or are held take, and the hum heard at
 its tones' words. And over bodies and words made up, a rule each: every
-filter and shift, samples held to sixteen bits, loops, a body that ends, the
-shapes and the refusals flags alone give, the interpolator, a voice's
-counter, the envelope's rules, its steps, and how long a voice sounds.
+filter and shift, samples held to sixteen bits, loops and the lap one comes
+again at, a body that ends, the shapes and the refusals flags alone give, the
+interpolator, a voice's counter, the envelope's rules, its steps, and how
+long a voice sounds.
 
 The file is JSON, a case a line under each name, each row in the order its
 table's comment below gives. A count of frames a voice sounds for is the
 map's reading and lives here, not in the model: a voice followed a frame at
 a time to its body's end or to the first frame its level is none at after it
-has sounded, and for a minute where it goes round and does neither.
+has sounded, and for a minute where it goes round and does neither. So is
+the lap a body that goes round comes again at, and with it the frames its
+grid is drawn through.
 """
 import argparse
 import itertools
@@ -37,6 +40,8 @@ from oddmap.games import GAMES  # noqa: E402
 from oddmap.paths import SITE  # noqa: E402
 
 LONGEST = 60 * 44100                # the frames a voice that goes round is followed for to its none
+LAPS = 8                            # the laps a body that goes round is read through for one that comes again
+PAD = 2                             # the frames of the lap a loop goes on with that its grid holds past its last
 
 # nibbles 0 to 7 and -8 to -1, low first, then round again as far as a block goes; mixed ones; and one byte over
 RAMP, ODD = "1032547698badcfe1032547698ba", "5a3c9e1f70b2d4865a3c9e1f70b2"
@@ -66,7 +71,13 @@ LATER = body((0x03, 4, ODD), (0x14, 4, RAMP), (0x12, 3, ODD))
 ONCE = body((0x04, 4, RAMP), (0x14, 1, ODD), (0x00, 0, SEVENS))
 # a body whose first block a filter opens
 OPENS = body((0x24, 1, RAMP))
-BODIES = {"FILTERS": FILTERS, "HELD": HELD, "WAVE": WAVE, "LATER": LATER, "ONCE": ONCE, "OPENS": OPENS}
+# loops of a block a filter opens: one whose eighth lap is its seventh, one whose ninth is its eighth, and one whose
+# every other lap is the same
+EIGHTH = body((0x25, 0, "6bf16e054022aa0149476a37cd7a"), (0x3B, 7, "b3058d7282a94a7cf43384e89c03"))
+NINTH = body((0x42, 0, "3c26c9d21da60bdd5c71f6cb23b8"), (0x26, 7, "1c00000022000000000000006e00"))
+OTHER = body((0x1B, 0, "d27d5f303bc6dceedb8014b3f3f8"), (0x41, 7, "1a7d5497e342bbf4ea20a03d8d12"))
+BODIES = {"FILTERS": FILTERS, "HELD": HELD, "WAVE": WAVE, "LATER": LATER, "ONCE": ONCE, "OPENS": OPENS,
+          "EIGHTH": EIGHTH, "NINTH": NINTH, "OTHER": OTHER}
 
 HUM = ("sounds/ao/e65f2a6fe42f.vb", "sounds/ao/70dce2fd71b6.vb")     # the two bodies of the hint fly's hum
 COARSE = 2                          # the frames to a sample of the coarser grid a hum's body is drawn at
@@ -81,6 +92,8 @@ MORE = {"WAVE": 448, "LATER": 252}  # the samples a loop is read on for, four la
 LOOPED = ((0x1000, 12), (0x400, 12), (0x3FFF, 40), (679, 30))        # a pitch and a count of frames, round a loop
 FAR = (0x3FFF, 300)                 # the pitch and the frames a loop's voice is digested at
 NEVER = "never ends"                # what the model's words for a voice asked whole that goes round hold
+AGAIN = ("WAVE", "LATER", "EIGHTH", "OTHER", "ONCE")                 # the bodies each drawn onto its grid
+UNSETTLED = "NINTH"                 # the body none of whose laps comes again
 # the flags of bodies of no sound, for the block each ends on, whether it goes round and the block it goes back to
 SHAPES = ((0, 4, 0, 1, 7), (4, 0, 4, 3, 3), (6, 2, 0, 3), (7,), (4, 7), (0, 1), (0, 5, 0))
 # flags the model refuses, with what its words hold or the flag it does not know
@@ -181,6 +194,32 @@ def lasting(data, pitch, adsr1, adsr2, off=None):
     return None if levels is None else len(levels)
 
 
+def again(data):
+    """[the sample a body that goes round comes again from, the sample it comes
+    again at]: the first of the earliest lap a later one is, sample for sample,
+    and that later one's first, by the model's stream over LAPS laps, none of
+    which coming again is an error; None for a body that ends"""
+    form = spu.shape(data)
+    if not form.repeat:
+        return None
+    back = spu.SAMPLES * form.start
+    lap = spu.SAMPLES * (form.end + 1) - back
+    source, laps = itertools.islice(spu.stream(data), back, None), []
+    for later in range(LAPS):
+        laps.append(list(itertools.islice(source, lap)))
+        if laps[later] in laps[:later]:
+            return [back + laps.index(laps[later]) * lap, back + later * lap]
+    raise ValueError(f"a body that goes round and comes again within no {LAPS} laps")
+
+
+def gridded(data, finer=voice_trace.GRID):
+    """the frames of a body's grid at so many to a sample: the model's voice of
+    it at the pitch that gives, to its end or, of one that goes round, to the
+    sample it comes again at and PAD frames of the lap it goes on with"""
+    round_ = again(data)
+    return spu.voice(data, 0x1000 // finer, round_ and finer * round_[1] + PAD)
+
+
 def steps(levels):
     """the frames whose level is not the one before it, each with that level"""
     return [[frame, level] for frame, level in enumerate(levels) if level != (levels[frame - 1] if frame else 0)]
@@ -199,15 +238,13 @@ def refuses(why, answer, *args):
 def shipped(tables):
     """a line a body a game's banks' files name: its file, the block it ends
     on, whether it goes round, the block flagged as a start, the sample its
-    loop goes back to, its samples and their digest, and where it ends the
-    frames of its grid and their digest"""
-    for file in tables.bodies:
-        got = voice_trace.body(tables, file)
-        samples, frames = got["samples"], got["grids"].get(voice_trace.GRID)
-        if (frames is None) != got["repeat"]:
-            raise ValueError(f"{file} is drawn onto a grid and goes round, or neither")
+    loop goes back to, its samples and their digest, the samples it comes
+    again between, and the frames of its grid and their digest"""
+    for file, data in tables.bodies.items():
+        got = voice_trace.body(tables, file, grids=())
+        samples, frames = got["samples"], gridded(data)
         yield [file, got["end"], got["repeat"], got["start"], got["loop"], samples["count"], samples["digest"],
-               frames and frames["count"], frames and frames["digest"]]
+               again(data), len(frames), spu.digest(frames)]
 
 
 def carried(game_key):
@@ -260,6 +297,7 @@ def port_runs():
     for name, at in (("ONCE", 0), ("WAVE", HUMMED)):
         refuses(NEVER, spu.voice, BODIES[name], at)
     refuses(NEVER, spu.heard, BODIES["WAVE"], 0x1000, 0x80FF, 0x1FC0)
+    refuses(f"no {LAPS} laps", again, BODIES[UNSETTLED])
     refused = []
     for flags, why in REFUSED:
         words = why if isinstance(why, str) else f"flagged {why:#x}"
@@ -310,6 +348,9 @@ def port_runs():
         "round": [[name, looped(name)] for name in MORE],
         "looped": [[name, at, spu.voice(BODIES[name], at, count)] for name in MORE for at, count in LOOPED],
         "far": [[name, *FAR, spu.digest(spu.voice(BODIES[name], *FAR))] for name in MORE],
+        "again": [[name, again(BODIES[name]), len(gridded(BODIES[name])), spu.digest(gridded(BODIES[name]))]
+                  for name in AGAIN],
+        "unsettled": [UNSETTLED, LAPS],
         "gauss": [[*four, index, spu.gauss(*four, index)] for *four, index in GAUSS],
         "steps": [[at, spu.step(at)] for at in STEPS],
         "places": [[frame, at, *spu.place(frame, at)] for frame, at in PLACES],

@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { SOUND_GRID } from "../../public/js/config.js";
 import {
   RELEASE,
+  again,
   decode,
   ends,
   envelope,
@@ -107,10 +108,39 @@ test("spu: a grid ends on two frames of silence", () => {
   }
 });
 
-test("spu: a grid is refused where its fineness gives no pitch or none is handed, and of a body that goes round", () => {
+test("spu: a grid is refused where its fineness gives no pitch or none is handed", () => {
   for (const finer of [3, 0, -4, 0.5, 8192, NaN, undefined])
-    assert.throws(() => grid(ONCE, finer), /no pitch a voice is drawn at/, `${finer}`);
-  assert.throws(() => grid(WAVE, SOUND_GRID), NEVER);
+    for (const held of [ONCE, WAVE])
+      assert.throws(() => grid(held, finer), /no pitch a voice is drawn at/, `${finer}`);
+});
+
+// [a body made up, the samples it comes again between, its grid's frames, their digest], and [one no
+// lap of which comes again, the laps it is decoded through]
+test("spu: a body that goes round is drawn to the sample its laps come again at and two frames of the lap it goes on with, whichever earlier lap that is, and one whose laps never do is refused", () => {
+  for (const [name, round, count, sha] of RUNS.again) {
+    assert.deepEqual(again(OWN[name]), round, name);
+    const drawn = grid(OWN[name], SOUND_GRID);
+    assert.deepEqual(
+      [drawn.length, digest(drawn.subarray(0, round ? count : -2).map((part) => part * 0x8000))],
+      [round ? count : count + 2, sha],
+      name,
+    );
+    if (!round) continue;
+    const [from, to] = round.map((sample) => SOUND_GRID * sample);
+    assert.equal(count, to + 2, name);
+    // the frames between the two come again for as long as the voice is drawn
+    const on = voice(OWN[name], 0x1000 / SOUND_GRID, 3 * to - 2 * from + 9);
+    for (let at = to; at < on.length; at++)
+      assert.equal(on[at], on[at - to + from], `${name} ${at}`);
+    assert.deepEqual(
+      [...on.subarray(0, count)].map((frame) => frame / 0x8000),
+      [...drawn],
+      name,
+    );
+  }
+  const [name, laps] = RUNS.unsettled;
+  for (const refused of [again, (held) => grid(held, SOUND_GRID)])
+    assert.throws(() => refused(OWN[name]), new RegExp(`within no ${laps} laps`));
 });
 
 test("spu: a voice asked for by its frames is given so many, silent past its end", () => {
@@ -136,14 +166,15 @@ const named = ["ao", "ae"].flatMap((game) => {
   return [...new Set(banks.flatMap((bank) => bank.tones.map((tone) => tone.file)))].sort();
 });
 
-// [file, end, whether it goes round, start, its loop's sample, samples, digest, grid's frames, digest]
-test("spu: every body the site ships decodes to the model's samples and is drawn onto the model's grid, a line a body, the model's file leaving none out", () => {
+// [file, end, whether it goes round, start, its loop's sample, samples, digest, the samples it comes
+// again between, grid's frames, digest]
+test("spu: every body the site ships decodes to the model's samples and is drawn onto the model's grid, one that goes round to the sample it comes again at, a line a body, the model's file leaving none out", () => {
   for (const [file, ...made] of RUNS.shipped) {
     const held = shipped(file);
     const { end, repeat, start } = shape(held);
     const { samples, loop } = decode(held);
-    if (repeat) assert.throws(() => grid(held, SOUND_GRID), NEVER, file);
-    const frames = repeat ? null : grid(held, SOUND_GRID).subarray(0, -2);
+    const drawn = grid(held, SOUND_GRID);
+    const frames = repeat ? drawn : drawn.subarray(0, -2);
     assert.deepEqual(
       [
         end,
@@ -152,8 +183,9 @@ test("spu: every body the site ships decodes to the model's samples and is drawn
         loop,
         samples.length,
         digest(samples),
-        frames && frames.length,
-        frames && digest(frames.map((part) => part * 0x8000)),
+        again(held),
+        frames.length,
+        digest(frames.map((part) => part * 0x8000)),
       ],
       made,
       file,
