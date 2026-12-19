@@ -4,7 +4,15 @@ import { spriteDraws } from "../../public/js/rules/sprites.js";
 import { resolveEffects, resolveRecord } from "../../public/js/engine/motion.js";
 import { patrolZone, sligBounds } from "../../public/js/model/model.js";
 import { drawX } from "../../public/js/model/geometry.js";
-import { GAMES, PATROL_MINUTE, allRecords, data, recordAt, sheets } from "./spriterecords.js";
+import {
+  GAMES,
+  PATROL_MINUTE,
+  allRecords,
+  data,
+  recordAt,
+  recordsAt,
+  sheets,
+} from "./spriterecords.js";
 
 function xSpan(r, set) {
   let lo = Infinity,
@@ -591,6 +599,41 @@ test("pinned patrols: a walker's world names the cell of the camera that builds 
   // Exoddus files a record by its rect's middle
   const works = recordAt("AE", "BW", 1, "Slig", 3475, 300).cycle.world;
   assert.deepEqual([works.cam, works.width], [3375, 3750]);
+});
+
+test("pinned patrols: of the bombs a camera builds the first alone is told it hums, one that runs through its brain with a kind to ask by at rest, one that waits on its switch through its cycle and one hidden until an alarm through a record that draws nothing, at either scale", () => {
+  const hum = (game) => ({ kind: "hum", game });
+  const runs = (r) => [r.cycle.brain, r.cycle.p.hums, r.cycle.rest];
+  const bomb = (g, short, id, x1, y1) => recordAt(g, short, id, "MovingBomb", x1, y1);
+  // Scrabania's three of a screen, in its list's order
+  assert.deepEqual(runs(bomb("AO", "D1", 3, 590, 253)), ["bomb", true, "hum"]);
+  assert.deepEqual(runs(bomb("AO", "D1", 3, 479, 291)), ["bomb", false, undefined]);
+  // one that waits listed ahead of one that runs, and two that wait
+  assert.deepEqual(bomb("AO", "R2", 5, 596, 642).cycle, hum("AO"));
+  assert.deepEqual(runs(bomb("AO", "R2", 5, 370, 629)), ["bomb", false, undefined]);
+  assert.deepEqual(bomb("AO", "D1", 2, 2525, 1594).cycle, hum("AO"));
+  assert.equal(bomb("AO", "D1", 2, 2330, 1605).cycle, null);
+  assert.deepEqual(bomb("AE", "BA", 14, 411, 356).cycle, hum("AE"));
+  assert.equal(bomb("AE", "BA", 14, 703, 306).cycle, null);
+  // the Stock Yards' hidden one
+  const hidden = recordsAt("AO", "E1", 6, "MovingBomb", 1289, 34);
+  assert.deepEqual(
+    hidden.map((r) => [r.anim, r.cycle]),
+    [[null, { ...hum("AO"), free: true }]],
+  );
+  // a screen's first put in the background
+  const behind = (g, short, id, x1, y1) => {
+    const lvl = data[g].levels.find((l) => l.short === short);
+    const path = lvl.paths.find((p) => p.id === id);
+    const t = path.tlvs.find((o) => o.name === "MovingBomb" && o.x1 === x1 && o.y1 === y1);
+    const half = { ...t, fields: { ...t.fields, scale: 1 } };
+    const tlvs = path.tlvs.map((o) => (o === t ? half : o));
+    const [r] = spriteDraws(data[g], lvl, { ...path, tlvs }, half, sheets[g]);
+    return [r.scale, ...runs(r)];
+  };
+  assert.deepEqual(runs(bomb("AE", "BA", 3, 238, 55)), ["bomb", true, "hum"]);
+  assert.deepEqual(behind("AE", "BA", 3, 238, 55), [0.5, "bomb", true, "hum"]);
+  assert.deepEqual(behind("AO", "D1", 3, 590, 253), [0.5, "bomb", true, "hum"]);
 });
 
 test("pinned patrols: a flying Slig turns back at the bound that ends its beat and at a line the path links nothing on from, wherever another line lies", () => {

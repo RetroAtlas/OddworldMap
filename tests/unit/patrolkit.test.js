@@ -356,6 +356,61 @@ test("patrol: a moving bomb follows its track, pauses at a stopper and carries o
   assert.equal(resolveRecord(still, set, 500).x, 300);
 });
 
+// what a bomb asks through an update, each asking as its tick and volume, and the ticks it stops on
+const hummed = (r, set, to) => {
+  const said = [],
+    stops = [];
+  for (let T = 1; T <= to; T++) {
+    const got = resolveSounds(r, set, T);
+    for (const s of got.shots.filter((shot) => shot.tick === T)) {
+      const { volume, half } = s;
+      const made = { effect: "SecurityOrb", tick: T, volume, pitch: null, kept: "hum" };
+      assert.deepEqual(s, { ...made, ...(half && { half }) });
+      said.push(`${T}:${volume}${half ? " behind" : ""}`);
+    }
+    for (const s of got.stops.filter((made) => made.tick === T)) {
+      assert.equal(s.name, "hum");
+      stops.push(T);
+    }
+  }
+  return [said.join(" "), stops.join(" ")];
+};
+
+test("patrol: the bomb that hums for its camera's keys its hum anew on each update that finds its animation on its first frame or its eighth, none on its first update, stopping what it kept ahead of each, at 80 and at 55 on an update that finds it in its wait at a stopper, Exoddus's at half scale by its statement there, and a bomb that hums for none asks nothing", () => {
+  const track = [[100, 200, 900, 200, 8]];
+  const stopper = tlv("MovingBombStopper", 470, 190, 494, 214, { min_delay: 15, max_delay: 30 });
+  const w = world("AO", track, [stopper], { x: 290, y: 190 });
+  const p = { speed: 2048 / 256, startSpeed: 0, switchId: 1, hums: true };
+  const set = { anims: PATROL_ANIMS, dice: new Array(256).fill(0) };
+  // its update 47 brings it to its wait and its update 62 ends it
+  const ticks = "2 3 16 17 32 33 46 47 62 63 76 77";
+  assert.deepEqual(hummed(walker("MovingBomb", "bomb", p, w, 300, 200), set, 80), [
+    "2:80 3:80 16:80 17:80 32:80 33:80 46:80 47:80 62:55 63:80 76:80 77:80",
+    ticks,
+  ]);
+  // Exoddus's, one that waits on its switch
+  const ae = world("AE", track, [], { x: 290, y: 190 });
+  const waits = walker("MovingBomb", "bomb", { ...p, switchId: 41 }, ae, 300, 200);
+  assert.deepEqual(hummed(waits, set, 40), [
+    "2:80 3:80 16:80 17:80 32:80 33:80",
+    "2 3 16 17 32 33",
+  ]);
+  // at half scale, where Exoddus's call is handed the bomb's scale and Oddysee's none
+  const back = (game) =>
+    walker(
+      "MovingBomb",
+      "bomb",
+      { ...p, switchId: 41 },
+      world(game, track, [], w.spawn, true),
+      300,
+      200,
+    );
+  assert.equal(hummed(back("AE"), set, 20)[0], "2:80 behind 3:80 behind 16:80 behind 17:80 behind");
+  assert.equal(hummed(back("AO"), set, 20)[0], "2:80 3:80 16:80 17:80");
+  const mute = walker("MovingBomb", "bomb", { ...p, hums: false }, w, 300, 200);
+  assert.deepEqual(hummed(mute, set, 80), ["", ""]);
+});
+
 const roamSet = (v) => ({ anims: ROAMER_ANIMS, dice: new Array(256).fill(v) });
 const spanOf = (steps) => {
   const xs = steps.map((s) => +s.split("@")[1].slice(0, -1));

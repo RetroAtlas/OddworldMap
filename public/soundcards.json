@@ -3922,6 +3922,7 @@
      "id": "as-it-hums",
      "label": "Hums",
      "group": "Humming",
+     "map": true,
      "calls": [
       {
        "call": "2f1bcd3cecce@264",
@@ -3937,6 +3938,7 @@
      "id": "as-it-hums-while-it-waits",
      "label": "Hums while it waits",
      "group": "Humming",
+     "map": true,
      "calls": [
       {
        "call": "2f1bcd3cecce@264",
@@ -22179,6 +22181,7 @@
      "id": "as-it-hums",
      "label": "Hums",
      "group": "Humming",
+     "map": true,
      "calls": [
       {
        "call": "2f430549a956@292",

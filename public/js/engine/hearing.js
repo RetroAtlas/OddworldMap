@@ -77,6 +77,7 @@ const TESTS = {
   MenuNavigation: onItsScreen,
   ParticleBurst: onItsScreen,
   RedTick: onItsScreen,
+  SecurityOrb: onItsScreen,
   SlurgStop: onItsScreen,
   WheelSqueak: onItsScreen,
   ZPop: onItsScreen,

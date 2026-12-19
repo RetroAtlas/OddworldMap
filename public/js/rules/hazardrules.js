@@ -14,6 +14,7 @@ import {
   brain,
   patrol,
   draw,
+  firstFiled,
   tint,
   rule,
   both,
@@ -112,23 +113,32 @@ const AE_BOMB_TINT = { BA: [97, 97, 97] };
 const AO_BOMB_TINT = { E1: [30, 30, 55], E2: [30, 30, 55] };
 both("MovingBomb", (c) => {
   const { t, f } = c;
-  if (f.triggered_by_alarm === 1) return []; // hidden until the alarm
   const hit = raycastDiag(c.lines, t.x1, t.y1, t.x1 + 24, t.y1 + 24, TRACK);
   const x = hit ? hit.x : t.x1,
     y = hit ? hit.y : t.y1;
+  // the first bomb its camera builds hums for them all
+  const hums = firstFiled(c);
+  const hum = hums ? { kind: "hum", game: c.game } : null;
+  // hidden until the alarm, and humming all the same
+  if (f.triggered_by_alarm === 1)
+    return hum ? [draw(c, null, x, y, { yOff: 0, cycle: { ...hum, free: true } })] : [];
   const rgb =
     c.game === "AE"
       ? tint(AE_BOMB_TINT, c.lvl.short, [127, 127, 127])
       : tint(AO_BOMB_TINT, c.lvl.short, [127, 127, 127]);
   // only a bomb whose switch is the always-on id 1 sets off at a fresh start
   const switchId = f.start_moving_switch_id ?? f.switch_id;
-  const p = { speed: f.speed / 256, startSpeed: f.start_speed / 256, switchId };
+  const p = { speed: f.speed / 256, startSpeed: f.start_speed / 256, switchId, hums };
+  const rolls = () => ({
+    ...patrol(c, "bomb", p, { x: t.x1, y: t.y1 }),
+    ...(hums && { rest: "hum" }),
+  });
   return [
     draw(c, "MovingBomb", x, y, {
       yOff: 0,
       layer: c.half ? 16 : 35,
       rgb,
-      cycle: switchId === 1 ? patrol(c, "bomb", p, { x: t.x1, y: t.y1 }) : null,
+      cycle: switchId === 1 ? rolls() : hum,
     }),
   ];
 });

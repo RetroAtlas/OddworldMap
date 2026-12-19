@@ -520,6 +520,19 @@ SOUNDS.mine = { AO: plain("AO", "Mine", "RedTick", 35), AE: plain("AE", "Mine", 
 ASKS.mine = (r, set, T) =>
   resolveRecord(r, set, T - 1)?.frame === 1 ? SOUNDS.mine[r.cycle.game] : null;
 
+// a bomb that hums for its camera's and runs no brain keys its hum anew on every update that finds
+// its animation on its first frame or its eighth
+SOUNDS.hum = {
+  AO: plain("AO", "MovingBomb", "SecurityOrb", 80),
+  AE: plain("AE", "MovingBomb", "SecurityOrb", 80),
+  "AE behind": { ...plain("AE", "MovingBomb", "SecurityOrb", 80), half: true },
+};
+KEEPS.hum = "hum";
+ASKS.hum = ({ cycle, scale }, set, T) =>
+  T > 1 && [0, 7].includes(frameAt(set.anims.MovingBomb, T - 1))
+    ? SOUNDS.hum[cycle.game === "AE" && scale < 1 ? "AE behind" : cycle.game]
+    : null;
+
 // a motion detector asks on the update after the one that brings its laser to rest at an end, at
 // no volume, which asks for the row's own, and Exoddus's through the call that sides a sound
 SOUNDS.laser = {

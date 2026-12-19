@@ -415,13 +415,16 @@ test("soundmix: a waiting portal's coo is heard on its own screen at 35, on its 
 });
 
 test("soundmix: each screen of a path hears what ticks on it and nothing of another's", () => {
-  // Free-Fire Zone IV Revisited: three detectors and a Zzz spawner on one screen, three and two
-  // Mines on another, and a hint fly on a third
+  // Free-Fire Zone IV Revisited: three detectors, a Zzz spawner and a bomb that waits on one screen,
+  // three detectors, two Mines and such a bomb on another, and a hint fly on a third
   const zone = shipped("AO", "E2", 4);
-  assert.equal(heardOn(zone, "E2P04C06", 60), "20M3 43Z10 55M4 56M3 59M9");
+  assert.equal(
+    heardOn(zone, "E2P04C06", 60),
+    "2S7 3S7 16S7 17S7 20M3 32S7 33S7 43Z10 46S7 47S7 55M4 56M3 59M9",
+  );
   assert.equal(
     heardOn(zone, "E2P04C03", 33),
-    "6R30 7R30 8R30 9R30 14R30 15R30 15M32 16R30 17R30 21M24 22R30 23R30 24R30 25R30 30R30 31R30 32R30 33M23 33R30",
+    "2S29 3S29 6R30 7R30 8R30 9R30 14R30 15R30 15M32 16S29 16R30 17S29 17R30 21M24 22R30 23R30 24R30 25R30 30R30 31R30 32S29 32R30 33M23 33S29 33R30",
   );
   assert.match(heardOn(zone, "E2P04C02", 60), /^(\d+H53 )+\d+H53$/);
 });

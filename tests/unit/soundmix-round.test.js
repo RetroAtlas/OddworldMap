@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { fall, newMemo, onGrid, soundPass } from "../../public/js/chrome/soundmix.js";
+import { fall, newMemo, onGrid, soundPass, under } from "../../public/js/chrome/soundmix.js";
 import { brainAt, resetScene } from "../../public/js/engine/motion.js";
 import { bankOf } from "../../public/js/model/soundcards.js";
 import { pitches } from "./fixtures.js";
@@ -11,14 +11,15 @@ import { SETS, shipped } from "./screens.js";
 // the voices that go round over the shipped records, none held past its screen or its moment
 
 const pub = (f) => JSON.parse(readFileSync(new URL(`../../public/${f}`, import.meta.url), "utf8"));
-const SOUNDS = { AE: pub("sounds_ae.json") };
-const DATA = { AE: pub("map_data_ae.json") };
+const SOUNDS = { AO: pub("sounds_ao.json"), AE: pub("sounds_ae.json") };
+const DATA = { AO: pub("map_data_ao.json"), AE: pub("map_data_ae.json") };
 const TICK = 1470; // the frames the SPU gives to a tick
 const LOOP = [TICK, 2 * TICK];
 const BODY = { length: 2 * TICK + 2 };
 const VIEW = { w: 640, h: 480, z: 1 };
 
-// a shipped path's records of a brain heard a pass a tick from a screen or none, a lap a tick
+// a shipped path's records of a brain, or of the brains and kinds named, heard a pass a tick from a
+// screen or none, a lap a tick, the patrols running or held
 function passes(g, short, id, brain) {
   const way = shipped(g, short, id);
   const [layout] = pitches(way.geometry);
@@ -34,7 +35,7 @@ function passes(g, short, id, brain) {
     buffers: { get: () => BODY },
     loops: new Map(round.map((tone) => [tone.file, LOOP])),
   };
-  const mine = ({ record }) => record.cycle?.brain === brain;
+  const mine = ({ record: { cycle } }) => [brain].flat().includes(cycle?.brain ?? cycle?.kind);
   const [mix, memo] = [mixer(), newMemo()];
   const over = ({ cell }) => ({
     ...VIEW,
@@ -42,10 +43,14 @@ function passes(g, short, id, brain) {
     y: (Math.floor(cell / way.path.w) + 0.5) * layout.cellH - VIEW.h / 2,
   });
   const none = { ...VIEW, x: 0, y: 0, z: 0.1 };
-  const pass = (tick, name) =>
+  const stepped = (tick, held) =>
+    new Map(
+      [...way.frame(tick, mine)].map(([r, was]) => [r, held ? { ...was, patrolAt: null } : was]),
+    );
+  const pass = (tick, name, held = false) =>
     soundPass(mix, memo, {
       ...scene,
-      stepped: way.frame(tick, mine),
+      stepped: stepped(tick, held),
       view: name ? over(way.cam(name)) : none,
     });
   resetScene();
@@ -156,4 +161,108 @@ test("soundmix: over every shipped drill a voice that goes round is held only th
         }
     }
   assert.deepEqual([drills, most, sounded], [181, 3, 8152]);
+});
+
+const BOMBS = ["bomb", "hum"];
+
+test("soundmix: a screen's bomb hums in a voice that goes round under its tone's envelope, keyed anew on its beat, each keying letting the last fall by the tone's release, the quieter through its wait at a stopper, and let fall as its listener leaves", () => {
+  const { way, mix, memo, pass } = passes("AO", "D1", 8, BOMBS);
+  const at = (place) =>
+    way.records.find(({ record }) => record === memo.kept.held.get(place).record).at;
+  const events = [];
+  const since = new Map();
+  const run = (from, to, name) => {
+    for (let tick = from; tick <= to; tick++) {
+      const before = mix.asked.length;
+      pass(tick, name);
+      for (const [, what, of, under] of mix.asked.slice(before)) {
+        if (what === "play") {
+          since.set(of.key, [tick, of.rise]);
+          events.push(`${tick}+${at(of.key)}@${of.left.toFixed(4)}`);
+        }
+        if (what === "release") {
+          const [from, rise] = since.get(of);
+          events.push(`${tick}~${from}`);
+          const rings = from + rise.seconds * 30 - tick;
+          assert.deepEqual(under, fall(0x80ff, 0xceab, (tick - from) * TICK, rings * TICK));
+        }
+      }
+    }
+  };
+  run(1, 80, "D1P08C02");
+  // its update 52 brings it to its wait, which lasts past its update 77
+  const FIRST =
+    "2+26@0.3967 3+26@0.3967 3~2 16+26@0.3967 16~3 17+26@0.3967 17~16 32+26@0.3967 32~17 33+26@0.3967 33~32 46+26@0.3967 46~33 47+26@0.3967 47~46 62+26@0.1875 62~47 63+26@0.1875 63~62 76+26@0.1875 76~63 77+26@0.1875 77~76";
+  assert.equal(events.join(" "), FIRST);
+  run(81, 90, "D1P08C03");
+  assert.equal(events.join(" "), `${FIRST} 81~77`);
+  run(91, 95, "D1P08C02");
+  assert.equal(events.join(" "), `${FIRST} 81~77 92+26@0.3967 93+26@0.3967 93~92`);
+  for (const [, what, voice] of mix.asked.filter(([, what]) => what === "play")) {
+    const { buffer, loop, kept, rise, wet, left, right } = voice;
+    assert.deepEqual(
+      [what, buffer, loop, kept, wet, left === right],
+      ["play", BODY, LOOP, true, true, true],
+    );
+    assert.deepEqual(rise, under({ adsr1: 0x80ff, adsr2: 0xceab }, Infinity));
+    assert.equal(rise.curve.at(-1), 0);
+  }
+});
+
+// the updates that find a bomb's animation on its first frame or its eighth
+const beat = (tick) => tick > 1 && [0, 7].includes(((tick - 2) >> 1) % 15);
+
+test("soundmix: over every shipped bomb a voice that goes round is held only of the first bomb its camera builds and only once its beat has keyed it for a listener on its screen, one yet to fall and no more, each let fall held no longer than its release, three of a bomb's at the most at once, each screen listened from 45 ticks, then none, then each again with the patrols held", () => {
+  const SPELL = 45;
+  let most = 0,
+    sounded = 0,
+    bombs = 0,
+    first = 0;
+  for (const g of ["AO", "AE"])
+    for (const lvl of DATA[g].levels)
+      for (const path of lvl.paths) {
+        if (!path.tlvs.some((t) => t.name === "MovingBomb")) continue;
+        const { way, bank, memo, pass, records } = passes(g, lvl.short, path.id, BOMBS);
+        const hum = SOUNDS[g].sounds.SecurityOrb;
+        assert.ok(bank.keys[`${hum.program}/${hum.note}`], `${g} ${lvl.short} ${path.id}`);
+        // the first record of a bomb each screen holds, in the path's order
+        const leads = new Map();
+        for (const { record, at, cam } of way.records)
+          if (path.tlvs[at].name === "MovingBomb" && !leads.has(cam.name))
+            leads.set(cam.name, record);
+        bombs += path.tlvs.filter((t) => t.name === "MovingBomb").length;
+        first += leads.size;
+        const screens = [...leads.keys()];
+        let tick = 0;
+        for (const [names, held] of [
+          [[...screens, null], false],
+          [screens, true],
+        ])
+          for (const name of names) {
+            const came = tick;
+            for (let n = 0; n < SPELL; n++) {
+              pass(++tick, name, held);
+              const round = [...(memo.kept?.held.values() ?? [])].filter((voice) => voice.round);
+              for (const voice of round)
+                assert.ok(
+                  voice.fell ? voice.ends - tick < 8 : voice.ends - voice.since < 73,
+                  `${g} ${lvl.short} ${path.id} at ${tick}`,
+                );
+              let keyed = false;
+              for (let T = came + 1; T <= tick; T++) keyed ||= beat(T);
+              for (const { record, cam, at } of records) {
+                const mine = round.filter((voice) => voice.record === record);
+                const heard = leads.get(cam.name) === record && cam.name === name && keyed;
+                assert.equal(
+                  mine.filter((voice) => !voice.fell).length,
+                  heard ? 1 : 0,
+                  `${g} ${lvl.short} ${path.id} place ${at} at ${tick}, heard from ${name}`,
+                );
+                most = Math.max(most, mine.length);
+                sounded += heard ? 1 : 0;
+              }
+            }
+          }
+      }
+  assert.deepEqual([bombs, first, most, sounded], [62, 40, 3, 3546]);
 });

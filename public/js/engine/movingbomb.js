@@ -1,14 +1,35 @@
 import { raycast, tlvAt } from "./collide.js";
 import {
   BRAINS,
+  SOUNDS,
   STARTS,
   TRACK,
   followOverVoid,
+  keep,
   place,
   randomRange,
   scaleOf,
+  sound,
+  stop,
   switchGet,
+  voiced,
 } from "./patrolkit.js";
+
+// a bomb's hum by the plain call, the quieter in its wait at a stopper, which Oddysee alone places
+const hum = (game, volume) => ({
+  game,
+  object: "MovingBomb",
+  routine: "plain",
+  effect: "SecurityOrb",
+  volume,
+  pitch: 0,
+});
+SOUNDS.bomb = {
+  AO: hum("AO", 80),
+  "AO wait": hum("AO", 55),
+  AE: hum("AE", 80),
+  "AE behind": { ...hum("AE", 80), half: true },
+};
 
 // ---- Moving bomb: along its track line, stopped a rolled while at each stopper
 STARTS.bomb = (st) => {
@@ -31,6 +52,14 @@ const bombStopper = (st) => {
 
 BRAINS.bomb = (st, now, rnd) => {
   const p = st.p;
+  // the bomb that hums for its camera's keys its hum anew on its animation's first and eighth frames
+  if (p.hums && st.tick !== st.set && (st.m.frame === 0 || st.m.frame === 7)) {
+    stop(st, "hum");
+    const behind = st.w.game === "AE" && scaleOf(st) < 1; // Oddysee's call is handed no scale
+    const how = st.sub === 4 ? " wait" : behind ? " behind" : "";
+    sound(st, voiced(st), SOUNDS.bomb[`${st.w.game}${how}`]);
+    keep(st, "hum");
+  }
   const accel = scaleOf(st) * 0.5;
   const ride = () => followOverVoid(st, TRACK, true);
   switch (st.sub) {

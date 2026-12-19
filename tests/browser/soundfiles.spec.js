@@ -34,8 +34,8 @@ const INDEX = "/sounds_ao.json",
 // the bodies that bank plays of what the path's records ask for, in the order the path asks for
 // them: the sleeping Sligs' two snores and their Zs' pop, the scrubbers' two strokes, the Sligs'
 // step and turn, the Bats' call, the hum's, then the UXBs' and the Mines' ticks, the portals' coo,
-// the one the chant's notes key and the two the squeak's, and the Scrabs' step and howl and the
-// motion detector's blip of the level's sixth path, which the path asks for besides
+// the one the chant's notes key and the two the squeak's, and the Scrabs' step and howl, the bombs'
+// hum and the motion detector's blip of the level's sixth path, which the path asks for besides
 const SLEEPS = [
     "/sounds/ao/d8c303adc159.vb",
     "/sounds/ao/75128317266f.vb",
@@ -50,6 +50,7 @@ const SLEEPS = [
   NOTES = ["/sounds/ao/5c287a9a625e.vb", "/sounds/ao/1aea1d2b3812.vb"];
 const BODIES = [...SLEEPS, ...STROKES, ...STEPS, CALL, BODY, ...TICKS, COO, OHM, ...NOTES],
   CRIES = ["/sounds/ao/26b73cf99a36.vb", "/sounds/ao/e86d0498dadd.vb"],
+  ORB = "/sounds/ao/bd716604cb49.vb",
   BLIP = "/sounds/ao/53dadcc3cf51.vb";
 // a Monsaic Lines hint fly, whose level's bank plays the other body, and the cooing of its path's doves
 const OTHER = { game: "AO", level: "L1", path: 5, x1: 2478, y1: 722 };
@@ -77,6 +78,7 @@ const EXODDUS_INDEX = "/sounds_ae.json",
   RED_TICK = "/sounds/ae/2af77889bef7.vb",
   CAMPS_STROKES = ["/sounds/ae/3bb4b43bf0f9.vb", "/sounds/ae/8fe6a1510192.vb"],
   CAMPS_LINES = ["/sounds/ae/6eac13be32b6.vb", "/sounds/ae/c739a80a5ec8.vb"],
+  CAMPS_ORB = "/sounds/ae/bd716604cb49.vb",
   CAMPS_COO = "/sounds/ae/abc7219bd36a.vb",
   EXODDUS_SLEEPS = [
     "/sounds/ae/298ccf385403.vb",
@@ -196,6 +198,7 @@ test("with the setting on, a path asks once for its game's index, its bank's fil
     SQUEAK,
     ...BODIES,
     ...CRIES,
+    ORB,
     BLIP,
     OTHER_BANK,
     COOING,
@@ -267,6 +270,7 @@ test("a path that carries a section asks for its level's ender's bank's file and
       CAMPS_BANK,
       ...CAMPS_STROKES,
       ...CAMPS_LINES,
+      CAMPS_ORB,
       GREEN_TICK,
       CAMPS_COO,
     ]);

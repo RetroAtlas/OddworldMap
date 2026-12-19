@@ -202,6 +202,7 @@ const SOUNDING = {
     UXB: 16,
     Mine: 152,
     MotionDetector: 12,
+    MovingBomb: 34,
     LCDScreen: 25,
     Mudokon: 110,
     Slig: 129,
@@ -222,6 +223,7 @@ const SOUNDING = {
     UXB: 62,
     Mine: 233,
     MotionDetector: 18,
+    MovingBomb: 24,
     LCD: 60,
     Mudokon: 326,
     Slig: 255,
@@ -393,6 +395,7 @@ test("soundcalls: a shipped record's asking of a call handed its object's scale 
     "AO Slig at 1": 110,
     "AO Slig at 0.5": 19,
     "AE MotionDetector at 1": 18,
+    "AE MovingBomb at 1": 24,
     "AE Mudokon at 1": 289,
     "AE Mudokon at 0.5": 37,
     "AE Slig at 1": 154,
@@ -425,7 +428,12 @@ test("soundcalls: a shipped record's asking of a call handed its object's scale 
 // the updates a shipped record is asked of here
 const SPAN = 240;
 
-test("soundcalls: a shipped record with no brain asks by statements of its own kind and game, and each but a stop, which none asks, is asked by", () => {
+// the statements no placed record asks by, each with what the levels do not place
+const UNPLACED = {
+  "hum AE behind": "a moving bomb of the background",
+};
+
+test("soundcalls: a shipped record with no brain asks by statements of its own kind and game, and each but a stop, which none asks, and one the levels place no record for is asked by", () => {
   const asked = new Set();
   for (const g of GAMES)
     for (const lvl of data[g].levels)
@@ -444,9 +452,10 @@ test("soundcalls: a shipped record with no brain asks by statements of its own k
           }
   for (const kind of Object.keys(ASKS))
     for (const [name, s] of Object.entries(SOUNDS[kind]))
-      assert.ok(
+      assert.equal(
         s.routine === "seqstop" || asked.has(s),
-        `no shipped record asks by ${kind} ${name} in ${SPAN} updates`,
+        !(`${kind} ${name}` in UNPLACED),
+        `whether a shipped record asks by ${kind} ${name} in ${SPAN} updates`,
       );
 });
 

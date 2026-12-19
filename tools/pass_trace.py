@@ -54,8 +54,8 @@ HEARD = ("AirStream", "Bat1", "Bat2", "Chisel", "Clean1", "Clean2", "Dove", "Dri
          "Empty#106", "FallingItemHit", "FallingItemLand", "GlukkonKillHim1", "GlukkonKillHim2", "GreenTick",
          "HintFly", "KillEffect",
          "LCDScreen", "Leaf", "MeatsawDown", "MeatsawIdle", "MeatsawOffscreen", "MeatsawUp", "MenuNavigation",
-         "ParticleBurst", "RedTick", "SlurgStop", "WheelSqueak", "ZPop", "fleech/0", "fleech/11", "fleech/14",
-         "fleech/15", "fleech/16",
+         "ParticleBurst", "RedTick", "SecurityOrb", "SlurgStop", "WheelSqueak", "ZPop", "fleech/0", "fleech/11",
+         "fleech/14", "fleech/15", "fleech/16",
          "fleech/3", "fleech/4", "fleech/9",
          "glukspeak/5", "glukspeak/7", "glukstep/0", "move/2", "paramite/4", "scrab/0", "scrab/4", "scrab/6", "scrab/8",
          "seq/BATSQUEK", "seq/CHIPPER", "seq/MUDOHM", "seq/PANTING", "seq/PARAPANT", "seq/PIGEONS", "seq/SSCRATCH",
@@ -93,7 +93,9 @@ TICKED = (
     ("AE", "FallingItemLand", "PARVAULT", 0), ("AO", "FallingItemLand", "D1SNDFX", 0),
     ("AE", "move/2", "SCRVAULT", 80), ("AE", "move/2", "SVENDER", 53),
     ("AE", "WheelSqueak", "NECRUM", 10), ("AE", "WheelSqueak", "BREWERY", 10),
-    ("AO", "Dove", "E1SNDFX", 35), ("AE", "Dove", "BARRACKS", 35))
+    ("AO", "Dove", "E1SNDFX", 35), ("AE", "Dove", "BARRACKS", 35),
+    ("AO", "SecurityOrb", "D1SNDFX", 80), ("AO", "SecurityOrb", "D1SNDFX", 55),
+    ("AE", "SecurityOrb", "BARRACKS", 80), ("AE", "SecurityOrb", "BRENDER", 80))
 # an asking at two sides: its game, its sound, a bank, its sides, whether it is made for an object at half scale
 # and, where its routine changes its pitch, the pitch, a roll by its low end
 SIDED = (("AO", "sligmove/2", "RFSNDFX", (60, 60), False), ("AO", "sligmove/1", "E1SNDFX", (50, 50), False),
@@ -159,7 +161,8 @@ UNASKED = {("AO", "scrab/0"), ("AO", "scrab/4"), ("AO", "move/2"), ("AO", "sligs
 HALVED = ((("AE", "MenuNavigation", "BWENDER", 0), True), (("AE", "RedTick", "BAENDER", 35), True),
           (("AO", "MenuNavigation", "E2SNDFX", 0), True), (("AO", "RedTick", "RFSNDFX", 35), False),
           (("AE", "Chisel", "MINES", 0), True), (("AE", "WheelSqueak", "BREWERY", 10), True),
-          (("AE", "Dove", "BARRACKS", 35), True), (("AE", "FallingItemLand", "PARVAULT", 0), True))
+          (("AE", "Dove", "BARRACKS", 35), True), (("AE", "FallingItemLand", "PARVAULT", 0), True),
+          (("AE", "SecurityOrb", "BARRACKS", 80), True))
 # a game, a bank and the sounds asked of it, none for those that can be heard
 FILES = (
     ("AO", "E1SNDFX", None), ("AO", "MLSNDFX", None), ("AO", "RFSNDFX", None), ("AE", "MINES", None),

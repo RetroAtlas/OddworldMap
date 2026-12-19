@@ -3,6 +3,12 @@
   {
    "date": "2026-12-19",
    "tag": "new",
+   "title": "Moving bombs hum",
+   "detail": "With \"Sound effects\" on in Settings, the moving bombs of both games now hum, pulsing about twice a second: one bomb to a screen, as in the games, and more quietly while it waits at one of Oddysee's stoppers. Two screens of the Stock Yards hum with no bomb in sight, where one waits unseen for an alarm to set it off. The hum dies away as the view moves to another screen."
+  },
+  {
+   "date": "2026-12-19",
+   "tag": "new",
    "title": "Exoddus's drills hum as they move",
    "detail": "With \"Sound effects\" on in Settings, Exoddus's drills now hum for as long as they are moving, through each stroke out and back, and fall quiet as they come to rest. The hum dies away as the view moves to another screen, and picks up again as it comes back to a drill in mid-stroke."
   },

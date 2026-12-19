@@ -122,6 +122,17 @@ test("sounds: a Mine asks by its body's frame, whatever its loop, and its body i
   );
 });
 
+test("sounds: a bomb that hums for its camera's and runs no brain asks on every update that finds its animation on its first frame or its eighth, Exoddus's at half scale by its statement there", () => {
+  const said = (g, scale) =>
+    askings(g, { scale, cycle: { kind: "hum", game: g } }, 20)
+      .map((s) => `${s.tick}:${s.volume}${s.half ? " behind" : ""}`)
+      .join(" ");
+  assert.equal(said("AO", 1), "2:80 3:80 16:80 17:80");
+  assert.equal(said("AO", 0.5), said("AO", 1));
+  assert.equal(said("AE", 1), said("AO", 1));
+  assert.equal(said("AE", 0.5), "2:80 behind 3:80 behind 16:80 behind 17:80 behind");
+});
+
 test("sounds: a motion detector asks for its blip on the update after its laser comes to rest, at either end", () => {
   const laser = (g, ...at) => placed(g, ...at).find((r) => r.anim === "MotionDetector_Laser");
   // each game's detectors by their own sweeps: a level's path, the detector's place and its askings
