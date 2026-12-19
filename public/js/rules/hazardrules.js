@@ -309,6 +309,8 @@ both("MotionDetector", (c) => {
       }),
     );
   }
+  // the laser is hidden and still while its disable switch reads on
+  if (switchRead(f.disable_switch_id)) return out;
   const speed = (f.speed || 0) / 256;
   const left = f.initial_move_direction === 1;
   out.push(

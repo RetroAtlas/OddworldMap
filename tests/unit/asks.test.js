@@ -199,6 +199,25 @@ test("sounds: a motion detector at half scale asks as one in front does, Exoddus
   }
 });
 
+test("sounds: a motion detector whose disable switch is the always-on id shows no laser and asks for nothing, as both discs' updates hide it and return, its flare standing", () => {
+  for (const [g, short, id, place] of [
+    ["AO", "E2", 4, 3],
+    ["AE", "MI", 5, 78],
+  ]) {
+    const { data, set } = shipped[g];
+    const lvl = data.levels.find((l) => l.short === short);
+    const path = structuredClone(lvl.paths.find((p) => p.id === id));
+    const t = path.tlvs[place];
+    const drawn = (disable_switch_id) => {
+      Object.assign(t.fields, { disable_switch_id, draw_flare: 1 });
+      return spriteDraws(data, lvl, path, t, set).map((r) => [r.anim, r.cycle?.kind]);
+    };
+    const flare = ["MotionDetector_Flare", undefined];
+    const swept = [flare, ["MotionDetector_Laser", "laser"]];
+    assert.deepEqual([drawn(0), drawn(1), drawn(7)], [swept, [flare], swept], g);
+  }
+});
+
 test("sounds: a motion detector with no speed asks for nothing, nor does a detector's flare", () => {
   for (const place of [9, 17]) {
     const [still] = placed("AE", "BW", 14, place);

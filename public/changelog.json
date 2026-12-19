@@ -4,6 +4,13 @@
    "date": "2026-12-19",
    "tag": "fixed",
    "tiny": true,
+   "title": "A motion detector reads its off switch",
+   "detail": "A motion detector's record names a switch that turns it off, and no level sets one on the switch that always reads on, so the map never read it. A detector set on it in edit mode now shows no laser and makes no sweep and no blip, as in the games; its red flare stays."
+  },
+  {
+   "date": "2026-12-19",
+   "tag": "fixed",
+   "tiny": true,
    "title": "An electric wall reads its switch as the game does",
    "detail": "The games turn an electric wall off while its switch reads the state its record starts in, and one switch always reads on. No level puts a wall on that switch, so the map read the start alone. A wall set on it in edit mode stood on where the game has it off, and off where the game has it on, sparks and buzz with it. The map now reads the switch as a fresh game does."
   },
