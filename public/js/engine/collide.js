@@ -238,11 +238,12 @@ export function moveOnLine(lines, links, i, x, y, dist, ao) {
   return { line: i, x: nx, y: ny };
 }
 
-// GetBoundingRect: a frame's own bounding rect, mirrored with the object,
-// scaled and truncated toward zero, at the object's truncated position
-export function boundingRect(frame, x, y, scale, flip) {
+// GetBoundingRect: a frame's own bounding rect, mirrored and upended with the
+// object, scaled and truncated toward zero, at the object's truncated position
+export function boundingRect(frame, x, y, scale, flip, flipY = false) {
   let [x1, y1, x2, y2] = frame.slice(7, 11);
   if (flip) [x1, x2] = [-x2, -x1];
+  if (flipY) [y1, y2] = [-y2, -y1];
   const s = (v) => Math.trunc(v * scale);
   const ox = Math.trunc(x),
     oy = Math.trunc(y);

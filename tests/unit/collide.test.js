@@ -220,10 +220,12 @@ test("snapAt: Exoddus snaps the world x itself, Oddysee the x within the point's
   assert.equal(snapAt("AO", geo, 312, false), snapX("AO", 312, false));
 });
 
-test("boundingRect: a frame's own rect, mirrored with the object, scaled toward zero, at its truncated place", () => {
+test("boundingRect: a frame's own rect, mirrored and upended with the object, scaled toward zero, at its truncated place", () => {
   const frame = [0, 0, 0, 30, 40, -15, -35, -13, -35, 8, -9];
   assert.deepEqual(boundingRect(frame, 100, 200, 1, false), [87, 165, 108, 191]);
   assert.deepEqual(boundingRect(frame, 100, 200, 1, true), [92, 165, 113, 191], "x mirrored");
+  assert.deepEqual(boundingRect(frame, 100, 200, 1, false, true), [87, 209, 108, 235], "upended");
+  assert.deepEqual(boundingRect(frame, 100, 200, 0.5, true, true), [96, 204, 106, 217], "both");
   assert.deepEqual(
     boundingRect(frame, 100.9, 200.5, 0.5, false),
     [94, 183, 104, 196],
