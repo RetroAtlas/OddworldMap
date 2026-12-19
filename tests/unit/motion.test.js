@@ -263,7 +263,7 @@ test("cycle: two lasers the games place stand at their ends on the ticks their d
 });
 
 test("cycle: an electric wall flips every eight ticks, the pose it stands in facing one way", () => {
-  const r = cycled("ElectricWall_Idle", { kind: "flip8" });
+  const r = cycled("ElectricWall_Idle", { kind: "wall" });
   const ticks = [0, 7, 8, 15, 16, 23, 24];
   const flip = (t) => resolveRecord(r, cycleSet, t).flip;
   assert.deepEqual(ticks.map(flip), [false, false, true, true, false, false, true]);
@@ -674,7 +674,7 @@ test("sounds: a record's ticks count in its generation, the scene's or the patro
 });
 
 test("sounds: a record whose cycle asks for nothing sounds nothing, nor one with no cycle, and a brain that asks for none answers none", () => {
-  assert.equal(resolveSounds(cycled("ElectricWall_Idle", { kind: "flip8" }), cycleSet, 5), null);
+  assert.equal(resolveSounds(cycled("ElectricWall_Idle", { kind: "pulse" }), cycleSet, 5), null);
   assert.equal(resolveSounds(cycled("ElectricWall_Idle"), cycleSet, 5), null);
   const mute = resolveSounds(creature(null, "ear"), earSet, 5);
   assert.deepEqual(mute.shots, []);

@@ -219,6 +219,7 @@ const SOUNDING = {
     MeatSaw: 19,
     Dove: 20,
     BirdPortal: 80,
+    ElectricWall: 27,
   },
   AE: {
     UXB: 62,
@@ -244,6 +245,7 @@ const SOUNDING = {
     Drill: 181,
     Dove: 9,
     BirdPortal: 127,
+    ElectricWall: 73,
   },
 };
 
@@ -423,6 +425,8 @@ test("soundcalls: a shipped record's asking of a call handed its object's scale 
     "AE BirdPortal at 0.5": 14,
     "AE FallingItem at 1": 27,
     "AE FallingItem at 0.5": 66,
+    "AE ElectricWall at 1": 64,
+    "AE ElectricWall at 0.5": 9,
   });
 });
 

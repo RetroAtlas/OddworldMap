@@ -3,6 +3,12 @@
   {
    "date": "2026-12-19",
    "tag": "new",
+   "title": "Electric walls spark",
+   "detail": "With \"Sound effects\" on in Settings, an electric wall that is switched on now sparks every second or so, each wall in its own time, the ones in Exoddus's background more quietly."
+  },
+  {
+   "date": "2026-12-19",
+   "tag": "new",
    "title": "Moving bombs hum",
    "detail": "With \"Sound effects\" on in Settings, the moving bombs of both games now hum, pulsing about twice a second: one bomb to a screen, as in the games, and more quietly while it waits at one of Oddysee's stoppers. Two screens of the Stock Yards hum with no bomb in sight, where one waits unseen for an alarm to set it off. The hum dies away as the view moves to another screen."
   },

@@ -231,6 +231,82 @@ test("sounds: a waiting portal coos on its second update and then as its timer r
   );
 });
 
+test("sounds: an electric wall sparks on its first update and then as its timer runs out, set 24 updates on and a byte's remainder by seventeen each time, each call's pitch a byte's remainder by three less one, taken ahead of the timer's, the bytes from its record's place in the dice, by the camera's call at 45, one of Exoddus's at half scale saying so", () => {
+  const wall = (game, seed, half = false) => ({
+    anim: null,
+    cycle: { kind: "wall", game, seed, half },
+  });
+  // from place 250 round the table's end, a pitch's byte and then a timer's: remainders of 0 and 16, 1 and 0, 0 and 5, 2 and 15, 1 and 3
+  const set = rolls(250, [0, 16, 4, 17, 255, 5, 200, 100, 7, 3]);
+  const sparked = (r, ticks = 160) => {
+    const out = [];
+    for (let tick = 0; tick <= ticks; tick++)
+      for (const s of resolveSounds(r, set, tick).shots) if (s.tick === tick) out.push(s);
+    return out;
+  };
+  const rolled = (shots) => shots.map((s) => [s.tick, s.pitch]);
+  for (const game of ["AO", "AE"]) {
+    const asked = sparked(wall(game, 250));
+    assert.deepEqual(
+      rolled(asked),
+      [
+        [1, -1],
+        [41, 0],
+        [65, -1],
+        [94, 1],
+        [133, 0],
+        [160, -1],
+      ],
+      game,
+    );
+    assert.deepEqual(asked[1], { effect: "BirdPortalSpark", tick: 41, volume: 45, pitch: 0 }, game);
+  }
+  assert.deepEqual(sparked(wall("AE", 250, true), 1), [
+    { effect: "BirdPortalSpark", tick: 1, volume: 45, pitch: -1, half: true },
+  ]);
+  assert.deepEqual(sparked(wall("AO", 250, true), 1), [
+    { effect: "BirdPortalSpark", tick: 1, volume: 45, pitch: -1 },
+  ]);
+  // a tick asked behind one asked answers as it did, and a frame come late hears a spark two ticks on
+  const r = wall("AO", 250);
+  const late = (tick) => rolled(resolveSounds(r, set, tick).shots);
+  assert.deepEqual([late(150), late(43), late(44), late(0)], [[], [[41, 0]], [], []]);
+  assert.deepEqual(rolled(resolveSounds(r, rolls(250, []), 25).shots), [[25, -1]], "other dice");
+  assert.deepEqual(
+    rolled(sparked(wall("AO", 2), 60)),
+    [
+      [1, 0],
+      [28, -1],
+      [52, -1],
+    ],
+    "another place of the dice",
+  );
+});
+
+test("sounds: a placed electric wall that is on is one record that sparks by its place in the dice, at half scale too, and one that is off is none", () => {
+  for (const [g, short, id, place, half, sparks] of [
+    ["AO", "R1", 15, 91, false, [1, 1, 28, -1, 61, -1, 98, 0]],
+    ["AO", "E2", 4, 5, false, [1, -1, 27, 1, 62, 1, 86, -1]],
+    ["AE", "MI", 3, 11, false, [1, -1, 39, 1, 63, -1, 97, 0]],
+    ["AE", "BW", 3, 3, true, [1, 0, 39, -1, 65, 1, 100, 1]],
+  ]) {
+    const where = `${g} ${short} P${id} #${place}`;
+    const [wall, ...more] = placed(g, short, id, place);
+    assert.deepEqual([wall.anim, more], ["Electric_Wall", []], where);
+    assert.deepEqual(wall.cycle, { kind: "wall", game: g, seed: place, half }, where);
+    const asked = askings(g, wall, 100);
+    assert.deepEqual(
+      asked.flatMap((s) => [s.tick, s.pitch]),
+      sparks,
+      where,
+    );
+    const said = { effect: "BirdPortalSpark", tick: 1, volume: 45, pitch: sparks[1] };
+    assert.deepEqual(asked[0], half ? { ...said, half } : said, where);
+  }
+  assert.deepEqual(placed("AO", "R2", 18, 19), []);
+  assert.deepEqual(placed("AE", "MI", 3, 46), []);
+});
+
 test("sounds: a portal's dove asks for its flock's cooing on every update from the one that builds it, the sequence for good under the game's flag, and a placed portal is its six doves and a record that draws nothing, which coos", () => {
   for (const [g, short, id, place, half, ticks] of [
     ["AO", "E1", 1, 84, false, [2, 40, 68, 98, 125]],

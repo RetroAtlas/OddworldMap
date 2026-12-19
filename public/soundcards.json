@@ -2973,6 +2973,7 @@
      "id": "as-it-sparks",
      "label": "Sparks",
      "group": "Electricity",
+     "map": true,
      "calls": [
       {
        "call": "077e0f97858c@288",
@@ -19380,6 +19381,7 @@
      "id": "as-it-sparks",
      "label": "Sparks",
      "group": "Electricity",
+     "map": true,
      "record": {
       "scale": 0
      },
@@ -19400,6 +19402,7 @@
      "id": "as-it-sparks-in-the-background",
      "label": "Sparks in the background",
      "group": "Electricity",
+     "map": true,
      "record": {
       "scale": 1
      },

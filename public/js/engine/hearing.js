@@ -53,6 +53,7 @@ const TESTS = {
   AirStream: onItsScreen,
   Bat1: onItsScreen,
   Bat2: onItsScreen,
+  BirdPortalSpark: onItsScreen,
   Chisel: onItsScreen,
   Clean1: onItsScreen,
   Clean2: onItsScreen,

@@ -13,7 +13,7 @@ test("soundmix: of the Mines a screen holds the first the path lists alone is he
   // To the Board Room: a UXB at 80 and ten Mines from 81 on one screen, six from 58 on the next
   const boardRoom = shipped("AO", "R6", 6);
   assert.equal(
-    heardOn(boardRoom, "R6P06C04", 25),
+    only("R", heardOn(boardRoom, "R6P06C04", 25)),
     "3R80 6R81 7R81 8R81 9R81 14R81 15R80 15R81 16R81 17R81 22R81 23R81 24R81 25R81",
   );
   assert.equal(
@@ -25,7 +25,7 @@ test("soundmix: of the Mines a screen holds the first the path lists alone is he
   assert.equal(heardOn(zulag, "BRP20C12", 17), "6R8 7R8 8R8 9R8 14R8 15R8 16R8 17R8");
   // with the first of a screen's not among what a paint stepped, the next is its first
   const less = ({ at }) => at !== 81 && at !== 82;
-  assert.equal(heardOn(boardRoom, "R6P06C04", 9, less), "3R80 6R83 7R83 8R83 9R83");
+  assert.equal(only("R", heardOn(boardRoom, "R6P06C04", 9, less)), "3R80 6R83 7R83 8R83 9R83");
 });
 
 test("soundmix: a Mine is the first of its own screen wherever the path lists it, one on no screen is none's, and what a Mine asked unheard is not heard once it is the first", () => {
@@ -414,17 +414,37 @@ test("soundmix: a waiting portal's coo is heard on its own screen at 35, on its 
   assert.deepEqual({ ...first(mines, "MIP01C05"), record: null }, { ...said, half: true });
 });
 
+test("soundmix: an electric wall's spark is heard on its own screen at 45, from its first update and then as its timer runs out, each wall of a screen's in its own time, and one in the background of Exoddus's as one at half scale", () => {
+  const sparks = (...of) => only("B", heardOn(...of));
+  // Rupture Farms' two of a screen, then the Bonewerkz's three in the background
+  const farms = shipped("AO", "R1", 15);
+  assert.equal(sparks(farms, "R1P15C05", 100), "1B91 1B92 25B92 28B91 51B92 61B91 83B92 98B91");
+  const works = shipped("AE", "BW", 3);
+  assert.equal(sparks(works, "BWP03C15", 67), "1B3 1B4 1B15 35B15 39B3 40B4 65B3 67B15");
+  const first = (way, name) =>
+    hear(way.frame(1), way.cam(name), newMemo()).heard.find(
+      (asked) => asked.effect === "BirdPortalSpark",
+    );
+  const said = { record: null, effect: "BirdPortalSpark", tick: 1, volume: 45 };
+  assert.deepEqual({ ...first(farms, "R1P15C05"), record: null }, { ...said, pitch: 1 });
+  assert.deepEqual(
+    { ...first(works, "BWP03C15"), record: null },
+    { ...said, pitch: 0, half: true },
+  );
+});
+
 test("soundmix: each screen of a path hears what ticks on it and nothing of another's", () => {
-  // Free-Fire Zone IV Revisited: three detectors, a Zzz spawner and a bomb that waits on one screen,
-  // three detectors, two Mines and such a bomb on another, and a hint fly on a third
+  // Free-Fire Zone IV Revisited: three detectors, a Zzz spawner, an electric wall and a bomb that
+  // waits on one screen, three detectors, two Mines and such a wall and bomb on another, and a hint
+  // fly on a third
   const zone = shipped("AO", "E2", 4);
   assert.equal(
     heardOn(zone, "E2P04C06", 60),
-    "2S7 3S7 16S7 17S7 20M3 32S7 33S7 43Z10 46S7 47S7 55M4 56M3 59M9",
+    "1B5 2S7 3S7 16S7 17S7 20M3 27B5 32S7 33S7 43Z10 46S7 47S7 55M4 56M3 59M9",
   );
   assert.equal(
     heardOn(zone, "E2P04C03", 33),
-    "2S29 3S29 6R30 7R30 8R30 9R30 14R30 15R30 15M32 16S29 16R30 17S29 17R30 21M24 22R30 23R30 24R30 25R30 30R30 31R30 32S29 32R30 33M23 33S29 33R30",
+    "1B27 2S29 3S29 6R30 7R30 8R30 9R30 14R30 15R30 15M32 16S29 16R30 17S29 17R30 21M24 22R30 23R30 24R30 25R30 30R30 31R30 32S29 32R30 33M23 33S29 33R30",
   );
   assert.match(heardOn(zone, "E2P04C02", 60), /^(\d+H53 )+\d+H53$/);
 });

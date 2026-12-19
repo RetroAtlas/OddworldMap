@@ -151,7 +151,7 @@ both("ElectricWall", (c) => {
       layer: 36,
       rgb: [80, 80, 80],
       blend: 1,
-      cycle: { kind: "flip8" },
+      cycle: { kind: "wall", game: c.game, seed: c.index & 255, half: c.half },
     }),
   ];
 });

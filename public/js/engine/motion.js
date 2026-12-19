@@ -383,7 +383,7 @@ export function resolveRecord(r, set, tick, patrolAt = tick) {
   shown.frame = r.frozen ? r.frame : frameAt(shown.anim, at, r.frame);
   // a brain's own test of the frame, where the engine's render makes one
   if (seen && !seen(shown.anim.frames[shown.frame])) return null;
-  if (r.cycle?.kind === "flip8" && Math.floor(tick / 8) % 2) shown.flip = !shown.flip;
+  if (r.cycle?.kind === "wall" && Math.floor(tick / 8) % 2) shown.flip = !shown.flip;
   return shown;
 }
 
@@ -609,6 +609,26 @@ SOUNDS.coo = { AO: coo("AO"), AE: coo("AE"), "AE behind": { ...coo("AE"), half: 
 ASKS.coo = ({ cycle }, set, T) => {
   if (timed(cycle, set.dice, T, 2, 0) === undefined) return null;
   return SOUNDS.coo[cycle.game === "AE" && cycle.half ? "AE behind" : cycle.game];
+};
+
+// an electric wall sparks on its first update and then as its timer runs out, its call rolling a pitch
+const spark = (game) => ({
+  game,
+  object: "ElectricWall",
+  routine: "camera",
+  effect: "BirdPortalSpark",
+  volume: 45,
+  pitch: [-1, 1],
+});
+SOUNDS.wall = { AO: spark("AO"), AE: spark("AE"), "AE behind": { ...spark("AE"), half: true } };
+const sparked = ({ cycle }, set, T) => timed(cycle, set.dice, T, 1, 1);
+ASKS.wall = (r, set, T) => {
+  if (sparked(r, set, T) === undefined) return null;
+  return SOUNDS.wall[r.cycle.game === "AE" && r.cycle.half ? "AE behind" : r.cycle.game];
+};
+DICE.wall = (r, set, T) => {
+  let at = sparked(r, set, T);
+  return () => set.dice[at++ & 255];
 };
 
 // what a record sounds at a tick: what its brain, or with no brain its update,
