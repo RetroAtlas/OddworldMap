@@ -276,7 +276,7 @@ export function inCamera(geo, x, y) {
 
 // CamX_VoidSkipper and CamY_VoidSkipper: Oddysee's screens sit 368 by 240 in
 // cells of 1024 by 480, and the engine carries a point that lands in the void
-// between them to `margin` units inside the next screen along its velocity;
+// between them to `margin` units short of the next screen along its velocity;
 // null where the point is on a screen, or close enough
 export function camVoidX(x, vel, margin) {
   const v = Math.trunc(x) - 256;
