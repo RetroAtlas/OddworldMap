@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { BRAINS, SOUNDS } from "../../public/js/engine/brains.js";
-import { ASKS, resolveSounds } from "../../public/js/engine/motion.js";
+import { ASKS, DICE, resolveSounds } from "../../public/js/engine/motion.js";
 import { armFieldData } from "../../public/js/model/fields.js";
 import { setMessages } from "../../public/js/model/messages.js";
 import { soundId } from "../../public/js/model/soundid.js";
@@ -157,9 +157,10 @@ test("soundcalls: a statement names a game's record, a routine and an effect by 
       const one = picked === true && word === undefined && !among && several(pitch);
       const own = word !== undefined && kept(pitch, game, object);
       assert.ok(before.every(ends) && (picked === undefined ? given(pitch) || own : one), where);
-      // a record with no brain has no dice, and no brain to give a pitch
+      // a record with no brain has no brain to give a pitch, and dice only where its kind names them
+      const told = (v) => Number.isInteger(v) || (by in DICE && ends(v));
       if (by in ASKS)
-        assert.ok(!before.length && !among && [volume, pitch].every(Number.isInteger), where);
+        assert.ok(!before.length && (by in DICE || !among) && [volume, pitch].every(told), where);
     }
   }
 });

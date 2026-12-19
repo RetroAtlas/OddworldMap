@@ -492,6 +492,8 @@ export function resolveEffects(r, set, tick, patrolAt = tick) {
 export const ASKS = {};
 // the name a kind's object keeps the voices of its call under, each call stopping the last's
 export const KEEPS = {};
+// the dice a kind's asking at a tick makes its statement's rolls on
+export const DICE = {};
 
 // the plain call for an effect whose row has no pitch of its own
 const plain = (game, object, effect, volume) => ({
@@ -623,7 +625,7 @@ export function resolveSounds(r, set, tick, patrolAt = tick) {
       if (!stated) continue;
       const st = { tick: T, sounds: shots, stops };
       if (name) stop(st, name);
-      sound(st, null, stated);
+      sound(st, DICE[kind]?.(r, set, T), stated);
       if (name) keep(st, name);
     }
     return { gen: resting ? `${sceneGen} at rest` : sceneGen, shots, stops };

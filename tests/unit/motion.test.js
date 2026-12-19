@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   ASKS,
+  DICE,
   KEEPS,
   advance,
   brainAt,
@@ -761,6 +762,39 @@ test("sounds: a record with no brain whose kind keeps its call's voices is answe
   const [asked] = resolveSounds(r, cycleSet, 2).shots;
   assert.deepEqual(asked, { effect: "Gong", tick: 2, volume: 40, pitch: null, kept: "toll" });
   assert.equal("kept" in resolveSounds(gong(), cycleSet, 1).shots[0], false);
+});
+
+// a kind whose asking rolls, each tick's on three bytes of its own from its record's place
+ASKS.rattle = (r) => r.cycle.stated;
+DICE.rattle = (r, set, T) => {
+  let at = r.cycle.seed + 3 * T;
+  return () => set.dice[at++ & 255];
+};
+
+test("sounds: a record with no brain whose kind names dice makes its statement's rolls on them, each asking on the dice of its own tick, the effect's roll, the volume's and then the player's, as a patrol held in place does on its rest's", () => {
+  const dice = Array.from({ length: 256 }, (_, n) => (37 * n) & 255);
+  const stated = { effect: { roll: ["Gong", "Bell"] }, volume: [10, 20], pitch: [-1, 1] };
+  const r = cycled("ElectricWall_Idle", { kind: "rattle", seed: 0, stated });
+  const said = (tick) =>
+    resolveSounds(r, { anims: CYCLE_ANIMS, dice }, tick).shots.map((s) => [
+      s.tick,
+      s.effect,
+      s.volume,
+      s.pitch,
+    ]);
+  const second = [2, "Gong", 13, 0];
+  assert.deepEqual(said(2), [[1, "Bell", 15, 1], second]);
+  assert.deepEqual(said(4), [second, [3, "Bell", 14, 0], [4, "Gong", 15, -1]]);
+  assert.deepEqual(said(3)[1], second, "a tick asked behind is rolled the same again");
+  const held = bell(0, 0);
+  Object.assign(held.cycle, { patrol: true, rest: "rattle", seed: 1, stated });
+  setPatrolsRunning(false);
+  const [first] = resolveSounds(held, { anims: {}, dice }, 1, patrolTick()).shots;
+  assert.deepEqual(
+    [first.effect, first.volume, first.pitch],
+    ["Gong", 19, -1],
+    "a patrol held in place on its rest's dice, from another place",
+  );
 });
 
 test("sounds: a patrol held in place asks as the kind its cycle names for its rest, on the scene's ticks and in a generation of its own, and by its brain alone once the patrols run, a brain that is no patrol asking on whatever the patrols do", () => {
