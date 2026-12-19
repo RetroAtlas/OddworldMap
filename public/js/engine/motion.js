@@ -487,8 +487,57 @@ export function resolveEffects(r, set, tick, patrolAt = tick) {
   return out;
 }
 
+// the ticks a watched brain is kept where it stood on: those an asking of the ticks heard may look at
+const TRAIL = 2 * HEARD;
+const leftAt = (st) => ({
+  cur: st.cur,
+  set: st.set,
+  flip: st.flip,
+  dx: st.dx,
+  dy: st.dy,
+  hidden: !!st.hidden,
+});
+// a copy of a record's brain stepped for the records with no brain that look at it, in the
+// generation of its own clock, as each of its last ticks left it
+const watched = new WeakMap();
+function watch(rec, set, at) {
+  const gen = rec.cycle.patrol ? patrolGen : sceneGen;
+  let w = watched.get(rec);
+  if (!w || w.gen !== gen || at <= w.st.tick - TRAIL) {
+    const st = freshState(rec, set, gen);
+    w = { gen, st, trail: new Map([[0, leftAt(st)]]) };
+    watched.set(rec, w);
+  }
+  while (w.st.tick < at) {
+    stepTo(w.st, rec, set, w.st.tick + 1);
+    w.trail.set(w.st.tick, leftAt(w.st));
+    w.trail.delete(w.st.tick - TRAIL);
+  }
+  return w.trail.get(at);
+}
+
+// another record as the update of a record with no brain meets it at scene tick T, the patrols at
+// their own tick then or held: where it is drawn, in the frame the last animation step left it on,
+// its brain stepped through the tick where its update comes first and through the tick before
+// where it comes after; null where it shows nothing
+function standing(rec, set, T, patrolT, first) {
+  const cy = rec.cycle;
+  if (cy?.kind !== "brain" || (cy.patrol && !(patrolT >= 1))) {
+    const p = resolveRecord(rec, set, T - 1, null);
+    return p && { x: p.x, y: p.y, flip: p.flip, scale: rec.scale, frame: p.anim.frames[p.frame] };
+  }
+  const now = cy.patrol ? patrolT : T;
+  const was = watch(rec, set, first ? now : now - 1);
+  const a = was.hidden || was.cur === null ? null : set.anims[was.cur + variantOf(rec)];
+  if (!a) return null;
+  const frame = a.frames[frameAt(a, now - was.set)];
+  return { x: rec.x + was.dx, y: rec.y + was.dy, flip: was.flip, scale: rec.scale, frame };
+}
+
 // what the update of a record with no brain asks the engine's player for at a
-// tick, by its cycle's kind: one of the kind's statements in SOUNDS, or nothing
+// tick, by its cycle's kind: one of the kind's statements in SOUNDS, several in
+// the order it asks them, or nothing; a kind is handed, with its record, the set
+// and the tick, a look at another record as its update meets it then
 export const ASKS = {};
 // the name a kind's object keeps the voices of its call under, each call stopping the last's
 export const KEEPS = {};
@@ -631,6 +680,13 @@ DICE.wall = (r, set, T) => {
   return () => set.dice[at++ & 255];
 };
 
+// the statements the update of a record with no brain asks by at scene tick T, in its order, the
+// patrols at their own tick then or held: its cycle's kind's, or those of the kind given
+export function statedAt(r, set, T, patrolT = T, kind = r.cycle?.kind) {
+  const stated = ASKS[kind]?.(r, set, T, (rec, first) => standing(rec, set, T, patrolT, first));
+  return stated ? [stated].flat() : [];
+}
+
 // what a record sounds at a tick: what its brain, or with no brain its update,
 // asked the engine's player for on that tick and the two before it, with the
 // stops made then of what it keeps, each dropped three ticks on so
@@ -643,18 +699,20 @@ export function resolveSounds(r, set, tick, patrolAt = tick) {
   const resting = cy.kind === "brain" && !!cy.patrol && patrolAt === null;
   const kind = resting ? cy.rest : cy.kind;
   if (kind !== "brain") {
-    const asks = ASKS[kind];
-    if (!asks) return null;
+    if (!ASKS[kind]) return null;
     const shots = [],
       stops = [];
     const name = KEEPS[kind];
     for (let T = Math.max(tick - HEARD + 1, 1); T <= tick; T++) {
-      const stated = asks(r, set, T);
-      if (!stated) continue;
+      const made = statedAt(r, set, T, patrolAt === null ? null : patrolAt - (tick - T), kind);
+      if (!made.length) continue;
       const st = { tick: T, sounds: shots, stops };
       if (name) stop(st, name);
-      sound(st, DICE[kind]?.(r, set, T), stated);
-      if (name) keep(st, name);
+      const dice = DICE[kind]?.(r, set, T);
+      for (const one of made) {
+        sound(st, dice, one);
+        if (name) keep(st, name);
+      }
     }
     return { gen: resting ? `${sceneGen} at rest` : sceneGen, shots, stops };
   }

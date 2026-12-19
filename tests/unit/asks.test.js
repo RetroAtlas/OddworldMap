@@ -1,10 +1,20 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
+import { BRAINS } from "../../public/js/engine/brains.js";
+import {
+  ASKS,
+  DICE,
+  KEEPS,
+  resetScene,
+  resolveRecord,
+  resolveSounds,
+  setPatrolsRunning,
+  statedAt,
+} from "../../public/js/engine/motion.js";
 import { armFieldData } from "../../public/js/model/fields.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
-import { anim, cycled } from "./creatures.js";
+import { anim, creature, cycled } from "./creatures.js";
 
 // the shipped records, for what the placed objects with no brain ask
 const pub = (f) => JSON.parse(readFileSync(new URL(`../../public/${f}`, import.meta.url), "utf8"));
@@ -339,4 +349,189 @@ test("sounds: a portal's dove asks for its flock's cooing on every update from t
         where,
       );
   }
+});
+
+// a kind whose update looks at the record its cycle names and says where it met it, or asks nothing
+const met = [];
+ASKS.lookout = (r, set, T, see) => {
+  const p = see(r.cycle.at, r.cycle.first);
+  met.push(p && [p.x, p.y, p.flip, p.scale, p.frame[1]]);
+  return p && r.cycle.says ? { effect: "Gong", volume: p.x, pitch: 0 } : null;
+};
+const lookout = (at, first = false, says = false) => ({
+  anim: null,
+  cycle: { kind: "lookout", at, first, says },
+});
+// what a lookout's update meets at a scene tick, the patrols at a tick of their own or held
+function meets(r, set, T, patrolT) {
+  met.length = 0;
+  statedAt(r, set, T, patrolT);
+  return met[0];
+}
+// a brain that goes two units a tick, runs flipped from its fourth update and hides at its seventh
+let paced = 0;
+BRAINS.pacer = (st) => {
+  paced++;
+  st.dx += 2;
+  if (st.tick === 4) Object.assign(st, { cur: "Run", flip: true });
+  if (st.tick === 7) st.hidden = true;
+};
+const PACES = { Idle: anim(4, 1, true), Run: anim(5, 1, true), Loop: anim(3, 2, true) };
+const pacing = { anims: PACES, dice: [] };
+
+test("sounds: a record with no brain looks at a record with none as the tick before drew it, in the frame its animation's step left it on", () => {
+  const still = cycled("Loop");
+  const at = (r, ticks) => ticks.map((T) => meets(lookout(r), pacing, T));
+  assert.deepEqual(
+    at(still, [1, 2, 3, 4, 5, 6, 7]).map((p) => p[4]),
+    [0, 0, 0, 1, 1, 2, 2],
+  );
+  assert.deepEqual(meets(lookout(still), pacing, 4), [100, 200, false, 1, 1]);
+  const turned = { ...still, flip: true, scale: 0.5, frame: 2, frozen: true };
+  assert.deepEqual(at(turned, [1, 9]), Array(2).fill([100, 200, true, 0.5, 2]), "one frozen");
+  assert.deepEqual(
+    at({ ...still, frame: 1 }, [1, 4]).map((p) => p[4]),
+    [1, 2],
+    "one that starts a frame on",
+  );
+  // a laser three steps of ten out from 100, as its cycle moves it
+  const laser = cycled("Loop", { kind: "laser", x1: 100, x2: 130, speed: 10, left: false });
+  assert.deepEqual(
+    at(laser, [1, 2, 3, 4, 5]).map((p) => p[0]),
+    [100, 110, 120, 130, 130],
+  );
+  assert.equal(meets(lookout(cycled("Gone")), pacing, 3), null, "one that shows nothing");
+  assert.equal(resolveSounds(lookout(still), pacing, 3).shots.length, 0);
+});
+
+test("sounds: a record with no brain looks at a brain's record where the brain has stepped it, through the tick where its update comes first and through the tick before where it comes after", () => {
+  const pacer = () => creature("Idle", "pacer");
+  const first = pacer(),
+    after = pacer();
+  const at = (r, lead, ticks) => ticks.map((T) => meets(lookout(r, lead), pacing, T));
+  assert.deepEqual(at(first, true, [1, 2, 3, 4, 5, 6, 7]), [
+    [2, 0, false, 1, 0],
+    [4, 0, false, 1, 0],
+    [6, 0, false, 1, 1],
+    [8, 0, true, 1, 0],
+    [10, 0, true, 1, 0],
+    [12, 0, true, 1, 1],
+    null,
+  ]);
+  assert.deepEqual(at(after, false, [1, 2, 3, 4, 5, 6, 7, 8]), [
+    [0, 0, false, 1, 0],
+    [2, 0, false, 1, 0],
+    [4, 0, false, 1, 1],
+    [6, 0, false, 1, 2],
+    [8, 0, true, 1, 0],
+    [10, 0, true, 1, 1],
+    [12, 0, true, 1, 2],
+    null,
+  ]);
+  // a look back within the ticks heard steps nothing again, and one further back starts the brain over
+  const r = pacer();
+  paced = 0;
+  at(r, true, [1, 2, 3, 4, 5, 6]);
+  assert.equal(paced, 6, "a step a tick");
+  assert.deepEqual(at(r, true, [5, 4]).concat(at(r, false, [6, 5, 3])), [
+    [10, 0, true, 1, 0],
+    [8, 0, true, 1, 0],
+    [10, 0, true, 1, 1],
+    [8, 0, true, 1, 0],
+    [4, 0, false, 1, 1],
+  ]);
+  assert.equal(paced, 6, "none again");
+  assert.deepEqual(at(r, true, [20, 2]), [null, [4, 0, false, 1, 0]]);
+  assert.equal(paced, 6 + 14 + 2, "on to the twentieth, then from the first again");
+  resetScene();
+  assert.deepEqual(at(r, true, [2]), [[4, 0, false, 1, 0]]);
+  assert.equal(paced, 6 + 14 + 2 + 2, "a scene that starts over steps it from the first");
+});
+
+test("sounds: a record with no brain looks at a patrol at the patrols' own tick, and where they are held or not yet on as it is placed", () => {
+  const walker = creature("Idle", "pacer");
+  walker.cycle.patrol = true;
+  const seen = (T, patrolT, first = true) => meets(lookout(walker, first), pacing, T, patrolT);
+  assert.deepEqual(seen(10, 3), [6, 0, false, 1, 1], "the patrols on their third tick");
+  assert.deepEqual(seen(10, 3, false), [4, 0, false, 1, 1]);
+  assert.deepEqual(seen(3, null), [0, 0, false, 1, 1], "held, in the frame the scene's tick left");
+  assert.deepEqual([seen(3, 0), seen(3, -1)], Array(2).fill([0, 0, false, 1, 1]), "not yet on");
+  assert.deepEqual(seen(3, 1, false), [0, 0, false, 1, 0], "as built, ahead of its first update");
+  // an asking of the ticks heard is of the patrols' tick it was made on
+  const said = (tick, patrolAt) =>
+    resolveSounds(lookout(walker, true, true), pacing, tick, patrolAt).shots.map((s) => [
+      s.tick,
+      s.volume,
+    ]);
+  assert.deepEqual(said(10, 4), [
+    [8, 4],
+    [9, 6],
+    [10, 8],
+  ]);
+  assert.deepEqual(said(10, 1), [
+    [8, 0],
+    [9, 0],
+    [10, 2],
+  ]);
+  assert.deepEqual(
+    said(10, null).map((s) => s[1]),
+    [0, 0, 0],
+  );
+  // the patrols' toggle coming on again starts the walker over
+  paced = 0;
+  seen(10, 3);
+  assert.equal(paced, 0, "stepped already");
+  setPatrolsRunning(false);
+  setPatrolsRunning(true);
+  assert.deepEqual(seen(10, 3), [6, 0, false, 1, 1]);
+  assert.equal(paced, 3);
+});
+
+// a kind that asks every statement its cycle lists, in their order, on dice from its record's place a tick on each tick
+ASKS.chord = (r) => r.cycle.stated;
+DICE.chord = (r, set, T) => {
+  let at = r.cycle.seed + T;
+  return () => set.dice[at++ & 255];
+};
+ASKS.peal = ASKS.chord;
+DICE.peal = DICE.chord;
+KEEPS.peal = "peal";
+
+test("sounds: a record with no brain may ask by several statements on a tick, each made in its order on the one run of its kind's dice, and by none", () => {
+  const dice = Array.from({ length: 256 }, (_, n) => (37 * n) & 255);
+  const low = { effect: "Gong", volume: [10, 20], pitch: 0 },
+    high = { effect: "Bell", volume: 30, pitch: [-1, 1] };
+  const chord = (stated, kind = "chord") => ({ anim: null, cycle: { kind, seed: 0, stated } });
+  const said = (r, tick) =>
+    resolveSounds(r, { anims: {}, dice }, tick).shots.map((s) => [
+      s.tick,
+      s.effect,
+      s.volume,
+      s.pitch,
+    ]);
+  assert.deepEqual(said(chord([low, high, low]), 2), [
+    [1, "Gong", 14, null],
+    [1, "Bell", 30, 1],
+    [1, "Gong", 11, null],
+    [2, "Gong", 18, null],
+    [2, "Bell", 30, -1],
+    [2, "Gong", 15, null],
+  ]);
+  assert.deepEqual(said(chord([high]), 1), said(chord(high), 1), "a list of one as the one");
+  const none = resolveSounds(chord([], "peal"), { anims: {}, dice }, 2);
+  assert.deepEqual(
+    [none.shots, none.stops],
+    [[], []],
+    "a list of none asks nothing and stops nothing",
+  );
+  const kept = resolveSounds(chord([low, high], "peal"), { anims: {}, dice }, 1);
+  assert.deepEqual(
+    kept.shots.map((s) => [s.effect, s.kept]),
+    [
+      ["Gong", "peal"],
+      ["Bell", "peal"],
+    ],
+    "each kept",
+  );
+  assert.deepEqual(kept.stops, [{ name: "peal", tick: 1 }], "behind one stop");
 });

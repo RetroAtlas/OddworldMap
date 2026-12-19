@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { BRAINS, SOUNDS } from "../../public/js/engine/brains.js";
-import { ASKS, DICE, resolveSounds } from "../../public/js/engine/motion.js";
+import { ASKS, DICE, resolveSounds, statedAt } from "../../public/js/engine/motion.js";
 import { armFieldData } from "../../public/js/model/fields.js";
 import { setMessages } from "../../public/js/model/messages.js";
 import { soundId } from "../../public/js/model/soundid.js";
@@ -445,15 +445,16 @@ test("soundcalls: a shipped record with no brain asks by statements of its own k
       for (const path of lvl.paths)
         for (const t of path.tlvs)
           for (const r of spriteDraws(data[g], lvl, path, t, sheets[g])) {
-            const asks = ASKS[r.cycle?.kind];
-            for (let T = 1; asks && T <= SPAN; T++) {
-              const s = asks(r, sheets[g], T);
-              if (!s) continue;
-              const where = `${g} ${t.name} ${lvl.short} P${path.id} at ${T}`;
-              assert.ok(Object.values(SOUNDS[r.cycle.kind]).includes(s), `${where}: no statement`);
-              assert.equal(s.game, g, `${where}: another game's statement`);
-              asked.add(s);
-            }
+            for (let T = 1; r.cycle?.kind in ASKS && T <= SPAN; T++)
+              for (const s of statedAt(r, sheets[g], T)) {
+                const where = `${g} ${t.name} ${lvl.short} P${path.id} at ${T}`;
+                assert.ok(
+                  Object.values(SOUNDS[r.cycle.kind]).includes(s),
+                  `${where}: no statement`,
+                );
+                assert.equal(s.game, g, `${where}: another game's statement`);
+                asked.add(s);
+              }
           }
   for (const kind of Object.keys(ASKS))
     for (const [name, s] of Object.entries(SOUNDS[kind]))
