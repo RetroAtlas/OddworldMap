@@ -86,7 +86,6 @@ function page() {
           standing(sounds).files.some((file) => bodies.get(file) === false))),
     outdated: soundsOutdated(G.id),
     graph: state.graph,
-    edit: state.edit,
     objects: !!state.show.objects,
     reduced: getSettings().reduceMotion,
     animate: getSettings().animate,
@@ -304,7 +303,6 @@ export function initSound() {
   window.addEventListener("clock-changed", clocked);
   window.addEventListener("selection-changed", sync);
   window.addEventListener("data-changed", sync);
-  window.addEventListener("edit-changed", sync);
   window.addEventListener("settings-opened", say);
   window.addEventListener("settings-changed", (e) => (e.detail.key === "sound" ? turned() : say()));
   window.addEventListener("online", retry);

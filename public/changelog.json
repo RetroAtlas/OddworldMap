@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2026-12-19",
+   "tag": "improved",
+   "title": "The map sounds in edit mode",
+   "detail": "With \"Sound effects\" on in Settings, the map was silent while you edited. It now sounds there as it does outside. Each edit starts the path's scene over, so what was sounding is cut short and every object begins again from its first frame, and an object you add, move or change is heard as you set it."
+  },
+  {
+   "date": "2026-12-19",
    "tag": "fixed",
    "tiny": true,
    "title": "A tasks door is drawn as the game builds it",

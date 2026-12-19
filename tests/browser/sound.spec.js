@@ -70,19 +70,25 @@ const seen = (page, ...hides) =>
 const rested = (page) => page.evaluate(() => new Promise((done) => setTimeout(done, 80)));
 
 // the effects' counts on either side of an act made in the frame a voice starts in: a checkbox
-// clicked, or edit mode entered and the next frames' passes let by
+// clicked, or edit mode entered or the hint fly moved a unit and the next frames' passes let by
 const acted = (page, act) =>
   page.evaluate(async (act) => {
+    const u = (m) => new URL("js/" + m, location.href).href;
     const counts = () => window.__audio.voiceCounts().effects;
     const frame = () => new Promise(requestAnimationFrame);
-    const edit = await import(new URL("js/panels/editpanel.js", location.href).href);
+    const edit = await import(u("panels/editpanel.js"));
+    const { state } = await import(u("data/state.js"));
+    const edits = await import(u("data/edits.js"));
     const deadline = Date.now() + 4000;
     for (const was = counts().started; counts().started === was; await frame())
       if (Date.now() > deadline) throw new Error("no voice started");
     const before = counts();
-    if (act !== "edit") document.getElementById(act).click();
-    else {
-      await edit.setEditMode(true);
+    if (act === "edit") await edit.setEditMode(true);
+    else if (act === "nudge") {
+      const t = state.path.tlvs.find((o) => o.name === "HintFly");
+      edits.applyRectEdit(t, [t.x1 + 1, t.y1, t.x2 + 1, t.y2]);
+    } else document.getElementById(act).click();
+    if (act === "edit" || act === "nudge") {
       await frame();
       await frame();
     }
@@ -303,18 +309,28 @@ test("the effects' voices are cut as the Objects toggle stops the clock", async 
   expect(after.cut - before.cut).toBe(before.sounding);
 });
 
-test("in edit mode the voices sounding are cut and none starts, until it is left", async ({
-  page,
-}) => {
+// a visit that keeps the edit setting, in edit mode with the hum sounding
+async function editing(page) {
   await atHint(page, { editObjects: true });
   await armed(page);
   await woken(page);
-  const { before, after } = await acted(page, "edit");
-  expect(after.sounding).toBe(0);
-  expect(after.cut).toBeGreaterThan(before.cut);
-  await ticksOn(page, 30);
-  expect(await started(page)).toBe(after.started);
-  await page.keyboard.press("e");
+  return acted(page, "edit");
+}
+
+test("in edit mode the voices sounding play on and more start", async ({ page }) => {
+  const { before, after } = await editing(page);
+  await page.waitForSelector("body.editing");
+  expect(after.cut).toBe(before.cut);
+  await expect.poll(() => started(page), POLL).toBeGreaterThan(after.started);
+});
+
+test("an edit cuts every voice sounding as it starts the scene over, and the scene sounds again", async ({
+  page,
+}) => {
+  await editing(page);
+  const { before, after } = await acted(page, "nudge");
+  expect(before.sounding).toBeGreaterThan(0);
+  expect(after.cut - before.cut).toBe(before.sounding);
   await expect.poll(() => started(page), POLL).toBeGreaterThan(after.started);
 });
 
@@ -391,13 +407,6 @@ const STATES = [
     key: "v",
     stands: "body.graph",
     line: "Silent while the world graph is up.",
-  },
-  {
-    state: "edit mode",
-    kept: { editObjects: true },
-    key: "e",
-    stands: "body.editing",
-    line: "Silent in edit mode.",
   },
   { state: "a map of markers", key: "o", line: "Silent while “Objects as themselves” is off." },
   {

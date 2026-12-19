@@ -207,7 +207,6 @@ const PLAYING = {
   failed: false,
   outdated: false,
   graph: false,
-  edit: false,
   objects: true,
   reduced: false,
   animate: true,
@@ -225,16 +224,16 @@ const PASSING = [
   ],
   [{ failed: true }, "A sound file did not load. Switch this off and on to try again."],
   [{ graph: true }, "Silent while the world graph is up."],
-  [{ edit: true }, "Silent in edit mode."],
   [{ objects: false }, "Silent while “Objects as themselves” is off."],
   [{ reduced: true }, "Silent while motion is reduced."],
   [{ animate: false }, "Silent while “Animate the objects” is off."],
   [{ zoom: 0.1199 }, "Silent this far zoomed out."],
 ];
 
-test("soundmix: a page that plays its sounds is given no reason for silence, down to the sprites' zoom and with a file of another format come", () => {
+test("soundmix: a page that plays its sounds is given no reason for silence, down to the sprites' zoom, with a file of another format come and in edit mode", () => {
   assert.equal(silence(PLAYING), null);
   assert.equal(silence({ ...PLAYING, outdated: true }), null);
+  assert.equal(silence({ ...PLAYING, edit: true }), null);
   for (const zoom of [SPRITE_ZOOM, 0.43, 4]) assert.equal(silence({ ...PLAYING, zoom }), null);
 });
 

@@ -109,7 +109,6 @@ const PLAYING = {
   unheard: false,
   failed: false,
   graph: false,
-  edit: false,
   objects: true,
   reduced: false,
   animate: true,
@@ -123,7 +122,6 @@ const LASTING = [
 const PASSING = [
   { failed: true },
   { graph: true },
-  { edit: true },
   { objects: false },
   { reduced: true },
   { animate: false },

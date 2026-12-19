@@ -86,7 +86,6 @@ export function silence(page) {
   if (page.failed && page.outdated) return UNPLAYED.updated;
   if (page.failed) return "A sound file did not load. Switch this off and on to try again.";
   if (page.graph) return "Silent while the world graph is up.";
-  if (page.edit) return "Silent in edit mode.";
   if (!page.objects) return "Silent while “Objects as themselves” is off.";
   if (page.reduced) return "Silent while motion is reduced.";
   if (!page.animate) return "Silent while “Animate the objects” is off.";
