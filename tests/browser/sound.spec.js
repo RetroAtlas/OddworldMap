@@ -120,6 +120,29 @@ test("a Bat's squeak plays on the map, a note of a tick's second blank started a
   expect(errors).toEqual([]);
 });
 
+test("a drill's hum plays on the map round the part of its body that comes again, to two frames short of its buffer's end", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await page.addInitScript(() => {
+    window.__round = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      const { length, sampleRate } = this.buffer;
+      if (this.loop)
+        window.__round.push([this.loopStart * sampleRate, this.loopEnd * sampleRate, length]);
+      return start.apply(this, args);
+    };
+  });
+  const mines = { game: "AE", level: "MI", path: 4 };
+  await at(page, "/#AE/MI/4/1687/1170/1.00", mines, {}, ALL_CATS);
+  await page.keyboard.press("g");
+  await expect.poll(() => page.evaluate(() => window.__round.length), POLL).toBeGreaterThan(0);
+  const [[from, to, frames]] = await page.evaluate(() => window.__round);
+  expect([Math.round(from), Math.round(to), frames]).toEqual([42000, 83888, 83890]);
+  expect(errors).toEqual([]);
+});
+
 test("the map sends its voices to a reverb the page makes of its level's depth once the reverb's worklet is in", async ({
   page,
 }) => {

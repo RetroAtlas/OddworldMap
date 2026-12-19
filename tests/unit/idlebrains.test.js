@@ -769,7 +769,7 @@ test("brain: a drill sounds the end of its stroke out and the end of its stroke 
     const out = [];
     for (let T = 1; T <= ticks; T++)
       for (const s of resolveSounds(r, dice(1), T)?.shots ?? [])
-        if (s.tick === T) out.push(`${T}:${s.effect}:${s.volume}`);
+        if (s.tick === T && s.effect !== "DrillMovement") out.push(`${T}:${s.effect}:${s.volume}`);
     return out.join(" ");
   };
   const ends = (...ticks) => ticks.map((tick) => `${tick}:DrillCollision:50`).join(" ");
@@ -786,6 +786,66 @@ test("brain: a drill sounds the end of its stroke out and the end of its stroke 
   assert.equal(asked(drill({ win: [0, -95, 368, 145] }), 90), ends(21, 41, 62, 82));
   assert.equal(asked(drill({ win: [0, -240, 368, -6] }), 90), ends(41, 82));
   assert.equal(asked(drill({ win: [0, -240, 368, -5] }), 90), ends(21, 41, 62, 82));
-  const [first] = resolveSounds({ ...drill(), scale: 0.5 }, dice(1), 21).shots;
+  const first = resolveSounds({ ...drill(), scale: 0.5 }, dice(1), 21).shots.at(-1);
   assert.deepEqual(first, { effect: "DrillCollision", tick: 21, volume: 50, pitch: null });
+});
+
+test("brain: a drill hums through its stroke by the camera's call for its movement at 25 and its row's own pitch, whatever its scale: kept as the stroke starts, on each later update of the stroke but its last as the call it makes only where it keeps none, and stopped on the update that ends the stroke back, ahead of that end's own call", () => {
+  // each asking of the hum's as its tick and k where it is kept alone or s where it is spare, and
+  // each stop as its tick and x
+  const hummed = (r, ticks) => {
+    const out = [];
+    for (let T = 1; T <= ticks; T++) {
+      const { shots, stops } = resolveSounds(r, dice(1), T);
+      for (const made of stops) if (made.tick === T) out.push(`${T}x`);
+      for (const s of shots)
+        if (s.tick === T && s.effect === "DrillMovement") out.push(`${T}${s.spare ? "s" : "k"}`);
+    }
+    return out.join(" ");
+  };
+  // a stroke from the first update on, a kept call and then a spare one an update to the tick named
+  const stroke = (from, to) => [
+    `${from}k`,
+    ...Array.from({ length: to - from - 1 }, (_, n) => `${from + 1 + n}s`),
+    `${to}x`,
+  ];
+  const strokes = (...ends) => ends.flatMap(([from, to]) => stroke(from, to)).join(" ");
+  assert.equal(hummed(drill(), 82), strokes([1, 41], [42, 82]));
+  // one placed at the foot of its way turns back on its first step, and goes the whole way after
+  const foot = [...stroke(1, 23), ...stroke(24, 65).slice(0, 20)].join(" ");
+  assert.equal(hummed(drill({ startBottom: true }), 43), foot);
+  assert.equal(hummed(drill({ minOff: 3, maxOff: 3 }), 84), strokes([1, 41], [44, 84]));
+  assert.equal(hummed(drill({ behavior: 1, startOn: false, switchId: 62 }), 90), "");
+  // one whose switch stands against it strokes by itself at its off speed, and hums as it does
+  const alone = drill({ behavior: 1, startOn: false, switchId: 62, offSpeed: 10 });
+  assert.equal(hummed(alone, 40).split(" ")[0], "1k");
+  const half = { ...drill(), scale: 0.5 };
+  const [started] = resolveSounds(half, dice(1), 1).shots;
+  const hum = { effect: "DrillMovement", volume: 25, pitch: 800, kept: "move" };
+  assert.deepEqual(started, { ...hum, tick: 1 });
+  assert.deepEqual(resolveSounds(half, dice(1), 2).shots.at(-1), { ...hum, tick: 2, spare: true });
+  // a call of the hum's is its own screen's only where the update that makes it finds the drill's
+  // point in the window of the camera that built it: a stroke whose first half lies over the
+  // window's top is called for from its eleventh update to the tenth before its end, and one
+  // whose second half lies under its foot through the rest
+  const spare = (from, to) => Array.from({ length: to - from + 1 }, (_, n) => `${from + n}s`);
+  assert.equal(hummed(drill({ win: [0, -50, 368, 190] }), 41), [...spare(12, 32), "41x"].join(" "));
+  assert.equal(
+    hummed(drill({ win: [0, -100, 368, -51] }), 41),
+    ["1k", ...spare(2, 11), ...spare(33, 40), "41x"].join(" "),
+  );
+  // one its rule says a fresh game builds switched on on its path's first screen has its hum keyed
+  // as it is built too, under no name, so that no stop of a stroke's lets it fall
+  const built = resolveSounds(drill({ built: true }), dice(1), 1).shots;
+  assert.deepEqual(built, [
+    { effect: "DrillMovement", tick: 0, volume: 25, pitch: 800 },
+    { ...hum, tick: 1 },
+  ]);
+  // the stop of a stroke's end stands with that end's call, and no call of the hum's
+  const ended = resolveSounds(half, dice(1), 41);
+  assert.deepEqual(ended.stops, [{ name: "move", tick: 41 }]);
+  assert.deepEqual(
+    ended.shots.filter((s) => s.tick === 41).map((s) => s.effect),
+    ["DrillCollision"],
+  );
 });

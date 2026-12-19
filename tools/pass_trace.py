@@ -49,7 +49,8 @@ SWARMS = (("E1", 1, 44, "E1SNDFX", 20), ("D7", 11, 113, "D2ENDER", 20))
 # an LCD screen: its game, level, path, place and camera, and the tick it is heard through
 SCREENS = (("AO", "R1", 15, 3, "R1P15C01", 60), ("AE", "MI", 1, 19, "MIP01C09", 100))
 # the sounds that can be heard
-HEARD = ("AirStream", "Bat1", "Bat2", "Chisel", "Clean1", "Clean2", "Dove", "DrillCollision", "Empty#105",
+HEARD = ("AirStream", "Bat1", "Bat2", "Chisel", "Clean1", "Clean2", "Dove", "DrillCollision", "DrillMovement",
+         "Empty#105",
          "Empty#106", "FallingItemHit", "FallingItemLand", "GlukkonKillHim1", "GlukkonKillHim2", "GreenTick",
          "HintFly", "KillEffect",
          "LCDScreen", "Leaf", "MeatsawDown", "MeatsawIdle", "MeatsawOffscreen", "MeatsawUp", "MenuNavigation",
@@ -85,6 +86,7 @@ TICKED = (
     ("AO", "MeatsawOffscreen", "RFSNDFX", 45), ("AO", "MeatsawIdle", "RFENDER", 45),
     ("AO", "MeatsawDown", "RFSNDFX", 50), ("AO", "MeatsawUp", "RFENDER", 50),
     ("AE", "DrillCollision", "MINES", 50), ("AE", "DrillCollision", "BONEWERK", 50),
+    ("AE", "DrillMovement", "MINES", 25), ("AE", "DrillMovement", "NECRUM", 25),
     ("AO", "AirStream", "RFSNDFX", 50), ("AE", "AirStream", "BONEWERK", 50), ("AE", "AirStream", "PARVAULT", 25),
     ("AO", "FallingItemHit", "RFSNDFX", 33), ("AE", "FallingItemHit", "BONEWERK", 110),
     ("AE", "FallingItemHit", "PARVAULT", 55), ("AE", "FallingItemLand", "BONEWERK", 0),

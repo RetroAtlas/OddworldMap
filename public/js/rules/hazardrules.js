@@ -7,6 +7,7 @@ import {
   snapAt,
   trunc,
   mid,
+  cellOf,
   AO_STOCKYARDS,
   AO_YARDS_TINT,
   NE_TINT,
@@ -207,6 +208,10 @@ rule("AE", "Drill", (c) => {
     width: vertical ? t.y2 - t.y1 : t.x2 - t.x1,
     switchId: f.switch_id,
     win: builtBy(c).win,
+    // built switched on, its switch reading what its start off is, by its path's first camera
+    built:
+      (f.switch_id === 1 ? 1 : 0) === (f.start_state_on ? 0 : 1) &&
+      cellOf(c.geo, filedAt(t, c.game)) === "0,0",
   };
   return [
     draw(

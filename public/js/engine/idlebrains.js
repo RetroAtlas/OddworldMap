@@ -8,9 +8,11 @@ import {
   SPAWN_FRAME,
   STARTS,
   followMe,
+  keep,
   randomRange,
   scaleOf,
   sound,
+  stop,
   switchGet,
   voiced,
 } from "./patrolkit.js";
@@ -187,17 +189,17 @@ SOUNDS.meatsaw = {
   up: saw("MeatsawUp", 50),
 };
 
-// a drill's bit at either end of its stroke, by the camera's call from the drill's own screen
-SOUNDS.drill = {
-  end: {
-    game: "AE",
-    object: "Drill",
-    routine: "camera",
-    effect: "DrillCollision",
-    volume: 50,
-    pitch: 0,
-  },
-};
+// a drill's hum through its stroke and its bit at either end of it, by the camera's call from the
+// drill's own screen
+const drill = (effect, volume, pitch) => ({
+  game: "AE",
+  object: "Drill",
+  routine: "camera",
+  effect,
+  volume,
+  pitch,
+});
+SOUNDS.drill = { move: drill("DrillMovement", 25, 800), end: drill("DrillCollision", 50, 0) };
 
 const DIRECTION_DOWN = 0,
   DIRECTION_LEFT = 2;
@@ -242,8 +244,17 @@ Object.assign(STARTS, {
     st.speed2 = 0;
     st.changed = false;
     drillPlace(st);
+    // its constructor keys its hum for its path's corner and keeps none of it to stop
+    if (p.built) sound(st, voiced(st), SOUNDS.drill.move);
   },
 });
+
+// a drill's hum, kept for its stroke's end to stop: as a stroke starts, and on a later update of
+// the stroke as the call its object makes only where it keeps none
+function drillHum(st, spare) {
+  sound(st, voiced(st), SOUNDS.drill.move);
+  keep(st, "move", spare);
+}
 
 // one in seven moving ticks throws two bursts of sparks off the drill head, set off by the
 // speed of the stroke its update leaves it in, and out of sight by one that leaves it at rest
@@ -494,6 +505,7 @@ Object.assign(BRAINS, {
           st.cur = drillAnim(st, true);
           st.changed = false;
           st.speed2 = drillSpeed(p.speed);
+          if (own) drillHum(st, false);
         } else if (
           useId &&
           !toggle &&
@@ -504,9 +516,11 @@ Object.assign(BRAINS, {
           st.cur = drillAnim(st, true);
           st.changed = true;
           st.speed2 = drillSpeed(p.offSpeed);
+          if (own) drillHum(st, false);
         }
         break;
       case "down":
+        if (own) drillHum(st, true);
         st.off -= st.speed2;
         if (st.off <= 0) {
           st.state = "up";
@@ -515,8 +529,11 @@ Object.assign(BRAINS, {
         break;
       case "up":
         st.off += st.speed2;
-        if (st.off >= p.width * FP) {
+        if (st.off < p.width * FP) {
+          if (own) drillHum(st, true);
+        } else {
           st.state = "restart";
+          stop(st, "move");
           if (own) sound(st, voiced(st), SOUNDS.drill.end);
           st.offT =
             now +

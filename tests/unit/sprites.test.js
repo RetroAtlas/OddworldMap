@@ -679,6 +679,29 @@ test("pinned placements: a slam door is drawn where a fresh game builds it shut,
   assert.equal(doors.length, 226);
 });
 
+test("pinned placements: a drill is built switched on where a fresh game's reading of its switch is what its starting off is, on at any start word but none, and its rule says so of one its path's first camera builds", () => {
+  const lvl = data.AE.levels.find((l) => l.short === "MI");
+  const path = structuredClone(lvl.paths.find((p) => p.id === 4));
+  const t = path.tlvs.find((o) => o.name === "Drill");
+  const built = (start_state_on, switch_id, x = 100, y = 100) => {
+    Object.assign(t, { x1: x, y1: y, x2: x + 25, y2: y + 50 });
+    Object.assign(t.fields, { start_state_on, switch_id });
+    return spriteDraws(data.AE, lvl, path, t, sheets.AE)[0].cycle.p.built;
+  };
+  assert.deepEqual(
+    [built(1, 0), built(1, 5), built(2, 0), built(0, 1)],
+    [true, true, true, true],
+    "switched on",
+  );
+  assert.deepEqual([built(0, 0), built(0, 5), built(1, 1), built(2, 1)], Array(4).fill(false));
+  const { worldW, worldH } = data.AE.geometry;
+  assert.deepEqual(
+    [built(1, 0, 100 + worldW), built(1, 0, 100, 100 + worldH)],
+    [false, false],
+    "built by a camera beside the first or under it",
+  );
+});
+
 test("a lift at rest holds both its wheels on their first frame", () => {
   for (const g of GAMES) {
     const set = sheets[g];

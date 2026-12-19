@@ -1,6 +1,12 @@
 {
  "entries": [
   {
+   "date": "2026-12-19",
+   "tag": "new",
+   "title": "Exoddus's drills hum as they move",
+   "detail": "With \"Sound effects\" on in Settings, Exoddus's drills now hum for as long as they are moving, through each stroke out and back, and fall quiet as they come to rest. The hum dies away as the view moves to another screen, and picks up again as it comes back to a drill in mid-stroke."
+  },
+  {
    "date": "2026-12-18",
    "tag": "new",
    "title": "Exoddus's falling rocks and crates land with a crash",

@@ -279,28 +279,79 @@ test("soundmix: a meat saw's two hums and its strokes are heard on its own scree
 });
 
 test("soundmix: a drill's stroke is heard to end on its own screen, out and back, each drill of a screen's in its own time, those in the background as loud, and one that waits on its switch not at all", () => {
+  // each end of a stroke as its tick and its drill's place
+  const ends = (way, name, ticks) => {
+    const memo = newMemo(),
+      out = [];
+    for (let tick = 1; tick <= ticks; tick++)
+      for (const asked of hear(way.frame(tick), way.cam(name), memo).heard)
+        if (asked.effect === "DrillCollision")
+          out.push(`${asked.tick}D${way.records.find(({ record }) => record === asked.record).at}`);
+    return out.join(" ");
+  };
   // Necrum Mines' three of a screen, two of them placed at the foot of their way, the Bonewerkz's
   // four of one in the background, and two of the Mines that wait
   const mines = shipped("AE", "MI", 4);
   assert.equal(
-    only("D", heardOn(mines, "MIP04C09", 40)),
+    ends(mines, "MIP04C09", 40),
     "2D104 2D105 12D103 14D104 14D105 23D103 26D104 26D105 35D103 37D104 37D105",
   );
-  assert.equal(only("D", heardOn(mines, "MIP04C14", 120)), "");
+  assert.equal(ends(mines, "MIP04C14", 120), "");
   const werkz = shipped("AE", "BW", 4);
   assert.deepEqual(
     werkz.records.filter(({ at }) => at >= 117 && at <= 120).map(({ record }) => record.scale),
     [0.5, 0.5, 0.5, 0.5],
   );
   assert.equal(
-    only("D", heardOn(werkz, "BWP04C14", 50)),
+    ends(werkz, "BWP04C14", 50),
     "16D117 16D120 24D119 31D117 31D120 45D118 47D117 47D119 47D120",
   );
-  const [heard] = hear(werkz.frame(16), werkz.cam("BWP04C14"), newMemo()).heard;
+  const heard = hear(werkz.frame(16), werkz.cam("BWP04C14"), newMemo()).heard.find(
+    ({ effect, tick }) => effect === "DrillCollision" && tick === 16,
+  );
   assert.deepEqual(
     { ...heard, record: null },
     { record: null, effect: "DrillCollision", tick: 16, pitch: null, volume: 50 },
   );
+});
+
+test("soundmix: a drill's hum is heard on its own screen, kept as each stroke starts, on every later update of the stroke but its last as a call spare, and stopped as the stroke ends, each drill of a screen's in its own time, those in the background as loud, and one that waits on its switch not at all", () => {
+  // each kept call of the hum's as its tick and its drill's place, each stop of a drill of the
+  // screen's so with a mark, and by its place how many calls each drill made spare
+  const hums = (way, name, ticks) => {
+    const memo = newMemo(),
+      out = [],
+      spare = {};
+    for (let tick = 1; tick <= ticks; tick++) {
+      const { heard, stops = [] } = hear(way.frame(tick), way.cam(name), memo);
+      const held = (asked) => way.records.find(({ record }) => record === asked.record);
+      for (const made of stops)
+        if (held(made).cam === way.cam(name)) out.push(`${made.tick}!${held(made).at}`);
+      for (const asked of heard.filter(({ effect }) => effect === "DrillMovement"))
+        if (asked.spare) spare[held(asked).at] = (spare[held(asked).at] ?? 0) + 1;
+        else out.push(`${asked.tick}k${held(asked).at}`);
+    }
+    return [out.join(" "), spare];
+  };
+  const mines = shipped("AE", "MI", 4);
+  assert.deepEqual(hums(mines, "MIP04C09", 50), [
+    "1k103 1k104 1k105 14!104 14!105 15k104 15k105 23!103 24k103 37!104 37!105 38k104 38k105 46!103 47k103",
+    { 103: 45, 104: 45, 105: 45 },
+  ]);
+  assert.deepEqual(hums(mines, "MIP04C14", 120), ["", {}]);
+  const werkz = shipped("AE", "BW", 4);
+  assert.deepEqual(hums(werkz, "BWP04C14", 50), [
+    "1k117 1k118 1k119 1k120 31!117 31!120 32k117 32k120 47!119 48k119",
+    { 117: 47, 118: 49, 119: 47, 120: 47 },
+  ]);
+  const [kept, spare] = [1, 2].map((tick) =>
+    hear(werkz.frame(tick), werkz.cam("BWP04C14"), newMemo()).heard.find(
+      (asked) => asked.effect === "DrillMovement" && asked.tick === tick,
+    ),
+  );
+  const hum = { record: null, effect: "DrillMovement", pitch: 800, volume: 25, kept: "move" };
+  assert.deepEqual({ ...kept, record: null }, { ...hum, tick: 1 });
+  assert.deepEqual({ ...spare, record: null }, { ...hum, tick: 2, spare: true });
 });
 
 test("soundmix: an LCD screen's ticks are heard on its own screen, at no volume, which asks for its row's own", () => {

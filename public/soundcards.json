@@ -19356,6 +19356,7 @@
      "id": "as-it-moves",
      "label": "Moves",
      "group": "Drilling",
+     "map": true,
      "calls": [
       {
        "call": "ad871a39b424@656",

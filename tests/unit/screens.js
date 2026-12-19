@@ -19,7 +19,8 @@ for (const g of ["AO", "AE"]) {
 }
 setMessages({ AO: pub("messages_ao.json"), AE: pub("messages_ae.json") });
 // a path as a frame of the running clock leaves it: every record its objects are drawn as, in the
-// path's order, each with its object's place in the path and the camera its anchor lies on
+// path's order, each with its object's place in the path and the camera its anchor lies on, with
+// the path, its level and its game's geometry
 export function shipped(g, short, id) {
   const { lvl, path } = place(g, short, id);
   const records = path.tlvs.flatMap((t, at) =>
@@ -35,7 +36,8 @@ export function shipped(g, short, id) {
         .filter(left)
         .map(({ record, cam }) => [record, { set: SETS[g], tick, patrolAt: tick, cam }]),
     );
-  return { records, frame, cam: (name) => path.cams.find((c) => c.name === name) };
+  const cam = (name) => path.cams.find((c) => c.name === name);
+  return { records, frame, cam, lvl, path, geometry: data[g].geometry };
 }
 // what a listener on a screen hears of such a path through so many ticks, a pass a tick: each
 // asking as its tick, its effect's first letter and its object's place, in the order heard

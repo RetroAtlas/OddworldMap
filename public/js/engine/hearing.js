@@ -58,6 +58,7 @@ const TESTS = {
   Clean2: onItsScreen,
   Dove: onItsScreen,
   DrillCollision: onItsScreen,
+  DrillMovement: onItsScreen,
   "Empty#105": onItsScreen,
   "Empty#106": onItsScreen,
   FallingItemHit: onItsScreen,
