@@ -235,6 +235,73 @@ test("a voice cut within its release falls to nothing over its fade from where i
   expect(got.counts).toEqual({ effects: { started: 1, cut: 1, ended: 1, sounding: 0 } });
 });
 
+// a buffer whose frames from one to another come again, the two past the later the lap's first two
+const LOOP = [300, 1000];
+async function looped(page) {
+  await graph(page);
+  await page.evaluate(
+    async ([from, to, RATE]) => {
+      const audio = await import(new URL("js/ui/audio.js", location.href).href);
+      const frames = Float32Array.from(
+        { length: to + 2 },
+        (_, n) => Math.sin(0.37 * (n < to ? n : n - to + from)) / 2,
+      );
+      window.round = { buffer: audio.buffer(frames, RATE), frames, loop: [from, to] };
+    },
+    [...LOOP, RATE],
+  );
+}
+
+test("a voice handed a loop plays its buffer to the loop's end and then round from the loop's start for as long as it is left, frame for frame at its buffer's rate and along the line between two frames at another", async ({
+  page,
+}) => {
+  await looped(page);
+  const got = await page.evaluate(async (RATE) => {
+    const { buffer, frames, loop } = window.round;
+    const [from, to] = loop;
+    const out = { off: [] };
+    for (const rate of [1, 0.5, 1.5]) {
+      const heard = await window.rendered(1, (mix) =>
+        mix.bus("effects").play({ buffer, rate, left: 1, right: 1, loop }),
+      );
+      let worst = 0;
+      for (let n = 0; n < RATE; n++) {
+        const at = n * rate < to ? n * rate : from + ((n * rate - to) % (to - from));
+        const whole = Math.floor(at);
+        const line = frames[whole] + (frames[whole + 1] - frames[whole]) * (at - whole);
+        worst = Math.max(worst, Math.abs(heard.left(n / RATE) - line));
+      }
+      out.off.push(worst);
+      out.counts = heard.counts;
+    }
+    return out;
+  }, RATE);
+  for (const off of got.off) expect(off).toBeLessThan(1e-6);
+  expect(got.counts).toEqual({ effects: { started: 1, cut: 0, ended: 0, sounding: 1 } });
+});
+
+test("a voice that goes round ends where its rise ends at nothing, and plays on under a rise that ends above it", async ({
+  page,
+}) => {
+  await looped(page);
+  const got = await page.evaluate(
+    async ([ends, holds]) => {
+      const { buffer, loop } = window.round;
+      const voice = { buffer, rate: 1, left: 1, right: 1, loop };
+      const heard = await window.rendered(1, (mix) => {
+        mix.bus("effects").play({ ...voice, rise: ends, when: 0.2 });
+        mix.bus("music").play({ ...voice, rise: holds });
+      });
+      return heard.counts;
+    },
+    [FALL, { curve: [1, 0.5], seconds: 0.1 }].map(curved),
+  );
+  expect(got).toEqual({
+    effects: { started: 1, cut: 0, ended: 1, sounding: 0 },
+    music: { started: 1, cut: 0, ended: 0, sounding: 1 },
+  });
+});
+
 test("a bus's level is set at its first and eased to from then on", async ({ page }) => {
   await graph(page);
   const got = await page.evaluate(async () => {

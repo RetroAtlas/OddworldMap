@@ -75,6 +75,11 @@ export function mixer(context, { level = 1 } = {}) {
       const source = context.createBufferSource();
       source.buffer = buffer;
       source.playbackRate.value = rate;
+      // a voice handed a loop goes round between two frames of its buffer
+      if (asked.loop) {
+        source.loop = true;
+        [source.loopStart, source.loopEnd] = asked.loop.map((frame) => frame / buffer.sampleRate);
+      }
       // a voice handed a rise sounds under a gain that follows its curve from its start
       const risen = rise ? context.createGain() : null;
       if (risen) {
@@ -106,6 +111,9 @@ export function mixer(context, { level = 1 } = {}) {
         };
       });
       source.start(when);
+      // and ends by no body, so it is stopped where its rise ends at nothing
+      if (asked.loop && rise?.curve.at(-1) === 0)
+        source.stop(Math.max(when, context.currentTime) + rise.seconds);
       started++;
       sounding.add(voice);
       last = { rate, left, right, wet: sent, frames: buffer.length, hertz: buffer.sampleRate };

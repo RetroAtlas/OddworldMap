@@ -95,6 +95,32 @@ test("mixer: a voice handed a rise sounds through one gain more, set to follow i
   ]);
 });
 
+test("mixer: a voice handed a loop goes round between its two frames, told as seconds of its buffer's own rate, and is stopped where a rise that ends at nothing ends, from its start or the clock's time, as no other voice is", () => {
+  const { context, sources } = standIn();
+  const bus = mixer(context).bus("effects");
+  const voice = { buffer: { length: 8822, sampleRate: 44100 }, rate: 1, left: 1, right: 1 };
+  const loop = [2205, 8820];
+  const ends = { curve: Float32Array.of(1, 0.5, 0), seconds: 0.5 };
+  const holds = { curve: Float32Array.of(1, 0.5), seconds: 0.5 };
+  context.currentTime = 2;
+  bus.play(voice);
+  bus.play({ ...voice, rise: ends });
+  bus.play({ ...voice, loop });
+  bus.play({ ...voice, loop, rise: holds });
+  bus.play({ ...voice, loop, rise: ends });
+  bus.play({ ...voice, loop, rise: ends, when: 3 });
+  bus.play({ ...voice, buffer: { length: 8822, sampleRate: 22050 }, loop });
+  const none = [undefined, undefined, undefined];
+  assert.deepEqual(
+    sources.map((source) => [source.loop, source.loopStart, source.loopEnd]),
+    [none, none, ...new Array(4).fill([true, 0.05, 0.2]), [true, 0.1, 0.4]],
+  );
+  assert.deepEqual(
+    sources.map(({ stops }) => stops),
+    [[], [], [], [], [2.5], [3.5], []],
+  );
+});
+
 test("mixer: a voice kept sounds through one gain more, which a release sets once to follow its curve, stopping the source where it ends at nothing", () => {
   const { context, sources, gains } = standIn();
   const bus = mixer(context).bus("effects");
