@@ -3,6 +3,12 @@
   {
    "date": "2026-12-19",
    "tag": "new",
+   "title": "Electric walls buzz at what stands by them",
+   "detail": "With \"Sound effects\" on in Settings, an electric wall that is switched on now buzzes while something the game counts as living stands within fifty units of it. A scrubbing Mudokon sets it off, or a Slig or a flying Slig as it passes, and so does a mine, a bomb, a lift's platform, a trap door or a shut slam door beside it. Thirty-seven of the hundred walls buzz, most of them without a pause."
+  },
+  {
+   "date": "2026-12-19",
+   "tag": "new",
    "title": "Electric walls spark",
    "detail": "With \"Sound effects\" on in Settings, an electric wall that is switched on now sparks every second or so, each wall in its own time, the ones in Exoddus's background more quietly."
   },

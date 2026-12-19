@@ -435,6 +435,7 @@ const SPAN = 240;
 
 // the statements no placed record asks by, each with what the levels do not place
 const UNPLACED = {
+  "wall AE buzz behind": "a wall of the background with a living object of its scale in its reach",
   "hum AE behind": "a moving bomb of the background",
 };
 

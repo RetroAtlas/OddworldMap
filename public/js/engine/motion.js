@@ -523,7 +523,11 @@ function watch(rec, set, at) {
 function standing(rec, set, T, patrolT, first) {
   const cy = rec.cycle;
   if (cy?.kind !== "brain" || (cy.patrol && !(patrolT >= 1))) {
-    const p = resolveRecord(rec, set, T - 1, null);
+    // a body that shows nothing steps the animation its mark names all the same
+    const held = rec.anim === null ? set.anims[rec.lives?.art] : null;
+    const p = held
+      ? { ...rec, anim: held, frame: frameAt(held, T - 1, rec.frame) }
+      : resolveRecord(rec, set, T - 1, null);
     return p && { x: p.x, y: p.y, flip: p.flip, scale: rec.scale, frame: p.anim.frames[p.frame] };
   }
   const now = cy.patrol ? patrolT : T;
@@ -669,15 +673,64 @@ const spark = (game) => ({
   volume: 45,
   pitch: [-1, 1],
 });
-SOUNDS.wall = { AO: spark("AO"), AE: spark("AE"), "AE behind": { ...spark("AE"), half: true } };
-const sparked = ({ cycle }, set, T) => timed(cycle, set.dice, T, 1, 1);
-ASKS.wall = (r, set, T) => {
-  if (sparked(r, set, T) === undefined) return null;
-  return SOUNDS.wall[r.cycle.game === "AE" && r.cycle.half ? "AE behind" : r.cycle.game];
+// and on every third frame buzzes for each living object that stands within fifty units of it to
+// either side and does not touch it
+const buzz = (game) => ({ ...spark(game), effect: "ElectricGateLoud" });
+SOUNDS.wall = {
+  AO: spark("AO"),
+  AE: spark("AE"),
+  "AE behind": { ...spark("AE"), half: true },
+  "AO buzz": buzz("AO"),
+  "AE buzz": buzz("AE"),
+  "AE buzz behind": { ...buzz("AE"), half: true },
 };
+const sparked = ({ cycle }, set, T) => timed(cycle, set.dice, T, 1, 1);
+// a wall's rect as its update takes it: its frame's own five units down, four units either side of its point
+function wallRect(r, set, T) {
+  const { at } = r.cycle;
+  const a = set.anims[r.anim];
+  const [, top, , foot] = boundingRect(a.frames[frameAt(a, T - 1, r.frame)], at.x, at.y, r.scale);
+  return [at.x - 4, top + 5, at.x + 4, foot + 5];
+}
+// a living object's rect as a wall's update finds it: its own, or its body's frame's at its point
+function livingRect({ rec, first }, see) {
+  const { rect, off } = rec.lives;
+  if (rect) return rect;
+  const p = see(rec, first);
+  if (!p?.frame) return null;
+  return boundingRect(p.frame, p.x - off[0], p.y - off[1], p.scale, p.flip, rec.flipY);
+}
+const REACH = 50;
+// how a wall's update finds each living object beside it: touching its rect, in reach of its buzz or neither
+function beside(r, set, T, see) {
+  const own = wallRect(r, set, T);
+  return r.cycle.near.map((o) => {
+    const rect = livingRect(o, see);
+    if (!rect) return null;
+    if (rectsMeet(own, rect)) return "touch";
+    const [x1, y1, x2, y2] = rect;
+    return rectsMeet(own, [x1 - REACH, y1, x2 + REACH, y2]) ? "reach" : null;
+  });
+}
+ASKS.wall = (r, set, T, see) => {
+  const { game, half, near } = r.cycle;
+  const behind = game === "AE" && half ? " behind" : "";
+  const asked = sparked(r, set, T) === undefined ? [] : [SOUNDS.wall[game + behind]];
+  if (!near.length || (SPAWN_FRAME + T) % 3) return asked;
+  for (const how of beside(r, set, T, see))
+    if (how === "reach") asked.push(SOUNDS.wall[`${game} buzz${behind}`]);
+  return asked;
+};
+// a spark's byte is its timer's run's first; a tick's buzzes read on from the wall's place that many ticks on
 DICE.wall = (r, set, T) => {
-  let at = sparked(r, set, T);
-  return () => set.dice[at++ & 255];
+  let run = sparked(r, set, T);
+  let at = r.cycle.seed + T;
+  return () => {
+    if (run === undefined) return set.dice[at++ & 255];
+    const byte = set.dice[run & 255];
+    run = undefined;
+    return byte;
+  };
 };
 
 // the statements the update of a record with no brain asks by at scene tick T, in its order, the

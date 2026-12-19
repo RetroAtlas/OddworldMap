@@ -1,4 +1,5 @@
 import { raycastDiag, raycastDown } from "../engine/collide.js";
+import { onBackgroundPlane } from "../model/fields.js";
 import { filedAt } from "../model/model.js";
 import {
   FLOOR,
@@ -18,6 +19,7 @@ import {
   tint,
   rule,
   both,
+  rules,
 } from "./spritekit.js";
 
 // ---- hazards and machines -------------------------------------------------
@@ -30,7 +32,7 @@ rule("AE", "Mine", (c) => {
   const layer = c.half ? 16 : 35;
   return [
     draw(c, "Mine_Flash", x, y, { layer, rgb: [128, 128, 128] }),
-    draw(c, "Mine", x, y, { layer, cycle: { kind: "mine", game: c.game } }),
+    draw(c, "Mine", x, y, { layer, cycle: { kind: "mine", game: c.game }, lives: true }),
   ];
 });
 rule("AO", "Mine", (c) => {
@@ -41,7 +43,7 @@ rule("AO", "Mine", (c) => {
   const rgb = AO_YARDS_TINT(c, [50, 50, 50], [105, 105, 105]);
   return [
     draw(c, "Mine_Flash", x, y, { layer, rgb: [128, 128, 128] }),
-    draw(c, "Mine", x, y, { layer, rgb, cycle: { kind: "mine", game: c.game } }),
+    draw(c, "Mine", x, y, { layer, rgb, cycle: { kind: "mine", game: c.game }, lives: true }),
   ];
 });
 
@@ -69,7 +71,7 @@ rule("AE", "UXB", (c) => {
       blend: 1,
       cycle: off ? null : uxbCycle(c),
     }),
-    draw(c, off ? "UXB_Disabled" : "UXB_Active", x, y, { layer, rgb }),
+    draw(c, off ? "UXB_Disabled" : "UXB_Active", x, y, { layer, rgb, lives: true }),
   ];
 });
 rule("AO", "UXB", (c) => {
@@ -88,7 +90,7 @@ rule("AO", "UXB", (c) => {
       blend: 1,
       cycle: off ? null : uxbCycle(c),
     }),
-    draw(c, off ? "UXB_Disabled" : "UXB_Active", x, y, { layer, rgb }),
+    draw(c, off ? "UXB_Disabled" : "UXB_Active", x, y, { layer, rgb, lives: true }),
   ];
 });
 
@@ -105,7 +107,7 @@ rule("AO", "TimedMine", (c) => {
       blend: 1,
       yOff: 0,
     }),
-    draw(c, "TimedMine_Idle", x, y, { layer, rgb: [105, 105, 105] }),
+    draw(c, "TimedMine_Idle", x, y, { layer, rgb: [105, 105, 105], lives: true }),
   ];
 });
 
@@ -119,9 +121,11 @@ both("MovingBomb", (c) => {
   // the first bomb its camera builds hums for them all
   const hums = firstFiled(c);
   const hum = hums ? { kind: "hum", game: c.game } : null;
-  // hidden until the alarm, and humming all the same
-  if (f.triggered_by_alarm === 1)
-    return hum ? [draw(c, null, x, y, { yOff: 0, cycle: { ...hum, free: true } })] : [];
+  // hidden until the alarm, humming and among the living all the same
+  if (f.triggered_by_alarm === 1) {
+    const cycle = hum && { ...hum, free: true };
+    return [draw(c, null, x, y, { yOff: 0, cycle, lives: { art: "MovingBomb" } })];
+  }
   const rgb =
     c.game === "AE"
       ? tint(AE_BOMB_TINT, c.lvl.short, [127, 127, 127])
@@ -139,9 +143,42 @@ both("MovingBomb", (c) => {
       layer: c.half ? 16 : 35,
       rgb,
       cycle: switchId === 1 ? rolls() : hum,
+      lives: true,
     }),
   ];
 });
+
+// the bodies of a path's living objects, each built once for all the path's walls with its place in
+// the path's list
+const LIVES = new WeakMap();
+function lives(c) {
+  let held = LIVES.get(c.path);
+  if (held?.anims !== c.anims) {
+    held = { anims: c.anims, all: [] };
+    LIVES.set(c.path, held);
+    c.path.tlvs.forEach((t, index) => {
+      const o = { ...c, t, f: t.fields || {}, index, half: onBackgroundPlane(c.game, t) };
+      for (const rec of rules[c.game][t.name]?.(o) ?? [])
+        if (rec.lives) held.all.push({ rec, index });
+    });
+  }
+  return held.all;
+}
+
+// how far across a body that stays where it is built may stand from a wall and be looked at
+const SIGHT = 200;
+// the living objects a wall looks at: Exoddus's whose scale's word is its own, one that patrols
+// wherever it is built, and whether each one's update comes ahead of the wall's, its camera building
+// in its list's order
+function beside(c) {
+  const x = c.t.x1;
+  const near = ({ x: at, lives: { rect } }) =>
+    rect ? rect[0] - SIGHT <= x && x <= rect[2] + SIGHT : Math.abs(at - x) <= SIGHT;
+  return lives(c)
+    .filter(({ rec }) => c.game === "AO" || rec.lives.half === c.half)
+    .filter(({ rec }) => rec.cycle?.patrol || near(rec))
+    .map(({ rec, index }) => ({ rec, first: index < c.index }));
+}
 
 both("ElectricWall", (c) => {
   const { t, f } = c;
@@ -151,7 +188,14 @@ both("ElectricWall", (c) => {
       layer: 36,
       rgb: [80, 80, 80],
       blend: 1,
-      cycle: { kind: "wall", game: c.game, seed: c.index & 255, half: c.half },
+      cycle: {
+        kind: "wall",
+        game: c.game,
+        seed: c.index & 255,
+        half: c.half,
+        at: { x: t.x1, y: t.y1 },
+        near: beside(c),
+      },
     }),
   ];
 });
@@ -282,11 +326,16 @@ both("MotionDetector", (c) => {
 
 const AE_ORB_TINT = { NE: [137, 137, 137] };
 const securityOrbAE = (c) => [
-  draw(c, "Security_Orb", c.t.x1, c.t.y1, { rgb: tint(AE_ORB_TINT, c.lvl.short, [127, 127, 127]) }),
+  draw(c, "Security_Orb", c.t.x1, c.t.y1, {
+    rgb: tint(AE_ORB_TINT, c.lvl.short, [127, 127, 127]),
+    lives: true,
+  }),
 ];
 rule("AE", "SecurityOrb", securityOrbAE);
 rule("AE", "SecurityClaw", securityOrbAE);
-rule("AO", "SecurityOrb", (c) => [draw(c, "Security_Orb", c.t.x1, c.t.y1, { layer: 27 })]);
+rule("AO", "SecurityOrb", (c) => [
+  draw(c, "Security_Orb", c.t.x1, c.t.y1, { layer: 27, lives: true }),
+]);
 rule("AO", "SecurityClaw", (c) => {
   const { t } = c;
   const s = c.half ? 0.5 : 1;
@@ -299,6 +348,7 @@ rule("AO", "SecurityClaw", (c) => {
     draw(c, "Security_Claw_Upper_Rotating", t.x1, t.y1 + 8 * s, {
       layer: 27,
       rgb: yards ? [105, 55, 55] : [127, 127, 127],
+      lives: true,
     }),
   ];
 });
@@ -359,11 +409,16 @@ rule("AO", "RollingBall", (c) => {
     draw(c, "Stone_Ball", snapAt(c, t.x1), hit ?? t.y1, {
       layer: c.half ? 12 : 31,
       flip: f.roll_direction === 0,
+      lives: true,
     }),
   ];
 });
 rule("AO", "RollingBallStopper", (c) => [
-  draw(c, "Stone_Ball_Stopper", c.t.x1, c.t.y1, { layer: 37, flip: c.f.direction === 0 }),
+  draw(c, "Stone_Ball_Stopper", c.t.x1, c.t.y1, {
+    layer: 37,
+    flip: c.f.direction === 0,
+    lives: true,
+  }),
 ]);
 
 // an Oddysee light effect is one of the door lights; the star draws nothing

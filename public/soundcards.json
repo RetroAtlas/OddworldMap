@@ -2991,6 +2991,7 @@
      "id": "as-something-comes-near",
      "label": "Something comes near",
      "group": "Electricity",
+     "map": true,
      "calls": [
       {
        "call": "077e0f97858c@1092",
@@ -19424,6 +19425,7 @@
      "id": "as-something-comes-near",
      "label": "Something comes near",
      "group": "Electricity",
+     "map": true,
      "record": {
       "scale": 0
      },
@@ -19444,6 +19446,7 @@
      "id": "as-something-comes-near-in-the-background",
      "label": "Something comes near a background one",
      "group": "Electricity",
+     "map": true,
      "record": {
       "scale": 1
      },

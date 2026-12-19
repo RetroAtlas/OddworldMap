@@ -60,7 +60,13 @@ both("Slig", (c) => {
     cycle = patrol(c, "slig", p, { x: spawnX, y: t.y1 });
   }
   return [
-    draw(c, anim, x, y, { layer: c.half ? 14 : 33, flip: f.start_direction === 0, rgb, cycle }),
+    draw(c, anim, x, y, {
+      layer: c.half ? 14 : 33,
+      flip: f.start_direction === 0,
+      rgb,
+      cycle,
+      lives: { off: [x - spawnX, c.yOff] },
+    }),
   ];
 });
 
@@ -80,6 +86,7 @@ rule("AE", "CrawlingSlig", (c) => {
       layer: awake ? (c.half ? 8 : 27) : c.half ? 6 : 25,
       rgb: NE_TINT(c),
       cycle: awake ? null : brain(c, "crawlSleep"),
+      lives: true,
     }),
   ];
 });
@@ -120,6 +127,7 @@ rule("AE", "FlyingSlig", (c) => {
       layer: c.half ? 14 : 33,
       flip: f.start_direction === 0,
       cycle: patrol(c, "flyslig", p, { x1: t.x1, y1: t.y1, x2: t.x2, y2: t.y2 }),
+      lives: true,
     }),
   ];
 });
@@ -142,6 +150,7 @@ both("Slog", (c) => {
       cycle: asleep
         ? brain(c, "slogSleep", false, { off: [x - t.x1, yOff] })
         : brain(c, "slog", false, { seen: inCamera(c.geo, x, y) }),
+      lives: { off: [x - t.x1, yOff], half: !ae && c.half },
     }),
   ];
 });
@@ -165,6 +174,7 @@ both("Scrab", (c) => {
     draw(c, anim, x, hit ?? t.y1, {
       rgb,
       cycle: hit === null ? null : patrol(c, "scrab", p, { x, y: t.y1 }),
+      lives: true,
     }),
   ];
 });
@@ -187,13 +197,18 @@ both("Paramite", (c) => {
   const y = hit ?? top;
   // one with no brain pants all the same, where its point lies in the camera
   const waits = { kind: "panting", game: c.game, seen: inCamera(c.geo, x, y) };
-  if (hidden) return [draw(c, null, x, y, { yOff: 0, cycle: { ...waits, free: true } })];
+  if (hidden) {
+    const cycle = { ...waits, free: true };
+    const lives = { art: "Paramite_Idle" };
+    return [draw(c, null, x, y, { yOff: 0, flip: f.entrance_type === 4, cycle, lives })];
+  }
   const patrol = ae ? f.entrance_type === 0 : f.enter_from_web === 0;
   const paces = { ...brain(c, "paramite", false, { geo: c.geo }), world: worldOf(c, { x, y }) };
   return [
     draw(c, "Paramite_Idle", x + stackOffset(c), y, {
       rgb: [105, 105, 105],
       cycle: patrol ? paces : waits,
+      lives: { off: [stackOffset(c), c.yOff] },
     }),
   ];
 });
@@ -289,6 +304,7 @@ function fleech(c, alone = false) {
       flip: f.start_direction === 0,
       rgb: NE_TINT(c),
       cycle,
+      lives: { off },
     }),
   ];
 }
@@ -306,6 +322,7 @@ rule("AE", "Slurg", (c) => {
       layer: c.half ? 14 : 33,
       rgb: [102, 127, 118],
       cycle: patrol(c, "slurg", p, { x: mid(t), y: t.y1 }),
+      lives: { off: [x - mid(t), 0] },
     }),
   ];
 });
@@ -324,6 +341,7 @@ rule("AE", "Greeter", (c) => {
       layer: c.half ? 14 : 33,
       flip,
       cycle: part("body"),
+      lives: true,
     }),
     draw(c, "MotionDetector_Flare", x, y - 20 * s, {
       scale: s,

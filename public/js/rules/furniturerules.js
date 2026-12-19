@@ -67,7 +67,7 @@ rule("AE", "Door", (c) => {
 });
 
 rule("AE", "DoorBlocker", (c) => [
-  draw(c, "Door_Lock_Idle", mid(c.t), c.t.y1, { layer: c.half ? 7 : 26 }),
+  draw(c, "Door_Lock_Idle", mid(c.t), c.t.y1, { layer: c.half ? 7 : 26, lives: true }),
 ]);
 
 // Oddysee's start_state word picks the art set as well as the state
@@ -161,6 +161,7 @@ rule("AE", "TrapDoor", (c) => {
       layer: c.half ? 7 : 26,
       flip: f.direction === 1,
       camAt: platformCam(c),
+      lives: { rect: [t.x1, t.y1, t.x2, t.y2] },
     }),
   ];
 });
@@ -186,6 +187,7 @@ rule("AO", "TrapDoor", (c) => {
       layer: c.half ? 6 : 25,
       flip: f.direction === 1,
       camAt: platformCam(c),
+      lives: { rect: [t.x1, t.y1, t.x2, t.y2] },
     }),
   ];
 });
@@ -196,13 +198,15 @@ rule("AE", "SlamDoor", (c) => {
   const s = c.half ? 0.5 : 1;
   const x = mid(t);
   const hit = raycastDown(c.lines, x, t.y1, t.y1 + 24, planeTypes(c.half, FLOOR));
-  const y = (hit ?? t.y1) + (f.flip_on_y_axis === 1 ? trunc(-68 * s) : 0);
+  const hung = f.flip_on_y_axis === 1 ? trunc(-68 * s) : 0;
+  const y = (hit ?? t.y1) + hung;
   const theme = AE_VAULTS.has(c.lvl.short) ? "Vault" : "Industrial";
   return [
     draw(c, `Slam_Door_${theme}_Closed`, x, y, {
       layer: c.half ? 6 : 25,
       flipY: f.flip_on_y_axis === 1,
       rgb: [102, 87, 118],
+      lives: { off: [0, hung] },
     }),
   ];
 });
@@ -278,7 +282,10 @@ rule("AO", "PullRingRope", (c) => {
 });
 
 rule("AE", "SlapLock", (c) => [
-  draw(c, "SlapLock_Initiate", mid(c.t), c.t.y2, { layer: c.half ? 6 : 25 }),
+  draw(c, "SlapLock_Initiate", mid(c.t), c.t.y2, {
+    layer: c.half ? 6 : 25,
+    lives: { half: false },
+  }),
 ]);
 
 rule("AE", "WorkWheel", (c) => {
@@ -329,7 +336,13 @@ function liftPoint(c) {
     frozen: true,
     camAt: platformCam(c),
   });
-  const plat = draw(c, platform, x, y, { layer, rgb, yOff: 0, camAt: platformCam(c) });
+  const plat = draw(c, platform, x, y, {
+    layer,
+    rgb,
+    yOff: 0,
+    camAt: platformCam(c),
+    lives: true,
+  });
   if (ae && c.lvl.short !== "NE") out.push(wheel, plat);
   else out.push(plat, wheel);
   // the pulley: Exoddus walks up the column camera by camera, Oddysee looks in
@@ -401,26 +414,30 @@ function liftPoint(c) {
 }
 both("LiftPoint", liftPoint);
 
-rule("AE", "RockSack", (c) => [draw(c, "RockSack_Idle", mid(c.t), c.t.y2, { semi: false })]);
+rule("AE", "RockSack", (c) => [
+  draw(c, "RockSack_Idle", mid(c.t), c.t.y2, { semi: false, lives: true }),
+]);
 rule("AO", "RockSack", (c) => [
   draw(
     c,
     AO_STOCKYARDS.has(c.lvl.short) ? "RockSack_Idle@BlueRockSack" : "RockSack_Idle",
     c.t.x1,
     c.t.y1,
-    { semi: false },
+    { semi: false, lives: true },
   ),
 ]);
 rule("AE", "MeatSack", (c) => [
   draw(c, "MeatSack_Idle", c.t.x1, c.t.y1, {
     rgb: NE_TINT(c),
+    lives: true,
   }),
 ]);
-rule("AO", "MeatSack", (c) => [draw(c, "MeatSack_Idle", c.t.x1, c.t.y1)]);
+rule("AO", "MeatSack", (c) => [draw(c, "MeatSack_Idle", c.t.x1, c.t.y1, { lives: true })]);
 rule("AE", "BoneBag", (c) => [
   draw(c, "BoneBag_Idle", mid(c.t), c.t.y2, {
     semi: false,
     rgb: NE_TINT(c),
+    lives: true,
   }),
 ]);
 
@@ -507,6 +524,7 @@ rule("AO", "FallingItem", (c) => {
       rgb: c.lvl.short === "L1" ? [77, 120, 190] : [105, 105, 105],
       camAt: cam,
       cycle,
+      lives: true,
     }),
   ];
 });
@@ -530,6 +548,7 @@ rule("AO", "ChimeLock", (c) => {
       scale: 1,
       layer: 37,
       cycle: { kind: "chime", x: t.x1, y: t.y1 + 40 + c.yOff },
+      lives: true,
     }),
   ];
 });

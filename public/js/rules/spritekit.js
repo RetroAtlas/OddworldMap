@@ -185,8 +185,17 @@ export const patrol = (c, name, p, spawn) => ({
   world: worldOf(c, spawn),
 });
 
+// a living object's body: how far its record is drawn from its object's point, whether its scale's
+// word is the background's, and the rect of one that answers its own
+const body = (c, o) => ({
+  off: [0, o.yOff ?? c.yOff],
+  half: c.half,
+  ...(o.lives === true ? null : o.lives),
+});
+
 // the record a rule returns, with the engine's defaults: full scale on layer
-// 27 and half on layer 8, the game's base colour, a semi-transparent polygon
+// 27 and half on layer 8, the game's base colour, a semi-transparent polygon;
+// `lives` marks the body of an object the game keeps among the living
 export function draw(c, anim, x, y, o = {}) {
   const scale = o.scale ?? (c.half ? 0.5 : 1);
   return {
@@ -207,6 +216,7 @@ export function draw(c, anim, x, y, o = {}) {
     tile: o.tile ?? null,
     camAt: o.camAt ?? null,
     apart: !!o.apart,
+    ...(o.lives && { lives: body(c, o) }),
   };
 }
 

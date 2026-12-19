@@ -433,6 +433,45 @@ test("soundmix: an electric wall's spark is heard on its own screen at 45, from 
   );
 });
 
+test("soundmix: an electric wall's buzz is heard on its own screen at 45, on every third frame once for each living object in its reach", () => {
+  // the askings of the buzz a listener on a screen hears through so many ticks, each its tick and its wall's place
+  const buzzes = (way, name, ticks, left) => {
+    const memo = newMemo(),
+      out = [];
+    for (let tick = 1; tick <= ticks; tick++)
+      for (const asked of hear(way.frame(tick, left), way.cam(name), memo).heard)
+        if (asked.effect === "ElectricGateLoud")
+          out.push(`${asked.tick}@${way.records.find(({ record }) => record === asked.record).at}`);
+    return out.join(" ");
+  };
+  // Block 4 Bunks' four walls with a scrubber beside each, then Rupture Farms' two
+  const bunks = shipped("AE", "BA", 13);
+  assert.equal(buzzes(bunks, "BAP13C15", 5), "2@26 2@34 2@35 2@36 5@26 5@34 5@35 5@36");
+  const farms = shipped("AO", "R1", 15);
+  assert.equal(buzzes(farms, "R1P15C15", 5), "2@131 2@133 5@131 5@133");
+  // the Board Room's wall for its two Mines, and the Barracks' for a trap door and a Slig that walks off
+  assert.equal(buzzes(shipped("AO", "R6", 6), "R6P06C04", 5), "2@73 2@73 5@73 5@73");
+  const block = shipped("AE", "BA", 1);
+  assert.equal(buzzes(block, "BAP01C11", 5), "2@21 2@21 5@21 5@21");
+  const later = buzzes(block, "BAP01C11", 59).split(" ").slice(-5).join(" ");
+  assert.equal(later, "50@21 53@21 53@21 56@21 59@21", "the Slig gone by the fifty-sixth");
+  // a wall hears what stands beside it whether or not a paint stepped it
+  assert.equal(
+    buzzes(farms, "R1P15C15", 2, ({ at }) => at === 131),
+    "2@131",
+  );
+  // nothing of it on the next screen, and none where nothing living stands by
+  assert.equal(buzzes(farms, "R1P15C14", 8), "");
+  assert.equal(buzzes(farms, "R1P15C05", 8), "");
+  const first = hear(bunks.frame(2), bunks.cam("BAP13C15"), newMemo()).heard.find(
+    (asked) => asked.effect === "ElectricGateLoud",
+  );
+  assert.deepEqual(
+    { ...first, record: null },
+    { record: null, effect: "ElectricGateLoud", tick: 2, volume: 45, pitch: -1 },
+  );
+});
+
 test("soundmix: each screen of a path hears what ticks on it and nothing of another's", () => {
   // Free-Fire Zone IV Revisited: three detectors, a Zzz spawner, an electric wall and a bomb that
   // waits on one screen, three detectors, two Mines and such a wall and bomb on another, and a hint

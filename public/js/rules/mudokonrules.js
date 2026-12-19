@@ -39,6 +39,7 @@ function mudokonAO(c, anim, snap, flip, xNudge = 0, cycle = null) {
       flip,
       rgb: aoMudTint(c),
       cycle,
+      lives: true,
     }),
   ];
 }
@@ -81,7 +82,8 @@ rule("AE", "Mudokon", (c) => {
   let x = mid(t);
   if (snap) x = snapAt(c, x);
   // the constructor stacks before it sets the scale, so at full size
-  x += stackOffset({ ...c, half: false });
+  const stack = stackOffset({ ...c, half: false });
+  x += stack;
   const blind = f.blind === 1;
   return [
     draw(c, anim + (blind ? "@BlindMud" : ""), x, hit ? hit.y : t.y2, {
@@ -89,6 +91,7 @@ rule("AE", "Mudokon", (c) => {
       flip: f.start_direction === 0,
       rgb: blind ? [63, 63, 63] : [87, 103, 67],
       cycle,
+      lives: { off: [stack, 0] },
     }),
   ];
 });
@@ -101,15 +104,22 @@ rule("AE", "TorturedMudokon", (c) => [
 const GLUKKON_TYPE = { 1: "Aslik", 2: "Dripik", 3: "Phleg" };
 rule("AE", "Glukkon", (c) => {
   const { t, f } = c;
-  if (f.spawn_switch_id) return []; // waits unseen for its switch
-  const x = mid(t);
+  // one that waits unseen for its switch is built a full grid to a side, by how it is to appear
+  const waits = !!f.spawn_switch_id;
+  const side = waits ? ({ 1: -1, 2: 1 }[f.spawn_type] ?? 0) : 0;
+  const x = mid(t) + side * 25;
   const hit = raycastDown(c.lines, x, t.y1, t.y1 + 79, planeTypes(c.half, FLOOR));
   const type = GLUKKON_TYPE[f.glukkon_type] || "Normal";
+  if (waits) {
+    const flip = side ? side > 0 : f.start_direction === 1;
+    return [draw(c, null, x, hit ?? t.y1, { flip, lives: { art: `Glukkon_${type}_Idle` } })];
+  }
   return [
     draw(c, `Glukkon_${type}_Idle`, x, hit ?? t.y1, {
       flip: f.start_direction === 1,
       rgb: [137, 137, 137],
       cycle: patrol(c, "glukkon", { type, checkWalls: f.behavior === 1 }, { x, y: t.y1 }),
+      lives: true,
     }),
   ];
 });
@@ -119,6 +129,7 @@ rule("AO", "Glukkon", (c) => [
     scale: (c.f.scale_percent || 100) / 100,
     layer: 27,
     cycle: brain(c, "glukkonAO"),
+    lives: true,
   }),
 ]);
 
@@ -141,7 +152,7 @@ rule("AE", "MineCar", (c) => {
   const layer = c.half ? 7 : 26;
   return [
     draw(c, "Mine_Car_Tread_Idle", x, y, { layer, rgb: [128, 128, 128] }),
-    draw(c, "Mine_Car_Open", x, y, { layer }),
+    draw(c, "Mine_Car_Open", x, y, { layer, lives: true }),
   ];
 });
 

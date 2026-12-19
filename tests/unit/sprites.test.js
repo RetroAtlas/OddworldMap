@@ -198,8 +198,8 @@ test("records are well-formed: finite anchors, the engine's scales and layers, a
       assert.equal(r.rgb.length, 3, `${where} rgb`);
       if (r.anim === null)
         assert.ok(
-          r.cycle?.kind === "brain" || r.cycle?.kind in ASKS,
-          `${where} draws nothing and does nothing`,
+          r.cycle?.kind === "brain" || r.cycle?.kind in ASKS || r.lives?.art in sheets[g].anims,
+          `${where} draws nothing, does nothing and is no body`,
         );
       else assert.ok(r.frame < sheets[g].anims[r.anim].frames.length, `${where} start frame`);
       if (r.tile) assert.ok(r.tile.top <= r.tile.bottom && r.tile.step > 0, `${where} tile`);
@@ -240,8 +240,8 @@ test("a record draws only from its own animation's sheet, and with a brain the s
       if (reach.text) assert.ok(asks.has(set.font.sheet), `${where}: its text needs the font`);
       if (r.anim === null)
         assert.ok(
-          r.cycle?.kind === "brain" || r.cycle?.kind in ASKS,
-          `${where}: a record with no animation runs a brain, or asks with none`,
+          r.cycle?.kind === "brain" || r.cycle?.kind in ASKS || r.lives?.art in set.anims,
+          `${where}: a record with no animation runs a brain, asks with none or is an unseen body`,
         );
     }
   }
@@ -269,10 +269,10 @@ test("a record with no animation of its own names the sheet its brain draws from
     const set = sheets[g];
     for (const { t, r } of sweep(g)) {
       if (r.anim !== null) continue;
-      const want = { lcd: set.font.sheet, tally: set.font.sheet, zzz: null }[r.cycle.brain];
+      const want = { lcd: set.font.sheet, tally: set.font.sheet, zzz: null }[r.cycle?.brain];
       const own = ownSheet(set, r);
-      if (r.cycle.kind !== "brain") {
-        assert.equal(own, null, `${g} ${t.name} asks as ${r.cycle.kind}`);
+      if (r.cycle?.kind !== "brain") {
+        assert.equal(own, null, `${g} ${t.name} asks as ${r.cycle?.kind}`);
         continue;
       }
       if (r.cycle.brain === "hintfly")

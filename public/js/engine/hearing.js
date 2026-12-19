@@ -60,6 +60,7 @@ const TESTS = {
   Dove: onItsScreen,
   DrillCollision: onItsScreen,
   DrillMovement: onItsScreen,
+  ElectricGateLoud: onItsScreen,
   "Empty#105": onItsScreen,
   "Empty#106": onItsScreen,
   FallingItemHit: onItsScreen,

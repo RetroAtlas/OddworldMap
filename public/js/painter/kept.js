@@ -51,8 +51,9 @@ export function resetKept() {
   keptCache = { path: null, conn: null, wires: null, filters: null, set: null };
   connCache = { path: null, edges: null };
 }
-// a record that draws nothing itself, its brain giving off only what flies free of its object
-const bodiless = (r) => r.anim === null && !!r.cycle?.free;
+// a record that draws nothing itself, its brain giving off nothing or only what flies free of its
+// object
+const bodiless = (r) => r.anim === null && (!r.cycle || !!r.cycle.free);
 // what an object is drawn as: its sprite, its marker, unseen (there to point
 // at, nothing to paint) or nothing. A type the rules know stays present when
 // its own state draws nothing, an open door included

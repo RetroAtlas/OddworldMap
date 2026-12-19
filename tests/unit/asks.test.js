@@ -244,7 +244,7 @@ test("sounds: a waiting portal coos on its second update and then as its timer r
 test("sounds: an electric wall sparks on its first update and then as its timer runs out, set 24 updates on and a byte's remainder by seventeen each time, each call's pitch a byte's remainder by three less one, taken ahead of the timer's, the bytes from its record's place in the dice, by the camera's call at 45, one of Exoddus's at half scale saying so", () => {
   const wall = (game, seed, half = false) => ({
     anim: null,
-    cycle: { kind: "wall", game, seed, half },
+    cycle: { kind: "wall", game, seed, half, near: [] },
   });
   // from place 250 round the table's end, a pitch's byte and then a timer's: remainders of 0 and 16, 1 and 0, 0 and 5, 2 and 15, 1 and 3
   const set = rolls(250, [0, 16, 4, 17, 255, 5, 200, 100, 7, 3]);
@@ -303,7 +303,14 @@ test("sounds: a placed electric wall that is on is one record that sparks by its
     const where = `${g} ${short} P${id} #${place}`;
     const [wall, ...more] = placed(g, short, id, place);
     assert.deepEqual([wall.anim, more], ["Electric_Wall", []], where);
-    assert.deepEqual(wall.cycle, { kind: "wall", game: g, seed: place, half }, where);
+    const { at, near, ...cycle } = wall.cycle;
+    assert.deepEqual(cycle, { kind: "wall", game: g, seed: place, half }, where);
+    assert.deepEqual(
+      [at, wall.x],
+      [{ x: wall.x, y: wall.y - (g === "AO" ? 5 : 0) }, wall.x],
+      where,
+    );
+    assert.ok(Array.isArray(near), where);
     const asked = askings(g, wall, 100);
     assert.deepEqual(
       asked.flatMap((s) => [s.tick, s.pitch]),
