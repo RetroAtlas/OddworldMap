@@ -226,6 +226,7 @@ const UNOFFERED = {
   "AE Mudokon voice/28": "sighs-at-work", // Abe.cpp:9985
   "AE Mudokon voice/5": "speaks-angrily", // Abe.cpp:9985
   "AE MovingBomb SecurityOrb": "as-it-hums", // MovingBomb.cpp:355, Sfx.cpp:164
+  "AE MotionDetector MenuNavigation": "laser-stop", // MotionDetector.cpp:485, 510
 };
 // a statement less what its routine makes of its object's scale
 const SCALED = ["volume", "left", "right", "half"];

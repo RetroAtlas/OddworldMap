@@ -437,6 +437,7 @@ const SPAN = 240;
 const UNPLACED = {
   "wall AE buzz behind": "a wall of the background with a living object of its scale in its reach",
   "hum AE behind": "a moving bomb of the background",
+  "laser AE behind": "a motion detector of the background that sweeps",
 };
 
 test("soundcalls: a shipped record with no brain asks by statements of its own kind and game, and each but a stop, which none asks, and one the levels place no record for is asked by", () => {

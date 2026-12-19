@@ -593,10 +593,16 @@ ASKS.hum = ({ cycle, scale }, set, T) =>
 SOUNDS.laser = {
   AO: plain("AO", "MotionDetector", "MenuNavigation", 0),
   AE: { ...plain("AE", "MotionDetector", "MenuNavigation", 0), routine: "camera" },
+  "AE behind": {
+    ...plain("AE", "MotionDetector", "MenuNavigation", 0),
+    routine: "camera",
+    half: true,
+  },
 };
-ASKS.laser = ({ cycle }, set, T) => {
+ASKS.laser = ({ cycle, scale }, set, T) => {
   const [n, half] = laserSweep(cycle);
-  return T % half === n + 1 ? SOUNDS.laser[cycle.game] : null;
+  if (T % half !== n + 1) return null;
+  return SOUNDS.laser[cycle.game === "AE" && scale < 1 ? "AE behind" : cycle.game];
 };
 
 // a Paramite with no brain pants as one with a brain does, on every update that finds its point in

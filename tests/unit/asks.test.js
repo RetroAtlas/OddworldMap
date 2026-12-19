@@ -182,6 +182,23 @@ test("sounds: a motion detector asks for its blip on the update after its laser 
   }
 });
 
+test("sounds: a motion detector at half scale asks as one in front does, Exoddus's by its statement for an object there", () => {
+  const laser = (g, ...at) => placed(g, ...at).find((r) => r.anim === "MotionDetector_Laser");
+  for (const [g, short, id, place, half] of [
+    ["AO", "E2", 4, 3, false],
+    ["AE", "MI", 5, 78, true],
+  ]) {
+    const r = laser(g, short, id, place);
+    const front = askings(g, r, 60);
+    assert.deepEqual(
+      askings(g, { ...r, scale: 0.5 }, 60),
+      front.map((s) => ({ ...s, ...(half && { half }) })),
+      g,
+    );
+    assert.equal(front.length, 2, g);
+  }
+});
+
 test("sounds: a motion detector with no speed asks for nothing, nor does a detector's flare", () => {
   for (const place of [9, 17]) {
     const [still] = placed("AE", "BW", 14, place);
