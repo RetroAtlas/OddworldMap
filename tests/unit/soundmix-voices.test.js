@@ -1,10 +1,31 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fall, hear, newMemo, quietPass } from "../../public/js/chrome/soundmix.js";
+import {
+  fall,
+  hear,
+  newMemo,
+  quietPass,
+  rise,
+  sustained,
+} from "../../public/js/chrome/soundmix.js";
 import { resetScene } from "../../public/js/engine/motion.js";
 import { BRAINS, keep, play, stop } from "../../public/js/engine/patrolkit.js";
 import { creature } from "./creatures.js";
-import { HUM, OF_AE, OF_AO, RUNS, STOOD, asker, laid, mixer, passAt } from "./passes.js";
+import {
+  AWAY,
+  BODIES,
+  FAR,
+  HUM,
+  LOOPS,
+  OF_AE,
+  OF_AO,
+  RUNS,
+  STOOD,
+  asker,
+  laid,
+  mixer,
+  passAt,
+} from "./passes.js";
 
 // the voices a pass keeps: each in a place of its own, cut with its record, started over, and let
 // fall where its record's brain stops it
@@ -288,5 +309,113 @@ test("soundmix: a voice let fall is held until its release ends, or to its body'
       record = keeper({ 1: ["fall"] }, { [at]: ["fall"] });
     for (let tick = 1; tick <= 7; tick++) passAt(mix, memo, tick, "NINE", [record]);
     assert.equal(laid(mix), after, `stopped at ${at}`);
+  }
+});
+
+const played = (mix) => mix.asked.filter(([, what]) => what === "play").map(([, , voice]) => voice);
+const released = (mix) => mix.asked.filter(([, what]) => what === "release");
+
+test("soundmix: a voice of a body that goes round is played as one kept, round the two frames its scene names for its body, and held with no end to its body: until it is let go, or where its envelope brings it to none to that tick, whatever its rate", () => {
+  // a level at rest by the top, cut with its record a thousand ticks on
+  const mix = mixer(),
+    memo = newMemo(),
+    [record, stays] = [asker({ 1: 1 }), asker({})];
+  for (const tick of [1, 2, 1000]) passAt(mix, memo, tick, "ROUND", [record, stays]);
+  passAt(mix, memo, 1001, "ROUND", [stays]);
+  assert.equal(laid(mix), "+0 -0");
+  const plain = mixer();
+  passAt(plain, newMemo(), 1, "LOW", [asker({ 1: 1 })]);
+  assert.deepEqual(played(mix), [
+    { ...played(plain)[0], buffer: BODIES.get("round"), kept: true, loop: LOOPS.get("round") },
+  ]);
+  assert.deepEqual(["kept" in played(plain)[0], "loop" in played(plain)[0]], [false, false]);
+  // a rise that ends at the top ends no voice
+  const swell = mixer(),
+    risen = newMemo();
+  for (const tick of [1, 2, 1000]) passAt(swell, risen, tick, "SWELLING", [record, stays]);
+  passAt(swell, risen, 1001, "SWELLING", [stays]);
+  assert.equal(laid(swell), "+0 -0");
+  assert.equal(played(swell)[0].rise, rise(0x34ff));
+  // the orb's envelope comes to none 72.97 ticks on, an octave up as at its body's own rate
+  for (const [gone, cuts] of [
+    [73, " -0"],
+    [74, ""],
+  ]) {
+    const rung = mixer(),
+      kept = newMemo();
+    for (let tick = 1; tick < gone; tick++) passAt(rung, kept, tick, "RINGING", [record, stays]);
+    passAt(rung, kept, gone, "RINGING", [stays]);
+    assert.equal(laid(rung), `+0${cuts}`, `its record gone at ${gone}`);
+    const [voice] = played(rung);
+    assert.deepEqual([voice.rate, voice.kept, voice.loop], [2, true, LOOPS.get("round")]);
+    assert.deepEqual(voice.rise, sustained(HUM.adsr1, 0xceab, 60 * 44100));
+    assert.equal(voice.rise.curve.at(-1), 0);
+  }
+});
+
+test("soundmix: a pass lets fall by its release each voice that goes round that it holds as its listener moves to another screen or to none, once, on the first tick heard from there, and no voice that ends nor one started on that tick", () => {
+  for (const [why, away] of [
+    ["another screen", AWAY],
+    ["none", FAR],
+  ]) {
+    // a tone that goes round and one that ends, of one asking
+    for (const [gone, cuts] of [
+      [34, " -0 -1"],
+      [35, " -1"],
+    ]) {
+      const mix = mixer(),
+        memo = newMemo(),
+        [record, stays] = [asker({ 1: 1 }), asker({})];
+      const pass = (tick, when, view) =>
+        passAt(mix, memo, tick, "BOTH", tick < gone ? [record, stays] : [stays], OF_AO, when, view);
+      for (let tick = 1; tick <= 3; tick++) pass(tick);
+      pass(4, 2.5, away);
+      pass(5, 0, away);
+      pass(6);
+      for (let tick = 7; tick <= gone; tick++) pass(tick, 0, away);
+      assert.equal(laid(mix), `+0 +1 ~0${cuts}`, `${why}, its record gone at ${gone}`);
+      // three ticks after its asking, by the tone's words, to its release's end 30.3 ticks on
+      assert.deepEqual(
+        released(mix),
+        [["effects", "release", 0, fall(HUM.adsr1, 0xdfed, 3 * TICK, Infinity), 2.5]],
+        why,
+      );
+    }
+    // a listener that arrives as a voice starts leaves it sounding
+    const mix = mixer(),
+      memo = newMemo(),
+      record = asker({ 2: 1, 4: 1 });
+    for (let tick = 1; tick <= 3; tick++)
+      passAt(mix, memo, tick, "ROUND", [record], OF_AO, 0, away);
+    passAt(mix, memo, 4, "ROUND", [record]);
+    passAt(mix, memo, 5, "ROUND", [record]);
+    assert.equal(laid(mix), "+0", why);
+  }
+  // a pass that steps no tick on tells no move: the voice falls on the first tick heard from there
+  const still = mixer(),
+    memo = newMemo(),
+    record = asker({ 1: 1 });
+  passAt(still, memo, 1, "ROUND", [record]);
+  passAt(still, memo, 1, "ROUND", [record], OF_AO, 0, AWAY);
+  assert.equal(laid(still), "+0");
+  passAt(still, memo, 2, "ROUND", [record], OF_AO, 0, AWAY);
+  assert.equal(laid(still), "+0 ~0");
+  assert.deepEqual(released(still)[0][3], fall(HUM.adsr1, 0xdfed, TICK, Infinity));
+});
+
+test("soundmix: a voice that goes round is let fall once, by its brain's stop or its listener's move, whichever comes first", () => {
+  for (const [why, stops, moves] of [
+    ["stopped and then left", 3, 5],
+    ["left and then stopped", 5, 3],
+    ["stopped as it is left", 4, 4],
+  ]) {
+    const mix = mixer(),
+      memo = newMemo(),
+      record = keeper({ 1: ["hum"] }, { [stops]: ["hum"] });
+    for (let tick = 1; tick <= 7; tick++)
+      passAt(mix, memo, tick, "ROUND", [record], OF_AO, 0, tick >= moves ? AWAY : undefined);
+    assert.equal(laid(mix), "+0 ~0", why);
+    const first = Math.min(stops, moves) - 1;
+    assert.deepEqual(released(mix)[0][3], fall(HUM.adsr1, 0xdfed, first * TICK, Infinity), why);
   }
 });

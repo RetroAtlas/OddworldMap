@@ -14,7 +14,16 @@ import { stepped } from "../painter/spritepaint.js";
 import { armAudio, audio, ready, worklets } from "../ui/audio.js";
 import { $, cv, embedded } from "../ui/dom.js";
 import { SPEAKER_SVG } from "../ui/icons.js";
-import { asking, bodyBuffer, newMemo, onGrid, quietPass, silence, soundPass } from "./soundmix.js";
+import {
+  asking,
+  bodyBuffer,
+  bodyLoop,
+  newMemo,
+  onGrid,
+  quietPass,
+  silence,
+  soundPass,
+} from "./soundmix.js";
 
 const line = $("soundWhy");
 const speaker = $("soundBtn");
@@ -24,6 +33,7 @@ const banks = new Map(); // a bank's file to what the map plays of it: null whil
 const fetched = new Map(); // a body's file to the promise of its bytes, a failed one forgotten
 const bodies = new Map(); // a body's file to its buffer: null while coming, false once failed
 const landing = new Map(); // a body's file to the promise of its buffer
+const loops = new Map(); // the file of a body that goes round to the frames its buffer comes again between
 const chunks = new Map(); // a sequence's file to its bytes: null while coming, false once failed
 let wired = null; // whether the page's context holds the reverb's worklet: undefined while it is asked
 
@@ -119,6 +129,7 @@ function pass() {
     sounds,
     bank: held,
     buffers: bodies,
+    loops,
     sequences: chunks,
     reverb: reverb(),
   });
@@ -226,6 +237,8 @@ function body(file) {
       let drawn = false;
       try {
         drawn = !!bytes && bodyBuffer(bytes);
+        const round = drawn && bodyLoop(bytes);
+        if (round) loops.set(file, round);
       } catch {
         /* bytes that are no body */
       }

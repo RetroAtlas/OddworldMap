@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { looping, moving, rise, sustained, under } from "../../public/js/chrome/soundmix.js";
+import { endless, moving, rise, sustained, under } from "../../public/js/chrome/soundmix.js";
 import { envelope } from "../../public/js/engine/spu.js";
 
 // the gain a voice whose level moves after an attack at its fastest is played under, held to the models' runs
@@ -105,7 +105,7 @@ test("soundmix: the gain a voice is played under is its attack's rise, or where 
     assert.equal(under({ adsr1, adsr2 }, 9000), null, why);
 });
 
-test("soundmix: the tones the banks key that are played under their envelope from an attack at its fastest are the Slig's shot's low layer, in eighteen banks, and layers of a falling item's landing, each within 0.0015 of its envelope over a minute", () => {
+test("soundmix: the tones the banks key that are played under their envelope from an attack at its fastest are the Slig's shot's low layer, in eighteen banks, layers of a falling item's landing and, round its body, the security orb's hum, in 22, each within 0.0015 of its envelope over a minute", () => {
   const found = {};
   for (const game of ["ao", "ae"]) {
     const index = pub(`sounds_${game}.json`);
@@ -113,7 +113,7 @@ test("soundmix: the tones the banks key that are played under their envelope fro
       const held = pub(file);
       for (const [key, at] of Object.entries(held.keys))
         for (const tone of at.map((n) => held.tones[n])) {
-          if (moving(tone) || looping(tone) || rise(tone.adsr1) || !under(tone, MINUTE)) continue;
+          if (moving(tone) || endless(tone) || rise(tone.adsr1) || !under(tone, MINUTE)) continue;
           const words = `${game} ${key} ${tone.adsr1.toString(16)} ${tone.adsr2.toString(16)}`;
           (found[words] ??= []).push(bank);
         }
@@ -123,11 +123,13 @@ test("soundmix: the tones the banks key that are played under their envelope fro
     Object.fromEntries(Object.entries(found).map(([words, banks]) => [words, banks.length])),
     {
       "ao 2/60 80ff daeb": 7,
+      "ao 24/62 80ff ceab": 8,
       "ao 36/60 80c0 c0a3": 1,
       "ao 36/60 80e3 c9a3": 1,
       "ao 36/60 80c0 c020": 3,
       "ao 36/60 80e3 c9a0": 4,
       "ao 36/60 80cf c020": 1,
+      "ae 0/63 80ff ceab": 14,
       "ae 2/60 80ff daeb": 11,
       "ae 11/60 80c0 c026": 4,
       "ae 11/60 80e3 c9a6": 4,

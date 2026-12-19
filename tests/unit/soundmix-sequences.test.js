@@ -447,6 +447,29 @@ test("soundmix: a note of a tone whose attack rises is played under its rise, an
   );
 });
 
+test("soundmix: a note of a tone whose body goes round is played round its loop as one kept and held with no end to its body, until its key-off lets it fall", () => {
+  const [adsr1, adsr2] = [0x80ff, 0xdfed];
+  const round = BANK.tones.map((tone) => ({ ...tone, adsr1, adsr2, repeat: true }));
+  // a lap of two blanks, over at its rate well ahead of any note's key-off
+  const loop = [BLANK, 2 * BLANK];
+  const body = { length: 2 * BLANK + 2 };
+  const [buffers, loops] = [body, loop].map(
+    (held) => new Map([SHORT, LONG].map((file) => [file, held])),
+  );
+  const { mix } = through(24, { scene: { bank: { ...BANK, tones: round }, buffers, loops } });
+  assert.equal(laid(mix), SQUEAKED);
+  for (const voice of plays(mix))
+    assert.deepEqual([voice.buffer, voice.loop, voice.kept, voice.rise], [body, loop, true, null]);
+  const falls = mix.asked.filter(([, what]) => what === "release").map(([, , , under]) => under);
+  const held = pressOf("D1SNDFX").map(({ on, off }) => off - on);
+  assert.deepEqual(
+    falls,
+    held.map((blanks) => fall(adsr1, adsr2, blanks * BLANK, Infinity)),
+  );
+  const ended = through(24, { scene: { bank: { ...BANK, tones: round }, buffers } }).mix;
+  assert.notEqual(laid(ended), SQUEAKED);
+});
+
 test("soundmix: a note of a tone whose sustain falls after an attack at its fastest is played under the fall over the frames its body lasts at its rate, and a voice let fall then falls from the level its sustain has brought it to", () => {
   const [adsr1, adsr2, last] = [0x80ff, 0xceab, 12];
   const sinking = BANK.tones.map((tone) => ({ ...tone, adsr1, adsr2 }));

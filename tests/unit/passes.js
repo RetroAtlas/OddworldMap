@@ -117,19 +117,33 @@ export const MADE = Object.fromEntries(
     DRAWN: [{ ...toned(0), adsr1: 0xc0ff, adsr2: 0xdffe }],
     FADING: [{ ...toned(0), adsr1: 0x81af }],
     FALLING: [{ ...toned(0, "long", 1), adsr2: 0xdfa0 }],
+    ROUND: [{ ...toned(0, "round"), repeat: true, adsr2: 0xdfed }],
+    SWELLING: [{ ...toned(0, "round"), repeat: true, adsr1: 0x34ff, adsr2: 0xdfed }],
+    RINGING: [{ ...toned(0, "round", 1), repeat: true, adsr2: 0xceab }],
+    BOTH: [{ ...toned(0, "round"), repeat: true, adsr2: 0xdfed }, toned(0)],
   }).map(([name, held]) => [name, filed(SOUNDS.sounds.HintFly, held)]),
 );
 // a body's buffer by the vertical blanks it lasts at its grid's own rate, 735 frames a blank
-const BODIES = new Map(
-  Object.entries({ long: 1000, nine: 9, eighteen: 18, nineteen: 19 }).map(([file, blanks]) => [
-    file,
-    { length: 735 * blanks },
-  ]),
+export const BODIES = new Map(
+  Object.entries({ long: 1000, nine: 9, eighteen: 18, nineteen: 19, round: 8 }).map(
+    ([file, blanks]) => [file, { length: 735 * blanks }],
+  ),
 );
+// the two frames the body that goes round comes again between, two short of its buffer's end
+export const LOOPS = new Map([["round", [1470, 5878]]]);
 // a pass over records that stand on the first swarm's screen with the view on it, through a bank
 // made up by its name or a bank's file
 export const STOOD = placed("E1", 1, 44);
-export const passAt = (mix, memo, tick, bank, records, sounds = OF_AO, when = 0) =>
+// a view whose listener is another screen of their path, and one zoomed out past any listener
+const { view: HOME } = sceneOf(STOOD, 0);
+const other = STOOD.path.cams.find((cam) => cam !== STOOD.cam);
+export const AWAY = {
+  ...HOME,
+  x: ((other.cell % STOOD.path.w) + 0.5) * PACKED.cellW - HOME.w / 2,
+  y: (Math.floor(other.cell / STOOD.path.w) + 0.5) * PACKED.cellH - HOME.h / 2,
+};
+export const FAR = { ...HOME, z: 0.1 };
+export const passAt = (mix, memo, tick, bank, records, sounds = OF_AO, when = 0, view = HOME) =>
   soundPass(
     mix,
     memo,
@@ -140,12 +154,13 @@ export const passAt = (mix, memo, tick, bank, records, sounds = OF_AO, when = 0)
           { set: { anims: {}, dice: [] }, tick, patrolAt: tick, cam: STOOD.cam },
         ]),
       ),
-      view: sceneOf(STOOD, tick).view,
+      view,
       path: STOOD.path,
       layout: PACKED,
       sounds,
       bank: MADE[bank] ?? bank,
       buffers: BODIES,
+      loops: LOOPS,
     },
     when,
   );

@@ -6,9 +6,10 @@ import {
   asking,
   bodyBuffer,
   bodyFiles,
+  bodyLoop,
+  endless,
   hear,
   listener,
-  looping,
   moving,
   newMemo,
   onGrid,
@@ -270,22 +271,25 @@ test("soundmix: a bank's files are the bodies the tones of the effects given tha
   assert.deepEqual(bodyFiles(index, { tones: [], keys: {} }, ["HintFly"]), []);
 });
 
-test("soundmix: the map plays no tone whose attack never ends or rises ahead of a level that moves once it has ended, or whose body goes round, a bank's file as it plays it keying no row that keys one, which leaves every sound a brain or a cycle states and none of the security orb's hum", () => {
+test("soundmix: the map plays no tone whose attack never ends or rises ahead of a level that moves once it has ended, nor one whose body goes round under a release that brings the top to none within no minute, a bank's file as it plays it keying no row that keys one, which leaves every sound a brain or a cycle states and the security orb's hum wherever it is keyed, and of the two games' rows a hand stone's, a bell's hammer and a flint alone", () => {
   for (const [why, adsr1, adsr2, moves] of RUNS.moving)
     assert.equal(moving({ adsr1, adsr2 }), moves, why);
-  assert.deepEqual(
-    [looping({ repeat: true }), looping({ repeat: false }), looping({})],
-    [true, false, false],
-  );
+  for (const [why, adsr2, never] of RUNS.unending)
+    assert.deepEqual(
+      [true, false, undefined].map((repeat) => endless({ repeat, adsr2 })),
+      [never, false, false],
+      why,
+    );
   const [flat, fading, round] = [HUM, { ...HUM, adsr1: 0x81af }, { ...HUM, repeat: true }];
   const rising = { ...HUM, adsr1: 0x84ff };
+  const stuck = { ...round, adsr2: 0xdfff };
   const bank = {
-    tones: [flat, fading, round, rising],
-    keys: { "1/1": [0], "1/2": [0, 1], "1/3": [2], "1/4": [0, 0], "1/5": [3, 0] },
+    tones: [flat, fading, round, rising, stuck],
+    keys: { "1/1": [0], "1/2": [0, 1], "1/3": [2], "1/4": [0, 0], "1/5": [3, 0], "1/6": [0, 4] },
   };
   assert.deepEqual(onGrid(bank), {
     tones: bank.tones,
-    keys: { "1/1": [0], "1/4": [0, 0], "1/5": [3, 0] },
+    keys: { "1/1": [0], "1/3": [2], "1/4": [0, 0], "1/5": [3, 0] },
   });
   for (const [index, banks] of [
     [SOUNDS, BANKS.AO],
@@ -295,9 +299,23 @@ test("soundmix: the map plays no tone whose attack never ends or rises ahead of 
       for (const bank of keyed.filter(() => audible(effect) && !file))
         assert.ok(onGrid(banks[bank]).keys[`${program}/${note}`], `${effect} ${bank}`);
   const orb = `${SOUNDS.sounds.SecurityOrb.program}/${SOUNDS.sounds.SecurityOrb.note}`;
+  const hums = SOUNDS.sounds.SecurityOrb.in.filter((bank) => onGrid(BANKS.AO[bank]).keys[orb]);
+  assert.deepEqual([hums, hums.length], [SOUNDS.sounds.SecurityOrb.in, 8]);
+  // the rows the map keys nothing of, by the banks that hold each
+  const unkeyed = {};
+  for (const [game, banks] of Object.entries(BANKS))
+    for (const [name, held] of Object.entries(banks))
+      for (const key of Object.keys(held.keys))
+        if (!onGrid(held).keys[key]) (unkeyed[`${game} ${key}`] ??= []).push(name);
   assert.deepEqual(
-    SOUNDS.sounds.SecurityOrb.in.filter((bank) => onGrid(BANKS.AO[bank]).keys[orb]),
-    [],
+    Object.fromEntries(Object.entries(unkeyed).map(([key, names]) => [key, names.length])),
+    { "AO 6/48": 6, "AO 6/60": 4, "AO 34/62": 3, "AE 6/48": 7 },
+  );
+  assert.deepEqual(
+    ["HandstoneTransition", "SwitchBellHammer", "PostFlint"].map(
+      (effect) => `${SOUNDS.sounds[effect].program}/${SOUNDS.sounds[effect].note}`,
+    ),
+    ["6/48", "6/60", "34/62"],
   );
   const faded = onGrid(filed(SOUNDS.sounds.HintFly, [fading]));
   assert.deepEqual(
@@ -340,10 +358,10 @@ test("soundmix: a tone whose attack rises is played under a gain that follows th
     Object.values(BANKS)
       .flatMap((banks) => Object.values(banks))
       .flatMap((bank) => bank.tones)
-      .filter((tone) => !moving(tone) && !looping(tone) && rise(tone.adsr1))
+      .filter((tone) => !moving(tone) && !endless(tone) && rise(tone.adsr1))
       .map((tone) => tone.adsr1),
   );
-  assert.equal(shipped.size, 12);
+  assert.equal(shipped.size, 13);
   for (const adsr1 of shipped) assert.ok(off(adsr1) < 0.0015, `${adsr1}: ${off(adsr1)}`);
   assert.deepEqual([rise(0x80ff), rise(0x00ff), rise(0xffff)], [null, null, null]);
   // the Bat's second call rises in four of its five banks, and its first in none
@@ -553,7 +571,7 @@ test("soundmix: a pass at no time cuts and sets the level from now", () => {
   ]);
 });
 
-test("soundmix: a body's bytes become a buffer of its grid, one channel at the SPU's own rate", () => {
+test("soundmix: a body's bytes become a buffer of its grid, one channel at the SPU's own rate, with the two frames of it a body that goes round comes again between, the later two short of its last", () => {
   const was = globalThis.AudioBuffer;
   globalThis.AudioBuffer = class {
     constructor(shape) {
@@ -569,6 +587,14 @@ test("soundmix: a body's bytes become a buffer of its grid, one channel at the S
     const made = bodyBuffer(bytes);
     assert.deepEqual(made.shape, { length: frames + PAD, sampleRate: rate });
     assert.deepEqual(made.copied, [grid(bytes, SOUND_GRID), 0]);
+    assert.equal(bodyLoop(bytes), null);
+    const { round } = RUNS;
+    const lapped = new Uint8Array(
+      readFileSync(new URL(`../../public/${round.file}`, import.meta.url)),
+    );
+    assert.deepEqual(bodyBuffer(lapped).shape, { length: round.frames, sampleRate: rate });
+    assert.deepEqual(bodyLoop(lapped), round.loop);
+    assert.equal(round.loop[1] + PAD, round.frames);
   } finally {
     if (was === undefined) delete globalThis.AudioBuffer;
     else globalThis.AudioBuffer = was;

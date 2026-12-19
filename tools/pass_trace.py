@@ -20,7 +20,9 @@ table's comment below gives. Which envelopes the map plays is the map's
 rule and is stated here, not asked of a model: the model is asked only that
 each one the map plays rests at its top once its attack has ended, of an
 attack that rises for the levels the map draws its rise by, and of a voice
-keyed off for the levels it draws its release by.
+keyed off for the levels it draws its release by. Which releases end a
+voice that goes round is stated here too, and asked of the model, word by
+word.
 """
 import argparse
 import sys
@@ -31,6 +33,7 @@ sys.path.insert(0, str(HERE))
 
 import hintfly_trace  # noqa: E402
 import lcd_trace  # noqa: E402
+import spu_trace  # noqa: E402
 import voice_trace  # noqa: E402
 from law_trace import BANK, WORD, Hum, holds  # noqa: E402
 from oddmap import fixture, spu, voice  # noqa: E402
@@ -162,8 +165,9 @@ FILES = (
     ("AO", "E1SNDFX", ("SligShoot", "RedTick")))
 # the bodies a test names: the game, the sound and the bank whose one voice plays each
 BODIES = {"LONG": ("AO", "HintFly", "E1SNDFX"), "GREEN": ("AO", "GreenTick", "E1SNDFX"),
-          "RED": ("AO", "RedTick", "E1SNDFX")}
+          "RED": ("AO", "RedTick", "E1SNDFX"), "ORB": ("AO", "SecurityOrb", "E1SNDFX")}
 BUFFERED = "LONG"                   # the body a buffer is made of
+ROUND = "ORB"                       # the body that goes round a buffer is made of
 # tones made of the hum's, each by what sets it apart, and the hum's own
 TONES = {"marked": {"mode": 0, "priority": 7, "adsr1": 1, "adsr2": 2, "file": "x"},
          "shifted": {"centre": 60, "shift": 255, "file": "bell"}, "panned": {"pan": 20}, "HUM": {}}
@@ -199,6 +203,19 @@ MOVING = (
     ("one that rises ever slower after such an attack", 0x81FF, 0x9FC0, False),
     ("one that falls after an attack at shift 16", 0xC0FF, 0xDAEB, True),
     ("one that falls from a sustain level under the top", 0x80FE, 0xDAEB, False))
+# a tone's second envelope word, by why, and whether its release brings a level at the top to none within no
+# minute, a voice of a body that goes round under it being one the map could not end
+UNENDING = (
+    ("the drill's, an exponential release at shift 13", 0xDFED, False),
+    ("the same in a line", 0x5FCD, False),
+    ("the security orb's, at shift 11", 0xCEAB, False),
+    ("the slowest the banks hold round a body, at shift 16", 0xDFF0, False),
+    ("an exponential release at shift 18, over in half a minute", 0xDFF2, False),
+    ("one at shift 19", 0xDFF3, True),
+    ("a release in a line at shift 20, over in three quarters of a minute", 0xDFD4, False),
+    ("one at shift 21", 0xDFD5, True),
+    ("an exponential release at the rate of all ones, which never steps", 0xDFFF, True),
+    ("one in a line at it", 0xDFDF, True))
 # an attack that rises, by why: the first envelope word of a tone the map plays under a rise
 RISING = (
     ("a step slower than the fastest, over in a few frames", 0x81FF),
@@ -289,6 +306,15 @@ def struck(adsr1, adsr2):
     """whether the model brings a tone's envelope to the top within a few frames of its key-on"""
     top = risen(adsr1, adsr2)
     return top is not None and top <= spu.QUIET + SETTLED
+
+
+def unending(adsr2):
+    """whether the model's release brings a tone's level, at the top as it is keyed off, to none within no
+    time a voice is followed for"""
+    held = spu.Envelope(0, adsr2)
+    held.level = spu.LOUDEST
+    held.key_off()
+    return not any(not level for _, level in held.run(FOLLOWED * voice.HERTZ))
 
 
 def follows(levels, top, step, last):
@@ -422,6 +448,9 @@ def played(hum):
         holds(f"the model rests {why} at its top once its attack has ended, or brings it there within a few "
               "frames of its key-on",
               moves or rests(adsr1, adsr2) or struck(adsr1, adsr2))
+    holds("the model's release brings a level at the top to none within the time a voice is followed for, or "
+          "does not, as each word is said to",
+          all(unending(adsr2) == never for _, adsr2, never in UNENDING))
     rising = [[why, adsr1, *rise(adsr1)] for why, adsr1 in RISING]
     holds("an attack that rises is drawn in no more steps than the most, each a level no lower than the last",
           all(len(levels) <= POINTS + 1 and levels == sorted(levels) for *_, levels in rising))
@@ -439,13 +468,17 @@ def played(hum):
               and (not levels[-1][0] or (len(levels) - 1) * step >= left)
               for *_, left, step, levels in falling))
     frames = voice_trace.body(hum.tables, bodies[BUFFERED])["grids"][voice_trace.GRID]["count"]
+    round_ = hum.games[BODIES[ROUND][0]].bodies[bodies[ROUND]]
     return {
         "heard": list(HEARD),
         "files": [[game_key, name, effects and list(effects), files(hum.games[game_key], name, effects or HEARD)]
                   for game_key, name, effects in FILES],
         "bodies": bodies,
         "buffer": {"file": bodies[BUFFERED], "frames": frames, "rate": voice.HERTZ},
+        "round": {"file": bodies[ROUND], "frames": len(spu_trace.gridded(round_)),
+                  "loop": [voice_trace.GRID * at for at in spu_trace.again(round_)]},
         "moving": [list(row) for row in MOVING],
+        "unending": [list(row) for row in UNENDING],
         "rising": rising,
         "sustained": sustained,
         "falling": falling}

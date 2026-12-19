@@ -296,8 +296,9 @@
   ["AO", "D2ENDER", null, ["sounds/ao/94c4e77b2188.vb", "sounds/ao/8e0773e51058.vb", "sounds/ao/7bcad27fe322.vb", "sounds/ao/b22bea4dad16.vb", "sounds/ao/eca29168c045.vb", "sounds/ao/cf2e9b5d8fa1.vb", "sounds/ao/53dadcc3cf51.vb", "sounds/ao/f5c25a6bad81.vb", "sounds/ao/7da2f0517864.vb", "sounds/ao/e26d24f1e5d9.vb", "sounds/ao/8e6f419b65e0.vb", "sounds/ao/aeccd72249aa.vb", "sounds/ao/21462ec9d62f.vb", "sounds/ao/ba7317390f91.vb", "sounds/ao/5ce3ba62d282.vb"]],
   ["AO", "E1SNDFX", ["SligShoot", "RedTick"], ["sounds/ao/c26623e8284f.vb"]]
  ],
- "bodies": {"LONG": "sounds/ao/e65f2a6fe42f.vb", "GREEN": "sounds/ao/98d040cbc914.vb", "RED": "sounds/ao/c26623e8284f.vb"},
+ "bodies": {"LONG": "sounds/ao/e65f2a6fe42f.vb", "GREEN": "sounds/ao/98d040cbc914.vb", "RED": "sounds/ao/c26623e8284f.vb", "ORB": "sounds/ao/bd716604cb49.vb"},
  "buffer": {"file": "sounds/ao/e65f2a6fe42f.vb", "frames": 15745, "rate": 44100},
+ "round": {"file": "sounds/ao/bd716604cb49.vb", "frames": 55778, "loop": [28000, 55776]},
  "moving": [
   ["a sustain that falls at the rate of all ones, which never steps", 33023, 57312, false],
   ["the same, its step's field all ones", 33023, 24547, false],
@@ -324,6 +325,18 @@
   ["one that rises ever slower after such an attack", 33279, 40896, false],
   ["one that falls after an attack at shift 16", 49407, 56043, true],
   ["one that falls from a sustain level under the top", 33022, 56043, false]
+ ],
+ "unending": [
+  ["the drill's, an exponential release at shift 13", 57325, false],
+  ["the same in a line", 24525, false],
+  ["the security orb's, at shift 11", 52907, false],
+  ["the slowest the banks hold round a body, at shift 16", 57328, false],
+  ["an exponential release at shift 18, over in half a minute", 57330, false],
+  ["one at shift 19", 57331, true],
+  ["a release in a line at shift 20, over in three quarters of a minute", 57300, false],
+  ["one at shift 21", 57301, true],
+  ["an exponential release at the rate of all ones, which never steps", 57343, true],
+  ["one in a line at it", 57311, true]
  ],
  "rising": [
   ["a step slower than the fastest, over in a few frames", 33279, 4, 1, [0, 0, 12288, 24576, 32767]],

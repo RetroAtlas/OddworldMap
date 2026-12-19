@@ -21,6 +21,7 @@ import {
   LONGEST,
   LOUDEST,
   QUIET,
+  again,
   envelope,
   grid,
   keyOff,
@@ -311,15 +312,21 @@ export function moving({ adsr1, adsr2 }) {
   return risen(adsr1) === null || (rises && (!settles(adsr1) || falls(adsr2)));
 }
 
-// whether a tone's body goes round, which no grid holds
-export const looping = (tone) => tone.repeat === true;
+// whether a voice of a tone could not be ended: one whose body goes round under a release that
+// brings a level at the top to none within no minute
+export function endless({ repeat, adsr2 }) {
+  if (repeat !== true) return false;
+  const held = { ...newEnvelope(0, adsr2), level: LOUDEST };
+  keyOff(held);
+  return !run(held, LONGEST).some(([, level]) => level === 0);
+}
 
-// a bank's file as the map plays it, every row that keys a tone the grid cannot play keying nothing
+// a bank's file as the map plays it, every row that keys a tone it cannot play keying nothing
 export const onGrid = (bank) => ({
   ...bank,
   keys: Object.fromEntries(
     Object.entries(bank.keys).filter(([, at]) =>
-      at.every((n) => !moving(bank.tones[n]) && !looping(bank.tones[n])),
+      at.every((n) => !moving(bank.tones[n]) && !endless(bank.tones[n])),
     ),
   ),
 });
@@ -414,6 +421,9 @@ const lone = (sounds, effect, bank, volume, pitch) =>
 // a body's bytes as what a voice of it plays: its grid, at the rate the SPU gives its frames
 export const bodyBuffer = (bytes) => buffer(grid(bytes, SOUND_GRID), HERTZ);
 
+// the two frames of its buffer a body that goes round comes again between, null for one that ends
+export const bodyLoop = (bytes) => again(bytes)?.map((sample) => SOUND_GRID * sample) ?? null;
+
 // the reverb a bank is heard through at a share of it: the game's preset at the depth the levels
 // that load the bank name, the gain of the main volume the voices sent to it carry, and the game
 // and bank it is kept under; none at a share of none, where the index carries no preset or where
@@ -442,7 +452,7 @@ const EFFECTS = "effects"; // the bus the objects' sounds play on
 // through, the screen last listened from and the sequences that played as the one before it was
 // left, for a tick, how many places have been given, and by its place each
 // voice started and neither cut nor played out since, one of an asking kept with its name, its
-// asking's tick, the tick it started on and its envelope's words
+// asking's tick, the tick it started on and its envelope's words, and one that goes round said so
 const keep = (sounds, tick, cell) => ({
   sounds,
   tick,
@@ -453,8 +463,35 @@ const keep = (sounds, tick, cell) => ({
   playing: new Map(),
 });
 
-// a voice held let fall under its release from a tick, at a time of the mixer's clock or now
+// a voice started on a bus from a tick, in a place of its own, at a time of the mixer's clock or
+// now, and held with what it is told by: to its body's end at its rate or, where its body goes
+// round, to the tick the gain it is played under ends at none, or without end; one to be let fall
+// is played as kept, as every one that goes round is. How many it started
+function start(bus, kept, scene, voice, now, when, told, eased) {
+  const buffer = scene.buffers.get(voice.file);
+  if (!buffer) return 0;
+  const { rate, left, right, reverb: wet, adsr1, adsr2 } = voice;
+  const loop = scene.loops?.get(voice.file);
+  const rising = under(voice, loop ? Infinity : buffer.length / rate);
+  const rings = rising?.curve.at(-1) === 0 ? rising.seconds * LOGIC_FPS : Infinity;
+  const ends = now + (loop ? rings : buffer.length / (rate * TICK));
+  const falls = eased || !!loop;
+  const place = kept.places++;
+  kept.held.set(place, {
+    ...told,
+    ends,
+    ...(falls && { since: now, adsr1, adsr2 }),
+    ...(loop && { round: true }),
+  });
+  const played = { buffer, rate, left, right, wet, key: place, when, rise: rising };
+  bus.play({ ...played, ...(falls && { kept: true }), ...(loop && { loop }) });
+  return 1;
+}
+
+// a voice held let fall under its release from a tick, once, at a time of the mixer's clock or now
 function letFall(bus, place, voice, now, at) {
+  if (voice.fell) return;
+  voice.fell = true;
   const { adsr1, adsr2, since, ends } = voice;
   const under = fall(adsr1, adsr2, (now - since) * TICK, (ends - now) * TICK);
   if (!under) return;
@@ -497,7 +534,7 @@ function blanked(word, { seq, record }, calls, sounds, bank) {
 // played as the listener moved a tick before, and as it moves to a screen that calls for none of
 // a sequence, the one an update makes; how many voices it started
 function sequenced(mix, kept, calls, scene, ticks, when, moved, dying) {
-  const { sounds, bank, buffers } = scene;
+  const { sounds, bank } = scene;
   const bus = mix.bus(EFFECTS);
   let started = 0;
   const lay = (word, held, asked, nth, sounding = true) => {
@@ -508,20 +545,11 @@ function sequenced(mix, kept, calls, scene, ticks, when, moved, dying) {
       for (const [place, voice] of kept.held) {
         const { program = voice.program, note = voice.note } = off;
         if (voice.word !== word || voice.program !== program || voice.note !== note) continue;
-        voice.word = null;
         letFall(bus, place, voice, now, at || undefined);
       }
     for (const { record, program, note, voice } of sounding ? ons : []) {
-      const buffer = buffers.get(voice.file);
-      if (!buffer) continue;
-      const { rate, left, right } = sounded(voice, sounds.volume);
-      const { adsr1, adsr2, reverb: wet } = voice;
-      const place = kept.places++;
-      const ends = now + buffer.length / (rate * TICK);
-      kept.held.set(place, { record, ends, word, program, note, since: now, adsr1, adsr2 });
-      const rising = under(voice, buffer.length / rate);
-      bus.play({ buffer, rate, left, right, wet, key: place, when: at, rise: rising, kept: true });
-      started++;
+      const struck = { ...voice, ...sounded(voice, sounds.volume) };
+      started += start(bus, kept, scene, struck, now, at, { record, word, program, note }, true);
     }
   };
   const blank = (nth, sounding) => {
@@ -567,7 +595,7 @@ function sequenced(mix, kept, calls, scene, ticks, when, moved, dying) {
 // voice in a place of its own, beside whatever else sounds, what a record's brain stops of the
 // voices it keeps let fall under its release, and the effects sent to the reverb the scene makes
 export function soundPass(mix, memo, scene, when = 0) {
-  const { stepped, view, path, layout, sounds, bank, buffers } = scene;
+  const { stepped, view, path, layout, sounds, bank } = scene;
   const bus = mix.bus(EFFECTS);
   const at = when || undefined;
   const gain = zoomGain(view.z);
@@ -605,26 +633,21 @@ export function soundPass(mix, memo, scene, when = 0) {
   }
   for (const [word, { record }] of kept.playing)
     if (cut.includes(record)) kept.playing.delete(word);
+  // a voice that goes round is let fall as its listener moves, its object unheard from there on
+  if (moved)
+    for (const [place, voice] of kept.held) if (voice.round) letFall(bus, place, voice, tick, at);
   bus.level(gain, at);
   let started = 0;
   for (const voice of voices(heard, sounds, bank)) {
-    const buffer = buffers.get(voice.file);
-    if (!buffer) continue;
-    const { rate, left, right, reverb: wet, record, adsr1, adsr2, kept: name, from } = voice;
-    const place = kept.places++;
-    const ends = tick + buffer.length / (rate * BLANK * BLANKS);
-    kept.held.set(place, { record, ends, ...(name && { name, from, since: tick, adsr1, adsr2 }) });
-    const rising = under(voice, buffer.length / rate);
-    const played = { buffer, rate, left, right, wet, key: place, when, rise: rising };
-    bus.play(name ? { ...played, kept: true } : played);
-    started++;
+    const { record, kept: name, from } = voice;
+    const told = { record, ...(name && { name, from }) };
+    started += start(bus, kept, scene, voice, tick, when, told, !!name);
   }
   // a stop lets fall, under its release, each voice its record keeps under its name from before it
   for (const stop of stops)
     for (const [place, voice] of kept.held) {
       const { record, name, from } = voice;
       if (record !== stop.record || name !== stop.name || from >= stop.tick) continue;
-      voice.name = null;
       letFall(bus, place, voice, tick, at);
     }
   const calls = heard.filter(({ repeat }) => repeat !== undefined);

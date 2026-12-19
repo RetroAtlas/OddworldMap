@@ -80,6 +80,16 @@ class Trace(unittest.TestCase):
         step, levels = pass_trace.fall(0x80FF, 0xDFE6, 16170, 400)
         self.assertEqual((step, len(levels), levels[-1]), (2, 201, [drawn[16169 + 400], 32759]))
 
+    def test_a_release_is_unending_where_the_model_brings_the_top_to_none_within_no_time_a_voice_is_followed_for(self):
+        self.assertFalse(pass_trace.unending(0xDFC0))
+        held = pass_trace.spu.Envelope(0, 0xDFD4)
+        held.level = pass_trace.spu.LOUDEST
+        held.key_off()
+        self.assertEqual(held.run(60 * 44100)[-1], (2096641, 0))
+        self.assertFalse(pass_trace.unending(0xDFD4))
+        for adsr2 in (0xDFD5, 0xDFF3, 0xDFFF):
+            self.assertTrue(pass_trace.unending(adsr2), hex(adsr2))
+
     def test_the_runs_the_pass_is_held_to_are_the_file_committed(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             pass_trace.main(["--fixture", str(Path(tmp) / "pass-runs.json")])
@@ -89,6 +99,7 @@ class Trace(unittest.TestCase):
                          "`python3 tools/pass_trace.py --fixture tests/fixtures/pass-runs.json`")
         held = json.loads(fresh)
         self.assertEqual(len({why for why, *_ in held["moving"]}), len(pass_trace.MOVING))
+        self.assertEqual(len({why for why, *_ in held["unending"]}), len(pass_trace.UNENDING))
         self.assertEqual({game_key for game_key, *_ in held["ticked"]}, {"AO", "AE"})
         self.assertEqual(sorted(held["tones"]), sorted({name for name in held["marked"]["tones"] if name != "HUM"}
                                                        | {held[part]["tone"] for part in ("bell", "panned")}))
