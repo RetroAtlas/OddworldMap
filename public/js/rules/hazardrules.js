@@ -20,6 +20,7 @@ import {
   rule,
   both,
   rules,
+  switchRead,
 } from "./spritekit.js";
 
 // ---- hazards and machines -------------------------------------------------
@@ -182,7 +183,8 @@ function beside(c) {
 
 both("ElectricWall", (c) => {
   const { t, f } = c;
-  if (f.start_state !== 1) return []; // off until its switch flips
+  // off where its switch reads its start state
+  if ((f.start_state || 0) === switchRead(f.switch_id)) return [];
   return [
     draw(c, "Electric_Wall", t.x1, t.y1, {
       layer: 36,

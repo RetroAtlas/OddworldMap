@@ -4,6 +4,13 @@
    "date": "2026-12-19",
    "tag": "fixed",
    "tiny": true,
+   "title": "An electric wall reads its switch as the game does",
+   "detail": "The games turn an electric wall off while its switch reads the state its record starts in, and one switch always reads on. No level puts a wall on that switch, so the map read the start alone. A wall set on it in edit mode stood on where the game has it off, and off where the game has it on, sparks and buzz with it. The map now reads the switch as a fresh game does."
+  },
+  {
+   "date": "2026-12-19",
+   "tag": "fixed",
+   "tiny": true,
    "title": "An object set in the background makes its sound",
    "detail": "No level sets a sleeping Slig of Oddysee's in the background, nor a sleeping crawling Slig, a hanging Fleech or a patrolling Paramite of Exoddus's. None sets a sad or angry worker there either, nor an Exoddus moving bomb or one of its motion detectors that sweeps. So the map had no sound for one set there in edit mode: it was silent, or as loud as one in front. Each now sounds as the game plays it there, more quietly."
   },

@@ -270,6 +270,29 @@ test("walls: an electric wall's rule hands it every body its path's rules mark a
   ]);
 });
 
+test("walls: an electric wall is on where a fresh game's reading of its switch is another than its start state, the always-on id reading on and every other off, one off the games' table of them by the map's choice, as both discs' updates test it", () => {
+  for (const [g, short, id] of [
+    ["AO", "E2", 2],
+    ["AE", "BA", 13],
+  ]) {
+    const wall = any(g, "ElectricWall");
+    const on = (start_state, switch_id) =>
+      laid(g, short, id, { ...wall, fields: { ...wall.fields, start_state, switch_id } })[0]
+        .map((r) => r.cycle.kind)
+        .join();
+    assert.deepEqual(
+      [on(1, 5), on(1, 0), on(0, 1), on(2, 1), on(2, 7), on(-1, 0), on(1, 256), on(1, -1)],
+      Array(8).fill("wall"),
+      `${g}: on`,
+    );
+    assert.deepEqual(
+      [on(0, 5), on(0, 0), on(1, 1), on(0, 256), on(0, -1)],
+      Array(5).fill(""),
+      `${g}: off`,
+    );
+  }
+});
+
 test("walls: a wall looks at a living object that shows nothing by the animation it holds unseen, at its own point: a Glukkon that waits on its switch, built a full grid to the side it is to appear from, a bomb that waits on an alarm and a Paramite that waits to drop, twenty units up or a grid to a side", () => {
   const wall = pathOf("AE", "BA", 13).path.tlvs[26];
   const set = (t, x, y, fields) => ({ ...moved(t, x, y), fields: { ...t.fields, ...fields } });

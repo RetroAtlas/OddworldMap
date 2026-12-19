@@ -49,6 +49,10 @@ export const brain = (c, name, emo = false, p = null) => ({
   emo,
   p,
 });
+// what a fresh game reads of a switch: the always-on id on, every other off, one off the games'
+// table of them too, a choice where the console reads what memory lies beyond it
+export const switchRead = (id) => (id === 1 ? 1 : 0);
+
 // whether a fresh game builds a slam door shut: its start against its switch, the always-on id reading on
 export const builtShut = (f) => !f.start_shut === (f.switch_id === 1);
 
