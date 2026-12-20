@@ -17,7 +17,7 @@ import {
 import { sanitizeSoundCards } from "../../public/js/model/soundcatalogue.js";
 import { isDemoPath } from "../../public/js/model/demo.js";
 import { CARDS, CENSUS, ENTRIES, INDEXES, data } from "./soundfiles.js";
-import { CARRIED, LET_GO, fits } from "./soundrows.js";
+import { CARRIED, LET_GO, fits, scaled } from "./soundrows.js";
 
 // the words a row of a game's speech says, by the decomp's name for the row
 const SPOKEN = {
@@ -197,7 +197,6 @@ test("soundcards.json: every call of an entry is the census's row it names, ever
 const UNMADE = {
   "AO Paramite steps-softly": "turns", // its patrol turns where it stands and never walks
   "AE Paramite steps-softly": "turns", // its patrol turns where it stands and never walks
-  "AO particle burst sticks-and-stones-bounce": "sticks-bounce", // each of its levels' items waits on a switch
   "AO Slog barks": "raises-its-head", // its anger passes its bark level only where a player raises it
   "AE Slog barks": "raises-its-head", // its anger passes its bark level only where a player raises it
   "AO Slog wakes-up": "lowers-its-head", // noise or speech near it wakes a sleeper, and the map makes none
@@ -205,16 +204,20 @@ const UNMADE = {
   "AO Mudokon chants-again": "chants-again-crouched", // it stands to chant only as it gives a ring
 };
 
-// the entries a brain states each call of that no level's record makes on the map, each by why
+// the entries a brain states each call of whose mark the card leaves off, its choice, the card
+// offering what the levels make: each by why no level's record makes it
 const UNPLACED = {
   "AO FallingItem as-it-smashes":
     "each of the farms' three that fall lands out of its camera's sight",
   "AO FallingItem as-it-lands":
     "every item outside the farms waits on a switch a fresh game leaves off",
+  "AO particle burst sticks-and-stones-bounce":
+    "every item outside the farms waits on a switch a fresh game leaves off",
 };
 
-// the statements for a record at half scale that no level places, each by its type's entry at full
-// scale of the same call, and the decomp's test of the scale
+// the statements at half scale no entry offers, the card's choice, offering what the levels place:
+// each by its type's entry at full scale of the same call, which the census hands its object's
+// scale, and the decomp's test of the scale
 const UNOFFERED = {
   "AO Slig sligmove/4": "snores-in", // Slig.cpp:234, 274
   "AO Slig sligmove/5": "snores-out", // Slig.cpp:234, 274
@@ -230,7 +233,7 @@ const UNOFFERED = {
 const SCALED = ["volume", "left", "right", "half"];
 const unscaled = (s) => Object.fromEntries(Object.entries(s).filter(([k]) => !SCALED.includes(k)));
 
-test("soundcards.json: an entry is marked as the map's where a brain or a cycle states each of its calls for every type whose records make it, but one the map never makes and one no level's record makes, and every sound one states is a call of an entry its object's records make, or of one at full scale where no level places its record at half scale", () => {
+test("soundcards.json: an entry is marked as the map's where a brain or a cycle states each of its calls for every type whose records make it, but one the map never makes and one the card leaves off, no level's record making it, and every sound one states is a call of an entry its object's records make, or at half scale of one at full scale whose call the census hands its object's scale", () => {
   const sayer = (card) => statements.find((s) => isDeepStrictEqual(s, stands(s, card)));
   // the statement that states each of an entry's calls for each type that makes it, none where unstated
   const sayers = ({ game, type, entry }) =>
@@ -282,9 +285,12 @@ test("soundcards.json: an entry is marked as the map's where a brain or a cycle 
     assert.equal(offered(s), !full, key);
     if (!full) continue;
     const { calls } = entriesOf(s.game, s.object).find((entry) => entry.id === full);
+    const row = ({ call }) => CENSUS[s.game].calls.find((r) => `${r.function}@${r.at}` === call);
     assert.ok(
-      calls.some((call) =>
-        isDeepStrictEqual(unscaled(stating(s.game, s.object, call)), unscaled(s)),
+      calls.some(
+        (call) =>
+          isDeepStrictEqual(unscaled(stating(s.game, s.object, call)), unscaled(s)) &&
+          scaled(row(call)),
       ),
       key,
     );

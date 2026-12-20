@@ -4,10 +4,10 @@ import { readFileSync, readdirSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { BRAINS, SOUNDS } from "../../public/js/engine/brains.js";
 import { ASKS, DICE, resolveSounds, statedAt } from "../../public/js/engine/motion.js";
-import { armFieldData } from "../../public/js/model/fields.js";
 import { setMessages } from "../../public/js/model/messages.js";
 import { soundId } from "../../public/js/model/soundid.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
+import { everyPath, recordsOf, reshaped, swapped } from "./madeup.js";
 import {
   CARRIED,
   FIELDS,
@@ -18,22 +18,14 @@ import {
   makes as madeBy,
   scaled,
 } from "./soundrows.js";
+import { GAMES, data, sheets } from "./spriterecords.js";
 
 // every sound a brain or a cycle states, held to the table of the game's own calls for one
 
 const root = new URL("../../", import.meta.url);
 const json = (f) => JSON.parse(readFileSync(new URL(f, root), "utf8"));
-const GAMES = ["AO", "AE"];
-const data = {},
-  sheets = {},
-  calls = {};
-for (const g of GAMES) {
-  const lg = g.toLowerCase();
-  armFieldData(g, json(`public/field_types_${lg}.json`), json(`public/enum_labels_${lg}.json`));
-  data[g] = json(`public/map_data_${lg}.json`);
-  sheets[g] = json(`public/sprites_${lg}.json`);
-  calls[g] = json(`tools/data/sound_calls_${lg}.json`);
-}
+const calls = {};
+for (const g of GAMES) calls[g] = json(`tools/data/sound_calls_${g.toLowerCase()}.json`);
 setMessages({ AO: json("public/messages_ao.json"), AE: json("public/messages_ae.json") });
 
 // the rows a statement's effect is one of
@@ -177,7 +169,8 @@ const READ = {
 const fit = (g, s, row, effects) =>
   fits(s, row, effects, READ[g]?.[`${row.function}@${row.at}`] === s.object);
 
-// the records the console never makes, their path's factories building none
+// the records the levels place where the console builds none, their path's factories making no
+// object for their type: drawn and heard all the same until backlog item 108 is decided
 const UNBUILT = {
   "AO HintFly D1 P1": 1,
   "AO HintFly D1 P2": 1,
@@ -196,6 +189,19 @@ const UNTOLD = {
   AO: ["SlogHut"], // it owns no call of the census's; its paths' factories build it, read off the disc
   AE: ["ZzzSpawner"], // it owns no call of the census's; its paths' factories build it, read off the discs
 };
+// the statements no call of which the code of a path that builds their object makes, its overlay
+// holding the motion that would as a bare return, read on the discs: by game, paths, brain and name
+const SCRABANIA = ["D1 P1", "D1 P2", "D1 P3", "D1 P4", "D1 P6", "D1 P7", "D1 P8", "D1 P9"];
+const STUBBED = [
+  // the Slig's motions 32 and 33, its sleep and its waking, in B4.OVL and BH.OVL (0x800d1280,
+  // 0x800c5e44)
+  ["AE", ["BR P4", "BR P14"], "sligSleep", ["AE in", "AE in behind", "AE out", "AE out behind"]],
+  ["AE", ["BR P4"], "sligSleep", ["AE pop"]], // and B4.OVL links no Z
+  // the Mudokon's motions 16 to 50 and 54 to 62 in D1.OVL and D3.OVL (0x800b47f4 on, 0x800b4944)
+  ["AO", SCRABANIA, "standscrub", ["one", "other"]],
+  ["AO", SCRABANIA, "crouchscrub", ["one", "other"]],
+  ["AO", SCRABANIA, "chant", ["chant behind"]],
+];
 // the records that sound, by game and type
 const SOUNDING = {
   AO: {
@@ -285,12 +291,42 @@ test("soundcalls: the next screens' loops are one call of each game's that the S
   }
 });
 
-test("soundcalls: every sound a shipped record states is a call of its object's, in code its path loads", () => {
-  const unbuilt = {};
+test("soundcalls: every sound a type states is a call of its object's in the code of each path whose factories build the type, whatever the levels place there, but where the path's overlay holds the motion that makes it as a bare return", () => {
+  const stubbed = [];
   for (const g of GAMES) {
     const { paths, builds, effects, calls: rows } = calls[g];
     for (const key of Object.keys(READ[g] ?? {}))
       assert.equal(rows.find((row) => `${row.function}@${row.at}` === key)?.dice, null, key);
+    for (const s of stated(g)) {
+      // what a cycle asks for is its object's update's own to call, or the update's of an
+      // object its own carries, and a stop it states its destructor's where it says so
+      const owner = `${s.object}: ${s.destructor ? "destructor" : "update"}`;
+      const carried = (row) => CARRIED[g]?.[`${row.function}@${row.at}`]?.includes(s.object);
+      const held = rows.filter(
+        (row) =>
+          fit(g, s, row, effects) && (s.by in BRAINS || row.owners.includes(owner) || carried(row)),
+      );
+      assert.ok(held.length, `${g} ${s.by} ${s.name}: no call`);
+      for (const [short, ids] of Object.entries(paths))
+        for (const [id, place] of Object.entries(ids)) {
+          if (!builds[place.factories].includes(s.object)) continue;
+          const linked = (row) => row.linked.includes("EXE") || row.linked.includes(place.classes);
+          if (!held.some(linked)) stubbed.push(`${g} ${short} P${id}: ${s.by} ${s.name}`);
+        }
+    }
+  }
+  assert.deepEqual(
+    stubbed.sort(),
+    STUBBED.flatMap(([g, where, by, names]) =>
+      where.flatMap((at) => names.map((name) => `${g} ${at}: ${by} ${name}`)),
+    ).sort(),
+  );
+});
+
+test("soundcalls: the records the levels place that sound are counted by type, each on a path whose factories build its type but those listed, and a type whose building the census cannot tell named", () => {
+  const unbuilt = {};
+  for (const g of GAMES) {
+    const { paths, builds } = calls[g];
     // the types whose building the census tells; another is taken as built wherever it is placed
     const told = new Set(Object.values(builds).flat());
     const sounding = {};
@@ -300,34 +336,21 @@ test("soundcalls: every sound a shipped record states is a call of its object's,
           const by = new Set(
             spriteDraws(data[g], lvl, path, t, sheets[g])
               .filter((r) => r.cycle)
-              .map((r) => (r.cycle.kind === "brain" ? r.cycle.brain : r.cycle.kind)),
+              .map(runs),
           );
           const made = stated(g).filter((s) => by.has(s.by));
           if (!made.length) continue;
           const where = `${g} ${t.name} ${lvl.short} P${path.id}`;
           sounding[t.name] = (sounding[t.name] ?? 0) + 1;
+          // a brain that records of several types run states for each of them
+          assert.ok(
+            made.some((s) => s.object === t.name),
+            `${where}: its brain states of other objects alone`,
+          );
           const place = paths[lvl.short]?.[path.id];
           assert.ok(place, `${where}: no record of the path in the table`);
-          if (told.has(t.name) && !builds[place.factories].includes(t.name)) {
+          if (told.has(t.name) && !builds[place.factories].includes(t.name))
             unbuilt[where] = (unbuilt[where] ?? 0) + 1;
-            continue;
-          }
-          // a brain that records of several types run states for each of them
-          const sounds = made.filter((s) => s.object === t.name);
-          assert.ok(sounds.length, `${where}: its brain states of other objects alone`);
-          for (const s of sounds) {
-            // what a cycle asks for is its object's update's own to call, or the update's of an
-            // object its own carries, and a stop it states its destructor's where it says so
-            const owner = `${s.object}: ${s.destructor ? "destructor" : "update"}`;
-            const carried = (row) => CARRIED[g]?.[`${row.function}@${row.at}`]?.includes(s.object);
-            const held = rows.filter(
-              (row) =>
-                fit(g, s, row, effects) &&
-                (s.by in BRAINS || row.owners.includes(owner) || carried(row)) &&
-                (row.linked.includes("EXE") || row.linked.includes(place.classes)),
-            );
-            assert.ok(held.length, `${where}: no call for ${s.by} ${s.name} in ${place.classes}`);
-          }
         }
     assert.deepEqual(sounding, SOUNDING[g], g);
     assert.deepEqual(
@@ -339,17 +362,46 @@ test("soundcalls: every sound a shipped record states is a call of its object's,
   assert.deepEqual(unbuilt, UNBUILT);
 });
 
-test("soundcalls: every statement is some shipped record's", () => {
+// the brain a record runs, or the kind its cycle is of
+const runs = (r) => (r.cycle.kind === "brain" ? r.cycle.brain : r.cycle.kind);
+
+// the statements no record asks by with nobody at the map
+const WAITING = [
+  "AO hintfly dotted", // a hint's flies spell while Abe chants
+];
+
+test("soundcalls: every statement but a stop of a sequence is asked within the span by a record of its object, as placed, with its path set on the other plane, or with one of its fields set to another value its game labels or a switch of its own to the always-on id, but one that waits on a chant", () => {
+  const unasked = [];
   for (const g of GAMES) {
-    const run = new Set();
+    // the statements yet to be asked, by who states them and of what
+    const left = new Map();
+    for (const s of stated(g).filter((s) => s.routine !== "seqstop")) {
+      const key = `${s.by} ${s.object}`;
+      left.set(key, [...(left.get(key) ?? []), s]);
+    }
+    const waited = (name) =>
+      [...left].some(([key, held]) => held.length && key.endsWith(` ${name}`));
+    const run = (t, r) => {
+      const key = r.cycle && `${runs(r)} ${t.name}`;
+      for (let T = 1; T <= SPAN && left.get(key)?.length; T++)
+        for (const shot of resolveSounds(r, sheets[g], T)?.shots ?? [])
+          if (shot.tick === T)
+            left.set(
+              key,
+              left.get(key).filter((s) => !makes(s, shot, t.fields ?? {})),
+            );
+    };
+    for (const { lvl, path } of everyPath(g))
+      for (const { t, r } of recordsOf(g, lvl, path)) run(t, r);
     for (const lvl of data[g].levels)
       for (const path of lvl.paths)
-        for (const t of path.tlvs)
-          for (const r of spriteDraws(data[g], lvl, path, t, sheets[g]))
-            if (r.cycle)
-              run.add(`${r.cycle.kind === "brain" ? r.cycle.brain : r.cycle.kind} ${t.name}`);
-    for (const s of stated(g)) assert.ok(run.has(`${s.by} ${s.object}`), `${g} ${s.by} ${s.name}`);
+        for (const t of path.tlvs.filter((t) => waited(t.name)))
+          for (const other of reshaped(g, t))
+            for (const r of spriteDraws(data[g], lvl, swapped(path, t, other), other, sheets[g]))
+              run(other, r);
+    unasked.push(...[...left.values()].flat().map((s) => `${g} ${s.by} ${s.name}`));
   }
+  assert.deepEqual(unasked, WAITING);
 });
 
 // the sounds whose call is handed a scale that is not its record's
@@ -386,8 +438,7 @@ test("soundcalls: every statement of a call that reads its object's scale stands
   assert.deepEqual([...unread].sort(), [...OTHER_SCALE, ...UNSCALED].sort());
 });
 
-test("soundcalls: a shipped record's asking of a call that reads its object's scale says half where the record stands at half scale, and nowhere else", () => {
-  const asked = {};
+test("soundcalls: a record's asking of a call that reads its object's scale says half where the record stands at half scale, and nowhere else, over every placed path and each set on the other plane, the object of every such statement met at either scale", () => {
   for (const g of GAMES) {
     const handed = (s) => reads(g, s);
     for (const key of OTHER_SCALE.filter((key) => key.startsWith(g)))
@@ -400,94 +451,53 @@ test("soundcalls: a shipped record's asking of a call that reads its object's sc
         !s.half || !OTHER_SCALE.includes(`${g} ${s.effect}`),
         `${s.by} ${s.name} says half`,
       );
-    for (const lvl of data[g].levels)
-      for (const path of lvl.paths)
-        for (const t of path.tlvs)
-          for (const r of spriteDraws(data[g], lvl, path, t, sheets[g])) {
-            if (!r.cycle) continue;
-            const by = r.cycle.kind === "brain" ? r.cycle.brain : r.cycle.kind;
-            const own = stated(g).filter((s) => s.by === by && s.object === t.name && handed(s));
-            if (!own.length) continue;
-            const where = `${g} ${t.name} at ${r.scale}`;
-            asked[where] = (asked[where] ?? 0) + 1;
-            for (let T = 1; T <= SPAN; T++)
-              for (const shot of resolveSounds(r, sheets[g], T)?.shots ?? [])
-                if (own.some((s) => rowsOf(s).includes(shot.effect)))
-                  assert.equal(
-                    shot.half ?? false,
-                    r.scale < 1,
-                    `${where}, ${lvl.short} P${path.id} at ${T}`,
-                  );
-          }
+    const met = { front: new Set(), half: new Set() };
+    for (const { lvl, path } of everyPath(g))
+      for (const { t, r } of recordsOf(g, lvl, path)) {
+        if (!r.cycle) continue;
+        const own = stated(g).filter((s) => s.by === runs(r) && s.object === t.name && handed(s));
+        if (!own.length) continue;
+        met[r.scale < 1 ? "half" : "front"].add(t.name);
+        for (let T = 1; T <= SPAN; T++)
+          for (const shot of resolveSounds(r, sheets[g], T)?.shots ?? [])
+            if (own.some((s) => rowsOf(s).includes(shot.effect)))
+              assert.equal(
+                shot.half ?? false,
+                r.scale < 1,
+                `${g} ${t.name} at ${r.scale}, ${lvl.short} P${path.id} at ${T}`,
+              );
+      }
+    const objects = [
+      ...new Set(
+        stated(g)
+          .filter(handed)
+          .map((s) => s.object),
+      ),
+    ].sort();
+    assert.deepEqual([[...met.front].sort(), [...met.half].sort()], [objects, objects], g);
   }
-  assert.deepEqual(asked, {
-    "AO Slig at 1": 110,
-    "AO Slig at 0.5": 19,
-    "AE MotionDetector at 1": 18,
-    "AE MovingBomb at 1": 24,
-    "AE Mudokon at 1": 289,
-    "AE Mudokon at 0.5": 37,
-    "AE Slig at 1": 154,
-    "AE Slig at 0.5": 101,
-    "AE CrawlingSlig at 1": 23,
-    "AE Slog at 1": 56,
-    "AE Slog at 0.5": 16,
-    "AE Fleech at 1": 164,
-    "AE Fleech at 0.5": 25,
-    "AE FlyingSlig at 1": 27,
-    "AE FlyingSlig at 0.5": 10,
-    "AE Paramite at 1": 48,
-    "AO Scrab at 1": 27,
-    "AO Scrab at 0.5": 1,
-    "AE Scrab at 1": 30,
-    "AE Scrab at 0.5": 5,
-    "AE Greeter at 1": 57,
-    "AE Greeter at 0.5": 6,
-    "AE Glukkon at 1": 5,
-    "AE Glukkon at 0.5": 1,
-    "AE BirdPortal at 1": 113,
-    "AE BirdPortal at 0.5": 14,
-    "AE FallingItem at 1": 27,
-    "AE FallingItem at 0.5": 66,
-    "AE ElectricWall at 1": 64,
-    "AE ElectricWall at 0.5": 9,
-  });
 });
 
-// the updates a shipped record is asked of here
+// the updates a record is asked of here
 const SPAN = 240;
 
-// the statements no placed record asks by, each with what the levels do not place
-const UNPLACED = {
-  "wall AE buzz behind": "a wall of the background with a living object of its scale in its reach",
-  "hum AE behind": "a moving bomb of the background",
-  "laser AE behind": "a motion detector of the background that sweeps",
-};
-
-test("soundcalls: a shipped record with no brain asks by statements of its own kind and game, and each but a stop, which none asks, and one the levels place no record for is asked by", () => {
+test("soundcalls: a record with no brain asks by statements of its own kind and game, and each but a stop, which none asks, is asked by a placed record or by one of a path set on the other plane", () => {
   const asked = new Set();
   for (const g of GAMES)
-    for (const lvl of data[g].levels)
-      for (const path of lvl.paths)
-        for (const t of path.tlvs)
-          for (const r of spriteDraws(data[g], lvl, path, t, sheets[g])) {
-            for (let T = 1; r.cycle?.kind in ASKS && T <= SPAN; T++)
-              for (const s of statedAt(r, sheets[g], T)) {
-                const where = `${g} ${t.name} ${lvl.short} P${path.id} at ${T}`;
-                assert.ok(
-                  Object.values(SOUNDS[r.cycle.kind]).includes(s),
-                  `${where}: no statement`,
-                );
-                assert.equal(s.game, g, `${where}: another game's statement`);
-                asked.add(s);
-              }
+    for (const { lvl, path } of everyPath(g))
+      for (const { t, r } of recordsOf(g, lvl, path))
+        for (let T = 1; r.cycle?.kind in ASKS && T <= SPAN; T++)
+          for (const s of statedAt(r, sheets[g], T)) {
+            const where = `${g} ${t.name} ${lvl.short} P${path.id} at ${T}`;
+            assert.ok(Object.values(SOUNDS[r.cycle.kind]).includes(s), `${where}: no statement`);
+            assert.equal(s.game, g, `${where}: another game's statement`);
+            asked.add(s);
           }
   for (const kind of Object.keys(ASKS))
     for (const [name, s] of Object.entries(SOUNDS[kind]))
-      assert.equal(
+      assert.ok(
         s.routine === "seqstop" || asked.has(s),
-        !(`${kind} ${name}` in UNPLACED),
-        `whether a shipped record asks by ${kind} ${name} in ${SPAN} updates`,
+        `no record asks by ${kind} ${name} in ${SPAN} updates`,
       );
 });
 
@@ -547,24 +557,22 @@ const makes = (s, shot, fields) =>
       loud(s, shot) &&
       (s.pitch === undefined || pitched(s, shot.pitch, fields));
 
-test("soundcalls: every sound a shipped record asks for is one its own statements make", () => {
+test("soundcalls: every sound a record asks for is one its own statements make, over every placed path and each set on the other plane", () => {
   for (const g of GAMES)
-    for (const lvl of data[g].levels)
-      for (const path of lvl.paths)
-        for (const t of path.tlvs)
-          for (const r of spriteDraws(data[g], lvl, path, t, sheets[g])) {
-            if (!r.cycle) continue;
-            const by = r.cycle.kind === "brain" ? r.cycle.brain : r.cycle.kind;
-            const own = Object.values(SOUNDS[by] ?? {}).filter(
-              (s) => s.game === g && s.object === t.name,
+    for (const { lvl, path } of everyPath(g))
+      for (const { t, r } of recordsOf(g, lvl, path)) {
+        if (!r.cycle) continue;
+        const by = runs(r);
+        const own = Object.values(SOUNDS[by] ?? {}).filter(
+          (s) => s.game === g && s.object === t.name,
+        );
+        for (let T = 1; T <= SPAN; T++)
+          for (const shot of resolveSounds(r, sheets[g], T)?.shots ?? [])
+            assert.ok(
+              shot.tick !== T || own.some((s) => makes(s, shot, t.fields ?? {})),
+              `${g} ${t.name} ${lvl.short} P${path.id} at ${T}: ${by} asks ${JSON.stringify(shot)}`,
             );
-            for (let T = 1; T <= SPAN; T++)
-              for (const shot of resolveSounds(r, sheets[g], T)?.shots ?? [])
-                assert.ok(
-                  shot.tick !== T || own.some((s) => makes(s, shot, t.fields ?? {})),
-                  `${g} ${t.name} ${lvl.short} P${path.id} at ${T}: ${by} asks ${JSON.stringify(shot)}`,
-                );
-          }
+      }
 });
 
 // what a module takes from the brain kit, by name, and `*` for all of it

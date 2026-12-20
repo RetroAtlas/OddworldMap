@@ -28,8 +28,9 @@ SEQUENCED = ("seq", "seqsides", "seqvolume")
 NOTED = ("note",)           # the player of a note with no row
 OWN = 0x7FFF                # an end of the pitch a player is handed that asks for its row's own
 PLACES = 256                # the places of the dice
-# what a brain states of a class's routine for a record at half scale that no level places, so that no entry
-# offers it: the game, the type, its entry at full scale and what the routine plays of that entry's call there
+# what a brain states of a class's routine for a record at half scale that no entry offers, the card offering
+# what the levels place: the game, the type, its entry at full scale and what the routine plays of that entry's
+# call at half scale
 UNOFFERED = (
     ("AO", "Slig", "snores-in", {"left": 20, "right": 20}), ("AO", "Slig", "snores-out", {"left": 20, "right": 20}),
     ("AE", "CrawlingSlig", "snores-in", {"left": 40, "right": 40}),
@@ -310,7 +311,7 @@ class Shipped(unittest.TestCase):
                     with self.subTest(game=game_key, kind=kind, entry=entry["id"]):
                         self.assertEqual(held_to(game_key, entry, tables, effects, values), [])
 
-    def test_a_call_stated_at_half_scale_for_a_record_no_level_places_is_what_the_model_makes_of_it(self):
+    def test_a_call_stated_at_half_scale_that_no_entry_offers_is_what_the_model_makes_of_its_entry_s_at_full_scale(self):
         cards = json.loads((SITE / "soundcards.json").read_text())
         for game_key, kind, at, there in UNOFFERED:
             tables, effects = site_tables(game_key)
