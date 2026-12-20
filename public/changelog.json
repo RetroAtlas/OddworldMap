@@ -2,6 +2,13 @@
  "entries": [
   {
    "date": "2026-12-20",
+   "tag": "fixed",
+   "tiny": true,
+   "title": "Meat saws stand where the game stands them",
+   "detail": "With \"Objects as themselves\" on, Rupture Farms' meat saws were drawn four units to the left of where the game builds them, the blade and its motor alike. They stand in their place now, and each is heard from there."
+  },
+  {
+   "date": "2026-12-20",
    "tag": "improved",
    "title": "What you place in edit mode sounds wherever the game can build it",
    "detail": "With \"Sound effects\" on, an object you added to a level that has none of its kind was silent: the map carried each sound only for the levels where the games place what makes it. It now carries each sound the map plays for every level whose code can build what makes it. So a Slig snores in the Board Room and a Slog barks in the Scrabanian Temple, each as that level's own sound bank holds it. Where no part of a level can build a kind of object, the game makes none of its sounds there and the map stays silent, as it does where a level's bank holds nothing for a sound."

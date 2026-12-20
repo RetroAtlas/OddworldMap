@@ -213,7 +213,7 @@ function builtBy(c) {
 
 rule("AO", "MeatSaw", (c) => {
   const { t, f } = c;
-  const x = t.x1 + 8;
+  const x = t.x1 + 12;
   const rise = f.max_rise_time || 0;
   const layer = c.half ? 5 : 24;
   const { cam, win } = builtBy(c);

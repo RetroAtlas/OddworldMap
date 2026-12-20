@@ -76,6 +76,28 @@ test("built: a drill starts on at any word of its start state but none, as its c
   assert.deepEqual([0, 1, 2, -1].map(starts), [false, true, true, true]);
 });
 
+test("built: a meat saw stands twelve units across from its record's corner, its blade and its motor alike, and is heard by that point against its camera's window, both ends among it", () => {
+  const { worldW, winX, visW } = data.AO.geometry;
+  const farms = data.AO.levels.find((l) => l.short === "R1");
+  const path = structuredClone(farms.paths.find((p) => p.id === 20));
+  const saw = path.tlvs.find((o) => o.name === "MeatSaw");
+  const left = Math.floor(saw.x1 / worldW) * worldW + winX;
+  const stood = (x1) => {
+    [saw.x1, saw.x2] = [x1, saw.x2 + x1 - saw.x1];
+    return spriteDraws(data.AO, farms, path, saw, sheets.AO);
+  };
+  const hums = ([blade]) => (resolveSounds(blade, sheets.AO, 1)?.shots.length ?? 0) > 0;
+  for (const [x1, heard] of [
+    [left - 13, false],
+    [left - 12, true],
+    [left + visW - 12, true],
+    [left + visW - 11, false],
+  ]) {
+    const recs = stood(x1);
+    assert.deepEqual([recs.map((r) => r.x), hums(recs)], [[x1 + 12, x1 + 12], heard], `${x1}`);
+  }
+});
+
 test("built: a meat saw and a drill are drawn on the screen of the camera that builds them, wherever a rise or a stroke carries their point, and are handed that camera's window, so a saw whose rise tops out on the screen above sounds nothing there or on its own", () => {
   const { worldW, worldH, winX, winY, visW, visH } = data.AO.geometry;
   const farms = data.AO.levels.find((l) => l.short === "R1");
