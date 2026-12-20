@@ -97,8 +97,8 @@ def main():
     ap.add_argument("--emit-sound", action="store_true",
                     help="write the game's index of its sound sounds_{ao,ae}.json and, under sounds/, a file for "
                          "each bank it names and for each sample body those name, read off the discs for the sounds "
-                         "the site's catalogue lists a card offering, each where a record that makes it stands, and "
-                         "exit")
+                         "the site's catalogue lists a card offering, each where a record that makes it stands and, "
+                         "where the map states it, where a path builds what states it, and exit")
     ap.add_argument("--reencode-images", action="store_true",
                     help="re-emit every PNG under --out/cams from its own pixels through the installed "
                          "oxipng, restamp sw.js and exit (no disc needed): the committed pixels are the "

@@ -303,7 +303,7 @@ class Trace(unittest.TestCase):
                          ("AO", 127, [sid for sid in index["sounds"] if not sid.startswith(("seq/", "note/"))]))
         row, banks = shipped.effects["HintFly"]
         self.assertEqual(row, Effect("HintFly", 0, 27, 60, 50, -127, 127))
-        self.assertEqual((len(banks), banks["D2ENDER"], len(banks["E1SNDFX"])), (7, [], 1))
+        self.assertEqual((len(banks), banks["D2ENDER"], len(banks["E1SNDFX"])), (9, [], 1))
         self.assertEqual(list(shipped.bodies),
                          sorted(f"sounds/ao/{body.name}" for body in (voice_trace.SITE / "sounds" / "ao").glob("*.vb")))
         self.assertEqual(banks["MLSNDFX"][0]["file"], "sounds/ao/70dce2fd71b6.vb")

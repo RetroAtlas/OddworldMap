@@ -466,6 +466,7 @@ test("soundmix: a path asks for its bank's file only where a sound its records s
     ["E1SNDFX", new Set(["Door"])],
     ["E1SNDFX", new Set()],
     ["RFSNDFX", new Set(["HintFly"])],
+    ["RFENDER", new Set(["HintFly"])],
   ])
     assert.deepEqual(asking(SOUNDS, "AO", bank, types, BANKS.AO[bank]), { file: null, ...none });
   // a path an edit gives a UXB asks for its bank's file and the ticks' bodies
@@ -474,6 +475,13 @@ test("soundmix: a path asks for its bank's file only where a sound its records s
     file: SOUNDS.banks.E1SNDFX,
     sequences: [],
     files: [GREEN, RED],
+  });
+  // and one it gives a hint fly in a level that places none and builds them on another path, the
+  // hum's body as that bank holds it
+  assert.deepEqual(asking(SOUNDS, "AO", "D2SNDFX", new Set(["HintFly"]), BANKS.AO.D2SNDFX), {
+    file: SOUNDS.banks.D2SNDFX,
+    sequences: [],
+    files: ["sounds/ao/70dce2fd71b6.vb"],
   });
 });
 

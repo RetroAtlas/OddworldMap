@@ -11,6 +11,7 @@ export default [
       "tools/*",
       "!tools/levelpages.js",
       "!tools/pixels.js",
+      "!tools/stated.js",
       "!tools/styles/",
       "!tools/trees.js",
     ],
@@ -25,7 +26,7 @@ export default [
     },
   },
   {
-    files: ["tools/levelpages.js"],
+    files: ["tools/levelpages.js", "tools/stated.js"],
     languageOptions: {
       ecmaVersion: 2024,
       sourceType: "module",

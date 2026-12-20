@@ -19,7 +19,7 @@ from madeup import (BANK, BARE, FLY, GAME, HUM, LARGE, LOW, ONCE, ONE, PRESET, T
                     census, mapped, name, placed, programmed, toned, toned_bank)
 from oddmap import published, sequencer, sound, sounds, spu, voice  # noqa: E402
 from oddmap.exe import Image  # noqa: E402
-from oddmap.paths import SITE  # noqa: E402
+from oddmap.paths import HERE, SITE  # noqa: E402
 
 
 class Keyed(unittest.TestCase):
@@ -408,6 +408,19 @@ class Sequenced(unittest.TestCase):
         self.assertIn("sound: seq/BUZZ in LOUD: a tone of volume 200",
                       self.refused(held, banks={"LOUD": toned(BANK, 2, volume=200), "MUTE": BARE}))
 
+    def test_a_stated_sequence_is_asked_for_in_the_place_of_every_path_whose_factories_build_a_type_stating_it(self):
+        data = placed(("BB", [["Fly"]]), ("CC", [["Lamp"]]))
+        held = {"BB": {"BUZZ.SEQ": self.TUNE}, "CC": {"BUZZ.SEQ": self.TUNE}}
+
+        def made(stated, also=()):
+            return sounds.index("AO", GAME, {}, {"LOUD": BANK, "MUTE": BARE}, self.LEVELS, 100, PRESET, data,
+                                census(data, also=also), None, {"seq/BUZZ": (self.BUZZ, mapped("Fly"))}, held,
+                                stated=stated)[0]["sounds"]["seq/BUZZ"]
+        built = {("CC", 1, "Fly")}
+        self.assertEqual([(held["in"], held["silent"]) for held in (
+            made({}, built), made({"seq/BUZZ": ["Fly"]}), made({"seq/BUZZ": ["Fly"]}, built))],
+            [(["LOUD"], []), (["LOUD"], []), (["LOUD"], ["MUTE"])])
+
     def test_a_sequence_s_type_is_held_to_the_map_and_the_census_as_a_row_s_is(self):
         with self.assertRaises(SystemExit) as caught:
             sounds.index("AO", GAME, {}, {"LOUD": BANK, "MUTE": BARE}, self.LEVELS, 100, PRESET, self.MAP,
@@ -523,7 +536,7 @@ class Standing(unittest.TestCase):
                 sounds.standing(placed((short, [["Fly"], ("Late", ["Fly"])])), self.ENDED)
             self.assertIn(f"{short} P2 carries a section, and {short} has no ender", str(caught.exception))
 
-    def test_a_sound_is_asked_for_under_the_banks_a_built_record_meeting_an_entry_stands_under_or_one_the_map_plays(self):
+    def test_a_sound_is_asked_for_under_the_banks_a_built_record_meeting_an_entry_stands_under(self):
         def path(at, *jobs, section=None):
             return {"id": at, "tlvs": [{"name": "Fly", "fields": {"job": job}} for job in jobs] +
                     [{"name": "Lamp", "fields": {}}], **({"section": section} if section else {})}
@@ -541,13 +554,35 @@ class Standing(unittest.TestCase):
         self.assertEqual(asked(("Fly", {"levels": ["AA ender"]})), ["SOFT"])
         self.assertEqual(asked(("Fly", {"except": ["AA", "DD"]})), ["MUTE", "SOFT"])
         self.assertEqual(asked(("Fly", {}), never={("CC", 1, "Fly")}), ["LOUD", "SOFT"], "a record never built")
-        self.assertEqual(asked(("Fly", {"map": True, "record": {"job": 9}}), never={("CC", 1, "Fly")}),
-                         ["LOUD", "MUTE", "SOFT"], "where the map plays it, every record placed")
+        marked = ("Fly", {"map": True, "record": {"job": 9}})
+        self.assertEqual(asked(marked, never={("CC", 1, "Fly")}), [], "a card's mark asks for nothing")
+        self.assertEqual(asked(("Fly", {"map": True, "levels": ["DD"]})), ["LOUD"], "nor past where it is made")
         self.assertEqual(asked(("Lamp", {"levels": ["CC"]}), ("Fly", {"levels": ["DD"]})), ["LOUD", "MUTE"])
         self.assertEqual(asked(("Moth", {})), [])
         with self.assertRaises(SystemExit) as caught:
             sounds.asked(data, self.ENDED, {"paths": {}, "builds": {}}, [("Fly", {})])
         self.assertIn("AA P1 is in no census of the game's calls", str(caught.exception))
+
+    def test_a_stated_sound_is_asked_for_where_a_path_s_factories_build_a_type_stating_it_or_the_map_places_one(self):
+        data = placed(("AA", [["Fly"], ("Late", ["Lamp"])]), ("CC", [["Lamp"]]), ("DD", [["Moth"]]), ("BB", [["Fly"]]))
+
+        def stated(*kinds, never=(), also=(), asks=()):
+            return sounds.places(data, self.ENDED, census(data, never, also), list(asks), None, kinds)
+        self.assertEqual(stated("Fly"), {"LOUD": ["AA"]}, "a place of no bank none")
+        self.assertEqual(stated("Fly", also={("CC", 1, "Fly"), ("AA", 2, "Fly")}),
+                         {"LOUD": ["AA"], "MUTE": ["CC"], "SOFT": ["AA ender"]}, "whatever the map places there")
+        self.assertEqual(stated("Fly", never={("AA", 1, "Fly")}), {"LOUD": ["AA"]},
+                         "a record placed where the console builds none, which the map sounds all the same")
+        self.assertEqual(stated("Fly", "Moth"), {"LOUD": ["AA", "DD"]}, "any of the types stating it")
+        self.assertEqual(stated("Bell"), {}, "an object on a path that loads none of its code asks for nothing")
+        self.assertEqual(stated("Bell", asks=[("Moth", {})]), {"LOUD": ["DD"]}, "but what an entry asks there")
+        self.assertEqual(stated("Fly", asks=[("Lamp", {})]), {"LOUD": ["AA"], "MUTE": ["CC"], "SOFT": ["AA ender"]})
+        self.assertEqual(stated(), {})
+        untold = census(data)
+        untold["builds"] = {unit: [kind for kind in kinds if kind != "Lamp"] for unit, kinds in untold["builds"].items()}
+        self.assertEqual(sounds.places(data, self.ENDED, untold, [], None, ["Lamp"]),
+                         {"MUTE": ["CC"], "SOFT": ["AA ender"]},
+                         "a type no factory's list names taken as built wherever placed")
 
     def test_a_maker_is_asked_for_where_the_records_it_stands_by_stand_or_in_every_place_but_some(self):
         def path(at, *kinds, section=None):
@@ -633,10 +668,10 @@ class Index(unittest.TestCase):
     def test_a_note_is_keyed_in_the_bank_a_level_s_loader_opens_first_whatever_bank_its_records_stand_under(self):
         hum = HUM._replace(name="note/hum", volume=0, pitch_min=0, pitch_max=0)
 
-        def noted(row, kinds, opened=BANK, calls=None, around=None, asks=None):
+        def noted(row, kinds, opened=BANK, calls=None, around=None, asks=None, stated=None):
             return sounds.index("AO", GAME, self.EFFECTS, {"LOUD": BANK, "MUTE": BARE}, self.LEVELS, 100, PRESET,
                                 self.MAP, calls or census(self.MAP), None, None, None, around,
-                                {"note/hum": (row, asks or mapped(*kinds))}, opened)
+                                {"note/hum": (row, asks or mapped(*kinds))}, opened, stated)
         doc, texts, _ = noted(hum, ["Bell"])
         self.assertEqual(list(doc["sounds"]["note/hum"].items()), [("bank", "MONK"), ("program", 2), ("note", 57),
                                                                     ("in", ["MONK"]), ("silent", []),
@@ -644,8 +679,12 @@ class Index(unittest.TestCase):
         self.assertEqual((list(doc["banks"]), banked(texts)["MONK"]["keys"]), (["LOUD", "MONK"], {"2/57": [0, 1]}))
         quiet = noted(hum._replace(program=3), ["Fly"])[0]["sounds"]["note/hum"]
         self.assertEqual((quiet["in"], quiet["silent"], quiet["recordings"]), ([], ["MONK"], []))
-        self.assertEqual(noted(hum, ["Bell"], calls=census(self.MAP, never={("CC", 1, "Bell")}))[0]["unbuilt"],
+        never = census(self.MAP, never={("CC", 1, "Bell")})
+        self.assertEqual(noted(hum, ["Bell"], calls=never, stated={"note/hum": ["Bell"]})[0]["unbuilt"],
                          {"Bell": {"CC": [1]}})
+        with self.assertRaises(SystemExit) as caught:
+            noted(hum, ["Bell"], calls=never)
+        self.assertIn("note/hum is asked for under no bank", str(caught.exception), "the one Bell placed never built")
         call = {"call": "f@8", "routine": "note", "effect": "note/hum", "volume": 90, "pitch": -300}
         low = ONCE._replace(name="note/hum", volume=0), [], toned(BANK, 5, centre=120)
         doc = noted(*low, around={-38: 0x1234}, asks=[("Lamp", {"map": True, "calls": [call]})])[0]
@@ -780,6 +819,43 @@ class Index(unittest.TestCase):
         self.assertEqual(nothing["sounds"]["Nothing"]["silent"], ["LOUD", "MUTE"])
         self.assertIn("Once is asked for under no bank, none of its records standing under one",
                       self.refused({"Hum": (HUM, mapped("Fly")), "Once": (ONCE, mapped("Moth"))}))
+
+    def test_a_stated_sound_is_asked_for_under_the_banks_of_the_paths_that_build_what_states_it_and_one_no_entry_asks_for_refused(
+            self):
+        def made(effects, stated, calls=None):
+            return sounds.index("AO", GAME, effects, {"LOUD": BANK, "MUTE": BARE}, self.LEVELS, 100, PRESET, self.MAP,
+                                calls or census(self.MAP), stated=stated)
+
+        def under(doc):
+            return doc["sounds"]["Once"]["in"], doc["sounds"]["Once"]["silent"]
+        effects = {"Hum": (HUM, mapped("Fly")), "Once": (ONCE, mapped("Lamp"))}
+        self.assertEqual(under(made(effects, {})[0]), (["LOUD"], []), "a Lamp stands under the one bank")
+        self.assertEqual(under(made(effects, {"Once": ["Lamp"]})[0]), (["LOUD"], []),
+                         "no path of the other bank's building one")
+        self.assertEqual(under(made(effects, {"Once": ["Lamp"]}, census(self.MAP, also={("CC", 1, "Lamp")}))[0]),
+                         (["LOUD"], ["MUTE"]), "under the bank of a path that builds one, though none stands there")
+        self.assertEqual(under(made(effects, {"Once": ["Moth", "Fly"]})[0]), (["LOUD"], ["MUTE"]),
+                         "any type stating it, and nothing where a path plays through no bank")
+        doc, texts, files = made(effects, {"Once": ["Lamp"]}, census(self.MAP, never={("BB", 1, "Lamp")}))
+        self.assertEqual(under(doc), (["LOUD"], []), "the Lamp built nowhere, which the map sounds where it stands")
+        self.assertEqual((banked(texts)["LOUD"]["keys"]["5/60"], name(ONE) in files), ([2], True))
+        self.assertEqual(doc["unbuilt"], {"Lamp": {"BB": [1]}})
+        for stated, said in (({"Twice": ["Fly"]}, "Twice is stated by the map's brains or cycles, and no entry of "
+                                                  "the catalogue asks for it"),
+                             ({"Hum": ["Fly"], "Ho": ["Fly"], "Hi": ["Fly"]}, "sound: Hi is stated")):
+            with self.subTest(stated=stated), self.assertRaises(SystemExit) as caught:
+                made(effects, stated)
+            self.assertIn(said, str(caught.exception))
+        with self.assertRaises(SystemExit) as caught:
+            made({"Once": (ONCE, mapped("Ghost"))}, {"Once": ["Ghost"]})
+        self.assertIn("Ghost is to ask for Once, and the map's data places none", str(caught.exception))
+
+    def test_a_game_s_stated_sounds_are_its_committed_list_each_with_its_types_and_none_where_it_has_no_list(self):
+        self.assertEqual(sounds.stated("ZZ"), {})
+        held = json.loads((HERE / "data" / "stated_ao.json").read_text())
+        self.assertEqual((sounds.stated("AO"), list(held)), (held, sorted(held)))
+        self.assertEqual((held["HintFly"], held["RedTick"]), (["HintFly"], ["Mine", "UXB"]))
+        self.assertTrue(all(kinds and kinds == sorted(set(kinds)) for kinds in held.values()))
 
     def test_a_maker_s_sounds_are_asked_for_where_it_stands_and_the_paths_built_of_the_types_it_stands_by_held(self):
         effects = {"Hum": (HUM, [("Maker", {})]), "Once": (ONCE, [("Ring", {}), ("Bell", {})])}

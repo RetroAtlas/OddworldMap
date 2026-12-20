@@ -139,7 +139,7 @@
   {"check": "sequencer", "game": "AE", "discs": [1093, 1094], "verdict": "agrees", "sources": "53f48a5777cc1b40924a51acb6e2cd5e1520fc9b"},
   {"check": "census", "game": "AO", "discs": [1142], "verdict": "agrees", "sources": "370371b1b7ef67edf2484eb28e489400b3983e31"},
   {"check": "census", "game": "AE", "discs": [1859, 1860], "verdict": "agrees", "sources": "370371b1b7ef67edf2484eb28e489400b3983e31"},
-  {"check": "emit", "game": "AO", "discs": [1142], "verdict": "agrees", "sources": "ed0555e56a6753893b14db8a789ea076f971af8e"},
-  {"check": "emit", "game": "AE", "discs": [1859, 1860], "verdict": "agrees", "sources": "ed0555e56a6753893b14db8a789ea076f971af8e"}
+  {"check": "emit", "game": "AO", "discs": [1142], "verdict": "agrees", "sources": "0706f0c6f562f24a866280cad0805b586eb15fd7"},
+  {"check": "emit", "game": "AE", "discs": [1859, 1860], "verdict": "agrees", "sources": "0706f0c6f562f24a866280cad0805b586eb15fd7"}
  ]
 }

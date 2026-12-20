@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { shape } from "../../public/js/engine/spu.js";
 import { soundId } from "../../public/js/model/soundid.js";
+import { emitFiles } from "../../tools/stated.js";
 
 const site = new URL("../../public/", import.meta.url);
 const read = (name) => readFileSync(new URL(name, site));
@@ -382,14 +383,25 @@ test("sounds: every path the map lists plays through a bank, its level's or its 
   }
 });
 
-// the banks under which the map places an object of one of the types named, in order
+// a game's census of its calls, which says what each path's factories build
+const census = (game) =>
+  JSON.parse(
+    readFileSync(new URL(`../../tools/data/sound_calls_${game}.json`, import.meta.url), "utf8"),
+  );
+// the banks of the paths whose factories build one of the types named or on which the map places
+// one, in order
 const banksOf = (game, names) => {
-  const placing = load(`map_data_${game}.json`).levels.flatMap((lv) =>
+  const { paths, builds } = census(game);
+  const held = (lv, p) => [
+    ...builds[paths[lv.short][p.id].factories],
+    ...p.tlvs.map((t) => t.name),
+  ];
+  const under = load(`map_data_${game}.json`).levels.flatMap((lv) =>
     lv.paths
-      .filter((p) => p.tlvs.some((t) => names.includes(t.name)))
+      .filter((p) => held(lv, p).some((name) => names.includes(name)))
       .map((p) => playedUnder(INDEXES[game], lv, p).bank),
   );
-  return [...new Set(placing)].sort();
+  return [...new Set(under)].sort();
 };
 // the banks a sound is asked for under, those whose file keys it and those it is silent in
 const askedUnder = (sound) => [...sound.in, ...sound.silent].sort();
@@ -415,7 +427,7 @@ test("sounds: both games' reverb is Studio Large, mode 4 with its work area from
     );
 });
 
-test("sounds: Oddysee's levels, its main volume, and the hint fly's row, its tone where a hint fly is placed and its two bodies", () => {
+test("sounds: Oddysee's levels, its main volume, and the hint fly's row, its tone in each bank of a path that builds a hint fly or places one and its two bodies", () => {
   const { volume, levels, sounds } = INDEXES.ao;
   assert.equal(volume, 127);
   assert.deepEqual(
@@ -450,7 +462,7 @@ test("sounds: Oddysee's levels, its main volume, and the hint fly's row, its ton
   const LONG = "sounds/ao/e65f2a6fe42f.vb";
   const SHORT = "sounds/ao/70dce2fd71b6.vb";
   assert.deepEqual(askedUnder(sounds.HintFly), banksOf("ao", ["HintFly"]));
-  assert.deepEqual(silent, ["D2ENDER"]);
+  assert.deepEqual(silent, ["D2ENDER", "F2ENDER"]);
   const tones = Object.fromEntries(
     keying.map((bank) => [bank, keyedIn("ao", sounds.HintFly, bank)]),
   );
@@ -458,6 +470,7 @@ test("sounds: Oddysee's levels, its main volume, and the hint fly's row, its ton
     Object.entries(tones).map(([bank, held]) => [bank, ...held.flatMap((t) => [t.body, t.file])]),
     [
       ["D1SNDFX", 44, LONG],
+      ["D2SNDFX", 55, SHORT],
       ["E1SNDFX", 47, LONG],
       ["E2SNDFX", 56, LONG],
       ["F1SNDFX", 53, LONG],
@@ -495,7 +508,7 @@ test("sounds: Oddysee's levels, its main volume, and the hint fly's row, its ton
       repeat: false,
     },
   ]);
-  // one record in all six banks but for the body's number and one bank's second envelope word
+  // one record in all seven banks but for the body's number and one bank's second envelope word
   for (const [bank, [tone]] of Object.entries(tones))
     assert.deepEqual(
       { ...tone, body: 47, file: LONG },
@@ -505,8 +518,28 @@ test("sounds: Oddysee's levels, its main volume, and the hint fly's row, its ton
   assert.deepEqual([read(LONG).length, read(SHORT).length], [2272, 2240]);
 });
 
-test("sounds: Oddysee's hum is asked for under every bank where the map places a hint fly, as the live map hums each, and the paths whose factories build no hint fly or LCD screen are held", () => {
-  assert.deepEqual(askedUnder(INDEXES.ao.sounds.HintFly), banksOf("ao", ["HintFly"]));
+test("sounds: every sound a brain or a cycle states is asked for under the bank of every path whose factories build a type stating it or on which the map places one, keyed there or silent, by the committed lists of them, each a fresh emit", () => {
+  const data = new URL("../../tools/data/", import.meta.url);
+  for (const [name, text] of emitFiles())
+    assert.equal(
+      readFileSync(new URL(name, data), "utf8"),
+      text,
+      `${name} is not of the statements: rerun \`node tools/stated.js\`, and emit the sound again`,
+    );
+  for (const [game, index] of Object.entries(INDEXES)) {
+    const stated = JSON.parse(readFileSync(new URL(`stated_${game}.json`, data), "utf8"));
+    assert.ok(Object.keys(stated).length, game);
+    for (const [effect, types] of Object.entries(stated)) {
+      const sound = index.sounds[effect];
+      assert.ok(sound, `${game} ${effect} is in no index: emit the sound again`);
+      const asked = askedUnder(sound);
+      for (const bank of sound.bank ? [sound.bank] : banksOf(game, types))
+        assert.ok(asked.includes(bank), `${game} ${effect} under ${bank}: emit the sound again`);
+    }
+  }
+});
+
+test("sounds: the paths of Oddysee's whose factories build no hint fly or LCD screen are held", () => {
   assert.deepEqual(INDEXES.ao.unbuilt.HintFly, {
     L1: [2],
     F1: [1, 2, 5],
@@ -515,7 +548,7 @@ test("sounds: Oddysee's hum is asked for under every bank where the map places a
   assert.deepEqual(INDEXES.ao.unbuilt.LCDScreen, { R2: [16] });
 });
 
-test("sounds: Exoddus's levels with their enders, its main volume, its screens' tick asked for under every bank where the map places an LCD screen, and the paths whose factories build no door", () => {
+test("sounds: Exoddus's levels with their enders, its main volume, its screens' tick asked for under the bank of every path that builds an LCD screen, and the paths whose factories build no door", () => {
   const { volume, levels, sounds } = INDEXES.ae;
   assert.equal(volume, 100);
   const ended = (bank, reverb, other, depth) => ({
@@ -537,5 +570,6 @@ test("sounds: Exoddus's levels with their enders, its main volume, its screens' 
     ["ST", { bank: "OPTION", reverb: 16 }],
   ]);
   assert.deepEqual(askedUnder(sounds.LCDScreen), banksOf("ae", ["LCD"]));
+  assert.deepEqual(sounds.LCDScreen.silent, ["OPTION"]);
   assert.deepEqual(INDEXES.ae.unbuilt, { Door: { MI: [2, 9] } });
 });

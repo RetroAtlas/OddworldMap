@@ -124,7 +124,8 @@ class Committed(unittest.TestCase):
                     self.assertEqual(json.loads(side.read_text())["reverb"], sounds.reverb(LARGE),
                                      f"{side.name} carries no preset of Studio Large: emit the sound again")
 
-    def test_a_sound_is_asked_for_under_exactly_the_banks_its_records_stand_under_as_its_entries_ask(self):
+    def test_a_sound_is_asked_for_under_exactly_the_banks_its_records_stand_under_and_those_of_the_paths_that_build_what_states_it(
+            self):
         for game_key, game in games.GAMES.items():
             side = SITE / game["sounds_file"]
             if not side.exists():
@@ -133,17 +134,43 @@ class Committed(unittest.TestCase):
             data = json.loads((SITE / game["data_file"]).read_text())
             calls = sounds.census(game_key, game)
             asking, stood = sounds.asking(sounds.catalogue(game_key)), sounds.stands(game_key)
+            stated = sounds.stated(game_key)
+            self.assertLessEqual(set(stated), set(asking),
+                                 f"{game_key}: a stated sound no entry of the catalogue asks for")
             for word, asks in asking.items():
                 with self.subTest(game=game_key, word=word):
                     held = doc["sounds"][word]
                     asked, under = sorted(held["in"] + held["silent"]), sounds.asked(data, doc["levels"], calls, asks,
-                                                                                    stood)
+                                                                                    stood, stated.get(word, ()))
                     if sounds.NOTE.fullmatch(word):
                         asked, under = (asked, bool(under)), ([sounds.OPENED], True)
                     self.assertEqual(asked, under, f"{side.name} is not of the map's records: emit the sound again")
             kinds = sounds.kinds_asking({word: (None, asks) for word, asks in asking.items()}, stood)
             self.assertEqual(doc["unbuilt"], sounds.unbuilt(data, calls, kinds),
                              f"{side.name} is not of the census's builds: emit the sound again")
+
+    def test_the_stated_sounds_asked_for_on_account_of_records_the_console_never_builds_alone_are_paramonia_s_hum(self):
+        # which the map draws and sounds until backlog item 108 is decided
+        kept = {}
+        for game_key, game in games.GAMES.items():
+            side = SITE / game["sounds_file"]
+            if not side.exists():
+                continue
+            levels = json.loads(side.read_text())["levels"]
+            data = json.loads((SITE / game["data_file"]).read_text())
+            calls = sounds.census(game_key, game)
+            asking, stood, told = sounds.asking(sounds.catalogue(game_key)), sounds.stands(game_key), sounds.tracked(calls)
+
+            def built(level, path):
+                made = calls["builds"][calls["paths"][level["short"]][str(path["id"])]["factories"]]
+                return [record for record in path["tlvs"] if record["name"] in made or record["name"] not in told]
+            bare = {"levels": [{**level, "paths": [{**path, "tlvs": built(level, path)} for path in level["paths"]]}
+                               for level in data["levels"]]}
+            for word, kinds in sounds.stated(game_key).items():
+                both = [sounds.asked(placed, levels, calls, asking[word], stood, kinds) for placed in (data, bare)]
+                if both[0] != both[1]:
+                    kept[game_key, word] = sorted(set(both[0]) - set(both[1]))
+        self.assertEqual(kept, {("AO", "HintFly"): ["F1SNDFX"]})
 
     def test_an_index_and_its_banks_files_are_as_the_emit_writes_them_and_name_each_file_for_bytes_a_model_plays(self):
         for game_key, game in games.GAMES.items():

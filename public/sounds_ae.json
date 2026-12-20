@@ -291,16 +291,16 @@
   "BARRACKS": "sounds/ae/banks/BARRACKS.a1cd47a4419c.json",
   "BONEWERK": "sounds/ae/banks/BONEWERK.9ae2e738f533.json",
   "BRENDER": "sounds/ae/banks/BRENDER.02d97b579fa7.json",
-  "BREWERY": "sounds/ae/banks/BREWERY.ca52c805f4b1.json",
-  "BWENDER": "sounds/ae/banks/BWENDER.3dfd29b6a740.json",
+  "BREWERY": "sounds/ae/banks/BREWERY.e874a1ad693e.json",
+  "BWENDER": "sounds/ae/banks/BWENDER.9c52e1d834ee.json",
   "FEECO": "sounds/ae/banks/FEECO.b634c33b0a0f.json",
-  "FEENDER": "sounds/ae/banks/FEENDER.d54b03a2d5c1.json",
+  "FEENDER": "sounds/ae/banks/FEENDER.bea49abdfdc7.json",
   "MINES": "sounds/ae/banks/MINES.91c5b9d57c5e.json",
   "MONK": "sounds/ae/banks/MONK.7595b0f1f94b.json",
   "NECRUM": "sounds/ae/banks/NECRUM.861e24915c77.json",
   "OPTION": "sounds/ae/banks/OPTION.e0c34021460f.json",
   "PARVAULT": "sounds/ae/banks/PARVAULT.e3daf67a2d76.json",
-  "PVENDER": "sounds/ae/banks/PVENDER.0778e2a423de.json",
+  "PVENDER": "sounds/ae/banks/PVENDER.dacc6898f8e0.json",
   "SCRVAULT": "sounds/ae/banks/SCRVAULT.99d74ce2c4c3.json",
   "SVENDER": "sounds/ae/banks/SVENDER.3eb5a1a12b32.json"
  },
@@ -415,6 +415,7 @@
     "MINES",
     "NECRUM",
     "PARVAULT",
+    "PVENDER",
     "SVENDER"
    ],
    "silent": [],
@@ -430,6 +431,7 @@
      "MINES",
      "NECRUM",
      "PARVAULT",
+     "PVENDER",
      "SVENDER"
     ]
    ]
@@ -894,6 +896,7 @@
     "MINES",
     "NECRUM",
     "PARVAULT",
+    "PVENDER",
     "SCRVAULT",
     "SVENDER"
    ],
@@ -911,6 +914,7 @@
      "MINES",
      "NECRUM",
      "PARVAULT",
+     "PVENDER",
      "SCRVAULT",
      "SVENDER"
     ]
@@ -929,12 +933,16 @@
     "BREWERY",
     "BWENDER",
     "FEECO",
+    "FEENDER",
     "MINES",
     "NECRUM",
     "PARVAULT",
     "SCRVAULT"
    ],
-   "silent": [],
+   "silent": [
+    "PVENDER",
+    "SVENDER"
+   ],
    "recordings": [
     [
      "BONEWERK",
@@ -942,6 +950,7 @@
      "BREWERY",
      "BWENDER",
      "FEECO",
+     "FEENDER",
      "MINES",
      "NECRUM",
      "PARVAULT",
@@ -962,12 +971,16 @@
     "BREWERY",
     "BWENDER",
     "FEECO",
+    "FEENDER",
     "MINES",
     "NECRUM",
     "PARVAULT",
     "SCRVAULT"
    ],
-   "silent": [],
+   "silent": [
+    "PVENDER",
+    "SVENDER"
+   ],
    "recordings": [
     [
      "BONEWERK",
@@ -975,6 +988,7 @@
      "BREWERY",
      "BWENDER",
      "FEECO",
+     "FEENDER",
      "MINES",
      "NECRUM",
      "PARVAULT",
@@ -1070,7 +1084,9 @@
     "BARRACKS",
     "BONEWERK",
     "BREWERY",
+    "BWENDER",
     "FEECO",
+    "FEENDER",
     "MINES",
     "SVENDER"
    ],
@@ -1083,7 +1099,9 @@
      "BARRACKS",
      "BONEWERK",
      "BREWERY",
+     "BWENDER",
      "FEECO",
+     "FEENDER",
      "MINES",
      "SVENDER"
     ]
@@ -1174,19 +1192,29 @@
    "pitch_max": 0,
    "in": [
     "BONEWERK",
+    "BREWERY",
+    "BWENDER",
     "FEECO",
     "FEENDER",
-    "PARVAULT"
+    "PARVAULT",
+    "PVENDER"
    ],
-   "silent": [],
+   "silent": [
+    "MINES"
+   ],
    "recordings": [
     [
      "BONEWERK",
+     "BWENDER",
      "FEECO",
      "FEENDER"
     ],
     [
-     "PARVAULT"
+     "BREWERY"
+    ],
+    [
+     "PARVAULT",
+     "PVENDER"
     ]
    ]
   },
@@ -1784,15 +1812,21 @@
    "in": [
     "BONEWERK",
     "BREWERY",
+    "BWENDER",
     "FEECO",
+    "FEENDER",
     "MINES"
    ],
-   "silent": [],
+   "silent": [
+    "OPTION"
+   ],
    "recordings": [
     [
      "BONEWERK",
      "BREWERY",
+     "BWENDER",
      "FEECO",
+     "FEENDER",
      "MINES"
     ]
    ]
@@ -2776,16 +2810,21 @@
    "in": [
     "NECRUM",
     "PARVAULT",
-    "SCRVAULT"
+    "PVENDER",
+    "SCRVAULT",
+    "SVENDER"
    ],
    "silent": [
-    "BONEWERK"
+    "BONEWERK",
+    "BWENDER"
    ],
    "recordings": [
     [
      "NECRUM",
      "PARVAULT",
-     "SCRVAULT"
+     "PVENDER",
+     "SCRVAULT",
+     "SVENDER"
     ]
    ]
   },
@@ -3156,6 +3195,7 @@
     "BREWERY",
     "BWENDER",
     "FEECO",
+    "FEENDER",
     "MINES",
     "NECRUM",
     "PARVAULT",
@@ -3171,6 +3211,7 @@
      "BREWERY",
      "BWENDER",
      "FEECO",
+     "FEENDER",
      "MINES",
      "NECRUM",
      "PARVAULT",
@@ -5293,6 +5334,7 @@
     "FEENDER",
     "MINES",
     "PARVAULT",
+    "PVENDER",
     "SCRVAULT",
     "SVENDER"
    ],

@@ -131,8 +131,8 @@ test("soundmix: the tones the banks key that are played under their envelope fro
       "ao 36/60 80cf c020": 1,
       "ae 0/63 80ff ceab": 14,
       "ae 2/60 80ff daeb": 11,
-      "ae 11/60 80c0 c026": 4,
-      "ae 11/60 80e3 c9a6": 4,
+      "ae 11/60 80c0 c026": 6,
+      "ae 11/60 80e3 c9a6": 6,
     },
   );
   assert.ok(found["ao 2/60 80ff daeb"].includes("RFSNDFX"));

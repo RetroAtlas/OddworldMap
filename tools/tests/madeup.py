@@ -54,10 +54,10 @@ def name(held):
     return f"sounds/zz/{hashlib.sha1(held).hexdigest()[:12]}.vb"
 
 
-def census(data, never=()):
+def census(data, never=(), also=()):
     """the census of a map's game whose every path's factories build every type the map places, but for the
-    (level, path, type) given, which they build none of, and which tells the building of every type placed, as
-    the overlays no path loads name it"""
+    (level, path, type) given, which they build none of, and with those of `also`, which they build though the
+    map places none, and which tells the building of every type placed, as the overlays no path loads name it"""
     paths, builds = {}, {"ZZ.OVL": sorted({placed["name"] for level in data["levels"] for path in level["paths"]
                                             for placed in path["tlvs"]})}
     for level in data["levels"]:
@@ -65,6 +65,7 @@ def census(data, never=()):
             unit = f"{level['short']}{path['id']}.OVL"
             paths.setdefault(level["short"], {})[str(path["id"])] = {"classes": unit, "factories": unit}
             kinds = {placed["name"] for placed in path["tlvs"]}
+            kinds |= {kind for short, at, kind in also if (short, at) == (level["short"], path["id"])}
             builds[unit] = sorted(kind for kind in kinds if (level["short"], path["id"], kind) not in never)
     return {"paths": paths, "builds": builds}
 
