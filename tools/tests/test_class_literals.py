@@ -164,7 +164,11 @@ def held_to(game_key, entry, tables, effects, held):
                         if "sequence" in one and one["repeat"] != run[k].get("repeat"):
                             out.append(f"{first['call']} word {word}: plays its sequence {one['repeat']} times, "
                                        f"stated {run[k].get('repeat')}")
-                        if pitch is not None and isinstance(first.get("pitch"), dict) and ends != (pitch, pitch):
+                        # a pitch of the word a player takes for none is played at its row's own
+                        table, _, place = sid.partition("/")
+                        own = pitch == OWN and table in rows
+                        want = tuple(rows[table][int(place)][1:]) if own else (pitch, pitch)
+                        if pitch is not None and isinstance(first.get("pitch"), dict) and ends != want:
                             out.append(f"{first['call']} word {word}: a pitch handed as {pitch} is played at {ends}")
                         if seen[k] is None:
                             seen[k] = [set(), [[s, s] for s in sides], list(ends)]
@@ -184,12 +188,16 @@ def held_to(game_key, entry, tables, effects, held):
     return out
 
 
-def placed_values(game_key, kinds):
-    """a function of a field, the values the placed records of the types
-    given hold in it"""
+# what a record's field may be set to that no level sets: the ends of its word and about none
+EDGES = (-0x8000, -1, 0, 1, 0x7FFF)
+
+
+def field_values(game_key, kinds):
+    """a function of a field, the values a record of the types given may
+    hold in it: those the placed ones hold and those an edit sets it to"""
     data = json.loads((SITE / GAMES[game_key]["data_file"]).read_text())
     records = [t for level in data["levels"] for path in level["paths"] for t in path["tlvs"] if t["name"] in kinds]
-    return lambda field: sorted({t["fields"][field] for t in records if field in t.get("fields", {})})
+    return lambda field: sorted({t["fields"][field] for t in records if field in t.get("fields", {})} | set(EDGES))
 
 
 def site_tables(game_key):
@@ -250,6 +258,10 @@ class MadeUp(unittest.TestCase):
         self.assertEqual(self.held(self.call(3, "voice/3", volume=127, pitch={"of": [-90, 0, 90]})), [])
         self.assertEqual(self.held(self.call(3, "voice/3", volume=127, pitch={"field": "voice_pitch", "else": 222}),
                                    values=(0, 222, 765)), [])
+        # a field that holds the word a player takes for none is played at the row's own, a roll where it has one
+        for word, volume in ((3, 127), (5, 90)):
+            taken = self.call(word, f"voice/{word}", volume=volume, pitch={"field": "voice_pitch", "else": 222})
+            self.assertEqual(self.held(taken, values=(OWN,)), [], word)
         moved = self.call(0, "sligmove/0", routine="sligmove", left=90, right=90)
         self.assertNotEqual(self.held({**moved, "pitch": {"field": "voice_pitch", "else": 0}}, values=(222,)), [],
                             "a field the routine hands the player not")
@@ -306,7 +318,7 @@ class Shipped(unittest.TestCase):
         for game_key in sorted(cards):
             tables, effects = site_tables(game_key)
             for kind, held in sorted(cards[game_key].items()):
-                values = placed_values(game_key, {kind, *held.get("stands", {}).get("from", [])})
+                values = field_values(game_key, {kind, *held.get("stands", {}).get("from", [])})
                 for entry in held["sounds"]:
                     with self.subTest(game=game_key, kind=kind, entry=entry["id"]):
                         self.assertEqual(held_to(game_key, entry, tables, effects, values), [])
@@ -316,7 +328,7 @@ class Shipped(unittest.TestCase):
         for game_key, kind, at, there in UNOFFERED:
             tables, effects = site_tables(game_key)
             entry = next(entry for entry in cards[game_key][kind]["sounds"] if entry["id"] == at)
-            values = placed_values(game_key, {kind})
+            values = field_values(game_key, {kind})
 
             def halved(**more):
                 return {**entry, "calls": [{**call, **more, "half": True} for call in entry["calls"]]}
