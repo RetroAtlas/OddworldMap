@@ -260,8 +260,9 @@ const halved = (sounds, asked) =>
 // and played at a rate of one, a held or re-keyed call's keyed off at its frames, a call made some
 // frames into its moment started that many in, and none of a call whose effect the index does not
 // carry in the bank; a voice keyed at a pitch of none stands on its body's silent first samples and
-// plays nothing, and one too slow to fall silent within the press's minute plays nothing either, each
-// holding its place in the pool; each voice of a body the press holds with the frames it sounds for
+// plays nothing, and one that never ends or is too slow to fall silent within the press's minute
+// plays nothing either, each holding its place in the pool; each voice of a body the press holds
+// with the frames it sounds for
 export const pressVoices = (request, rnd, held = new Map()) => drained(voicing(request, rnd, held));
 
 function* voicing({ sounds, bank, calls: stated, through }, rnd, held) {
@@ -288,7 +289,7 @@ function* voicing({ sounds, bank, calls: stated, through }, rnd, held) {
       if (v.pitch === 0) continue;
       const frames = life(v, held.get(v.file), lives);
       yield;
-      if (frames !== null && v.at * BLANK + frames > MINUTE * BLANK) continue;
+      if (frames === null || v.at * BLANK + frames > MINUTE * BLANK) continue;
       const { file, pitch, adsr1, adsr2, off, cut } = v;
       const start = v.at * BLANK;
       const { left, right } = plays[n].voices ? v : sounded(v, sounds.volume);
@@ -316,7 +317,7 @@ function* voicing({ sounds, bank, calls: stated, through }, rnd, held) {
 
 // how many frames a voice of a press sounds for, by its envelope, its body's end at its pitch or its
 // cut, the envelope run once for the voices alike in their body, pitch, words and key-off: undefined
-// for one whose body the press does not hold, and none for one that never ends, which its draw refuses
+// for one whose body the press does not hold, and none for one that never ends
 function life({ file, pitch, adsr1, adsr2, off, cut }, bytes, lives) {
   if (!bytes) return undefined;
   const key = `${file} ${pitch} ${adsr1} ${adsr2} ${off}`;

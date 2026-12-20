@@ -515,9 +515,8 @@ def voiced(game_key, bank, asked, calls):
     for play, voices in zip(plays, press(game_key, plays, bodies, held.around)):
         for file, pitch, left, right, adsr1, adsr2, reverb, start, off, cut, frames in voices:
             rowed = "row" in play or "lone" in play
-            if not pitch or frames is not None and start + frames > LONGEST:
+            if not pitch or frames is None or start + frames > LONGEST:
                 continue
-            holds(f"a voice of {file} a press plays in {bank} ends", frames is not None)
             out.append([file, pitch, adsr1, adsr2, off, frames, voice.gain(left) * over, voice.gain(right) * over,
                         reverb, *([start] if start else []), *([cut] if not rowed or cut is not None else [])])
     return out

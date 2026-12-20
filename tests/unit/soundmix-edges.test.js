@@ -186,6 +186,29 @@ test("soundmix: a press plays nothing of a voice keyed at a pitch of none, whose
   assert.deepEqual(pressVoices({ sounds, bank, calls: [row] }, () => 0).voices, []);
 });
 
+test("soundmix: a press plays nothing of a voice that never ends, of a body that goes round with no key-off to come, and plays it where its call holds it to one", () => {
+  const sounds = {
+    ...INDEXES.AO,
+    sounds: {
+      Made: { ...INDEXES.AO.sounds.HintFly, program: 0, note: 60, in: ["E1SNDFX"], silent: [] },
+    },
+  };
+  const bank = {
+    ...FILES.AO.E1SNDFX,
+    tones: [{ ...MADE.plain, file: "made/round.vb" }],
+    keys: { "0/60": [0] },
+  };
+  const held = new Map([["made/round.vb", madeBody(MADE.bodies.round)]]);
+  const row = { routine: "plain", effect: "Made", volume: 127, pitch: 0 };
+  const played = (call) => pressVoices({ sounds, bank, calls: [call] }, () => 0, held).voices;
+  assert.equal(
+    lasting(held.get("made/round.vb"), 0x1000, MADE.plain.adsr1, MADE.plain.adsr2, null),
+    null,
+  );
+  assert.deepEqual(played(row), []);
+  assert.equal(played({ ...row, hold: 30 }).length, 1);
+});
+
 test("soundmix: a press plays a voice that falls silent by the end of its minute, counted from the press's start, and leaves out one started a tick later", () => {
   const sounds = {
     ...INDEXES.AO,
