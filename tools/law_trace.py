@@ -114,7 +114,8 @@ VOLUMES = (
 MOVED = {"volume": 24, "low": -260, "high": 260}   # the pitches about the hum's own, every one but none
 ZERO = (("shifted", 24, 0), ("shifted", 24, None))                               # a tone, a volume and a pitch
 FAR = (24, (-32768, -6144, -6143, -6016, -6015, -4608, -4607, 1536, 12800, 32766, 65541))    # a volume, and pitches
-READS = (("E1SNDFX", "MLSNDFX", "D1SNDFX"), 24, -4607, 0x7FFF)                   # banks, a volume, the ends of pitches
+READS = (("E1SNDFX", "MLSNDFX", "D1SNDFX"), 24, -0x8000, 0x7FFF)                 # banks, a volume, the ends of pitches
+UNWORDED = -4632                                   # the highest pitch the hum reads no word of the index's at
 BELOW = {"tone": "below", "note": 0, "volume": 24, "to": 67 * 128}               # a tone keyed before the table
 AROUND = {-112: 0x1234, -16: 0x4321, 192: 0x2468, 207: 0x0F0F}                   # words about the table, by place
 READ_KEYED = ((0, 127, 0), (59, 120, 0), (60, 60, 0))                            # a note, a tone's centre and shift
@@ -235,10 +236,12 @@ class Hum:
         return held
 
     def read(self, name, volume, low, high):
-        """the digest of the hum's words in a bank at every pitch between two ends"""
+        """the digest of the hum's words in a bank at every pitch between two ends, a word of none
+        where the model refuses a pitch read off the table at a place the index carries no word of"""
         calls = voice_trace.calls(self.tables, WORD, name, [volume], range(low, high + 1))["calls"]
-        holds(f"the hum keys one voice at every pitch in {name}", all(len(got.get("voices", ())) == 1 for got in calls))
-        words = [got["voices"][0]["pitch"] for got in calls]
+        holds(f"the hum keys one voice at every pitch in {name}, or reads no word",
+              all(len(got["voices"]) == 1 if "voices" in got else OFF in got["refused"] for got in calls))
+        words = [got["voices"][0]["pitch"] if "voices" in got else 0 for got in calls]
         holds(f"each of the hum's words in {name} is of sixteen bits", all(0 <= word <= 0xFFFF for word in words))
         return spu.digest([s16(word) for word in words])
 
@@ -325,6 +328,8 @@ def hummed(hum):
             for name, volume, to in ZERO]
     holds("a pitch of zero and one of none part", len({word for *_, word in zero}) == len(zero))
     names, *ends = READS
+    holds("the hum reads no word at a pitch within the ends it is read between",
+          all(answered(OFF, hum.keyed, name, ends[0], UNWORDED) is None for name in names))
     volume, pitches = FAR
     below = hum.indexed([BELOW["tone"]], note=BELOW["note"])
     for to in (BELOW["to"], None):
@@ -361,7 +366,8 @@ def around(hum):
                        for note, centre, shift in READ_KEYED],
         "read_changed": [[note, fine, centre, shift, voice.repitch(note, fine, hum.bare(centre, shift)[1], AROUND)]
                          for note, fine, centre, shift in READ_CHANGED],
-        "unread": {**UNREAD, "around": {str(place): word for place, word in UNREAD["around"].items()}},
+        "unread": {**{part: UNREAD[part] for part in ("note", "centre", "shift")},
+                   "around": {str(place): word for place, word in UNREAD["around"].items()}},
         "carried": {**CARRIED, "sequenced": SEQUENCED, "word": words[0]}}
 
 

@@ -466,11 +466,12 @@ const keep = (sounds, tick, cell) => ({
 // a voice started on a bus from a tick, in a place of its own, at a time of the mixer's clock or
 // now, and held with what it is told by: to its body's end at its rate or, where its body goes
 // round, to the tick the gain it is played under ends at none, or without end; one to be let fall
-// is played as kept, as every one that goes round is. How many it started
+// is played as kept, as every one that goes round is, and one keyed at a pitch of none, which
+// stands on its body's first samples, is not started. How many it started
 function start(bus, kept, scene, voice, now, when, told, eased) {
   const buffer = scene.buffers.get(voice.file);
-  if (!buffer) return 0;
   const { rate, left, right, reverb: wet, adsr1, adsr2 } = voice;
+  if (!buffer || !rate) return 0;
   const loop = scene.loops?.get(voice.file);
   const rising = under(voice, loop ? Infinity : buffer.length / rate);
   const rings = rising?.curve.at(-1) === 0 ? rising.seconds * LOGIC_FPS : Infinity;

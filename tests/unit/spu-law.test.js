@@ -71,13 +71,11 @@ test("spu: the pitch table is the model's in either game, a sixteenth of a semit
 // [a note, a tone's centre and its shift, the pitch keyed, none where it reads before the table]
 test("spu: Oddysee's keyed pitch counts semitones from the tone's centre, kept in sixteen bits, or reads before the table", () => {
   for (const [note, centre, shift, word] of RUNS.pitches)
-    if (word === null) assert.throws(() => pitch("AO", note, tone(centre, shift)), /off its table/);
-    else
-      assert.equal(
-        pitch("AO", note, tone(centre, shift)),
-        word,
-        `${note} of ${centre} and ${shift}`,
-      );
+    assert.equal(
+      pitch("AO", note, tone(centre, shift)),
+      word ?? 0,
+      `${note} of ${centre} and ${shift}`,
+    );
 });
 
 // [a note, a tone's centre and its shift, the pitch Exoddus keys, the pitch Oddysee keys]
@@ -85,23 +83,18 @@ test("spu: Exoddus's keyed pitch reads the note, the centre and the shift signed
   for (const [note, centre, shift, ...words] of RUNS.apart)
     ["AE", "AO"].forEach((game, at) => {
       const [word, said] = [words[at], `${game}: ${note} of ${centre} and ${shift}`];
-      if (word === null)
-        assert.throws(() => pitch(game, note, tone(centre, shift)), /off its table/, said);
-      else assert.equal(pitch(game, note, tone(centre, shift)), word, said);
+      assert.equal(pitch(game, note, tone(centre, shift)), word ?? 0, said);
     });
 });
 
 // [a note, the 128ths above it, a tone's centre and its shift, the pitch a voice is changed to]
 test("spu: a changed pitch counts 128ths with the tone's shift, sixteen sixteenths carrying, or reads off the table", () => {
   for (const [note, fine, centre, shift, word] of RUNS.repitched)
-    if (word === null)
-      assert.throws(() => repitch(note, fine, tone(centre, shift)), /off its table/);
-    else
-      assert.equal(
-        repitch(note, fine, tone(centre, shift)),
-        word,
-        `${note} and ${fine} of ${centre} and ${shift}`,
-      );
+    assert.equal(
+      repitch(note, fine, tone(centre, shift)),
+      word ?? 0,
+      `${note} and ${fine} of ${centre} and ${shift}`,
+    );
 });
 
 // [a pitch a player is handed, its semitones, the 128ths above them]
@@ -329,16 +322,14 @@ test("spu: a pitch of zero changes a voice like any other, where none leaves it 
     );
 });
 
-// [a volume, a pitch, the word keyed, none where it reads off the table]
+// [a volume, a pitch, the word keyed]
 test("spu: a pitch far from the row's own reads off the table, cuts to nothing or wraps", () => {
   for (const [volume, to, word] of RUNS.far)
-    if (word === null)
-      assert.throws(() => keyed(AO, "HintFly", E1, volume, to), /off its table/, `${to}`);
-    else assert.equal(keyed(AO, "HintFly", E1, volume, to)[0].pitch, word, `${to}`);
+    assert.equal(keyed(AO, "HintFly", E1, volume, to)[0].pitch, word, `${to}`);
 });
 
 // [a bank, a volume, the two ends of the pitches, the digest of the words keyed]
-test("spu: the hum's tone reads its table at every pitch from -4607 up, and its words are the model's", () => {
+test("spu: the hum's tone reads its table at every pitch of sixteen bits, and its words are the model's, none where the model reads no word", () => {
   for (const [bank, volume, low, high, sha] of RUNS.reads) {
     const words = [];
     for (let to = low; to <= high; to++) {
@@ -350,22 +341,22 @@ test("spu: the hum's tone reads its table at every pitch from -4607 up, and its 
   }
 });
 
-test("spu: a voice is keyed at its tone's pitch before it is changed, so a tone that reads off the table is refused", () => {
+test("spu: a tone that reads off the table is keyed at none where the index carries no word, and at the pitch it is changed to", () => {
   const { tone: name, note, volume, to, changed } = RUNS.below;
   const below = toned(name);
   const row = { ...ROW, note };
   const bank = filed(row, [below]);
   const [semitones, fine, word] = changed;
   assert.equal(repitch(semitones, fine, below), word);
-  assert.throws(() => keyed(made("AO", row), "Row", bank, volume, to), /off its table/);
-  assert.throws(() => keyed(made("AO", row), "Row", bank, volume), /off its table/);
+  assert.equal(keyed(made("AO", row), "Row", bank, volume, to)[0].pitch, word);
+  assert.equal(keyed(made("AO", row), "Row", bank, volume)[0].pitch, 0);
 });
 
 // the words an index carries of the executable's around its pitch table, by place
 const AROUND = RUNS.around;
 
 // [a note, a tone's centre and shift, the pitch keyed], and the same with the 128ths above the note
-test("spu: a pitch read off the table is the word the index carries at its place, raised to its octave as a half of the table is, and refused where it carries none", () => {
+test("spu: a pitch read off the table is the word the index carries at its place, raised to its octave as a half of the table is, and none where it carries none", () => {
   for (const [note, centre, shift, word] of RUNS.read_keyed)
     assert.equal(
       pitch("AO", note, tone(centre, shift), AROUND),
@@ -379,10 +370,7 @@ test("spu: a pitch read off the table is the word the index carries at its place
       `${note} and ${fine} of ${centre} and ${shift}`,
     );
   const unread = RUNS.unread;
-  assert.throws(
-    () => pitch("AO", unread.note, tone(unread.centre, unread.shift), unread.around),
-    new RegExp(unread.refused),
-  );
+  assert.equal(pitch("AO", unread.note, tone(unread.centre, unread.shift), unread.around), 0);
   const { tone: name, note, volume, sequenced, word } = RUNS.carried;
   const low = { ...ROW, note };
   const held = filed(low, [toned(name)]);
@@ -395,7 +383,7 @@ test("spu: a pitch read off the table is the word the index carries at its place
   );
   const asking = { program: low.program, note, ...sequenced };
   assert.equal(keyedNote(carried, held, asking)[0].pitch, word);
-  assert.throws(() => keyedNote(made("AO", low), held, asking), /off its table/);
+  assert.equal(keyedNote(made("AO", low), held, asking)[0].pitch, 0);
 });
 
 // [what is altered of the voice, a main volume or none for the index's, its grid, the rate, the two gains]

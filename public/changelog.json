@@ -4,6 +4,13 @@
    "date": "2026-12-20",
    "tag": "fixed",
    "tiny": true,
+   "title": "A Mudokon's lowest voices play as in the games",
+   "detail": "A Mudokon edited to a voice pitch under about -3,600, some 28 semitones below its line's own, made the map's sound fail. At such a pitch the games read a number out of the memory beside their table of pitches, and the map did not carry those numbers. It now carries them off the discs, so such a Mudokon speaks as low and as slowly as the games have it. At a few of those places the number the games hold brings the pitch down to nothing, a voice that stands still, and the map plays none there. No level sets a voice pitch that low."
+  },
+  {
+   "date": "2026-12-20",
+   "tag": "fixed",
+   "tiny": true,
    "title": "A card reads the voice pitch that means none",
    "detail": "One value of a Mudokon's voice pitch is the games' word for no pitch at all, and they then speak the line at its own. No level uses it, so a Mudokon's card took it as a pitch like any other. A Mudokon edited to it now speaks as the games have it on its card, as it already did on the map."
   },

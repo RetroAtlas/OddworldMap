@@ -3776,12 +3776,12 @@
   ["shifted", 24, null, 4323]
  ],
  "far": [
-  [24, -32768, null],
-  [24, -6144, null],
+  [24, -32768, 0],
+  [24, -6144, 126],
   [24, -6143, 64],
   [24, -6016, 67],
-  [24, -6015, null],
-  [24, -4608, null],
+  [24, -6015, 25],
+  [24, -4608, 252],
   [24, -4607, 128],
   [24, 1536, 2048],
   [24, 12800, 2560],
@@ -3789,9 +3789,9 @@
   [24, 65541, 1024]
  ],
  "reads": [
-  ["E1SNDFX", 24, -4607, 32767, "f2ebe161d4b0ab78cdabdcc2e0fa9bad113a06d4"],
-  ["MLSNDFX", 24, -4607, 32767, "f2ebe161d4b0ab78cdabdcc2e0fa9bad113a06d4"],
-  ["D1SNDFX", 24, -4607, 32767, "f2ebe161d4b0ab78cdabdcc2e0fa9bad113a06d4"]
+  ["E1SNDFX", 24, -32768, 32767, "45a89c7e44b1634ef02597a89e596363b28ef588"],
+  ["MLSNDFX", 24, -32768, 32767, "45a89c7e44b1634ef02597a89e596363b28ef588"],
+  ["D1SNDFX", 24, -32768, 32767, "45a89c7e44b1634ef02597a89e596363b28ef588"]
  ],
  "below": {"tone": "below", "note": 0, "volume": 24, "to": 8576, "changed": [67, 0, 128]},
  "around": {"-112": 4660, "-16": 17185, "192": 9320, "207": 3855},
@@ -3805,7 +3805,7 @@
   [70, 127, 60, 255, 3855],
   [0, 0, 61, 0, 537]
  ],
- "unread": {"note": 0, "centre": 127, "shift": 0, "around": {"-111": 1}, "refused": "a pitch read -112 halves"},
+ "unread": {"note": 0, "centre": 127, "shift": 0, "around": {"-111": 1}},
  "carried": {"tone": "below", "note": 0, "volume": 24, "sequenced": {"velocity": 100, "pan": 64, "channel": 127, "left": 127, "right": 127}, "word": 4},
  "grid": 4,
  "played": {"volume": 22, "to": -122, "pitch": 966, "side": 491, "unchanged": 1.0},

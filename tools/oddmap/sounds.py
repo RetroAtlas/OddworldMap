@@ -23,7 +23,7 @@ import math
 import re
 import struct
 
-from oddmap import objects, published, records, reverbcode, sequencer, sound, soundcode, spu, voice, voicecode
+from oddmap import objects, published, r3000, records, reverbcode, sequencer, sound, soundcode, spu, voice, voicecode
 from oddmap.exe import Image, executable, one, stored
 from oddmap.fixed import s16
 from oddmap.paths import HERE, SITE
@@ -42,6 +42,7 @@ OPENED = "MONK"                     # the bank a level's loader opens first and 
 ONE = 0.85                          # the least two bodies' samples correlate at to be one recording
 SPREAD = 4                          # the samples summed into one where two bodies are compared
 LAG = 75                            # the sums one body may be shifted against another by
+BEGUN = 256                         # the instructions from its entry within which a program's start calls first
 LAPS = 2                            # the laps a sequence is played over for its notes, a lap's programs standing past it
 
 Read = collections.namedtuple("Read", "tables banks levels volume preset sequences chunks around opened",
@@ -202,16 +203,37 @@ def bank_file(game, name, text):
     return f"{game['sounds_dir']}/banks/{name}.{hashlib.sha1(text.encode()).hexdigest()[:NAMED]}.json"
 
 
-class Reading(dict):
-    """the words an executable holds about its pitch table by place, with
-    every place a pitch has read off the table"""
-    def __init__(self, words=()):
-        super().__init__(words)
-        self.read = set()
+class Called(Exception):
+    """the program's start reaching its first call"""
 
-    def __getitem__(self, place):
-        self.read.add(place)
-        return super().__getitem__(place)
+
+def started(exe):
+    """(the machine, its entry, its first call's address) of an executable
+    whose start has run in the interpreter from its entry to its first
+    call, which works out words of the program's own before anything else
+    runs, the heap's base and size among them; none for code with no
+    header, for a start that calls nothing within its first instructions
+    and for one that does not reach its call"""
+    if not exe.head:
+        return None
+    entry = struct.unpack_from("<I", exe.data, 16)[0]
+    call = next((at for at in range(entry, entry + 4 * BEGUN, 4) if exe.holds(at) and exe.word(at) >> 26 == 3), None)
+    if call is None:
+        return None
+
+    def reached(machine):
+        raise Called
+
+    machine = r3000.Machine()
+    machine.load(exe.load, exe.data[exe.head:])
+    machine.stores, machine.stubs = set(), {call & 0xF0000000 | (exe.word(call) & 0x3FFFFFF) << 2: reached}
+    try:
+        machine.call(entry)
+    except Called:
+        return machine, entry, call
+    except r3000.Fault:
+        pass
+    return None
 
 
 def neighbours(exe, table):
@@ -219,14 +241,24 @@ def neighbours(exe, table):
     address, by the place a pitch read off either end of the table reads,
     each where no store its code makes by name writes it, or where each
     that does writes the half-word it holds there; a place the library
-    writes a word of its own at as the game runs is left out"""
+    writes a word of its own at as the game runs is left out, but one that
+    the program's start alone writes, before its first call, which holds
+    the half-word the start leaves there"""
     places = (*range(-voice.BEFORE, 0), *range(len(voice.PITCHES), len(voice.PITCHES) + voice.AFTER))
     held = {place: struct.unpack_from("<H", exe.data, exe.offset(table + 2 * place))[0] for place in places}
     low, high = table - 2 * voice.BEFORE, table + 2 * (len(voice.PITCHES) + voice.AFTER)
-    for _, addr, width, value in stored(exe, low, high):
+    written = collections.defaultdict(set)
+    for site, addr, width, value in stored(exe, low, high):
         for at in range(max(addr, low), min(addr + width, high)):
+            written[(at - table) // 2].add((site, addr))
             if value is None or (value >> 8 * (at - addr) & 0xFF) != exe.data[exe.offset(at)]:
                 held.pop((at - table) // 2, None)
+    begun = started(exe) if set(written) - set(held) else None
+    if begun:
+        machine, entry, call = begun
+        for place in sorted(set(written) - set(held)):
+            if all(entry <= site < call and addr in machine.stores for site, addr in written[place]):
+                held[place] = machine.r16(table + 2 * place)
     return held
 
 
@@ -236,7 +268,8 @@ def handed(pitch):
     the low end as above it, the values a byte picks among, a record's
     field's default, a roll from a pitch its object is made with, itself a
     roll, up to so much above it, or a roll stepped, or none, less a record's
-    field's default, none for a call that hands none"""
+    field's default, none for a call that hands none. A record's field may
+    hold any pitch, and the emit reads its default alone"""
     if pitch is None:
         return []
     if isinstance(pitch, int):
@@ -266,12 +299,12 @@ def keyed(game_key, row, bank, around=(), pitches=()):
     the most; a pitch that reads off the pitch table where the words around
     it given hold none, at the row's note or anywhere its roll or a pitch
     its calls hand its player lands, a roll's span of 256 or more reaching
-    as far under its low end as above it;
-    and a body that is no whole blocks or that the
-    SPU's model refuses. Where a game's build reads a tone's priority, its
-    centre and its shift signed, one of them past the most is refused too,
-    so that no reading of a byte signed matters. What the model of the
-    voice refuses is refused with it."""
+    as far under its low end as above it, which leaves such a place to the
+    pitch a record's field holds alone; and a body that is no whole blocks
+    or that the SPU's model refuses. Where a game's build reads a tone's
+    priority, its centre and its shift signed, one of them past the most is
+    refused too, so that no reading of a byte signed matters. What the
+    model of the voice refuses is refused with it."""
     low, high = sorted((row.pitch_min, row.pitch_max))
     lowest = low - (high - low) if high - low >= WIDE else low
     signed = voice.build(game_key).signed
@@ -502,17 +535,17 @@ def index(game_key, game, effects, banks, levels, volume, preset, data, calls, s
     its bytes}).
 
     The index holds the game it is of, by its key, which is whose law voices
-    it; the game's main volume; the preset its reverb is set to; the words of
-    the executable's around its pitch table that a tone it carries reads off
-    the table, by their places, where one does; its levels as
-    they are read; each bank's file by the bank; each sound by its id, its row,
-    or a sequence's file and the volume the table of sequences gives it, with
-    the banks under which a record that makes it stands split into those whose
-    file keys it and those it is silent in, and the banks whose file keys it
-    grouped by the recordings they hold, or a note's bank, the one a level's
-    loader opens first, its program and its note, keyed in that bank's file
-    or silent there whatever bank its records stand under; and the paths whose
-    factories build none of a type that asks.
+    it; the game's main volume; the preset its reverb is set to; the words
+    given of the executable's around its pitch table, by their places, which
+    a pitch read off the table reads; its levels as they are read; each bank's
+    file by the bank; each sound by its id, its row, or a sequence's file and
+    the volume the table of sequences gives it, with the banks under which a
+    record that makes it stands split into those whose file keys it and those
+    it is silent in, and the banks whose file keys it grouped by the
+    recordings they hold, or a note's bank, the one a level's loader opens
+    first, its program and its note, keyed in that bank's file or silent there
+    whatever bank its records stand under; and the paths whose factories build
+    none of a type that asks.
     A bank's file holds each tone a carried row, a note or a sequence's note
     keys there once, its bank's whole record with its body's file and whether
     that body goes round, and by each row's or note's program and note the
@@ -536,7 +569,7 @@ def index(game_key, game, effects, banks, levels, volume, preset, data, calls, s
         held = reverb(preset)
     except ValueError as refused:
         raise SystemExit(f"sound: the reverb's preset: {refused}") from None
-    reading = Reading(around or {})
+    around = dict(around or {})
     doc = {"format": FORMAT, "game": game_key, "volume": volume, "reverb": held, "levels": levels, "banks": {},
            "sounds": {}}
     stood, placed, sequences, lone = stood or {}, set().union(*standing(data, levels).values()), sequences or {}, \
@@ -568,7 +601,7 @@ def index(game_key, game, effects, banks, levels, volume, preset, data, calls, s
                    for pitch in handed(call.get("pitch"))}
         for name in asked(data, levels, calls, asks, stood):
             try:
-                toned = keyed(game_key, row, banks[name], reading, pitches)
+                toned = keyed(game_key, row, banks[name], around, pitches)
             except ValueError as refused:
                 raise SystemExit(f"sound: {word} in {name}: {refused}") from None
             held["in" if toned else "silent"].append(name)
@@ -595,7 +628,7 @@ def index(game_key, game, effects, banks, levels, volume, preset, data, calls, s
                 body = own
                 try:
                     notes = noted(game_key, own) if notes is None else notes
-                    toned = [keyed(game_key, sound.Effect(sid, 0, program, note, 0, 0, 0), banks[name], reading)
+                    toned = [keyed(game_key, sound.Effect(sid, 0, program, note, 0, 0, 0), banks[name], around)
                              for program, note in notes]
                 except ValueError as refused:
                     raise SystemExit(f"sound: {sid} in {name}: {refused}") from None
@@ -616,7 +649,7 @@ def index(game_key, game, effects, banks, levels, volume, preset, data, calls, s
         pitches = {pitch for _kind, entry in asks for call in entry.get("calls", []) if sid in effects_of(call)
                    for pitch in handed(call.get("pitch"))}
         try:
-            toned = keyed(game_key, row, opened, reading, pitches)
+            toned = keyed(game_key, row, opened, around, pitches)
         except ValueError as refused:
             raise SystemExit(f"sound: {sid} in {OPENED}: {refused}") from None
         carried(OPENED, row.program, row.note, toned)
@@ -624,9 +657,9 @@ def index(game_key, game, effects, banks, levels, volume, preset, data, calls, s
                               "in": [OPENED] if toned else [], "silent": [] if toned else [OPENED],
                               "recordings": recordings([(OPENED, toned)] if toned else [])}
     doc["sounds"] = dict(sorted(doc["sounds"].items()))
-    if reading.read:
+    if around:
         doc = {**{key: doc[key] for key in ("format", "game", "volume", "reverb")},
-               "around": {str(place): reading[place] for place in sorted(reading.read)},
+               "around": {str(place): around[place] for place in sorted(around)},
                **{key: value for key, value in doc.items() if key not in ("format", "game", "volume", "reverb")}}
     texts = {}
     for name in sorted(keys):

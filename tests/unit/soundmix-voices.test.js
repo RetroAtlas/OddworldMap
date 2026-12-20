@@ -7,6 +7,7 @@ import {
   quietPass,
   rise,
   sustained,
+  voices,
 } from "../../public/js/chrome/soundmix.js";
 import { resetScene } from "../../public/js/engine/motion.js";
 import { BRAINS, keep, play, stop } from "../../public/js/engine/patrolkit.js";
@@ -20,8 +21,10 @@ import {
   OF_AE,
   OF_AO,
   RUNS,
+  SOUNDS,
   STOOD,
   asker,
+  filed,
   laid,
   mixer,
   passAt,
@@ -51,6 +54,26 @@ test("soundmix: a tone whose body's buffer is not in is given no place", () => {
   assert.equal(passAt(mix, memo, 1, "PAIR", [record]).started, 4);
   assert.equal(passAt(mix, memo, 2, "UNLOADED", [record]).started, 1);
   assert.equal(laid(mix), "+0 +1 +2 +3 +4");
+});
+
+test("soundmix: a tone keyed at a pitch of none, as one that reads off the pitch table where the index carries no word is, is given no place", () => {
+  const mix = mixer(),
+    memo = newMemo(),
+    record = asker({ 1: 1 });
+  // a centre a semitone over five octaves above the hum's note reads before the table
+  const { note } = SOUNDS.sounds.HintFly;
+  const hum = { ...HUM, file: "long" };
+  const still = filed(SOUNDS.sounds.HintFly, [{ ...hum, centre: note + 61 }, hum]);
+  const bare = { ...OF_AO, around: {} };
+  assert.deepEqual(
+    voices([{ record, effect: "HintFly", volume: 24, pitch: null }], bare, still).map(
+      (v) => v.rate > 0,
+    ),
+    [false, true],
+  );
+  assert.equal(passAt(mix, memo, 1, still, [record], bare).started, 1);
+  assert.equal(laid(mix), "+0");
+  assert.equal(memo.kept.held.size, 1);
 });
 
 test("soundmix: a record cut has its voices cut by their places, and a voice that has played out, its body over at its rate two blanks a tick, is cut no more and held no longer", () => {

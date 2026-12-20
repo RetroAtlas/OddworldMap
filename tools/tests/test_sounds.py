@@ -160,31 +160,38 @@ class Around(unittest.TestCase):
         edge = toned(BANK, 5, centre=125)
         with self.assertRaisesRegex(ValueError, "a pitch read -80 halves off its table"):
             sounds.keyed("AO", ONCE, edge, {-79: 7})
-        reading = sounds.Reading({-80: 0x1234, -79: 7})
-        self.assertEqual(len(sounds.keyed("AO", ONCE, edge, reading)), 1)
-        self.assertEqual(reading.read, {-80})
+        self.assertEqual(len(sounds.keyed("AO", ONCE, edge, {-80: 0x1234, -79: 7})), 1)
 
-    def test_the_index_carries_by_place_the_words_its_tones_read_off_the_table_and_none_where_none_reads(self):
+    def test_the_index_carries_by_place_every_word_given_about_the_table_whatever_its_tones_read(self):
         made = Index.MAP
 
         def written(effects, banks, around):
             return sounds.index("AO", GAME, effects, banks, Index.LEVELS, 100, PRESET, made, census(made), None, None,
                                 None, around)[0]
-        self.assertNotIn("around", written(Index.EFFECTS, {"LOUD": BANK, "MUTE": BARE}, {-80: 0x1234}))
-        off = written({"Once": (ONCE, mapped("Lamp"))}, {"LOUD": toned(BANK, 5, centre=125), "MUTE": BARE},
-                      {-80: 0x1234, -79: 7})
-        self.assertEqual((off["around"], list(off)[:5]), ({"-80": 0x1234}, ["format", "game", "volume", "reverb",
-                                                                           "around"]))
+        for none in (None, {}):
+            self.assertNotIn("around", written(Index.EFFECTS, {"LOUD": BANK, "MUTE": BARE}, none))
+        words = {192: 5, -79: 7, -80: 0x1234}
+        for effects, banks in ((Index.EFFECTS, {"LOUD": BANK, "MUTE": BARE}),
+                               ({"Once": (ONCE, mapped("Lamp"))}, {"LOUD": toned(BANK, 5, centre=125), "MUTE": BARE})):
+            off = written(effects, banks, words)
+            self.assertEqual((list(off["around"].items()), list(off)[:5]),
+                             ([("-80", 0x1234), ("-79", 7), ("192", 5)], ["format", "game", "volume", "reverb",
+                                                                          "around"]))
 
-    def test_a_pitch_a_call_hands_its_player_is_read_off_the_table_where_it_lands_and_the_index_carries_its_word(self):
+    def test_a_pitch_a_call_hands_its_player_is_read_off_the_table_where_it_lands_and_refused_at_no_word(self):
         made, edge = Index.MAP, toned(BANK, 5, centre=120)
         call = {"call": "f@8", "routine": "pitched", "effect": "Once", "volume": 127, "pitch": -300}
+        fielded = {**call, "pitch": {"field": "x", "else": 0}}
 
-        def written(asks):
+        def written(asks, around):
             return sounds.index("AO", GAME, {"Once": (ONCE, asks)}, {"LOUD": edge, "MUTE": BARE}, Index.LEVELS, 100,
-                                PRESET, made, census(made), None, None, None, {-38: 0x1234})[0]
-        self.assertNotIn("around", written(mapped("Lamp")))
-        self.assertEqual(written([("Lamp", {"map": True, "calls": [call]})])["around"], {"-38": 0x1234})
+                                PRESET, made, census(made), None, None, None, around)[0]
+        for asks in (mapped("Lamp"), [("Lamp", {"map": True, "calls": [fielded]})]):
+            self.assertEqual(written(asks, {})["sounds"]["Once"]["in"], ["LOUD"], "its default alone is read")
+        self.assertEqual(written([("Lamp", {"map": True, "calls": [call]})], {-38: 0x1234})["around"], {"-38": 0x1234})
+        with self.assertRaises(SystemExit) as caught:
+            written([("Lamp", {"map": True, "calls": [call]})], {-39: 0x1234})
+        self.assertIn("sound: Once in LOUD: a pitch read -38 halves off its table", str(caught.exception))
         with self.assertRaisesRegex(ValueError, "a pitch read -38 halves off its table"):
             sounds.keyed("AO", ONCE, edge, {}, [-300])
         self.assertEqual([[*sounds.handed(pitch)] for pitch in (None, 5, [3, -2], {"of": [1, 2]}, {"field": "x", "else": 9})],
@@ -241,6 +248,30 @@ class Around(unittest.TestCase):
         exe = Image(struct.pack(f"<{count}H{len(code)}I", *[0] * count, *code), start)
         every = {*range(-voice.BEFORE, 0), *range(len(voice.PITCHES), len(voice.PITCHES) + voice.AFTER)}
         self.assertEqual(every - set(sounds.neighbours(exe, table)), {-6, -5, -20, -30})
+
+    def test_a_place_the_program_s_start_alone_writes_before_its_first_call_holds_what_the_start_leaves_there(self):
+        load, count = 0x80010000, voice.BEFORE + len(voice.PITCHES) + voice.AFTER
+        table = load + 0x100 + 2 * voice.BEFORE
+        hi = (table + 0x8000) >> 16
+
+        def store(register, place):
+            return 41 << 26 | 1 << 21 | register << 16 | (table + 2 * place - (hi << 16)) & 0xFFFF
+        # the start sets a number, stores it at two places and calls a routine, which stores at one of them and a third
+        routine = load + 4 * 8
+        code = [15 << 26 | 1 << 16 | hi, 13 << 26 | 2 << 16 | 0x1234, store(2, -6), store(2, -20),
+                3 << 26 | (routine & 0x0FFFFFFF) >> 2, 0, 0, 0,
+                15 << 26 | 1 << 16 | hi, store(3, -10), store(3, -20), 31 << 21 | 8, 0]
+        header = bytearray(0x800)
+        struct.pack_into("<I", header, 16, load)
+        struct.pack_into("<I", header, 0x18, load)
+        body = struct.pack(f"<{len(code)}I", *code).ljust(0x100, b"\0") + bytes(2 * count)
+        every = {*range(-voice.BEFORE, 0), *range(len(voice.PITCHES), len(voice.PITCHES) + voice.AFTER)}
+        words = sounds.neighbours(Image(bytes(header) + body), table)
+        self.assertEqual((every - set(words), words[-6], words[-7]), ({-10, -20}, 0x1234, 0))
+        self.assertEqual(every - set(sounds.neighbours(Image(body, load), table)), {-6, -10, -20}, "with no entry")
+        struct.pack_into("<I", header, 16, load + 4 * 8)
+        self.assertEqual(every - set(sounds.neighbours(Image(bytes(header) + body), table)), {-6, -10, -20},
+                         "a start that calls nothing")
 
 
 class Carried(unittest.TestCase):
@@ -616,9 +647,13 @@ class Index(unittest.TestCase):
         self.assertEqual(noted(hum, ["Bell"], calls=census(self.MAP, never={("CC", 1, "Bell")}))[0]["unbuilt"],
                          {"Bell": {"CC": [1]}})
         call = {"call": "f@8", "routine": "note", "effect": "note/hum", "volume": 90, "pitch": -300}
-        doc = noted(ONCE._replace(name="note/hum", volume=0), [], toned(BANK, 5, centre=120), around={-38: 0x1234},
-                    asks=[("Lamp", {"map": True, "calls": [call]})])[0]
-        self.assertEqual(doc["around"], {"-38": 0x1234}, "a pitch its call hands read off the table where it lands")
+        low = ONCE._replace(name="note/hum", volume=0), [], toned(BANK, 5, centre=120)
+        doc = noted(*low, around={-38: 0x1234}, asks=[("Lamp", {"map": True, "calls": [call]})])[0]
+        self.assertEqual(doc["sounds"]["note/hum"]["in"], ["MONK"])
+        with self.assertRaises(SystemExit) as caught:
+            noted(*low, around={-39: 0x1234}, asks=[("Lamp", {"map": True, "calls": [call]})])
+        self.assertIn("note/hum in MONK: a pitch read -38 halves off its table", str(caught.exception),
+                      "a pitch its call hands read off the table where it lands")
         for row, kinds, opened, said in ((hum, ["Moth"], BANK, "note/hum is asked for under no bank"),
                                          (hum, ["Ghost"], BANK, "Ghost is to ask for note/hum, and the map's data "
                                                                 "places none"),

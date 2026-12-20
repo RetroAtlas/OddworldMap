@@ -50,12 +50,11 @@ export function balance(left, right) {
   return [right, 127 - Math.floor((left * 64) / right)];
 }
 
-// off the table the console reads what its executable holds there, as an index carries it by place
+// off the table the console reads what its executable holds there, as an index carries it by place,
+// and none where the index carries none
 function half(place, around) {
   if (place >= 0 && place < PITCHES.length) return PITCHES[place];
-  const word = around?.[place];
-  if (word === undefined) throw new Error(`a pitch read ${place} halves off its table`);
-  return word;
+  return around?.[place] ?? 0;
 }
 
 const whole = (steps) => Math.trunc(steps / 12);
@@ -152,10 +151,12 @@ function voiced({ game, around }, row, bank, [loud, pan], to) {
   const [semitones, fine] = to === null ? [0, 0] : bend(s16(to));
   return tones(row, bank).map((tone) => {
     const [left, right] = sides(game, loud, pan, tone);
-    const struck = pitch(game, row.note, tone, around);
     return {
       file: tone.file,
-      pitch: to === null ? struck : repitch(row.note + semitones, fine, tone, around),
+      pitch:
+        to === null
+          ? pitch(game, row.note, tone, around)
+          : repitch(row.note + semitones, fine, tone, around),
       left,
       right,
       adsr1: tone.adsr1,

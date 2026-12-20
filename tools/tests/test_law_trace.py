@@ -86,8 +86,11 @@ class Trace(unittest.TestCase):
         words = [self.hum.keyed(law_trace.BANK, 24, to)["pitch"] for to in range(-9, 10)]
         self.assertGreater(len(set(words)), 1)
         self.assertEqual(self.hum.read(law_trace.BANK, 24, -9, 9), spu.digest(words))
-        with self.assertRaisesRegex(ValueError, "the model does not hold that the hum keys one voice at every pitch"):
-            self.hum.read(law_trace.BANK, 24, -4608, -4607)
+        low = law_trace.UNWORDED
+        self.assertIsNone(law_trace.answered(law_trace.OFF, self.hum.keyed, law_trace.BANK, 24, low))
+        self.assertIsNotNone(law_trace.answered(law_trace.OFF, self.hum.keyed, law_trace.BANK, 24, low + 1))
+        self.assertEqual(self.hum.read(law_trace.BANK, 24, low, low + 1),
+                         spu.digest([0, self.hum.keyed(law_trace.BANK, 24, low + 1)["pitch"]]))
 
     def test_the_runs_the_port_is_held_to_are_the_file_committed(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
