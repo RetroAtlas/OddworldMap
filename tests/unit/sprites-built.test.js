@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { resolveSounds } from "../../public/js/engine/motion.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
 import { data, sheets } from "./spriterecords.js";
 
@@ -73,4 +74,43 @@ test("built: a drill starts on at any word of its start state but none, as its c
     return spriteDraws(data.AE, lvl, path, t, sheets.AE)[0].cycle.p.startOn;
   };
   assert.deepEqual([0, 1, 2, -1].map(starts), [false, true, true, true]);
+});
+
+test("built: a meat saw and a drill are drawn on the screen of the camera that builds them, wherever a rise or a stroke carries their point, and are handed that camera's window, so a saw whose rise tops out on the screen above sounds nothing there or on its own", () => {
+  const { worldW, worldH, winX, winY, visW, visH } = data.AO.geometry;
+  const farms = data.AO.levels.find((l) => l.short === "R1");
+  const path = structuredClone(farms.paths.find((p) => p.id === 20));
+  const saw = path.tlvs.find((o) => o.name === "MeatSaw");
+  const left = Math.floor(saw.x1 / worldW) * worldW + winX;
+  const top = Math.floor(saw.y1 / worldH) * worldH + winY;
+  const win = [left, top, left + visW, top + visH];
+  const sawn = (max_rise_time) => {
+    saw.fields.max_rise_time = max_rise_time;
+    return spriteDraws(data.AO, farms, path, saw, sheets.AO);
+  };
+  const asks = ([blade]) => {
+    let n = 0;
+    for (let T = 1; T <= 30; T++) n += resolveSounds(blade, sheets.AO, T)?.shots.length ?? 0;
+    return n > 0;
+  };
+  const within = saw.y1 - top;
+  for (const [rise, heard] of [
+    [within, true],
+    [within + 1, false],
+  ]) {
+    const recs = sawn(rise);
+    assert.deepEqual(
+      recs.map((r) => [r.anim, r.camAt]),
+      ["MeatSaw_Idle", "MeatSawMotor"].map((anim) => [anim, { x: saw.x1, y: saw.y1 }]),
+    );
+    assert.deepEqual([recs[0].y, recs[0].cycle.p.win, asks(recs)], [saw.y1 - rise, win, heard]);
+  }
+  const mines = data.AE.levels.find((l) => l.short === "MI");
+  const shaft = mines.paths.find((p) => p.id === 4);
+  const drill = shaft.tlvs.find((o) => o.name === "Drill");
+  const [bit] = spriteDraws(data.AE, mines, shaft, drill, sheets.AE);
+  const at = { x: Math.floor((drill.x1 + drill.x2) / 2), y: Math.floor((drill.y1 + drill.y2) / 2) };
+  const g = data.AE.geometry;
+  const [x, y] = [Math.floor(at.x / g.worldW) * g.worldW, Math.floor(at.y / g.worldH) * g.worldH];
+  assert.deepEqual([bit.camAt, bit.cycle.p.win], [at, [x, y, x + g.visW, y + g.visH]]);
 });

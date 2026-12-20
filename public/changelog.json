@@ -1,6 +1,13 @@
 {
  "entries": [
   {
+   "date": "2026-12-20",
+   "tag": "fixed",
+   "tiny": true,
+   "title": "A saw or a drill stays on its own screen",
+   "detail": "The games build a meat saw and a drill on one screen and show them there alone. The map drew one on whatever screen its moving point lay in, and sounded it there, so a saw or a drill an edit sends across a screen's edge showed up next door. Each now stays on the screen that builds it, and is heard only while its point is on that screen. No level's saw or drill crosses an edge."
+  },
+  {
    "date": "2026-12-19",
    "tag": "improved",
    "title": "The map sounds in edit mode",

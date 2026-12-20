@@ -202,8 +202,8 @@ both("ElectricWall", (c) => {
   ];
 });
 
-// the camera that builds an object and that camera's window, the screen its calls by the camera
-// are its own screen's from
+// the camera that builds an object, on whose screen alone it is drawn, and that camera's window,
+// the screen its calls by the camera are its own screen's from
 function builtBy(c) {
   const cam = filedAt(c.t, c.game);
   const left = Math.floor(cam.x / c.geo.worldW) * c.geo.worldW + c.geo.winX;
@@ -216,6 +216,7 @@ rule("AO", "MeatSaw", (c) => {
   const x = t.x1 + 8;
   const rise = f.max_rise_time || 0;
   const layer = c.half ? 5 : 24;
+  const { cam, win } = builtBy(c);
   const p = {
     type: f.type,
     start: f.start_state,
@@ -228,19 +229,21 @@ rule("AO", "MeatSaw", (c) => {
     autoMax: f.automatic_max_time_off,
     initial: f.initial_position === 1,
     switchId: f.switch_id,
-    win: builtBy(c).win,
+    win,
   };
   return [
     draw(c, "MeatSaw_Idle", x, t.y1 - rise, {
       layer,
       cycle: brain(c, "meatsaw", false, p),
       yOff: 0,
+      camAt: cam,
     }),
     draw(c, "MeatSawMotor", x, t.y1, {
       layer,
       semi: true,
       yOff: 0,
       apart: true, // the motor stays where it is while its blade strokes
+      camAt: cam,
     }),
   ];
 });
@@ -250,6 +253,7 @@ rule("AE", "Drill", (c) => {
   const { t, f } = c;
   const dir = f.start_direction;
   const vertical = dir === 0;
+  const { cam, win } = builtBy(c);
   const p = {
     behavior: f.behavior,
     startOn: !!f.start_state_on,
@@ -263,7 +267,7 @@ rule("AE", "Drill", (c) => {
     direction: dir,
     width: vertical ? t.y2 - t.y1 : t.x2 - t.x1,
     switchId: f.switch_id,
-    win: builtBy(c).win,
+    win,
     // built switched on, its switch reading what its start off is, by its path's first camera
     built:
       (f.switch_id === 1 ? 1 : 0) === (f.start_state_on ? 0 : 1) &&
@@ -280,6 +284,7 @@ rule("AE", "Drill", (c) => {
         rgb: NE_TINT(c),
         flip: dir === 2,
         cycle: brain(c, "drill", false, p),
+        camAt: cam,
       },
     ),
   ];
