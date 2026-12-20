@@ -4,6 +4,13 @@
    "date": "2026-12-20",
    "tag": "fixed",
    "tiny": true,
+   "title": "Four objects only an edit makes are drawn",
+   "detail": "With \"Objects as themselves\" on, a swinging ball set to swing fast or slow, a blind Mudokon set to stand and the top wheel of a lift placed in the Monsaic Lines drew nothing. The levels use none of them, so the map's sheets did not carry their art. They are on the sheets now, read off the discs: the ball swings at twice and at two thirds of its usual pace, the Mudokon stands in its own pale colours and the lift's rope ends at its wheel."
+  },
+  {
+   "date": "2026-12-20",
+   "tag": "fixed",
+   "tiny": true,
    "title": "A Mudokon's lowest voices play as in the games",
    "detail": "A Mudokon edited to a voice pitch under about -3,600, some 28 semitones below its line's own, made the map's sound fail. At such a pitch the games read a number out of the memory beside their table of pitches, and the map did not carry those numbers. It now carries them off the discs, so such a Mudokon speaks as low and as slowly as the games have it. At a few of those places the number the games hold brings the pitch down to nothing, a voice that stands still, and the map plays none there. No level sets a voice pitch that low."
   },

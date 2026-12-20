@@ -1466,6 +1466,14 @@
    "anim": 2
   }
  },
+ "LiftTopWheel_Lines": {
+  "family": "Lift",
+  "ao": {
+   "file": "LLIFT.BND",
+   "rid": 1001,
+   "anim": 2
+  }
+ },
  "LiftTopWheel_Mines": {
   "family": "Lift",
   "ae": {
@@ -1770,6 +1778,18 @@
    "file": "ABEBSIC1.BAN",
    "rid": 55,
    "anim": 4
+  }
+ },
+ "Mudokon_Idle@BlindMud": {
+  "family": "Mudokon",
+  "ae": {
+   "file": "ABEBSIC1.BAN",
+   "rid": 55,
+   "anim": 4,
+   "pal": [
+    "MUDPAL.BND",
+    533
+   ]
   }
  },
  "Mudokon_LeverUse": {
@@ -2688,12 +2708,28 @@
    "anim": 0
   }
  },
+ "Swinging_Ball_Fast": {
+  "family": "ZBall",
+  "ao": {
+   "file": "F2ZBALL.BAN",
+   "rid": 2001,
+   "anim": 1
+  }
+ },
  "Swinging_Ball_Normal": {
   "family": "ZBall",
   "ao": {
    "file": "F2ZBALL.BAN",
    "rid": 2001,
    "anim": 0
+  }
+ },
+ "Swinging_Ball_Slow": {
+  "family": "ZBall",
+  "ao": {
+   "file": "F2ZBALL.BAN",
+   "rid": 2001,
+   "anim": 2
   }
  },
  "TimedMine_Idle": {

@@ -17,19 +17,6 @@ const shape = (r) =>
     ["world", "near", "stoppers", "lines"].includes(key) ? undefined : v,
   );
 
-// animations a rule names for a state or a level no placed object is in, which the sheets do not
-// carry; one leaves the list with the disc build that draws it
-const UNSHEETED = {
-  AO: [
-    "LiftTopWheel_Lines", // a lift's pulley in the Monsaic Lines
-    "Swinging_Ball_Fast", // a swinging ball set to another speed
-    "Swinging_Ball_Slow",
-  ],
-  AE: [
-    "Mudokon_Idle@BlindMud", // a blind Mudokon set to stand
-  ],
-};
-
 const swept = {};
 function sweep(g) {
   if (swept[g]) return swept[g];
@@ -64,12 +51,39 @@ function sweep(g) {
   return (swept[g] = { names, unsheeted });
 }
 
-test("made up: every record a rule draws of an object with a field set to another value its game labels, a switch on the always-on id or its level another's names an animation the sidecar carries, but those listed as not on the sheets", () => {
-  for (const g of GAMES) assert.deepEqual([...sweep(g).unsheeted].sort(), UNSHEETED[g], g);
+test("made up: every record a rule draws of an object with a field set to another value its game labels, a switch on the always-on id or its level another's names an animation the sidecar carries", () => {
+  for (const g of GAMES) assert.deepEqual([...sweep(g).unsheeted], [], g);
 });
 
 test("made up: every animation listed as one only an edit reaches is drawn by a made-up record, or given off by its brain", () => {
   for (const g of GAMES)
     for (const name of EDIT_REACHED[g])
       assert.ok(sweep(g).names.has(name), `${g}: ${name} is drawn by no made-up record`);
+});
+
+// [a game, a level, a path and a place of its, the fields set of the object there, the level it is
+// drawn under where another's, the animation it draws, the updates the sidecar holds a frame of it]
+const STATES = [
+  ["AO", "F2", 3, 22, {}, null, "Swinging_Ball_Normal", 2],
+  ["AO", "F2", 3, 22, { speed: 1 }, null, "Swinging_Ball_Fast", 1],
+  ["AO", "F2", 3, 22, { speed: 2 }, null, "Swinging_Ball_Slow", 3],
+  ["AO", "R1", 15, 113, {}, "L1", "LiftTopWheel_Lines", 1],
+  ["AE", "MI", 4, 36, { state: 2 }, null, "Mudokon_Idle@BlindMud", 4],
+];
+
+test("made up: a swinging ball set fast or slow, a lift drawn as the Monsaic Lines draw one and a blind Mudokon set to stand each draw an animation of their own, held as the sidecar has it", () => {
+  for (const [g, short, id, at, fields, as, name, hold] of STATES) {
+    const lvl = data[g].levels.find((l) => l.short === short);
+    const path = lvl.paths.find((p) => p.id === id);
+    const t = path.tlvs[at];
+    const drawn = as ? data[g].levels.find((l) => l.short === as) : lvl;
+    const set = under(g, lvl, path, drawn);
+    const made = { ...t, fields: { ...t.fields, ...fields } };
+    const recs = spriteDraws(data[g], drawn, swapped(path, t, made), made, set);
+    assert.ok(
+      recs.some((r) => r.anim === name),
+      `${g} ${short} P${id} ${t.name}: ${recs.map((r) => r.anim)}`,
+    );
+    assert.equal(set.anims[name].fps, hold, name);
+  }
 });
