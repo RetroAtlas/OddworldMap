@@ -112,27 +112,39 @@ SET = (9, 13)                                   # an `addiu` and an `ori`, which
 def stored(img, low, high):
     """(site, address, bytes, value) of every store the code makes by name
     into the bytes from low to high: a store through the register a `lui`
-    has set, within the instructions after it that leave that register be,
+    has set, or through one an `addiu` or an `ori` of that register then
+    made the whole address in, itself or another, within the instructions
+    after it that leave the register be, as far as its routine's return,
     with what it writes, the zero register's none or the number an `addiu`
     or an `ori` of the zero register set its register to in the
     instructions just ahead of it with no jump or branch between, and else
     none for a number the code makes as it runs"""
-    out = []
+    out = set()
+
+    def follow(register, base, at, first):
+        last = len(img.data) - 3
+        while at < last:
+            w = struct.unpack_from("<I", img.data, at)[0]
+            if _op(w) in STORED and _rs(w) == register:
+                addr = (base + _simm(w)) & 0xFFFFFFFF
+                if addr < high and addr + STORED[_op(w)] > low:
+                    out.add((img.addr(at), addr, STORED[_op(w)], _value(img, first - 8, at, _rt(w))))
+            elif _op(w) in SET and _rs(w) == register:
+                whole = (base + _simm(w)) & 0xFFFFFFFF if _op(w) == 9 else base | _imm(w)
+                if _rt(w) != register:
+                    follow(_rt(w), whole, at + 4, first)
+                else:
+                    base = whole
+            elif written(w) == register:
+                return
+            if _op(w) == 0 and w & 63 == 8:
+                last = min(last, at + 8)
+            at += 4
     for at in range(img.head, len(img.data) - 3, 4):
         w = struct.unpack_from("<I", img.data, at)[0]
-        if _op(w) != 15:
-            continue
-        for k in range(1, 12):
-            if at + 4 * k + 4 > len(img.data):
-                break
-            w2 = struct.unpack_from("<I", img.data, at + 4 * k)[0]
-            if _op(w2) in STORED and _rs(w2) == _rt(w):
-                addr = ((_imm(w) << 16) + _simm(w2)) & 0xFFFFFFFF
-                if addr < high and addr + STORED[_op(w2)] > low:
-                    out.append((img.addr(at + 4 * k), addr, STORED[_op(w2)], _value(img, at - 8, at + 4 * k, _rt(w2))))
-            if written(w2) == _rt(w):
-                break
-    return out
+        if _op(w) == 15:
+            follow(_rt(w), _imm(w) << 16, at + 4, at)
+    return sorted(out, key=lambda held: held[:3])
 
 
 def _value(img, start, site, register):

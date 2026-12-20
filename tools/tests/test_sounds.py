@@ -223,6 +223,25 @@ class Around(unittest.TestCase):
         self.assertEqual(every - set(words), {-4, -3, -2, -10})
         self.assertEqual((words[-1], words[-8], words[len(voice.PITCHES)]), (1, 0, 0))
 
+    def test_a_store_through_an_address_made_whole_in_a_register_is_found_as_far_as_its_routine_s_return(self):
+        start, count = 0x80010000, voice.BEFORE + len(voice.PITCHES) + voice.AFTER
+        table = start + 2 * voice.BEFORE
+        lui, lo = 15 << 26 | 1 << 16 | (table + 0x8000) >> 16, table & 0xFFFF
+
+        def whole(to):
+            return 9 << 26 | 1 << 21 | to << 16 | lo
+
+        def store(op, base, place):
+            return op << 26 | base << 21 | 3 << 16 | (2 * place) & 0xFFFF
+        # in the register itself and twenty instructions on, in another, in a return's delay slot and past it, and
+        # through a register written over
+        code = [lui, whole(1), *[0] * 20, store(43, 1, -6), lui, whole(4), store(41, 4, -20),
+                lui, whole(1), 31 << 21 | 8, store(40, 1, -30), store(40, 1, -40),
+                lui, whole(1), 9 << 26 | 1 << 16, store(41, 1, -50)]
+        exe = Image(struct.pack(f"<{count}H{len(code)}I", *[0] * count, *code), start)
+        every = {*range(-voice.BEFORE, 0), *range(len(voice.PITCHES), len(voice.PITCHES) + voice.AFTER)}
+        self.assertEqual(every - set(sounds.neighbours(exe, table)), {-6, -5, -20, -30})
+
 
 class Carried(unittest.TestCase):
     """what a press plays and the live map's grid cannot, which an index of its format carries"""
