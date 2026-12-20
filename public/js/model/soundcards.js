@@ -184,9 +184,10 @@ const voicing = (calls, record) => {
     : { by: "default", pitch: taken.else };
 };
 
+// a field that holds the word a player takes for no pitch given leaves the row its own
 const voiced = (calls, voice) =>
   calls.map((call) => {
-    if (call.pitch?.field) return { ...call, pitch: voice.pitch };
+    if (call.pitch?.field) return { ...call, pitch: voice.pitch === 0x7fff ? 0 : voice.pitch };
     if (!call.pitch?.less) return call;
     const { roll, times } = call.pitch;
     return { ...call, pitch: { ...(roll && { roll, times }), less: voice.pitch } };

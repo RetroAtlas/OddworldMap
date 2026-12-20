@@ -531,6 +531,12 @@ test("soundcards: a sound whose calls take a pitch of a record's field, or one s
     "a voice some sounds of a group take, said beside each",
   );
   assert.equal(listed({ fields: { voice_pitch: -1000 } })[0][2][0][0], "AO Mudokon hello BA -1000");
+  assert.deepEqual(
+    listed(record(0x7fff))[0][2][0].slice(0, 3),
+    ["AO Mudokon hello BA 32767", [], [0, 0]],
+    "a record at the word a player takes for no pitch, voiced at its row's own",
+  );
+  assert.deepEqual(listed(record(0x7ffe))[0][2][0][2], [0x7ffe, 0]);
   setSoundCards({ AO: { Mudokon: { sounds: entries }, Slig: { sounds: [entries[1]] } } });
   assert.equal(voiceOf("AO", ["Mudokon"], record(300)), "300");
   assert.equal(voiceOf("AO", ["Mudokon"], record(0)), "0", "a record at 0");
