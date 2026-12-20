@@ -7,6 +7,7 @@ import { ASKS, brainAt, resolveEffects, resolveRecord } from "../../public/js/en
 import { raycast } from "../../public/js/engine/collide.js";
 import { filedCell } from "../../public/js/model/model.js";
 import { cameraOf, frameRect } from "../../public/js/painter/placement.js";
+import { EDIT_REACHED } from "./madeup.js";
 import {
   GAMES,
   PATROL_MINUTE,
@@ -86,17 +87,6 @@ const sweep = (g) =>
 // the one-shot animations a record is meant to stand on, parked
 const ONE_SHOTS = new Set();
 
-// animations the rules reach only from a state an edit puts an object in
-const EDIT_REACHED = new Set([
-  "AO_FallingRock_Waiting", // an Oddysee rock whose switch is set to the always-on id
-  "CrawlingSlig_Idle", // a crawling slig whose state is set awake
-  "Explosion_Rock", // the debris of an Oddysee rock set on the always-on id
-  "FallingMeat_Falling", // a slab of meat moved down to hang into its screen
-  "Scrab_JumpAndRunToFall", // a scrab whose scale leaves it no floor
-  "Slig_ReloadGun", // an Oddysee slig turned to face a wall, standing past its reload timer
-  "Slig_ReloadGun@StockYardsSlig",
-]);
-
 // animations the sheets carry before the rule or brain that draws them is
 // written; one leaves its game's list with the code that draws it
 const SHIPPED_AHEAD = {
@@ -134,7 +124,7 @@ const SHIPPED_AHEAD = {
   ]),
 };
 
-test("every record names an animation the sidecar carries, and every sidecar animation is drawn", () => {
+test("every record names an animation the sidecar carries, and every sidecar animation is drawn by a placed record or listed as one only a made-up record draws or one shipped ahead of its code", () => {
   for (const g of GAMES) {
     const used = new Set();
     for (const { r, reach } of sweep(g)) {
@@ -148,7 +138,7 @@ test("every record names an animation the sidecar carries, and every sidecar ani
     }
     for (const n of Object.keys(sheets[g].anims))
       assert.ok(
-        used.has(n) || EDIT_REACHED.has(n) || SHIPPED_AHEAD[g].has(n),
+        used.has(n) || EDIT_REACHED[g].has(n) || SHIPPED_AHEAD[g].has(n),
         `${g}: ${n} is shipped but nothing draws it`,
       );
     for (const n of SHIPPED_AHEAD[g]) {
@@ -158,6 +148,8 @@ test("every record names an animation the sidecar carries, and every sidecar ani
       );
       assert.ok(!used.has(n), `${g}: ${n} is drawn, so it leaves SHIPPED_AHEAD`);
     }
+    for (const n of EDIT_REACHED[g])
+      assert.ok(!used.has(n), `${g}: ${n} is drawn by a placed record, so it leaves EDIT_REACHED`);
   }
 });
 
