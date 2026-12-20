@@ -1,11 +1,12 @@
 """A game's sound made up for the tests of its emit: three bodies, two banks,
-two rows, a preset of its reverb, a game's levels, a map placed on them, a
-census of what its paths build, and the name a body is written under."""
+two rows, a preset of its reverb and the published one, a game's levels, a
+map placed on them, a census of what its paths build, and the name a body is
+written under."""
 
 import hashlib
 import json
 
-from oddmap import voice
+from oddmap import published, spu, voice
 from oddmap.reverbcode import Preset
 from oddmap.sound import Effect
 
@@ -30,6 +31,9 @@ HUM = Effect("Hum", 0, 2, 57, 50, -127, 127)
 ONCE = Effect("Once", 0, 5, 60, 127, 0, 0)
 # mode 2 of a library's table, a work area of 0x400 halves at the end of the SPU's memory, its words counting up
 PRESET = Preset(2, 0xFF00, tuple(range(1, 33)))
+# the published Studio Large as a preset, mode 4 of the table
+LARGE = PRESET._replace(mode=4, start=(spu.MEMORY - published.STUDIO_LARGE.size) // 8,
+                        registers=published.STUDIO_LARGE.registers)
 GAME = {"levels": [(4, "AA", "First"), (9, "BB", "Second"), (2, "CC", "Third"), (7, "DD", "Fourth")],
         "level_short": {4: "AA", 9: "BB", 2: "CC", 7: "DD"}, "effect_row": "<3i3h2x",
         "sequence_row": ("<Ii4xhh", "name id block volume"), "sounds_dir": "sounds/zz", "sounds_file": "sounds_zz.json",
