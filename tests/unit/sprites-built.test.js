@@ -63,3 +63,14 @@ test("built: a door stands as its record starts it whatever its switch, both dis
   );
   assert.equal(always.filter(([start]) => start === 1).length, 3);
 });
+
+test("built: a drill starts on at any word of its start state but none, as its constructor reads it", () => {
+  const lvl = data.AE.levels.find((l) => l.short === "MI");
+  const path = structuredClone(lvl.paths.find((p) => p.id === 4));
+  const t = path.tlvs.find((o) => o.name === "Drill");
+  const starts = (start_state_on) => {
+    t.fields.start_state_on = start_state_on;
+    return spriteDraws(data.AE, lvl, path, t, sheets.AE)[0].cycle.p.startOn;
+  };
+  assert.deepEqual([0, 1, 2, -1].map(starts), [false, true, true, true]);
+});

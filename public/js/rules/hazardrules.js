@@ -252,7 +252,7 @@ rule("AE", "Drill", (c) => {
   const vertical = dir === 0;
   const p = {
     behavior: f.behavior,
-    startOn: f.start_state_on === 1,
+    startOn: !!f.start_state_on,
     speed: f.speed,
     offSpeed: f.off_speed,
     minOff: f.min_off_time,
