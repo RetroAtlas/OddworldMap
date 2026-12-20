@@ -218,6 +218,29 @@ test("soundmix: an asking at two sides is voiced by the player at two sides, in 
   assert.deepEqual([...new Set(rows)].sort(), [...new Set(stated)].sort());
 });
 
+test("soundmix: the runs name as asked in front alone each sound a brain or a cycle states at two sides, or by the camera from a side, with no statement of it for an object at half scale, and as unasked each sound that can be heard which a game's index carries and none of its game's statements states", () => {
+  const all = Object.values(STATED).flatMap((held) => Object.values(held));
+  const rowsOf = (s) => s.effect.roll ?? s.effect.of ?? [s.effect];
+  const named = (s) => rowsOf(s).map((effect) => `${s.game} ${effect}`);
+  const sided = all.filter((s) => (s.left !== undefined || s.direction) && s.repeat === undefined);
+  const behind = new Set(sided.filter((s) => s.half).flatMap(named));
+  assert.deepEqual(
+    RUNS.alone.map((row) => row.join(" ")),
+    [...new Set(sided.flatMap(named))].filter((key) => !behind.has(key)).sort(),
+  );
+  const said = new Set(all.flatMap(named));
+  assert.deepEqual(
+    RUNS.unasked.map((row) => row.join(" ")),
+    Object.entries(INDEXES)
+      .flatMap(([game, index]) =>
+        HEARD.filter((effect) => effect !== "HintFly" && !effect.startsWith("seq/"))
+          .filter((effect) => effect in index.sounds && !said.has(`${game} ${effect}`))
+          .map((effect) => `${game} ${effect}`),
+      )
+      .sort(),
+  );
+});
+
 test("soundmix: a swarm whose level's bank keys nothing of the row asks all the same, and is silence", () => {
   resetScene();
   const [short, id, at, bank, through, askings, started] = ESCAPE;

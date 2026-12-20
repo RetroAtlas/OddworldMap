@@ -150,15 +150,6 @@ SIDED = (("AO", "sligmove/2", "RFSNDFX", (60, 60), False), ("AO", "sligmove/1", 
          ("AE", "sligmove/10", "FEENDER", (60, 60), True), ("AE", "sligmove/11", "BONEWERK", (60, 60), True),
          ("AO", "ParticleBurst", "RFSNDFX", (34, 11), False, -1), ("AO", "ParticleBurst", "RFSNDFX", (10, 30), False, -1),
          ("AE", "ParticleBurst", "PARVAULT", (9, 28), False, -1), ("AE", "ParticleBurst", "BONEWERK", (38, 12), False, -1))
-# what is asked at two sides in front alone: Oddysee's Slog's routine and its Paramite's read no scale, and a
-# burst's bounce is called by the camera from a side whatever its burst's scale
-FRONT_ALONE = {("AO", "slog/10"), ("AO", "slog/11"), ("AO", "slog/2"), ("AO", "slog/3"), ("AO", "slog/4"),
-               ("AO", "paramite/4"), ("AO", "ParticleBurst"), ("AE", "ParticleBurst")}
-# what can be heard that a game's map never asks for: Oddysee's patrol never shrieks nor is knocked back, it has
-# no Greeter and it places no worker in a mood, and Exoddus's bursts throw no meat
-UNASKED = {("AO", "scrab/0"), ("AO", "scrab/4"), ("AO", "move/2"), ("AO", "sligspeak/0"), ("AO", "sligspeak/1"),
-           ("AO", "sligspeak/2"), ("AO", "sligspeak/3"), ("AO", "voice/5"), ("AO", "WheelSqueak"),
-           ("AE", "KillEffect")}
 # askings of what ticks made for an object at half scale, and whether each game's call lowers them
 HALVED = ((("AE", "MenuNavigation", "BWENDER", 0), True), (("AE", "RedTick", "BAENDER", 35), True),
           (("AO", "MenuNavigation", "E2SNDFX", 0), True), (("AO", "RedTick", "RFSNDFX", 35), False),
@@ -412,15 +403,12 @@ def voiced(hum):
     sided = [[game_key, word, name, list(sides), half, to,
               [started(held) for held in voice_trace.call(hum.games[game_key], word, name, 0, to, sides=sides)]]
              for game_key, word, name, sides, half, to in ((*row, None) if len(row) == 5 else row for row in SIDED)]
-    holds("a sound asked at two sides is asked in front and, but where it is asked in front alone, for an object at "
-          "half scale",
-          {(key, word, half) for key, word, _, _, half, *_ in sided}
-          == {(key, word, half) for key, word, *_ in sided for half in (False, True)
-              if not half or (key, word) not in FRONT_ALONE})
-    for game_key, tables in hum.games.items():
-        holds(f"every sound of {game_key}'s that can be heard but the hum ticks in a bank, or is asked at two sides",
-              {word for key, word, *_ in (*ticked, *sided) if key == game_key}
-              == set(tables.effects) & set(HEARD) - {WORD} - {word for key, word in UNASKED if key == game_key})
+    front = {(key, word) for key, word, _, _, half, *_ in sided if not half}
+    behind = {(key, word) for key, word, _, _, half, *_ in sided if half}
+    holds("a sound asked at two sides for an object at half scale is asked in front", behind <= front)
+    asked = {(key, word) for key, word, *_ in (*ticked, *sided)}
+    unasked = sorted((game_key, word) for game_key, tables in hum.games.items()
+                     for word in set(tables.effects) & set(HEARD) - {WORD} if (game_key, word) not in asked)
     holds("an asking at two sides starts a voice in its bank", all(voices for *_, voices in sided))
     marked = hum.indexed(MARKED["tones"], made=TONES)
     bell = hum.indexed([BELL["tone"]], made=TONES, volume=BELL["own"])
@@ -439,6 +427,7 @@ def voiced(hum):
           and held["left"] != voice_trace.call(panned, "Row", "BANK", volume + 1, to)[0]["left"])
     return {
         "own": own, "laws": laws, "ticked": ticked, "halved": halved, "sided": sided,
+        "alone": [list(row) for row in sorted(front - behind)], "unasked": [list(row) for row in unasked],
         "tones": {name: apart for name, apart in TONES.items() if apart},
         "marked": {**MARKED, "voices": [started(held) for held in voice_trace.call(
             marked, "Row", "BANK", MARKED["volume"])]},

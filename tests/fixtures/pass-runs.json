@@ -212,6 +212,28 @@
   ["AE", "ParticleBurst", "PARVAULT", [9, 28], false, -1, [["sounds/ae/05c25ae447c3.vb", 1020, 0.99609375, 0.06059892475605011, 0.1735791563987732, true, 0, 33023, 57318]]],
   ["AE", "ParticleBurst", "BONEWERK", [38, 12], false, -1, [["sounds/ae/05c25ae447c3.vb", 1020, 0.99609375, 0.2355717122554779, 0.07477551698684692, true, 0, 33023, 57318]]]
  ],
+ "alone": [
+  ["AE", "ParticleBurst"],
+  ["AO", "ParticleBurst"],
+  ["AO", "paramite/4"],
+  ["AO", "slog/10"],
+  ["AO", "slog/11"],
+  ["AO", "slog/2"],
+  ["AO", "slog/3"],
+  ["AO", "slog/4"]
+ ],
+ "unasked": [
+  ["AE", "KillEffect"],
+  ["AO", "WheelSqueak"],
+  ["AO", "move/2"],
+  ["AO", "scrab/0"],
+  ["AO", "scrab/4"],
+  ["AO", "sligspeak/0"],
+  ["AO", "sligspeak/1"],
+  ["AO", "sligspeak/2"],
+  ["AO", "sligspeak/3"],
+  ["AO", "voice/5"]
+ ],
  "tones": {"marked": {"mode": 0, "priority": 7, "adsr1": 1, "adsr2": 2, "file": "x"}, "shifted": {"centre": 60, "shift": 255, "file": "bell"}, "panned": {"pan": 20}},
  "marked": {"tones": ["marked", "HUM"], "volume": 30, "voices": [["x", 1024, 1.0, 0.055782727897167206, 0.055782727897167206, false, 7, 1, 2], ["sounds/ao/e65f2a6fe42f.vb", 1024, 1.0, 0.055782727897167206, 0.055782727897167206, true, 0, 33023, 57312]]},
  "bell": {"tone": "shifted", "own": 90},
