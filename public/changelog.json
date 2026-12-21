@@ -9,9 +9,10 @@
   },
   {
    "date": "2026-12-20",
-   "tag": "improved",
-   "title": "What you place in edit mode sounds wherever the game can build it",
-   "detail": "With \"Sound effects\" on, an object you added to a level that has none of its kind was silent: the map carried each sound only for the levels where the games place what makes it. It now carries each sound the map plays for every level whose code can build what makes it. So a Slig snores in the Board Room and a Slog barks in the Scrabanian Temple, each as that level's own sound bank holds it. Where no part of a level can build a kind of object, the game makes none of its sounds there and the map stays silent, as it does where a level's bank holds nothing for a sound."
+   "tag": "new",
+   "flagship": true,
+   "title": "The map's creatures and machines can be heard",
+   "detail": "With \"Sound effects\" on in Settings, the map's creatures and machines now sound as they do on the PlayStation, at the volume and pitch the game gives each, on the screen you are looking at. Mudokons scrub, chisel and chant, and the sad and angry among them sigh or say their piece. Sligs walk, turn, reload and snore, and flying Sligs' propellers whir. Scrabs step, howl and shriek, and Slogs bark, growl, scratch and snore, Oddysee's panting too. Fleeches crawl, cry out and snore, Paramites turn and pant, Glukkons step, chuckle and laugh, the Board Room's six say their lines, and Greeters speak, squeak on their wheel and blip their laser. Bats chirp and squeak, Slurgs sound as they stop, and the Zs of every sleeper pop. Wells rustle out their leaves, and falling items rush through the air, land with a crash and send their debris clattering, the meat smashing in the grinder. Meat saws hum and grind, drills hum through each stroke and sound at its ends, moving bombs hum, and electric walls spark and buzz at what stands by them. Doves coo, on the ground and round a waiting bird portal. What stands in the background sounds as the game plays it there, mostly more quietly, and every sound of a screen plays, however many sound at once. The map sounds in edit mode too: each edit starts the scene over, and what you place is heard wherever the game could build it, as that level's own sounds hold it. The cards gain each sound the map now makes, those from the background among them."
   },
   {
    "date": "2026-12-20",
@@ -43,12 +44,6 @@
   },
   {
    "date": "2026-12-19",
-   "tag": "improved",
-   "title": "The map sounds in edit mode",
-   "detail": "With \"Sound effects\" on in Settings, the map was silent while you edited. It now sounds there as it does outside. Each edit starts the path's scene over, so what was sounding is cut short and every object begins again from its first frame, and an object you add, move or change is heard as you set it."
-  },
-  {
-   "date": "2026-12-19",
    "tag": "fixed",
    "tiny": true,
    "title": "A tasks door is drawn as the game builds it",
@@ -76,77 +71,10 @@
    "detail": "The games turn an electric wall off while its switch reads the state its record starts in, and one switch always reads on. No level puts a wall on that switch, so the map read the start alone. A wall set on it in edit mode stood on where the game has it off, and off where the game has it on, sparks and buzz with it. The map now reads the switch as a fresh game does."
   },
   {
-   "date": "2026-12-19",
-   "tag": "fixed",
-   "tiny": true,
-   "title": "An object set in the background makes its sound",
-   "detail": "No level sets a sleeping Slig of Oddysee's in the background, nor a sleeping crawling Slig, a hanging Fleech or a patrolling Paramite of Exoddus's. None sets a sad or angry worker there either, nor an Exoddus moving bomb or one of its motion detectors that sweeps. So the map had no sound for one set there in edit mode: it was silent, or as loud as one in front. Each now sounds as the game plays it there, more quietly."
-  },
-  {
-   "date": "2026-12-19",
-   "tag": "new",
-   "title": "Electric walls buzz at what stands by them",
-   "detail": "With \"Sound effects\" on in Settings, an electric wall that is switched on now buzzes while something the game counts as living stands within fifty units of it. A scrubbing Mudokon sets it off, or a Slig or a flying Slig as it passes, and so does a mine, a bomb, a lift's platform, a trap door or a shut slam door beside it. Thirty-seven of the hundred walls buzz, most of them without a pause."
-  },
-  {
-   "date": "2026-12-19",
-   "tag": "new",
-   "title": "Electric walls spark",
-   "detail": "With \"Sound effects\" on in Settings, an electric wall that is switched on now sparks every second or so, each wall in its own time, the ones in Exoddus's background more quietly."
-  },
-  {
-   "date": "2026-12-19",
-   "tag": "new",
-   "title": "Moving bombs hum",
-   "detail": "With \"Sound effects\" on in Settings, the moving bombs of both games now hum, pulsing about twice a second: one bomb to a screen, as in the games, and more quietly while it waits at one of Oddysee's stoppers. Two screens of the Stock Yards hum with no bomb in sight, where one waits unseen for an alarm to set it off. The hum dies away as the view moves to another screen."
-  },
-  {
-   "date": "2026-12-19",
-   "tag": "new",
-   "title": "Exoddus's drills hum as they move",
-   "detail": "With \"Sound effects\" on in Settings, Exoddus's drills now hum for as long as they are moving, through each stroke out and back, and fall quiet as they come to rest. The hum dies away as the view moves to another screen, and picks up again as it comes back to a drill in mid-stroke."
-  },
-  {
-   "date": "2026-12-18",
-   "tag": "new",
-   "title": "Exoddus's falling rocks and crates land with a crash",
-   "detail": "With \"Sound effects\" on in Settings, the Bonewerkz's falling crates and Mudomo Vault's falling rocks now crash and thud each time they land, the ones in the background more quietly."
-  },
-  {
-   "date": "2026-12-18",
-   "tag": "new",
-   "title": "Falling meat smashes in the grinder",
-   "detail": "With \"Sound effects\" on in Settings, the chunks of meat that fall down the shaft in Rupture Farms Return now smash as they land out of sight below. Each time one comes down there is the chipper's clatter, the crunch and thud of the landing and a stroke of the saw."
-  },
-  {
-   "date": "2026-12-18",
-   "tag": "new",
-   "title": "The Monsaic Lines' Mudokons chant",
-   "detail": "With \"Sound effects\" on in Settings, Oddysee's sit-chanting Mudokons, the natives of the Monsaic Lines, now chant. The chant plays through and starts again for as long as their screen is the one in view, quieter from those who sit in the background, and stops as the view moves on."
-  },
-  {
    "date": "2026-12-18",
    "tag": "fixed",
    "title": "A chanting Mudokon's first orb goes as its screen is drawn",
    "detail": "Oddysee's sit-chanting Mudokons let off their first chant orb as their screen is drawn, as the game's do where its frame count allows, and no longer a quarter of a second in."
-  },
-  {
-   "date": "2026-12-18",
-   "tag": "new",
-   "title": "A bird portal's doves coo",
-   "detail": "With \"Sound effects\" on in Settings, the doves that circle a waiting bird portal now coo in both games, a soft coo every second or so, each portal in its own time. Those in the background of Exoddus are quieter, as in the game. In the levels whose sounds hold a flock's cooing, Oddysee's Monsaic Lines, Paramonia and Scrabania and Exoddus's Necrum, a portal's doves start that cooing too, as doves on the ground do, and a bird portal's card now lists it."
-  },
-  {
-   "date": "2026-12-18",
-   "tag": "new",
-   "title": "Doves coo",
-   "detail": "With \"Sound effects\" on in Settings, a screen with doves on the ground now coos, in Oddysee's Monsaic Lines, Paramonia and Scrabania and in Exoddus's Necrum, the levels whose sounds hold the cooing. A flock's cooing of about eighteen seconds goes round for as long as you stay, one for the whole screen however many doves it has, as in the game. Moving to another screen stops it, and a screen with doves of its own starts it from the beginning."
-  },
-  {
-   "date": "2026-12-18",
-   "tag": "new",
-   "title": "Paramites pant",
-   "detail": "With \"Sound effects\" on in Settings, the Paramites of a screen now pant in both games, those that pace and those that wait, in view or hidden, to drop on a web. Two seconds of breaths begin again as they end, one panting for the whole screen, as in the game. Moving to a screen with no Paramite stops it, its last note dying away. Exoddus's is very faint, as it is in that game."
   },
   {
    "date": "2026-12-18",
@@ -159,24 +87,6 @@
    "tag": "fixed",
    "title": "Four missing lifts stand at their stops",
    "detail": "With \"Objects as themselves\" on, a lift whose shaft marks none of its stops as the one it starts at was not drawn at all. The game builds such a lift at the first of its stops to come on screen. So the lift by the way in to the Brewery's Zulag 7 now stands at its upper stop, where the floor from the door ends. Three demo areas, the Mines' Tunnel 1 and the Brewery's Zulag 2 and Zulag 6, each show the lift at their one stop."
-  },
-  {
-   "date": "2026-12-18",
-   "tag": "new",
-   "title": "Oddysee's Slogs pant",
-   "detail": "With \"Sound effects\" on in Settings, an awake Slog of Oddysee now pants while it lies idle on a screen: four seconds of breaths that begin again as they end, as in the game. A screen's Slogs share the one panting. Exoddus's discs hold no panting, so its Slogs make none, as in that game."
-  },
-  {
-   "date": "2026-12-18",
-   "tag": "new",
-   "title": "Slogs are heard scratching",
-   "detail": "With \"Sound effects\" on in Settings, an awake Slog that stops to scratch itself is now heard at it, in both games: two quick scrapes at each scratch, every four or five seconds. A screen's Slogs share the one sound, as they do in the game, so a Slog that scratches while another's scratch still sounds starts it over."
-  },
-  {
-   "date": "2026-12-18",
-   "tag": "new",
-   "title": "Bats squeak in flight",
-   "detail": "In Oddysee, with \"Sound effects\" on in Settings, a Bat in flight now squeaks as well as chirps, a short run of notes. It squeaks first within three seconds of taking off and then every four to eight seconds for as long as it flies. A screen's Bats share the one squeak, as they do in the game, so a Bat that squeaks while another's squeak still sounds starts it over. It is the first of the games' sequenced sounds to play on the map itself and not on a card alone."
   },
   {
    "date": "2026-12-17",
@@ -198,15 +108,9 @@
   },
   {
    "date": "2026-12-17",
-   "tag": "new",
-   "title": "A switch for the reverb",
-   "detail": "Settings has a second switch under Sound, \"Reverb\", on until you turn it off. With it on, the map's sounds and a card's ring in the PlayStation's reverb, as deep as the game sets it for the level; with it off every sound plays dry, as its sample is on the disc."
-  },
-  {
-   "date": "2026-12-17",
    "tag": "improved",
    "title": "The map's sounds ring in each level's reverb",
-   "detail": "With \"Sound effects\" on in Settings, what the objects sound is heard through the PlayStation's reverb, set as deep as the game sets it for the level you are looking at, as a card's press already was. A step, a snore or a bark now rings on for a moment after it. Every sound the map plays in Exoddus goes through it. In Oddysee the game sends its sounds to it in Rupture Farms and its Board Room, Monsaic Lines, the two temples and the escapes from them. In the Stock Yards, Paramonia and Scrabania it sends only the hint flies' hum and a motion detector's blip, so the rest there stays as dry as the game has it. Until now the map's own sounds were all dry."
+   "detail": "With \"Sound effects\" on in Settings, what the objects sound is heard through the PlayStation's reverb, set as deep as the game sets it for the level you are looking at, as a card's press already was. A step, a snore or a bark now rings on for a moment after it. Every sound the map plays in Exoddus goes through it. In Oddysee the game sends its sounds to it in Rupture Farms and its Board Room, Monsaic Lines, the two temples and the escapes from them. In the Stock Yards, Paramonia and Scrabania it sends only the hint flies' hum and a motion detector's blip, so the rest there stays as dry as the game has it. A second switch under Sound in Settings, \"Reverb\", is on until you turn it off; with it off every sound plays dry, the map's and a card's, as its sample is on the disc."
   },
   {
    "date": "2026-12-17",
@@ -264,12 +168,6 @@
   },
   {
    "date": "2026-12-16",
-   "tag": "new",
-   "title": "A Greeter's laser blips as it stops",
-   "detail": "With \"Sound effects\" on in Settings, an Exoddus Greeter's laser blips each time it comes to an end of its sweep, about every three seconds, as a motion detector's does: the Greeter carries a detector of its own. The two Greeters in the Brewery's background blip more quietly, and oftener, their sweep being half as wide. The Greeter's card lists the sound."
-  },
-  {
-   "date": "2026-12-16",
    "tag": "fixed",
    "title": "A Greeter's glow and laser keep their own flicker",
    "detail": "With \"Patrols\" on, the flicker of a Greeter's red glow and of its laser started over each time the Greeter stopped for a word or turned. Each now runs on from the moment the Greeter appears, as in the game."
@@ -279,18 +177,6 @@
    "tag": "fixed",
    "title": "A Greeter keeps its glow and laser while it speaks",
    "detail": "With \"Patrols\" on, a Greeter's red glow and its laser vanished for the moment it stopped to say a word. The game keeps both lit, the laser sweeping on through the word, and so does the map now."
-  },
-  {
-   "date": "2026-12-16",
-   "tag": "new",
-   "title": "A Greeter's wheel squeaks as it rolls",
-   "detail": "With \"Sound effects\" on in Settings, an Exoddus Greeter is heard rolling its beat as the game sounds it: a faint squeak of its wheel about twice a second. The beat is counted afresh from each turn it makes, and the squeak is fainter still from one in the background. It is among the quietest sounds of the game: listen in the Necrum Vaults Hub, or between the words of the Greeters in FeeCo Depot's Main Lobby."
-  },
-  {
-   "date": "2026-12-16",
-   "tag": "new",
-   "title": "A Slig reloading its gun is heard",
-   "detail": "With \"Sound effects\" on in Settings, an Exoddus Slig that reloads its gun is heard as the game sounds it: the reload and, a fifth of a second on, the cock of the gun. The five of Bonewerkz's Sligs that stand at a wall reload every five or six seconds: one is heard about six and a half seconds in, in the Executive Office Approach, and two stand on one screen of Annexes 3-6."
   },
   {
    "date": "2026-12-16",
@@ -336,27 +222,9 @@
   },
   {
    "date": "2026-12-16",
-   "tag": "new",
-   "title": "Slogs bark and growl at their posts",
-   "detail": "With \"Sound effects\" on in Settings, an awake Slog can be heard as it fidgets. It barks as it lifts its head, now and then growls as the head comes back down, and growls once more a while after a bark, as in the game. Both games' Slogs do, and Exoddus's in the background bark and growl at a higher pitch, as the game voices them. Listen outside Scrabania's temple, where two Slogs share a screen, in the Bonewerkz's Annex 8, where two of three stand in the background, or in SoulStorm Brewery's Zulag 7. A Slog's scratching and its panting stay silent."
-  },
-  {
-   "date": "2026-12-16",
    "tag": "fixed",
    "title": "Awake Slogs fidget as on the PlayStation",
    "detail": "An awake Slog growls, scratches and lifts its head by the PlayStation game's own timing. In Exoddus the growl that follows a bark holds still for two frames, where the map held it for fourteen as Oddysee's game does, and a Slog starts to fidget a frame sooner. In Oddysee a Slog rolls the dice once more as it lowers its head, as the game does, so its later head-raises fall on other frames."
-  },
-  {
-   "date": "2026-12-15",
-   "tag": "new",
-   "title": "Falling items rush through the air",
-   "detail": "With \"Sound effects\" on in Settings, a falling item sounds the rush of air as it starts to fall: Mudomo Vault's rocks, the Bonewerkz's crates and Rupture Farms Return's meat, the ones in the background at half the volume. In Exoddus an item that lands before the rush has played out cuts it off, as the game does, and in Oddysee it plays out. In Rupture Farms and its Return the grinder over the meat hums too, a steady hum with a slower one under it, one grinder for each screen."
-  },
-  {
-   "date": "2026-12-15",
-   "tag": "new",
-   "title": "Drills are heard at each end of their stroke",
-   "detail": "In Exoddus, with \"Sound effects\" on in Settings, a drill sounds as its bit reaches the end of its stroke and again as it comes back to rest, as in the game. The drills that run from the moment their screen opens each keep their own time, and those in the background are as loud. Listen in Necrum Mines' Tunnels 3-5, the Bonewerkz's Annex 8 or SoulStorm Brewery's Zulag 3, where twenty-five drills run. A drill that waits on a switch stays silent."
   },
   {
    "date": "2026-12-15",
@@ -372,45 +240,9 @@
   },
   {
    "date": "2026-12-15",
-   "tag": "new",
-   "title": "Meat saws hum and grind",
-   "detail": "With \"Sound effects\" on in Settings, Rupture Farms' meat saws can be heard: each motor's steady hum with a slower one under it. The blade makes one sound on its way down and another on its way back up, each repeated as often as the game repeats it. The hums of a screen's saws fall together, as they do in the game, while each blade strokes in its own time. Listen on the way to the Stockyards, where three saws share a screen, or on the way to the Board Room. The two saws that wait on a switch only hum."
-  },
-  {
-   "date": "2026-12-15",
-   "tag": "new",
-   "title": "Falling debris clatters as it bounces",
-   "detail": "With \"Sound effects\" on in Settings, the debris a falling item throws as it smashes can be heard bouncing: the stones of Mudomo Vault's falling rocks and the sticks of the Bonewerkz's crates. In Rupture Farms Return the falling meat's sticks and scraps bounce too. Each bounce comes from the left, the middle or the right as the game's dice pick, and a burst's bounces grow fainter as it flies on, as in the game. A scrap of meat is heard only where it bounces in view."
-  },
-  {
-   "date": "2026-12-15",
-   "tag": "new",
-   "title": "Leaves rustle out of the wells",
-   "detail": "With \"Sound effects\" on in Settings, a well that blows leaves out rustles as it lets each one go, every leaf a touch louder or softer and higher or lower than the last, as in the game. Both games' wells do, a little over one leaf a second each, and in Exoddus the wells in the background rustle more quietly."
-  },
-  {
-   "date": "2026-12-15",
-   "tag": "new",
-   "title": "Flying Sligs can be heard",
-   "detail": "In Exoddus, with \"Patrols\" and \"Sound effects\" on, a flying Slig's propeller whirs on the screen it is over. It beats faster once the Slig is at full speed, and its pitch climbs as it picks up speed and falls as it brakes, as in the game, so you can hear one slow for the end of its beat. Those in the background of FeeCo Depot's Executive Office and the Brewery Ender's Main Boiler Room are quieter, and a flying Slig's card now lists its propeller in the background as a sound of its own."
-  },
-  {
-   "date": "2026-12-15",
    "tag": "fixed",
    "title": "Flying Sligs keep the PlayStation's time on their beats",
    "detail": "In Exoddus, with \"Patrols\" on, a flying Slig now flies its track by the PlayStation's own sums, where it had followed the PC version's. It waits a rolled time at each end of its beat, between its patrol_pause_min and patrol_pause_max, where it had always waited the shortest, and sets off a moment later. It turns back at the marker that ends its beat, which the one in the Mines' Tunnel 2 flew straight past. And where two stretches of track only look joined, as over the Slig Barracks' Block 3 Slig Bunks, it turns back as the game's does, where it used to fly on round the loop."
-  },
-  {
-   "date": "2026-12-15",
-   "tag": "new",
-   "title": "Sad and angry workers can be heard",
-   "detail": "In Exoddus, with \"Sound effects\" on in Settings, a Mudokon placed sad sighs as it stands up from its scrubbing or its chiselling, and one placed angry says its piece. Each speaks at the pitch the game gives that one worker's voice, so a crew sighs in several voices. Necrum Mines has a screen of nine sad chisellers, and the angry ones scrub in the Slig Barracks and the Brewery."
-  },
-  {
-   "date": "2026-12-15",
-   "tag": "new",
-   "title": "The Board Room's Glukkons can be heard",
-   "detail": "In Oddysee, with \"Sound effects\" on in Settings, the six Glukkons of the Board Room say their lines, on the screen you are looking at. Each says one of four as it starts to speak, in a voice pitched anew every time. All six are as loud whatever their size on the screen, as in the game, and between them they speak more than four lines a second."
   },
   {
    "date": "2026-12-15",
@@ -420,75 +252,15 @@
   },
   {
    "date": "2026-12-14",
-   "tag": "new",
-   "title": "Glukkons can be heard walking",
-   "detail": "In Exoddus, with \"Sound effects\" on in Settings, a pacing Glukkon's steps sound as it walks, on the screen you are looking at. As in the game, each walk starts low and every step is pitched a little higher than the last, up to the sixteenth, after which the last four pitches come round again. The one in the background of the Brewery steps more quietly, and a Glukkon's card now lists its walk in the background as a sound of its own."
-  },
-  {
-   "date": "2026-12-14",
-   "tag": "new",
-   "title": "Glukkons can be heard chuckling and laughing",
-   "detail": "In Exoddus, with \"Sound effects\" on in Settings, a pacing Glukkon chuckles or laughs as it stops at an end of its beat, and now and then on the way, on the screen you are looking at. The one in the background of the Brewery is as loud as the rest, as in the game."
-  },
-  {
-   "date": "2026-12-14",
    "tag": "fixed",
    "title": "Glukkons keep to the game's grid as they pace",
    "detail": "In Exoddus a pacing Glukkon's strides ran a few pixels long, so it stopped and turned off the game's grid. The two of Bonewerkz ended up inside the slam door at the end of their beat, turning on the spot for good after nearly four minutes. A Glukkon now lines up with the grid as the game does, twice in every loop of its walk and whenever it stands, so a loop of its walk covers 50 pixels and it turns where the game turns it."
   },
   {
    "date": "2026-12-14",
-   "tag": "improved",
-   "title": "Busy screens no longer drop sounds",
-   "detail": "With \"Sound effects\" on, every sound of a screen now plays, however many sound at once. The map had kept to the PlayStation's 24 voices, so on its busiest screens a sound could cut another short or go unplayed. In the Stock Yards the hint flies' hum broke up for as long as Bats flew beside it. A card's sounds still play as the console plays them."
-  },
-  {
-   "date": "2026-12-14",
-   "tag": "new",
-   "title": "Bats can be heard in flight",
-   "detail": "In Oddysee, with \"Sound effects\" on in Settings, a Bat calls as it flies, a chirp every tenth of a second in one of two voices, on the screen you are looking at. In four of the five levels that have Bats the second voice swells in softly rather than starting at once, as in the game."
-  },
-  {
-   "date": "2026-12-14",
-   "tag": "new",
-   "title": "Fleeches can be heard crawling and crying out",
-   "detail": "In Exoddus, with \"Sound effects\" on in Settings, an awake Fleech's crawl sounds as it moves about its perch, and it cries out now and then while it waits, on the screen you are looking at. The Fleeches in the background of Mudanchee Vault sound more quietly, as in the game. The Brewery's two are silent, the game's sounds for that level holding none for them."
-  },
-  {
-   "date": "2026-12-14",
-   "tag": "new",
-   "title": "Greeters can be heard speaking",
-   "detail": "In Exoddus, with \"Sound effects\" on in Settings, a Greeter says a word each time it stops on its beat, \"Hi\", \"Here boy\" or \"Get him\", or laughs, on the screen you are looking at. The two in the background of the Brewery speak more quietly, as in the game, and a Greeter's card now lists its laugh as a sound of its own."
-  },
-  {
-   "date": "2026-12-14",
-   "tag": "new",
-   "title": "Scrabs can be heard on patrol",
-   "detail": "With \"Sound effects\" on in Settings, a Scrab's steps sound as it walks, runs and turns, in both games, on the screen you are looking at. It howls now and then at the end of its beat, twice over in Oddysee, and in Exoddus it shrieks on the way. A Scrab in the background sounds at half the volume, as in the game."
-  },
-  {
-   "date": "2026-12-14",
-   "tag": "new",
-   "title": "Slurgs can be heard stopping",
-   "detail": "In Exoddus, with \"Sound effects\" on in Settings, a Slurg sounds each time it stops, to pause or to turn back, on the screen you are looking at. Those of Bonewerkz are silent, as in the game: its sounds for that level hold none for them."
-  },
-  {
-   "date": "2026-12-14",
    "tag": "fixed",
    "title": "Slurgs stop for every pause",
    "detail": "In Exoddus a Slurg now and then crawled straight on where the game holds it still for a third of a second in its turning pose. It now stops every time."
-  },
-  {
-   "date": "2026-12-14",
-   "tag": "new",
-   "title": "Paramites can be heard turning",
-   "detail": "With \"Sound effects\" on in Settings, a Paramite on patrol sounds a soft step each time it turns round, in both games, on the screen you are looking at."
-  },
-  {
-   "date": "2026-12-12",
-   "tag": "new",
-   "title": "Sleeping crawling Sligs can be heard snoring",
-   "detail": "In Exoddus, with \"Sound effects\" on in Settings, a sleeping crawling Slig snores with each Z it breathes out, a breath out and then a breath in about a second apart, on the screen you are looking at."
   },
   {
    "date": "2026-12-12",
@@ -499,32 +271,8 @@
   {
    "date": "2026-12-12",
    "tag": "new",
-   "title": "Sleeping Slogs can be heard snoring",
-   "detail": "With \"Sound effects\" on in Settings, a sleeping Slog snores as its Zs rise, in both games, on the screen you are looking at: a snore every two seconds and a second one two thirds of a second on. Exoddus's three asleep in the background snore at a higher pitch, as on the PlayStation, and the Slog's encyclopedia card plays theirs as \"Snores in the background\" and \"Snores again in the background\"."
-  },
-  {
-   "date": "2026-12-12",
-   "tag": "new",
    "title": "The Zs over Oddysee's Slog kennels are drawn",
    "detail": "In Oddysee a Slog kennel breathes out Zs until its switch lets the Slogs loose, and the map now shows them rising over the kennels of the Scrabanian Temple, Stock Yards Return and Rupture Farms Return. Most breathe one out about every two seconds and three faster, and the one in the background breathes them smaller. Nine of the ten are seen; the tenth sits above its screen in Rupture Farms Return, as in the game, and is only heard. With \"Sound effects\" on in Settings, each Z pops as it bursts, and the kennel's encyclopedia card plays the pop. Search for SlogHut to find them."
-  },
-  {
-   "date": "2026-12-11",
-   "tag": "new",
-   "title": "Sleeping Fleeches can be heard snoring",
-   "detail": "In Exoddus, with \"Sound effects\" on in Settings, a sleeping Fleech snores in and out, on the ground or hanging by its tongue, on the screen you are looking at. Those asleep in the background snore more quietly, as on the PlayStation, and the Fleech's encyclopedia card plays theirs as \"Snores in, in the background\" and \"Snores out, in the background\"."
-  },
-  {
-   "date": "2026-12-11",
-   "tag": "new",
-   "title": "A sleeper's Zs can be heard popping",
-   "detail": "With \"Sound effects\" on in Settings, each Z a sleeper breathes out pops as it bursts, in both games, on the screen you are looking at. These are the Zs of sleeping Sligs and Slogs, and in Exoddus those of crawling Sligs and Fleeches and the ones that rise from a spot with no sleeper under them."
-  },
-  {
-   "date": "2026-12-11",
-   "tag": "new",
-   "title": "Sleeping Sligs can be heard snoring",
-   "detail": "With \"Sound effects\" on in Settings, a sleeping Slig snores in and out as its Zs rise, in both games, on the screen you are looking at. Exoddus's sleepers in the background snore more quietly, as on the PlayStation, and the Slig's encyclopedia card plays theirs as \"Snores in, in the background\" and \"Snores out, in the background\"."
   },
   {
    "date": "2026-12-11",
@@ -537,30 +285,6 @@
    "tag": "fixed",
    "title": "A background Greeter's laugh is quieter",
    "detail": "On the Greeter's card in Exoddus, \"Zaps and laughs in the background\" now plays the laugh at two thirds of its volume, as the PlayStation plays it for a Greeter standing in the background. It had played as loudly as one in front."
-  },
-  {
-   "date": "2026-12-11",
-   "tag": "improved",
-   "title": "Sligs in the background can be heard too",
-   "detail": "A Slig patrolling in the background now sounds its steps and its turn as well, more quietly than one in front, as on the PlayStation: in Oddysee they are very quiet. The Slig's encyclopedia card plays both, as \"Walks in the background\" and \"Turns around in the background\"."
-  },
-  {
-   "date": "2026-12-10",
-   "tag": "new",
-   "title": "Sligs can be heard walking",
-   "detail": "With \"Sound effects\" on in Settings, a Slig on patrol sounds each step of its walk and of its turn, in both games, on the screen you are looking at. A Slig patrolling in the background stays silent for now."
-  },
-  {
-   "date": "2026-12-10",
-   "tag": "new",
-   "title": "Mudokons can be heard chiselling",
-   "detail": "In Exoddus, with \"Sound effects\" on in Settings, a Mudokon chiselling at the rock sounds each stroke as its sparks fly, each a little higher or lower than the last. Those working in the background are quieter, as on the PlayStation."
-  },
-  {
-   "date": "2026-12-10",
-   "tag": "new",
-   "title": "Mudokons can be heard scrubbing",
-   "detail": "With \"Sound effects\" on in Settings, a Mudokon scrubbing the floor sounds its two strokes, one as the brush goes out and one as it comes back, each a little higher or lower than the last, as on the PlayStation. You hear the scrubbers of the screen you are looking at, in both games. The one scrubber of Oddysee's Board Room stays silent, its level's sounds holding no stroke."
   },
   {
    "date": "2026-12-08",
