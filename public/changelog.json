@@ -563,29 +563,36 @@
    "detail": "With \"Sound effects\" on in Settings, a Mudokon scrubbing the floor sounds its two strokes, one as the brush goes out and one as it comes back, each a little higher or lower than the last, as on the PlayStation. You hear the scrubbers of the screen you are looking at, in both games. The one scrubber of Oddysee's Board Room stays silent, its level's sounds holding no stroke."
   },
   {
-   "date": "2026-12-03",
+   "date": "2026-12-08",
    "tag": "new",
-   "title": "Sounds in search",
-   "detail": "The search box finds sounds as well as objects and places: \"scrubbing\", \"ticks down\" or \"shrykull\" lists what the game does as it makes one, in a Sounds group under the objects it finds. Each has a ▶ that plays it right there, as the level you are looking at has it. Clicking a sound opens the encyclopedia card of what makes it at that sound. For what the map places nowhere and for the other game's sounds, it opens that game's list of every sound the cards play, once the game has loaded."
+   "flagship": true,
+   "title": "Every sound of both games, at a press",
+   "detail": "The encyclopedia card of every kind of object that makes a sound, the ⓘ beside an object in a screen's list, now has a Sounds section. Press a sound to hear it as the game's own call plays it, at the PlayStation's volume and pitch, in the reverb of the level it is voiced in, whether or not the map's own sound is on. Between them the cards and the list of every sound hold more than a thousand moments, 470 in Oddysee and 604 in Exoddus. Abe moves, speaks, chants and dies, and the Mudokons, Sligs, Slogs, Scrabs, Paramites, Fleeches, Glukkons and the Elum are heard on the move, in a fight and in their own words. So are the doors, levers, lifts, wells, bells, bombs and machines, and the tunes the game plays note by note, from Abe's whistles to every explosion. A Mudokon's card speaks in the voice of the Mudokon you opened it from, and a Slig's in one of the five voices the game gives a Slig. Each sound plays as the level you are looking at records it, with a second button where another level records or tunes it apart. Where the game sounds a thing otherwise, because it stands in the background or is heard from the next screen, the card plays that too. A sound the game plays on and on plays for ten seconds and dies away. A card says where a sound is very quiet in the game, falls silent now and then or is held by no level's sounds. One sound plays at a time, the map's own falling silent under it."
   },
   {
-   "date": "2026-12-02",
+   "date": "2026-12-06",
    "tag": "new",
    "title": "Every sound a game makes, in one list",
    "detail": "Settings' Sound section opens a list of every sound the cards play in the game you are in. Abe's sounds come first, then every kind of object the map places that makes a sound of its own, under the sidebar's categories. Last comes what the game makes that the map places nowhere, from the bullets and the Shrykull to a sleeper's Zs and the pause menu. Each kind is a fold that says how many sounds it has and plays them as its card does, as in the level you are looking at, whether or not the map's own sound is on. A box at the head of the list narrows it as the search box does: \"zap\" leaves what zaps, from the switches and the electric walls to the Shrykull, each opened at those sounds alone. Typing \"slig, slog\" leaves what either makes and what the game names after them. Escape clears the box, and clearing it puts the list back as it was. The foot of a card's Sounds opens the list at that kind's own sounds, and the back button closes it with the view where it was."
   },
   {
-   "date": "2026-11-29",
+   "date": "2026-12-03",
+   "tag": "new",
+   "flagship": true,
+   "title": "The map can be heard",
+   "detail": "Settings has a new group, Sound, with one switch in it, \"Sound effects on the map\", off until you turn it on; a speaker under the menu button is the same switch. With it on, and \"Objects as themselves\" animating, five kinds of object sound on the map as they do on the PlayStation, each from the disc's own sample at the pitch and the volume its game gives it. Oddysee's hint flies hum, 27 of its 28 swarms, more and louder while a swarm spells under the pointer. An armed UXB ticks as its light comes on, with one tick for a red light and another for a green, so its pattern can be heard as well as seen: 16 UXBs in Oddysee and 62 in Exoddus. A mine ticks in bursts of four, only the first the game builds on a screen, and an LCD screen ticks as the letters of its message come in. A motion detector blips each time its laser comes to rest at an end of its sweep. You hear one screen at a time, as the game does: the one nearest the middle of the view, quieter the further you zoom out. Nothing sounds before your first click or key press of a visit, which is every browser's rule, and nothing in the other releases or in an embedded map; where nothing can sound, the switch's row says why."
+  },
+  {
+   "date": "2026-12-03",
    "tag": "improved",
    "title": "The map kept on your device keeps its sounds",
    "detail": "With \"Keep the map on this device\" on in Settings, the sounds the map or an encyclopedia card has played are kept as well. Offline, the map sounds what you heard on an earlier visit and a card plays the sounds you pressed before; a sound you never played waits for a connection, and the card says so. A game's download in Settings stores every sound the cards play beside its artwork, under two megabytes more, so they all play with no connection. A game stored before counts as not quite complete until its sounds are in. Turning the setting off clears them with the rest."
   },
   {
-   "date": "2026-11-29",
+   "date": "2026-12-03",
    "tag": "new",
-   "flagship": true,
-   "title": "Every sound of both games, at a press",
-   "detail": "The encyclopedia card of every kind of object that makes a sound, the ⓘ beside an object in a screen's list, now has a Sounds section. Press a sound to hear it as the game's own call plays it, at the PlayStation's volume and pitch, in the reverb of the level it is voiced in, whether or not the map's own sound is on. Between them the cards and the list of every sound hold more than a thousand moments, 470 in Oddysee and 604 in Exoddus. Abe moves, speaks, chants and dies, and the Mudokons, Sligs, Slogs, Scrabs, Paramites, Fleeches, Glukkons and the Elum are heard on the move, in a fight and in their own words. So are the doors, levers, lifts, wells, bells, bombs and machines, and the tunes the game plays note by note, from Abe's whistles to every explosion. A Mudokon's card speaks in the voice of the Mudokon you opened it from, and a Slig's in one of the five voices the game gives a Slig. Each sound plays as the level you are looking at records it, with a second button where another level records or tunes it apart. Where the game sounds a thing otherwise, because it stands in the background or is heard from the next screen, the card plays that too. A sound the game plays on and on plays for ten seconds and dies away. A card says where a sound is very quiet in the game, falls silent now and then or is held by no level's sounds. One sound plays at a time, the map's own falling silent under it."
+   "title": "Sounds in search",
+   "detail": "The search box finds sounds as well as objects and places: \"scrubbing\", \"ticks down\" or \"shrykull\" lists what the game does as it makes one, in a Sounds group under the objects it finds. Each has a ▶ that plays it right there, as the level you are looking at has it. Clicking a sound opens the encyclopedia card of what makes it at that sound. For what the map places nowhere and for the other game's sounds, it opens that game's list of every sound the cards play, once the game has loaded."
   },
   {
    "date": "2026-11-27",
@@ -600,13 +607,6 @@
    "tiny": true,
    "title": "Motion detectors' lasers turn when the game turns them",
    "detail": "A motion detector's laser stood sixteen of the game's ticks at each end of its sweep and then set off back. Both games hold it there for eighteen, so on the map every laser turned a fifteenth of a second early at each end, and after fifteen passes ran a full second ahead of the game's. All thirty lasers that sweep, twelve in Oddysee and eighteen in Exoddus, now stand at each end as long as the PlayStation stands them."
-  },
-  {
-   "date": "2026-11-27",
-   "tag": "new",
-   "flagship": true,
-   "title": "The map can be heard",
-   "detail": "Settings has a new group, Sound, with one switch in it, \"Sound effects on the map\", off until you turn it on; a speaker under the menu button is the same switch. With it on, and \"Objects as themselves\" animating, five kinds of object sound on the map as they do on the PlayStation, each from the disc's own sample at the pitch and the volume its game gives it. Oddysee's hint flies hum, 27 of its 28 swarms, more and louder while a swarm spells under the pointer. An armed UXB ticks as its light comes on, with one tick for a red light and another for a green, so its pattern can be heard as well as seen: 16 UXBs in Oddysee and 62 in Exoddus. A mine ticks in bursts of four, only the first the game builds on a screen, and an LCD screen ticks as the letters of its message come in. A motion detector blips each time its laser comes to rest at an end of its sweep. You hear one screen at a time, as the game does: the one nearest the middle of the view, quieter the further you zoom out. Nothing sounds before your first click or key press of a visit, which is every browser's rule, and nothing in the other releases or in an embedded map; where nothing can sound, the switch's row says why."
   },
   {
    "date": "2026-11-26",
