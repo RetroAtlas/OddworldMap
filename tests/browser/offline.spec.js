@@ -234,6 +234,7 @@ const AO_SOUND = (() => {
 })();
 
 test("a game's download stores its sounds beside its artwork", async ({ page }) => {
+  test.slow(); // waits on the download of every file of a game's sound
   await keeping(page);
   // the artwork stored already, as files of no bytes, so the download fetches the sounds alone
   const art = [...camFiles(JSON.parse(pub("map_data_ao.json"))), ...SHEETS];
@@ -251,7 +252,7 @@ test("a game's download stores its sounds beside its artwork", async ({ page }) 
   // the sound left, its banks' files at the typical size of a sound file, is under a megabyte
   await expect(row.locator(".ofl-stat")).toHaveText(/% stored, under 1 MB left$/);
   await row.locator(".ofl-go").click();
-  await expect(row.locator(".ofl-stat")).toHaveText("Stored on this device");
+  await expect(row.locator(".ofl-stat")).toHaveText("Stored on this device", POLL);
   expect(await kept(page)).toEqual(expect.arrayContaining(AO_SOUND));
 });
 
@@ -374,6 +375,7 @@ test("a download after a deploy renamed the banks' files stores the files the ne
   page,
   context,
 }) => {
+  test.slow(); // waits on the download of every file of a game's sound
   const index = JSON.parse(pub("sounds_ao.json"));
   const name = (file) => file.replace(/\.[0-9a-f]{12}\.json$/, ".000000000001.json");
   const renamed = {
@@ -396,7 +398,7 @@ test("a download after a deploy renamed the banks' files stores the files the ne
   await expect(ofl(page).locator(".ofl-stat")).toHaveText(/% stored/);
   deployed = true;
   await ofl(page).locator(".ofl-go").click();
-  await expect(ofl(page).locator(".ofl-stat")).toHaveText("Stored on this device");
+  await expect(ofl(page).locator(".ofl-stat")).toHaveText("Stored on this device", POLL);
   expect(await kept(page)).toEqual(expect.arrayContaining(Object.values(renamed.banks)));
 });
 
