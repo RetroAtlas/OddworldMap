@@ -101,7 +101,7 @@ A note about an area goes in that area's file, and a new file gets an entry here
   a check that lands in a workflow of its own would gate nothing.
   The deploy ends by purging the edge's copies of the code (`tools/purge_edge.py`), and skips that without the repository's two secrets for it.
 - `npm run lint` — ESLint over the viewer modules, `public/sw.js` and `tests/`, each with its own globals;
-  `tools/` is ignored except its Node files, `tools/levelpages.js`, `tools/stated.js`, `tools/pixels.js`, the style proof's two files under `tools/styles/` and the two-tree server `tools/trees.js` under the two proofs.
+  `tools/` is ignored except its Node files, `tools/levelpages.js`, `tools/stated.js`, `tools/prose.js`, `tools/pixels.js`, the style proof's two files under `tools/styles/` and the two-tree server `tools/trees.js` under the two proofs.
   CI runs it on every push to `main` and on every pull request.
   There is no JS build step: the modules are served as-is, so lint is the only static pre-runtime check — the browser suite is what runs them before a visitor does.
 - `python3 -m compileall -q tools/` and `pipx run ruff==0.16.0 check tools/` — the builder's static checks; CI runs both on 3.12.
@@ -184,7 +184,7 @@ A note about an area goes in that area's file, and a new file gets an entry here
   a line ends with its sentence, and a sentence of more than 200 characters also breaks after each semicolon or colon that ends a clause.
   No line ends inside a code span, a link or a quotation; a table, a code block and a heading keep their lines; and a list item's further lines are indented to its text.
   A diff then shows the sentences an edit touched, and two edits to one paragraph conflict only where they meet.
-  `tests/unit/docs.test.js` holds every file to it and says where a sentence ends.
+  `tests/unit/docs.test.js` holds every file to it, and `tools/prose.js` says where a sentence ends.
 - No dates in prose: a date stays only where it is the content, in a changelog entry, a backlog item's **Filed:** line, and a `shipped` or `retired` Status with its index bullet.
   Nothing says the day a thing was measured, run, heard or decided; a measurement names the versions it was taken on where they matter, and when a sentence was written is the history's to say.
 - A user-facing change ships its docs in the same commit — update [docs/viewer.md](docs/viewer.md), which says what every control does for the visitor, and the `docs/` file for its area (CLAUDE.md only for what every session needs, and the README only where the project's own summary of itself moves), and add its `changelog.json` entry.
