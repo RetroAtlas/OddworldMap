@@ -1,9 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync, existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { broken, faults, paragraphs } from "../../tools/prose.js";
+import { broken, faults, files, mended, paragraphs } from "../../tools/prose.js";
 
 // Nothing regenerates the index or the docs' links, so a renamed or unlisted file fails here
 
@@ -52,7 +54,7 @@ test("every relative link in CLAUDE.md and docs/ resolves", () => {
   }
 });
 
-// Nothing formats the prose, so where its lines end is held here
+// Nothing runs the tool that breaks the prose, so each file is held to what it makes
 
 test("a line of prose ends with its sentence, and with each clause of a long one", () => {
   const sized = (length, end) => `${"a".repeat(length - end.length - 1)} ${end}`;
@@ -163,23 +165,104 @@ test("a line that ends elsewhere, or is not indented to its paragraph, is a faul
     "",
     "    Nine.",
     "    Ten: eleven.",
+    "",
+    "Twelve. ",
+    "Thirteen.",
   ].join("\n");
   assert.deepEqual(faults(text), [
     '1 runs on past "One.", where its line ends',
     '3 breaks after "Three,", where no line ends',
     "6 is not indented to its paragraph's text, 2 spaces",
     "8 is not indented to its paragraph's text, 4 spaces",
+    '13 runs on past "Twelve.", where its line ends',
   ]);
-  assert.deepEqual(faults(text.replace("Ten:", "Ten:\n   ")).slice(4), [
+  assert.deepEqual(faults(text.replace("Ten:", "Ten:\n   ")).slice(4, -1), [
     '11 breaks after "Ten:", where no line ends',
   ]);
 });
 
-test("the README, CLAUDE.md, docs/ and backlog/ break their prose so", () => {
-  for (const file of ["README.md", "CLAUDE.md", ...docs, ...within("backlog")]) {
-    assert.deepEqual(
-      faults(read(file)).map((fault) => `${file}:${fault}`),
-      [],
-    );
+test("the tool mends every fault and changes nothing else", () => {
+  const text = [
+    "One. Two.",
+    "",
+    "- Three,",
+    "  four.",
+    "- Five.",
+    "Six.",
+    "  - Seven.",
+    "      Eight.",
+    "",
+    "    Nine. ",
+    "    Ten.  ",
+    "    Eleven. Twelve.",
+    "",
+    "> Thirteen. Fourteen.",
+    "",
+    "```",
+    "Fifteen. Sixteen.",
+    "```",
+  ].join("\n");
+  const want = [
+    "One.",
+    "Two.",
+    "",
+    "- Three, four.",
+    "- Five.",
+    "  Six.",
+    "  - Seven.",
+    "    Eight.",
+    "",
+    "    Nine.",
+    "    Ten.  ",
+    "    Eleven.",
+    "    Twelve.",
+    "",
+    "> Thirteen. Fourteen.",
+    "",
+    "```",
+    "Fifteen. Sixteen.",
+    "```",
+  ].join("\n");
+  assert.equal(mended(text), want);
+  assert.equal(mended(want), want);
+  assert.deepEqual(faults(want), []);
+});
+
+test("run on a file, the tool rewrites it once and says so", () => {
+  const dir = mkdtempSync(join(tmpdir(), "prose-"));
+  const file = join(dir, "one.md");
+  const run = () =>
+    execFileSync(process.execPath, [join(root, "tools/prose.js"), file], { encoding: "utf8" });
+  try {
+    writeFileSync(file, "One. Two.\n");
+    assert.equal(run(), `rewrote ${file}\n`);
+    assert.equal(readFileSync(file, "utf8"), "One.\nTwo.\n");
+    assert.equal(run(), "every line ends where it should\n");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("the README, CLAUDE.md, docs/ and backlog/ are as the tool leaves them", () => {
+  const held = files();
+  for (const file of ["README.md", "CLAUDE.md", "docs/testing.md", "backlog/README.md"])
+    assert.ok(held.includes(file), `${file} is held`);
+  for (const file of held) {
+    const text = read(file);
+    const found = faults(text).map((fault) => `${file}:${fault}`);
+    assert.equal(found.length, 0, `${found.join("\n")}\n\`node tools/prose.js ${file}\` mends it`);
+    assert.equal(mended(text), text, file);
+  }
+});
+
+test("from a paragraph a line, the tool breaks each file as it stands", () => {
+  for (const file of files()) {
+    const text = read(file);
+    const lines = text.split("\n");
+    for (const { at, indent, own } of [...paragraphs(text)].reverse()) {
+      const whole = own.map((line) => line.trimStart()).join(" ");
+      lines.splice(at - 1, own.length, lines[at - 1].slice(0, indent) + whole);
+    }
+    assert.equal(mended(lines.join("\n")), text, file);
   }
 });

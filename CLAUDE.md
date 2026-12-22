@@ -185,7 +185,8 @@ A note about an area goes in that area's file, and a new file gets an entry here
   No line ends inside a code span, a link or a quotation.
   Only a paragraph and a list item's text are broken: a table, a code block, a heading, a quote and whatever else is neither keep their lines, and a list item's further lines are indented to its text.
   A diff then shows the sentences an edit touched, and two edits to one paragraph conflict only where they meet.
-  `tests/unit/docs.test.js` holds every file to it, and `tools/prose.js` says where a sentence ends.
+  `node tools/prose.js` does the breaking, of the files it is named or of every one with none named.
+  `tests/unit/docs.test.js` holds every file to what it makes, and `tools/prose.js` says where a sentence ends.
 - No dates in prose: a date stays only where it is the content, in a changelog entry, a backlog item's **Filed:** line, and a `shipped` or `retired` Status with its index bullet.
   Nothing says the day a thing was measured, run, heard or decided; a measurement names the versions it was taken on where they matter, and when a sentence was written is the history's to say.
 - A user-facing change ships its docs in the same commit — update [docs/viewer.md](docs/viewer.md), which says what every control does for the visitor, and the `docs/` file for its area (CLAUDE.md only for what every session needs, and the README only where the project's own summary of itself moves), and add its `changelog.json` entry.

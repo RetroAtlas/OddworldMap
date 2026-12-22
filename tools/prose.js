@@ -1,7 +1,11 @@
-// Where a line of prose ends: with its sentence, and in a sentence of more than LONG characters
-// after each semicolon or colon that ends a clause too, never inside a code span, a link or a
-// quotation, nor where the next line would open a block.
+// Breaks the prose of the Markdown files it is named, or with none named of the README, CLAUDE.md,
+// docs/ and backlog/, rewriting each whose lines end elsewhere. A line ends with its sentence, and
+// in a sentence of more than LONG characters after each semicolon or colon that ends a clause too,
+// never inside a code span, a link or a quotation, nor where the next line would open a block.
+import { readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
+const ROOT = new URL("../", import.meta.url);
 const LONG = 200;
 const FENCE = /^ *(`{3,}(?!.*`)|~{3,})/;
 // the blocks that keep their own lines, each by how a line of it opens
@@ -102,6 +106,10 @@ export function* paragraphs(text) {
   }
 }
 
+// a paragraph's lines as the one text they break, a space where a line ended
+const joined = (own) =>
+  own.map((line, k) => (k < own.length - 1 ? line.trim() : line.trimStart())).join(" ");
+
 // what is wrong with how a file's prose is broken, each fault opening on the number of its line
 export const faults = (text) => {
   const found = [];
@@ -111,7 +119,7 @@ export const faults = (text) => {
       if (own[k].length - lines[k].length !== indent)
         found.push(`${at + k} is not indented to its paragraph's text, ${indent} spaces`);
     }
-    const want = broken(lines.join(" "));
+    const want = broken(joined(own));
     const k = lines.findIndex((line, i) => line !== want[i]);
     if (k < 0) continue;
     found.push(
@@ -122,3 +130,39 @@ export const faults = (text) => {
   }
   return found;
 };
+
+// a file's text with every fault of its prose mended, and nothing else of it changed
+export const mended = (text) => {
+  const lines = text.split("\n");
+  const out = [];
+  let kept = 0;
+  for (const { at, indent, own } of paragraphs(text)) {
+    const [first, ...rest] = broken(joined(own));
+    out.push(...lines.slice(kept, at - 1), lines[at - 1].slice(0, indent) + first);
+    out.push(...rest.map((line) => " ".repeat(indent) + line));
+    kept = at - 1 + own.length;
+  }
+  return [...out, ...lines.slice(kept)].join("\n");
+};
+
+const within = (dir) =>
+  readdirSync(new URL(dir, ROOT))
+    .filter((name) => name.endsWith(".md"))
+    .sort()
+    .map((name) => dir + name);
+// the files held to the rule, each by its path in the repo
+export const files = () => ["README.md", "CLAUDE.md", ...within("docs/"), ...within("backlog/")];
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
+  const named = process.argv.slice(2);
+  const rewritten = (named.length ? named : files()).filter((file) => {
+    const where = named.length ? file : new URL(file, ROOT);
+    const text = readFileSync(where, "utf8");
+    if (mended(text) === text) return false;
+    writeFileSync(where, mended(text));
+    return true;
+  });
+  console.log(
+    rewritten.length ? `rewrote ${rewritten.join(", ")}` : "every line ends where it should",
+  );
+}

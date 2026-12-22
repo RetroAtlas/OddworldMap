@@ -90,7 +90,7 @@ and the budgets, the size caps with their table and a browser test's time.
 - Eight files hold the repo to its conventions:
   `imports.test.js` the one-way import graph, the layer table (which folder under `public/js` may import from which, with the root's `config.js` the one file a row may name from outside the folders beneath it), the pure modules' import in bare Node, that no other module but the boot acts as it is imported and the boot calls each init once, that `model.js` never reaches `state.js`, that `engine/spu.js` and `engine/reverb.js` import nothing, and every module's parse as the Wayback Machine serves it;
   `sizes.test.js` every module, stylesheet partial, spec, unit test and tool to its size, with the table of the files still over their cap (how a row moves is under The budgets below);
-  `docs.test.js` the topic docs' index, every relative link, and where a line ends in the prose of the README, CLAUDE.md, the docs and the backlog;
+  `docs.test.js` the topic docs' index, every relative link, and the prose of the README, CLAUDE.md, the docs and the backlog to the lines `tools/prose.js` breaks it into, with that tool's rule and its mending held to documents made up;
   `backlog.test.js` the backlog's numbering, statuses, index, links and cited commits;
   `changelog.test.js` the feed's shape against What's New;
   `markup.test.js` the page's tooltips;
