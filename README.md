@@ -118,7 +118,7 @@ Beside the builder, [tools/visit.py](tools/visit.py) writes a PlayStation memory
 - [docs/visit.md](docs/visit.md): what each game's save holds and how loading one starts a path, where a permalink puts Abe, and the emulator profile the visit tool launches.
 - [docs/curated-data.md](docs/curated-data.md):
   how the path names, the field glossary, the type encyclopedia and the sounds a type's card offers are curated, which source each name follows, the smaller tables curated beside them, and the tests that hold each file to its shape.
-- [docs/testing.md](docs/testing.md): the builder's tests, the unit tests and the browser specs, what each holds, where a check lives and how a test is added, the size caps and the browser budget.
+- [docs/testing.md](docs/testing.md): the builder's tests, the unit tests and the browser specs, what each needs, where a check lives and how a test is added, the size caps and the browser budget.
 - [CLAUDE.md](CLAUDE.md): the rules for changing any of it and the checks a commit passes, with the index of every topic doc, the viewer's area docs and the stylesheet among them.
 - [backlog/](backlog/): the plans, what reviews found and what came of both, one file per item.
 

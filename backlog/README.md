@@ -120,6 +120,9 @@ Everything else can be built anywhere.
   Cloudflare keeps the modules and the partials for the origin's 600 s, so a deploy is seen as a mix of two until every file has expired, which broke the live page twice in one day;
   one step after the Pages deploy purges the `.js` and `.css` files by URL, skipped without the two secrets, the artwork left where it is.
   _The step is in; needs the zone id and a purge token as secrets, and one deploy watched._
+- [**119.** Seams for the computations a browser test still holds](item-119-seams-for-browser-held-computations.md):
+  what DOM-bound modules compute that no unit test can reach, held by browser tests until each module hands it out as a function a unit test calls.
+  _Small each; viewer._
 
 ## Moonshot
 
