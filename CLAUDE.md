@@ -182,7 +182,8 @@ A note about an area goes in that area's file, and a new file gets an entry here
   After any history rewrite, diff the old head against the new (only the intended change may appear) and dry-run the autosquash on a throwaway branch before handing the branch over.
 - Prose (the README, this file, the docs and the backlog) breaks by sentence, never at a width:
   a line ends with its sentence, and a sentence of more than 200 characters also breaks after each semicolon or colon that ends a clause.
-  No line ends inside a code span, a link or a quotation; a table, a code block and a heading keep their lines; and a list item's further lines are indented to its text.
+  No line ends inside a code span, a link or a quotation.
+  Only a paragraph and a list item's text are broken: a table, a code block, a heading, a quote and whatever else is neither keep their lines, and a list item's further lines are indented to its text.
   A diff then shows the sentences an edit touched, and two edits to one paragraph conflict only where they meet.
   `tests/unit/docs.test.js` holds every file to it, and `tools/prose.js` says where a sentence ends.
 - No dates in prose: a date stays only where it is the content, in a changelog entry, a backlog item's **Filed:** line, and a `shipped` or `retired` Status with its index bullet.

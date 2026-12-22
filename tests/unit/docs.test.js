@@ -75,13 +75,17 @@ test("a line of prose ends with its sentence, and with each clause of a long one
     "It ends. 1.\nOne",
     "It ends. # One",
     "It ends. > one",
+    "It ends. <b>one</b>",
+    "It ends. [one]: two",
+    "It ends. ---",
+    "It ends.\n```one``` is no fence.",
     sized(201, "b: ``` c; | d:\ne."),
   ]) {
     assert.deepEqual(broken(lines.replaceAll("\n", " ")), lines.split("\n"));
   }
 });
 
-test("a heading, a table, a code block and a rule hold no prose", () => {
+test("only a paragraph and a list item's text are prose", () => {
   const text = [
     "# One. Two.",
     "Three.",
@@ -102,6 +106,28 @@ test("a heading, a table, a code block and a rule hold no prose", () => {
     "1. Fourteen.",
     "",
     "---",
+    "> Fifteen. Sixteen.",
+    "<p>Seventeen. Eighteen.</p>",
+    "[19]: nineteen.md",
+    "Twenty.",
+    "==",
+    "- - -",
+    "",
+    "    Twenty-one. Twenty-two.",
+    "",
+    "- Twenty-three.",
+    "",
+    "      Twenty-four. Twenty-five.",
+    "",
+    "  Twenty-six.  ",
+    "  Twenty-seven.\\",
+    "  Twenty-eight.",
+    "",
+    "Twenty-nine.",
+    "",
+    "   Thirty.",
+    "",
+    "```Thirty-one``` opens no fence.",
   ].join("\n");
   assert.deepEqual(
     [...paragraphs(text)].map(({ at, indent, own }) => [at, indent, ...own]),
@@ -111,8 +137,17 @@ test("a heading, a table, a code block and a rule hold no prose", () => {
       [11, 4, "Eleven."],
       [13, 4, "twelve."],
       [17, 3, "Fourteen."],
+      [23, 0, "Twenty."],
+      [29, 2, "Twenty-three."],
+      [33, 2, "Twenty-six.  "],
+      [34, 2, "Twenty-seven.\\"],
+      [35, 2, "Twenty-eight."],
+      [37, 0, "Twenty-nine."],
+      [39, 3, "Thirty."],
+      [41, 0, "```Thirty-one``` opens no fence."],
     ],
   );
+  assert.deepEqual(faults(text), []);
 });
 
 test("a line that ends elsewhere, or is not indented to its paragraph, is a fault", () => {

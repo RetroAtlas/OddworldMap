@@ -3,10 +3,21 @@
 // quotation, nor where the next line would open a block.
 
 const LONG = 200;
-const FENCE = /^ *(`{3,}|~{3,})/;
-const KEPT = /^ *(?:#{1,6} |\||(?:-{3,}|\*{3,}|_{3,}|={3,}) *$)/; // a heading, a table's row, a rule
+const FENCE = /^ *(`{3,}(?!.*`)|~{3,})/;
+// the blocks that keep their own lines, each by how a line of it opens
+const KEPT = new RegExp(
+  `^ *(?:${[
+    "#{1,6} ", // a heading
+    ">", // a quote
+    "<[A-Za-z/!?]", // HTML
+    "\\|", // a table's row
+    "\\[[^\\]]+\\]:", // a link's definition
+    "(?:=+ *|(?:- *)+|(?:\\* *){3,}|(?:_ *){3,})$", // a rule, or a heading's underline
+  ].join("|")})`,
+);
 const MARKER = /^ *(?:[-*+]|\d+[.)]) +/;
-const OPENS_A_BLOCK = /^(?:[-*+] |\d+[.)] |#{1,6} |>|\||`{3,}|~{3,})/;
+const INDENTED = 4; // this far in from the margin, or from its list item's text, a line is code
+const HARD = /(?: {2}|\\)$/; // a break its writer made ends a paragraph's lines as a blank line does
 const CODE = /(?<!`)(`+)(?!`)[^]*?(?<!`)\1(?!`)/g;
 const LINK = /!?\[[^[\]]*\]\((?:[^()\s]|\([^()\s]*\))*\)/g;
 const QUOTE = /"[^"]*"|“[^”]*”/g;
@@ -25,11 +36,14 @@ const masked = (text) => {
   );
 };
 
+const continues = (line) =>
+  Boolean(line?.trim()) && !FENCE.test(line) && !KEPT.test(line) && !MARKER.test(line);
+
 // a full stop ends a sentence unless it is an ellipsis's, an abbreviation's or an enumerator's,
 // a question or an exclamation mark unless a lowercase letter follows
 export const broken = (text) => {
   const mask = masked(text);
-  const opens = (at) => OPENS_A_BLOCK.test(text.slice(at));
+  const opens = (at) => !continues(text.slice(at));
   const cuts = [];
   let start = 0;
   const sentence = (end) => {
@@ -60,23 +74,29 @@ export const broken = (text) => {
   return [...lines, text.slice(from)];
 };
 
-const continues = (line) =>
-  Boolean(line?.trim()) && !FENCE.test(line) && !KEPT.test(line) && !MARKER.test(line);
 // each paragraph and list item of a file: the number of its first line, the column its text
 // starts at, and its lines, the first less its marker
 export function* paragraphs(text) {
   const lines = text.split("\n");
+  const itemColumns = [];
   let fence;
   for (let i = 0; i < lines.length; i++) {
     const mark = FENCE.exec(lines[i])?.[1];
     if (fence) {
       if (mark?.startsWith(fence) && lines[i].trim() === mark) fence = undefined;
-    } else if (mark) fence = mark;
-    else if (lines[i].trim() && !KEPT.test(lines[i])) {
-      const indent = (MARKER.exec(lines[i]) ?? /^ */.exec(lines[i]))[0].length;
+      continue;
+    }
+    if (!lines[i].trim()) continue;
+    const lead = lines[i].search(/\S/);
+    while (itemColumns.at(-1) > lead) itemColumns.pop();
+    if (mark) fence = mark;
+    else if (!KEPT.test(lines[i]) && lead < (itemColumns.at(-1) ?? 0) + INDENTED) {
+      const marker = MARKER.exec(lines[i]);
+      const indent = marker ? marker[0].length : lead;
+      if (marker) itemColumns.push(indent);
       const own = [lines[i].slice(indent)];
       const at = i + 1;
-      while (continues(lines[i + 1])) own.push(lines[++i]);
+      while (continues(lines[i + 1]) && !HARD.test(lines[i])) own.push(lines[++i]);
       yield { at, indent, own };
     }
   }
