@@ -176,6 +176,9 @@ A note about an area goes in that area's file, and a new file gets an entry here
 - A fact is told once, where it will be read again: a rule in its doc, a pinned number in its test, a measurement in the backlog item's record.
   A commit message says what changed and why and points there: what a doc the commit writes already says is pointed at rather than told again.
   A backlog item's Status and its record move when a milestone closes, not with each commit.
+- A topic doc holds what the code cannot show: a rule, a trap, how a behaviour is known where the code alone would mislead, what a control does for the visitor, and where to look.
+  It lists nothing that exists, a folder's modules, a file's exports or what a test asserts: a glob, the file and the test's titles say that, and a list is one more place a change has to move.
+  A list of work to do is a backlog item's.
 - A fixup commit names the commit that introduced the text it corrects, and may sit anywhere on the branch: `--autosquash` reorders it into place.
   Retargeting it at a nearer commit to dodge a conflict is the one move to refuse, since that folds a correction into a commit which never carried the text.
   A fixup hoisted past later commits that touched the same lines can conflict, and resolving that is ordinary work rather than a reason to reshape the branch.
