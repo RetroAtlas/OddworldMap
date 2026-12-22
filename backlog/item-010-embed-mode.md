@@ -8,11 +8,14 @@ Wikis and forum threads want the map inside the page, and the full site's furnit
 
 ## Decided
 
-**Hide by class, not by enumeration.** `?embed=1` hides whatever carries `.chrome`, so a new piece of site furniture opts out of embeds by wearing the class rather than by being added to a list.
+**Hide by class, not by enumeration.**
+`?embed=1` hides whatever carries `.chrome`, so a new piece of site furniture opts out of embeds by wearing the class rather than by being added to a list.
 
-**The sidebar starts closed but stays reachable.** An embed with no level buttons at all would be a picture; one that opens them on demand is still the map.
+**The sidebar starts closed but stays reachable.**
+An embed with no level buttons at all would be a picture; one that opens them on demand is still the map.
 
-**An embed neither reads nor writes the remembered location.** Someone else's page should not inherit, or overwrite, where this visitor last was on the full site.
+**An embed neither reads nor writes the remembered location.**
+Someone else's page should not inherit, or overwrite, where this visitor last was on the full site.
 
 ## Shipped
 

@@ -4,11 +4,14 @@
 
 ## What and why
 
-A local bridge reads the emulator's RAM (Abe's level / path / camera / x / y — the addresses are already known) and feeds a WebSocket the map listens to: watch Abe move across the map in real time while practising. Would make this the definitive practice tool rather than only a reference.
+A local bridge reads the emulator's RAM (Abe's level / path / camera / x / y — the addresses are already known) and feeds a WebSocket the map listens to:
+watch Abe move across the map in real time while practising.
+Would make this the definitive practice tool rather than only a reference.
 
 ## Sketch
 
-How to read DuckStation memory externally — PINE protocol (DuckStation supports it) against a memory-scan sidecar. Then a tiny local server plus an opt-in "Live" toggle in the viewer that subscribes and draws an Abe marker.
+How to read DuckStation memory externally — PINE protocol (DuckStation supports it) against a memory-scan sidecar.
+Then a tiny local server plus an opt-in "Live" toggle in the viewer that subscribes and draws an Abe marker.
 
 ## Decided
 

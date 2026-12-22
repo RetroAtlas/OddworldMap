@@ -10,4 +10,5 @@ That `.git` is 182 MB against 195 MB of committed artwork, and that a future ful
 
 No further artwork rewrite is planned — the art is considered final and is already maximally compressed by oxipng, 288 MB down to 195 MB (the [backlog README](README.md)'s *Shipped without a file* entry for PNG optimization records that figure's origin).
 
-The one previous rewrite was done by deleting and recreating the GitHub repo, so history carries no orphaned pre-optimisation blobs and the current size is the floor. Nothing to plan for.
+The one previous rewrite was done by deleting and recreating the GitHub repo, so history carries no orphaned pre-optimisation blobs and the current size is the floor.
+Nothing to plan for.

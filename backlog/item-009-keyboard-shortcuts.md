@@ -8,7 +8,8 @@ Panning and zooming had keys; everything else — stepping through a level's pat
 
 ## Decided
 
-**`[` / `]` are matched before the Alt guard.** On Option and AltGr layouts those characters arrive with a modifier set, so a guard that ran first would have silently swallowed them on exactly the keyboards that need them most.
+**`[` / `]` are matched before the Alt guard.**
+On Option and AltGr layouts those characters arrive with a modifier set, so a guard that ran first would have silently swallowed them on exactly the keyboards that need them most.
 
 **`?` opens the list on the shared dialog pattern** rather than a bespoke panel, so it inherits the focus trap and the close behaviour every other dialog has.
 
