@@ -4,5 +4,5 @@ public/js/config.js
 public/levels/
 # JSON keeps its committed formats
 *.json
-# prose Markdown is never wrapped
+# Markdown breaks its lines by sentence
 *.md

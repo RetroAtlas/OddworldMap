@@ -180,7 +180,11 @@ A note about an area goes in that area's file, and a new file gets an entry here
   Retargeting it at a nearer commit to dodge a conflict is the one move to refuse, since that folds a correction into a commit which never carried the text.
   A fixup hoisted past later commits that touched the same lines can conflict, and resolving that is ordinary work rather than a reason to reshape the branch.
   After any history rewrite, diff the old head against the new (only the intended change may appear) and dry-run the autosquash on a throwaway branch before handing the branch over.
-- Prose files (README, docs, this file) are never manually line-wrapped — let lines run long.
+- Prose (the README, this file, the docs and the backlog) breaks by sentence, never at a width:
+  a line ends with its sentence, and a sentence of more than 200 characters also breaks after each semicolon or colon that ends a clause.
+  No line ends inside a code span, a link or a quotation; a table, a code block and a heading keep their lines; and a list item's further lines are indented to its text.
+  A diff then shows the sentences an edit touched, and two edits to one paragraph conflict only where they meet.
+  `tests/unit/docs.test.js` holds every file to it and says where a sentence ends.
 - No dates in prose: a date stays only where it is the content, in a changelog entry, a backlog item's **Filed:** line, and a `shipped` or `retired` Status with its index bullet.
   Nothing says the day a thing was measured, run, heard or decided; a measurement names the versions it was taken on where they matter, and when a sentence was written is the history's to say.
 - A user-facing change ships its docs in the same commit — update [docs/viewer.md](docs/viewer.md), which says what every control does for the visitor, and the `docs/` file for its area (CLAUDE.md only for what every session needs, and the README only where the project's own summary of itself moves), and add its `changelog.json` entry.
