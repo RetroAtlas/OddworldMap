@@ -36,8 +36,10 @@ const STATUS_SECTIONS = new Set(Object.values(SECTION_BY_STATUS));
 const statusOf = (f) => /^\*\*Status:\*\* (\S+)/m.exec(read(f))?.[1];
 const bulletsFor = (f) => [
   // [^\]] keeps this to the bullet's own leading link, so an item cited
-  // inside another item's line is not mistaken for a second listing.
-  ...index.matchAll(new RegExp(`^- \\[\\*\\*(\\d+)\\.\\*\\* [^\\]]*\\]\\(${f}\\).*$`, "gm")),
+  // inside another item's bullet is not mistaken for a second listing.
+  ...index.matchAll(
+    new RegExp(`^- \\[\\*\\*(\\d+)\\.\\*\\* [^\\]]*\\]\\(${f}\\).*(?:\\n {2}.*)*$`, "gm"),
+  ),
 ];
 const sectionAt = (offset) => {
   const headings = [...index.slice(0, offset).matchAll(/^## (.+)$/gm)];
@@ -121,7 +123,7 @@ test("the index states the status vocabulary the items are held to", () => {
 test("Next up contains unique active items", () => {
   // the capture ends with the bullet run, so the list is bounded by its own
   // shape rather than by the prose that follows it.
-  const block = /^\*\*Next up\*\*:\n\n((?:- .*\n)+)/m.exec(index);
+  const block = /^\*\*Next up\*\*:\n\n((?:- .*\n(?: {2}.*\n)*)+)/m.exec(index);
   assert.ok(block, "the index has a Next up block");
   const seen = new Set();
   for (const [, f] of block[1].matchAll(/\]\((item-[^)]+\.md)\)/g)) {
