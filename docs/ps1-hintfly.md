@@ -29,7 +29,7 @@ its routines, found by their shape and run beside the model of them over every o
   of what it steps a register on by in place, the stack and the address of the alphabet apart, the one number above one is a letter's cell;
   and the one number the update adds to the frame counter between forming a word and the next jump is the hold.
   A shape that is off in one of those is refused by the part as well.
-  `spellings` gives them for every overlay of a disc, which is how the builder reads a release's ([builder.md](builder.md#releases)).
+  `spellings` gives them for every overlay of a disc, which is how the builder reads a release's (`release_spelling` in [tools/oddmap/release.py](../tools/oddmap/release.py)).
 - [tools/hintfly_verify.py](../tools/hintfly_verify.py) runs the two side by side.
   Its `Console` loads the executable and one overlay, lays the object out in spare RAM as the constructor leaves it (the constructor itself is the engine's for the most part and is not run:
   the flies' block, the point, the message, then the disc's own measure of the longest word and setup of the twenty), and answers four kinds of call:
