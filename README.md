@@ -115,7 +115,7 @@ Beside the builder, [tools/visit.py](tools/visit.py) writes a PlayStation memory
 - [docs/viewer-sound.md](docs/viewer-sound.md):
   how a brain of the viewer's says what it sounds, and how the page plays it:
   the ports of the models, the reverb's and the sequencer's among them, who hears and the screen that listens, what a type's card offers of its sounds, the pass a frame, every silence, the press that plays a card's sound, and the audio graph with the click or key that starts it.
-- [docs/visit.md](docs/visit.md): what each game's save holds and how loading one starts a path, where a permalink puts Abe, and the emulator profile the visit tool launches.
+- [docs/visit.md](docs/visit.md): what each game's save holds and how loading one starts a path, where a permalink puts Abe, and how far the visit tool's launch in an emulator has been checked.
 - [docs/curated-data.md](docs/curated-data.md):
   how the path names, the field glossary, the type encyclopedia and the sounds a type's card offers are curated, which source each name follows, the smaller tables curated beside them, and the tests that hold each file to its shape.
 - [docs/testing.md](docs/testing.md): the builder's tests, the unit tests and the browser specs, what each needs, where a check lives and how a test is added, the size caps and the browser budget.
