@@ -76,12 +76,11 @@ python3 tools/build_map.py --game AE --disc "/path/to/Exoddus (Disc 1).bin" "/pa
 ```
 
 `--disc` can be omitted when `$ODDWORLD_DISC_AO` / `$ODDWORLD_DISC_AE` point at the images.
-With `--emit-sound` the same command writes a game's sound and nothing else:
-an index of the sounds the site carries, a file for each bank they sound in, named for its bytes, and the sample bodies those name and the sequences the index names, each a file of the disc's bytes.
+With `--emit-sound` the same command writes a game's sound and nothing else.
 Everything a build writes is generated **and committed**, so regenerate it rather than hand-editing;
 what a build needs, the oxipng release it pins and how to check one against the last are in [docs/builder.md](docs/builder.md).
 
-Beside the builder, [tools/visit.py](tools/visit.py) writes a PlayStation memory card whose saves start either game at the place a permalink names, so what the map shows can be checked against the game itself, [tools/relive_export.py](tools/relive_export.py) and its siblings write every path as the level editor's JSON and run each document through the editor's own reader, [tools/hintfly_verify.py](tools/hintfly_verify.py), [tools/fallingitem_verify.py](tools/fallingitem_verify.py), [tools/well_verify.py](tools/well_verify.py) and [tools/lcd_verify.py](tools/lcd_verify.py) run a disc's own hint fly, falling item, well and LCD screen code beside the models the viewer's are tested against, [tools/flight_verify.py](tools/flight_verify.py) runs its bursts, evil farts and slap locks' whirlwinds beside the model of what times their sounds, [tools/voice_verify.py](tools/voice_verify.py), [tools/reverb_verify.py](tools/reverb_verify.py), [tools/class_verify.py](tools/class_verify.py) and [tools/sequencer_verify.py](tools/sequencer_verify.py) run each game's own voicing of a sound, its set-up of the reverb, the routines that play Abe's, the Mudokons' and the creatures' own tables of sounds and its sequencer beside models of them, and [tools/spu_verify.py](tools/spu_verify.py) holds a model of the console's sound chip to captures of a console's own voice.
+Beside the builder, [tools/visit.py](tools/visit.py) writes a PlayStation memory card whose saves start either game at the place a permalink names, so what the map shows can be checked against the game itself, [tools/relive_export.py](tools/relive_export.py) and its siblings write every path as the level editor's JSON and run each document through the editor's own reader, and the other `tools/*_verify.py` run a disc's own code, an object's or the sound's, beside the models the viewer's are tested against, the sound chip's model held to captures of a console's own voice ([docs/ps1-code.md](docs/ps1-code.md)).
 
 [tools/sound_calls.py](tools/sound_calls.py) reads off the same images every call the games' code makes for a sound effect or a sequence, with what each is handed and the object it belongs to, into a committed table a game that the sounds the map's objects and the encyclopedia's cards make are tested against ([docs/sound.md](docs/sound.md)).
 
@@ -89,32 +88,20 @@ Beside the builder, [tools/visit.py](tools/visit.py) writes a PlayStation memory
 
 - [docs/viewer.md](docs/viewer.md):
   the map control by control, the overlays, the ruler and the route planner, the numbers panel, the world graph, editing objects, sharing and embedding, and the settings.
-- [docs/format-gotchas.md](docs/format-gotchas.md):
-  the disc formats and their traps, with where the decompilation, the PC build's source, parts from the discs:
-  the camera grid and its window, cams and foreground masks, sprite animations and the LCD font, TLV records, destinations and when one is trusted, express wells and bird portals, message tables and the hint flies' alphabet, the overlays a path loads, the Exoddus discs, ender levels, the sound banks with the level records and effect rows that name them, the reverb's presets, the sequences and the files that hold them, and demo paths.
+- [docs/format-gotchas.md](docs/format-gotchas.md): the disc formats and their traps, with where the decompilation, the PC build's source, parts from the discs.
 - [docs/builder.md](docs/builder.md):
-  what a build needs and writes, the PNG recompression pin, the sprite sheets, the index of a game's sound with the banks' files, sample bodies and sequences it names and which sounds ship, the table of the games' calls for a sound, the level pages and the sitemap, the static files beside the data, and how the other releases of the two games are read and built.
+  what a build needs and writes beside the map's data, how each generated file is written and what asks for it again, the PNG recompression pin, and how the other releases of the two games are compared with the base and built.
 - [docs/decomp.md](docs/decomp.md):
   the pinned decompilation checkout, the caches parsed from it, the field-type and enum-label sidecars, where a quirk of the decomp is corrected, and the second pinned checkout, the one the sound chip's model is held to.
 - [docs/relive.md](docs/relive.md): the level editor's JSON export, the caches it draws on, and the oracle it answers to.
 - [docs/ps1-code.md](docs/ps1-code.md), with a file a subject beside it (`docs/ps1-*.md`):
-  the interpreter that runs a disc's own routines;
-  the models of the hint fly, of the falling item's constructor, of the render of any animated object, of the wells with their leaves and of an LCD screen's update as far as its tick, each checked against every overlay's code;
-  the models of what times the sounds of a burst, an evil fart and a whirlwind, of how each game voices a sound effect, a note with no row and a sequence's note, of its set-up of the reverb, of the routines that play Abe's, the Mudokons' and the creatures' own tables of sounds and of its sequencer, each checked against the discs' own code;
-  the model of what the console's sound chip makes of a sample and a pitch, checked against captures of a console's voice;
-  the runs of the models that the viewer's tests hold;
-  how what a compiled function hands its calls and which object a routine is are read with no run;
-  the census of the calls each game's code makes for a sound;
-  and how the next port is held the same way.
+  how a port of the console's behaviour is held to the discs' own code, the interpreter that runs a disc's routines, the driver that runs every check over a folder of discs, and of each model what its check takes to run, what a pass of it leaves open and what it does not hold.
 - [docs/sound.md](docs/sound.md):
-  how a game's sound is read off its discs, a level's bank, the record in the executable that names it, the tables of effects and the sequences;
-  what of the law by which each game voices a sound its model does not say of itself, the hum of a change of level and the reverb's set-up among it;
-  what holds each rule of the model of the sound chip and of its reverb, and what the model of the sequencer refuses;
-  what the emit refuses so that a port may take it for granted;
-  and what a row of the census of the games' calls for a sound holds.
+  what the code that reads and voices a game's sound does not say of itself:
+  why an effect goes by its word, a sequence by its name and a level by its id, the law each game voices a sound by, what holds each rule of the models of the sound chip and of its reverb, what the model of the sequencer refuses, what the emit refuses so that a port may take it for granted, and what a row of the census of the games' calls for a sound holds.
 - [docs/viewer-sound.md](docs/viewer-sound.md):
-  how a brain of the viewer's says what it sounds, and how the page plays it:
-  the ports of the models, the reverb's and the sequencer's among them, who hears and the screen that listens, what a type's card offers of its sounds, the pass a frame, every silence, the press that plays a card's sound, and the audio graph with the click or key that starts it.
+  how a brain of the viewer's states what it sounds, and of how the page plays it what its code does not say of itself:
+  what the ports of the models take for granted, who hears, the bank a card voices a sound in, the pass a frame, the press that plays a card's sound, and sound as a browser plays it.
 - [docs/visit.md](docs/visit.md): what each game's save holds and how loading one starts a path, where a permalink puts Abe, and how far the visit tool's launch in an emulator has been checked.
 - [docs/curated-data.md](docs/curated-data.md):
   how the path names, the field glossary, the type encyclopedia and the sounds a type's card offers are curated, which source each name follows, the smaller tables curated beside them, and the tests that hold each file to its shape.
