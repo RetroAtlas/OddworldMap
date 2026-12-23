@@ -1,17 +1,14 @@
 # The PlayStation's class routines
 
 Every copy of each class's routines, found by the rows it hands a player and run over every word it takes beside the model of what it makes of a word, which a trace prints over the tables the site ships.
+Held here are the model's constants, where the base discs keep what the check finds, the release that plays a sequence at volumes of its own, what a pass leaves open and what it does not hold.
+How the model, the check and the trace are built is their docstrings' to say:
+[tools/oddmap/classes.py](../tools/oddmap/classes.py), [tools/class_verify.py](../tools/class_verify.py) and [tools/class_trace.py](../tools/class_trace.py).
 [ps1-code.md](ps1-code.md) has the interpreter the checks run in and what every port shares.
 
 ## The class routines' model and its check
 
-- [tools/oddmap/classes.py](../tools/oddmap/classes.py) models what each class's routine makes of a word it is handed, on the camera's own screen:
-  the calls it makes of the two players of a row, of the game's plain call for an effect and of the sequence player, each with what it is handed, in their order.
-  A `Call` is what the routine is handed and reads of the game, its word, volume and pitch, its object's scale or none, whether the object is the hero or the creature Abe controls, the level, and in Exoddus a flying Slig's speed, a Glukkon's step count and an invisible object;
-  the tables are each class's rows as the reader has them, each a volume and two ends of a pitch;
-  the dice are a `voice.World`'s;
-  and the volumes of a sequence are handed in too, the sequence table's for the one a Paramite's word plays, and for each the voice routine plays the two it plays it at, at whole scale and at half, the base discs' where none are handed (`PLAYED`).
-  What is the game's code and not its tables is the model's constant, so a disc differing in one fails the check:
+- What is the game's code and not its tables is the model's constant, so a disc differing in one fails the check:
   the main table's row a movement routine's plain move asks for (`MOVEMENT`), the levels where the hero's laugh is the other (`LAUGHS`) and where a knockback lands soft (`KNOCKED`), the sequences the whistles, Oops, Stop it and All ya are, and the Paramite's pitch of -520.
   The decomp is the PC build's, and [format-gotchas.md](format-gotchas.md) has where the discs' routines part from it.
 - No address is written down.
@@ -24,25 +21,9 @@ Every copy of each class's routines, found by the rows it hands a player and run
   A shape that is off is refused by naming the part.
   Where an object keeps what a routine reads of it is written down, as the voice's check writes down where an Oddysee object keeps its scale (`LAYOUTS`):
   its scale at 0xB4 in Oddysee and 0xCC in Exoddus, and in Exoddus a flying Slig's speed at 0xC4 and 0xC8, a Glukkon's step count at 0x216 and its invisibility at 0x114.
-- [tools/class_verify.py](../tools/class_verify.py) runs the two side by side.
-  Its `Console` loads the executable and the routine's unit as the console loads them, records the players, the game's calls for an effect and the sequence player as they are called, answers the direction query with the camera's own screen and the camera's rect with nothing, and runs everything else as the disc's code:
-  the roll of the dice, the engine's 16.16 product and quotient, Exoddus's distance and the routine of its overlays that sides a Slig's sound, and Oddysee's Elum calling the movement routine.
-  The object stands in spare RAM as the run lays it out, and another stands for the hero where the object is not it.
-- A run is every copy of every class's routine over every word of its table, or of a switch on its word and two past it, at whole scale, at half, at three quarters, a scale neither, and with no object for the classes some call hands none (`NONE`, which a test holds to the census);
-  at the volumes 0, 100, 1 and -100 and the pitches 0, 300 and -400 where the routine takes them;
-  the Scrab's direction both ways;
-  the hero and not for the voices and the movement, and the creature Abe controls and not for Exoddus's Paramite;
-  the speeds, step counts and invisibility Exoddus's objects hold;
-  the levels the model tests and every level at whole scale;
-  and the dice at three places and, for a word that rolls, at all 256;
-  every copy is run on all of those.
-  It compares every call with every argument, a player's row by its class and place, and the dice's cursor after, and names the first difference with its unit, word, call and dice.
 - `python3 tools/class_verify.py --game AO`, or `AE` with both discs, takes the discs from the builder's variables or from `--disc`, runs each disc's executable on the volumes its own voice routine plays each sequence at, and exits non-zero where a class differs, where a class runs no word, where the model answers nothing for a word below the one `UNSET` names, Oddysee's Slog's from 17, and where the voice routine of a disc `releases.json` names as the base plays a sequence at other volumes than `PLAYED`'s, a release's said in a line;
   `--table` narrows it.
-  On the base discs every run agrees:
-  Oddysee's 130,798 runs over 60 copies, 60,264 of the movement routine's, 35,568 of the Slig's speech, 20,862 of the voices', 5,832 of the Scrab's, 5,278 of the Slog's, 1,806 of the Elum's, 1,026 of the Slig's moves and 162 of the Paramite's, 34,516 of them rolling the dice and 3,294 playing a sequence, in some 45 seconds;
-  and Exoddus's 770,273 on each of its two executables over 125 copies, 401,040 of the Slig's moves, 167,416 of the movement routine's, 86,400 of the Slig's speech, 53,940 of the voices', 33,579 of the Glukkon's steps, 15,552 of its speech, 5,832 of the Scrab's, 2,842 of the Fleech's, 2,052 of the Slog's and 1,620 of the Paramite's, 478,070 rolling and 3,882 playing a sequence, in some four minutes.
-  Every release [releases.json](../tools/data/releases.json) lists agrees as well, as the driver's record of what ran has it ([ps1-code.md](ps1-code.md#every-check-over-the-discs)), each of Oddysee's eight in the base disc's 130,798 runs over its 60 copies and each of Exoddus's six in 770,273 on each executable over its 125.
+  Every disc [releases.json](../tools/data/releases.json) lists agrees, as the driver's record of what ran has it ([ps1-code.md](ps1-code.md#every-check-over-the-discs)).
   Of those the German release's, 7741 and 10341, plays Stop it at 127 and 90 on both executables where the base discs play it at 115 and 80, and agrees told those.
 - What a pass leaves open.
   Of 55 single changes to the model, every term of each class's among them, the base discs' runs fail on 51 and the German release's on one more, the model playing Exoddus's sequences at the base discs' volumes whatever its disc plays, which on the base discs are the same;
@@ -58,17 +39,9 @@ Every copy of each class's routines, found by the rows it hands a player and run
   and where an object keeps its fields, which is written down.
 - `python3 tools/class_trace.py AO move 5 --scale half` prints what the model makes of a call over the tables the site ships, with no disc:
   each class's rows as the committed census has them and the dice of the game's sprite sidecar.
-  A game, a class's short name and a word are given, and what the routine is handed and reads of the game by option, as the model's `Call` holds it;
-  it prints the call as the model takes it, each call it makes, a player's row by its id, `<class>/<place>`, with its volume or sides and the two ends of its pitch, the game's plain call by its effect's word with its volume and object, or a sequence by the name the census gives the sequence at its place in the table of sequences, with its repeat and sides, null where the routine reads what no call sets, and the dice's place after.
   A sequence the voice routine plays is at the base discs' volumes, and the one a Paramite's word plays at the volume the census's table gives it.
-- `tools/tests/test_class_literals.py` holds every call of a class's routine the site's catalogue states ([curated-data.md](curated-data.md)) to the model over the tables the site ships, as the trace prints it:
-  in every level the entry is made in, at every word it is handed, at half scale where the call says so and at full scale otherwise, at each end of a roll and each value of what else it is handed, a pitch a record's field holds at every value the placed records hold and at the ends of its word and about none, which an edit may set, a field of the word a player takes for no pitch being played at the row's own, and over every place of the dice where the routine takes them, the rows the routine plays in their order and the ends of each one's volume or sides and of its pitch, an end handed as the row's own being that end of the row's, and a sequence it plays by its name, its times and its sides;
-  and the same over entries and tables made up, a word the model answers by level and one that plays a sequence among them.
-  What a press plays of those rows is held as any other's ([the runs the voice's port is held to](ps1-voice-runs.md#the-runs-the-voices-port-is-held-to)).
 - What it does not hold:
   when a class's routine is called and with what word, volume and object, which is the census's to read and the decomp's to time;
   which words an object's field gives, the possessed creatures' lines and a Mudokon's mood answer among them;
   what the players and the game's call make of what they are handed, which the voice's check runs;
   and what the sequence player plays, which is the sequences'.
-- `tools/tests/test_classes.py` holds the model to calls worked by hand over rows and dice made up, every class of both games, and `tools/tests/test_class_verify.py` the finder over the game `linked.py` makes up, the volume its Slog's routine plays a sequence at read off the table of sequences by name among what it finds, and its refusals, the console's run and what it says of what it records, the calls a routine is run on, the check against a model that answers as the made-up routines do and told a lie at a time, and the tool.
-  They guard the model and the check against a slip; only the discs prove them.
