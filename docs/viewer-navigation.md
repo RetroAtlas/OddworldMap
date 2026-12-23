@@ -34,7 +34,7 @@ The order a level's paths are listed in, the screen a path is entered on, how a 
 
 - A selection places its view through `selectPath`'s `place`, ahead of its first paint:
   `openView` by default, `null` to keep the camera (a release swapped in), and the point a selection is headed for where it has one (a link's own view or object, a follow's partner or camera, a search hit, a jump to a screen), which the jumps centre again through `focusOn` after the selection, for the flash and the hash.
-  No path is painted at a view it does not stay on, which the order its artwork is asked for in leans on ([docs/viewer-geometry.md](viewer-geometry.md#the-one-painter-and-the-whole-path-export)), and every `selection-changed` listener reads the view the selection rests on.
+  No path is painted at a view it does not stay on, which the order its artwork is asked for in leans on (`wanted` in [js/painter/artorder.js](../public/js/painter/artorder.js)), and every `selection-changed` listener reads the view the selection rests on.
 - `openView` takes the camera from [js/model/opening.js](../public/js/model/opening.js), which imports in bare Node:
   `pathFit`, the whole grid with a margin about it, where `opensWhole` says the path's screens read at that size, else `screenView` over the screen `entryCell` elects.
   - `opensWhole` judges the fit with the screens packed edge to edge, whatever the pitch in force, so the Gaps toggle changes the picture and never which way a path opens.

@@ -61,7 +61,7 @@ and the boolean-settings funnel.
   the hash, else the remembered location, else the first id) before anything is awaited, so first paint waits on one game's data instead of both — Exoddus alone is twice Oddysee's size gzipped, and awaiting both spent the whole budget of the one on screen before a line of it was drawn.
   - The game the visitor is not looking at is not asked for at boot.
     It waits to be let go (`releaseGames`, which settles `gamesReleased`):
-    by the painter's `view-complete`, said once when the first view has its screens in and its sprite art holding nothing back ([docs/viewer-geometry.md](viewer-geometry.md#the-one-painter-and-the-whole-path-export)), or `GAMES_HOLD_MS` after the boot path stands where no view gets there (a file that hangs, a tab opened in the background, which paints nothing).
+    by the painter's `view-complete`, said once when the first view has its screens in and its sprite art holding nothing back (`viewComplete` in [js/painter/artorder.js](../public/js/painter/artorder.js)), or `GAMES_HOLD_MS` after the boot path stands where no view gets there (a file that hangs, a tab opened in the background, which paints nothing).
     Asked for behind the first paint, even at `priority: "low"`, it stood in the first view's way:
     the cam bitmaps, never being in the document, are low themselves, and its request went out just ahead of theirs.
     Once let go it is asked for at the default priority, ahead of the rest of the path's screens, which are all that is still coming:

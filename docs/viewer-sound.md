@@ -290,7 +290,7 @@ A brain's statement is its card's call, or, at half scale where no entry offers 
   An open slam door is not looked at, its rect being its opening animation's frame's, which the sidecar does not carry;
   of those placed, the nearest to a wall that is on at its height stands 225 units off.
   Nor is Abe, whom the map does not play.
-  [viewer-geometry.md](viewer-geometry.md#objects-as-themselves-the-sprites) has each update with what was run of it.
+  [viewer-geometry.md](viewer-geometry.md#objects-as-themselves-the-sprites) has what was run of a laser's, a UXB's and a Mine's update.
 - **An object the rules make no record of asks for nothing.**
   A sound is a record's, its brain's or its cycle's, so what the map draws no record of is silent whatever the console does with it:
   an LCD screen whose messages are all blank has none, and the console ticks it once, at its first update ([viewer-geometry.md](viewer-geometry.md#objects-as-themselves-the-sprites)).
