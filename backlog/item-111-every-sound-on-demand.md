@@ -499,6 +499,19 @@ It landed after M4 and ahead of M5, where the sketch has the milestones in their
 
 - By the CPU time of a context running stereo noise through it at the deepest depth, the worklet costs less than a convolver of the linear response in each of three engines:
   2.8% of a core against 6.3 to 6.4% in the suite's Chromium, 151, 3.6 to 4.0% against 5.4 to 5.9% in Firefox and 4.0 to 4.3% against 5.6 to 6.5% in WebKit, a gain alone taking 1.2 to 2.8%.
+- What a pass of the reverb's check leaves open (`tools/reverb_verify.py`).
+  Of 114 single changes, 35 to the finder, 7 to the depth's law, 5 to `records`, the record's depth and the start and the loader `voicecode.code` returns, and 67 to the check, the runs on the two base discs fail on 52 and the builder's suite on 111, 113 between them;
+  the one neither fails on, a depth of none taken as under none, comes to none either way.
+  The suite fails on every change to the finder and the discs on 17, Oddysee's on one more than Exoddus's, the presets taken from the table of starts on, which Oddysee's parameters build and Exoddus's do not;
+  the 18 they pass are parts of a shape the three executables do not need to be told by, eight, and refusals none of them meets, ten.
+  The discs fail on 6 of the 7 to the depth's law and on 4 of the 5 to the reader, all but a record's depth read signed, which no record past 0x7FFF reaches.
+  Of the 67 to the check the discs fail on 25.
+  Of the 42 they pass, three are terms of the model no run of a disc reaches, an argument under none, a depth past 0x7FFF, which no record holds, and the clearing's mode, which is every disc's type;
+  two set the registers the disc and the model start from alike, the control register's start and the marks left where no call writes;
+  and 37 weaken the check itself, which a disc the model agrees with passes:
+  a comparison or a run taken out or narrowed, a refusal never met, and the numbers and names a line gives and its count of the lines that differ.
+  The suite fails on all but two of the 67, both in `opened`, which only a disc's executable reaches:
+  the list read as the sequence file's word, which both base discs fail at the change between two levels of one sequence file, and another mode's preset handed on, which the published comparison and the start's run fail.
 - Over the voices the site ships that are sent to the reverb and sound, 976 of Oddysee's and 1,256 of Exoddus's told apart by body, pitch, sides, envelope and depth, the rows each drawn as a press asks and the notes each bank keys at full volume and centred, a held voice keyed off after 1.5 seconds and drawn for 2.5, through Studio Large at its level's depth on both turns over the voice and a second of its tail, the integer network parts from the linear by 88.7 and 87.8 dB under full scale at the median, and by as little as 29.5 and 26.6 dB on such a note in Scrabania Escape and in Mudanchee Vault.
 - **One figure of a console's reaches the output.**
   The captures' suite's prose has a console's final mix (2026-10-07) of a work area of noise at ±0x2000 read with the reverb off through filters of no volume, at output volumes of 0x4000 and 0x2000 and a main volume of 0x3FFF:
@@ -508,6 +521,9 @@ It landed after M4 and ahead of M5, where the sketch has the milestones in their
   And it refutes the shape of the model's resampling back:
   of samples of ±0x1000 the published taps give a frame between the side's turns 7,785.5 at the most, whatever their order, so no gain that brings the RMS to 3,984 brings the peak past 7,878, and an emulator the same prose has at the model's RMS, 3,957, matches the console on about half its samples.
   So the output's resampling back is the model's, which holds that figure's gain within 0.7% and not its peaks.
+- Measured in the suite's pinned Chromium, 151, at 44,100 Hz, over the 396 voices the site then shipped that are sent to the reverb, 205 of Oddysee's and 191 of Exoddus's told apart by body, pitch, sides, envelope and depth, each drawn as the trace draws a call's, through Studio Large at its level's depth over the voice and a second of its tail:
+  the port run as a worklet and handed each voice's two sides as the SPU's integers gives the model's every sample at the parity it runs, and handed a voice as the page plays one, its frames through a gain a side that carries the main volume, a side multiplied in floats where the SPU cuts it down, it parts from the model by 3 at the most, a median of 98.5 and 97.6 dB under full scale.
+  One convolver of the linear response averaged over the two parities parts from the model by a median of 88.8 and 87.8 dB under full scale and by as little as 36.4 and 33.7 dB, 8.2 and 8.5 dB under the wet signal itself, on the falling item's landing in Scrabania Escape and in Bonewerkz, whose writes pass sixteen bits, which no linear form follows.
 
 **Past the milestones.**
 What the seven had left was finished after them.
