@@ -335,8 +335,41 @@ Run, the checkout at its pin:
   a shift past twelve taken for nine, 118 of one;
   the published interpolator, each product cut by fifteen bits, 1,291 of 28, and the products' sum cut by fifteen 1,365 of 29.
 - Of 290 single changes to the model the check fails on 248 and `test_spu.py`, which needs no checkout, on 289;
-  the 42 the check passes are what the captures do not reach and what it never asks of the model ([docs/ps1-code.md](../docs/ps1-code.md)), and the one that neither fails on cannot show.
+  the 42 the check passes are what the captures do not reach and what it never asks of the model, as the bullet after this one lists them, and the one that neither fails on cannot show.
   Of 385 to the check itself `test_spu.py` fails on 361, and the 24 it passes change nothing that is compared.
+- What a pass of the check leaves open.
+  Of 290 single changes to the model's decoder and interpolator the check fails on 248.
+  The 42 it passes are what the captures do not reach and what the check never asks of the model:
+  a pitch's hold, their greatest pitch being 0x3000, with a pitch's bits past sixteen and its lowest, every one of theirs being even;
+  the index's low four bits;
+  under a shift past twelve, a nibble whose top bit is clear read as one in place of none, which their level halves away;
+  which of several blocks flagged 4 a loop goes back to, a block flagged both to start and to end, and the three refusals, no body of theirs being flagged so;
+  what a filter that has decoded nothing holds, none of theirs being so where a filter reads it;
+  an end at any pitch but 0x1000, the other reading [docs/sound.md](../docs/sound.md) names among them;
+  and `decode`, the place a loop goes back to, `digest`, a voice asked for with no count of frames, and the silence it is given past its end.
+  `tools/tests/test_spu.py`, which needs no checkout, fails on 289 of the 290, and the one neither fails on cannot show: a block's slice run on past the sixteen bytes that are all a block reads.
+  Of 80 single changes to the envelope the check fails on 53, the captures on 20 of them, the asserts on 47 and the test of two voices on 4.
+  The 27 it passes are what neither reaches and what the check never asks of the model:
+  a rate of all ones stepping past the asserts' 0.17 seconds, an attack of all ones stepping, a release of shift 31 stepping and a shift of 31 never stepping whatever its field, none of which an assert keys;
+  an exponential rise from 0x6000 rather than past it, one slowed otherwise under shift 12, six ways, and a period held to 0x4000 samples, which no assert reaches either;
+  an attack handed over a step short of the top, no assert reading a slow attack's end;
+  a key-off left unheard in the attack or the decay, the asserts keying off from the sustain alone;
+  the decay, the sustain or the release counting its steps from its own start, each alone and the three together, which is the published description's count of a voice's own and which the asserts pass as they pass the one clock, so that past the attack nothing tells the two apart;
+  the mute, three ways, a key-off a frame late and no mute where a voice ends, which no test of the envelope and no sample of the captures shows, the samples being none where the mute falls;
+  and the clock a sample on and the first step three or five samples after the key-on's service, which the search takes up.
+  The asserts hold the first step at 5 to 9 samples past the edge alone, so that with the service 2 or 3 samples past it the first step passes anywhere from 2 to 7 samples after the service, and fails at 1 and at 8;
+  the four stand on the suite's test of a key-on's timeline alone.
+  `tools/tests/test_spu_envelope.py` with `test_spu.py`, needing no checkout, fails on 79 of the 80, and the one neither fails on cannot show:
+  the mute `heard` hands the envelope, where the samples are none.
+  Of 70 single changes to the check's reading of the tests of the envelope, its search of the timelines, its run of the test of two voices and its verdicts, the two test files fail on 66 and the check at the pin on 17, and the 4 neither fails on change nothing at the pin or in what the tests give:
+  a macro written out with no space about it, which runs no two words together there;
+  the two voices serviced off the grid of two samples, which step on the same samples wherever each is serviced, the clock being one;
+  their lag bounded at twice its bound, no later step falling between the two;
+  and the later voice polled before its key-on, when it has run no sample.
+  Of 385 single changes to the check's reading and comparing of the captures the suite fails on 361, and the 24 it passes change nothing that is compared:
+  the frames a capture taken late is looked for at, moved by one, the bound on a loop's laps, the order the sources and the pairs are tried in, defaults that read as none either way, a frame worked out past the last compared, and the like.
+- Of 71 single changes to the network of the reverb's model `tools/tests/test_spu_reverb.py` fails on 70, and the one it passes changes nothing:
+  the reflections reckoned with the reverb off, which writes nothing either way.
 - Off the three base discs, through `sound.bank`:
   660 distinct bodies, 328 of them in Oddysee's banks, 345 in Exoddus's and 13 in both, 2,544,832 bytes in 159,052 blocks, 4,435,788 samples through the blocks they end on.
   640 end and 20 go round, each with one block flagged as its start;
