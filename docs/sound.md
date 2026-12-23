@@ -1,22 +1,18 @@
 # Sound: what the discs hold of it, how it is read, and the law it is voiced by
 
-The reader of a game's banks, level records, tables of effects and sequences:
-how a level's record, its bank and a table of effects meet, why an effect is a row and goes by its word, how a class's table is read where its routine indexes it, how a sequence goes by its name and is the chunk its level's sequence file holds under it, the one id a sound goes by, why a level is its id and not its archive, and what the reader keeps of a record.
-The law by which each game voices an effect, a note with no row and a sequence's note, call by call, from the tones a note keys to a voice's pitch, sides, envelope words and body, with how it keys its voices off, sets its reverb up and writes a level's depth, and what of that is the sound chip's published description and on no disc.
-What the SPU makes of a body, a pitch and a voice's envelope words, rule by rule, each with what holds it, the captures of a console's voice, the asserts of its envelope, the published description alone or nothing, and what its reverb makes of the voices sent to it, the published description's network with what that leaves unsaid the model's.
-How the library's sequencer plays a sequence's bytes, rule by rule, each with what holds it.
-What of all that the site is written, what of the law the index and the banks' files carry, and what the emit refuses so that a port may take it for granted.
-And the census of the calls each game's code makes for an effect or a sequence: what a row holds and does not, and how each sound a brain states is held to a row.
+What the code that reads and voices a game's sound does not say of itself, the readers and the models each stating their rules in their own words.
+Of the reader, why an effect is a row and goes by its word, a sequence by its name and a level by its id.
+Of the law each game voices a sound by, the hum of a change of level, a changed pitch, the main volume, the reverb's set-up and what of a word is the sound chip's published description and on no disc.
+Of the SPU's model, rule by rule, what holds each, the captures of a console's voice, the asserts of its envelope, the published description alone or nothing, and of its reverb's network whose each rule is, the description's or the model's.
+Of the sequencer's model, what it refuses and leaves out.
+What the emit refuses so that a port may take it for granted, and what a pitch read off either end of the pitch table reads.
+And the census of the calls each game's code makes for an effect or a sequence: what a row holds and does not, and what a statement of a brain's is to be.
 How the map plays it is in [viewer-sound.md](viewer-sound.md).
 
 ## The reader of a game's sound
 
 [tools/oddmap/sound.py](../tools/oddmap/sound.py) reads a game's sound as its discs hold it.
 It is a reader alone: what the site is written of a game's sound is `sounds.py`'s, below.
-Three readings meet in a bank.
-`levels` gives each level's record off the executable, by level id: the bank the level loads, its sequence file and its reverb depth; `records` gives where each record lies.
-`bank` gives a bank's programs, tones and bodies from the `.VH` and `.VB` a record names, which lie in the level's archive (`archives` in `records.py` gives the fullest copy of one).
-And `table` gives a table of effects as the executable holds it, with `effect` the row that goes by a word.
 The formats, and where the decomp's copies differ from the discs', are in [format-gotchas.md](format-gotchas.md); the cache of the decomp's rows is in [decomp.md](decomp.md).
 
 - **An effect is a row, not a recording.**
@@ -27,26 +23,12 @@ The formats, and where the decomp's copies differ from the discs', are in [forma
   The two games number their effects apart (`SligShoot` is row 6 of Oddysee's main table and row 5 of Exoddus's), so a row's number means nothing outside its own table:
   `effect` takes the word, and refuses one that several rows go by.
 - **A class's table is read where its routine indexes it** (`classes`, with `class_row` the row in a place, refused past the table's length).
-  Abe, the Mudokons and the creatures play rows of tables of their own, eight in Oddysee and ten in Exoddus, each under a short name curated a table:
-  `move` and `voice`, Abe's and the Mudokons' movement and voices, `sligmove` and `sligspeak`, `slog`, `scrab`, `paramite`, Oddysee's `elum`, and Exoddus's `fleech`, `glukstep` and `glukspeak`.
-  A routine indexes a table where it hands the mono or the stereo player a row at the table's address plus an index made of one of its own arguments, the word it is handed, or plus one made of none of them and of nothing it loads where it takes that argument through a switch, as the two movement routines and Oddysee's Elum's do;
-  the game's calls for an effect index the table of effects so and are passed over, and a routine that indexes a table by what it loads, as Exoddus's main menu indexes two by its frame table, is no class's.
-  A table runs from that address to the first past its first row that its unit's own code names, built whole or loaded or stored there by name, but for what the routines that index it alone name and what lies in a row a class's routine hands a player whole, and an overlay's last runs to the overlay's end.
-  It is the class's whose decomp rows more than half of its rows are, under the decomp's words for them, and every copy of a class's table holds the same rows.
+  Abe, the Mudokons and the creatures play rows of tables of their own, each under a short name curated a table (`CLASSES`).
   No routine checks a bound, each indexing its table by its word's low byte, so a row past the length is whatever lies there.
-  On the base discs that is Oddysee's eight tables, 118 rows in 60 copies, two in its executable and 58 in its overlays, and Exoddus's ten, 161 rows in 125 copies, two in its executable and 123 in its overlays;
   [format-gotchas.md](format-gotchas.md) has where the disc's tables part from the decomp's, and [decomp.md](decomp.md) the cache of the decomp's rows, which `tools/data/class_names.json` names where the decomp names none ([curated-data.md](curated-data.md)).
 - **A sequence goes by its name, and is the chunk its level's sequence file holds under it.**
-  `sequences` gives the executable's table of sequences, each record whole, and `chunks` a sequence file's chunks, each by the one name of the table whose hash, `seq_hash`, is its id, as the game's loader takes them;
-  a chunk of another tag, or one that no name or two names hash to, is refused.
   So a sequence the table names is whatever the BSQ of the level it plays in holds under its name, or nothing where the BSQ holds none, and the discs hold a name's chunk alike in every BSQ that holds it ([format-gotchas.md](format-gotchas.md)).
-- **A sound goes by one id wherever it is named** (`soundId` in [js/model/soundid.js](../public/js/model/soundid.js)):
-  a main table's row by its word, with `#` and the row's place after it where several rows go by the word, as the census writes `PossessEffect#21`;
-  a row of another table by that table's short name, curated a table, and the row's place, `voice/3`;
-  a sequence by `seq/` and its name;
-  and the note keyed with no row by `note/` and a name of its own.
-  So a word one row goes by is its own id, and the live map's words stand as they are.
-  The census, the brains' statements and the cards' catalogue name a sound so, and [tests/unit/soundid.test.js](../tests/unit/soundid.test.js) holds the grammar and every effect either census names to a main table's row.
+- **A sound goes by one id wherever it is named** (`soundId` in [js/model/soundid.js](../public/js/model/soundid.js)), in the census, the brains' statements and the cards' catalogue alike.
 - **A level is its id, not its archive.**
   An Exoddus ender shares its base's archive and name and loads another bank, so the records are keyed by level id, and which bank a path sounds through is asked of the id it is played under, never of the archive its screens lie in.
   The reader can only number the records from the first one it finds, so `levels` takes the game's own names by id (`level_short`) and refuses a record standing in another level's place.
@@ -60,109 +42,20 @@ The formats, and where the decomp's copies differ from the discs', are in [forma
 a model of a game's calls and players, of the library's key-on beneath them and of its key-on of a sequence's note, held to the discs' own code by `tools/voice_verify.py` ([ps1-voice.md](ps1-voice.md)).
 The two games link other builds of the sound library, and the model takes the game wherever the builds part (`BUILDS`).
 The site is written none of its answers, only what it reads, for a port to answer from.
-The law below is Oddysee's, and a term that Exoddus's has otherwise ends on a sentence that says how; a term with none is one law for both.
-Every division is cut down unless the term says otherwise:
+The law is the model's to say, a term a routine in its own words, each with what Exoddus's has otherwise; what follows is what those do not say.
 
-### The game's calls and its players
-
-- **A call for an effect** names a row by the low byte of its number.
-  Given no volume, in its low sixteen bits, for an object at half scale, it asks for two thirds of the row's volume, cut toward zero;
-  the call at two sides asks for two thirds of each side for such an object, whatever the sides.
-  A call at a pitch hands the pitch as both ends of the range.
-  Exoddus's calls are handed the scale itself, where Oddysee's are handed the object.
-  Its two that hand one volume take none for the row's own first and ask for two thirds of whichever stands, so that a volume a call is given is lowered for an object at half scale too, and two thirds that come to none, as of a volume of one, are the row's own once more.
-- **A player** takes a volume of none for the row's own and holds a volume, or each of two sides, between 10 and 127.
-  An end of the pitch range handed as 0x7FFF is the row's own, each end apart.
-  It keys the row's program and note in the bank the row's block counts in the level's list, and then, where either end is not zero, rolls a pitch between them and changes each voice the key-on answered with to it.
-  A row that keys nothing rolls all the same.
-  Where the game's word for a varied pitch is none the player neither rolls nor changes, and answers nothing whatever was keyed or refused; the executable holds the word at one.
-  Exoddus's mono player holds a volume between 1 and 127, and its player at two sides each side between 10 and 127 as Oddysee's does.
-  Its row is eight bytes, of which a player reads the block, the program, the note and the volume signed:
-  a volume past 127 is under none and is held to 1, a note past 127 keys nothing, and a program past 127 runs into its bank's number, which then names no bank.
-- **The player of a note with no row** keys a program's note in a bank the call names by the number the library opened it under, through the key-on the players key a row's through, one routine in either game:
-  it hands the key-on the bank above the program, which a program past a byte runs into, the key-on reading the bank by its low sixteen bits, signed;
-  it holds a volume between 10 and 127 for both sides, so that one of none in its low sixteen bits is 10 and no row's own, Exoddus's holding it from 10 where its mono player holds it from 1;
-  and where either end of its pitch is not none in its low sixteen bits it rolls between them, 0x7FFF an end like any other, and changes each voice the key-on answered with to the roll, as the players do.
-  Where the game's word for a varied pitch is none it neither rolls nor changes and answers nothing.
+- **The player of a note with no row** keys a program's note in a bank the call names by the number the library opened it under, through the key-on the players key a row's through, one routine in either game.
   The game keys one note so, the hum of a change of level or of a change through a movie, but for one into the credits and a movie's within the menu, or in Oddysee within the boardroom, at 90 in Oddysee and at 70 in Exoddus (EXE 0x8003b0a4 and 0x8004812c), and stops it as the change ends:
   program 0's note 36 in the bank the level's loader opens first, before a level's own, and never closes, `MONK`, which every change of level leaves open as bank 0.
   Oddysee keys it once a change, and Exoddus again where a change plays its movie before it loads the next screen, its swap effect 11, a door's or a path change's wipe 8 and the Brewery ender's, once that movie has played (EXE 0x800490f0);
   its other movies, a door's wipe 0, an express well's, a bird portal's and the menu's, play once the change has loaded and the hum has stopped.
-- **The roll** is the engine's:
-  no byte of the dice where the ends meet, the ends turned where they lie the wrong way round, one byte for a span under 256, `low + byte % (span + 1)`, and else two, read as one signed number of sixteen bits, the first byte the high, whose remainder by `span + 1` keeps the number's sign, so that a roll over a wide range lands as far under its low end as above it.
-- **A pitch** is in 128ths of a semitone.
-  Of none or more it is `pitch >> 7` semitones and `pitch & 127` above them; under zero it is `~(-pitch >> 7)` semitones and `(pitch - 1) & 127`, a 128th low.
-
-### The library's key-on and its voices
-
-- **The key-on** takes the larger side for the volume and makes a pan of the other:
-  64 where they are alike, `(right << 6) / left` where the right is the smaller, `127 - (left << 6) / right` where the left is.
-  It answers -1 for a bank that is not open or a program past the bank's last with tones;
-  else, at a volume of none, both sides none in their low sixteen bits, it keys off the note as an effect's, below, and answers how many voices it keyed off;
-  and else keys every tone the note keys:
-  of the program's first slots, as many as the program counts tones, each whose key range holds the note's low byte, in their order.
-  Each tone is given a voice, and the mask of the voices given is the answer, or -1 where any tone found none.
-  Exoddus's reads the program's count of tones and the note signed, so that either past 127 keys nothing.
-- **A sequence's note** is keyed by the key-on proper, which the key-on above ends in, handed by the sequencer the kind its sequence's voices are keyed under, the sequence's slot with its track's number above it, the bank, the program, the note, the velocity and the channel's pan, and reading in the sequence's record the channel's volume and the sequence's own two.
-  Its volume is `velocity * channel's volume / 127`, the velocity by its low sixteen bits, cut toward zero and kept in a byte, and its pan the channel's by its low byte.
-  It answers -1 for a bank or a program as the key-on does, keys the note off as an effect's at a velocity of none, whatever the volume would come to, and else keys the tones as the key-on does.
-  A slot past the library's sixteen reads past its table of sequences, which the model refuses.
-- **A voice is given** by the allocator:
-  the first that is off and silent;
-  else, of the voices whose priority is no higher than the tone's, the lowest in priority, then in the level of its envelope, then the one keyed longest ago;
-  none where every voice ranks higher.
-  A later tone of a key-on can so take the voice an earlier one was just given.
-  Every voice ages by one as a tone is given a voice, and the one given starts at none with the tone's priority.
-  Exoddus's passes over the voices of a mask it keeps, its reserved voices, which do not age either;
-  the executable holds the mask at none, and neither it nor any overlay of the two discs stores it by name.
-  And it reads the tone's priority signed, where both builds rank a voice against the tone's priority, and then against the lowest met, by its low sixteen bits:
-  a priority under none is a bar every voice ranks under.
-- **A voice is keyed** with its tone's two envelope words as the bank has them, the second with the library's damper added in sixteen bits, a word that stands at none unless a sequence holds its damper pedal down, when it is 2;
-  the body the tone names by its low byte, and for a tone that names none the bank's second;
-  its bit among the voices sent to the reverb set where the tone's mode holds 4 and cleared where it does not;
-  its kind, the kind of key-on that keyed it, an effect's, 33, or a sequence's note's, the sequence's, by its low sixteen bits;
-  the velocity of a sequence's note, which a voice keyed by an effect keeps from the last note that keyed it;
-  its bit set among the voices to key on at the next blank and cleared among those to key off;
-  and its level taken to stand at 0x7FFF until the SPU reports one.
-- **A voice is keyed off** by its place, by its note, by a mask or with its sequence.
-  The library's key-off of a voice by its place answers -1 for a place of 24 or more in its low sixteen bits, and else keys the voice off and answers none.
-  Its key-off of a note keys off every voice keyed by a key-on of the kind, the bank, the program and the note it names, each told by its low sixteen bits, and answers how many;
-  a voice keyed off already is keyed off and counted again.
-  A voice's note is read signed and the note named not, so a voice keyed at a note past 0x7FFF is never keyed off so, and the voices' set-up leaves each voice of the kind -1 and of bank, program and note none, which a key-off of those keys off.
-  The game's stop keys off by its place each of the 24 voices whose bit its mask sets, and answers nothing, and the library's key-off of a sequence's voices keys off every voice whose kind, told by its low sixteen bits, is the sequence's, and answers nothing either.
-  A voice keyed off is no longer on, its bit set among the voices to key off at the next blank and cleared among those to key on, so that of a key-on and a key-off of a voice between two blanks the later is what the SPU is handed;
-  its level is the SPU's to bring down, the allocator counting the voice free only once the SPU reports it silent.
-  Exoddus's key-offs of a note and of a sequence's voices pass over its reserved voices, and its key-off by place and its stop do not.
-
-### A voice's pitch and its two sides
-
-- **Its pitch** counts `steps = note + 60 - centre` semitones, the note by its low byte.
-  The octave is `steps / 12` cut toward zero and the semitone what is left, and the word is the half of the pitch table at `semitone * 16 + min(shift >> 3, 15)`, moved up `octave - 5` bits, of which sixteen are kept, or down `5 - octave`, the count of bits taken by its low five.
-  The table is 192 halves, `0x1000 * 2 ^ (place / 192)` cut down.
-  A note under its tone's centre by more than five octaves, and not by whole ones, reads before the table, whatever the executable holds there.
-  Exoddus's reads the note, the centre and the shift signed:
-  a centre past 127 counts 256 semitones high, which keys the one such tone its levels' banks hold, the waterfall's of centre 133 in FeeCo Depot's two, at a pitch of none;
-  and a shift from 128 to 248 is fifteen sixteenths and one from 249 on none.
 - **A changed pitch** counts `(fine + shift) >> 3` sixteenths, the fine part being the pitch's 128ths; sixteen and more carry one semitone to the note, and the rest is not held to fifteen.
   So a voice moves in sixteenths of a semitone, a pitch of 1 to 7 changing nothing of a tone of no shift, and the change is made only of a voice still keyed with the bank, the program and the note the player names, sounding or not.
   A player answered with -1 asks it of all 24 voices, and so changes the voices of earlier calls of the same row.
   Exoddus's change reads the centre and the shift as they are, as Oddysee's does, so a tone keyed by a shift it read signed is changed by the shift unsigned.
-- **Its two sides** begin as one level, `volume * bank's volume * 0x3FFF / 127²` and then `level * program's volume * tone's volume / 127²`, the volume by its low byte;
-  a sequence's note's are then `level * left / 127` and `level * right / 127`, by the sequence's two volumes.
-  Three pans follow, the tone's, the program's and the caller's: one under 64 lowers the right to `right * pan / 63`, any other the left to `left * (127 - pan) / 63`.
-  Where the library's mono word is exactly one, which the game sets from its menu, both sides are then the larger of the two.
-  Each side is then squared over 0x3FFF.
-  A product is kept in 32 bits and a side in sixteen, which no bank of the disc comes near: its greatest side is 0x3FFF.
-  Exoddus's leaves an effect's sides as they are and squares only a sequence's note's, so that on a bank and a program of full volume a centred side is `volume * 0x3FFF / 127` and then `level * tone's volume / 127`:
-  a tone of 100 at a volume of 35 is 0xDE3 a side, where Oddysee's square would leave 0x303.
-  It reads the volume, the program's and the tone's signed, the bank's as it is, cuts the first quotient toward zero and takes the second of the product's low 32 bits.
 
 ### What the library hands the SPU
 
-- **At a vertical blank** the library takes the level the SPU reports of each voice, hands the SPU the words that changed of each voice, the voices to key off, the voices to key on of the rest and the ones sent to the reverb, and lets go of a voice that stood silent at the last blank of each of the first fifteen places of a round of sixteen, which is the fifteenth blank running that finds it silent, or the sixteenth.
-  It lets none go while the byte it keeps for that, its hold on silent voices, is not none:
-  the voices' set-up clears the byte, and nothing else in either game's executable or overlays stores it by name.
-  Exoddus's library hands a side in fifteen bits, its hand-over going through the SPU library's own routines.
 - **The main volume** the game hands the library, 127 a side in Oddysee and 100 in Exoddus, is set in the SPU's main volume as `volume * 129` in fifteen bits, 0x3FFF and 0x3264.
   No key-on reads it and no voice's side holds it.
 - **The reverb** is set up by the library as the game's start and its loader of a level's banks ask it, one law for both games ([ps1-reverb.md](ps1-reverb.md#the-reverbs-set-up-and-its-check) holds it to both executables).
@@ -289,24 +182,13 @@ The rules:
   The captures' suite keeps no capture of it at its pin:
   its two tests of the work area are skipped, the captures they are to compare never checked in, and its two programs of a final mix keep their results in prose alone.
   So no rule of the network is held to a console, and each says whose it is.
-- **Its registers** are the 32 from 0x1F801DC0 by the published names (`REVERB`), a volume signed and an address counting eights of bytes from the buffer's place, a displacement counting from its source;
-  the work area runs from its start to the end of the SPU's memory, an address past its end wrapping to its start, and the buffer's place begins at its start (the description's).
-  An address past a whole ring goes round it again (the model's, the description saying only that an address is wrapped within the area).
-  The discs set Studio Large with its work area from 0xF204 ([ps1-reverb.md](ps1-reverb.md#the-reverbs-set-up-and-its-check)).
-  What the description prints word for word, the registers' names by their addresses, Studio Large and the taps below, [published.py](../tools/oddmap/published.py) holds apart from the model, and the check of the discs and the model's tests are held to it.
-- **A side's turn** (`tick`) is the published formula:
-  the input times vLIN;
-  the same side's reflection, `[mLSAME] = (Lin + [dLSAME] * vWALL - [mLSAME - 2]) * vIIR + [mLSAME - 2]`, and the other side's, which reads the other side's displacement, `[mLDIFF] = (Lin + [dRDIFF] * vWALL - [mLDIFF - 2]) * vIIR + [mLDIFF - 2]`;
-  the early echo, `vCOMB1 * [mLCOMB1] + vCOMB2 * [mLCOMB2] + vCOMB3 * [mLCOMB3] + vCOMB4 * [mLCOMB4]`;
-  and two all-pass filters, each taking `vAPF * [mLAPF - dAPF]` off what it is given, writing what is left at mLAPF and giving that times vAPF with `[mLAPF - dAPF]` added.
-  The right's is the left's with the sides turned.
+- **A side's turn** (`tick`) is the published formula, the same side's reflection, the other side's, the early echo of four taps and two all-pass filters.
   Its reads and writes come in the order the description's account of the SPU's memory at work gives them:
   the same side's wall, the sample before its reflection and the other side's displacement read, the same side's reflection written, the sample before the other side's and the first echo read, the other side's written, the other three echoes and both filters' taps read, and the two filters written;
   so a read sees no write that comes after it in the turn, where the formula alone would have each line see the lines above it, and a filter of no volume gives what it wrote eight frames to an eighth of bytes of its displacement before, a whole ring before at a displacement of none.
   Studio Large reads no place in a turn that the turn writes before it, so on the discs' preset the two orders give one network.
 - **A write is held to sixteen bits and a product divided by 0x8000** (the description's), and how is the model's:
   a product is shifted down fifteen bits, cut down, every sum stands whole until it is written, so that an all-pass filter multiplies what it wrote as it stood before its hold, and what a side gives is held to sixteen bits before its output volume.
-  Over the voices the site ships that are sent to the reverb and sound, 976 of Oddysee's and 1,256 of Exoddus's told apart by body, pitch, sides, envelope and depth, the rows each drawn as a press asks and the notes each bank keys at full volume and centred, a held voice keyed off after 1.5 seconds and drawn for 2.5, through Studio Large at its level's depth on both turns over the voice and a second of its tail, the integer network parts from the linear by 88.7 and 87.8 dB under full scale at the median, and by as little as 29.5 and 26.6 dB on such a note in Scrabania Escape and in Mudanchee Vault.
 - **A volume of -0x8000**, which every published example but Reverb off has for vLIN and vRIN, multiplies as minus one, though the description's note on its one bug, a vIIR of -0x8000 whose writes come out negated, has it that the like might hold of other volumes (the model's):
   the wet's polarity alone hangs on it.
   A vIIR of -0x8000 the model refuses rather than follows.
@@ -317,14 +199,7 @@ The rules:
   each tap a part of 0x8000;
   a side's input to 22,050 Hz by the taps over its samples up to its turn, the voices' sum taken whole and the sample the taps give held to sixteen bits;
   and its output back to 44,100 Hz with what the side gives doubled on its turn and none on the other's, so that it passes at unity, and never held, a full-scale step coming back past sixteen bits.
-- **One figure of a console's reaches the output.**
-  The captures' suite's prose has a console's final mix (2026-10-07) of a work area of noise at ±0x2000 read with the reverb off through filters of no volume, at output volumes of 0x4000 and 0x2000 and a main volume of 0x3FFF:
-  an RMS of 3,984 and 1,992 and peaks of 8,508 and 4,254.
-  Over that program's registers, work area and pattern the model gives an RMS of 3,956 and 1,978 and peaks of 7,762 and 3,881, every other frame ±4,096 and ±2,048 exactly.
-  The figure holds the output's gain at unity within 0.7%, where an output stuffed with none and not doubled gives 1,978 and one held between its turns and not doubled 3,609.
-  And it refutes the shape of the model's resampling back:
-  of samples of ±0x1000 the published taps give a frame between the side's turns 7,785.5 at the most, whatever their order, so no gain that brings the RMS to 3,984 brings the peak past 7,878, and an emulator the same prose has at the model's RMS, 3,957, matches the console on about half its samples.
-  So the output's resampling back is the model's, which holds that figure's gain within 0.7% and not its peaks.
+  Its resampling back is the model's, which holds the gain of the one figure of a console's that reaches the output, within 0.7%, and not its peaks.
 - **The output volume** multiplies what a side gives (the description's).
   `unit` answers before the main volume, which a port is to scale the reverb's output by as it scales the voices, the output going "to Mixer" as the description draws it, which moves Exoddus's wet by 2.1 dB and Oddysee's by nothing.
 - **The reverb off**, the control register's bit clear, writes nothing and passes the two reflections over, every read going on, its writes become reads (the description's).
@@ -347,76 +222,29 @@ The rules:
 a model of its sequencer, from a chunk's bytes to the calls it makes of the library's voices a vertical blank at a time, held to each disc's own by `tools/sequencer_verify.py` ([ps1-sequencer.md](ps1-sequencer.md#the-sequencer-and-its-check)).
 The two games link other builds of it, and the model takes the game where they part (`BUILDS`); a rule that names no game is one for both.
 The site is written none of its answers.
-Each rule says what holds it: the shipped chunks, every one of both games' run five ways on each base disc, the runs by hand over chunks made up, or nothing.
-The rules:
+What the model plays is its own words' to say, a rule a routine, and `by_hand` names what each of its runs by hand is for.
 
-- **A chunk is opened** in the first of the library's sixteen slots that is free, its first byte to be S or p and the low byte of its version 1:
-  a version other than 1 the open refuses, answering -1, and a first byte other than either it reports and opens all the same.
-  Then the ticks a quarter note and the tempo, and every channel stands at the program of its own number, a volume of 127 and a pan of 64, the countdown at the first delta.
-  The shipped chunks hold the open; the two refusals are the runs by hand's, the second run behind two sequences opened ahead, so that the slot it takes shows it opened, and the model refuses both.
-- **The beats a minute are the tempo's, rounded**, `60,000,000 / tempo` with a half going down, and a blank's step, in tenths of a tick, is `10 * ticks a quarter note * beats / (60 * rate)`, rounded the same way, the rate being 60 blanks a second where the video mode is an NTSC console's and 50 where it is a PAL one's.
-  Where the product falls short of `60 * rate`, the sequence is slow: its step is `600 * rate / (ticks * beats)`, and it waits as many blanks before each tenth.
-  A delta of so many ticks is counted as ten times as many tenths.
-  The shipped chunks hold the rule at 480 ticks a quarter note, each at both rates;
-  a half in either rounding, a step of exactly a blank's worth and a slow sequence at both rates are the runs by hand's, no chunk of the discs being slow.
-- **A blank steps a sequence that plays**:
-  where the countdown less a step stays above none the countdown loses the step, a slow sequence counting its blanks instead, and else every event then due is done, those a delta of none apart at once, and what is left of the step is carried.
-  A sequence whose stop is raised is then stopped.
-  The shipped chunks hold it.
-- **An event is read with running status**.
-  A note is its velocity, then the next delta, then the note keyed on at the channel's program and pan, or off at a velocity of none.
-  Oddysee's reads the channel's mute bit and drops the note where it is set or where the sequence's left volume is none;
-  Exoddus's keys a note of a velocity of none off before it reads the mute bit, and drops a note on nothing else.
-  Three of Oddysee's releases link an older build, which reads the left volume first and the mute bit after a note of no velocity is keyed off, and keeps the mute mask elsewhere ([ps1-sequencer.md](ps1-sequencer.md#the-sequencer-and-its-check));
+- **Three of Oddysee's releases link an older build**, which reads a sequence's left volume before a channel's mute bit, and that bit after a note of no velocity is keyed off, and keeps the mute mask elsewhere ([ps1-sequencer.md](ps1-sequencer.md#the-sequencer-and-its-check));
   nothing in either game mutes a channel.
-  A program change sets the channel's program, a bend hands the voices its high byte with the channel's program, and controller 7 hands the voices' change of a program's volume the value and the channel's pan and keeps the value as the channel's volume.
-  The shipped chunks hold notes, programs, bends, which six ambiences have, and controller 7, which four pieces of Exoddus's music have, running status among them;
-  running status of every kind, a pan stood on one channel beside another at the centre, under a note and controller 7, a muted channel, a mute bit just above a channel that sounds and a volume of none are the runs by hand's.
-- **The end of a track counts a play**:
-  while plays are left, or for good, the sequence goes back to its first event at once and keys nothing off, and after the last it plays no more, keys off every voice of its kind, raises its stop and sets its countdown to a step, and the blank's stop keys them off again.
-  The repeat count and the plays are signed halves in Oddysee's build and signed bytes in Exoddus's, whose open leaves a count of 1 where Oddysee's sets none.
-  The shipped chunks hold one play, two and for good; counts past a byte are the runs by hand's.
-- **A change of a sequence's two volumes** takes each by its low sixteen bits and holds it to 127, Oddysee's taking none for one where Exoddus's keeps it.
-  **The stop**, the library's, which the game's stop calls, or a sequence's that ended, plays it no more, keys off every voice of its kind and leaves it as its open did but for its two volumes and its repeat count.
-  The shipped chunks hold both; volumes of 0x8000 and past sixteen bits and a stop at a sequence's first blank are the runs by hand's.
-- **A play** clears the sequence's end and its stop, takes the repeat count, raises the play and sets the plays to none.
-  Exoddus's puts the read position back to the first event as well, the countdown left as it stands, where Oddysee's leaves it where it stood, so that played again while it plays Exoddus's reads its first event next and Oddysee's goes on.
-  Every chunk of the discs is played again while it plays, stopped and played again in one blank and played again after a stop on each base disc, and the runs by hand do each of the three.
+- **Of the shipped chunks**, six ambiences have bends and four pieces of Exoddus's music controller 7.
 - **Refused**, and on no chunk of the discs:
   a meta event other than the end of a track, a controller other than 7, a status of an event the library reads and does nothing with, 0x80, 0xA0 or 0xD0, a data byte with no status of an event before it, which the library drops, or under a track's end's, which it reads as a meta event's type, a sequence chained to another, and one whose bytes end before its track does, which the library reads on past and loops on for good, as the disc's code does over a track cut short, the port refusing it as the model does so that no press does the same.
-  The runs by hand reach a tempo's meta event, a data byte before any status and a status 0x80 on the disc's code, which goes on where the model stops;
-  the check fails a run by hand the model refuses otherwise than its chunk says.
 - **Not modelled**:
   what the voices make of a bend and of controller 7, a sequence's sounding voices made over at a change of its volumes and at a play, the tick's other flags, Exoddus's loop point, which a controller no chunk holds sets and its play puts back to the first event, and when a blank falls, the library's count of 60 a second standing for it.
 
 ## What the site is written and what the emit refuses
 
-[tools/oddmap/sounds.py](../tools/oddmap/sounds.py) writes the site what it serves of a game's sound, for the sounds the site's catalogue lists a card offering, each in the banks under which a record that makes it stands, those of the records of its type the console builds that meet its condition in a place it is made in, or for a maker no record of which shows where it stands, the records of the types the catalogue says it stands by and the paths it says a level's own code makes it on, or every place but those it names ([curated-data.md](curated-data.md)), and for a sound the map's brains and cycles state the bank as well of every path whose factories build a type that states it, where the console's code makes the sound whatever an edit places there, and of every path on which the map places such a type, whatever its factories build:
-the game's index of its sound, a file for each bank the index names, a file for each body those name and a file for each sequence the index names ([builder.md](builder.md) has how the emit is run and checked, what of the catalogue ships and what puts a body on the site).
+[tools/oddmap/sounds.py](../tools/oddmap/sounds.py) writes the site what it serves of a game's sound ([builder.md](builder.md) has how the emit is run and checked, what of the catalogue ships and what puts a body on the site).
 The viewer voices an effect and a sequence from the index and a bank's file alone, so whatever the law above and the sequencer read is carried there, or is refused by the emit wherever it is not what a port takes for granted.
 A bank under which nothing asks for an effect is neither carried for it nor read, so nothing is refused of it:
 
 - **Carried.**
-  In the index, the game it is of, by its key: the two games voice a row by other laws, and the index is what says which.
-  Each sound by its id, its row whole, with the banks it is asked for under split into those whose file keys a tone of it (`in`) and those where it keys none (`silent`);
-  a sequence by its name, its chunk as its level's sequence file holds it in a file of its own, named for its bytes, and the volume the table of sequences gives it, which the player at the table's volume plays it at, keying in a bank whatever its notes key there where the sequence file of every place it is asked for in under the bank holds its chunk, which on the discs is alike in every file that holds it ([format-gotchas.md](format-gotchas.md)), and none where none does;
-  a note with no row by its id, `note/` and a name of the map's own, with its bank by the name of its file, `MONK`, which a level's loader opens first, before the level's own, and never closes, so that the calls of its player the census names key it as bank 0 whatever level is loaded, and the program and note those calls hand, keyed in `MONK` or silent there whatever bank its records stand under.
-  Each level's bank and its reverb depth, with those of the ender that shares its archive, and the preset the game's start sets the reverb to, its mode, its work area's start and its 32 registers by their published names, as `reverbcode` reads it off each executable;
-  each bank's file;
-  the paths on which the map places a type that asks and whose factories build none of it, as the census of the game's calls has them (`unbuilt`);
-  and the volume the game's start hands the library, of which the SPU's main volume is `volume * 129` in fifteen bits.
-  In a bank's file, the tones each row's program and note key there, a note's in `MONK`, and each program and note a carried sequence's notes key over its first two laps, as the model of the sequencer plays it, a channel's program standing from its first lap on, as `tones` in `voice.py` picks them and in the order the key-on takes them, so a port keys the list as it stands and reads no program's count, each tone once however many rows key it.
-  Each tone as its bank's whole record:
-  the law reads its priority, the bit of its mode that sends a voice to the reverb, its volume, pan, centre and shift and its two envelope words, and the rest goes with them.
-  Each tone's body, by `file`:
-  the one `body` gives its voice, which for a tone that names none is its bank's second;
-  and whether that body goes round, by `repeat`, which the live map reads to refuse a tone that goes round under a release that would never end a voice of it.
   A sound whose envelope moves before a key-off, whose body goes round or whose pitch is rolled over two bytes of the dice is carried as any other, each a press's to play;
   the index's `format`, 6, is what a loader may take for granted of it and a bank's file, and `test_sounds.py` holds it beside what an index carries, so that carrying more of what a port plays fails until the format moves, where a field a loader of the format passes over, as the preset is to one of 4, does not move it.
 - **Refused of the reverb's preset**:
   a vIIR of -0x8000, whose writes the published description has negated and which the model refuses, and a place the network reads or writes past a whole ring of its work area from the buffer's, which the model takes round the ring again where the description says only that an address is wrapped within the area, with what the model refuses beside, a work area off the SPU's memory.
   A port of the network so meets nothing the model reads by a choice of its own.
-  Both games set Studio Large, whose nearest place, the left's same-side reflection, lies four halves short of its ring, and `test_sounds_committed.py` holds each game's committed index to it as [published.py](../tools/oddmap/published.py) holds it.
+  Both games set Studio Large, whose nearest place, the left's same-side reflection, lies four halves short of its ring.
 - **Refused of a row**: a block other than 0, the only one known to count the level's own bank; and a program or a note past 127, so that no reading of either by its low byte matters.
 - **Refused of a note**:
   an id a call names that is no call of the player of a note with no row the census names, an id whose calls hand more than one bank, program and note, or one the census reads as no number, and a bank other than 0, the only one known to be `MONK`;
@@ -450,7 +278,6 @@ A bank under which nothing asks for an effect is neither carried for it nor read
   The places the catalogue's pitches read are words nothing writes:
   in Oddysee, -131, -99, -83 and -51 lie in the library's presets of the reverb, -38 and -35 in its template of a voice's words, which its set-up copies to the SPU, and -3 in the high half of a word it sets to none or one, always none;
   in Exoddus, -38 and -35 lie in the template too, -51 in a high half nothing writes, and -131, -99, -83 and -3 in words nothing reaches by name.
-  `tools/tests/test_sounds.py` holds the places left out over an executable made up, `tests/unit/sounds.test.js` each committed index to every place but those, and the law's runs the port to the model at every pitch of sixteen bits ([ps1-voice-runs.md](ps1-voice-runs.md)).
 - **Refused of a tone**:
   a volume or a pan past 127, under which no product passes 32 bits and no side 0x3FFF, as no tone of the banks the levels load has;
   and what the model itself refuses, a tone of noise, one of a body its bank lacks and a program that counts more than sixteen tones.
@@ -549,7 +376,7 @@ It is what a sound's numbers are taken from where no model runs the object's cod
   `classes`, each class's table by its short name as the disc holds it at its length, each row its volume and the two ends of its pitch, so that the lengths stand with no disc and a word handed past one is in sight;
   `paths`, each path's overlay of `classes` and the overlay its `factories` lie in, which in Oddysee is the same one;
   and `builds`, for each overlay of factories, the types of record it makes an object for, of those some call belongs to.
-  A record on a path whose factories make nothing for its type is never built on the console, whatever the map draws: the 13 of Oddysee's 28 hint flies whose overlay links no hint fly are so.
+  A record on a path whose factories make nothing for its type is never built on the console, whatever the map draws.
 - **What no row holds**:
   the rows a class's routine plays for the word it is handed, which `tools/oddmap/classes.py` models and `tools/class_verify.py` holds to every copy of every class's routine on the discs ([ps1-classes.md](ps1-classes.md#the-class-routines-model-and-its-check));
   and when the call is made.
@@ -558,19 +385,12 @@ It is what a sound's numbers are taken from where no model runs the object's cod
 
 ### How a statement is held to a row
 
-- **A statement is held to a row** by `tests/unit/soundcalls.test.js`, through the fit of `tests/unit/soundrows.js` that holds the catalogue's calls too, which takes a call at two sides by each of its sides, a pitch picked by a byte by the row's words for it worked at every byte, a number by what the row gives as its object is made or works out of the values a statement says its loads hold, a load through a load, a quotient or a remainder by a number, cut toward zero as the console's are, and the engine's 16.16 quotient and product among it, a roll by the ends its arithmetic comes to at those values, the arguments a row reads together by one way's values together, each effect the dice pick among on a way of its own with the statement's other values, and of the catalogue's a call that takes no dice by a row whose orders of dice the census cannot tell, a press rolling on dice of its own, a call of a sequence's player by its routine, its sequence, one the row lists, or either of the two the bomb takes in turn, the same bytes, which the census writes as the remainder by two of the count each game's executable keeps and steps at each call (`TURNS`), the times it plays, whether it starts one still playing over where the statement says so, and its sides, a number the row lists or the ends of the one roll the row works both out of, the arguments the row reads together by one way's values, its sequence among them, and its maker one of the row's owners, a type the routine that starts the next screens' sounds hands the call by its type (`NEXT`, the decomp's `Start_Sounds_for_TLV`, the census owning that call to the Slig alone) or, for a call of what a record's object lets go, a sleeper's Z's as it pops or a piece of a burst's as it bounces, a type its maker's card stands by (`LET_GO`), or, for a call of an object a record's object builds and carries with it, a Greeter's motion detector's, the type that carries it (`CARRIED`), and a call of a class's routine by its routine and its word, one the row lists, the words a byte picks in the order the row's words for it name them at every byte, a byte among the row's own arguments where the census cannot tell its dice, or, where the row reads it off the object, the object's own and one of the words its object's code stores there (`SET_TO`), what else it is handed by the row's values, a pitch a record's field holds by the place its object keeps the field as it is made (`FIELDS`), one the object is made with by a load off the object and one its caller picks by a byte by the row's words for it, one rolled from a pitch its object is made with by the row's roll from that load to so much above it (`MADE`), taken after the rolls before it, one stepped less what a record's field holds by the row's roll times its step less that field's load (`lessOf`), rolled after the volume, and the dice its caller takes before it as an order of the row's, the rows the routine plays held to the model of the class routines and not here ([ps1-classes.md](ps1-classes.md#the-class-routines-model-and-its-check)):
+- **A statement is held to a row** by `tests/unit/soundcalls.test.js`, through the fit of `tests/unit/soundrows.js` that holds the catalogue's calls too:
   each statement is to be a call the table has under its object, or under what it lets go, the Z for its pop and the burst for a bounce, in the executable or in the overlay of classes of every path whose factories build its type, whatever the levels place there:
   the routine, the effect, the volume as a number or a roll's ends, the pitch as the number or roll the call at a pitch hands, or for a call that hands none the ends of the effect's own row, and the statement's rolls, the ones before and then the volume's, a volume left to the brain taking the roll its row works it out of, as an order the row's dice are taken in.
   A row whose order of dice the census cannot tell holds no brain's statement, but for a call the test names with the type whose brain states it (`READ`), on a reading of its routine:
   there a statement is to roll only what the row makes among its own arguments, each once, as one of the catalogue's is.
   What a statement leaves to the brain is to be something the row has computed.
-  Where a path's overlay holds no such call the statement is listed in the test by path (`STUBBED`), as read on the discs, an overlay holding a motion of a class's as a bare return:
-  Exoddus's B4.OVL and BH.OVL, the Brewery's paths 4 and 14, the Slig's motions 32 and 33, its sleep and its waking from it (0x800d1280 and 0x800c5e44 on), B4.OVL linking no Z either, and Oddysee's D1.OVL and D3.OVL, Scrabania's, the Mudokon's motions 16 to 50 and 54 to 62, its scrubs and its sit-chant among them (D1.OVL 0x800b47f4 on and 0x800b4944, as D7.OVL, F1.OVL and F4.OVL hold them, whose factories build no Mudokon).
+  Where a path's overlay holds no such call the statement is listed in the test by path (`STUBBED`), as read on the discs, an overlay holding a motion of a class's as a bare return, the Slig's sleep in two of the Brewery's and the Mudokon's scrubs and sit-chant in Scrabania's.
   The console's Slig set asleep there, or its Mudokon set to scrub, runs an empty motion and makes no sound, where the map sounds one an edit sets so, its bank keying the sound for the level's other paths;
   no level places one.
-  The records the levels place that sound are counted by type, each statement that names a record's type being one of its brain's, a brain that records of several types run stating for each, and a type whose building the census cannot tell being taken as built wherever it is placed;
-  one whose path's factories build no object for it is listed by path and count (`UNBUILT`), drawn and sounded all the same until [backlog item 108](../backlog/item-108-unbuilt-hint-flies.md) is decided, and one that is not listed, or a listing with no such record, fails.
-  Every statement but a stop of a sequence is to be asked within 240 updates by a record of its object, as placed, with its path set on the other plane, or with one of its fields set to another value its game labels or a switch of its own to the always-on id, but one that waits on a chant, which is named.
-  A cycle's statement gives numbers alone, a record with no brain having no brain to give a pitch and no dice to roll, unless its kind names the dice its askings roll on, and then it may state its effect, its volume and its pitch each as a roll;
-  it is to be a call of its object's update itself;
-  every kind that asks is to state, and what each record of such a kind asks by, through eight seconds of updates, is to be a statement of its own kind and game, each of which some record asks by, over every placed path and each again set on the other plane.

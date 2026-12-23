@@ -495,7 +495,7 @@ An effect with no test in the table is heard nowhere, which `audible` says of it
 A record is heard wherever the bank its path plays through keys its sound, whatever its path's own code builds.
 The 13 hint flies of Scrabania, Paramonia and Monsaic Lines and the four Bats of Stock Yards path 4 are records the console never builds, their path's factory for the type a bare return (the Bat's at E4.OVL 0x800bbca8, read on the disc), and the map draws and sounds them as it does the rest until [backlog item 108](../backlog/item-108-unbuilt-hint-flies.md) is decided.
 What an edit places is heard by the same rule:
-the emit keys a stated sound under a bank only where a path that plays through it builds what states it or the levels place it there ([sound.md](sound.md)), so an object placed in a level whose code builds none of its kind is silent, and one placed where another path of its level builds it is heard on a path whose own overlay builds none of it too, or holds as a bare return the motion that makes the sound, as two of the Brewery's hold the Slig's sleep and Scrabania's the Mudokon's scrubs, where the console makes nothing.
+the emit keys a stated sound under a bank only where a path that plays through it builds what states it or the levels place it there (`places` in [sounds.py](../tools/oddmap/sounds.py)), so an object placed in a level whose code builds none of its kind is silent, and one placed where another path of its level builds it is heard on a path whose own overlay builds none of it too, or holds as a bare return the motion that makes the sound, as two of the Brewery's hold the Slig's sleep and Scrabania's the Mudokon's scrubs, where the console makes nothing.
 
 ## What a type's card offers of its sounds
 

@@ -57,7 +57,7 @@ and the tests that hold each file's prose to its shape.
   - Style and coverage are test-enforced (`tests/unit/typeinfo.test.js`):
     entries read as prose, the first sentence fits a tooltip line, and the keys are exactly the shipped type set — a rebuild that surfaces a new type fails the suite until the encyclopedia covers it.
 - `soundcards.json`: **hand-curated**, the sounds each object type's card offers, by game and type, each type a record whose `sounds` are its entries in the order its card lists them.
-  Which of a type's records the console builds is no curation, and the index of the game's sound carries it ([sound.md](sound.md)).
+  Which of a type's records the console builds is no curation, and the index of the game's sound carries it (`unbuilt` in [sounds.py](../tools/oddmap/sounds.py)).
   - **Adding a sound to a card**, a step a line, by the rules the bullets after these give:
     - Find the call the game makes for it, a row of `tools/data/sound_calls_{ao,ae}.json` its type owns:
       a search of the file for the owner, `"FootSwitch: update"`, finds the row with its `function` and `at`, and with a disc `python3 tools/sound_calls.py --game AO --where FootSwitch` prints each of the type's rows, `FootSwitch: update plain FootSwitchPress d2b76a5aa9d9+132`.

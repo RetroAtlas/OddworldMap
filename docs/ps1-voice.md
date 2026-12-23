@@ -18,7 +18,7 @@ an effect over every row of its table, a note with no row over every call of it 
   a `Voice` is a voice's record, the velocity of the last sequence's note that keyed it among it, with the six words kept for its registers.
   The law stands apart as functions an emit or a port can ask:
   `tones`, the slots of a program a note keys, `pitch` and `sides`, each of a game, and `body`, `repitch`, `bend`, `balance` and `main`, which are one for both.
-  [sound.md](sound.md) has the law in full, and says of each term what Exoddus's has otherwise.
+  Each says its term of the law in its own words, with what Exoddus's has otherwise.
 - The dice are a disc's own, and so is what the machine holds either side of its pitch table (`around`), which a pitch off an end of the table reads.
   The check hands the model those halves off the machine, and again after every blank and every word set by hand, a library keeping words of its own there:
   Exoddus's has its mask of reserved voices before the table, and after it what the SPU library keeps of the voices keyed.

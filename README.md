@@ -108,9 +108,9 @@ Beside the builder, [tools/visit.py](tools/visit.py) writes a PlayStation memory
   and how the next port is held the same way.
 - [docs/sound.md](docs/sound.md):
   how a game's sound is read off its discs, a level's bank, the record in the executable that names it, the tables of effects and the sequences;
-  the law by which each game voices an effect, a note with no row and a sequence's note, from the game's call to the words its sound chip is handed, Exoddus's term by term beside Oddysee's;
-  what the chip makes of a sample and a pitch, what its reverb makes of the voices sent to it and how the sound library plays a sequence, rule by rule with what holds each;
-  what of all that the site is written and what the emit refuses;
+  what of the law by which each game voices a sound its model does not say of itself, the hum of a change of level and the reverb's set-up among it;
+  what holds each rule of the model of the sound chip and of its reverb, and what the model of the sequencer refuses;
+  what the emit refuses so that a port may take it for granted;
   and what a row of the census of the games' calls for a sound holds.
 - [docs/viewer-sound.md](docs/viewer-sound.md):
   how a brain of the viewer's says what it sounds, and how the page plays it:

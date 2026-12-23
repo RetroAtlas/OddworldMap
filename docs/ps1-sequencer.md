@@ -11,7 +11,7 @@ The library's sequencer, found by its shape and run beside its model over every 
   Its fields carry the names the check compares a record by.
   What no sequence of the discs reaches it refuses, by `Refused`, which carries what the library's open answers where the open is what refuses;
   `run` plays a sequence through, and `by_hand` gives chunks made up, each with its runs, each a `Plan`, and the refusal the model is to make of them, for what the discs' sequences do not reach, with `chunk`, `notes` and `vlq` to make one.
-  [sound.md](sound.md) has the rules, each with what holds it.
+  [sound.md](sound.md) has what it refuses and leaves out.
 - No address is written down.
   `code` in [tools/oddmap/seqcode.py](../tools/oddmap/seqcode.py) starts from the game's players of a sequence, which `soundcode.sequenced` finds from the table of sequences ([the census](ps1-soundcalls.md#the-census-of-the-calls-for-a-sound)), and from the library's tick, which the voice's finder finds as the one call of the game's routine for a vertical blank.
   The players' seven calls are the library's test that a sequence plays, its stop, the test again, its close, its open, its change of a sequence's two volumes and its play.

@@ -332,7 +332,7 @@ the camera grid and its 368×240 window, cams and FG1, sprite animations and the
   - **The decomp's tables are the PC build's.**
     Oddysee's main table, 113 rows, is the decomp's byte for byte; Exoddus's, 122, differs in one row: `SligShoot` plays program 2 on both discs, as Oddysee's does, where the decomp has 39.
   - **A class's table runs as far as its disc's code says, which is not as far as the decomp's array.**
-    Each runs from where its routine indexes it to the first address past its first row that its unit's code names ([sound.md](sound.md)), and each of the three kinds of named address passed over holds a count on the base discs.
+    Each runs from where its routine indexes it to the first address past its first row that its unit's code names (`_length` in [sound.py](../tools/oddmap/sound.py)), and each of the three kinds of named address passed over holds a count on the base discs.
     What a table's own routines alone name: Oddysee's movement routine loads its own row 18's volume and Exoddus's Paramite routine its row 5's, which would end the two at 18 and 5 rows.
     What lies in a row a class's routine hands a player whole:
     each movement routine hands its game's voice table the row a soft landing plays second, Oddysee's row 18 and Exoddus's 16, which would end each voice table there.
@@ -362,7 +362,7 @@ the camera grid and its 368×240 window, cams and FG1, sprite animations and the
   A row of the census whose arguments are numbers is a call of the pinned decomp's and the reverse but for the few that stand, each with why, in the two lists of [tools/oddmap/pccalls.py](../tools/oddmap/pccalls.py), which a test holds both to ([ps1-soundcalls.md](ps1-soundcalls.md#the-census-held-to-the-decomp)):
   a moving bomb's hum, the hero's word as a Fleech's bite kills him and Exoddus's rolling rock among them.
 - An effect is voiced by the game's player and the library's key-on beneath it, and **the decomp's voice is the PC build's** from the player down.
-  [tools/oddmap/voice.py](../tools/oddmap/voice.py) models each game's as its discs have it and [sound.md](sound.md) states the law; these are the places the two part.
+  [tools/oddmap/voice.py](../tools/oddmap/voice.py) models each game's as its discs have it, the law in its own words; these are the places the two part.
   - The decomp plays Oddysee's rows through Exoddus's player, which holds a volume to 1 at the least; Oddysee's own holds it to 10.
   - The decomp's key-on (`MIDI_PlayMidiNote_4FCB30`) tries all sixteen slots of a program and passes over a tone of no volume, where the library tries the program's first slots, as many as it counts tones, whatever their volume.
     It makes a side of the product of the caller's volume, the tone's and a global one, shifted down 21 bits;
@@ -381,7 +381,7 @@ the camera grid and its 368×240 window, cams and FG1, sprite animations and the
     The disc's calls and players also read a row's block, program, note and volume signed, which the decomp does of the volume in the call at a pitch alone;
     no row of Exoddus's main table holds a byte past 127, so no effect of the table shows it.
   - Verified by `tools/voice_verify.py`, which finds the players and the library's routines in each game's executable by their shape and runs them in `tools/oddmap/r3000.py`'s interpreter beside the model, over every row of the table of effects in every bank a level loads ([ps1-voice.md](ps1-voice.md)).
-    The two games link other builds of the library, and where Exoddus's law is another [sound.md](sound.md) says so term by term.
+    The two games link other builds of the library, and where Exoddus's law is another the model says so term by term.
 - Exoddus ships 25 paths that only its attract-mode demos play — copies of a real area, unreachable however you play — and holding a `DemoSpawnPoint` TLV is the whole rule for spotting one ([js/model/demo.js](../public/js/model/demo.js), memoized per path;
   AO has no such type, so the rule degrades to "no demos" there with no per-game case).
   - Nothing arrives at one and no level opens on one, both pinned in `tests/unit/map-data.test.js`, so the entry marks and the connection arrows need no demo case of their own.
