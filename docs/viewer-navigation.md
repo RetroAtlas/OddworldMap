@@ -10,19 +10,6 @@ The order a level's paths are listed in, the screen a path is entered on, how a 
   visibility and `revealPath` stay the caller's business, which is what keeps the module clear of `pathvisible.js`.
   - `levelOrder` is the order itself, one walk of the level's own trusted transitions out from the way in, memoized over every path the level has;
     `orderPaths` only sorts what it is handed by that, so a subset comes back in the same order and the demo setting cannot change what the order is.
-    Twelve of the 25 levels come back exactly as they ship, Paramonia and Scrabania among them: their stored order already is the walk.
-  - An **area** is what a path's name names with the `[Demo] ` mark and anything after a colon dropped, so a secret area, a sub-room and a demo copy all belong to the area they name, while a path the discs never named is an area of one.
-    An area is walked whole before the walk leaves it, which is what holds Zulag 1's five paths together where the way on out of it sits two rooms in and a dead end is still unvisited behind it.
-  - Branches are chosen by **the run the level counts itself in** — the numbered run naming the most of its areas, the Brewery's fourteen zulags rather than its three hubs, since numbers only ever compare inside one run.
-    The branch whose number comes soonest goes first, which puts FeeCo's unnumbered corridor ahead of the terminal beside it (terminal 3 is behind it) and the Brewery's second hub behind the five zulags the first one serves.
-    A branch reaching no number at all is a pocket off the route and is looked into before the walk moves on, which is the Mudomo Vault's third room.
-    After all that, the lowest path id.
-  - Inside an area, the same walk again from the path it was entered at, then whatever it missed, a sub-area behind its parent and a demo copy behind both.
-    A path you can only come back from goes before one that carries you on — the pocket rule at path scale — and a way out of the level carries on like any other, which is what puts Rupture Farms Return's Zulag 1 Boom Machine room second and its Zulag 4 exit to the Board Room last, behind the two rooms that unlock it.
-    Those and Zulags 2 and 3 are the only four places in either game where an area offers the walk a choice at all; the two hubs' spokes have nothing to rank them and fall to the path id.
-  - An area nothing travels to still slots into its run by number, which is what lands the Mines' `[Demo] Tunnel 5: Blind Mudokons` between `Tunnels 3-5` and `Tunnel 6`, no other path naming the area it copies.
-  - An Exoddus level's ender half sits at the level's tail in the order the walk met it, and that is the one thing outranking the walk:
-    `BW P9` is the only path in either game listed ahead of what reaches it, its Executive Office being reachable only through the ender's own approach.
   - `levelEntry` elects one way in per level — an arrival from a level earlier in `data.levels`, else `AbeStart`, else any arrival — and the walk starts there.
     Deliberately not `computeEntryPaths`' set, which carries a later level's door back in (`R2 P11` is the Board Room's) and an `AbeStart` sitting deep inside a level (Bonewerkz' is in Annex 8);
     both games' elections agree with the decomp's own level-select tables, `sLevelList_4D0300` and `gPerLvlData_561700`.
@@ -37,9 +24,6 @@ The order a level's paths are listed in, the screen a path is entered on, how a 
   the screen the first path before it in play order to lead in lands on, else the one its own start marker stands on (`AbeStart`, or a demo copy's `DemoSpawnPoint`), else the one the first path to lead in from anywhere lands on, else any screen it has, and the lowest-numbered wherever a link of that chain names several.
   - A way in lands on the partner `resolveTarget` finds, by the cell its corner stands in, else on the camera its destination names (`landingCam`):
     a `PathTransition`'s own, which its archive alone carries, [docs/format-gotchas.md](format-gotchas.md) says why.
-    In Oddysee 53 of the 55 landings a transition makes are on a screen holding the `StartController` the engine stands Abe on.
-  - Over the shipped data the first link decides 72 of Oddysee's 74 paths and 86 of Exoddus' 117, the start markers one and 27 (two `AbeStart`s and the 25 demo copies), the third link Bonewerkz' Executive Office alone, which the ender's tail lists ahead of its approach, and the last the credits and the menus.
-    Rupture Farms is entered on `R1P15C01` and the Mines on `MIP01C04`, where the games stand Abe at a new game.
   - A start marker cannot lead the chain: Bonewerkz' Annex 8 holds an `AbeStart` on its first screen while the walk comes in by a door on `BWP04C24`.
     Nor can the first object stored:
     five Exoddus paths are led into twice from one path, and for Bonewerkz' Annex 1 the door stored first lands on the screen whose sign reads EXIT, NO RETURN, where the lower-numbered one reads WELCOME TO ANNEX 1.
@@ -53,30 +37,23 @@ The order a level's paths are listed in, the screen a path is entered on, how a 
   No path is painted at a view it does not stay on, which the order its artwork is asked for in leans on ([docs/viewer-geometry.md](viewer-geometry.md#the-one-painter-and-the-whole-path-export)), and every `selection-changed` listener reads the view the selection rests on.
 - `openView` takes the camera from [js/model/opening.js](../public/js/model/opening.js), which imports in bare Node:
   `pathFit`, the whole grid with a margin about it, where `opensWhole` says the path's screens read at that size, else `screenView` over the screen `entryCell` elects.
-  - `opensWhole` judges the fit with the screens packed edge to edge, whatever the pitch in force, so the Gaps toggle changes the picture and never which way a path opens:
-    spaced, 32 of Oddysee's 74 paths would fall under the floor at 1280×720 and open on one screen, the spacing the toggle exists to show off the page.
+  - `opensWhole` judges the fit with the screens packed edge to edge, whatever the pitch in force, so the Gaps toggle changes the picture and never which way a path opens.
   - The floor is 0.17 (`FIT_ZOOM_MIN`), under the 0.18 the smallest fit comes to at 1280×720, Necrum Mines' Tunnel 1, and 0.5 (`FIT_ZOOM_NARROW`) on a canvas under two screens wide, which a path one screen wide meets on a phone and one up to two wide on a tablet held upright.
-    In a window 720 px tall and from 986 to 1222 px wide the lower floor still turns up to 13 paths onto one screen, both games' first among them at 1024, and in one under 606 px tall it turns the Mines' Tunnels 3-5, twelve screens by fourteen, at any width.
     No single floor serves both ends: a path five screens wide on a phone and Tunnel 1 on a laptop fit alike, near 0.18 to 0.19.
     The canvas is the key rather than the narrow layout because the fit reads the canvas:
     a window of 721 px leaves a box of 471 beside the sidebar, and keyed on the layout a tablet held upright and a phone on its side would keep 129 and 142 of the 191 paths whole, 76 and 98 of them fitted under 0.3.
-    Under either floor a path still opens whole where its one screen would come out no larger than the fit:
-    in a frame of 320×240 the room kept for the minimap leaves four paths' screens smaller than the paths themselves.
   - `screenView` shows the one screen whole inside the canvas clear of the map's furniture (`ENTRY_CLEAR`), the artwork's own size at most:
     the chip row above, the help line below, a little at the sides, and the minimap, which shows wherever the path outgrows the canvas, passed above or beside, whichever leaves the screen larger (above on a phone held upright, beside on one on its side).
-    With eight pixels kept all round, the entry screen would lie under the chip row on 45 of a 390×664 phone's 189 one-screen openings, and with the chip row and the help line kept clear but not the minimap, under the minimap on 10, a door and two wells among what it would cover.
   - That clear stretch lies over the path's screens rather than its grid, 115 of the 191 grids holding an edge row or column with no camera in it:
     about the one screen on an axis where the stretch would hold no other row or column of them, else about them all where they fit it, else stopped at their edge.
     A screen is held from a fifth of each of its sides, so the 46 px a phone 430 px wide shows of the next column stops nothing at an edge, and what the canvas shows outside the stretch, beside the minimap or under the help line, does not count.
     A screen centred regardless leaves 36% of a phone's page to the backdrop where it stands on the path's top row with others below;
     one kept over the path's rows regardless stands against the chip row or the help line, or off the middle, with the rest of the page black, on 75 of that phone's 189 openings.
-  - A follow that names neither a partner nor a camera opens its path the same way, on the screen `landingCam` reads off a path transition's archive in place of the path's own way in:
-    24 of Oddysee's transitions lead back to a screen other than the one their path is entered on.
+  - A follow that names neither a partner nor a camera opens its path the same way, on the screen `landingCam` reads off a path transition's archive in place of the path's own way in.
     One that lands nowhere on the path in hand leaves the view where it is.
   - `focusZoom`, the zoom a follow, a search hit and an object link land at, is never smaller than `screenZoom`, one screen's zoom clear of the chip row and the help line with no minimap to pass, a jump being centred on its object wherever the minimap stands.
     A few screens across clamps at 0.5 on a canvas as narrow as a phone's, half the size the path opened at, where object labels crowd;
     with room for one screen at its own size a jump lands at that size instead, and a canvas wide enough for the few screens is untouched.
-    Where passing the minimap costs the opening its size, on a canvas that holds a screen at its own size neither above nor beside it, a phone on its side, a jump lands a little larger than the path opened.
   - The view is placed once:
     a phone turned, or a window resized, keeps the middle of what it held, as any view does, and a path stepped to along a shared route opens on its way in, not on the route's leg.
 
@@ -132,8 +109,7 @@ The order a level's paths are listed in, the screen a path is entered on, how a 
   The Display toggles stay, since a checkbox records its own new state; that is the same line the swallowed keys are drawn on.
   - The canvas is covered, never unlaid-out:
     `openView`, `centerOn` and `navigateToDest` each re-`requestAnimationFrame` while `cv.clientWidth` is 0, so a `display: none` would spin a frame loop for as long as the mode is up and hold a node's own jump until it closed.
-  - Rows are the play-order walk whatever the "Paths in play order" setting says, because the walk is what makes the diagram legible:
-    against the order the discs store, over the 62 and 86 undirected pairs inside a column, summing |row(a) - row(b)| on the rows the diagram draws, it comes to 125 against the stored order's 181 in Oddysee and 227 against 406 in Exoddus, and leaves one interleaved pair of arcs per game.
+  - Rows are the play-order walk whatever the "Paths in play order" setting says, because the walk is what makes the diagram legible.
   - An edge is the pair of paths with a count each way, and an arrowhead marks a one-way link and nothing else — 13 Oddysee pairs and 28 Exoddus ones, against the 64 and 69 that run both ways.
     A head on every travelable end would spend the mark on the pairs that are ordinary and leave nothing for the ones that are not.
     Which end it goes on is `fwd`/`rev`, never the polyline's own direction:
@@ -141,12 +117,7 @@ The order a level's paths are listed in, the screen a path is entered on, how a 
   - Routes are orthogonal polylines, lane-packed per gutter:
     a level's own edges hug their column, an edge to the next level along crosses one gutter, and one reaching further travels the band above every column.
     The lanes are what keep two routes off one line, and a gutter is only as wide as the lanes it carries.
-    Straight centre-to-centre lines are what this buys off: they pass through a box belonging to neither end on 36 of Oddysee's 77 lines and 54 of Exoddus' 97, where the routed ones do it on none.
-    `tests/unit/worldgraph.test.js` sweeps the shipped data for a route that leaves the diagram, crosses a node box on either axis, bends off-axis or shares a line.
   - Each edge leaves a box on a line of its own, spread across the box's own height, up-bound stubs above down-bound ones and the nearer turn where it cannot cut across a farther one.
-    Every edge departing at the box's middle instead put 154 pairs of Oddysee segments and 235 of Exoddus' on top of each other, each pair a stretch of line whose colour was whichever edge painted last.
-    Three quarters of Exoddus' sat at the seven nodes of degree seven and up that the diagram exists to show;
-    Oddysee's split about evenly with the rest, which is why the fix is every box's business and not the hubs'.
     The ordering is what makes the spread crossing-free rather than merely spread out, and `tests/unit/worldgraph.test.js` sweeps the shipped data for both:
     no two edges along one stretch of line, and no stub crossing another out of the same side of a box.
   - An Exoddus level's ender half is a contiguous tail of the walk in all five levels that have one, so the break before it is one row offset per column rather than a test per row, and the caption sits in the gap that offset opens.

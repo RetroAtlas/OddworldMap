@@ -102,9 +102,12 @@ What the sketch does not hold:
   The way in from the path before it and the start marker decide all but five paths;
   Bonewerkz' Executive Office is entered only from a path its level lists after it, and the credits and the menus from nowhere.
   Where one path leads in twice the lower-numbered screen is taken, the door stored first being Annex 1's way out.
+  Over the shipped data the first link decides 72 of Oddysee's 74 paths and 86 of Exoddus' 117, the start markers one and 27 (two `AbeStart`s and the 25 demo copies), the third link Bonewerkz' Executive Office alone, which the ender's tail lists ahead of its approach, and the last the credits and the menus.
+  Rupture Farms is entered on `R1P15C01` and the Mines on `MIP01C04`, where the games stand Abe at a new game.
 - **A path transition's follow lands on its own screen.**
   It names no partner and its destination no camera, so it opens its path as a path opens:
   24 of Oddysee's lead back to another screen than the one their path is entered on, which the camera word the election reads decides for the follow too.
+  In Oddysee 53 of the 55 landings a transition makes are on a screen holding the `StartController` the engine stands Abe on.
 - **Never smaller than the whole.**
   In a frame under some 340 px tall the room kept for the minimap can leave one screen smaller than the whole path fits at, and a path opens whole there whatever the floor says:
   four paths in a frame of 320×240, twelve in one of 280×180.
