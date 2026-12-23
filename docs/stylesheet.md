@@ -12,18 +12,9 @@ A value becomes a `:root` token when components that are otherwise unalike have 
 a treatment that recurs whole becomes a class;
 a repetition that is only two numbers coinciding is left alone.
 
-- **The partials**, in link order, which is the cascade:
-  - [10-base.css](../public/css/10-base.css): the tokens, the resets, `.sr-only` and the body.
-  - [20-sidebar.css](../public/css/20-sidebar.css): the sidebar with its level, path and release buttons, filters, fields picker, toggles, action buttons and exports.
-  - [25-search.css](../public/css/25-search.css): the sidebar's search box, scope bar and results.
-  - [30-map.css](../public/css/30-map.css): the map, the canvas and the world graph.
-  - [40-readouts.css](../public/css/40-readouts.css): the tooltips, the corner readouts, the minimap, the toasts and the route readout.
-  - [50-panels.css](../public/css/50-panels.css): the screen list, the edit form, the numbers panel and the list rows they share.
-  - [70-chrome.css](../public/css/70-chrome.css): the controls over the map, the menu, embed mode, the place chip and the path details.
-  - [80-dialogs.css](../public/css/80-dialogs.css): the dialog shell, What's New, the settings and offline rows, the shortcuts, About and the type card with the list of its sounds.
-  - [90-narrow.css](../public/css/90-narrow.css): the narrow drawer, last because it overrides the others at equal weight, and reduced motion.
+- [90-narrow.css](../public/css/90-narrow.css), the narrow drawer and reduced motion, is last because it overrides the others at equal weight.
 - **Controls inherit the page font.**
-  Browsers hand `button`/`input`/`select`/`textarea` a font of their own, so a reset beside the `*` rule gives them the page's, and no rule below it has to name a family to undo that — the three that do name one are asking for something (`--serif` for the What's New masthead and its dates, `inherit` on `kbd` to escape the UA's monospace).
+  Browsers hand `button`/`input`/`select`/`textarea` a font of their own, so a reset beside the `*` rule gives them the page's, and no rule below it has to name a family to undo that — the rules that do name one are asking for something (`--serif` for the What's New masthead and its dates, `inherit` on `kbd` to escape the UA's monospace).
   - Reach for `font-family`, never the `font:` shorthand, which also resets size, weight and line-height — measured, that takes the level and path buttons from 12px to 13px and the close glyph's box from 18x24 to 12x19.
   - `font-family` alone still costs one pixel of height on the 11px controls (the search scope buttons and the search results' "show more" rows), where the page font's normal line-height is a pixel taller than the UA font's.
 - **Colour and depth are tokens; size is not.**
@@ -51,16 +42,10 @@ a repetition that is only two numbers coinciding is left alone.
   The page writes the attribute ([docs/viewer-boot.md](viewer-boot.md)); the system's key needs no script.
   - A rule that sets a transition or an animation names its selector in the list, where it loses that transition or animation, or is hidden where a still copy of it would say nothing (a toast's countdown bar, the foil's sheen).
     The root key outranks the rule it answers wherever the two are written, so the list needs no place in the cascade.
-  - `tests/unit/stylesheet.test.js` holds the two keys to one list, every selector under the system's query to its key, the query to standing alone, and every rule that sets a transition or an animation, by its shorthand or a longhand and under a vendor's prefix or none, to a rule of the list that names its selector and takes that transition or animation away or hides what carries it;
-    one set `!important`, which the list could not take away, fails it as well.
-    It reads the partials as flat rules under media queries and refuses what it would not see, a rule nested in another or an at-rule it does not know, so a transition added anywhere fails the suite until the list stills it.
 - **`.linkbtn`** is the shared treatment for a no-chrome underlined text button.
   - It declares no font, deliberately — size is left to the surface (11px in the footer, 12px in the route bar, the heading's own for a heading tool, the UA default in the graph bar), and a `font:` shorthand on the class would reset the weight and line-height of every member that sets no font of its own, while the ones declaring `font: inherit` would not feel it at all.
-  - Hover is guarded with `:not(:disabled)` for the members that disable themselves, a disabled one staying dim under the pointer; `:focus-visible` takes the same accent, for every member.
-- **`.actbtn`** is the sidebar's full-width action button, the bordered pill spanning the column that the world graph, the edit mode and its type picker, the numbers panel and the exports open from, worn by the export disclosure's `<summary>` as well as by buttons.
+- **`.actbtn`** is the sidebar's full-width action button, the bordered pill spanning the column, worn by the export disclosure's `<summary>` as well as by buttons.
   It names `line-height: normal`, the one thing a summary does not share with a button, so the pill stands the same height on either.
-  Hover is guarded with `:not(:disabled)` and a disabled member dims, since the exports disable themselves while they run;
-  `#graphBtn.on` and `#editBtn[aria-pressed="true"]` are the states written on an id, each that button's alone.
 - **`.fold`** is a disclosure drawing its own marker in place of the browser's, a dim ▸ that turns as it opens, worn by a `<details>` beside its surface's own class or id (`fold fp-type`, `#exportMenu`), which keeps the summary's layout and the marker's spacing.
 - **`.filterbox`** is the search input that narrows a panel's list, worn by the numbers panel's and the type picker's beside the surface's own class;
   the margin around it stays per surface, the two sitting in differently padded boxes.
