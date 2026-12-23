@@ -499,6 +499,9 @@ It landed after M4 and ahead of M5, where the sketch has the milestones in their
 
 - By the CPU time of a context running stereo noise through it at the deepest depth, the worklet costs less than a convolver of the linear response in each of three engines:
   2.8% of a core against 6.3 to 6.4% in the suite's Chromium, 151, 3.6 to 4.0% against 5.4 to 5.9% in Firefox and 4.0 to 4.3% against 5.6 to 6.5% in WebKit, a gain alone taking 1.2 to 2.8%.
+- Measured in the suite's pinned Chromium, 151, at 44,100 Hz, over the 396 voices the site then shipped that are sent to the reverb, 205 of Oddysee's and 191 of Exoddus's told apart by body, pitch, sides, envelope and depth, each drawn as the trace draws a call's, through Studio Large at its level's depth over the voice and a second of its tail:
+  the port run as a worklet and handed each voice's two sides as the SPU's integers gives the model's every sample at the parity it runs, and handed a voice as the page plays one, its frames through a gain a side that carries the main volume, a side multiplied in floats where the SPU cuts it down, it parts from the model by 3 at the most, a median of 98.5 and 97.6 dB under full scale.
+  One convolver of the linear response averaged over the two parities parts from the model by a median of 88.8 and 87.8 dB under full scale and by as little as 36.4 and 33.7 dB, 8.2 and 8.5 dB under the wet signal itself, on the falling item's landing in Scrabania Escape and in Bonewerkz, whose writes pass sixteen bits, which no linear form follows.
 - What a pass of the reverb's check leaves open (`tools/reverb_verify.py`).
   Of 114 single changes, 35 to the finder, 7 to the depth's law, 5 to `records`, the record's depth and the start and the loader `voicecode.code` returns, and 67 to the check, the runs on the two base discs fail on 52 and the builder's suite on 111, 113 between them;
   the one neither fails on, a depth of none taken as under none, comes to none either way.
@@ -521,9 +524,6 @@ It landed after M4 and ahead of M5, where the sketch has the milestones in their
   And it refutes the shape of the model's resampling back:
   of samples of ±0x1000 the published taps give a frame between the side's turns 7,785.5 at the most, whatever their order, so no gain that brings the RMS to 3,984 brings the peak past 7,878, and an emulator the same prose has at the model's RMS, 3,957, matches the console on about half its samples.
   So the output's resampling back is the model's, which holds that figure's gain within 0.7% and not its peaks.
-- Measured in the suite's pinned Chromium, 151, at 44,100 Hz, over the 396 voices the site then shipped that are sent to the reverb, 205 of Oddysee's and 191 of Exoddus's told apart by body, pitch, sides, envelope and depth, each drawn as the trace draws a call's, through Studio Large at its level's depth over the voice and a second of its tail:
-  the port run as a worklet and handed each voice's two sides as the SPU's integers gives the model's every sample at the parity it runs, and handed a voice as the page plays one, its frames through a gain a side that carries the main volume, a side multiplied in floats where the SPU cuts it down, it parts from the model by 3 at the most, a median of 98.5 and 97.6 dB under full scale.
-  One convolver of the linear response averaged over the two parities parts from the model by a median of 88.8 and 87.8 dB under full scale and by as little as 36.4 and 33.7 dB, 8.2 and 8.5 dB under the wet signal itself, on the falling item's landing in Scrabania Escape and in Bonewerkz, whose writes pass sixteen bits, which no linear form follows.
 
 **Past the milestones.**
 What the seven had left was finished after them.
@@ -538,6 +538,7 @@ And a press is worked out a slice of the clock at a time and mixed at full scale
   The index a visit with the setting on fetches is 80,817 bytes in Oddysee, 5,335 gzipped at gzip's default level, and 109,905 in Exoddus, 6,251 gzipped, and a gameplay level's or an ender's bank's file 2,196 to 5,454 gzipped.
 - At a CPU slowed six times on a phone's emulation, Oddysee's hubs' tune in Paramonia, 120 voices, holds the page in no task of 50 ms or more and first sounds 1,118 to 1,134 ms after its press, 186 to 195 ms after at a desktop's own speed;
   worked out whole in one task, its schedule had held the page 343 to 365 ms.
+  The bell hammer in Monsaic Lines, three voices, holds it 100 to 142 ms, its longest voice's draw.
 
 **The hearing.**
 Every sound of both games the cards offered at the hearing was heard, with a press against the map's own UXB tick, the map's hum ducking under a press and the speaker, and confirmed by ear against the game as remembered;

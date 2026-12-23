@@ -65,7 +65,7 @@ the where-am-I region and chip, search's clear button and place search, the rele
 - [js/ui/dialog.js](../public/js/ui/dialog.js) holds what every dialog shares:
   `trapDialogKeys` keeps the keyboard inside the open one, and `openDialog`/`closeDialog` toggle its `.open` class while an open dialog stands on a history entry of its own, so the back button closes it exactly as Escape does — going back is a phone's usual way out, and the press would otherwise leave the site, which on a first visit means leaving it with nothing to come back from.
 - The type card's **Sounds** ([js/panels/typecard.js](../public/js/panels/typecard.js), its list [js/panels/soundlist.js](../public/js/panels/soundlist.js)) is a `.fold` under the counts, there only for a type the sound catalogue holds sounds of in the game in hand.
-  It renders what `cardList` says ([viewer-sound.md](viewer-sound.md)) and computes none of it, a sound with no request as its label and notes with no button, so `tests/unit/cardlist.test.js` holds the words and a browser test the rendering of them.
+  It renders what `cardList` says and computes none of it, a sound with no request as its label and notes with no button, so `tests/unit/cardlist.test.js` holds the words and a browser test the rendering of them.
   - `summary` is in `trapDialogKeys`' tab set, as `a[href]` is for About, or no keyboard could open the fold.
     The buttons of a closed fold have no `offsetParent`, so they drop out of the set.
     Its marker is no part of its name.

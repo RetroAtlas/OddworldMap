@@ -420,8 +420,7 @@ Only the settings you have set are kept on this device, so a default that change
       every object is drawn and sounded from the state it is placed in, and alone, so a sleeper the game wakes as its screen loads snores on, the Slogs it sets on Abe keep their posts and bark, and nothing answers another object;
       what the game does once comes again, a Bat flying and calling from its perch anew;
       a creature that has walked in from the next screen is heard where it is seen;
-      and no limit of 24 voices is kept, so a crowded screen sounds what the game would have cut;
-      [viewer-sound.md](viewer-sound.md) has each brain's sounds and the frames they fall on
+      and no limit of 24 voices is kept, so a crowded screen sounds what the game would have cut
     - the other releases of either game and an embedded map play none of the map's own sounds, and where nothing can sound the setting's row says why
     - an object's encyclopedia card plays its own sounds on a press whether the setting is on or off, a press being the request, where the setting governs what the map sounds by itself
     - "Every sound the cards play, in one list", at the foot of the group, opens the game's library of sounds in Settings' place, Settings gone at once:
