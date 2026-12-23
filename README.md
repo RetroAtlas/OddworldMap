@@ -95,7 +95,7 @@ Beside the builder, [tools/visit.py](tools/visit.py) writes a PlayStation memory
 - [docs/builder.md](docs/builder.md):
   what a build needs and writes, the PNG recompression pin, the sprite sheets, the index of a game's sound with the banks' files, sample bodies and sequences it names and which sounds ship, the table of the games' calls for a sound, the level pages and the sitemap, the static files beside the data, and how the other releases of the two games are read and built.
 - [docs/decomp.md](docs/decomp.md):
-  the pinned decompilation checkout, the caches parsed from it, the field-type and enum-label sidecars, the override and correction tables, and the second pinned checkout, the one the sound chip's model is held to.
+  the pinned decompilation checkout, the caches parsed from it, the field-type and enum-label sidecars, where a quirk of the decomp is corrected, and the second pinned checkout, the one the sound chip's model is held to.
 - [docs/relive.md](docs/relive.md): the level editor's JSON export, the caches it draws on, and the oracle it answers to.
 - [docs/ps1-code.md](docs/ps1-code.md), with a file a subject beside it (`docs/ps1-*.md`):
   the interpreter that runs a disc's own routines;
