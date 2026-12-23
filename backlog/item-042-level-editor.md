@@ -280,6 +280,9 @@ The nudge run needed an ending rule the trail could own without a clock, which i
 The three per-dataset memos (the numbers panel's type counts, the type card's field cache, the place search's candidates) never go stale under this slice, since an addable type is a placed type and places do not change;
 the one memo that does matter is the type table itself, which reads pristine placements for that reason.
 A copy placed to the right alone would have left its screen for many Exoddus objects, whose screens leave little room beside the right edge, and been clamped back over its original near the grid's edge, so the spot is the first beside the original that keeps its screen, and a second add of a kind steps aside the same way.
+`freeSpot` answers where a new object goes near a rect:
+the rect itself where no object stands exactly there, else the first spot beside it (to the right, the left, below and above by its own size plus one, a grid unit at least, then a grid unit further out a ring at a time, then over it by grid units) that keeps the rect's screen, the cells of its corner and midpoint, and stands on nothing exactly, the rect fitted onto the grid where no spot does;
+measured over the shipped placements, a spot beside every object keeps its screen, the 494 Exoddus zones too big for one landing over their original a grid unit on.
 Backspace was already the route planner's key, so the planner yields to a removal, and a hash link into the page the visitor is already on is a hash change rather than a reload, so a spec that means a reload reloads.
 
 **What the maker will need from here.**
