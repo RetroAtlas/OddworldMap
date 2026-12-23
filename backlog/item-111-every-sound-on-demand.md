@@ -477,6 +477,17 @@ The foundations it named that those five had not laid were the port, tied to the
 The bar holds:
 every statement of a sequence's call is held to its census row, a class's to the model's run, each maker no record places to every place one of the types that build what makes it stands, and a browser test presses a sequence without waiting it out.
 
+- What a pass of the sequencer's check leaves open (`tools/sequencer_verify.py`).
+  Of 53 single changes to the model, every rule and each of the six places the builds part among them, the checks of Oddysee's disc and Exoddus's first, each run over the sequences the census names, two pieces of its music and the runs by hand, fail on 50 between them, Oddysee's on 45 and Exoddus's on 46, each build's terms on its own disc, and the builder's suite, which needs no disc, on the same 50.
+  The three neither fails no run can show:
+  a meta event leaving the channel as it was, a status byte always following a rewind and the stop setting the channel back;
+  the end of a track raising no ended flag, which the blank's stop clears before anything reads it;
+  and the plays left to count past a half or a byte, which every use of them masks.
+  Of 62 single changes to the finder and the check, the suite fails on 59 and the same two checks, each run over four or five sequences, the runs by hand and the hash, on 30.
+  The 32 the checks pass are ten parts of a shape the executables need no telling by, the tick's count of calls and its tempo's routine twice, the handlers' spacing, every handler stored by the open, the size of the table told by its sixteen alone, its area handed by name, the table of records built by the tick too, an address's `addiu` taken off its `lui`'s own register, the 7 controller 7's branch is compared with loaded off zero and the dispatcher loading no word but the five handlers, the last three of which the suite passes as well;
+  what no run reaches, a note or a kind past a byte and a table of fewer than sixteen, no run opening past four;
+  and what a check cannot miss of itself, a field left uncompared, the calls compared by their count, the countdown read unsigned, the record left uncompared after a play again, a run ended with something still to be done to it, a play again, a stop or the PAL run made at another blank or rate, a name's bytes left unheld, the open's answer to a refusal, the open and the play asking the voices nothing, a refusal its chunk does not say taken and one it says left unasked, the runs by hand and the names made up left out of what fails, the names made up cut to two the decomp's hash agrees on and the hash's misses left unlisted.
+
 **M7 against its sketch.**
 The sketch gave one convolver, with a send a bus at its depth.
 The reverb is the integer network itself, in a worklet a bus, for it follows the console's network where it clips, at a realtime cost close to the convolver's:
