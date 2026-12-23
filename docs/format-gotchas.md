@@ -24,10 +24,7 @@ the camera grid and its 368×240 window, cams and FG1, sprite animations and the
   on the discs a partial chunk carries its own RGB555 pixels in **both** games, and every Exoddus block sits inside an LZ-compressed sub-stream — 798 of its 802 cameras carrying FG1 open one and not one block lives outside one, where 332 of Oddysee's 340 open one;
   `decode_fg1` reads a block at either depth.
   - The per-row `u32` bitmask form, and "Exoddus never compresses", are **PC** facts.
-    relive encodes the second as an outright `ALIVE_FATAL` on meeting `eStartCompressedData` in AE mode, which is the assert a PlayStation cam of either game dies on, `CamConverter` reading them all as Exoddus;
-    the builder reading the first cost Exoddus 97% of its foreground until it was measured.
-  - `decode_fg1` reports whether it walked clean and the build prints a line per camera whose FG1 streams it did not.
-    A bail at any depth counts, since the outer stream reaching its own end marker says nothing about a sub-stream abandoned inside it, and losing the stride only ever showed up as a thinner mask — which looks like a screen with little foreground on it rather than like a bug.
+    relive encodes the second as an outright `ALIVE_FATAL` on meeting `eStartCompressedData` in AE mode, which is the assert a PlayStation cam of either game dies on, `CamConverter` reading them all as Exoddus.
   - A block's layer id indexes the render layer it draws on, `(37, 18)` in Oddysee and `(4, 18, 23, 37)` in Exoddus (`games.py`'s `fg1_layers`, read off both PS1 executables and matching the decomp), so a camera's foreground is a mask per layer rather than one:
     the half-scale layers cover only what stands on the background plane.
     The two kinds of block are drawn by different code.
@@ -135,19 +132,12 @@ the camera grid and its 368×240 window, cams and FG1, sprite animations and the
     the decomp's `Math_FixedPoint_Multiply` works on magnitudes and so cuts toward zero, where both PS1 executables multiply with `mult` and shift the 64-bit product down sixteen, which cuts toward minus infinity, a raw unit lower on every negative product that is not whole (the divide is the decomp's);
     and the PS1 raycast cuts its 24.8 products toward zero, through a signed 64-bit divide, where the decomp's `Raycast_Impl` cuts them down through an unsigned one.
     `well.js` and `raycastFixed` in collide.js follow the PlayStation in each; `fpMul` in patrolkit.js, which the debris bursts are flung by, is the decomp's product.
-    The rest is as the decomp has it:
-    a well of switch 0, or one whose switch reads on, rolls a byte of the random table a tick off an index every well shares, which an overlay starts at 4, and a byte under 10 makes a leaf, at the rect's top in Oddysee and five lower in Exoddus, the factory's doing, with the speed of the well's `exit_x` and `exit_y` in hundredths in Oddysee and 2 across and 20 up in Exoddus, times the well's scale;
-    the leaf's constructor steps the leaves' own index, started at 8, rolls the engine's dice twice for its sound and, in Exoddus, holds its first update a tick, where an Oddysee leaf is updated in the tick that makes it, the engine's loop walking its list of objects against the list's live size;
-    the update adds 0.5 to the fall, keeps 0xCCCC of each speed and adds (byte − 127)/64 times the scale to each off two more bytes, then raycasts the step against the floors of both planes:
-    a half-scale leaf meeting a foreground floor dies, a leaf meeting a floor of its own plane for the first time stops on the crossing with no speed, and any other step is taken whole;
-    and the leaf dies where its point, cut to whole units, lies outside the camera's 368×240 window, an edge still inside it.
-    The crossing the raycast returns is the ray's start plus the step times a quotient by the determinant's whole part, which puts it a 256th or two off the floor.
+    The rest is as the decomp has it.
     Verified by disassembling the well's constructor, its two inits and its update and the leaf's constructor and update in `F1.OVL` and `MI.OVL`, the same code once addresses are masked in each of the 11 Oddysee overlays and 37 of Exoddus's 191 that link them, and the factory of every path that places a well, and by `tools/well_verify.py`, which runs them in `tools/oddmap/r3000.py`'s interpreter beside a model of them over each of the 164 cameras whose wells let leaves go ([ps1-well.md](ps1-well.md)).
   - **Exoddus compresses its frames with two schemes the decomp never saw.**
     PS1 Oddysee frames use compression ids 0, 2, 3 and 4, the PC algorithms;
     PS1 Exoddus tags 10,392 of its 11,045 frames 6 or 7, a pair-substitution coder in eight- and six-bit variants that alive_reversing aborts on (its ids 7 and 8) and only paulsapps/alive ever implemented, from the PS1 demo.
     `decode_psx67` is that port, and it reads every frame on both discs clean with nothing of alive's one-row clip: the output runs to wherever the input ends and the frame's remainder stays zero.
-    Each codec is pinned by a frame lifted off a disc in `tools/tests/fixtures/sprite_frames.json`.
   - **260 Exoddus chunks are one pre-rendered sheet.**
     A non-zero header word followed by ten zero bytes marks it:
     the word is the single frame's header offset, and each frame info's header-offset slot holds a sub-rectangle instead, packed `x, y, w, h` from the low byte up.
@@ -209,9 +199,8 @@ the camera grid and its 368×240 window, cams and FG1, sprite animations and the
     `resolveTarget` is camera-bounded with a path-wide fallback, so within a level an unresolved partner is that strictness rather than bad data, and dozens of sound same-level follows depend on it.
   - A partner *is* found when nothing at all was set — level 1, path 1, camera 1, pair id 0 is a real screen holding a placeholder numbered 0 — so `targetAt` reads that whole address as the absence it is.
   - Key it on the level id, never on the pair number alone: AO's Monsaic Lines wells ride to `D1 P1 C1` and `F1 P1 C1`, the Paramonia one arrival well 0 and all, and are genuine.
-  - Both the entry sets (AO 18 slots, AE 14) and the cross-level follows (AO 19, AE 12 — every crossing the shipped data can follow, which is one short of the games' own:
-    Necrum Vaults to FeeCo Terminal 1 happens in a cutscene and no well pairs for it) are pinned in `tests/unit/map-data.test.js`;
-    the phantoms used to badge four real Mines paths as entry points and to send 26 wells to the Mines from across Exoddus.
+  - Both the entry sets and the cross-level follows are pinned in `tests/unit/map-data.test.js`, the follows every crossing the shipped data can follow, which is one short of the games' own:
+    Necrum Vaults to FeeCo Terminal 1 happens in a cutscene and no well pairs for it.
   - One probably-genuine link pays for the rule, and shows one-way rather than not at all:
     `BR P10`'s `Door@500,860` names `MI P24`, an address that read inside the Brewery lands on `BR P24`'s `door# 10`, which points back at it.
     It is the only link in either game a local re-read would recover, it never followed before the check either, and the `BR P24` side still does — so leave it.
@@ -228,12 +217,8 @@ the camera grid and its 368×240 window, cams and FG1, sprite animations and the
     a twin under a different name is a naming question, not a duplicate (AO's `trigger_id`, the wells' `well#`).
     A test pins that no object names one key twice.
   - `destOf`, and whatever reads a destination, takes it from `extra` alone, with one exception:
-    `tlv_extra_{ao,ae}` write no `to_cam` for a `PathTransition`, whose camera word reaches `fields` only (`camera`, on all 65 of them a camera the destination holds), so `landingCam` in [js/model/model.js](../public/js/model/model.js) reads the screen a transition lands on off the archive;
-    the field display (`extrasText` in [js/model/util.js](../public/js/model/util.js), over `fieldEntries` from `js/model/fields.js`) shows `extra` always plus the `fields` a user's `fieldPrefs` admit, prettifying enums viewer-side.
-  - `fields.js` `visibleFields()` is the single indirection:
-    "default", "show more" and the per-type picker (`js/panels/fieldpanel.js`, writing the per-game `fieldPrefs.byType`) are just which set it returns.
-    Search is the exception: it asks for `"all"` and gets that string back rather than a set, which `fieldEntries` special-cases.
-  - Two value rules sit under that policy, both applying however a field was admitted:
+    `tlv_extra_{ao,ae}` write no `to_cam` for a `PathTransition`, whose camera word reaches `fields` only (`camera`, on all 65 of them a camera the destination holds), so `landingCam` in [js/model/model.js](../public/js/model/model.js) reads the screen a transition lands on off the archive.
+  - Two value rules sit under the display's policy of which fields it shows, both applying however a field was admitted:
     `HIDE_WHEN_ZERO` drops a field whose 0 means absent (an unwired switch id, a flag nothing set), and `LIVE_WHEN` drops one the engine reads only when a sibling field says so, which the value alone can never tell you.
     A gate has to open on some shipped placements and close on others in each game that places the field, pinned in `tests/unit/fields.test.js` — a rule nothing satisfies hides its field everywhere, and a predicate naming a sibling the type doesn't carry reads the same.
 - A message table's strings are 4-byte aligned, so splitting its blob on NUL mints a phantom empty entry per padded string and every id after the first lands wrong.
@@ -399,11 +384,5 @@ the camera grid and its 368×240 window, cams and FG1, sprite animations and the
     The two games link other builds of the library, and where Exoddus's law is another [sound.md](sound.md) says so term by term.
 - Exoddus ships 25 paths that only its attract-mode demos play — copies of a real area, unreachable however you play — and holding a `DemoSpawnPoint` TLV is the whole rule for spotting one ([js/model/demo.js](../public/js/model/demo.js), memoized per path;
   AO has no such type, so the rule degrades to "no demos" there with no per-game case).
-  - The `showDemoPaths` setting hides them from the path buttons and from search (whose summary counts what it dropped).
-  - What is listed is [js/data/pathvisible.js](../public/js/data/pathvisible.js) — the setting and the session reveal — kept apart from the rule so `demo.js` imports nothing.
-    That is what lets `model.js` leave demo copies out of `levelWiring` without the geometry core depending on a setting.
-    With the two in one module, asking the rule would import `settings.js`, and `settings.js` imports `parseHash` from `model.js`: an import cycle.
   - Nothing arrives at one and no level opens on one, both pinned in `tests/unit/map-data.test.js`, so the entry marks and the connection arrows need no demo case of their own.
-  - **The path in hand is always listed**:
-    `selectPathById` reveals a hidden path for the session, which is what lets a permalink, a remembered location or a follow land instead of falling back, and is why switching the setting off leaves the path you are standing on visible.
   - That a path is a copy is written into its curated name (`[Demo] …`, test-enforced) rather than composed on at display time, so no caller has to pair a name with a marker.
