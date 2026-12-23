@@ -302,7 +302,7 @@ A bank under which nothing asks for an effect is neither carried for it nor read
 
 [tools/oddmap/soundcalls.py](../tools/oddmap/soundcalls.py) is the census of the calls each game's code makes for an effect or a sequence, which `python3 tools/sound_calls.py` writes as `tools/data/sound_calls_{ao,ae}.json` ([builder.md](builder.md)):
 every call to the routines that play one, in the executable and in every overlay a path's record names, with what the call is handed as far as compiled code says it.
-Nothing of it is run: [ps1-soundcalls.md](ps1-soundcalls.md#the-census-of-the-calls-for-a-sound) has how the routines, the calls and their objects are found and what the reading leaves open.
+Nothing of it is run: [ps1-soundcalls.md](ps1-soundcalls.md#the-census-of-the-calls-for-a-sound) has what the reading refuses and what it leaves open.
 It is what a sound's numbers are taken from where no model runs the object's code, and what every statement of a brain's or a cycle's is held to.
 
 ### What a row holds

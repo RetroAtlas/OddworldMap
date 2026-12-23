@@ -1317,6 +1317,36 @@ The seven Fleeches were each looked at against their ledges, walls and stoppers 
   The runs pass three more that the suite fails:
   the ends handed turned, which the roll turns back, and the check's own runs of a bank, the census's calls and every row's note left out, which the runs by hand do not make.
 
+**What the census counts on the base discs** (`tools/sound_calls.py`, `tools/oddmap/soundcalls.py`).
+
+- What a call's arguments hand together is read off each way to it walked alone (`Census.joint`, with `flow.ways`), for a call that hands two or more of its effect, row, word, sequence, volume, pitch, sides and the two ends of a player's pitch each one of several:
+  of those, the ones every way hands as a number, an effect or a row of its routine's own, each way's values together, where two or more are such and the ways hand each the values the pass joins for it.
+  On the base discs 15 of Oddysee's rows and twelve of Exoddus's have it:
+  the levers' and the pull rings' sides with their effects, the falling item's, the Security Orb's, Oddysee's Elum's sides and the two ends of its steps' pitch, three of AbeStart's calls in Oddysee and two in Exoddus, Oddysee's for mounting the Elum among them, Exoddus's Shrykull, its main menu's calls of its Paramite's rows by the two ends of their pitch and of its Scrab's by their sides, and a Mudokon's word with its volume;
+  and of a sequence, the voice routine's whistles and Oops, and in Exoddus its Stop it, each at the sides it plays it at, the loops of the next screens, each at sides of its own, and Oddysee's Mudokons' chant once at 30 or 50 a side.
+  On the base discs eleven rows of Oddysee's and 20 of Exoddus's hand two or more of those arguments each one of several and have none.
+  In all but one a way hands one of them otherwise:
+  the rows, volumes, sides and pitch ends of 26 calls of a player inside the class routines, which those read off their tables by the word they are handed or take from what they are handed, an Oddysee lift Mudokon's voice at a pitch it loads beside its word, an Exoddus Mudokon's voice at a roll and a pitch of its field, Oddysee's bells at their field's arithmetic, and Exoddus's crawling Slig's button, its effect read out of a table of its overlay by two fields of its own and its sides worked out of those.
+  In the last, Oddysee's bullet, the ways are past `WAYS` walks.
+- The census is of the base discs: Oddysee's is 4,370 calls in 28 units and Exoddus's two 7,737 in 49.
+  - Oddysee:
+    the executable and 27 overlays, its tables kept at 12;
+    4,370 calls, with six more that are the routines' own, told apart as 692 rows in 316 routines, of which the executable holds 97 with 222 of the rows and one is linked into as many as 25 overlays.
+    160 are of the plain call, 129 of the call at a pitch, 27 of the call by the camera, four of the call at two sides, twelve of the players and one of the note, 86 of the routines of a sequence, 30 of the player at the table's volume, 28 of the player at two sides, 26 of the stop and two of the change of volumes, and 273 of the classes' routines:
+    91 of the movement's, 80 of the voices', 23 of the Elum's, 22 of the Slig's speech, 20 of the Slog's, 14 of the Scrab's, 12 of the Slig's moves and 11 of the Paramite's.
+  - Exoddus:
+    the executable, 48 overlays of classes and 142 small ones, which load at 0x800dd9e8 and hold no call for a sound, its tables kept at 28;
+    7,737 calls, with five that are the routines' own, told apart as 776 rows in 379 routines, of which the executable holds 88 with 214 of the rows and one is linked into 46 overlays.
+    179 plain, 161 at a pitch, 37 by the camera, four at two sides, 21 of the players and two of the note, 92 of the routines of a sequence, 23 at the table's volume, 39 at two sides, 28 of the stop and two of the change of volumes, and 280 of the classes' routines:
+    74 of the movement's, 51 of the voices', 29 of the Slig's speech, 25 of the Fleech's, 24 of the Paramite's, 22 of the Slog's, 20 of the Scrab's, 19 of the Slig's moves, 12 of the Glukkon's speech and four of its steps.
+  - 66 of the 96 types of record Oddysee names and 84 of Exoddus's 105 have a factory that makes an object.
+    The rest have one that makes none, among them the zones, stops and bounds, the edges, the stones and the ways off a path, which other code reads where they stand.
+    627 of Oddysee's rows and 740 of Exoddus's belong to an object, 266 and 295 of them by a slot of the object's own or its constructor.
+    The 65 and 36 that belong to none lie in routines no table leads to within the steps, or under a table that goes by no name:
+    36 of Oddysee's in the menu's overlay, `S1.OVL`, 25 in the executable and four in other overlays, and ten of Exoddus's in `ST.OVL`, twelve in the executable and 14 in other overlays, its grenade's among them.
+    A routine no code names, that nothing calls by name, builds the address of, holds the address of as a word or names the table of an object's own routines it lies in, marks its calls `unreached` (`Census.reached`):
+    on the base discs five of Oddysee's rows, in copies of `LiftPoint::StayOnFloor`, `Elum::ToKnockback` and the UXB's tick in view, whose calls their objects make inline, and a player of a sequence by its place, and eight of Exoddus's, in copies of `MovingBomb::BlowUp`, `FlyingSlig::ToSpottedEnemy`, `Door::PlaySound`, `UXB::PlaySFX` and its grenade's countdown, the background music's stop and the same player.
+
 ## Decided
 
 - **When a sound fires is read off both discs' code, and run only where a model stands**:
