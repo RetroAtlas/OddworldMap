@@ -1270,6 +1270,53 @@ The ten Sligs are short of a bound, a side the console leaves to memory and the 
 three turn where they stand whatever that memory holds, a stopper within reach either way (Necrum Mines' place 38, Slig Barracks' 58 and the Brewery's path 17's 56), and the other seven only by the map's reading, where with the side to their right open they would stand and reload, turn about further on or pace.
 The seven Fleeches were each looked at against their ledges, walls and stoppers and turn so for the level's own reasons.
 
+**What the voice's check counts and what single changes show of it** (`tools/voice_verify.py`).
+
+- The builds share little as compiled.
+  Of the 26 routines the model stands for, three stand in both games' executables word for word once addresses are masked, the engine's roll, the library's key-on down to its one call and the game's stop of a mask, and the setting of the main volume does but for how it loads one number;
+  the other twenty-two are compiled apart, and where one comes to another law `BUILDS` names the term.
+  Exoddus's two discs hold one executable but for a byte, which lies in none of the routines found, and the finder gives both the same addresses.
+- A disc's last line counts the instructions the runs reached of the 26 routines the model stands for, the library's key-off of a sequence's voices and the player of a note with no row among them, 2,407 of Oddysee's 2,539 and 2,492 of Exoddus's 2,673, and names what the game's start hands the main volume;
+  `--unrun` lists the rest by routine.
+  Of the rest, 23 in either build nothing can reach: the traps a division is compiled with, three jumps that lead nowhere and the rounding of a sum that is never under zero.
+  The others, 28 of Oddysee's and 33 of Exoddus's, are what the model holds none of:
+  the noise, Oddysee's allocator's silencing of a noise voice, the key-off's silencing of a voice of noise, the key-off by place's answer while the library's word about its work stands, and in the flush the letting go of a noise voice and two calls through pointers for a voice whose record holds words no key-on sets;
+  and 81 of Oddysee's and 125 of Exoddus's are the call by the camera's for the screens beside the camera's own, which a card never plays.
+- Oddysee's base disc is 319,779 calls, 9,274 of them a sequence's note and 1,852 a note with no row, and 112,867 blanks in 861 million instructions, and Exoddus's two are 817,422 calls, 18,944 of them notes and 4,412 notes with no row, and 285,076 blanks in 3.3 billion.
+- What a pass leaves open.
+  Of 370 single changes to the model, every term of either build's law among them and each term where the two part, the two games' checks fail on 357 between them, each at its run by hand, Oddysee's on 300 and Exoddus's on 334, and the thirteen they pass cannot show on a disc.
+  Two thirds of a side under zero are cut toward zero, and a player holds any side under its least to its least whichever way they are cut.
+  A key-on forgets a voice's silence at all sixteen places of the library's round, of which the sixteenth is written and never read.
+  Exoddus's players read a row's program and note signed, and its pitch the note, where a program past 127 is answered with none and a note past 127 keys nothing whichever way either is read, which is eight of the thirteen;
+  a row's block past 127 the model refuses, the console reading before its level's list, which is two;
+  and a game that is neither is no disc's.
+  The builder's suite, which needs no disc, fails on 362 of the 370, the eight it passes being the forgotten silence and seven of the readings of a program and a note.
+  Of 62 single changes to the finder and the readers of compiled code under it the suite fails on every one and the checks on 41, the 21 they pass being parts of a shape that the three executables do not need to be told by, three of them to the index that three of Oddysee's releases store a voice's level by, and refusals none of them meets.
+  Of 70 to the check itself, its layouts, its console, its run, its sweep and its steps by hand, the suite fails on 66 and the checks on 41:
+  the two that pass both read a record's bank as it is, which is never under none, the two that a disc alone fails are in the reading of a disc, which no test runs, and what the checks pass and the suite fails is what a check cannot miss of itself, a step left out of its own run, how the banks are spread over the discs and the emit's and the trace's asking of the model, neither of which it runs.
+  Of 67 single changes to the key-offs and the stop, 37 to the model, 16 to the finder and 14 to the check, the runs by hand of both base discs and of Oddysee's European release fail on 50 and the builder's suite on 66.
+  The runs fail on every change to the law but one, which cannot show: a blank handing the voices to key on without taking out those to key off, which a key-on and a key-off keep apart.
+  Among those they fail on are a place, a kind, a bank, a program and a note each told by its low byte, and Exoddus's key-off of a note keying off a reserved voice and its stop and key-off by place passing over one, which fail Exoddus's run alone.
+  The eight changes to the finder the runs pass are parts of a shape the executables do not need to be told by:
+  the stop taken for any caller of the key-off by place, which has one;
+  a copy by an `or`, which none makes, or of any two registers;
+  a store through any register;
+  a register written over still taken for the first argument, three ways, no key-off by place writing over what it stores;
+  and a comparison by `slti` alone, the stop's own.
+  Following no copy fails the European release alone, which copies the first argument as two other releases of Oddysee do.
+  The eight changes to the check the runs pass are what a check cannot miss of itself:
+  what it counts, its comparison of the voices to key off, the stop of None, the stops of a bank's run, the routines it counts and its refusal of a silencing no run reaches.
+  Of 42 single changes to a sequence's note, 26 to the model and 16 to the check, the runs by hand of both base discs fail on 31, Oddysee's on 28 and Exoddus's on 31, which alone fails Exoddus's square of a note's sides, its key-off passing over a reserved voice and its record's channel, and the builder's suite on 41.
+  The one neither fails is the note's volume kept in sixteen bits, which the sides read by its low byte all the same and no record keeps;
+  the suite alone fails a note of a slot past the sixteen let through, which no run makes, the console reading past its table there.
+  The nine changes to the check the runs pass are what a check cannot miss of itself, a volume laid at every channel, the velocity left uncompared and what the runs count, and the notes of a bank's run, which the runs by hand do not make:
+  left out, keyed once, never keyed off with their sequence and taken from every sequence the discs hold.
+  Of 24 single changes to the player of a note with no row, 17 to the model, 3 to the finder and 4 to the check, the runs by hand of both base discs fail on 19 and the builder's suite on 22, 22 between them.
+  The two neither fails cannot show:
+  the bank read unsigned, which past 0x7FFF names none the library holds, and the finder taking the callers of the change of pitch for the key-on's, which in every executable come to the same routine.
+  The runs pass three more that the suite fails:
+  the ends handed turned, which the roll turns back, and the check's own runs of a bank, the census's calls and every row's note left out, which the runs by hand do not make.
+
 ## Decided
 
 - **When a sound fires is read off both discs' code, and run only where a model stands**:
