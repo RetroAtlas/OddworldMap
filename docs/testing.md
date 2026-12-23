@@ -46,7 +46,7 @@ What a test file holds is its titles' to say, and no list here says it again.
   at one connection a request, the server's default, a page load opens over a hundred connections and each closed one holds its port for half a minute, so two parallel runs inside that half minute leave the machine with no port to open the next one from, and the tests late in the second fail to reach the page.
   One spec runs alone with its name after the command, `npm run test:browser -- motion`, and one test with `-g` and a piece of its title.
 - The suite runs the engine's clock:
-  no reduced-motion preference is set on the browser context, so sprites animate and patrols walk in every spec, and a spec that depends on movement waits on `patrolTick()` or `sceneTick()` through the page's own motion module, never on wall time.
+  no reduced-motion preference is set on the browser context, so sprites animate and patrols walk in every spec, and a spec that depends on movement waits on `patrolTick()` or `sceneTick()` through the page's own motion module, and on the wall clock only where the wall clock is its subject, that nothing happened in a window.
 - The specs probe the page through its own module singletons (dynamic import resolved against `location.href`) and settle the way `export.js` does (`preloadPath`, `artworkReady`, a synchronous `draw()`);
   a test that turns the objects on after the settle, reads the canvas after sheets that land past the first paint, or hovers a sprite over its image, whose hit box a paint from the landed sheet notes, waits for the sheets through `settleArtwork`, which asks for the path's artwork again until it lands, inside the test's timeout, then paints once;
   a spec of which art a view asks for reads the requests and waits for the screens alone, since the settle asks for the very art under test;
@@ -61,12 +61,17 @@ What a test file holds is its titles' to say, and no list here says it again.
 
 ## Where a check lives
 
-- A check lives where what it checks is computed, as CLAUDE.md's Conventions put it:
-  a unit test holds anything a module computes, a browser test only what only a browser shows, and a browser test asserts the wiring, never replaying what a unit test replays.
+- A check lives where what it checks is computed.
+  A unit test holds anything a module computes:
+  the destinations and runs of `model.js`, the rules `sprites.js` gathers, the clock and the brains of `motion.js` and the modules it gathers, the sandbox of `edits.js`, the permalink, the settings, the level editor's document of `reliveexport.js` and the graph's SVG of `graphsvg.js`, every module of the folders and files `imports.test.js` imports in bare Node.
+  A browser test holds only what only a browser shows: a paint's pixels, a pointer or a key reaching a control, focus, a fetch made or not made, the service worker, a download, the live region, layout.
   Two cases from the suites show the line.
   A slig's patrol, the walk to its zone's edge, the rolled pause, the turn and the walk back, is held step by step by `patrolkit.test.js`'s patrol tests over a synthetic world, and `motion.spec.js` asserts that the hover over a Zulag 4 slig lands where the creature has walked to and not where its marker was placed.
   The LCD's text effect, the glyphs it carries and the panel it names, is held by `lcd.test.js`, and `motion.spec.js` asserts that the pixels inside the Mines panel have changed from the artwork once the scene has run past the lead.
-- A computation in a DOM-bound module that no unit test can reach stays in the browser until the module gives it a seam, and the commit that adds or keeps such an assertion says so.
+- A browser test asserts the wiring and never replays what a unit test replays:
+  it reaches a page module through `page.evaluate` to find a spot to click or read, not to assert what the module returns, except where the return is the wiring's effect (a clock that ran or stood, a request made or not).
+  What reaches the device's storage is wiring too, until a unit test stubs the storage and reads it back, as `settings.test.js` and `edits.test.js` do.
+  A computation in a DOM-bound module that no unit test can reach stays in the browser until the module gives it a seam, and the commit that adds or keeps such an assertion says so.
 - A change to the painter or the modules it draws from that is to draw exactly as before, a move, a re-wiring or a speed-up, is proven with `npm run pixels`, which renders a matrix of views at the working tree and at a ref (`HEAD` unless one is named) with the clock stopped, the ref served straight from the repository and the page's modules found by name in each tree, so the two need not lay them out alike, and names any view whose canvas, minimap, export paint or object boxes differ;
   the matrix is in `tools/pixels.js`, and a new transient or layer earns a view there.
   No spec holds this: a spec pins what a view must show, the proof only that two trees show the same.
@@ -113,5 +118,5 @@ What a test file holds is its titles' to say, and no list here says it again.
   a hand table that outgrows its file is split by what its rows are, never by count alone;
   and no section comment is added to make a cut possible.
 - A browser test's time:
-  a test is timed out at ten seconds here and twenty in CI (`timeout` in `playwright.config.js`), and `budget.js`, the reporter beside `list`, fails the run on any passed test over five seconds here or ten in CI unless it carries `test.slow()` with a line saying what it waits for, printing the wall time, the tests' summed time and every test over the budget.
+  a test is timed out at ten seconds here and twenty in CI (`timeout` in `playwright.config.js`), and `budget.js`, the reporter beside `list`, fails the run on any passed test over five seconds here, at Playwright's default workers, or ten in CI unless it carries `test.slow()` with a line saying what it waits for, printing the wall time, the tests' summed time and every test over the budget.
   The CI figures are the local ones doubled, as the timeouts are, and the suite's floor in CI is the tests' summed time over its workers, so a test that waits on a long window costs every run its wait.

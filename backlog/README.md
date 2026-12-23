@@ -49,7 +49,8 @@ A *retired* item follows the same rule, keeping whatever made it worth writing d
 An item that shipped in halves stays under whichever half is still open, carrying a **Shipped** section for the part that landed.
 
 Item-specific reasoning and cross-references stay inside this folder.
-An item may cite another committed item, while a commit message, code comment, [CLAUDE.md](../CLAUDE.md) and the [docs/](../docs/) files each state the reasoning they need instead of substituting a backlog pointer for it;
+An item may cite another committed item, while a commit message, code comment, [CLAUDE.md](../CLAUDE.md) and the [docs/](../docs/) files each state the reasoning they need instead of substituting a backlog pointer for it:
+a doc states every rule, trap and reason a working session needs, and may point at an item's record for the measurements, the run counts or a register of addresses that would only swell it;
 nothing committed cites an untracked item.
 Cite a commit hash only after it is pushed, and name the subject line before then so a rebase cannot stale the record.
 A subject is written in italics with its hash beside it once it has one, a reference to another item is a link on its number rather than a bare number, and a reference into this repo's own source names the symbol rather than a line — a line number is falsified by the next edit above it, and the test can check a link but not a coordinate.
