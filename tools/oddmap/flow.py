@@ -422,6 +422,8 @@ def _step(state, w, pc, taken, stores, loads):
     elif code in STORES:
         base = state.get(rs)
         if base[0] == "sp":
+            for part in range(1, STORES[code]):
+                state.slots.pop(base[1] + simm + part, None)
             state.slots[base[1] + simm] = state.get(rt)
         else:
             stores[pc] = (base, simm, state.get(rt), STORES[code])

@@ -756,6 +756,13 @@ class Handed(unittest.TestCase):
                          {24: ("cut", "s8", ("arg", 2)), 28: ("cut", "u16", ("arg", 3)), 32: ("slot", -8),
                           40: ("slot", -4)})
 
+    def test_a_store_to_the_frame_takes_the_place_of_the_parts_it_covers(self):
+        parts = [immediate(40, A1, SP, at) for at in range(16, 24)]
+        for code, covered in ((40, ()), (41, (17,)), (43, (17, 18, 19))):
+            made, (site,) = passed(addiu(SP, SP, -32), *parts, immediate(code, A2, SP, 16), jal(CALLED), NOP)
+            self.assertEqual(made.calls[site][1].slots, {at - 32: ("arg", 2 if at == 16 else 1)
+                                                         for at in range(16, 24) if at not in covered})
+
     def test_a_call_leaves_no_word_in_a_register_it_may_use_and_every_word_in_one_it_saves(self):
         every = [ori(reg, ZERO, reg) for reg in range(1, 32) if reg != SP]
         made, (first, second) = passed(*every, jal(OTHER), NOP, jal(CALLED), NOP)
