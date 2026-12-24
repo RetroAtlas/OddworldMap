@@ -53,6 +53,11 @@ It stands on the readers of compiled code [ps1-code.md](ps1-code.md#reading-comp
 - The tables of an object's own routines can stand end to end and read as one, as the Mudokon's brains and motions do, so a motion's number is counted from where the code picks one from and not from where the run of them begins.
   An object's update is what picks from them, but for Oddysee's `SlingMudokon`, whose slots 25 and 26 do.
   A table its own overlay picks nothing from is counted from its run's start, as the brains of Exoddus's Paramite, which are picked as a save loads (LP.OVL 0x800df7ec), and a creature may have none, as Oddysee's Glukkon.
+- An object names what it is drawn as by how far into its resource the animation's table lies, and [tools/disc_anims.py](../tools/disc_anims.py) lists each with its ordinal:
+  a constructor hands one to the call that sets the animation up, as the swinging ball's does by its speed (F2.OVL 0x800c5410), and a creature keeps a word a motion by the motion's number, as the Slig does (F1.OVL 0x800d02a8 and MI.OVL 0x800a31b0).
+  The file and the resource's id are in the factory's calls, a BND's ids as the address of a list of them.
+  Where a camera's own file brings the resource they name none of the object's own:
+  the id is in the constructor's call ahead of the one that sets the animation up, as in that of Oddysee's `SlingMudokon` (L1.OVL 0x800c61a4), and `--id` tells which file has it.
 - An overlay can hold a motion as a bare return where others link its routine, and what the motion would do or sound is reached on none of the overlay's paths.
 
 Where the ports begin, on the base discs:

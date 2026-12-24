@@ -34,12 +34,17 @@ the camera grid and its 368×240 window, cams and FG1, sprite animations and the
     The ordering table draws a layer's last-added primitive first, so within a layer the tiles sit under every partial block and the first partial block is on top, which `decode_fg1` composes;
     it shows where a partial block's own RGB555 pixels cover a full tile's MDEC-decoded ones (33 Oddysee cameras, 109 Exoddus, mostly within 16 a channel and a few past 80).
 - Sprite animations are `Anim` chunks in a level's BAN, BND and CAM files, the same chunk container `parse_chunks` walks for the cameras, and [tools/oddmap/sprites.py](../tools/oddmap/sprites.py) reads them:
-  a file header `{s16 max_w, s16 max_h, u32 frame_table_offset, u32}`, then the frames (a `FrameHeader` `{u32 clut_offset, u8 w, u8 h, u8 bpp, u8 compression}` and its payload from byte 8, whose first two words are the payload's own, type 0's first pixels, the LZ's length for types 4 and 5 and a count for 3, 6 and 7, only type 2 skipping them, the CLUT `{u32 count, u16 RGB555[count]}` beside them), the 20-byte frame-info records `{u32 frame_header_offset, s16 magic, s16 count, s16 x_off, y_off, min_x, min_y, max_x, max_y}` plus `count` eight-byte callback points, and the animation tables `{u16 fps, s16 num_frames, s16 loop_start, u16 flags, u32 frame_info_offsets[n]}`.
+  a file header `{s16 max_w, s16 max_h, u32 frame_table_offset, u32}`, then the frames (a `FrameHeader` `{u32 clut_offset, u8 w, u8 h, u8 bpp, u8 compression}` and its payload from byte 8, whose first two words are the payload's own, type 0's first pixels, the LZ's length for types 4 and 5 and a count for 3, 6 and 7, only type 2 skipping them, the CLUT `{u32 count, u16 RGB555[count]}` beside them), the frame-info records `{u32 frame_header_offset, s16 points, s16 calls, {s16 x, s16 y}[points]}`, the first three points the frame's offset and the two corners of its bounding rectangle, with its calls behind each record, and the animation tables `{u16 fps, s16 num_frames, s16 loop_start, u16 flags, u32 frame_info_offsets[n]}`.
   Every offset is from byte 0 of the chunk data.
   - **The header names the last table, not the first.**
     The tables pack contiguously after the final frame-info record and the header's offset points at the one the game reads first, which is the last of them, so `walk` steps back from that table's own frame infos and walks forward until it passes through the named table;
     a zero-frame table keeps its eight-byte slot, since the PC tables count it.
     The same chunk is byte-identical wherever its file name recurs, in both games, so one copy stands for every level.
+  - **A frame info is as long as it says.**
+    The points it holds, the half the decomp calls `magic`, are three in Oddysee and on some frames of nine of Exoddus's chunks five to thirteen, the further ones the corners of more rectangles.
+    A call is the number of a function, in the table the object gives its animation, and the points that function takes, which the function alone knows:
+    one, but for Oddysee's swinging ball two, the corners of the box it strikes (EXE 0x80024744).
+    What makes the calls as a frame comes up is EXE 0x800650e4 in Oddysee and 0x8001a7c0 in Exoddus.
   - `fps` is a hold count in 30 Hz ticks, not a rate: frame k shows from tick `1 + k·fps`, flag `2` loops back to `loop_start`, and a table without it parks on its last frame.
     Flags `4` and `8` are flip bits no engine code reads.
     A motion that switches animations does so the tick after the old one's last frame was decoded, since objects update before the animations step and the last-frame flag is read a tick late, so a one-shot shows its last frame for one tick and a one-frame animation lasts one tick.

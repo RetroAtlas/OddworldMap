@@ -103,6 +103,7 @@ A note about an area goes in that area's file, and a new file gets an entry here
   a trace tool prints a model's runs, the numbers the unit tests hold, and needs neither, but for the sequencer's over a disc's own sequences.
   Which there are, how to run each and what it proves are in [docs/ps1-code.md](docs/ps1-code.md) and the files it lists, one a subject.
 - `python3 tools/disc_code.py --game AO|AE --routine EXE|<overlay> <address>` — lists a disc's code as text, and what it says of an object ([docs/ps1-listing.md](docs/ps1-listing.md)).
+- `python3 tools/disc_anims.py --game AO|AE --file <name>` — lists the animations a file on the discs holds, each by its ordinal and by the offset the discs' code names it by ([docs/builder.md](docs/builder.md)).
 - `python3 tools/disc_checks.py <folder of disc images> [--releases]`:
   runs every check that reads a disc over the discs the folder holds, each found by its SHA-1:
   the verify tools over every set of discs, and the census and the emit over the base discs, each to write the committed files again ([docs/ps1-code.md](docs/ps1-code.md#every-check-over-the-discs)).

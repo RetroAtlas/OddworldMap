@@ -83,7 +83,7 @@ what a build needs, the oxipng release it pins and how to check one against the 
 Beside the builder, [tools/visit.py](tools/visit.py) writes a PlayStation memory card whose saves start either game at the place a permalink names, so what the map shows can be checked against the game itself, [tools/relive_export.py](tools/relive_export.py) and its siblings write every path as the level editor's JSON and run each document through the editor's own reader, and the other `tools/*_verify.py` run a disc's own code, an object's or the sound's, beside the models the viewer's are tested against, the sound chip's model held to captures of a console's own voice ([docs/ps1-code.md](docs/ps1-code.md)).
 
 [tools/sound_calls.py](tools/sound_calls.py) reads off the same images every call the games' code makes for a sound effect or a sequence, with what each is handed and the object it belongs to, into a committed table a game that the sounds the map's objects and the encyclopedia's cards make are tested against ([docs/sound.md](docs/sound.md)).
-[tools/disc_code.py](tools/disc_code.py) lists that code as text, for reading what an object does before it is ported or drawn ([docs/ps1-listing.md](docs/ps1-listing.md)).
+[tools/disc_code.py](tools/disc_code.py) lists that code as text, for reading what an object does before it is ported or drawn ([docs/ps1-listing.md](docs/ps1-listing.md)), and [tools/disc_anims.py](tools/disc_anims.py) the animations a file on them holds ([docs/builder.md](docs/builder.md)).
 
 ## Where the rest is
 
