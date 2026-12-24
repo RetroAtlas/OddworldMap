@@ -470,3 +470,103 @@ test("soundcards.json: an entry held to full scale that states a call handed its
   }
   assert.ok(pairs.length > 0);
 });
+
+// the types with a call in their code and no sound on the map, by why: every call of theirs waits on
+// Abe or another object, one that works their switch among them; one of theirs at least is made by
+// itself, which the map is yet to make; or no card has them. The first two are read in the decomp
+// alone, of the records the levels place
+const UNSOUNDED = {
+  AO: {
+    waits: [
+      "BellHammer",
+      "ChimeLock",
+      "Door",
+      "DoorFlame",
+      "FlintLockFire",
+      "FootSwitch",
+      "LiftPoint",
+      "LightEffect",
+      "PullRingRope",
+      "RollingBall",
+      "RollingBallStopper",
+      "SecurityDoor",
+      "Switch",
+      "TimedMine",
+      "TrapDoor",
+    ],
+    alone: [
+      "AbeStart",
+      "BackgroundAnimation",
+      "BoomMachine",
+      "DeathClock",
+      "GasEmitter",
+      "HoneySack",
+      "LiftMudokon",
+      "MeatSack",
+      "MenuController",
+      "RingMudokon",
+      "RockSack",
+      "SecurityClaw",
+      "SecurityOrb",
+      "SlingMudokon",
+      "ZBall",
+    ],
+    uncarded: ["SligBoundLeft", "SligBoundRight"],
+  },
+  AE: {
+    waits: [
+      "CrawlingSligButton",
+      "Door",
+      "DoorBlocker",
+      "DoorFlame",
+      "FlyingSligSpawner",
+      "FootSwitch",
+      "GasCountdown",
+      "GasEmitter",
+      "GlukkonSwitch",
+      "Lever",
+      "LiftPoint",
+      "MineCar",
+      "PullRingRope",
+      "ScrabSpawner",
+      "SecurityDoor",
+      "SlamDoor",
+      "SligGetPants",
+      "SligGetWings",
+      "SligSpawner",
+      "SlogSpawner",
+      "Teleporter",
+      "TrapDoor",
+      "Water",
+      "WorkWheel",
+    ],
+    alone: [
+      "AbeStart",
+      "Alarm",
+      "BoneBag",
+      "BoomMachine",
+      "MainMenuController",
+      "MeatSack",
+      "ParamiteWebLine",
+      "RockSack",
+      "SecurityClaw",
+      "SecurityOrb",
+      "SlapLock",
+      "TorturedMudokon",
+    ],
+    uncarded: ["RollingRock", "SligBoundLeft", "SligBoundRight"],
+  },
+};
+
+test("soundcards.json: a type some path's factories build and that owns a row of the census has an entry on the map or is listed as having none, by why, and never both", () => {
+  for (const [game, { calls }] of Object.entries(CENSUS)) {
+    const owners = new Set(calls.flatMap((row) => row.owners.map((o) => o.split(": ")[0])));
+    const none = [...owners]
+      .filter((type) => built(game, type) && !CARDS[game][type]?.sounds.some(({ map }) => map))
+      .sort();
+    const { waits, alone, uncarded } = UNSOUNDED[game];
+    const named = (types) => types.map((type) => `${game} ${type}`);
+    assert.deepEqual(named([...waits, ...alone, ...uncarded].sort()), named(none));
+    assert.deepEqual(named(uncarded), named(none.filter((type) => !CARDS[game][type])));
+  }
+});

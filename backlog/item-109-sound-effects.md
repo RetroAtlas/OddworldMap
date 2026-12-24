@@ -146,6 +146,7 @@ What the site serves is [111](item-111-every-sound-on-demand.md)'s rule, as Deci
 - **Whole walks run on the discs**, a class at a time:
   its constructor, its bound scan and its update in `r3000.py` beside the brain, a check in the tree with a trace, so that the tick a creature's frame falls on is held and not the frame alone.
 - **The readings' models and the survey of the catalogue**, which classed every entry by whether it sounds with nobody playing, come into the tree as traces whose `--fixture` writes the runs a test holds, as the ports' runs are kept ([112](item-112-port-runs-as-fixtures.md)).
+  Of the survey's classes the tree has those of the types with no sound on the map (`UNSOUNDED` in `tests/unit/soundcards-census.test.js`).
 - **The music's moods** ([22](item-022-level-path-music.md)) read a class's calls to `MusicController::PlayMusic` beside its sound calls (the type, the call's test and the requests for none), and a brain stamps the request by a word, as it stamps a sound, a type's number meaning different things in the two games (the Slog's is 7 in Oddysee and 5 in Exoddus).
   No census reads them yet, the creatures' sounds having come ahead of the music.
 - **A pass's budget**:

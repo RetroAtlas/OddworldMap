@@ -57,6 +57,7 @@ A step a line, by the rules the rest of this part gives:
   where its update looks at another object, the function is handed a look at that object's record as the update meets it.
 - Give the effect its test in `TESTS` of [js/engine/hearing.js](../public/js/engine/hearing.js), as the game tests the call against its camera ([who hears](#who-hears-a-sound)).
 - Mark the entry `"map": true` in `public/soundcards.json`.
+  A type's first takes the type off the list of those with no sound on the map, each by why (`UNSOUNDED` in `tests/unit/soundcards-census.test.js`).
 - Run `npm test`:
   `tests/unit/soundcalls.test.js` holds the statement to its row in code each record's path loads ([sound.md](sound.md#how-a-statement-is-held-to-a-row)), counting the records that sound by game and type (`SOUNDING`) and listing those on paths that build none (`UNBUILT`), `tests/unit/hearing.test.js` holds the effect to a test, and `tests/unit/soundcards.test.js` the mark to the statements.
 - Give [tools/pass_trace.py](../tools/pass_trace.py) the effect:
