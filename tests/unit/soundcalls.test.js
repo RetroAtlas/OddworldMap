@@ -190,14 +190,14 @@ const UNTOLD = {
   AE: ["ZzzSpawner"], // it owns no call of the census's; its paths' factories build it, read off the discs
 };
 // the statements no call of which the code of a path that builds their object makes, its overlay
-// holding the motion that would as a bare return, read on the discs: by game, paths, brain and name
+// holding the motion that would as a bare return, as tools/disc_code.py's --motions tells of each
+// table named here: by game, paths, brain and name
 const SCRABANIA = ["D1 P1", "D1 P2", "D1 P3", "D1 P4", "D1 P6", "D1 P7", "D1 P8", "D1 P9"];
 const STUBBED = [
-  // the Slig's motions 32 and 33, its sleep and its waking, in B4.OVL and BH.OVL (0x800d1280,
-  // 0x800c5e44)
+  // the Slig's motions 32 and 33, its sleep and its waking, B4.OVL 0x800dcdd0 and BH.OVL 0x800d81f4
   ["AE", ["BR P4", "BR P14"], "sligSleep", ["AE in", "AE in behind", "AE out", "AE out behind"]],
   ["AE", ["BR P4"], "sligSleep", ["AE pop"]], // and B4.OVL links no Z
-  // the Mudokon's motions 16 to 50 and 54 to 62 in D1.OVL and D3.OVL (0x800b47f4 on, 0x800b4944)
+  // the Mudokon's motions 16 to 50 and 54 to 62, D1.OVL 0x800d1d88 and D3.OVL 0x800bffb8
   ["AO", SCRABANIA, "standscrub", ["one", "other"]],
   ["AO", SCRABANIA, "crouchscrub", ["one", "other"]],
   ["AO", SCRABANIA, "chant", ["chant behind"]],

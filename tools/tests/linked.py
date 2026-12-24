@@ -289,7 +289,7 @@ def executable(tables=1, unpitched=True, lone=2, camera=2, made=3, alike=True, r
 
 
 def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, far=False, orbs=False, balls=None,
-            classes=False, abe=None, menu=False, pointer=False):
+            classes=False, abe=None, menu=False, pointer=False, walker=None):
     """(an overlay of the classes a level links, its factories by the type
     of record): the hint fly's class, whose update calls the routine that
     sounds, a class with a table of its own routines, one of which sounds,
@@ -347,7 +347,13 @@ def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, fa
     such routine returns, into another table, for "bare" a routine that
     adds no table's address, for "half" storing a half of its second
     argument there too and for "short" loading the pointer from there as a
-    half"""
+    half; and where `walker`, a run of two tables of a class's own routines,
+    two brains that the half at 0x1B0 of its object picks, the second of
+    which returns 1 and does no more, and five motions that the half at 0xF4
+    does, the first and the third the one the Bat has and the last doing
+    nothing, with a motion's address loaded by no number and words loaded by
+    others from tables before the run, in it and past it, and for "stubbed"
+    the second and the fourth motion doing nothing too"""
     code = Assembly(OVERLAYS, bytes(16 + 4 * pad))
     emit = code.emit
     plain, pitched, roll, leaf, mono = (found[name] for name in ("plain", "pitched", "roll", "leaf", "mono"))
@@ -356,6 +362,7 @@ def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, fa
     ball = room(code, 4) if balls else None
     hut = room(code, 4) if balls == "hut" else None
     mud = room(code, 6) if pointer else None
+    walk = room(code, 18) if walker else None
     slid = code.at + len(code.data) if classes else None
     code.data += (rows("slog") + bytes(8)) * bool(classes)
     framed = code.at + len(code.data) if menu else None
@@ -405,6 +412,20 @@ def overlay(found, pad=0, flies=True, coded=True, reached=True, shrill=False, fa
                          V0 << 21 | RA << 11 | 9, NOP))
     peck = emit(*routine(lui(AT, (own + 0x8000) >> 16), lw(V0, own + 20, AT), NOP, V0 << 21 | RA << 11 | 9, NOP))
     table(code, bat, [leaf, flap, peck])
+    if walker:
+        does = [emit(*routine(ori(V0, ZERO, 70 + k))) for k in range(3)]
+        brains, stubs = [does[0], emit(JR_RA, ori(V0, ZERO, 1))], [emit(JR_RA, NOP) for _ in range(3)]
+        steps = [squeak, stubs[0], squeak, stubs[1], stubs[2]]
+        if walker != "stubbed":
+            steps[1], steps[3] = does[1:]
+        struct.pack_into("<14I", code.data, walk - code.at, *(w for step in brains + steps for w in (0xFFFF0000, step)))
+        picks = {at: (lui(AT, (at + 0x8000) >> 16), addu(AT, AT, T0), lw(A1, at, AT)) for at in (
+            sung + 4, walk + 4, walk + 20, walk + 24, walk + 28, walk + 36, walk + 60)}
+        emit(*routine(lhu(T0, 0x1B0, A0), sll(T0, T0, 3), *picks[walk + 4], *picks[walk + 4][:2], lh(A2, walk + 4, AT),
+                      *picks[walk + 24]))
+        emit(*routine(lh(T0, 0xF4, A0), sll(T0, T0, 3), *picks[walk + 20], *picks[walk + 60], *picks[sung + 4],
+                      lh(T0, 0x108, A0), sll(T0, T0, 2), *picks[walk + 28], andi(T0, T0, 3), *picks[walk + 36],
+                      lui(AT, (walk + 0x8000) >> 16), lw(A1, walk + 28, AT)))
     hung = maker(code, bat, BAT)
     emit(*routine(
         lui(AT, (sung + 0x8000) >> 16), addu(AT, AT, A1), lhu(A1, sung + 12, AT), ori(A0, ZERO, PLACE["Dove"]),

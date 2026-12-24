@@ -433,7 +433,7 @@ class CommandLine(unittest.TestCase):
         self.assertRegex(self.refused("--shape", "0123456789ab0"), "^AO: 0123456789ab0 is no shape")
         self.assertTrue(self.refused().endswith(" is required"))
         for argv, reason in ((("--range", "EXE", "0x80010000", "0x80010008", "--calls"),
-                              "--calls is of --routine or --shape"),
+                              "--calls is of --routine, --shape or --factory"),
                              (("--words", "EXE", "0x80010000", "1", "--bytes", "EXE", "0x80010000", "1"),
                               "argument --bytes: not allowed with argument --words"),
                              (("--routine", "EXE", "0x80010000", "--in", "EXE"), "--in is of --find or --shape"),
