@@ -15,6 +15,7 @@ export default [
       "!tools/stated.js",
       "!tools/styles/",
       "!tools/trees.js",
+      "!tools/walkers.js",
     ],
   },
   js.configs.recommended,
@@ -27,7 +28,7 @@ export default [
     },
   },
   {
-    files: ["tools/levelpages.js", "tools/prose.js", "tools/stated.js"],
+    files: ["tools/levelpages.js", "tools/prose.js", "tools/stated.js", "tools/walkers.js"],
     languageOptions: {
       ecmaVersion: 2024,
       sourceType: "module",

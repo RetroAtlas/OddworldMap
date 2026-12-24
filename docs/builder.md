@@ -63,6 +63,11 @@ What a file holds field by field, how a table is found on a disc and what a buil
 - `tools/data/stated_{ao,ae}.json`: generated **and committed**, the sounds each game's brains and cycles state, each id once, in order, with the types whose records state it, a sound a line.
   `node tools/stated.js` writes them from the statements (`SOUNDS` of the engine's kit, with no disc), and the emit of the sound reads them.
   `tests/unit/sounds.test.js` byte-compares them with a fresh emit, so a statement of a sound no other states means running the tool, and then the emit of the sound, in the same commit.
+- `tools/data/walkers_{ao,ae}.json`:
+  generated **and committed**, the patrolling walkers that, stepped 20,000 ticks from a fresh scene, stop covering ground (`stopped`) and those that turn about where they stand (`turning`), a walker a line with the ground it covers and the times it turns about in each window of 2,000 ticks.
+  `node tools/walkers.js` writes them from the brains and the map's data, with no disc.
+  `tests/unit/walkers.test.js` byte-compares them with a fresh emit, so a change that moves one of them, or adds one, runs the tool in the same commit and accounts for each line of its diff;
+  the account of them is kept in [item 109](../backlog/item-109-sound-effects.md).
 - `tools/data/sound_calls_{ao,ae}.json`:
   generated **and committed**, the census of the calls each game's code makes for a sound effect or a sequence ([sound.md](sound.md) has what a row holds, [ps1-soundcalls.md](ps1-soundcalls.md#the-census-of-the-calls-for-a-sound) how it is read).
   `python3 tools/sound_calls.py --game AO --disc <image>`, or `--game AE` with both discs, writes it and nothing else does; no build reads it, and the site is served none of it.

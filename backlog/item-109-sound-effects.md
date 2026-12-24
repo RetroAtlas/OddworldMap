@@ -1273,6 +1273,7 @@ Sweeps of every shipped drill and bomb hold that no voice that goes round is hel
 a kept voice that ends, a falling item's air, plays out as the console's does.
 
 **The walkers that stop covering ground.**
+`node tools/walkers.js` lists them, and those that turn about where they stand, and `tests/unit/walkers.test.js` holds the two lists of each game, so that a change that moves one is accounted for here.
 Stepped 20,000 ticks from a fresh scene, a patrolling walker is flagged where the ground it covers in its last window of 2,000 ticks, or in any, is under a quarter of its widest window's, one whose widest is under 40 units left aside.
 Twenty-one are, fourteen of them as the two slices left them, each the level's own doing by a reading of the console's routines, the map's choice among what the console may do where it reads memory nothing set, or a gap of the map's:
 the fall where a floor ends, which the second part ports, and what one object does to another ([113](item-113-objects-answer-each-other.md)):
@@ -1296,8 +1297,8 @@ the fall where a floor ends, which the second part ports, and what one object do
   Necrum's path 4's and Mudomo Vault's path 12's pace a ledge their climb leaves them on, a wall at one end and the ledge's own at the other, and three of Mudanchee Vault's path 1 lie down and sleep for good, as the console's do with nobody about.
 - Slig Barracks' path 5's moving bomb, which rolls to its track's end and stays; the console's goes off against a Mudokon on its way ([113](item-113-objects-answer-each-other.md)).
 
-A walker that never covers 40 units is on no such list.
-Eighty-seven turn about where they stand from their first tick, over 50 times in 20,000 ticks, a Slurg's beat and a Fleech's round on a short floor among them by their own code.
+A walker that never covers 40 units is on a list of its own where it turns about over 50 times in the 20,000 ticks.
+Eighty-seven do, where they stand and from their first tick, a Slurg's beat and a Fleech's round on a short floor among them by their own code.
 Seventy turned so as the two slices left them and still do: 16 Oddysee Sligs, 19 of Exoddus's, 19 Slurgs, 11 Fleeches, two flying Sligs, two Greeters and a Glukkon.
 The seventeen new since are ten Exoddus Sligs (Slig Barracks' path 1's places 32 and 58, the Brewery's path 17's 56, 76, 131 and 147 and its path 19's 58 and 62, Necrum Mines' path 2's 38 and 43) and seven Fleeches (Mudomo Vault's path 13's places 8 to 11, Mudanchee Vault's path 2's 2 and 17 and its path 3's 29).
 The ten Sligs are short of a bound, a side the console leaves to memory and the map reads as none, a choice:

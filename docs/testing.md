@@ -35,7 +35,7 @@ What a test file holds is its titles' to say, and no list here says it again.
   Each file runs in a process of its own, so a file's top-level setup reaches no other.
   `aeworld.js`, the edit tests' two-path Exoddus world, sets the level names and the one typed field as it is imported.
   One file runs alone with `node --test tests/unit/destinations.test.js`.
-- `sprites.test.js`'s walk over every shipped record's animation, and every sidecar animation drawn, is most of the suite's time; the rest runs in a few seconds.
+- The suite's time is that of the few files that run over all of the shipped data, the sound's passes and presses, every record's animation and the walkers' 20,000 ticks among them, side by side with the rest, which run in a few seconds.
   `madeup.js` makes the records no level places, for a test that holds a rule, a brain or a statement to its object's code and not to what is placed.
 
 ## `npm run test:browser`
