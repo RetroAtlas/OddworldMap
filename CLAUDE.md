@@ -17,6 +17,7 @@ A note about an area goes in that area's file, and a new file gets an entry here
 - [docs/visit.md](docs/visit.md) — before touching `tools/visit.py`, `tools/oddmap/savegame.py`, `quicksave.py` or `memcard.py`.
 - [docs/ps1-code.md](docs/ps1-code.md) — before porting an object's behaviour off the PlayStation's code or holding a port to a release's overlay, and before touching `tools/oddmap/{r3000,fixed,records,flow,objects,fixture}.py` or `tools/disc_checks.py`;
   what is held of each subject is in a file of its own, the `docs/ps1-*.md` below.
+- [docs/ps1-listing.md](docs/ps1-listing.md) — before reading a routine off a disc or citing one, and before touching `tools/oddmap/{mips,listing}.py` or `tools/disc_code.py`.
 - [docs/ps1-hintfly.md](docs/ps1-hintfly.md) — before changing how the hint flies move or what they sound (`public/js/engine/hintfly.js`) or a run `tests/fixtures/hintfly-runs.json` holds it to, and before touching `tools/oddmap/hintfly.py` or `tools/hintfly_*.py`.
 - [docs/ps1-fallingitem.md](docs/ps1-fallingitem.md) — before changing where a falling item waits or which of its frames are drawn (`fallingitem.js`, with the falling item tests of `sprites.test.js`) or a run `tests/fixtures/fallingitem-runs.json` holds them to, and before touching `tools/oddmap/{fallingitem,render}.py` or `tools/fallingitem_*.py`.
 - [docs/ps1-well.md](docs/ps1-well.md) — before changing how a well lets its leaves go or how they fly (`well.js`, `raycastFixed` in `collide.js`) or a run `tests/fixtures/{well,collide}-runs.json` holds them to, and before touching `tools/oddmap/{well,collide}.py` or `tools/well_*.py`.
@@ -101,6 +102,7 @@ A note about an area goes in that area's file, and a new file gets an entry here
   a verify tool runs a disc's own routines in `tools/oddmap/r3000.py`'s interpreter beside the model of them and needs a disc, but for `spu_verify.py`, which holds the SPU's model to a console's captures and needs another project's checkout beside the repo or at `$ODDWORLD_NUGGET`;
   a trace tool prints a model's runs, the numbers the unit tests hold, and needs neither, but for the sequencer's over a disc's own sequences.
   Which there are, how to run each and what it proves are in [docs/ps1-code.md](docs/ps1-code.md) and the files it lists, one a subject.
+- `python3 tools/disc_code.py --game AO|AE --routine EXE|<overlay> <address>` — lists a disc's code as text ([docs/ps1-listing.md](docs/ps1-listing.md)).
 - `python3 tools/disc_checks.py <folder of disc images> [--releases]`:
   runs every check that reads a disc over the discs the folder holds, each found by its SHA-1:
   the verify tools over every set of discs, and the census and the emit over the base discs, each to write the committed files again ([docs/ps1-code.md](docs/ps1-code.md#every-check-over-the-discs)).

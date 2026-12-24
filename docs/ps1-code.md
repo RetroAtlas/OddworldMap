@@ -12,6 +12,7 @@ Each subject has a file of its own, listed below, which opens on what it holds.
 
 ## A file a subject
 
+- [ps1-listing.md](ps1-listing.md): a disc's code as text, and what a listing of it does not say of itself.
 - [ps1-hintfly.md](ps1-hintfly.md), [ps1-fallingitem.md](ps1-fallingitem.md), [ps1-well.md](ps1-well.md) and [ps1-lcd.md](ps1-lcd.md):
   four objects' routines, each run beside the model of it, with what a pass of its check leaves open and what it does not hold, and which readings of the runs its port's unit tests hold are the map's, the hint fly's, the falling item's with the render every animated object is drawn by, the wells' with their leaves and the LCD screens'.
 - [ps1-flight.md](ps1-flight.md): the flights of a falling item's bursts, the evil fart and a slap lock's whirlwind, which time their sounds.
@@ -71,8 +72,8 @@ Each subject has a file of its own, listed below, which opens on what it holds.
 
 ## The next port
 
-- Read the routine off its overlay or the executable:
-  the load address falls out of the message table's pointers, a function runs to its `jr ra`, and what the decomp calls the object's functions are the slots of its table of virtual functions.
+- Read the routine off its overlay or the executable with [tools/disc_code.py](../tools/disc_code.py) ([ps1-listing.md](ps1-listing.md)):
+  what the decomp calls the object's functions are the slots of its table of virtual functions.
 - Write the model beside `hintfly.py`:
   the object's fields under names of their own, a step a tick, and a `World` of whatever it shares with the game, with every table the disc holds passed in rather than read.
 - Find the routines by a shape only they have (data only they index, the slot that names them, what they call and are called by) and refuse any other shape by the part that is off, so that each overlay and each release runs with no address given.
