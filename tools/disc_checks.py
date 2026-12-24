@@ -19,9 +19,9 @@ a set of discs.
 
 The checks are the ones that run a disc's own routines beside the models of
 them, tools/*_verify.py, over every set of discs, and over the base discs
-the two that write what the site keeps: the census of the calls a game's
-code makes for a sound and the emit of its sound, each to write the
-committed files again, byte for byte.
+those that make again what the site keeps: the census of the calls a game's
+code makes for a sound, the emit of its sound and its sprite sheets, each to
+give the committed files, byte for byte.
 
 Prints a line a check and a set of discs, the set by its discs' Redump
 entries: `agrees`, or `differs` where the table below says a check differs
@@ -84,7 +84,8 @@ CHECKS = (
     Check("classes", "class_verify.py", ("AO", "AE"), VERIFY, False, False),
     Check("sequencer", "sequencer_verify.py", ("AO", "AE"), VERIFY, False, True),
     Check("census", "sound_calls.py", ("AO", "AE"), (*VERIFY, "--out", OUT), True, False),
-    Check("emit", "build_map.py", ("AO", "AE"), (*VERIFY, "--emit-sound", "--out", OUT), True, False))
+    Check("emit", "build_map.py", ("AO", "AE"), (*VERIFY, "--emit-sound", "--out", OUT), True, False),
+    Check("sheets", "sprite_sheets.py", ("AO", "AE"), VERIFY, True, False))
 
 # what a check's arguments take besides for its cheapest real path, by game
 QUICK = {
@@ -128,7 +129,7 @@ def sets(table, directory, games, codes, releases):
 
 
 def cells(found, checks):
-    """every check asked for over every set of discs found, a check that writes what the site keeps over the
+    """every check asked for over every set of discs found, a check that makes again what the site keeps over the
     base discs alone"""
     for check in CHECKS:
         for game_key, code, redump, images in found:

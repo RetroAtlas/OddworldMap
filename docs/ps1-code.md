@@ -57,7 +57,7 @@ Each subject has a file of its own, listed below, which opens on what it holds.
 
 - [tools/disc_checks.py](../tools/disc_checks.py) runs every check that reads a disc over the discs a folder holds, each found by its SHA-1 as [releases.json](../tools/data/releases.json) lists it whatever it is named:
   the base discs of both games, and with `--releases` every release of them the folder holds.
-  The checks are the tools that run a disc's own routines beside the models of them, over every set of discs, and over the base discs the two that write what the site keeps, the census of the calls for a sound and the emit of the sound, each to write the committed files again byte for byte.
+  The checks are the tools that run a disc's own routines beside the models of them, over every set of discs, and over the base discs those that make again what the site keeps, the census of the calls for a sound, the emit of the sound and the sprite sheets, each to give the committed files byte for byte.
   The SPU's check reads no disc and is not among them.
 - The cells the driver's table (`DIFFER`) names differ by design.
   The sequencer's three runs by hand that mute a channel differ on Oddysee's USA Rev 1, Europe and Japan, whose library is an older build ([ps1-sequencer.md](ps1-sequencer.md)), and the LCD screens differ in every overlay of both Japanese releases, whose executables measure and cut a message by codes of their own ([ps1-lcd.md](ps1-lcd.md)).
@@ -67,7 +67,7 @@ Each subject has a file of its own, listed below, which opens on what it holds.
 - `--record` writes what ran into `tools/data/disc_checks.json`, a line a check and a set of discs:
   its verdict and a digest of the check's sources, its tool's file and every module under `tools/` that its imports reach.
 - `python3 tools/disc_checks.py --stale` takes no folder and names each check whose sources are no longer the ones a line of the record was run on, which a change to a model, to a finder or to a module the checks share leaves so until the check is run again, and a test of the builder's suite skips, naming the same.
-  The digest is of code alone, so a change to the data a check also reads, the catalogue or a game's map data under the emit, leaves no line stale.
+  The digest is of code alone, so a change to the data a check also reads, the catalogue or a game's map data under the emit or the table of animations under the sheets, leaves no line stale.
   No test fails on it: one that did would bind every change under `tools/oddmap` to a machine with the discs.
 
 ## The next port

@@ -140,6 +140,8 @@
   {"check": "census", "game": "AO", "discs": [1142], "verdict": "agrees", "sources": "793e598885b45ebad5ddabd1383a8166b292b882"},
   {"check": "census", "game": "AE", "discs": [1859, 1860], "verdict": "agrees", "sources": "793e598885b45ebad5ddabd1383a8166b292b882"},
   {"check": "emit", "game": "AO", "discs": [1142], "verdict": "agrees", "sources": "fa023d0f66957b3230c91d8a8b365417b63d1d68"},
-  {"check": "emit", "game": "AE", "discs": [1859, 1860], "verdict": "agrees", "sources": "fa023d0f66957b3230c91d8a8b365417b63d1d68"}
+  {"check": "emit", "game": "AE", "discs": [1859, 1860], "verdict": "agrees", "sources": "fa023d0f66957b3230c91d8a8b365417b63d1d68"},
+  {"check": "sheets", "game": "AO", "discs": [1142], "verdict": "agrees", "sources": "5c72e940f11c4a6b0dc5e0d76edfa68bb4040e41"},
+  {"check": "sheets", "game": "AE", "discs": [1859, 1860], "verdict": "agrees", "sources": "5c72e940f11c4a6b0dc5e0d76edfa68bb4040e41"}
  ]
 }
