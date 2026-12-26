@@ -579,6 +579,9 @@ presses played cleanly on a phone with its silent switch on, and the live map's 
 - **A release voiced as the base**: the voices of several releases differ ([100](item-100-regional-releases.md)), so a press would play what that console does not.
 - **Labels in the emit's data**: a label changes far oftener than a disc, so the catalogue is a curated file the emit never reads, reworded with no disc.
 - **A focus that roves among a card's buttons**: Tab keeps the page's order, a closed fold already passes the section over, and a roving focus would change the dialog's trap for little.
+- **The catalogue's calls generated from the census**, a hint kept by hand where a row alone does not say:
+  measured over 1,449 calls of 1,054 sounds, 84.5% of the fields a call carries beside its id follow from its row, the census's tables and the models of the classes' routines and of the flights, 863 calls want no hint, and what stays by hand weighs 47% less.
+  It would have cost the second reading, a call stated by hand that fails a test where the census moves its number, and a catalogue read with no file beside it, and spared none of the fit, which the hints would still be held by.
 - **A tool in the tree that writes renders**: a render compares the map with itself, and only a hearing beside the game, started through `tools/visit.py --launch`, compares it with the game.
 
 ## What it rests on
