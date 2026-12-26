@@ -8,7 +8,7 @@ two to four commits · **Where:** viewer
 
 ## What and why
 
-The console hums as a level loads: a note with no row, keyed as the camera moves to another level and again after a door's movie.
+The console hums as a level loads: a note with no row, keyed as the camera moves to another level or through a movie.
 Abe's card and the library play it, as "The hum at a new level or via a movie", held 60 frames and let go, at 90 in Oddysee and 70 in Exoddus.
 The live map changes level too, at a level picked, a follow across levels and a visit's first view, and follows a door whose change plays a movie;
 with its sound on, it would hum there as the console does.
@@ -18,11 +18,9 @@ The level's music ([22](item-022-level-path-music.md)) starts over at the same c
 
 Read off the pinned decomp and the base discs, as the hum's entry on Abe's card was.
 
-- **Exoddus keys it** at 70 in `Map::ScreenChange_480B80` (`Map.cpp`), for a change of level and, within a level, only for a change that plays a movie (the purple light's);
-  it keys none for the menu or the credits.
-  It keys it again after a door's movie, and stops it as each change ends.
-- **Oddysee's decomp keys none** at a change of screen (`Map::ScreenChange_4444D0`), but its disc keys it at 90, the census's row `8dc5185cd509@664`; Exoddus's is `40cecfd6a551@432`.
-- **Unread**: when Oddysee's disc keys it, beyond the call itself.
+- **When each game keys it** is read on the discs and told in [docs/sound.md](../docs/sound.md):
+  at a change of level or one through a movie, but for a few the doc names, at 90 in Oddysee (the census's row `8dc5185cd509@664`) and at 70 in Exoddus (`40cecfd6a551@432`), and again in Exoddus once a movie has played ahead of the next screen.
+- **The decomp's Oddysee keys none** at a change of screen (`Map::ScreenChange_4444D0`), so for that game the disc alone says it.
 
 ## Sketch
 
