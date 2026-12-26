@@ -16,7 +16,8 @@ Both want a switch table the objects of a path share, which the engine lacks.
 
 ## Findings
 
-The game, by the decomp at the pin; the worker's lever states, the lever, the wheel and the plate also by the PlayStation's `BR.OVL`, `BM.OVL`, `MI.OVL` and `SV.OVL`:
+The game, by the decomp at the pin;
+the worker's lever states (BR.OVL 0x800bf5ac, and BM.OVL 0x800c2ae4 with its flat 90 at 0x800c2d68), the lever's update (BR.OVL 0x800d9be4), the wheel's (MI.OVL 0x800db060) and the plate's (SV.OVL 0x800da064) also by the PlayStation's code, read and not run:
 
 - `Mudokon::Brain_8_AngryWorker` waits 30 to 45 ticks, a flat 90 after a pull in the Brewery Ender, finds the lever a grid ahead and up and calls `Lever::VPull`, never reading the answer:
   a pull every 49 to 64 ticks, every 109 in the Ender.
@@ -24,7 +25,7 @@ The game, by the decomp at the pin; the worker's lever states, the lever, the wh
   It runs only with Abe within 750 by 520 units, a gate [94](item-094-live-map.md) sets aside for every Mudokon.
 - `Lever::vUpdate` operates on the last of the pull's 11 frames and refuses a pull for 19 ticks;
   `WorkWheel::vUpdate` sets its id every tick past `activation_time` and clears it past a non-zero `off_time` (two wheels).
-- The 15 stand at 14 levers, all toggles, and PV P15's wheel (4 on demo paths).
+- The 15 stand at 14 levers, all toggles, and PV P15's wheel (4 on demo paths), whose id an invisible switch of that path writes too, once Abe stands in it.
   On played paths they drive 8 trap doors (3 through a TimerTrigger), 10 electric walls, 9 drills, 3 slam doors and 6 status lights.
   BR P1's two self-closing trap doors and BR P12's four one-stroke drills write their id off as they finish, so every pull there opens or strokes; elsewhere a pull undoes the last.
 - A Mudokon's constructor stands it where its rect's diagonal meets a floor, the top of a closed trap door built before it included:
