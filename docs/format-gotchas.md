@@ -95,6 +95,10 @@ the camera grid and its 368×240 window, cams and FG1, sprite animations and the
     Read by disassembling those routines, with no run of them;
     `slig.js` follows the PlayStation at the wall, and the side of a zone no bound gives, which nothing on the disc gives either, is the map's reading:
     zero, and the decomp's pair for an Oddysee Slig with no bound at all.
+  - **The decomp's Oddysee Slog has its idle's test the wrong way round.**
+    Its `Motion_0_Idle` goes on to the panting only where the current motion is not the idle, which it is whenever that motion runs, so by the decomp a Slog never pants.
+    The PS1 overlay goes on only where it is the idle (`D3.OVL` 0x800b76e8), and on every such update that finds the Slog's point in the camera (the executable's 0x8003b5c8) plays sequence 17 once, let be while it plays (0x8004bcac).
+    Read by disassembling the routine, with no run of it; `slog.js` follows the PlayStation.
   - **The decomp's Exoddus Scrab looks a grid ahead for a wall where the PS1's looks a grid and a half.**
     On frames 5 and 15 of its walk, and in the probe its patrol makes for a wall, a slam door, a stopper and a bound, the decomp tests for a wall a grid ahead, two at a run, and the PS1 overlay a grid and a half, three at a run (`SV.OVL` 0x800cff8c, 0x800cbd24).
     The decomp's Oddysee update also sets the frame an animation was left on wherever its motion changes from any but the empty one, and the PS1's only where it changes from the empty one (`D2.OVL` 0x800bcfc0), so a new motion starts on its first frame.
