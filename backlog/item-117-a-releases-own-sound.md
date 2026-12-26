@@ -35,7 +35,8 @@ Each release read by the emit's own reader (`sounds.read_sound`) and by the cens
 
 - **A release's census**:
   `tools/sound_calls.py --release <code>` writes `tools/data/sound_calls_{ao,ae}_<code>.json`, the rows a release has of its own and those of the base's it lacks, addresses masked, held by a reproducibility test as the base's census is;
-  Exoddus Japan's 25 rows given entries or reasons.
+  Exoddus Japan's 25 rows given entries or reasons;
+  and what the census's pass takes for granted ([114](item-114-disc-checks-run-as-one.md)) measured on that release's discs.
   Two to four commits.
 - **The emit for a release**:
   `build_map.py --release <code> --emit-sound` writes a release's index over the base's, naming the banks' files, the bodies and the sequences that differ and leaving the rest the base's.

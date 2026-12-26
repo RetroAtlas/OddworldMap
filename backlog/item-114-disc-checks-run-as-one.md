@@ -98,3 +98,19 @@ The Exoddus pair's second executable still runs whole, and the five cells still 
 - The five cells could leave the table: the sequencer's model told of the older build, and the LCD's check saying in a line that it does not take the Japanese releases' codes, each exiting 0.
 - The second executable of an Exoddus pair could run only where the byte that differs is among those a run read, which the interpreter can tell; time is not what constrains the checks today.
 - A call the decomp makes through a variable, a wrapper or a table matches no number, so the list of partings is for the rows that part, and a row the expression cannot reach is held by neither.
+
+## Grown since filing
+
+**What the census's pass takes for granted.**
+In three ways the pass over a routine (`tools/oddmap/flow.py`) and the census on it can say a number the console need not hold, each shown on code assembled by hand and none reaching a row of either base disc:
+
+- The frame is kept a slot at a time.
+  A slot beside one whose address a call was handed keeps its value, though the call may have written both, as any slot does past a store through the frame's address and an index;
+  a byte or a half stored into a word stands for the whole of it or leaves it as it was, and a word stored unaligned is not seen.
+  Under two stricter rules every row of Oddysee's hands what it did, and two of Exoddus's 776, both its bullet's, lose a volume that is right.
+- A branch out of the routine is dropped, so a function with two returns would be read in halves.
+  No routine of either base that makes a call for a sound has one: what has is data read as code, and two routines a game of the library's that are written by hand.
+- An argument followed to a routine's callers is taken as one of theirs, though a table may name the routine too.
+  On both bases the one argument so followed into a routine a table names is its first, the object, which the census says as `arg0`.
+
+They bear on [117](item-117-a-releases-own-sound.md), whose census is to read every release's discs, where none of this has been measured.

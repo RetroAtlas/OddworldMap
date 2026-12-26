@@ -38,6 +38,8 @@ Each subject has a file of its own, listed below, which opens on what it holds.
 
 - Two readers say of a game's compiled code what no run is needed for, and neither is a matter of any one object's:
   the pass of [tools/oddmap/flow.py](../tools/oddmap/flow.py) says what a function hands the calls it makes, and [tools/oddmap/objects.py](../tools/oddmap/objects.py) says what code a game links, where its routines lie, what objects it makes and which tables are whose.
+- The pass keeps the frame a slot at a time and drops a branch out of its routine, and the census on it takes a routine's callers as all that reach it.
+  Each can say a number the console need not hold, and none does in a row of the base discs' ([114](../backlog/item-114-disc-checks-run-as-one.md) has the cases and the measure).
 - The code a game links is its executable and every overlay a path's record names (`objects.Linked`), each a `Unit` over what it is loaded beside.
   The overlays a record names are the ones `path_overlays` reads ([format-gotchas.md](format-gotchas.md) has how):
   Oddysee's one, and Exoddus's four, the overlay of its classes, which loads where every overlay with messages does, and three small ones that load at another address.
