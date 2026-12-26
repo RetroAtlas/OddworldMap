@@ -63,7 +63,7 @@ The sections below it are inventories by kind and state, so their bullets do not
 
 - [105. Purge the edge's copies of the code after each deploy](item-105-purge-edge-at-deploy.md): the step is in the deploy job; the zone id and a purge token as secrets, then one deploy watched.
 - [109. Sound effects on the live map](item-109-sound-effects.md):
-  the second part of what follows its two slices, the neighbouring screens' sounds first, behind a hearing rule that carries where an asking is made, then the moments that want brain work and the kinds of object not yet animated.
+  the second part of what follows its two slices, the kinds of object not yet animated drawn first, then the neighbouring screens' sounds behind a hearing rule that carries where an asking is made, then those kinds' sounds and the moments that want brain work.
 
 **Field system:** every gameplay object carries its full field archive, each value transform is write-once and collision-safe and keyed by the field's game type, enum values are generated straight from the decomp, and per-object default visibility is curated.
 A bare-int field carries the unit it is measured in ([28](item-028-readable-units.md)).
@@ -99,7 +99,7 @@ Everything else can be built anywhere.
   the live map is heard as the game is from the screen nearest the view's middle, quieter as the view zooms out, behind a setting that is off until asked for;
   the disc's own sample bodies under the PlayStation's voice law and through each level's reverb, what the console sounds with nobody playing of everything the brains and cycles already run standing, each object from the state it is placed in, on the frames read off both discs' code;
   open:
-  the neighbouring screens' sounds, the moments that want brain work first and the kinds of object not yet animated.
+  the kinds of object not yet animated, the neighbouring screens' sounds and the moments that want brain work.
   _Large; a disc machine for each sound's reading._
 - [**116.** The hum at a change of level on the live map](item-116-level-change-hum-on-the-live-map.md):
   the console hums as a level loads and after a door's movie, which Abe's card and the library play and the live map leaves out though it changes level too;

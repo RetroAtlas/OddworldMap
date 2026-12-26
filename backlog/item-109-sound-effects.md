@@ -4,7 +4,7 @@
 with the setting on, Oddysee's hint flies hum and both games' UXBs, Mines, LCD screens and motion detectors tick on the map, and a press against the map's own UXB tick and the map's hum ducking under a press confirmed by ear against the game as remembered, as [111](item-111-every-sound-on-demand.md) records;
 and the first part of what follows them stands, what the console sounds with nobody playing of everything the brains and cycles already run, each object from the state its record places it in, on the frames read off both discs' code, through its level's reverb and with no pool of voices;
 the second part is planned:
-the neighbouring screens' sounds behind a hearing rule that carries where an asking is made, the moments that want brain work first and the kinds of object the map does not animate yet · **Effort:** large:
+the kinds of object the map does not animate yet, drawn, then the neighbouring screens' sounds behind a hearing rule that carries where an asking is made, then those kinds' sounds and the moments that want brain work · **Effort:** large:
 a creature's kind of motion or a kind of object a commit, as the first part went · **Where:** a disc machine for each sound's reading and emit, then the viewer
 
 **Filed:** 2026-11-26, from a read of what a map with nobody playing would sound like and of how the PlayStation voices an effect, made with the read for the level's music ([22](item-022-level-path-music.md)).
@@ -155,14 +155,16 @@ Its first part is in, as the Shipped section has it: every moment of a creature 
 The second part is planned here and sized once the first stands.
 What the site serves is [111](item-111-every-sound-on-demand.md)'s rule, as Decided has it.
 
-- **Hearing the next screens** comes first, every later sound standing on who hears it:
+- **The kinds of object the map does not animate yet** come first, the 22 the findings count: each is drawn with what moves it on the console, and states no sound yet.
+- **Hearing the next screens** comes ahead of any more sounds, every later one standing on who hears it:
   an asking carries where it is made and hearing is keyed by its statement, so that a call by `GetDirection` is heard from a screen beside its own at two thirds and to its side, a class's routine fades its creature, and the loops the game raises for a neighbouring screen's creatures (`Start_Sounds_for_TLV`) play, a loop passing over a kind whose record stands on the screen in view, since the map runs those and hears them where they are drawn.
   The electric walls (135) and Oddysee's meat saws (19) are heard so from a neighbour on the console.
 - **The moments that want brain work first**, a port of the motion and then its sound:
   a crawling Slig awake, a Slig or a Scrab that falls where its floor ends, Oddysee's Slig at a run, the Glukkon that appears in a flash and the flying Slig's motions as the console chains them.
-- **What hums**: the security orbs (238) and Oddysee's claws (26), whose tone is the moving bomb's and whose keeping the kit already has, and its nine fires.
-- **The rolled timers left**: the tortured Mudokons (10), Oddysee's Z balls and honey drips.
-- **The kinds of object the map does not animate yet**, each drawn and then sounded where it sounds with nobody playing.
+- **The sounds of the kinds drawn first**, each stated once, under that hearing:
+  what hums, the security orbs (238) and Oddysee's claws (26), whose tone is the moving bomb's and whose keeping the kit already has, and its nine fires;
+  the rolled timers left, the tortured Mudokons (10), Oddysee's Z balls and honey drips;
+  and the rest of what the findings list.
 - **What one object does to another** with nobody playing, an electric wall's zap and a Scrab's fight among it, waits on the objects answering each other ([113](item-113-objects-answer-each-other.md)).
 - **Whole walks run on the discs**, a class at a time:
   its constructor, its bound scan and its update in `r3000.py` beside the brain, a check in the tree with a trace, so that the tick a creature's frame falls on is held and not the frame alone.
@@ -1429,7 +1431,8 @@ The seven Fleeches were each looked at against their ledges, walls and stoppers 
 - **A sound the map cannot yet play as the console plays it waits for what it needs**, built first in a commit of its own:
   the Bats' call for a tone whose attack rises, Exoddus's falling item's landing for a level that falls after its attack, the hums for a body that goes round.
   Half a sound is not shipped.
-- **The second part opens with hearing the next screens**, ahead of any more kinds of object: every later sound stands on who hears it.
+- **The second part opens with drawing the kinds of object the map does not animate yet, and their sounds wait for hearing the next screens**:
+  a sound stands on who hears it, so one stated ahead of that rule would be stated twice, where what moves an object does not.
 - **The live map keeps no pool of voices**: every tone it starts sounds, none refused and none cut by another, and a card's press keeps the console's 24, where a sequence's notes cut each other by it.
   A Bat that flies once, as the console's does, would have spared the Stock Yards' hum and left the screen empty for whoever came after its five seconds, with Mudomo Vault's Fleeches as they were.
 
