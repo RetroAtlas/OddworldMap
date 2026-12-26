@@ -204,10 +204,10 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
     The Slurg creeps a unit every other tick with no floor following, pauses on its rolled timer in its turning art without turning, and turns at a Scrab bound at its own point, a wall six units ahead or an edge, its start_direction naming the way it does not go first.
     The Greeter's three records (body, flare, laser) each run the whole brain and read their own part of it, the body timing every part, the flare and the laser each looping its own animation on from the Greeter's first tick, being objects of their own whose animations nothing sets again (the detector's update, FD.OVL 0x800ac960, calls for none, read on the disc, and the decomp's laser has no update), the laser riding along and sweeping two units a tick between the ends of its reach with fifteen-tick waits, through a word as through its roll, the detector's update lighting both while the Greeter patrols or turns and leaving them as they are while it speaks (FD.OVL 0x800acdac, read on the disc).
     The Bat hangs its ticks_before_moving, takes off accelerating 1.8 a tick along its track and, where the game removes it at the chain's end, returns to its perch as a fresh screen would show it.
-    The flying Slig's motions are the map's own chain over the PC build's animations (`FLY_MOTIONS`), which parts from the decomp's, in these three ways among others:
+    The flying Slig's motions are the map's own chain over the PC build's animations (`FLY_MOTIONS`), which parts from the console's, in these three ways among others:
     one that starts straight up from rest is drawn idle as it rises, where the console starts it through an animation the sidecar does not hold ([format-gotchas.md](format-gotchas.md));
-    one that sinks and is pushed up plays its turn-round into its rise, where the decomp's ends its descent or levels out and keeps the turn-round for a push away from its facing;
-    and one at rest turns on its turn's last frame, where the decomp's pushed sideways turns on its fifth.
+    one that sinks and is pushed up plays its turn-round into its rise, where the console's ends its descent or levels out and keeps the turn-round for a push away from its facing (BA.OVL 0x800ae3e8, read on the disc);
+    and one at rest turns on its turn's last frame, where the console's pushed sideways turns on its fifth (BA.OVL 0x800ae140, read on the disc).
     What the patrols leave out, each stated:
     a Fleech's death of a fall of over 300 units, 150 at half scale, which none placed falls, so that one an edit builds so high lands as any other;
     the fall at a line's end;

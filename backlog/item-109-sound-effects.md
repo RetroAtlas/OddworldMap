@@ -65,6 +65,21 @@ the drills alone are counted running, the 92 of Exoddus's 181 that the map's own
   | A loop raised for the screen beside | 30 | each game's Sligs (6) and Paramites (3), Oddysee's Slogs (6) and meat saws (3), Exoddus's Fleeches (3) |
   | Work on a brain the map runs | 9 | Exoddus's crawling Slig awake (5) and the Glukkon that appears in a flash, Oddysee's Slig running and landing and its Scrab falling to its death |
   | Nothing, for it plays nothing | 11 | the four rumbles of Exoddus's falling item, whose tone no bank it stands in keys, and its Slogs' panting and their six loops from the screen beside, whose sequences no file holds |
+- **The next screens' loops.**
+  As a change of screen ends, and after a pause, by the decomp, each game stops every loop it started for a screen beside and starts them anew:
+  for the screens to the left, to the right, above and below in turn, each record there neither built nor spent starts its kind's sequence, unless that kind already plays for that side, above and below being one side.
+  Oddysee asks first whether a camera stands there, and walks every camera's list for a record whose top-left lies in that screen's rect, the rect's edges among it (EXE 0x8003e114 and 0x8003defc);
+  Exoddus takes the list of that cell, whether a camera stands there or not (EXE 0x8005b254 and 0x8005d0c8).
+  What starts them (0x8004cd1c and 0x8005ad8c) knows a Slig on patrol or asleep, a Slog awake or asleep, a Paramite, a Scrab, which has no sequence, Oddysee's meat saw, and Exoddus's Fleech asleep or hanging (its record's halves at +20 and +32).
+  The scans and the starts are read on the discs, where Oddysee's left has a table of its own and not the right's, a slip of its decomp's.
+  By where the records stand, demo paths apart, 238 of Oddysee's 603 screens would hear such a loop, 315 loops in all, and 291 of Exoddus's 999, 356 in all, which no run of the scans has held.
+  Unread on the discs is the sleeping Slig built off its camera's window, which by the decomp dies at its first update and starts its loop as it goes.
+- **The flying Slig's motions** chain by one table (BA.OVL 0x800d2314, under the update at 0x800a94bc and the move at 0x800af7a0), read on the disc:
+  - going down (0x800ae3e8) it turns about only where it is pushed sideways away from its facing, and once no longer pushed down it levels out where pushed sideways and else ends its descent;
+    that turn (0x800ae77c) flips it at its last frame and goes on by the same tests;
+  - going up (0x800ae924, with its turn at 0x800aed04) mirrors it;
+  - its turn at rest (0x800ae140), where pushed sideways, flips it at its fifth frame and goes on down, up, or level, level by a quick turn where it then faces away from the push, and else as it had faced by `M_TurnToHorizontalMovement`, an animation the sidecar does not hold;
+    where not pushed it flips at its last frame and starts down, starts up or rests.
 
 ## The work, in slices
 
@@ -161,6 +176,20 @@ What the site serves is [111](item-111-every-sound-on-demand.md)'s rule, as Deci
   The electric walls (135) and Oddysee's meat saws (19) are heard so from a neighbour on the console.
 - **The moments that want brain work first**, a port of the motion and then its sound:
   a crawling Slig awake, a Slig or a Scrab that falls where its floor ends, Oddysee's Slig at a run, the Glukkon that appears in a flash and the flying Slig's motions as the console chains them.
+- **What the map leaves out that an edit reaches**, or in the last case a placed object, each ported as the work comes to it:
+  - a Fleech that falls over 300 units, 150 at half scale, dies by the decomp and lands on the map:
+    its death wants its motion (`Fleech_DeathByFalling`, on the sheet), its blood, its brain's end, its two cries (census `d72142afa115@128` and `@140`) with their twins at half scale, and an emit;
+  - a Paramite waiting on its web or hidden drops once its switch reads on and its delay is out, by the decomp, and has no brain on the map:
+    it wants the web, the drop, the landing and its patrol, with their sounds, none of the 20 so placed in Oddysee and the 36 in Exoddus standing on the always-on switch;
+  - a Scrab whose walk enters a DeathDrop yells and dies (SV.OVL 0x800cc1a0, read on the disc, and Oddysee's by the decomp) and walks on on the map;
+  - an electric wall buzzes for any living object within fifty units of it (E2.OVL 0x800a7814 and B2.OVL 0x800a3168, read on the discs), and on the map for none it draws nothing of, an open slam door, a Glukkon waiting on its switch, a bomb hidden until its alarm and a Paramite hidden until it drops:
+    each wants a body with no art, its rect while unseen still to be read;
+  - an object looks for a bound, a stopper or a slam door in the list of the camera at the point it asks about, and on the map over the whole path (`tlvAt`);
+  - Mudanchee Vault's path 6's Slurg spawner, the one spawner on the always-on switch, builds a Slurg every 200 updates until it has built five, by the decomp, and none on the map.
+- **The console's test of a frame**, which one routine makes for every animated object:
+  a frame is drawn only where the rect its animation gives it meets the window of the camera in view (`tools/oddmap/render.py`, run on the discs).
+  The map makes it for a falling item and a well's leaves alone, so at a fresh start 15 of Exoddus's Paramites show one row of their art and four of its drills seven at the top of a screen where the console draws nothing, and nothing of Oddysee's does.
+  The kinds drawn first are to meet it.
 - **The sounds of the kinds drawn first**, each stated once, under that hearing:
   what hums, the security orbs (238) and Oddysee's claws (26), whose tone is the moving bomb's and whose keeping the kit already has, and its nine fires;
   the rolled timers left, the tortured Mudokons (10), Oddysee's Z balls and honey drips;
