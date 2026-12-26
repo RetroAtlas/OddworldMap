@@ -1453,6 +1453,7 @@ The seven Fleeches were each looked at against their ledges, walls and stoppers 
 - **A creature that walks in is heard where it is drawn**:
   hearing only the records the listener's own camera builds, as a camera with no past would, was the other rule, and would have silenced a creature seen walking in.
   The second part's loops pass over a kind whose record stands on the screen in view, so that nothing sounds twice.
+  How many sounds a creature makes off the screen that builds it is to be measured as that hearing is built.
 - **The map sounds in edit mode**: it was silent there, an edit starting the scene over under whatever was sounding.
   An edit's restart cuts every voice with the records it replaces, so the scene sounds again from its first tick, and an object set where no level sets one can be heard as it is placed.
 - **The live map is heard through its level's reverb**, behind a switch of its own that is on:
@@ -1468,6 +1469,8 @@ The seven Fleeches were each looked at against their ledges, walls and stoppers 
 - **A sum that reaches the clip is left as it is**:
   where many voices sound together, the Board Room's six Glukkons speaking or Mudomo Vault's eleven Fleeches crying, their sum passes the level the bus holds it to for a few frames at a time.
   It was heard so on those screens and the level found right, so no voice is lowered for it and no new sound is measured against it.
+  Ten minutes of each, rendered offline through the page's own mixer and reverb in Chromium 151.0.7922.34, pass it by 2.83 dB at the most in the Board Room, in 4,650 of 26.5 million frames on its busier side, about a tenth of a second in all, and by 2.72 dB in Mudomo Vault, in 39;
+  dry they pass it by 2.65 and 2.50 dB, in 4,318 frames and in 34, so it is the voices that reach it and not the reverb.
 - **The site serves the games' sound as [111](item-111-every-sound-on-demand.md) has it**:
   what the map or a card plays, as the disc's bytes, every sound the games' code reaches in each bank where one of its makers stands, each level's own recording kept, about 1.5 MB of sample bodies over both games once every sound is on demand and no bank whole, beside the 385 KB the music's loops add, 733 with its calm pieces and 820 with its moods.
   The bodies the map plays alone came to the effects' 346 KB of ADPCM (107 bodies distinct over both games;
