@@ -403,7 +403,7 @@ the emit keys a stated sound under a bank only where a path that plays through i
   The limit of 24 voices on the live map, where every voice sounds in a place of its own.
   The envelope's first frames and its rest:
   a voice whose attack is at its fastest stands at the top from its first frame, where by the SPU's model the hum's rises over its first five frames and then stays a hair under full ([sound.md](sound.md)), and one whose level rests by the top stands at the top from its attack's end, a hair over the model's rest.
-  And the mix, which the SPU's published description does not describe, follows DuckStation's reading of the console's order (its SPU's mix of a sample, `src/core/spu.cpp`):
+  And the mix, which the SPU's published description does not describe, follows DuckStation's reading of the console's order (its SPU's mix of a sample, `src/core/spu.cpp` at its commit e83373430efc):
   the voices' sum and what the reverb gives held at sixteen bits and then given the main volume, so that on Exoddus's loudest presses the sum is held before the main volume's 2.1 dB come off it;
   Oddysee's main volume is full, and its sum held so is the sum held after it.
   The master then holds the buses' sum at full scale.
