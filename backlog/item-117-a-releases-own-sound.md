@@ -54,3 +54,8 @@ Each release read by the emit's own reader (`sounds.read_sound`) and by the cens
   Six to ten.
 - **The live map on a release**: every statement of the live map held to each release's census and banks.
   Two to four.
+
+## Decided
+
+- **The localized releases' voices are carried**, some 0.6 to 1.0 MB of bodies over the ten:
+  a release sounded in the base's voices would play what its console does not, as [111](item-111-every-sound-on-demand.md) rules out for a card, and one left silent would keep the setting's row and every card explaining why.
