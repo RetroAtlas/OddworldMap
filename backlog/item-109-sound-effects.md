@@ -19,7 +19,7 @@ The level's music is [22](item-022-level-path-music.md), on the same reader, dec
 ## Findings
 
 Read off the pinned decomp, the three base discs and the shipped data; an address is the PlayStation's code.
-Every figure in this item outside its Shipped sections is of those two days, but for what the section on what it rests on takes from them, and a count of objects is of the objects as placed, not of those that sound at a fresh start;
+Every figure in this item outside its Shipped sections is of those two days, but for how the catalogue divides and what the section on what it rests on takes from them, and a count of objects is of the objects as placed, not of those that sound at a fresh start;
 the drills alone are counted running, the 92 of Exoddus's 181 that the map's own brain moves within 900 ticks of a fresh scene.
 
 - An effect is a row, not a recording: an `SfxDefinition` names a program, a note, a volume and a pitch range, played on the bank its level loaded (`SFX_SfxDefinition_Play_4CA420`).
@@ -44,6 +44,27 @@ the drills alone are counted running, the 92 of Exoddus's 181 that the map's own
 - The map steps every brain of the path in every paint (`paintSprites`) and replays them (`brainAt`); nothing announces a stopped clock (`syncMotion`) or a scene started over.
   Only the hint fly's sounds, the debris bounce's rolls and the two rolls a well's leaf is made with, for its sound, are the console's:
   every other number of a call is the PC build's, and some dozen calls' rolls go unspent, as the leaf's two do.
+- **How the catalogue divides.**
+  The cards of both games name 1,112 sounds as the first part leaves them, each classed by a reading:
+  the decomp read for a group of types at a time, and every class read again against the decomp, the discs' code and the map's brains.
+  A class is a reading all the same:
+  three sounds classed as waiting on an action sound with nobody playing, Exoddus's electric wall as something comes near in the background and its Slig's reload and cocking.
+
+  | Class | Sounds |
+  |---|---|
+  | On the map | 161 |
+  | Made only as Abe or another object acts | 754 |
+  | Of an object only an action makes: the Elum, bullets, grenades, rocks, the Shrykull and the pause menu | 104 |
+  | Made with nobody playing and not on the map | 93 |
+
+- **What those 93 want.**
+
+  | What it wants | Sounds | Of what |
+  |---|---|---|
+  | A brain or a cycle for an object that has none on the map | 43, of 22 kinds | the orbs and claws, Oddysee's fires, gas, Z balls, honey sack, bees and death clock, the alarms, the boom machines, the sacks and the bone bag, the slap locks, the web lines, the tortured, sling, lift and ring Mudokons, and seven of Abe's and the menus', which want a verdict first |
+  | A loop raised for the screen beside | 30 | each game's Sligs (6) and Paramites (3), Oddysee's Slogs (6) and meat saws (3), Exoddus's Fleeches (3) |
+  | Work on a brain the map runs | 9 | Exoddus's crawling Slig awake (5) and the Glukkon that appears in a flash, Oddysee's Slig running and landing and its Scrab falling to its death |
+  | Nothing, for it plays nothing | 11 | the four rumbles of Exoddus's falling item, whose tone no bank it stands in keys, and its Slogs' panting and their six loops from the screen beside, whose sequences no file holds |
 
 ## The work, in slices
 
