@@ -35,6 +35,13 @@ Of the above, the mapping is by level id and the synth is what the effects build
   Exoddus answers with one of two tensions; Oddysee with type 4, 7 or, for a Scrab or Paramite, 11: one piece, then the calm rule on its first stage.
   A type lapses 160 units after its last asking.
   As placed, a typed piece would stand on 178 of Oddysee's 603 screens and 398 of Exoddus's 999, its demo paths apart.
+- **Two pieces Exoddus's console plays otherwise than its decomp**, read on the disc:
+  a roll that answers the first piece of the table plays it (EXE 0x80046608), where the decomp drops it, and a secret area's long piece plays at 127 (0x8004648c), where the decomp has 80.
+- **Five placed triggers sound with nobody playing, all Oddysee's.**
+  Exoddus's 34, on 25 paths, are each a secret area's long piece by touch, its update testing the controlled character's point against the trigger's rect (EXE 0x80047458).
+  Oddysee's class tests no rect (EXE 0x8003a344, its set-up at 0x8003a0fc), so that one placed to answer a touch plays its `music_delay` in updates after it is built, and one on a switch once the switch reads on.
+  Of its 27, on 20 paths, 22 wait on a switch a fresh game holds off;
+  F4 P9's and D7 P11's play the secret area's piece 15 updates after their screen is built, and F1 P1's, D1 P1's and R6 P6's, on the always-on switch, a chase as it is built, for 70, 55 and 56 updates.
 - **The console's sequencer is not the PC's.**
   It ticks on the vertical blank, 60 a second, its tempo rounded to whole beats a minute and its step to a tenth of a tick, and the controller counts the same blanks halved:
   wall time, where the map's clock stands for six reasons (`syncMotion`), Animate off and the graph among them.
