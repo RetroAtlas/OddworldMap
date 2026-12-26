@@ -276,7 +276,7 @@ the emit keys a stated sound under a bank only where a path that plays through i
   `hear` passes each stop a brain makes once, as it does an asking, with a listener or none, and a pass lets fall, once, every voice it still holds that the stop's record keeps under the stop's name from an asking of a tick before the stop's.
   An asking kept as spare a pass passes over while it holds a voice its record keeps under the name that has yet to be let fall, and makes where it holds none, the record's askings unheard until then, the voice let fall or played out.
   The rule is the map's own:
-  the console makes such a call where the word it keeps the call's answer in is none, and a call its pool refuses is answered -1 (Exoddus's key-on, EXE 0x80075e70, read on the disc), which is not none, so the console calls again for no voice refused, where the map calls wherever no voice of the call sounds.
+  the console makes such a call where the word it keeps the call's answer in is none, and a call its pool refuses is answered -1 (Exoddus's key-on, EXE 0x80075e70, read on the disc), which is not none, so the console calls again for no voice refused and its stop is then one of every voice ([sound.md](sound.md)), where the map calls wherever no voice of the call sounds and stops its own.
   A release that does not bring the level down before the body ends leaves the voice sounding to its end, as the console does:
   Oddysee's air stream's takes eight parts off the level's 32,767 every three quarters of a second.
 - **A voice that goes round sounds until it is let fall, and is let fall as its listener moves.**

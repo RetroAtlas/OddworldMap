@@ -53,6 +53,8 @@ The law is the model's to say, a term a routine in its own words, each with what
   So a voice moves in sixteenths of a semitone, a pitch of 1 to 7 changing nothing of a tone of no shift, and the change is made only of a voice still keyed with the bank, the program and the note the player names, sounding or not.
   A player answered with -1 asks it of all 24 voices, and so changes the voices of earlier calls of the same row.
   Exoddus's change reads the centre and the shift as they are, as Oddysee's does, so a tone keyed by a shift it read signed is changed by the shift unsigned.
+- **A stop of -1** keys off all 24 voices, whoever keyed them, since the stop goes over the 24 places and keys off each whose bit its mask has set ([viewer-sound.md](viewer-sound.md) has each game's routine).
+  The library's key-on answers -1 where a tone finds no voice, and Exoddus's drill keeps that answer (MI.OVL 0x800a748c), calls no more in its stroke and hands it to the stop as the stroke ends (0x800a7584).
 
 ### What the library hands the SPU
 
