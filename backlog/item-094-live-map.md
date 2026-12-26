@@ -186,7 +186,7 @@ the player-relative branches resolve one way, and a creature's idle and patrol b
 **What is player-free and random-free is small, and it is the part worth porting.**
 A UXB's blink is a state machine over its `pattern` and `pattern_length`:
 a two-tick flash, then red ticks at a ten-tick delay, each digit being the count of red ticks before one green, a twelve-tick period with no random draw and no player read outside its distance cull.
-A MotionDetector's laser spawns at the left or right edge of its rect by `initial_move_direction` and sweeps between the edges at `speed / 256` units per tick with a fifteen-tick pause at each end, reading the player only to raise the alarm.
+A MotionDetector's laser spawns at the left or right edge of its rect by `initial_move_direction` and sweeps between the edges at `speed / 256` units per tick with eighteen ticks at rest at each end, reading the player only to raise the alarm.
 A StatusLight blinks four ticks on, four off, by its switch.
 A worker or shrykull portal's six doves orbit at four angle units per tick, sixty-four ticks a revolution, on a 30×35 ellipse scaled — an Abe portal's doves instead pulse their x radius off a static the whole level shares.
 An electric wall flips every eight ticks from a random start frame.
