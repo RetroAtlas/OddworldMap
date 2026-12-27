@@ -120,7 +120,7 @@ the formats it draws are in [format-gotchas.md](format-gotchas.md), the names it
     a level or path by its name (`monsaic`, `feeco`, `zulag 2`), by the nickname players gave it (`tear extractors`), by the section the game files it under (`ender`), or by its code (`R2 P1`) — down to a single screen (`R2 P1 C3`, or a full camera name like `r1p15c03`) — clicking one takes you there, a level opens on the first path it lists, and a screen centers that camera
   - a place's level name finds what is inside it, so `paramonia temple` lists the temple and its trials;
     the code answers whole words only, so the `2` in `zulag 2` is not answered by the `R2` a path happens to sit in;
-    a screen answers only a query that names one, so `brewery` brings back the Brewery and its paths, not its hundred screens
+    a screen answers only a query that names one, so `brewery` brings back the Brewery and its paths, not its hundred screens, and of a query with a comma only the side that names it, so `c5 monsaic, trial` brings back no screen of the trials
   - a camera name answers as it is typed, as far as it has got:
     `r1p` lists Rupture Farms' five paths, `r1p1` the four numbered in the teens, `r1p15` the one, `r1p15c` its twenty screens in the order of their numbers, `r1p15c0` the first nine and `r1p15c03` the screen;
     a row found that way is labelled with the name being typed, `R1P15C03` where it would read `R1 P15 C3`, what is typed so far in bold

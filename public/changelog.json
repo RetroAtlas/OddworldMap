@@ -1,6 +1,13 @@
 {
  "entries": [
   {
+   "date": "2026-12-27",
+   "tag": "fixed",
+   "tiny": true,
+   "title": "A search for two things lists only the screens it names",
+   "detail": "Searching for a screen of one place and for another place at once, as \"c5 monsaic, trial\" does, also listed screen 5 of the trials, which nobody had asked for. Each side of the comma now lists its own, and a screen only where that side names one."
+  },
+  {
    "date": "2026-12-20",
    "tag": "fixed",
    "tiny": true,

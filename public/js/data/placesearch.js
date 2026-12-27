@@ -108,16 +108,17 @@ const labelFor = (c, terms) =>
     ? c.camName
     : c.code;
 
-// scope and the demo-path setting are the caller's, as they are for objects.
-// A screen answers only a query that names one (c3, c03, a cam name from its
-// C on): its blob is its path's, so a name query would otherwise drag every
+// A screen answers only a group that names one (c3, c03, a cam name from its
+// C on): its blob is its path's, so a name alone would otherwise drag every
 // matching path's whole screen list in
+const askedOf = (c, groups) =>
+  c.camTokens ? groups.filter((g) => c.camTokens.some((t) => g.includes(t))) : groups;
+
+// scope and the demo-path setting are the caller's, as they are for objects
 export function matchPlaces(games, groups, terms, current) {
   return placeCandidates(games)
-    .filter(
-      (c) =>
-        (!c.camTokens || c.camTokens.some((t) => terms.includes(t))) &&
-        matchesBy(groups, (term) => c.text.includes(term) || c.tokens.includes(term)),
+    .filter((c) =>
+      matchesBy(askedOf(c, groups), (term) => c.text.includes(term) || c.tokens.includes(term)),
     )
     .map((c) => ({ ...c, rank: rankPlace(c, terms), label: labelFor(c, terms) }))
     .sort((a, b) => a.rank - b.rank || (b.G === current) - (a.G === current));

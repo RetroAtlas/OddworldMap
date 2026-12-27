@@ -113,6 +113,9 @@ test("matchPlaces: a screen answers only a query that names one", () => {
   assert.deepEqual(where(run(GAMES, "zulag 2 c05")), ["XX R2 P1 C5"]);
   assert.deepEqual(where(run(GAMES, "r2p01c05")), ["XX R2 P1 C5"]);
   assert.deepEqual(where(run(GAMES, "c5")), ["XX R2 P1 C5"]);
+  // of a query of two groups, each group for itself
+  assert.deepEqual(where(run(GAMES, "monsaic c5, r2 p1")), ["XX R2 P1"]);
+  assert.deepEqual(where(run(GAMES, "l1 p1, r2 p1 c5")), ["XX L1 P1", "XX R2 P1 C5"]);
 });
 
 test("matchPlaces: a level's name reaches its paths, and the level still leads", () => {
