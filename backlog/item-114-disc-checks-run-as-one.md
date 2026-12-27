@@ -113,4 +113,7 @@ In three ways the pass over a routine (`tools/oddmap/flow.py`) and the census on
 - An argument followed to a routine's callers is taken as one of theirs, though a table may name the routine too.
   On both bases the one argument so followed into a routine a table names is its first, the object, which the census says as `arg0`.
 
+A call of the library's key-on from an overlay would be missed, its callers being read in the executable alone.
+Neither base makes one: each executable calls it at four places and no overlay does.
+
 They bear on [117](item-117-a-releases-own-sound.md), whose census is to read every release's discs, where none of this has been measured.

@@ -161,6 +161,10 @@ Each needs a verdict before anyone builds it.
   a creature beside a bird portal scares its doves off and closes it, two Scrabs that meet fight until one is dead, a sleeper wakes to its neighbour's noise, an electric wall that is on electrocutes what touches it, and a moving bomb goes off against a creature it comes on;
   whether to build it on the circuits of [110](item-110-switches-come-alive.md), and how a scene that has reacted starts over.
   _Medium to large; a verdict first, then a sweep of the placed records and a disc machine for each reaction's run._
+- [**120.** Small findings of the sound](item-120-small-findings-of-the-sound.md):
+  what the sound costs that it need not, the failures nothing answers and the places its lists lose a visitor or say less than they know, none of which plays a sound wrong;
+  each to be taken when its module is next worked on, or ruled out.
+  _Small each._
 
 ## Deferred
 
