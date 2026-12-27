@@ -36,12 +36,12 @@ two that a check still starts on a disc and little of what it holds; a
 quick run is none to record.
 
 --record writes what ran into tools/data/disc_checks.json, a line a check
-and a set of discs: its verdict and the digest of the check's sources, its
-tool's file and every module under tools/ that imports reach from it. A run
-of some checks or sets replaces their lines alone. --stale takes no folder
-and names each check whose sources are no longer the ones a line of the
-record was run on, which a change to a model or to a finder leaves so until
-the check is run again.
+and a set of discs: its verdict, the data it opened under tools/data and
+public, and the digest of its sources, its tool's file, every module under
+tools/ that imports reach from it and that data. A run of some checks or sets
+replaces their lines alone. --stale takes no folder and names each check whose
+sources are no longer the ones a line of the record was run on, which a change
+to a model, to a finder or to the data leaves so until the check is run again.
 """
 import argparse
 import ast
@@ -51,6 +51,7 @@ import functools
 import hashlib
 import itertools
 import json
+import os
 import re
 import subprocess
 import sys
@@ -110,7 +111,21 @@ DIFFER = {("sequencer", "AO", "us-r1"): MUTED, ("sequencer", "AO", "eu"): MUTED,
           ("lcd", "AO", "jp"): CODES, ("lcd", "AE", "jp"): CODES._replace(each="is past the font's table")}
 
 Cell = collections.namedtuple("Cell", "check game code redump images")
-Ran = collections.namedtuple("Ran", "cell verdict seconds said")
+Ran = collections.namedtuple("Ran", "cell verdict seconds said data")
+
+READ = ("tools/data/", "public/")   # where the data a check may open lies
+NAMED = re.compile(r"\.[0-9a-f]{12}\.")    # in a file's name, the digest of its bytes, which the table naming it has
+# run as each Python of a check starts, a pool's among them: a line to a file for each one it opens there
+WATCH = """\
+import os, sys
+into, *under = os.environ["DISC_CHECKS_WATCH"].split(os.pathsep)
+def watch(event, args):
+    if event == "open" and isinstance(args[0], str) and os.path.abspath(args[0]).startswith(tuple(under)):
+        line = os.open(into, os.O_WRONLY | os.O_CREAT | os.O_APPEND)
+        os.write(line, (os.path.abspath(args[0]) + "\\n").encode())
+        os.close(line)
+sys.addaudithook(watch)
+"""
 
 
 def sets(table, directory, games, codes, releases):
@@ -187,15 +202,23 @@ def verdict(cell, status, said, off):
 
 
 def run(cell):
-    """a check run over a set of discs: its verdict, the seconds it took and what it printed"""
-    with tempfile.TemporaryDirectory() as tmp:
+    """a check run over a set of discs: its verdict, the seconds it took, what it printed and the data it opened"""
+    root = HERE.parent
+    with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as watch:
+        opened = Path(watch) / "opened"
+        opened.touch()
+        (Path(watch) / "sitecustomize.py").write_text(WATCH)
+        env = {**os.environ, "PYTHONPATH": os.pathsep.join([watch, *filter(None, [os.environ.get("PYTHONPATH")])]),
+               "DISC_CHECKS_WATCH": os.pathsep.join([str(opened), *(f"{root / part}{os.sep}" for part in READ)])}
         began = time.monotonic()
-        done = subprocess.run(command(cell, tmp), capture_output=True, text=True)
+        done = subprocess.run(command(cell, tmp), capture_output=True, text=True, env=env)
         said = done.stdout + done.stderr
         off = reproduces(kept(cell, Path(tmp))) if done.returncode == 0 else None
         if off is not None:
-            said += f"what it wrote is not the committed {off.relative_to(HERE.parent)}\n"
-        return Ran(cell, verdict(cell, done.returncode, said, off), time.monotonic() - began, said)
+            said += f"what it wrote is not the committed {off.relative_to(root)}\n"
+        data = sorted({Path(line).relative_to(root).as_posix() for line in opened.read_text().splitlines()
+                       if Path(line).is_file() and not NAMED.search(line)})
+        return Ran(cell, verdict(cell, done.returncode, said, off), time.monotonic() - began, said, data)
 
 
 def runs(asked, jobs):
@@ -221,8 +244,9 @@ def imported(path, digest, root):
     return out
 
 
-def sources(tool, root=HERE):
-    """the digest of a check's sources: its tool's file and every module under tools/ its imports reach"""
+def sources(tool, root=HERE, data=()):
+    """the digest of a check's sources: its tool's file, every module under tools/ its imports reach and the data
+    it opened, one that stands no more by its name alone"""
     seen, todo = {}, [root / tool]
     while todo:
         path = todo.pop()
@@ -230,13 +254,17 @@ def sources(tool, root=HERE):
             seen[path] = hashlib.sha1(path.read_bytes()).hexdigest()
             todo += imported(path, seen[path], root)
     listed = sorted(f"{path.relative_to(root).as_posix()} {digest}" for path, digest in seen.items())
+    for name in data:
+        path = root.parent / name
+        listed.append(f"{name} {hashlib.sha1(path.read_bytes()).hexdigest() if path.is_file() else None}")
     return hashlib.sha1("\n".join(listed).encode()).hexdigest()
 
 
 def told(ran):
-    """a line of the record: a check, a game, its discs' Redump entries, its verdict and its sources' digest"""
+    """a line of the record: a check, a game, its discs' Redump entries, its verdict, the data it opened and its
+    sources' digest"""
     return {"check": ran.cell.check.name, "game": ran.cell.game, "discs": ran.cell.redump, "verdict": ran.verdict,
-            "sources": sources(ran.cell.check.tool)}
+            "data": ran.data, "sources": sources(ran.cell.check.tool, data=ran.data)}
 
 
 def recorded(path):
@@ -260,10 +288,11 @@ def record(rans, table, path):
 
 def stale(lines):
     """{a check: the sets of discs, by their Redump entries, it ran on with other sources than it has now}"""
-    now = {check.name: sources(check.tool) for check in CHECKS}
+    tools = {check.name: check.tool for check in CHECKS}
     out = collections.defaultdict(list)
     for line in lines:
-        if line["sources"] != now.get(line["check"]):
+        tool = tools.get(line["check"])
+        if tool is None or line["sources"] != sources(tool, data=line["data"]):
             out[line["check"]].append(line["discs"])
     return dict(out)
 

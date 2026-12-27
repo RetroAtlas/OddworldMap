@@ -67,9 +67,10 @@ Each subject has a file of its own, listed below, which opens on what it holds.
   The builder's suite runs the same pass where the builder's variables name the discs (`OnDiscs` in `tools/tests/test_disc_checks.py`), so that on a machine with them the suite fails the day a check stops starting, which no test over a made-up executable shows:
   each check's own tests hand it a stand-in where it opens a disc.
 - `--record` writes what ran into `tools/data/disc_checks.json`, a line a check and a set of discs:
-  its verdict and a digest of the check's sources, its tool's file and every module under `tools/` that its imports reach.
+  its verdict, the data the run opened under `tools/data` and `public`, and a digest of the check's sources, its tool's file, every module under `tools/` that its imports reach and that data.
+  Each Python a check starts notes the files it opens there, so no check has to say what it reads.
 - `python3 tools/disc_checks.py --stale` takes no folder and names each check whose sources are no longer the ones a line of the record was run on, which a change to a model, to a finder or to a module the checks share leaves so until the check is run again, and a test of the builder's suite skips, naming the same.
-  The digest is of code alone, so a change to the data a check also reads, the catalogue or a game's map data under the emit or the table of animations under the sheets, leaves no line stale.
+  So does a change to the data: an edit of the catalogue or a rebuild of a game's map leaves the emit's line stale, and one to the table of animations the sheets'.
   No test fails on it: one that did would bind every change under `tools/oddmap` to a machine with the discs.
 
 ## The next port

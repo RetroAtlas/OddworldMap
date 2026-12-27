@@ -38,15 +38,26 @@ TABLE = {"AO": {"base": {"discs": [disc(1, b"ao")]},
 IMAGES = {"a.bin": b"ao", "b.bin": b"ao-eu", "c.bin": b"ae-one", "d.bin": b"ae-two!", "e.bin": b"ae-jp-one",
           "other.bin": b"zz"}
 
-# a tool made up, which says what it was handed, writes a census where it is told what, and exits as it is told
+# a tool made up, which says what it was handed, opens data and what is none, a file of them in a process of its
+# own, writes a census where it is told what, and exits as it is told
 TOOL = """\
-import os, sys
+import multiprocessing, os, sys
 from pathlib import Path
-print("handed", *sys.argv[1:])
-print("and warned", file=sys.stderr)
-if os.environ.get("MADE_WROTE"):
-    Path(sys.argv[sys.argv.index("--out") + 1], "sound_calls_ao.json").write_text(os.environ["MADE_WROTE"])
-sys.exit(int(os.environ["MADE_STATUS"]))
+
+def opened(*names):
+    for name in names:
+        (Path(__file__).resolve().parents[1] / name).read_text()
+
+if __name__ == "__main__":
+    print("handed", *sys.argv[1:])
+    print("and warned", file=sys.stderr)
+    opened("tools/data/cache.json", "notes.txt", "public/Slig.0123456789ab.png", "tools/data/cache.json")
+    other = multiprocessing.get_context("spawn").Process(target=opened, args=("public/cards.json",))
+    other.start()
+    other.join()
+    if os.environ.get("MADE_WROTE"):
+        Path(sys.argv[sys.argv.index("--out") + 1], "sound_calls_ao.json").write_text(os.environ["MADE_WROTE"])
+    sys.exit(int(os.environ["MADE_STATUS"]))
 """
 
 
@@ -181,9 +192,12 @@ class Driver(unittest.TestCase):
         self.assertIsNone(disc_checks.verdict(codes, 1, 7 * past + "7 of 7 overlays differ from the model or would not "
                                               "run\n", None))
 
-    def test_a_run_is_the_tool_run_as_by_hand_what_it_wrote_held_to_the_committed_file_where_it_exits_none(self):
-        tools = self.tmp / "tools"
-        (tools / "data").mkdir(parents=True)
+    def test_a_run_is_the_tool_run_as_by_hand_what_it_wrote_held_to_the_committed_file_and_what_it_opened_told(self):
+        root = self.tmp.resolve()
+        tools = root / "tools"
+        for name in ("tools/data/cache.json", "notes.txt", "public/Slig.0123456789ab.png", "public/cards.json"):
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_text("{}")
         (tools / "data" / "sound_calls_ao.json").write_text("committed")
         (tools / "tool.py").write_text(TOOL)
         census = disc_checks.Cell(BY_NAME["census"]._replace(tool="tool.py"), "AO", "base", [1], [Path("ao.bin")])
@@ -196,6 +210,7 @@ class Driver(unittest.TestCase):
             self.assertEqual((ran.cell, ran.verdict), (census, verdict), (status, wrote))
             self.assertRegex(ran.said, r"^handed --game AO --disc ao\.bin --out \S+\nand warned\n" + ended + "$")
             self.assertGreater(ran.seconds, 0)
+            self.assertEqual(ran.data, ["public/cards.json", "tools/data/cache.json"], (status, wrote))
 
     def test_what_a_census_and_an_emit_write_is_held_to_the_committed_files_each_file_of_either_folder_once(self):
         census = disc_checks.kept(cell("census", "AE"), self.tmp)
@@ -220,7 +235,7 @@ class Driver(unittest.TestCase):
         (self.tmp / "sounds" / "ao" / "more.vb").write_bytes(b"more")
         self.assertEqual(disc_checks.reproduces(disc_checks.kept(emit, self.tmp)), SITE / "sounds" / "ao" / "more.vb")
 
-    def test_a_check_s_sources_are_its_tool_and_every_module_its_imports_reach_each_once_by_their_bytes(self):
+    def test_a_check_s_sources_are_its_tool_every_module_its_imports_reach_and_the_data_it_opened_by_their_bytes(self):
         root = self.tmp / "tools"
         (root / "oddmap").mkdir(parents=True)
         files = {"tool.py": "import json\nimport helper\nfrom oddmap import model, missing\n",
@@ -241,10 +256,19 @@ class Driver(unittest.TestCase):
             (root / name).write_text(files[name])
         self.assertEqual(disc_checks.sources("tool.py", root), first)
         self.assertNotEqual(disc_checks.sources("other.py", root), first)
+        cards = self.tmp / "public" / "cards.json"
+        cards.parent.mkdir()
+        cards.write_text("1")
+        read = disc_checks.sources("tool.py", root, ["public/cards.json"])
+        cards.write_text("2")
+        moved = disc_checks.sources("tool.py", root, ["public/cards.json"])
+        cards.unlink()
+        gone = disc_checks.sources("tool.py", root, ["public/cards.json"])
+        self.assertEqual(len({first, read, moved, gone}), 4)
         self.assertEqual(disc_checks.sources("voice_verify.py"), disc_checks.sources("voice_verify.py", TOOLS))
 
     def ran(self, name, verdict="agrees", **where):
-        return disc_checks.Ran(cell(name, **where), verdict, 1.5, "said\n")
+        return disc_checks.Ran(cell(name, **where), verdict, 1.5, "said\n", ["public/soundcards.json"])
 
     def test_the_record_keeps_a_line_a_check_and_a_set_of_discs_a_run_replacing_its_own_in_the_table_s_order(self):
         path = self.tmp / "record.json"
@@ -257,7 +281,8 @@ class Driver(unittest.TestCase):
                          [("hintfly", "AO", [1]), ("voice", "AO", [1]), ("voice", "AO", [3]), ("voice", "AE", [4, 5]),
                           ("reverb", "AO", [1])])
         self.assertEqual(lines[1], {"check": "voice", "game": "AO", "discs": [1], "verdict": "agrees",
-                                    "sources": disc_checks.sources("voice_verify.py")})
+                                    "data": ["public/soundcards.json"],
+                                    "sources": disc_checks.sources("voice_verify.py", data=["public/soundcards.json"])})
         self.assertEqual(path.read_text().count("\n"), len(lines) + 4)
         disc_checks.record([self.ran("voice", "differs", code="jp", redump=(3,))], TABLE, path)
         again = disc_checks.recorded(path)
@@ -267,10 +292,12 @@ class Driver(unittest.TestCase):
 
     def test_a_check_is_stale_on_the_sets_of_discs_it_ran_on_with_other_sources_than_it_has(self):
         now = disc_checks.sources("voice_verify.py")
-        lines = [{"check": "voice", "game": "AO", "discs": [1], "verdict": "agrees", "sources": now},
-                 {"check": "voice", "game": "AO", "discs": [2], "verdict": "agrees", "sources": "0" * 40},
-                 {"check": "gone", "game": "AO", "discs": [1], "verdict": "agrees", "sources": now}]
-        self.assertEqual(disc_checks.stale(lines), {"voice": [[2]], "gone": [[1]]})
+        lines = [{"check": "voice", "game": "AO", "discs": [1], "verdict": "agrees", "data": [], "sources": now},
+                 {"check": "voice", "game": "AO", "discs": [2], "verdict": "agrees", "data": [], "sources": "0" * 40},
+                 {"check": "voice", "game": "AO", "discs": [3], "verdict": "agrees", "data": ["public/soundcards.json"],
+                  "sources": now},
+                 {"check": "gone", "game": "AO", "discs": [1], "verdict": "agrees", "data": [], "sources": now}]
+        self.assertEqual(disc_checks.stale(lines), {"voice": [[2], [3]], "gone": [[1]]})
         self.assertEqual(disc_checks.stale(lines[:1]), {})
 
     def main(self, *argv, runs=()):
@@ -279,7 +306,7 @@ class Driver(unittest.TestCase):
         with contextlib.redirect_stdout(said), contextlib.redirect_stderr(said), \
                 mock.patch.object(disc_checks, "load_releases", lambda: TABLE), \
                 mock.patch.object(disc_checks, "RECORD", self.tmp / "record.json"), \
-                mock.patch.object(disc_checks, "run", lambda asked: disc_checks.Ran(asked, *next(made))):
+                mock.patch.object(disc_checks, "run", lambda asked: disc_checks.Ran(asked, *next(made), [])):
             try:
                 status = disc_checks.main([str(part) for part in argv])
             except SystemExit as left:
@@ -320,9 +347,10 @@ class Driver(unittest.TestCase):
             self.assertEqual(status, 2, argv)
             self.assertIn(why, said)
         now = disc_checks.sources("voice_verify.py")
-        lines = [{"check": "voice", "game": "AO", "discs": [1], "verdict": "agrees", "sources": now},
-                 {"check": "reverb", "game": "AO", "discs": [1], "verdict": "agrees", "sources": "0" * 40},
-                 {"check": "reverb", "game": "AE", "discs": [4, 5], "verdict": "agrees", "sources": "0" * 40}]
+        lines = [{"check": "voice", "game": "AO", "discs": [1], "verdict": "agrees", "data": [], "sources": now},
+                 {"check": "reverb", "game": "AO", "discs": [1], "verdict": "agrees", "data": [], "sources": "0" * 40},
+                 {"check": "reverb", "game": "AE", "discs": [4, 5], "verdict": "agrees", "data": [],
+                  "sources": "0" * 40}]
         self.assertEqual(self.main("--stale"), (0, "every check's sources are the ones it ran on\n"))
         (self.tmp / "record.json").write_text(json.dumps({"ran": lines}))
         self.assertEqual(self.main("--stale"),
@@ -340,7 +368,8 @@ class Record(unittest.TestCase):
         lines = disc_checks.recorded(disc_checks.RECORD)
         self.assertEqual([(line["check"], line["game"], line["discs"], line["verdict"]) for line in lines], whole)
         for line in lines:
-            self.assertEqual(list(line), ["check", "game", "discs", "verdict", "sources"])
+            self.assertEqual(list(line), ["check", "game", "discs", "verdict", "data", "sources"])
+            self.assertEqual(line["data"], sorted({name for name in line["data"] if name.startswith(disc_checks.READ)}))
             self.assertRegex(line["sources"], r"^[0-9a-f]{40}$")
         self.assertEqual(disc_checks.RECORD.read_text().count("\n"), len(lines) + 4)
 
