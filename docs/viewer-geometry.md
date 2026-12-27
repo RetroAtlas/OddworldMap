@@ -129,7 +129,7 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
     a stop as the toggle, a setting, the tab, the graph or the system takes the clock away, or as a path is opened whose sprites have yet to stand, and a start as one of them gives it back, or from inside the paint that first stands a place's sprites, so what listens must not paint in answer.
     A sync that changes nothing says nothing, the patrols' turn and a scene started over among them, which a record's ticks and generation tell ([viewer-sound.md](viewer-sound.md)).
   - A motion detector's laser runs a cycle, arithmetic on the scene's tick with no state kept (`laser` in `resolveRecord`), and its tick is the update's count:
-    tick t draws the laser where its detector's t-th update since the camera built it leaves it, and tick 0 where the constructor does, on the edge of its rect its record names.
+    tick t draws the laser where its detector's t-th update since the camera built it leaves it, and tick 0 where the constructor does, on the left edge of its rect for a direction of none and on the right for any other (E2.OVL 0x800a4944 and M5.OVL 0x800a6564, read on the discs, where the decomp knows 0 and 1 alone).
     The discs' own code was run for it once in `tools/oddmap/r3000.py`:
     each overlay that holds the class built every detector its game places from the record's own bytes by its constructor and ran its update 1,200 ticks with nothing alive to meet the laser, and the cycle has the laser where every run leaves it at every tick and asks tick for tick as every run does.
     A detector whose `disable_switch_id` a fresh game reads as on, the always-on id, shows no laser and makes no sweep and no blip, its flare standing:

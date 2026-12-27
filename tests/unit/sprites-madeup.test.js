@@ -87,3 +87,24 @@ test("made up: a swinging ball set fast or slow, a lift drawn as the Monsaic Lin
     assert.equal(set.anims[name].fps, hold, name);
   }
 });
+
+test("made up: a motion detector's laser starts on the right edge and sweeps left for any direction but none", () => {
+  for (const [g, short, id, at] of [
+    ["AO", "E2", 4, 3],
+    ["AE", "MI", 5, 78],
+  ]) {
+    const lvl = data[g].levels.find((l) => l.short === short);
+    const path = lvl.paths.find((p) => p.id === id);
+    const t = path.tlvs[at];
+    const set = under(g, lvl, path, lvl);
+    const starts = (initial_move_direction) => {
+      const made = { ...t, fields: { ...t.fields, initial_move_direction } };
+      const laser = spriteDraws(data[g], lvl, swapped(path, t, made), made, set).at(-1);
+      return [0, 1].map((T) => resolveRecord(laser, set, T).x);
+    };
+    const step = t.fields.speed / 256;
+    assert.deepEqual(starts(0), [t.x1, t.x1 + step], g);
+    for (const some of [1, 2, -1])
+      assert.deepEqual(starts(some), [t.x2, t.x2 - step], `${g} ${some}`);
+  }
+});
