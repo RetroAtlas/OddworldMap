@@ -88,6 +88,7 @@ A note about an area goes in that area's file, and a new file gets an entry here
 
 - The Pages deploy is the last job of [.github/workflows/ci.yml](.github/workflows/ci.yml) and `needs` every check job in it, so a push to `main` publishes only what passed and the site waits on the browser suite;
   a check that lands in a workflow of its own would gate nothing.
+  The site is uploaded in a job of its own beside the checks, which the deploy `needs` with them, since GitHub can list an artifact some time after its upload and a deploy that looks too soon finds none.
   The deploy ends by purging the edge's copies of the code (`tools/purge_edge.py`), and skips that without the repository's two secrets for it.
 - `npm run lint` — ESLint over the viewer modules, `public/sw.js` and `tests/`, each with its own globals; `tools/` is ignored except the Node files `eslint.config.js` names.
   CI runs it on every push to `main` and on every pull request.

@@ -57,8 +57,21 @@ jobs:
       - run: npm ci
       - run: npm run test:browser
 
+  # apart from the deploy, since GitHub lists an artifact some time after its upload,
+  # and a deploy run again must not upload a second one
+  upload:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          # public/ is the served site; everything else is repo-only
+          path: "public"
+
   deploy:
-    needs: [lint, python, browser]
+    needs: [lint, python, browser, upload]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -76,10 +89,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          # public/ is the served site; everything else is repo-only
-          path: "public"
       - uses: actions/deploy-pages@v5
         id: deployment
       - name: Purge the edge's copies of the code
