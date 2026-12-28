@@ -44,6 +44,8 @@ What a test file holds is its titles' to say, and no list here says it again.
   a test is timed out at ten seconds here and twenty in CI, and the settle gives up inside that, naming where the page stands, and every poll takes `POLL` (`helpers.js`), inside it too.
   The one thing the tests share is the server, `serve.py`, the stdlib `http.server` speaking HTTP/1.1 so that a page keeps its connections open:
   at one connection a request, the server's default, a page load opens over a hundred connections and each closed one holds its port for half a minute, so two parallel runs inside that half minute leave the machine with no port to open the next one from, and the tests late in the second fail to reach the page.
+  It queues more connections than the server's default of five, which the workers of one run overflow as they start:
+  a connection past the queue is reset, and its test fails on a page or a module that did not load, or as a settle that timed out.
   One spec runs alone with its name after the command, `npm run test:browser -- motion`, and one test with `-g` and a piece of its title.
 - The suite runs the engine's clock:
   no reduced-motion preference is set on the browser context, so sprites animate and patrols walk in every spec, and a spec that depends on movement waits on `patrolTick()` or `sceneTick()` through the page's own motion module, and on the wall clock only where the wall clock is its subject, that nothing happened in a window.
