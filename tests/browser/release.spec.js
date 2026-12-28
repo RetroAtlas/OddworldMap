@@ -28,11 +28,12 @@ const probe = (page) =>
     };
   });
 
-const releaseIs = (page, code) =>
-  page.waitForFunction(async (code) => {
+const releaseCode = (page) =>
+  page.evaluate(async () => {
     const { state } = await import(new URL("js/data/state.js", location.href).href);
-    return (state.data?.release?.code ?? null) === code;
-  }, code);
+    return state.data?.release?.code ?? null;
+  });
+const releaseIs = (page, code) => expect.poll(() => releaseCode(page), POLL).toBe(code);
 
 test("a release link opens the release, and the row swaps releases in place", async ({ page }) => {
   const errors = trackErrors(page);

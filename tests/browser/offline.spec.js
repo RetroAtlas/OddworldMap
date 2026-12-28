@@ -216,9 +216,9 @@ test("with the setting switched off, a sound file the worker still answers for i
   await page.click("#settingsBtn");
   await page.uncheck("#sCacheMap");
   await page.click("#settingsClose");
-  await page.waitForFunction(async () =>
-    (await caches.keys()).every((n) => !/^(cams|shell|sounds)-/.test(n)),
-  );
+  const buckets = async () =>
+    (await page.evaluate(() => caches.keys())).filter((n) => /^(cams|shell|sounds)-/.test(n));
+  await expect.poll(buckets, POLL).toEqual([]);
   await page.evaluate(async (file) => {
     await (await fetch(file)).blob();
   }, HUM);
