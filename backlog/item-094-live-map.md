@@ -1,16 +1,17 @@
 # 94. Live map — the game's own sprites and animations over the artwork
 
 **Status:** open — shipped 2026-10-02 as the sprites at their spawn frame, the loops at header timing, the player-free cycles and the creatures' brains and patrols under the no-player reading, with the game's player-free effects;
-the Markers-for-the-rest toggle 2026-10-03;
-the objects as themselves and the patrols as the defaults 2026-10-04;
-the pulsing lights and the Scenery filter 2026-10-05;
-what the game shows kept unseen 2026-10-06;
-the LCD screens' text and the tally boards' counts 2026-10-10;
-the falling items on the always-on switch and the foreground masks per layer 2026-10-13;
-the hint flies' words under the pointer 2026-11-13, in every release's own letters 2026-11-18;
-open:
-a Fleech's hoist climb, the fall at a line's end, the Elum and the drop shadows · **Effort:** the open slices small to medium (a brain each for the walkers' gaps;
-a shadow rule per creature) · **Where:** anywhere · **Filed:** 2026-09-17 investigation over the pinned decomp, upstream `beta` and paulsapps/alive
+
+- the Markers-for-the-rest toggle 2026-10-03;
+- the objects as themselves and the patrols as the defaults 2026-10-04;
+- the pulsing lights and the Scenery filter 2026-10-05;
+- what the game shows kept unseen 2026-10-06;
+- the LCD screens' text and the tally boards' counts 2026-10-10;
+- the falling items on the always-on switch and the foreground masks per layer 2026-10-13;
+- the hint flies' words under the pointer 2026-11-13, in every release's own letters 2026-11-18;
+- open:
+  a Fleech's hoist climb, the fall at a line's end, the Elum and the drop shadows · **Effort:** the open slices small to medium (a brain each for the walkers' gaps;
+  a shadow rule per creature) · **Where:** anywhere · **Filed:** 2026-09-17 investigation over the pinned decomp, upstream `beta` and paulsapps/alive
 
 ## What and why
 
@@ -43,10 +44,13 @@ each frame is a 12-byte `FrameHeader` `{u32 clut_offset, u8 w, u8 h, u8 bpp, u8 
 each frame's placement is a 20-byte `FrameInfoHeader` `{u32 frame_header_offset, s16 magic, s16 count, s16 x_off, y_off, min_x, min_y, max_x, max_y}` plus `count` callback points;
 and each animation is an `AnimationHeader` `{u16 fps, s16 num_frames, s16 loop_start, u16 flags, u32 frame_offsets[n]}`, flags `1` never-unload, `2` loop, `4`/`8` flip that no consumer reads.
 Every offset is from byte 0 of the chunk's data.
+
 The CLUT is `u32 count` then RGB555 words, bit 15 the semi-transparency bit;
 pixels are 4- or 8-bit indices, the low nibble the left pixel, and 16-bit frames occur in none of the PC data (`beta`'s converter aborts on one;
 the probe asks the discs).
+
 alive parses PC and PS1 files through one code path and forks only at the frame decoder (`src/oddlib/anim.cpp`), and the decomp's own flag values were "reversed by editing data in memory on PSX version" (`Source/AliveLibAE/Animation.hpp`), so the header layouts are not a platform question.
+
 What `beta` adds over the pin is a working PNG+JSON converter to port from (`Source/relive_lib/data_conversion/AnimationConverter.cpp`), the `AnimId` names, and a corrected record table;
 the format knowledge itself is the same in both.
 
@@ -66,17 +70,21 @@ types 4 and 5 are the LZ the builder already ports for FG1 (`decompress_4or5`);
 type 3 is two different algorithms under one tag, the Oddysee one in `Source/AliveLibAO/Compression.cpp` and the Exoddus one in `Source/AliveLibAE/Compression.cpp`;
 PC Exoddus adds a nibble RLE as type 6.
 Oddysee on PS1 needs nothing beyond those: alive consults its PS1 flag only in cases 6 and 7 and notes "AO cases end at 5".
+
 Exoddus on PS1 tags frames 6 and 7, and those are a different algorithm — a bit-buffer code-table scheme — that alive implements as `CompressionType6or7AePsx` in 8- and 6-bit variants, reversed from a function in the AE PSX **demo**, introduced in a commit saying it "has a few bugs", and applied after clipping one row off the frame height "to remove extra bad pixels".
 Both decomp trees abort on ids 7 and 8 and would read a PS1 type-6 frame with the PC algorithm, and `beta`'s converter has no PS1 input path of any kind (its cam stitcher classifies every PS1 cam as Exoddus PC and its FG1 reader aborts on the compressed sub-stream both PS1 games use, which is the `CamConverter` behaviour already recorded in [docs/format-gotchas.md](../docs/format-gotchas.md)).
+
 alive is MIT, so its decoder can be ported; whether it is byte-exact against the retail discs is the first thing the probe has to establish, ideally against an emulator's VRAM.
 
 **Which animation is which cannot be copied from the PC tables.**
 `beta`'s `kAnimRecords` (`Source/relive_lib/AnimResources.cpp`) names, per `AnimId`, the BAN or BND file, the resource id, the maximum frame size and the **byte offset of the animation's header inside the chunk**, in an Exoddus column and an Oddysee column — 1,025 ids plus `None`, 116 of them background animations.
 Those offsets are the PC files' and already differ between the two PC games for the same sprite (`Mine` 784 against 748, `Slig_Idle` 135512 against 132740), and the converter carries a per-file fix-up for one Exoddus BND whose recorded offsets do not match the file it meets.
 The frame pixels precede the header tables, and PS1 frames compress differently, so no PS1 offset can be expected to land.
+
 What does transfer is the key alive used: **file name, resource id, and the animation's ordinal in the chunk's table**.
 Over alive's inventory of real discs, every one of the 313 Exoddus `(file, id)` pairs it saw on both PC and CD1 carries the same animation count on both, and 669 of 674 Oddysee pairs do — the five exceptions are one blood chunk (three PC animations, one PS1) repeated in four Lines cameras.
 Exoddus's 377 PC pairs are exactly the union of CD1's 313 and CD2's 349, so the builder's both-discs rule covers sprites too.
+
 The headers pack contiguously in the recorded data (every consecutive pair of recorded offsets differs by `8 + 4k` but one), so a chunk's animations can be enumerated by walking from the file header's `frame_table_offset` to the chunk end with each header validated — the enumeration is what makes the ordinal key usable without trusting a PC offset.
 
 **Two PS1 particulars the decomp has no path for.**
@@ -94,6 +102,7 @@ an Exoddus Mudokon's `state` picks chisel, scrub, angry worker or ring giver and
 a UXB is `UXB_Active` or, off, a static `UXB_Disabled`;
 a Mine is its loop with a **static** flash overlay (the overlay is drawn and never updated);
 doors, levers, lifts, trapdoors and ropes take level-themed files.
+
 Counted over the shipped data:
 Oddysee places 5,625 objects of which 2,331 belong to the 48 types that draw a sprite, 137 to types that draw font text or vector particles (the LCDs, the gas countdown, the hint fly, the Zs over a slog hut), and 3,157 to 41 invisible marker types;
 Exoddus places 10,602, of which 4,702 in 52 sprite types, 334 text or procedural, 5,566 invisible across 40 types.
@@ -102,12 +111,14 @@ Oddysee's menu level `S1` holds five menu controllers and three preloaders and n
 **Position is a rule per type, and the rules reach for data the map already ships — plus one it cannot.**
 The common shape is the rect's mid x and a raycast from the rect's top against the collision lines (floor, or walls-or-floor in Oddysee;
 the foreground or background set by the scale word), a rule the builder can evaluate over `lines`.
+
 Then the exceptions:
 every working Mudokon and every Slig has its x **snapped to the engine's grid** (25 units at full scale, 13 at half) after the read, in Exoddus always and in Oddysee only when the object lies inside the active camera's 1,024-wide span — so an Oddysee mud's resting x can depend on which camera was active when it spawned, which no disc reproduces;
 ring and lift muds shift by 8;
 a Glukkon raycasts 79 down;
 a portal stands 55 above its floor hit;
 a slig or mine that finds no floor is falling, not idle.
+
 Half scale is a sprite scale of 0.5 and a different render layer;
 facing is `start_direction` for most creatures, none for a Scrab;
 and a frame is placed at the object's position plus the frame's own `(x_off, y_off)` scaled, with per-game rounding differences the render formula in `Animation.cpp` spells out (Exoddus adds a pixel to a half-scale frame's size;
@@ -117,6 +128,7 @@ The map draws in world units, which is what an object's position is, so the engi
 **Colour is not the palette alone.**
 The frame's own CLUT is the default;
 a few overrides are separate `Palt` chunks applied by code, and two of them are TLV data the archive already holds — an Exoddus Mudokon's `blind` picks the blind palette, an Oddysee background Glukkon's `pal_id` (825–828) picks one of four palettes from `GLUKKON.BND` — while UXB's green flash paints a second, overlaid animation and the Stock Yards slig palette is one level's.
+
 On top of that nearly every Exoddus creature and prop is **tinted per type and per level** through `SetTint` tables in code (a Mudokon is 87/103/67 where neutral is 128, a Slig 102/127/118, a Scrab 137 in Necrum and 127 elsewhere;
 Oddysee has fewer, the Stock Yards ones the largest), shadow zones add a positional term at render time, and every physics object's polygon is semi-transparent with the blend mode 50/50 by default, so a CLUT entry with bit 15 set blends with the camera behind it while one with the bit clear is opaque and index 0x0000 is skipped.
 A raw-CLUT render is therefore wrong for most Exoddus creatures; the tint tables are code the rule port has to carry, and the atlas has to keep three texel states (clear, opaque, blend).
@@ -141,12 +153,14 @@ door flames, flintlock fire, moving bombs' start and status lights read switches
 security doors and the Glukkon help phones spawn with rendering off until the player is near;
 sling muds appear twelve ticks after Abe enters their camera;
 an Exoddus portal exists at all only if `create_portal_switch_id` reads on (129 of 135 shipped carry id 1, which the engine hardwires to on).
+
 Ids 2–255 are zeroed on a plain level transition and on a new game, so "all off" is a defensible convention — except that FeeCo's doors read save-progress flags in their constructor (a visited Bonewerkz closes one) and fire that logic under the base level id but not under its ender id, and the lift and door art tables are indexed by level id with the ender ids as their own rows.
 The map lists one level for a base and its ender, so the sidecar has to pick one id per level and say so.
 
 **Level-themed art is a code switch, and Barracks doors need a column the builder drops.**
 In Exoddus the door factory switches on the level id to load one of six door BANs, every one under the same resource id, and picks `SHDOOR.BAN` in Barracks when the path's overlay id is 108 — the low byte of the `field_C_overlay_id` column of the PC path table that `parse_pathdata_cpp` does not capture;
 Oddysee's per-level door BND carries three resource ids chosen by the door's `start_state` word (door, hub door, final test door), and five level rows have no door art at all, the object dying.
+
 Lifts follow the same pattern over eight Exoddus and five Oddysee BNDs, trapdoors and ropes over vault and non-vault variants, Oddysee levers over three files;
 Exoddus's lever and Oddysee's foot switch are one file everywhere.
 `beta` collapses this into a per-door theme string computed at conversion from level, overlay and door kind (`relive_tlvs_conversion.hpp`), which is a good cross-check for the table the builder would hold.
@@ -163,33 +177,40 @@ The LCD boards, the gas countdown and the colourful meter are `LCDFONT.FNT` glyp
 Every gameplay quantity is s32 fixed point;
 the random generator is a 256-byte table walked by a global byte index that nothing seeds from a clock, with a handful of classes keeping private indices into the same table (leaves at 8, the hint fly at 37, blood from the frame counter);
 and the team's own record-and-replay harness validates every alive object's position and motion per frame, which is a determinism proof.
+
 But three facts stand in the way of "as in the game" for a map.
-**Only the current camera's TLVs are ever constructed** — the four orthogonal neighbours load resources only (`Map.cpp` in either game), so a whole path is never live at once and an object's behaviour depends on which camera the player stands in.
-**Idle behaviour is player-relative by construction**:
-a Slog, a Paramite and a MovingBomb dereference the controlled character with no null check, a Slog and a Paramite stop animating beyond 750×390 units from Abe and a Mudokon beyond 750×520, a UXB and a MovingBomb destroy themselves beyond 750×520, and a Slig's idle brain reads Abe's facing, visibility and height every tick before deciding to patrol (`Slig.cpp`, `Slog.cpp`, `Mudokon.cpp`, `UXB.cpp` in `Source/AliveLibAE`).
-**And every timed idle draws from the shared random stream**:
-a working mud alternates work and pause on 35 + rnd%64 tick timers and turns every 240 + rnd%64;
-a slog scratches on 120 + rnd%32 and growls on 60 + rnd%32, with both timers unseeded on an awake spawn so they fire at once;
-drills and meat saws pause for a random range between strokes;
-a paramite turns on a random roll.
-The stream is one sequence shared by every object in update order, so an object's phase is not a property of the object and no fixed seed recovers it.
+
+- **Only the current camera's TLVs are ever constructed** — the four orthogonal neighbours load resources only (`Map.cpp` in either game), so a whole path is never live at once and an object's behaviour depends on which camera the player stands in.
+- **Idle behaviour is player-relative by construction**:
+  a Slog, a Paramite and a MovingBomb dereference the controlled character with no null check, a Slog and a Paramite stop animating beyond 750×390 units from Abe and a Mudokon beyond 750×520, a UXB and a MovingBomb destroy themselves beyond 750×520, and a Slig's idle brain reads Abe's facing, visibility and height every tick before deciding to patrol (`Slig.cpp`, `Slog.cpp`, `Mudokon.cpp`, `UXB.cpp` in `Source/AliveLibAE`).
+- **And every timed idle draws from the shared random stream**:
+  a working mud alternates work and pause on 35 + rnd%64 tick timers and turns every 240 + rnd%64;
+  a slog scratches on 120 + rnd%32 and growls on 60 + rnd%32, with both timers unseeded on an awake spawn so they fire at once;
+  drills and meat saws pause for a random range between strokes;
+  a paramite turns on a random roll.
+  The stream is one sequence shared by every object in update order, so an object's phase is not a property of the object and no fixed seed recovers it.
+
 One more thing is not on the disc at all: an Oddysee slig placed without bound markers patrols between whatever uninitialised memory holds, and the 12809/6405 span relive gives it is relive's own fix.
 
 **The three routes to faithful motion each looked blocked.**
-An offline trace from a native relive build would need PC LVL files, which this project does not have and relive cannot be pointed at PS1 data for (above), plus a player object per camera that the engine's culling then measures everything against, plus the default build's own `ORIGINAL_GAME_FIXES`;
-the result would have to be labelled a recording of one Abe placement.
-Running relive in the page over WebAssembly adds a port with zero Emscripten references, SDL3, an OpenGL 3 renderer, AV1 video, a thread pool and forced sanitizers, over the same PC-data dependency.
-Hand-porting the creatures' state machines to JavaScript means 3,000–7,000 lines per creature (Exoddus Slig 6,630 lines with 82 motion functions, Mudokon 7,154, Paramite 6,211, Fleech 4,245, Scrab 4,232, Slog 3,411) whose idle is defined relative to a player that would have to be simulated too.
+
+- An offline trace from a native relive build would need PC LVL files, which this project does not have and relive cannot be pointed at PS1 data for (above), plus a player object per camera that the engine's culling then measures everything against, plus the default build's own `ORIGINAL_GAME_FIXES`;
+  the result would have to be labelled a recording of one Abe placement.
+- Running relive in the page over WebAssembly adds a port with zero Emscripten references, SDL3, an OpenGL 3 renderer, AV1 video, a thread pool and forced sanitizers, over the same PC-data dependency.
+- Hand-porting the creatures' state machines to JavaScript means 3,000–7,000 lines per creature (Exoddus Slig 6,630 lines with 82 motion functions, Mudokon 7,154, Paramite 6,211, Fleech 4,245, Scrab 4,232, Slog 3,411) whose idle is defined relative to a player that would have to be simulated too.
+
 Read with no player in the world, that third route is the one that shipped:
 the player-relative branches resolve one way, and a creature's idle and patrol brain comes to a few hundred lines rather than thousands.
 
 **What is player-free and random-free is small, and it is the part worth porting.**
-A UXB's blink is a state machine over its `pattern` and `pattern_length`:
-a two-tick flash, then red ticks at a ten-tick delay, each digit being the count of red ticks before one green, a twelve-tick period with no random draw and no player read outside its distance cull.
-A MotionDetector's laser spawns at the left or right edge of its rect by `initial_move_direction` and sweeps between the edges at `speed / 256` units per tick with eighteen ticks at rest at each end, reading the player only to raise the alarm.
-A StatusLight blinks four ticks on, four off, by its switch.
-A worker or shrykull portal's six doves orbit at four angle units per tick, sixty-four ticks a revolution, on a 30×35 ellipse scaled — an Abe portal's doves instead pulse their x radius off a static the whole level shares.
-An electric wall flips every eight ticks from a random start frame.
+
+- A UXB's blink is a state machine over its `pattern` and `pattern_length`:
+  a two-tick flash, then red ticks at a ten-tick delay, each digit being the count of red ticks before one green, a twelve-tick period with no random draw and no player read outside its distance cull.
+- A MotionDetector's laser spawns at the left or right edge of its rect by `initial_move_direction` and sweeps between the edges at `speed / 256` units per tick with eighteen ticks at rest at each end, reading the player only to raise the alarm.
+- A StatusLight blinks four ticks on, four off, by its switch.
+- A worker or shrykull portal's six doves orbit at four angle units per tick, sixty-four ticks a revolution, on a 30×35 ellipse scaled — an Abe portal's doves instead pulse their x radius off a static the whole level shares.
+- An electric wall flips every eight ticks from a random start frame.
+
 Everything else that moves — sligs walking their bounds, scrabs, slurgs, greeters at three units per tick, flying sligs on their track lines, moving bombs along theirs (started by a switch), drills and saws, bats, bees — is either switch-started, random-paced or player-gated, and would be shown at its spawn frame with its loop.
 
 ### Where it plugs into the map
@@ -197,7 +218,9 @@ Everything else that moves — sligs walking their bounds, scrabs, slurgs, greet
 **Builder.**
 A new stage beside `decode_cam` reads each level's BAN/BND files through `Lvl.read` and `parse_chunks`, enumerates each `Anim` chunk's animations, decodes the frames it needs and packs them into per-level atlas PNGs through `write_png`, so oxipng pins the bytes the way it pins the cameras;
 the packing must iterate sorted keys and nothing hash-ordered.
+
 Placed under `cams/<game>/<LEVEL>/` an atlas inherits the worker's cache-first rule, the skip-if-exists reuse and the `--levels` subset merge for free — and re-stamps `CACHE_NAME`, which evicts every visitor's cached artwork for both games on any atlas change, and stays out of the offline download, whose file list is `camFiles` (png and fg only) and whose "complete" claim would then be false.
+
 Every atlas is a disc-machine artefact like a camera;
 the per-object sidecar (which animation, which frame, position, scale, flip, layer, tint, palette) can be built anywhere from the decomp's rules and the committed `map_data`, and belongs in a `sprites_{ao,ae}.json` fetched when the toggle turns on, the `relive_export` precedent, never in `fields` (the raw archive, byte-identical by contract) and never duplicating an `extra` key.
 
@@ -206,12 +229,16 @@ The sprite pass sits inside `paintMarkers`' TLV loop and obeys its four rules:
 `markerShown`, framing on `drawBox`, the `screenRuns` clip so a sprite folded into the packed layout's slack does not paint over a neighbouring screen (a frame can extend past its TLV rect and past the window;
 the PS1 GPU clips it to the draw area and the map has to), and `onBackgroundPlane`, which is a label-resolved rule and not `scale === 1` (InvisibleSwitch and GlukkonSwitch invert it, DoorFlame's 2 is half), so the half-scale decision must go through the label.
 Sprites draw 1:1 like the artwork with smoothing only when zoomed out.
+
 A Display toggle is pinned in seven places (the sidebar map, `SHOW_KEYS`, the `SHOW_KEY` letter map, the world graph's `MAP_KEYS` swallow set, the `index.html` row, the shortcuts dialog, `QUIET_SHOW` in the browser helpers), only the sidebar–`SHOW_KEYS` parity being test-enforced;
 the free letters are b d h j k n o q t u x y z.
+
 The loop is the viewer's first steady-state animation loop besides the flash that [47](item-047-held-flash-repaints.md) had to cap:
 it runs only while the toggle is on, the tab visible and the world graph down, ticks the logic clock at `LOGIC_FPS` rather than at the display rate, and reads `prefers-reduced-motion` through `matchMedia` (the stylesheet's rule cannot reach a canvas).
+
 An export draws a fixed frame — the spawn frame — so two exports stay byte-identical, and the atlases must join `preloadPath`, `artworkReady` and the image cache's keep set or an export paints blanks and a browse past 500 images drops them.
 Hover and the ruler keep the TLV rect.
+
 `anchors.spec` keeps its pixel pins with the toggle off;
 a sprite on would only trip the artwork check outside the 32-pixel pad around each marker box, so the feature needs pins of its own:
 atlas byte-reproducibility per level, every sprite type resolving a draw record, the render formula on a few placements against the artwork.
@@ -271,15 +298,19 @@ The probe ran against `~/workplace/discs` through the builder's own `Disc`, `Lvl
 
 **The Objects-as-themselves toggle** (`show.objects`, on by default, key `o`, with the `animate` setting, on by default too, running its clock):
 every placed object with a sprite draws as that sprite in place of its marker and animates on the engine's clock.
+
 [tools/oddmap/sprites.py](../tools/oddmap/sprites.py) reads the `Anim` chunks, decodes them with the decomp's codecs and the port of alive's, and packs the animations [tools/data/sprite_anims.json](../tools/data/sprite_anims.json) names into one atlas per game under `cams/<game>/sprites/` plus a `sprites_{ao,ae}.json` sidecar fetched when the toggle first turns on;
 a normal build emits them game-wide and a name the discs cannot answer fails the build.
 The two sheets are 1.6 MB of new artwork, and every re-pack of them is permanent pack weight again, past the floor [73](item-073-repo-size-trajectory.md) closed on when the art was considered final.
+
 [public/js/sprites.js](../public/js/rules/sprites.js) is the constructors' spawn rules ported per type from the pinned decomp for 44 Oddysee and 46 Exoddus types:
 the animation, the anchor (midpoint or corner, the grid snap with each game's origin and Oddysee's camera-relative one, the floor raycast and its plane), the scale, the facing, the per-level tint, the palette variant, the layer and the overlays.
+
 [public/js/motion.js](../public/js/engine/motion.js) is the 30 Hz clock, the frame-advance rule and the deterministic cycles:
 the UXB blink spelling its pattern digit by digit, the motion detector's sweep, the electric wall's flip, the chime lock's bob and the portal doves' orbit with the Abe portal's breathing ring, and the working Mudokons' brains ported from the decomp (Oddysee's standing and crouched scrubbers, Exoddus's chiseller and scrubber:
 work, break, turn, and a sad or angry Exoddus worker downing tools for good), stepped in the engine's own order and rolling the game's own random table, which the builder reads off each disc's executable into the sidecar, from a seed that is the object's place in its path;
 the same machinery runs the awake Slog's growl and scratch timers, the patrolling Paramite's turns and hiss, Oddysee's meat saw and Exoddus's drill with their strokes and rolled pauses against a fresh game's switches, and a hanging Fleech's sway.
+
 The painter places each record in its own camera's coordinates and clips it to that window, orders by layer, resolves the semi-transparency bit and the tint per object into a processed sheet, and draws the foreground masks untinted over the sprites;
 an export draws the first frame.
 Hidden categories hide their sprites; hover and the ruler keep the rect; a reduced-motion preference holds every sprite on its first frame.
@@ -293,9 +324,12 @@ the Slig, the Scrab, the awake grounded Fleech and the moving bomb whose switch 
 each is drawn in the camera it has walked into.
 One reading unlocked it: there is no player in the world, so every brain's player read resolves the same way (nobody in sight, nothing heard, no distance cull, no alarm).
 A scrab, a Glukkon or a fleech turns at a slam door the switches hold shut, probed where the engine probes it.
+
 The Slurg, the Greeter (its laser and flare timed on its body), the Bat, Exoddus's Glukkon and the flying Slig run theirs too, and Oddysee's background Glukkon speaks its rolled lines with the objects shown alone.
 The brains also give off the game's player-free effects: chant orbs, chisel and drill sparks (the engine's gouraud lines), the sleepers' and the Zzz spawners' rising Zs, and Oddysee's hint flies.
+
 Still a slice each: a Fleech's hoist climb, the fall at a line's end, the Elum (which exists only once Abe has reached its start).
+
 Where the sketch guessed wrong:
 the decomp's codecs were not enough for Exoddus but alive's port is exact;
 the sidecar did not need per-object records, the rules being a JavaScript port over the archive, so an edit follows for free;
@@ -384,10 +418,13 @@ A full block is no picture of its own either: it marks the screen manager's tile
 
 **The hint flies spell their messages under the pointer.**
 The pointer resting on a hint fly, or a tap on it, stands in for Abe's chant, and the swarm spells its message a word at a time by the overlay's own update, read off the PS1 code rather than the decomp, whose copy of one state forms a word twice ([docs/format-gotchas.md](../docs/format-gotchas.md)).
+
 The letters are the game's patterns of dots, read off the overlays beside the messages into `messages_ao.json`, a release's own alphabet standing over the base's and a release that names letters of its own spelling in no other:
 the French, German, Italian and Spanish overlays carry the 56 letters their discs hold and the Japanese one its 84, and a check over the committed overlays holds every hint fly of every release to spell its message in the alphabet it reads, the one letter none holds being the Spanish edition's comma, a code below the alphabet.
+
 The chant is the engine's first input, logged against the scene's ticks so that a brain replayed from a fresh state hears what the run heard.
 The game spells a message once a chant; here the chant lets go by itself once the message is spelled and is heard again from the swarm at rest, so the message comes round while the pointer stays.
+
 The swarm itself moved to where the PlayStation draws it, each sprite's corner on its fly's point and all on the frame the hint's own animation stands on, fifteen pixels below where it had hung on one frame.
 
 Where the sketch was wrong: it held everything a player triggers out, and a pointer on a swarm is as near to a chant as a map comes.

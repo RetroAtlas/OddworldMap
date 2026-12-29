@@ -282,7 +282,6 @@ const OVER = {
   "backlog/item-084-switch-wiring-overlay.md": 2000,
   "backlog/item-089-packed-layout-untruths.md": 2000,
   "backlog/item-092-member-type-parser-blind-spots.md": 3000,
-  "backlog/item-094-live-map.md": 26000,
   "backlog/item-097-draw-the-shipped-ahead-sprites.md": 7000,
   "backlog/item-098-level-maker.md": 2000,
   "backlog/item-099-sprite-sheets-per-family.md": 3000,
