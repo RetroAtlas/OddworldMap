@@ -314,6 +314,9 @@ off the map and in every export a removed object is simply gone.
 picking one puts a fresh object at the middle of the view (beside anything standing exactly there, so a second one of the kind does not hide the first), sized and set up like a typical one of its kind (each field takes the value most of the game's own carry), selected and ready to drag, and brings its category back on if the filters had it off.
 It carries every field the type stores, so it exports whole for the level editor, and it is marked added wherever it shows.
 
+Typing in the picker narrows it to the types whose names hold what you type:
+the type of exactly that name first, then the names that begin with it, then the rest, and **Enter** adds the first of them.
+
 **duplicate** (or **Ctrl/⌘ D**) puts a copy of the selected object beside it on the same screen (to the right where there is room, else to the left, below or above), fields and all, selected and ready to drag;
 a copy is an added object like any other.
 

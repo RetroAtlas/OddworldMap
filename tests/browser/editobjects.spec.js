@@ -154,6 +154,9 @@ test("the picker adds an object at the view's centre, marked added, exported who
   await page.keyboard.press("ArrowUp");
   await expect(filter).toBeFocused();
   expect(await page.evaluate(() => window.__st.cam.x)).toBe(camX);
+  // the type of exactly the typed name leads, before longer names that hold it
+  await filter.fill("slig");
+  await expect(page.locator("#editBody .ep-typerow").first()).toHaveText(/^Slig /);
   await filter.fill("door");
   const doorTypes = await page.evaluate(() =>
     window.__edits.typeNames(window.__st.data).filter((n) => n.toLowerCase().includes("door")),

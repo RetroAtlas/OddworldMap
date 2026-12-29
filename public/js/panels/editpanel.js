@@ -46,6 +46,7 @@ import { ADDED_NOTE, REMOVED_NOTE, catOf, markerShown } from "../config.js";
 import { typeSummary } from "../model/typeinfo.js";
 import { toast } from "../ui/toast.js";
 import { scheduleDraw } from "../ui/redraw.js";
+import { rankFor } from "../ui/searchquery.js";
 
 const btn = $("editBtn"),
   panel = $("editPanel"),
@@ -522,8 +523,8 @@ function renderPicker(query) {
   const rows = () => {
     list.innerHTML = "";
     const q = filter.value.trim().toLowerCase();
-    for (const name of typeNames(state.data)) {
-      if (q && !name.toLowerCase().includes(q)) continue;
+    const names = typeNames(state.data).filter((name) => name.toLowerCase().includes(q));
+    for (const name of names.sort((a, b) => rankFor(a, [q]) - rankFor(b, [q]))) {
       const c = catOf({ name }),
         shown = markerShown({ name });
       const b = document.createElement("button");
