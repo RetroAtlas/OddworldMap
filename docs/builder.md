@@ -18,13 +18,13 @@ What a file holds field by field, how a table is found on a disc and what a buil
 - `sprites_{ao,ae}.json` and `cams/{ao,ae}/sprites/<family>.<name>.png`:
   generated **and committed** sprite sheets, one per family, and their animation table, written game-wide by a normal build off the discs:
   one copy of every animation the Objects-as-themselves toggle can ask for, named as in [tools/data/sprite_anims.json](../tools/data/sprite_anims.json) (`Slig_Idle`, `bg:6016` for a camera-resident background animation, `Mudokon_Chisel@BlindMud` for a palette variant and `AE_Rope@NECROPE` for a file one), with its hold count, loop flag, loop start and per frame the family whose sheet holds it, the rectangle, the engine's own frame offsets and the frame's bounding rectangle, the one the engine's collision tests read.
-  The sheets sit under `cams/` so the worker's cache-first rule stores them beside the cameras, but outside the cache stamp:
-  each family's sheet is named for the family and for its pixels and shape (`sheet_name`), all of a game's in its one `sprites/` directory, which the sidecar's `sheets` maps each family to, so a changed family reaches visitors under a new URL and leaves every other sheet and every stored camera in place.
+  - The sheets sit under `cams/` so the worker's cache-first rule stores them beside the cameras, but outside the cache stamp:
+    each family's sheet is named for the family and for its pixels and shape (`sheet_name`), all of a game's in its one `sprites/` directory, which the sidecar's `sheets` maps each family to, so a changed family reaches visitors under a new URL and leaves every other sheet and every stored camera in place.
   - `tools/data/sprite_anims.json` is **hand-curated**, like `annotations.json`: it names each animation's family and, per game, its file, resource id and ordinal in the chunk's table.
     The names are the relive beta's `AnimId` enumerators (`Zap_Sparks` the pinned master's, the beta filing that chunk as `ChantOrb_Particle_Small`).
-    An ordinal is read off the disc, whose code names an animation by how far into its chunk its table lies ([ps1-listing.md](ps1-listing.md#an-objects-routines)), or solved from the enumerator's PC byte offset (the table region's layout is the same sequence of header sizes on both platforms, so several records in one chunk pin the alignment), and is then checked by eye;
-    [tools/disc_anims.py](../tools/disc_anims.py) lists a chunk's ordinals, each with its table's offset, and the offset of every one filed stands in its discs' code, but for a camera's own animation, the one its chunk's header names.
-    A name the discs cannot answer fails the build rather than shipping a hole, and so does one that names no family.
+    - An ordinal is read off the disc, whose code names an animation by how far into its chunk its table lies ([ps1-listing.md](ps1-listing.md#an-objects-routines)), or solved from the enumerator's PC byte offset (the table region's layout is the same sequence of header sizes on both platforms, so several records in one chunk pin the alignment), and is then checked by eye;
+      [tools/disc_anims.py](../tools/disc_anims.py) lists a chunk's ordinals, each with its table's offset, and the offset of every one filed stands in its discs' code, but for a camera's own animation, the one its chunk's header names.
+    - A name the discs cannot answer fails the build rather than shipping a hole, and so does one that names no family.
   - [tools/sprite_sheets.py](../tools/sprite_sheets.py) cuts a game's sheets off its discs again, in seconds and into a folder thrown away after, and names each file that is not the committed one and each part of their table that differs, so it is run after a change to `sprite_anims.json` or to what cuts a sheet.
     [tools/disc_checks.py](../tools/disc_checks.py) runs it among the other checks ([ps1-code.md](ps1-code.md#every-check-over-the-discs)).
   - A family is a kind of creature or device with its palette and theme recolours (`Slig` with the Stockyards slig, `Door` with every level's doors), the story's three Glukkons each a kind of its own (`Aslik`, `Dripik`, `Phleg`).
@@ -96,10 +96,10 @@ What a file holds field by field, how a table is found on a disc and what a buil
 - `cam2rgba` is compiled automatically on first run;
   [`oxipng`](https://github.com/oxipng/oxipng) must be installed at exactly `OXIPNG_VERSION` ([tools/oddmap/image.py](../tools/oddmap/image.py)), which `ensure_oxipng` checks before a strip is decoded:
   `brew pin oxipng` keeps Homebrew's copy where it is, and `cargo install oxipng --version 10.2.1 --locked` installs the pinned release outright.
-  Every emitted PNG is losslessly recompressed with `-o 2 --strip safe --force`, and the bytes are oxipng's alone — the builder hands it plain RGBA8 and it chooses the colour type, the palette and the filters, the `--force` keeping a file it cannot shrink from staying the raw write, whose deflate stream is CPython's zlib's — so they move between its releases:
-  10.2.0's indexed-image work re-encoded 364 of the 1130 masks the 10.1.1 tree held, pixel-identical, and left every RGB cam alone.
-  A bump is the Prettier rule — move the constant and `--reencode-images` the tree in a commit of its own — and `test_image.py` re-emits the committed masks and a sample of the cams at the pin wherever an oxipng is on PATH (never in CI, which has none), so a tree and a pin that disagree fail the suite on the machine that would build;
-  an oxipng off the pin fails it outright rather than skipping, refused as the builder would refuse it.
+  - Every emitted PNG is losslessly recompressed with `-o 2 --strip safe --force`, and the bytes are oxipng's alone — the builder hands it plain RGBA8 and it chooses the colour type, the palette and the filters, the `--force` keeping a file it cannot shrink from staying the raw write, whose deflate stream is CPython's zlib's — so they move between its releases:
+    10.2.0's indexed-image work re-encoded 364 of the 1130 masks the 10.1.1 tree held, pixel-identical, and left every RGB cam alone.
+  - A bump is the Prettier rule — move the constant and `--reencode-images` the tree in a commit of its own — and `test_image.py` re-emits the committed masks and a sample of the cams at the pin wherever an oxipng is on PATH (never in CI, which has none), so a tree and a pin that disagree fail the suite on the machine that would build;
+    an oxipng off the pin fails it outright rather than skipping, refused as the builder would refuse it.
 - The pipeline is byte-deterministic.
   To verify builder changes, build into a scratch dir with `--out` and `cmp` the data file (and spot-check PNGs) against the committed outputs.
 - `--levels X,Y` subset builds merge into the existing data file — they do not clobber other levels.
@@ -115,9 +115,9 @@ What a file holds field by field, how a table is found on a disc and what a buil
 - `tools/data/releases.json` is **hand-curated** and describes every retail release of the two games beside the base the map is built from (Oddysee's third US pressing, Redump's Rev 2, and Exoddus's US release):
   per game its `base` and its `releases`, each release under its code, the two letters of the country its Redump entry is tagged with (`eu` for the English European edition, `jp`), a US pressing other than the base taking `us` and its revision (`us-r0`, `us-r1`).
   Each names its discs by Redump entry, byte size and SHA-1, its executable, title and language, the code page its messages read through (`cp437`, or `own` where a hand-curated table names the characters of the release's own glyphs), whether the site carries it (a release it carries also has the note its switch shows) and any verdicts on cameras.
-  Each game lists its releases in the order the switch offers them after the base, the same in both:
-  any other US pressings newest first, then Europe and Japan, then the European editions by country name.
-  `releases.py`'s `check_table` holds the shape, and `test_releases.py` runs it over the committed file and holds the order.
+  - Each game lists its releases in the order the switch offers them after the base, the same in both:
+    any other US pressings newest first, then Europe and Japan, then the European editions by country name.
+  - `releases.py`'s `check_table` holds the shape, and `test_releases.py` runs it over the committed file and holds the order.
   - A release's images are known by their SHA-1s, never by their names:
     `release_images` takes them from `--disc`, from `$ODDWORLD_DISC_<GAME>_<CODE>` (`$ODDWORLD_DISC_AO_US_R0`) or by searching a directory for files of a listed size whose SHA-1 matches, and refuses an image that is no disc of the release.
 - What a release's executable says beyond its code is read by its shape in [tools/oddmap/exe.py](../tools/oddmap/exe.py), since every release links differently.

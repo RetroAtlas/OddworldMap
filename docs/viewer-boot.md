@@ -24,7 +24,7 @@ and the boolean-settings funnel.
     And the listeners by which a visit's first click or key makes the page's audio context ([js/ui/audio.js](../public/js/ui/audio.js)'s `armAudio`, which it calls) stand in the window's capture phase ahead of every dialog's key trap, the first of which `initInteraction` wires:
     a trap stops a key for every listener behind it, so one wired later would never hear a key pressed in an open dialog.
     No browser lets a page sound before a click or a key, and a kept `sound` setting is silent until the visit's first ([docs/viewer-sound.md](viewer-sound.md)).
-    `initPreview`, `initSoundList` and `initSoundLibrary` hear no event another init's listeners must hear first, so their places decide nothing:
+  - `initPreview`, `initSoundList` and `initSoundLibrary` hear no event another init's listeners must hear first, so their places decide nothing:
     the library's rebuild for a game landing and a card's are never both of an open dialog, two dialogs never being open together, and its key trap stands behind `armAudio`'s listeners as every trap does.
   - `initWhatsNew` is async and the boot does not wait on it: the button comes up once the feed is read.
   - What a module does as it is imported is look things up, none of which changes the page and all of which the module script standing at the end of `<body>` makes safe:
@@ -82,10 +82,10 @@ and the boolean-settings funnel.
   - A game's sound loads with the `sound` setting and never without it ([js/chrome/sound.js](../public/js/chrome/sound.js)), but for what lists its sounds:
     a type card's open Sounds and an open fold of the library ask for the game's index and the files of the banks they voice their sounds in, a search row of a sound for the index alone, to name its press, and a press for its bank's file and the bodies it plays, through the same caches, whatever the setting says ([docs/viewer-sound.md](viewer-sound.md));
     and with "Keep the map on this device" on, the offline rows ask for both games' indexes as a visit's first view stands, to count what the device keeps, whether Settings is opened or not.
-    With the setting on, a path's selection and the setting's own switch each ask for the index of the game in hand (`loadSounds`, one fetch a game, an index of another format, that says it is another game's or is of another shape refused), once it is in for the file of the path's bank (`loadBank`, one fetch a file, refused likewise and where it is another bank's) and once that is in for the sample bodies the bank plays of what the path's records state (`loadBytes`), each once in a visit;
-    an embed, a release and a browser with no Web Audio ask for none, though in an embed a card does.
-    A file that fails is kept as failed, and the path silent under the line of the setting's row, until the setting is switched on again or the connection comes back:
-    `data.js` forgets a failed fetch, and the asker keeps it, as the sprite sidecar's does.
+    - With the setting on, a path's selection and the setting's own switch each ask for the index of the game in hand (`loadSounds`, one fetch a game, an index of another format, that says it is another game's or is of another shape refused), once it is in for the file of the path's bank (`loadBank`, one fetch a file, refused likewise and where it is another bank's) and once that is in for the sample bodies the bank plays of what the path's records state (`loadBytes`), each once in a visit;
+      an embed, a release and a browser with no Web Audio ask for none, though in an embed a card does.
+    - A file that fails is kept as failed, and the path silent under the line of the setting's row, until the setting is switched on again or the connection comes back:
+      `data.js` forgets a failed fetch, and the asker keeps it, as the sprite sidecar's does.
   - A release is a dataset of its own (`loadRelease`, one per game and release):
     its overlay stood up by [js/data/release.js](../public/js/data/release.js) over the base **as it shipped** (`pristineLevels`, so the visitor's base edits never leak into it) through the sandbox's own pieces, an object keyed by its base origin, its `extra` derived again and an addition built from the game's type table and placed after the object its `after` names.
     It shares every level and path the overlay leaves alone by identity and never writes into the base, so the base dataset the game loaded is the one a switch back finds.

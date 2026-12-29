@@ -9,11 +9,11 @@ It stands on the readers of compiled code [ps1-code.md](ps1-code.md#reading-comp
 
 - A routine runs from past the return ahead of it, or from where a path's table or a call that lands on the opening of a frame says one begins, to its first return.
   The opening of a frame is no sign of that by itself: a fifth of either game's routines open none, and about a tenth open theirs some instructions in.
-  So the cut can be wrong, and `--range` lists what it is asked for whatever the cut:
-  the library's stubs that jump to the BIOS hold no return, and neither does code that ends on a `break`, as the program's start does and the trap a table names for a function its class leaves out, so each lists as one with whatever follows it;
-  data amid an executable's code, as Oddysee's tables of factories, lists as one with the routine past it;
-  two routines of the library's a game, written by hand, branch past a return of their own and list as two each;
-  and a unit's first routine has no return ahead of it, so where nothing says where it begins it lists with the data the unit opens on, and its shape is of that data too, as in a quarter of Oddysee's units and over half of Exoddus's, though where it is longer than two words `--shape` tells it there by those another unit has of it.
+  - So the cut can be wrong, and `--range` lists what it is asked for whatever the cut:
+    the library's stubs that jump to the BIOS hold no return, and neither does code that ends on a `break`, as the program's start does and the trap a table names for a function its class leaves out, so each lists as one with whatever follows it;
+    data amid an executable's code, as Oddysee's tables of factories, lists as one with the routine past it;
+    two routines of the library's a game, written by hand, branch past a return of their own and list as two each;
+    and a unit's first routine has no return ahead of it, so where nothing says where it begins it lists with the data the unit opens on, and its shape is of that data too, as in a quarter of Oddysee's units and over half of Exoddus's, though where it is longer than two words `--shape` tells it there by those another unit has of it.
 - Data lists as instructions that mean nothing, and no line marks it:
   a unit opens on the tables and the text of its code and may end on more, an executable holds some amid its code, and a pattern finds in them whatever reads as what it asks for.
   A place found `in no routine` lies past its unit's last return, where all is data.

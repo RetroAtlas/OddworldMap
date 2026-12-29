@@ -31,28 +31,28 @@ How the finder, the census and its holding to the decomp are built is their docs
   A routine a table of virtual functions names is the object's by its slot, of which the first five go by what the decomp has every object open on, the destructor, the update, the render, the screen change and the stopping of its audio, and a later one by its number;
   a routine that stores the table into the object it is handed, and is neither the destructor nor called by it, is the object's constructor;
   and any other routine belongs to the objects whose routines lead to it by the fewest steps, `NEAR` at the most, a step being a call, the building of the routine's address, or the naming of the part of a table of an object's own routines that the routine lies in.
-  So the loops of the next screens are the Slig's alone:
-  the one routine of the executable that plays them, the Slogs', the Paramites', the meat saws' and the Fleeches' among them, is led to from the Slig's constructor within the steps, and the routine that starts the sounds of the next screens' records, which leads to it too, from no object's table.
-  And Oddysee's music controller is built by no record and its maker stores no type the census reads, so its table goes by no name:
-  of its sequence rows, those the pause menu's update reaches too stand under the pause menu, and the rest under none, where Exoddus's goes by the decomp's word for its type.
+  - So the loops of the next screens are the Slig's alone:
+    the one routine of the executable that plays them, the Slogs', the Paramites', the meat saws' and the Fleeches' among them, is led to from the Slig's constructor within the steps, and the routine that starts the sounds of the next screens' records, which leads to it too, from no object's table.
+  - And Oddysee's music controller is built by no record and its maker stores no type the census reads, so its table goes by no name:
+    of its sequence rows, those the pause menu's update reaches too stand under the pause menu, and the rest under none, where Exoddus's goes by the decomp's word for its type.
 - `python3 tools/sound_calls.py --game AO`, or `AE`, takes the discs from the builder's variables or from `--disc` and writes the game's table under `tools/data`, or under `--out`;
   `--where` prints instead every place the calls of an object, an effect or a sequence lie at, by unit and address, for whoever goes on to read one, and `--table CALL FIRST LAST` the bytes the table a call reads its word out of holds between two indexes in each unit linking the call, as an Exoddus Slig's words at motions 20 to 31, alike in all 33 overlays that link its speech, or for a word its callers read through a pointer their object keeps the values the word's load reads at the places of the table the pointer points into, as the Mudokon's 136 answers, alike in all 35 overlays that link its sound routine.
   A run is a function of the discs and of the decomp's cached names, and a second writes the same bytes; Oddysee's takes about a minute and Exoddus's about three.
-  On the base discs the finder puts the routines at:
+- On the base discs the finder puts the routines at:
   - Oddysee:
     plain 0x8003897c, at a pitch 0x80038ae0, at two sides 0x80038a28, by the camera 0x80038b90, the players 0x8004b4e0 and 0x8004b880, the note 0x8004b6d4, the players of a sequence 0x8004bcac and 0x8004bf84, its stop 0x8004c4c0 and its change of volumes 0x8004c2fc, the key-on nothing calls 0x8004b21c, the roll 0x80068568, the cursor 0x8008ea90 and the dice 0x80015df8.
   - Exoddus:
     plain 0x80045940, at two sides 0x800459dc, at a pitch 0x80045a7c, by the camera 0x80045b1c, the players 0x800595b4 and 0x80059960, the note 0x800597b4, the players of a sequence 0x80059d84 and 0x8005a048, its stop 0x8005a548 and its change of volumes 0x8005a3a0, the roll 0x8004f354, the cursor 0x80087578 and the dice 0x80014e64.
 - What the census does not read, by what it is:
-  when a call is made, which no row holds, the test about it, its owner and its cadence being a routine's own to run;
-  an argument that is computed, as a side of the Slog's player inside its routine in Oddysee, whose ways hand more values than the pass keeps;
-  which of the several values an argument is one of goes with which of another's where a way to the call hands one of them otherwise than as a number of its routine's own, reaches one only back through a block it passed or the ways are past `WAYS` walks;
-  what a field holds at the call, which a row gives only as its object is made;
-  the rows a class's routine plays for the word it is handed, which its own code says and the census runs none of;
-  the order of the dice a routine takes beneath a call on the way, whose row has none, and the pitch the player of an earlier call on the way rolls, which that call's row says and the later row's dice leave out;
-  a number a routine compares its own argument with and replaces it for on that branch, which the census follows to the callers that hand the argument all the same, so that a Greeter's call of the Slig's speech hands 232, the 1000 its callers ask for cut to a byte, which the routine replaces with a word of the frame counter's;
-  a routine reached through a pointer, which is no step, so that an object's own routines beyond its tables' are its by the calls that lead to them alone;
-  and the names, which stand as far as the decomp's do.
+  - when a call is made, which no row holds, the test about it, its owner and its cadence being a routine's own to run;
+  - an argument that is computed, as a side of the Slog's player inside its routine in Oddysee, whose ways hand more values than the pass keeps;
+  - which of the several values an argument is one of goes with which of another's where a way to the call hands one of them otherwise than as a number of its routine's own, reaches one only back through a block it passed or the ways are past `WAYS` walks;
+  - what a field holds at the call, which a row gives only as its object is made;
+  - the rows a class's routine plays for the word it is handed, which its own code says and the census runs none of;
+  - the order of the dice a routine takes beneath a call on the way, whose row has none, and the pitch the player of an earlier call on the way rolls, which that call's row says and the later row's dice leave out;
+  - a number a routine compares its own argument with and replaces it for on that branch, which the census follows to the callers that hand the argument all the same, so that a Greeter's call of the Slig's speech hands 232, the 1000 its callers ask for cut to a byte, which the routine replaces with a word of the frame counter's;
+  - a routine reached through a pointer, which is no step, so that an object's own routines beyond its tables' are its by the calls that lead to them alone;
+  - and the names, which stand as far as the decomp's do.
 - What it does not read:
   the game's test that a sequence still plays, its stop of every sequence, its pause and replay of one and the three other routines that load the table's word;
   an overlay no path's record names, which on the base discs are Oddysee's `C1.OVL` and `D6.OVL` and Exoddus's `TL.OVL`;

@@ -69,17 +69,17 @@ A note about an area goes in that area's file, and a new file gets an entry here
   Regenerate with the builder from disc images; never hand-edit.
   So are the releases the site carries beside the base, each an overlay `release_{ao,ae}_<code>.json` with its art under `cams/{ao,ae}/<code>/`, written by `build_map.py --release` off the release's discs over the committed base and listed in `releases.json`, which every build writes from the release table, so a rebuild of the base that moves what an overlay answers to means building the release again ([docs/builder.md](docs/builder.md#releases)).
 - The rest of what is generated is committed too and never hand-edited, each file rewritten by its own step:
-  `field_types_*`, `enum_labels_*` and `relive_export_*` by every build and by `build_map.py --emit-field-data`, which needs no disc and reads the committed `tools/data` caches;
-  `messages_*` and `tools/data/lines_*` off the discs, by a normal build;
-  `sounds_{ao,ae}.json` with the banks' files, the sample bodies they name and the sequences it names under `sounds/{ao,ae}/` off the discs too, by `build_map.py --emit-sound` and by no build, so a rebuild of the map that moves what makes a sound, or a change to what the catalogue asks for or to what a brain or a cycle states, means emitting the sound again;
-  `tools/data/stated_{ao,ae}.json`, the sounds each game's brains and cycles state, by `node tools/stated.js`, which needs no disc, due in the same commit as a change to a statement because a test byte-compares them;
-  `tools/data/walkers_{ao,ae}.json`, the patrolling walkers that stop covering ground and those that turn about where they stand, by `node tools/walkers.js`, which needs no disc, due in the same commit as anything that moves one because a test byte-compares them;
-  `tools/data/sound_calls_*` off the discs as well, by `tools/sound_calls.py` alone;
-  `tools/data/disc_checks.json`, what each disc check made of each set of discs, by `tools/disc_checks.py --record` alone;
-  `tests/fixtures/*-runs.json`, the models' runs a port is held to, each by the `--fixture` of the `tools/*_trace.py` its failing test names, which needs no disc, due in the same commit as a change to its model or to what of the site's data it runs over, because a test byte-compares it;
-  the `tools/data/{pathdata,objects,enums,relive,effects,pccalls}_*` caches from the pinned decomp checkout, and only once deleted;
-  `levels/**` and `sitemap.xml` by `node tools/levelpages.js`, due in the same commit as any rebuild or `annotations.json` edit because a test byte-compares them.
-  [docs/decomp.md](docs/decomp.md), [docs/builder.md](docs/builder.md) and [docs/relive.md](docs/relive.md) hold the detail.
+  - `field_types_*`, `enum_labels_*` and `relive_export_*` by every build and by `build_map.py --emit-field-data`, which needs no disc and reads the committed `tools/data` caches;
+  - `messages_*` and `tools/data/lines_*` off the discs, by a normal build;
+  - `sounds_{ao,ae}.json` with the banks' files, the sample bodies they name and the sequences it names under `sounds/{ao,ae}/` off the discs too, by `build_map.py --emit-sound` and by no build, so a rebuild of the map that moves what makes a sound, or a change to what the catalogue asks for or to what a brain or a cycle states, means emitting the sound again;
+  - `tools/data/stated_{ao,ae}.json`, the sounds each game's brains and cycles state, by `node tools/stated.js`, which needs no disc, due in the same commit as a change to a statement because a test byte-compares them;
+  - `tools/data/walkers_{ao,ae}.json`, the patrolling walkers that stop covering ground and those that turn about where they stand, by `node tools/walkers.js`, which needs no disc, due in the same commit as anything that moves one because a test byte-compares them;
+  - `tools/data/sound_calls_*` off the discs as well, by `tools/sound_calls.py` alone;
+  - `tools/data/disc_checks.json`, what each disc check made of each set of discs, by `tools/disc_checks.py --record` alone;
+  - `tests/fixtures/*-runs.json`, the models' runs a port is held to, each by the `--fixture` of the `tools/*_trace.py` its failing test names, which needs no disc, due in the same commit as a change to its model or to what of the site's data it runs over, because a test byte-compares it;
+  - the `tools/data/{pathdata,objects,enums,relive,effects,pccalls}_*` caches from the pinned decomp checkout, and only once deleted;
+  - `levels/**` and `sitemap.xml` by `node tools/levelpages.js`, due in the same commit as any rebuild or `annotations.json` edit because a test byte-compares them.
+  - [docs/decomp.md](docs/decomp.md), [docs/builder.md](docs/builder.md) and [docs/relive.md](docs/relive.md) hold the detail.
 - `backlog/`: **hand-curated** (like `annotations.json` and `glossary_fields.json` — nothing generates it), holding plans, review findings and their outcomes in stable `item-NNN-slug.md` files.
   - Read [backlog/README.md](backlog/README.md) before filing or changing one:
     an existing id and path never change, its status and index bullet move together, and that README owns the body, provenance and reference rules rather than duplicating them here.

@@ -33,9 +33,9 @@ What the `relive_export_*` sidecar carries and when the page fetches it are said
     `canonical` is the shared byte form (keys sorted, no whitespace), exact because no value in a document is a float or non-ASCII.
 - `python3 tools/relive_verify.py` — the exporter's oracle:
   exports every path and runs each document through relive_api's **own** JSON reader (`tools/relive_check`, a shim CMake project over the checkout's `Source/Tools/relive_api` directory alone, which is self-contained and SDL-free unlike the decomp's root project), failing on any exception or silently remapped enum label.
-  Needs cmake and the checkout at the pin (`pinned_checkout` refuses any other, and the five submodules the shim compiles against have to sit at their recorded commits);
-  every run re-drives the build into `~/.cache/oddworldmap/relive_check` — a no-op when nothing changed, and a build dir stamped with another revision, or configured from another checkout of this repo, is wiped first, so neither a re-pin nor a second checkout is judged by the old binary — and outside the repo on purpose, since a binary written into a synced working tree can lose its code signature under it and the kernel kills it on launch.
-  Each document is checked in a subprocess of its own, because relive aborts the whole process on a missing numeric property.
-  The shim points easylogging at nothing but stdout on the way in:
-  `ELPP_NO_DEFAULT_LOG_FILE` leaves the logger with file output on and no file to write to, so relive's first warning would dereference a null stream, and its diagnostics are the only thing that names the record behind a `WrongTLVLengthException`.
-  CI clones the pin but never builds the harness (no cmake step, no submodules), so the unittest suite stays the CI gate.
+  - Needs cmake and the checkout at the pin (`pinned_checkout` refuses any other, and the five submodules the shim compiles against have to sit at their recorded commits);
+    every run re-drives the build into `~/.cache/oddworldmap/relive_check` — a no-op when nothing changed, and a build dir stamped with another revision, or configured from another checkout of this repo, is wiped first, so neither a re-pin nor a second checkout is judged by the old binary — and outside the repo on purpose, since a binary written into a synced working tree can lose its code signature under it and the kernel kills it on launch.
+  - Each document is checked in a subprocess of its own, because relive aborts the whole process on a missing numeric property.
+  - The shim points easylogging at nothing but stdout on the way in:
+    `ELPP_NO_DEFAULT_LOG_FILE` leaves the logger with file output on and no file to write to, so relive's first warning would dereference a null stream, and its diagnostics are the only thing that names the record behind a `WrongTLVLengthException`.
+  - CI clones the pin but never builds the harness (no cmake step, no submodules), so the unittest suite stays the CI gate.

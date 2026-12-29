@@ -49,7 +49,7 @@ Each subject has a file of its own, listed below, which opens on what it holds.
 - A table of virtual functions is two words of nothing and then pairs of a small word and a routine's address (`objects.slots`), and the routine that stores one into an object, at the place every object keeps its table, makes that object and stores its type at its start (`objects.makers`);
   the place is the offset most such stores are made at, 12 in Oddysee and 28 in Exoddus.
   A factory makes an object where it is the object's maker, where it calls the object's constructor, the maker that stores the table into the object it is handed, and where it calls another factory of its path's table that makes one.
-  A table goes (`Linked.names`) by the records whose factory makes its object, by the decomp's names for the types of record, or else by the decomp's word for the type its maker stores ([decomp.md](decomp.md)'s cache of enum labels), a type of none naming nothing;
+- A table goes (`Linked.names`) by the records whose factory makes its object, by the decomp's names for the types of record, or else by the decomp's word for the type its maker stores ([decomp.md](decomp.md)'s cache of enum labels), a type of none naming nothing;
   where a factory makes objects of several types, its record goes by the type of the one whose constructor it calls last, and each other by its type's word.
   `AbeStart`'s factory is the one in either game: it makes the pause menu where there is none and then Abe, so the pause menu goes by `pause menu` and Abe by `AbeStart`.
 - The names are the decomp's, for a type of record and for a type of object, and stand as far as the decomp's order is the console's.

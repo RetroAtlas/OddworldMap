@@ -20,9 +20,9 @@ the viewer lays the games' camera screens out edge to edge on their real world g
 - **The objects heard**:
   behind a setting that is off until asked for, the live map sounds as the game does, from the screen in the middle of the view and quieter as the view zooms out, each sound at the pitch and the level the PlayStation gives it, from the disc's own samples and through its level's reverb:
   what an object sounds by itself, with nobody playing, on the frames the game makes it on, from the ticks of the UXBs and the Mines to the Sligs' steps and the sleepers' snores, each marked on its object's card, and [docs/viewer.md](docs/viewer.md) names where the map parts from the game on purpose.
-  An object's encyclopedia card plays the sounds it makes on a press, the setting on or off, each as the level in view records it, in both games:
-  their doors, levers, lifts, wells and sacks, Abe, the Mudokons in their own voices and every creature among them, and the sequenced sounds, their chants, whistles, tunes and explosions;
-  and Settings lists every sound the cards play, a game at a time, each playing as its card does.
+  - An object's encyclopedia card plays the sounds it makes on a press, the setting on or off, each as the level in view records it, in both games:
+    their doors, levers, lifts, wells and sacks, Abe, the Mudokons in their own voices and every creature among them, and the sequenced sounds, their chants, whistles, tunes and explosions;
+    and Settings lists every sound the cards play, a game at a time, each playing as its card does.
 - **Decoded fields in plain English**:
   hover an object for what it is and what the game stores about it, translated into words and units;
   in the screen list a definition sits behind every field name and an encyclopedia card behind every type, and a sign reads out what it actually scrolls.
@@ -55,6 +55,7 @@ its camera table, its collision lines and a run of TLV object records, each a sm
 a camera is a set of MDEC-compressed strips, decoded and assembled into the 368×240 screen the player sees;
 and the sprites the objects wear and the message tables the signs scroll are read off the discs as well.
 So is the sound: each level loads a bank of sampled tones, and a sound effect is a row of a table in the executable, a note of whichever bank is loaded.
+
 The record layouts, the level and path tables, the object types and their fields come from the [alive_reversing](https://github.com/AliveTeam/alive_reversing) decompilation, read from one pinned checkout.
 The games address their cameras on a grid coarser than the screen, the rest of each cell being slack they never render, which the map folds away.
 The discs name few of their paths, so most names on the map are curated, from the games' own signage and the walkthroughs credited below.

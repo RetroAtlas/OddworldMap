@@ -14,7 +14,7 @@ The order a level's paths are listed in, the screen a path is entered on, how a 
     Deliberately not `computeEntryPaths`' set, which carries a later level's door back in (`R2 P11` is the Board Room's) and an `AbeStart` sitting deep inside a level (Bonewerkz' is in Annex 8);
     both games' elections agree with the decomp's own level-select tables, `sLevelList_4D0300` and `gPerLvlData_561700`.
     The destination rules it asks read the dataset's own geometry, never `LAYOUT` ([docs/viewer-geometry.md](viewer-geometry.md#the-gaps-toggle-and-the-cell-grid)), so the gaps toggle can never reorder a button.
-    The walks of the level graph (`levelOrder`, `worldGraph`, `computeConnections`) go through `wayThrough`, never `destOf` and `destTrusted` directly;
+  - The walks of the level graph (`levelOrder`, `worldGraph`, `computeConnections`) go through `wayThrough`, never `destOf` and `destTrusted` directly;
     `computeEntryPaths` reads the `to_*` and `alt_*` words itself and asks `destTrusted` alone, so no view reaches it.
     Nothing fails when a new reader skips the guard, and [docs/format-gotchas.md](format-gotchas.md) holds what it keeps out.
 
@@ -90,10 +90,10 @@ The order a level's paths are listed in, the screen a path is entered on, how a 
   - A view still as its path opened it is linked by the path alone:
     `viewHash` hands `formatHash` the view this canvas opens the standing path on (`openingCam`) beside the camera's, and where the two lie within a link's rounding of each other and nothing would follow (no object, route, graph or release, a tail having nowhere to stand but after a view), the view goes unsaid.
     The address bar takes a selection's hash within a tick, so with the view always written, the link copied off a desktop at rest carried its fit to a phone, which opened at 0.22 with the entry screen out of view, and a remembered location carried one window's opening view to the next.
-    The measure is what a link's rounding can move a view by, half a world unit and half a hundredth of zoom, since a view that came back through a link, as a look at the world graph or a release tried and left brings it, is the opening view to that precision and no finer;
-    the two are compared as views and not as the text a link would write of them, which jumps by the slack between two screens at every screen edge, where a whole path's fit is centred on each axis it is an even number of screens across.
-    A resize keeps the view's middle, which leaves it unmoved only where that is what the new box opens the path on, and no hash is written for a resize, so until the view next moves the address bar can hold the path alone where the chain button, asking afresh, copies a view.
-    An embed's link out says its view regardless (`viewHash(true)`), the full site's window not being the frame's.
+    - The measure is what a link's rounding can move a view by, half a world unit and half a hundredth of zoom, since a view that came back through a link, as a look at the world graph or a release tried and left brings it, is the opening view to that precision and no finer;
+      the two are compared as views and not as the text a link would write of them, which jumps by the slack between two screens at every screen edge, where a whole path's fit is centred on each axis it is an even number of screens across.
+    - A resize keeps the view's middle, which leaves it unmoved only where that is what the new box opens the path on, and no hash is written for a resize, so until the view next moves the address bar can hold the path alone where the chain button, asking afresh, copies a view.
+    - An embed's link out says its view regardless (`viewHash(true)`), the full site's window not being the frame's.
   - There is no version marker and no fallback: a viewer meeting numbers it cannot read drops the view and opens the path as any path opens.
     Shared links are live, so treat the shape as fixed and add to it rather than redefining what a token means.
   - `scheduleHash`'s push-ness is sticky until the write fires (a follow's history entry must survive the silent writes riding its heels), and the seam calls `flushHash()` first, so the entry left behind holds the route as plotted — both were found by watching the back button lose the follow.
@@ -102,11 +102,11 @@ The order a level's paths are listed in, the screen a path is entered on, how a 
 
 - `#graphView` ([js/panels/graphview.js](../public/js/panels/graphview.js), aggregated and laid out by [js/data/worldgraph.js](../public/js/data/worldgraph.js)) is the whole game as one diagram in place of the map:
   a column per level in `data.levels` order, its paths stacked in `levelOrder`'s, and an edge for every transition the map already believes between two of them.
-  A mode is not a float, so it takes **no stacking tier** — a positioned sibling after `#cv` covers the canvas, and every tier above it (the toasts, the drawer, the map chrome, the dialogs) keeps standing over it untouched.
-  What that leaves is the map's own furniture.
-  The floats close themselves — each answers `graph-changed` the way it answers a path change, because a panel merely hidden under the mode still answers Escape and comes back describing a view nobody is looking at — so `body.graph` is left with the surfaces that repaint themselves back into sight (`#minimap` unhides from inside `draw()`) and the sidebar buttons that act on the map:
-  one saves the covered canvas, one paints its own image of a map nobody is looking at, and one would put a float the mode has just dismissed straight back over it.
-  The Display toggles stay, since a checkbox records its own new state; that is the same line the swallowed keys are drawn on.
+  - A mode is not a float, so it takes **no stacking tier** — a positioned sibling after `#cv` covers the canvas, and every tier above it (the toasts, the drawer, the map chrome, the dialogs) keeps standing over it untouched.
+    What that leaves is the map's own furniture.
+  - The floats close themselves — each answers `graph-changed` the way it answers a path change, because a panel merely hidden under the mode still answers Escape and comes back describing a view nobody is looking at — so `body.graph` is left with the surfaces that repaint themselves back into sight (`#minimap` unhides from inside `draw()`) and the sidebar buttons that act on the map:
+    one saves the covered canvas, one paints its own image of a map nobody is looking at, and one would put a float the mode has just dismissed straight back over it.
+    The Display toggles stay, since a checkbox records its own new state; that is the same line the swallowed keys are drawn on.
   - The canvas is covered, never unlaid-out:
     `openView`, `centerOn` and `navigateToDest` each re-`requestAnimationFrame` while `cv.clientWidth` is 0, so a `display: none` would spin a frame loop for as long as the mode is up and hold a node's own jump until it closed.
   - Rows are the play-order walk whatever the "Paths in play order" setting says, because the walk is what makes the diagram legible.
@@ -143,12 +143,12 @@ The order a level's paths are listed in, the screen a path is entered on, how a 
   - `map-data.test.js`'s pinned cross-level follows are the aggregation's oracle: the graph's own crossings expand back to exactly those strings, and a mismatch is the graph's bug.
   - [js/data/graphsvg.js](../public/js/data/graphsvg.js) is the diagram's second renderer, and the export is what it exists for:
     bare-Node importable, it serializes the same `worldGraph` + `graphLayout` into one self-contained SVG — presentation attributes only, the `:root` palette resolved by hand and pinned against the stylesheet by test (`tests/unit/graphsvg.test.js`), since a standalone file cannot ask for `var()`.
-    It owns the edge markup (`marker`/`wirePath`), which graphview imports, so the one-way head rule exists once;
-    a reverse-only route is emitted backwards under a plain `orient="auto"` head, SVG2's `auto-start-reverse` being a feature librsvg gained only in 2.51.3 and older wiki thumbnailers still lack.
-    [js/chrome/export.js](../public/js/chrome/export.js) owns the bar's two save buttons:
+    - It owns the edge markup (`marker`/`wirePath`), which graphview imports, so the one-way head rule exists once;
+      a reverse-only route is emitted backwards under a plain `orient="auto"` head, SVG2's `auto-start-reverse` being a feature librsvg gained only in 2.51.3 and older wiki thumbnailers still lack.
+  - [js/chrome/export.js](../public/js/chrome/export.js) owns the bar's two save buttons:
     the SVG is the string in a file, the PNG the same string rasterized through `sizedCanvas` at 2x falling to 1x with a toast — the scale goes into the SVG's root over a constant viewBox, so an engine that rasterizes at intrinsic size is still crisp.
-    On narrow the save pair hides beside the legend:
-    the title is the bar's one caption, and two wrapped labels were what crushed it — check the bar at 320 and 360 alongside the place chip's own narrow widths.
-    The `-demos` filename marker is read off the built nodes, never the setting, so Oddysee never wears it and a session-revealed demo copy marks the file that really differs — `-edited` follows it the same way, off `pathEdited` over the nodes;
-    the standing-here outline and everything hover-produced stay out — the map export's `transients` rule ([docs/viewer-geometry.md](viewer-geometry.md#the-one-painter-and-the-whole-path-export)) — so two exports of one game are byte-identical.
+    - On narrow the save pair hides beside the legend:
+      the title is the bar's one caption, and two wrapped labels were what crushed it — check the bar at 320 and 360 alongside the place chip's own narrow widths.
+    - The `-demos` filename marker is read off the built nodes, never the setting, so Oddysee never wears it and a session-revealed demo copy marks the file that really differs — `-edited` follows it the same way, off `pathEdited` over the nodes;
+      the standing-here outline and everything hover-produced stay out — the map export's `transients` rule ([docs/viewer-geometry.md](viewer-geometry.md#the-one-painter-and-the-whole-path-export)) — so two exports of one game are byte-identical.
   - Deliberately not `.chrome`: an embed on a wiki page is exactly where "how does this place connect to the rest" gets asked.

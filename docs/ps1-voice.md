@@ -36,16 +36,16 @@ How the model, the finder and the check are built is their docstrings' to say:
   One row alone of Oddysee's reaches them at its own pitch, the first of the table, at a place that holds none, and no row of Exoddus's does.
   And two banks are open in every run, so the number a third is opened under is the model's alone.
 - What it does not hold:
-  that the game calls for an effect or stops one at all, when, how loud, at what pitch and of which voices, which is each object's own;
-  that a sequence's record holds the channel's volume and the two volumes a note's key-on reads there, which the sequencer's check holds of the record and this one lays by hand, and a note of a sequence in a slot past the library's sixteen, which the model refuses;
-  in Exoddus a key-on of the game's own under the players' guard, which nothing on its discs calls by name;
-  the call by the camera for any screen but the camera's own, which a card's press never makes;
-  that a row's block is an entry of its level's list and the level's bank the one its record names, which is the loader's, the list being laid here as it leaves one;
-  the address the SPU's memory gives a bank's first body;
-  when a blank falls, a call being whole here where a console's blank can fall between a key-on and its change of pitch, the players raising a guard word about the key-on alone;
-  the key-off by place's answer of -1 while a word the library raises about its work stands at one, which the key-off raises and clears itself and three routines the model does not stand for store besides, so that it stands at none at every call here;
-  the level a voice's envelope stands at, which the SPU reports and the tool makes up;
-  who sets the words, each set here by hand:
-  the mono word is set and cleared by two routines of the game that the menu's overlay alone calls, `S1.OVL` in Oddysee and `ST.OVL` in Exoddus, the damper is 2 while a sequence holds its damper pedal down, the hold on silent voices the voices' set-up clears and nothing else in an executable or its disc's overlays stores by name, 29 of them on Oddysee's disc and 115 and 158 on Exoddus's two, and the word for a varied pitch and Exoddus's mask of reserved voices an executable holds at one and at none and neither it nor any of the overlays stores by name;
-  the rest of a voice's record, where the library keeps the pitch the voice was keyed at, the number its tone names a body by and the half between its age and its level, both of which a key-off of a voice clears, and its program's block;
-  and what the SPU makes of any word it is handed.
+  - that the game calls for an effect or stops one at all, when, how loud, at what pitch and of which voices, which is each object's own;
+  - that a sequence's record holds the channel's volume and the two volumes a note's key-on reads there, which the sequencer's check holds of the record and this one lays by hand, and a note of a sequence in a slot past the library's sixteen, which the model refuses;
+  - in Exoddus a key-on of the game's own under the players' guard, which nothing on its discs calls by name;
+  - the call by the camera for any screen but the camera's own, which a card's press never makes;
+  - that a row's block is an entry of its level's list and the level's bank the one its record names, which is the loader's, the list being laid here as it leaves one;
+  - the address the SPU's memory gives a bank's first body;
+  - when a blank falls, a call being whole here where a console's blank can fall between a key-on and its change of pitch, the players raising a guard word about the key-on alone;
+  - the key-off by place's answer of -1 while a word the library raises about its work stands at one, which the key-off raises and clears itself and three routines the model does not stand for store besides, so that it stands at none at every call here;
+  - the level a voice's envelope stands at, which the SPU reports and the tool makes up;
+  - who sets the words, each set here by hand:
+    the mono word is set and cleared by two routines of the game that the menu's overlay alone calls, `S1.OVL` in Oddysee and `ST.OVL` in Exoddus, the damper is 2 while a sequence holds its damper pedal down, the hold on silent voices the voices' set-up clears and nothing else in an executable or its disc's overlays stores by name, 29 of them on Oddysee's disc and 115 and 158 on Exoddus's two, and the word for a varied pitch and Exoddus's mask of reserved voices an executable holds at one and at none and neither it nor any of the overlays stores by name;
+  - the rest of a voice's record, where the library keeps the pitch the voice was keyed at, the number its tone names a body by and the half between its age and its level, both of which a key-off of a voice clears, and its program's block;
+  - and what the SPU makes of any word it is handed.

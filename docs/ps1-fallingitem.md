@@ -12,7 +12,7 @@ How the models, the check and the trace are built is their docstrings' to say:
 - [format-gotchas.md](format-gotchas.md) has where the decomp's drawing is the PC build's.
 - `python3 tools/fallingitem_verify.py --game AO`, or `AE`, takes the discs from the builder's variables or from `--disc`, and exits non-zero where an overlay differs or will not run;
   `--overlay` narrows it.
-  Every disc of [releases.json](../tools/data/releases.json) has been run, as the driver's record of what ran has it ([ps1-code.md](ps1-code.md#every-check-over-the-discs)):
+- Every disc of [releases.json](../tools/data/releases.json) has been run, as the driver's record of what ran has it ([ps1-code.md](ps1-code.md#every-check-over-the-discs)):
   Oddysee's base and its eight releases, Exoddus's base and its six.
   Each agrees over as many records as the base's, an Oddysee disc in eleven overlays and an Exoddus pair in 21, every routine run being the base's once addresses are masked.
   The update, which is not run, is too but for two numbers of the Spanish Exoddus's, the table and the width of its smash's explosion, an animation that release has its own of.

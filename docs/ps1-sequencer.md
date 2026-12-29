@@ -19,13 +19,13 @@ How the model, the finder, the check and the trace are built is their docstrings
   And the loader's hash is run over every name of the table beside the model's, `seq_hash` in [sound.py](../tools/oddmap/sound.py), and over seven names made up (`MADE_UP`), on five of which, none ending in `.SEQ`, the decomp's hash parts from the disc's, so that the check shows the model following the disc where no name of the tables can.
 - `python3 tools/sequencer_verify.py --game AO` takes the disc from `$ODDWORLD_DISC_AO` and `--game AE` both of Exoddus's from `$ODDWORLD_DISC_AE`, or a release's images by `--disc`, runs each disc's executable over the sequences its own archives hold, spread over the machine's cores, and exits non-zero where a run differs or will not run;
   `--sequence` narrows it by name.
-  On the base discs every sequence agrees in every call and every field.
+- On the base discs every sequence agrees in every call and every field.
   Every disc of [releases.json](../tools/data/releases.json) has been run, as the driver's record of what ran has it ([ps1-code.md](ps1-code.md#every-check-over-the-discs)).
   On each every sequence agrees in every call and every field, over the base discs' runs, blanks and calls, and the loader's hash is the model's for every name and the seven made up;
   the runs by hand agree on every Exoddus release and on five of Oddysee's.
-  On three of Oddysee's, USA Rev 1 (67997), Europe (702) and Japan (18872), the three runs that mute a channel differ and the others agree:
-  their library is an older build, which reads a sequence's left volume first, keys a note of a velocity of none off before it reads the channel's mute bit and keeps the mute mask two bytes lower, where the base's keeps the velocity it last keyed.
-  Only a channel muted by hand shows it, the open being the one routine of either base executable that writes a record's mute mask, and that with none, so the check fails on those three for runs no game makes.
+  - On three of Oddysee's, USA Rev 1 (67997), Europe (702) and Japan (18872), the three runs that mute a channel differ and the others agree:
+    their library is an older build, which reads a sequence's left volume first, keys a note of a velocity of none off before it reads the channel's mute bit and keeps the mute mask two bytes lower, where the base's keeps the velocity it last keyed.
+    Only a channel muted by hand shows it, the open being the one routine of either base executable that writes a record's mute mask, and that with none, so the check fails on those three for runs no game makes.
 - What a pass leaves open:
   of the model, what no run can show, a meta event leaving the channel as it was, a status byte always following a rewind and the stop setting the channel back;
   the end of a track raising no ended flag, which the blank's stop clears before anything reads it;

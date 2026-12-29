@@ -27,14 +27,14 @@ How the finder, the check and the trace are built is their docstrings' to say:
   and of the check, what the builder's suite passes in `opened`, which only a disc's executable reaches:
   the list read as the sequence file's word, which both base discs fail at the change between two levels of one sequence file, and another mode's preset handed on, which the published comparison and the start's run fail.
 - What it does not hold:
-  the type at any mode but the start's, of none or under none, and the reverb on while its type changes, the start setting the type with the reverb off;
-  the two handlers of a sequence's events that set the type and the depth, which the game's sequence players build into their table of handlers and which no event of either disc's sequences reaches, read and not run;
-  the level change, which calls the loader with the two words of the record of the level it goes to whenever the level's id changes and branches past the call where it does not, on the base discs Oddysee's at 0x8003c50c and Exoddus's at 0x80049738;
-  the allocator after a play-through's changes of level, each level being run from a fresh machine with `MONK` and its own bank alone and the run of levels with no bank opened;
-  the shutdown, which turns the reverb off and its depth to none, read and not run;
-  the SPU's initialisation, whose control register is set by hand;
-  what the transfer writes of the SPU's memory and of the registers of a transfer, answered;
-  and the network the SPU runs over the work area, which no disc holds.
+  - the type at any mode but the start's, of none or under none, and the reverb on while its type changes, the start setting the type with the reverb off;
+  - the two handlers of a sequence's events that set the type and the depth, which the game's sequence players build into their table of handlers and which no event of either disc's sequences reaches, read and not run;
+  - the level change, which calls the loader with the two words of the record of the level it goes to whenever the level's id changes and branches past the call where it does not, on the base discs Oddysee's at 0x8003c50c and Exoddus's at 0x80049738;
+  - the allocator after a play-through's changes of level, each level being run from a fresh machine with `MONK` and its own bank alone and the run of levels with no bank opened;
+  - the shutdown, which turns the reverb off and its depth to none, read and not run;
+  - the SPU's initialisation, whose control register is set by hand;
+  - what the transfer writes of the SPU's memory and of the registers of a transfer, answered;
+  - and the network the SPU runs over the work area, which no disc holds.
 
 ## The runs the reverb's port is held to
 
