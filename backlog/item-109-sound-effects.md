@@ -1562,7 +1562,7 @@ The seven Fleeches were each looked at against their ledges, walls and stoppers 
   350 KB is the sum by game), which kept every whole bank off the site;
   a card's every sound puts from 39 to 92% of a level's bank there, the menus' apart, every spoken line of both games among it.
 
-  This lifts the ruling [22](item-022-level-path-music.md) records:
+  Serving the games' sound lifts the ruling [22](item-022-level-path-music.md) records:
   its reason, that the files are served from the site, covered effect samples as written, since they are bodies of the banks the score plays through.
   The exposure it named stands, beside a site that already serves every screen, sprite, font and line of text off the discs as an unofficial fan project with a takedown address.
 
@@ -1688,7 +1688,7 @@ An awake Slog's brain says
 Exoddus's thirteen in the background state the same sides and each pitch 1,524 higher, the bark's roll with it, and Oddysee's routine reads no scale.
 Twelve of Exoddus's, whose anger switch is the always-on id, the console sets on Abe as their screen loads, and the map leaves them at their posts, sounding as the rest do.
 
-Its scratch it says by the player of a sequence at its table's volume, `seq/SSCRATCH` played once and started over where it still plays, whatever the Slog's scale, on each update that finds the scratch on its fifth frame, and on the update that sets the scratch too where the idle it leaves stood on its own fifth, as both discs' code has it (D3.OVL 0x800b8b3c, B3.OVL 0x800c9a38);
+An awake Slog says its scratch by the player of a sequence at its table's volume, `seq/SSCRATCH` played once and started over where it still plays, whatever the Slog's scale, on each update that finds the scratch on its fifth frame, and on the update that sets the scratch too where the idle it leaves stood on its own fifth, as both discs' code has it (D3.OVL 0x800b8b3c, B3.OVL 0x800c9a38);
 the console keeps one record of the sequence, so one Slog's scratch starts over another's of its screen.
 
 Oddysee's Slog says its panting by the same player, `seq/PANTING` played once and let be while it still plays, on every update that runs its idle motion, so on none that sets a bark, a growl or a scratch nor on the one such a motion ends on, and only where the Slog's point lies in the camera in view, as its disc's code has it (D3.OVL 0x800b7684):
@@ -1791,7 +1791,7 @@ Exoddus's says its landing on that update too, with no test of the camera (PV.OV
 FallingItemLand by the plain call at its row's own volume, handed the item's scale, then FallingItemHit by the call at a pitch at -1536, at 110 or, for an item in the background, the 55 its object picks itself.
 The landing keys four tones, two of them through a decay that ends in a fall, each played under its envelope ([below](../docs/viewer-sound.md#what-is-heard-and-the-voices-it-becomes)).
 
-It says the bounces of the debris it throws as its effects are stepped (`stepEffects` in [js/engine/effects.js](../public/js/engine/effects.js)), each on the update that turns a piece back short of the eye, its depth and 300 come under 15:
+A falling item says the bounces of the debris it throws as its effects are stepped (`stepEffects` in [js/engine/effects.js](../public/js/engine/effects.js)), each on the update that turns a piece back short of the eye, its depth and 300 come under 15:
 a stick's or a stone's by the call by the camera, after a roll of -64 to 46 the code throws away, at a volume of the frames its burst has left times 40 over 91, cut whole, and 25 with a roll of ten either way, where the PC build divides the frames by 91 alone and makes no first roll, from the side a byte picks, the camera's left under 43, its own screen under 85 and else its right, handed no object in Oddysee and a scale of one in Exoddus, so as loud whatever its item's scale;
 and a scrap of Oddysee's meat by the call at a pitch, at a volume of 50 and a pitch rolled from -900 to -300, only where the scrap's own point lies on the camera's screen, as both discs' code has each.
 

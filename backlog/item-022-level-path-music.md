@@ -114,7 +114,7 @@ Needs the discs.
   `musiccontrol.js` holds the typed slot:
   owner, rank, the lapse, the owner's request for none, the calm slot off or on by the type's row, Exoddus's change on the beat (0x80046270;
   the decomp waits for the piece's end), Oddysee's type 11 (0x80039458).
-- It lands class by class with the live map's creatures ([109](item-109-sound-effects.md)), whose census reads a class's music call beside its sounds;
+- The moods land class by class with the live map's creatures ([109](item-109-sound-effects.md)), whose census reads a class's music call beside its sounds;
   a mood's bodies (94 KB in all) are asked for with a path whose creatures can ask.
 - Unit: the typed slot in `musiccontrol.test.js`, a class's requests beside its walk.
   Browser: the piece changes as the listener's screen takes a Slig's.

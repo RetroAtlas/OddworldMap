@@ -14,7 +14,8 @@ Three declaration shapes escaped it, so eleven placed objects rendered `scale` r
   - `parse_object_schema` collapses the ADD's expression to its first segment, so the arm's own declared type is never consulted — for most of the nine it already sits in the member table (`Path_Teleporter_Data`, `Path_Drill_Data` and the stones' data structs are all swept), while Slurg's `Slurg_Path_Data` is not `Path_`-prefixed and needs the struct scan widened as well.
   - Resolving the arm also types Drill's `behavior` (`DrillBehavior`), Slurg's `start_direction` (`XDirection_short`), Teleporter's `level` (`LevelIds`) and `cam_swap_effect` (`ScreenChangeEffects`), and retires the Drill `start_direction` override, whose "outside the Tlvs include graph" reason never held — Drill.hpp is included and `Path_Drill_Data` sweeps fine.
     An interim override would label `behavior` the way `start_direction` is labelled today, at the cost of a second entry this fix has to retire.
-  - It is the same mechanism that would resolve the union arms [41](item-041-inherited-field-types.md) left unresolved: AO WellExpress's `off_level` is `LevelIds` behind the union's `.level` arm.
+  - Resolving the arm is the same mechanism that would resolve the union arms [41](item-041-inherited-field-types.md) left unresolved:
+    AO WellExpress's `off_level` is `LevelIds` behind the union's `.level` arm.
 - **A `class`-declared data struct.**
   `Path_MovingBomb` is the one `class Path_*` in either game's swept headers, so its body is never read:
   its `Scale_short` scale and two `Choice_short` flags (`triggered_by_alarm`, `persist_offscreen`) ship bare, and MovingBomb is absent from `field_types_ao.json` entirely.

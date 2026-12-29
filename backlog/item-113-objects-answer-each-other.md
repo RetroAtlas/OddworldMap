@@ -42,7 +42,7 @@ No reaction has been run on a disc but the electric wall's.
     an object whose frame's rect meets it, edges among them, is electrocuted once, with a zap at 127 and a white flash, but for a grenade in Oddysee, and in Exoddus a bone, a falling item, a grenade, a scrap of meat and a rock, an object of another scale than the wall's, and Abe while the game holds him bulletproof.
   - What the game keeps among the living is whatever is built on the living objects' constructor (EXE 0x80016c4c and 0x80017ad8):
     by a census of the kinds whose factories build on it, the creatures and with them every mine and bomb, the lifts and trap doors, the sacks, the security orbs and claws, Oddysee's falling items, rolling balls, their stoppers and chime locks, and Exoddus's bone bags, mine cars, slam doors, door locks and slap locks.
-  - Its louder buzz for one that lives within 50 units more of it, asked on every third frame, changes nothing, and the live map sounds it.
+  - The wall's louder buzz for one that lives within 50 units more of it, asked on every third frame, changes nothing, and the live map sounds it.
 - **Swept for the portals**, by the places the map draws its records at and by its own patrols over 6,000 ticks.
   Nine of Oddysee's 80 drawn portals have a Slig of their scale placed within the reach, 8 to 65 units off on the portal's own floor and screen, on R1P15C13, E1P03C08, F1P09C02, R2P02C06, R2P04C03, R2P09C05, R2P15C12, R2P15C14 and R2P16C10:
   the console's waits a first update that builds its doves and is scared on its second, after one coo.
