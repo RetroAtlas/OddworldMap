@@ -166,7 +166,7 @@ Whatever either refuses it refuses by a thrown error.
   the game's mono player at one volume and the key-on beneath it, for a sound of the index in a bank, by the bank's file (`tones`, the tones the row's program and note key there), a voice a tone in the key-on's order, each with the pitch the SPU is handed, the tone's own and then the one an event's pitch changes it to, none leaving it as keyed, its two sides, its envelope words, its bit for the reverb and its priority.
   - Exoddus's player holds a volume from 1 and takes its row's own signed, and its key-on reads the note and a tone's volume, centre and shift signed and leaves the two sides unsquared;
     of those an index brings a port the hold and the sides alone, and the rest is ported as the model has it for a tone made up.
-  - It takes for granted what the emit refuses of a row, a bank and a program and the words no call hands the law as the model has them, and nothing more:
+  - `keyed` takes for granted what the emit refuses of a row, a bank and a program and the words no call hands the law as the model has them, and nothing more:
     a pitch read off the pitch table is the word the index carries at its place (`around`), as the console reads what its executable holds there, and none where the index carries none, a place the game's code writes at as it runs, which only a pitch a record's field holds can read ([sound.md](sound.md) has the choice).
 - `sounded` is what a browser plays of a voice, its grid's speed and each side's gain with the gain of the game's main volume multiplied in, 0x3FFF over 0x4000 for Oddysee and 0x3264 for Exoddus by the volume each index carries, so that a level set by ear on one game leaves the other at its own.
 - **A voice keyed at a pitch of none is answered like any other**, at a pitch of 0 and, by `sounded`, a rate of 0.
@@ -175,7 +175,7 @@ Whatever either refuses it refuses by a thrown error.
   - A source at a rate of none stands on its buffer's first frame the same way, without ending, as Chromium 151, Firefox 153 and WebKit 26.5 play one where that frame is silence, as the first frame of every buffer the map and a press draw is, and that frame is the one the SPU draws of the four samples;
     in a press to refuse the voice or leave it out would give another tone its place.
     Firefox plays a first frame that is not silence as a slow drift away from it rather than the frame, where Chromium and WebKit hold any first frame.
-  - It never ends by itself, so a press lets it go by its pool, and the live map, which keeps no pool for it to hold a place in, starts no source for it (`start` in `soundmix.js`):
+  - The voice never ends by itself, so a press lets it go by its pool, and the live map, which keeps no pool for it to hold a place in, starts no source for it (`start` in `soundmix.js`):
     a Mudokon an edit gives a voice pitch far under its line's own speaks at such a pitch wherever the word it reads off the table shifts down to none.
   - Exoddus's signed centre comes to such a pitch for the waterfall's tone alone, which the emit refuses, and of the pairs of a row and a bank the emit takes of the two main tables, 1,323 of Oddysee's and 1,723 of Exoddus's, no tone is keyed at none or changed to it within its row's range, the lowest keyed being 0x80;
     a pitch a record's field holds reaches it.

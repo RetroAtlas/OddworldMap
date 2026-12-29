@@ -26,7 +26,7 @@ Each subject has a file of its own, listed below, which opens on what it holds.
 - [tools/oddmap/r3000.py](../tools/oddmap/r3000.py) is the console's two megabytes of RAM at `0x80000000`, its registers and the instructions compiled code is made of.
 - An executable's text loads at the address its header names and an overlay at the one its message table gives (`Image` in [exe.py](../tools/oddmap/exe.py) reads either by address).
   An Oddysee overlay opens 0x68 bytes before the executable's file ends, over its padding, so the executable is loaded first.
-- It runs compiled code and nothing else, which is what lets it leave out the load delay (a compiler never reads a register in the instruction after its load), the overflow traps and a branch in another's delay slot.
+- The interpreter runs compiled code and nothing else, which is what lets it leave out the load delay (a compiler never reads a register in the instruction after its load), the overflow traps and a branch in another's delay slot.
   There are no coprocessors, no hardware registers, no interrupts and no BIOS:
   an instruction or an address it does not have is a `Fault` naming the instruction's address, as are a word off its boundary and a run past `limit` instructions.
 - `text_codes` in exe.py keeps a reader of its own for the fonts' measuring routines:

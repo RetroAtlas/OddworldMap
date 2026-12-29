@@ -14,7 +14,7 @@ How the traces are built and what each file of runs holds is their docstrings' t
   - A bank is what a bank's file carries of one:
     the row's program alone, counting the tones listed for the row in their order, the bank's own volume and the program's whole and centred, the emit refusing a bank where they are not ([sound.md](sound.md)), the second bank opened, as a level's is after `MONK`, and a voice's body the file listed with its tone, the model naming a body by its number in a bank, which no bank's file carries, so that the file is that body is the emit's test to hold.
   - A call is the game's call at its row's own pitch, or at one, with the mono player beneath it, in a library that sounds nothing else, so the allocator gives every tone a voice of its own, where the page's pass gives each a place of its own.
-  - Its pitch is not the model's to roll:
+  - A call's pitch is not the model's to roll:
     a brain of the viewer's settles a sound's pitch on dice of its own, which the hint fly's runs hold, so the model's player is handed what its roll came to, and for no pitch the ends at which it rolls nothing and changes no voice.
   - And what a browser plays of a voice is the page's arithmetic over the model's `rate`, `gain` and `main`:
     the voice's rate over the rate of the pitch its body's grid is drawn at, and each side's gain times the gain of the game's main volume.

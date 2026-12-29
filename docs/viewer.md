@@ -11,8 +11,8 @@ the formats it draws are in [format-gotchas.md](format-gotchas.md), the names it
   the release the map is built on, North America's (Oddysee's last US pressing, Rev 2), then the others, each named for where it was sold, the full name where two were sold in one place (Oddysee's two earlier US pressings, Rev 1 and the first, then Europe and Japan for both games, then France, Germany, Italy and Spain).
   - Choosing one stands that release's own levels in place, its objects, collision lines and screens, keeps the place and the view where they are, puts its title on the game button (Japan on Oddysee reads *Abe a GoGo*);
     hovering a release's button says what differs in it.
-  - Its creatures run the brains of the release the map is built on (Abe a GoGo's hint flies alone lay out and hold their words by numbers of their own).
-  - Its screens are its own pictures, that release's standing in wherever it only re-compressed a screen or a part of one, which looks the same.
+  - The creatures of the release in hand run the brains of the release the map is built on (Abe a GoGo's hint flies alone lay out and hold their words by numbers of their own).
+  - Its screens are its own pictures, those of the release the map is built on standing in wherever it only re-compressed a screen or a part of one, which looks the same.
   - A European release's live map runs at its own 25 frames a second, and its timers read in seconds at that rate
 - **drag** or **arrow keys** to pan, **mouse wheel** (anchored at the cursor) or **`+` / `-`** to zoom;
   **`[` / `]`** step through the level's paths, **`g` / `c` / `f` / `a`** flip the grid, collision lines, foreground masks and connection arrows, **`r`** / **`m`** arm the route planner and the ruler, **`i`** says where you are, **`l`** lists what is on the screen nearest the view's center and **`v`** opens the world graph — press **`?`** for the full shortcut list
@@ -59,7 +59,7 @@ the formats it draws are in [format-gotchas.md](format-gotchas.md), the names it
       - Each sound is a button that plays it as the game's own call does, from the object's own screen at full strength, at the level and the pitch the PlayStation gives it and rolled afresh at each press where the game rolls them, each of its voices drawn at the exact pitch the game asks for and swelling, fading and ringing out as the PlayStation's sound chip shapes it, the take as well where the game picks one of several, as a bat's call or a rolling ball's rumble, a tune's notes each at its time as the PlayStation's sound library plays them, a later note cutting short one whose voice it takes, a lever's or a pull ring's from the side the game plays it, each side of what it is wired to a button of its own, and a loop heard from the next screen from above or below and from either side, a button each;
         press it again to stop it.
       - A sound the game makes otherwise for an object standing in the background, quieter or at another pitch, as the hum most of Exoddus's security orbs make or a creature's death smoke a little lower, is a button of its own, offered where such objects stand.
-      - It plays in the room of the level it is voiced in, through the reverb the game gives that level at that level's depth, wherever the game sends that sound to it, so its echo rings on after it and under the next sound voiced from the same level's sounds, Rupture Farms and its Return sharing theirs, until one voiced from another's, a stop or closing the card or its Sounds cuts it;
+      - A sound plays in the room of the level it is voiced in, through the reverb the game gives that level at that level's depth, wherever the game sends that sound to it, so its echo rings on after it and under the next sound voiced from the same level's sounds, Rupture Farms and its Return sharing theirs, until one voiced from another's, a stop or closing the card or its Sounds cuts it;
         a browser that runs no audio worklets, or runs its audio at another rate than the game's, plays it dry.
       - It plays whether or not Settings → "Sound effects" is on, one sound at a time:
         closing the card or its Sounds, hiding the tab or leaving the page stops it, and the map's own sounds fall silent while it plays.
@@ -235,7 +235,7 @@ The toggles with a keyboard key wear it at the row's edge, and it lights while t
   - awake Fleeches turn about, cry and crawl about where they were placed, turning back at a floor's end, and the four placed to tire of it lie down and sleep, five that the game builds over a trap door drop onto it as their screen opens, and one that comes under a ledge it can reach stops, raises its head, shoots its tongue up to it and swings itself up, to patrol from there;
   - the moving bombs that set off at a fresh start follow their track lines and idle at their stoppers;
   - Slurgs creep along and turn back at a bound or an edge, Greeters roll their beat with the laser sweeping to either side of them and stop for a word, bats hang their while then fly their line, flying Sligs patrol their tracks, and Exoddus's Glukkons pace between their bounds with a laugh or a word.
-  - Each is the game's own brain from the decomp, stepping the game's own stride tables along the path's collision lines and rolling the game's own dice, with nobody ever in sight:
+  - Each patrol is the game's own brain from the decomp, stepping the game's own stride tables along the path's collision lines and rolling the game's own dice, with nobody ever in sight:
     the beat an unnoticed Slig walks.
   - A creature on patrol is drawn wherever it has walked to, its wires ending there with it, and hovering or clicking it there inspects it; its placed rectangle stays where the level put it.
 

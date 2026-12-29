@@ -127,7 +127,7 @@ The order a level's paths are listed in, the screen a path is entered on, how a 
   - Nodes are buttons, so the keyboard reaches every path in the game and a click travels there.
     The diagram opens scrolled to the path in hand with the focus on it and afterwards only keeps it in view, so `[` / `]` never step the highlight off screen.
     Focus goes back to whatever opened the mode — and the collapsed drawer being `inert`, an opener behind one hands the keyboard to the menu button instead.
-  - It drags to pan like the map, mouse and pen only — touch already pans the scroller with one finger.
+  - The diagram drags to pan like the map, mouse and pen only — touch already pans the scroller with one finger.
     A plain mouse reaches the bottom of a 3491px-wide diagram with the scrollbar and never the right of it, and the horizontal scroll a trackpad has is no gesture a wheel offers.
     A drag that ends on a box must not count as a click on it, which is asked of the pointer's own `detail` rather than of a flag the next activation would find:
     a keyboard Enter reports no presses and so is never the one swallowed.
