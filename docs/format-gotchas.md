@@ -406,7 +406,10 @@ the camera grid and its 368×240 window, cams and FG1, sprite animations and the
     no row of Exoddus's main table holds a byte past 127, so no effect of the table shows it.
   - Verified by `tools/voice_verify.py`, which finds the players and the library's routines in each game's executable by their shape and runs them in `tools/oddmap/r3000.py`'s interpreter beside the model, over every row of the table of effects in every bank a level loads ([ps1-voice.md](ps1-voice.md)).
     The two games link other builds of the library, and where Exoddus's law is another the model says so term by term.
-- Exoddus ships 25 paths that only its attract-mode demos play — copies of a real area, unreachable however you play — and holding a `DemoSpawnPoint` TLV is the whole rule for spotting one ([js/model/demo.js](../public/js/model/demo.js), memoized per path;
+- Exoddus ships 25 paths made for its attract-mode demos, each a copy of a real area and unreachable however you play, and holding a `DemoSpawnPoint` TLV is the whole rule for spotting one ([js/model/demo.js](../public/js/model/demo.js), memoized per path;
   AO has no such type, so the rule degrades to "no demos" there with no per-game case).
+  - No demo plays in five of them, `SV P14`, `FD P8`, `BR P7`, `BR P8` and `BR P29`, so what is said of all 25 is what they were made for, never that a demo plays there.
+    This is read in every release's own code:
+    only the title screen's overlay (`ST.OVL`) loads a demo's save, by the number its own list gives, for a demo picked off the menu and for one the idle screen starts alike, and no release's list names a save that starts in one of the five.
   - Nothing arrives at one and no level opens on one, both pinned in `tests/unit/map-data.test.js`, so the entry marks and the connection arrows need no demo case of their own.
   - That a path is a copy is written into its curated name (`[Demo] …`, test-enforced) rather than composed on at display time, so no caller has to pair a name with a marker.

@@ -136,7 +136,7 @@ test("entry paths in the shipped data are exactly the reachable ones", () => {
   });
 });
 
-// the paths only the attract-mode demos play, pinned whole: a DemoSpawnPoint is
+// the copies made for the attract-mode demos, pinned whole: a DemoSpawnPoint is
 // the viewer's whole rule for hiding one, so this set is the setting's subject.
 // The games arrive at none of them, and no link the map believes leads into one.
 test("demo paths in the shipped data are exactly the attract-mode copies", () => {

@@ -1,7 +1,7 @@
-// Exoddus keeps copies of areas that only its title-screen demos ever play;
-// they are unreachable however you play. A path is one of them exactly when it
-// holds a DemoSpawnPoint. The rule alone: which of them the map lists is a
-// setting's question, kept out so that asking this one imports nothing.
+// Exoddus keeps copies of areas made for its title-screen demos, unreachable
+// however you play. A path is one of them exactly when it holds a
+// DemoSpawnPoint. The rule alone: which of them the map lists is a setting's
+// question, kept out so that asking this one imports nothing.
 // Importable in bare Node: no DOM.
 
 // a path object is replaced rather than written into, so an answer memoized on

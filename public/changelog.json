@@ -1,6 +1,13 @@
 {
  "entries": [
   {
+   "date": "2026-12-29",
+   "tag": "fixed",
+   "tiny": true,
+   "title": "Five demo areas that no demo uses",
+   "detail": "\"Show demo paths\" in Settings said that the demos on Exoddus' title screen visit all 25 of its demo areas. Five of them are on no release's list of demos: the Mudanchee Vault's P14, FeeCo Depot's P8 and the Brewery's P7, P8 and P29. The setting, the path buttons and the level pages now call all 25 what they are: copies made for those demos."
+  },
+  {
    "date": "2026-12-27",
    "tag": "fixed",
    "tiny": true,

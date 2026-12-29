@@ -86,7 +86,7 @@ the formats it draws are in [format-gotchas.md](format-gotchas.md), the names it
     a curated community name from [annotations.json](../public/annotations.json) where one is defined (a deliberate override), otherwise the in-game name (Rupture Farms Return's Zulag 1–4)
   - ahead of either, the section where the game gives one — which half of the level the path belongs to, for the thirteen Exoddus areas the endgame returns to
   - where players have a nickname for a place, that follows after a `·` — nine of the Brewery's zulags carry one, so zulag 3 reads `Zulag 3 · Industrial Machines`, dimmed because it is not what the game calls the place, and on the button itself only with "Show full names" on
-  - Exoddus' 25 demo areas — copies of real places that only the demos on the title screen ever play, unreachable however you play — are left off the buttons;
+  - Exoddus' 25 demo areas are left off the buttons: copies of real places, made for the demos on the title screen and unreachable however you play, five of which no demo ever uses.
     Settings → "Show demo paths" lists them, and a link to one opens it either way
   - the buttons list a level's paths in the order a player meets them, so the Stock Yards open on their entrance and Rupture Farms Return reads Zulag 1 through 4;
     switch "Paths in play order" off in Settings for the order the games store them in
@@ -99,7 +99,7 @@ the formats it draws are in [format-gotchas.md](format-gotchas.md), the names it
     a path transition, which names no object to land beside, opens its path on the screen it leads to
   - "Gaps between screens" does not change which way a path opens: the rule is asked of the screens packed edge to edge
 - **where you are**: a chip at the top-left corner of the map names the level and path you are looking at
-  - click it (or press **`i`**) for the level's full name, which half of it the path belongs to where the game says, the nickname players gave the place where it has one, whether the path is one the game arrives at from another level or one only the title-screen demos play, and the path's note where it has one — a remark on something odd about the place, marked by a dot on the chip
+  - click it (or press **`i`**) for the level's full name, which half of it the path belongs to where the game says, the nickname players gave the place where it has one, whether the path is one the game arrives at from another level or a copy made for the title-screen demos, and the path's note where it has one — a remark on something odd about the place, marked by a dot on the chip
 - **somewhere odd**: the shuffle button beside the chip jumps to a random screen — either game, any level — for when you'd rather the map did the choosing
 - **sound**:
   the speaker under the menu button turns the map's sound effects on and off, the same switch as Settings → "Sound effects", so each shows what the other set:
@@ -283,7 +283,7 @@ The sidebar stays, so the game buttons, search and Settings all still work; pres
 - lines inside a level run in the channel beside their column, a line to the next level along drops through the gutter between them, and one reaching further travels the band above the columns — so nothing is ever drawn across a box
 - the box you are standing on is outlined, and the diagram opens scrolled to it with the keyboard already on it:
   Tab walks the boxes level by level, Enter travels to the one you are on, and **`[`** / **`]`** still step through the level's paths with the outline following
-- hover a box for the level's full name, the section and nickname where the place has them, whether the game arrives there from another level or only the title-screen demos play there, how many objects are on it, its note, and every path it links to — the one thing a diagram can only be asked in words, and the only way a screen reader gets the lines at all
+- hover a box for the level's full name, the section and nickname where the place has them, whether the game arrives there from another level or the place is a copy made for the title-screen demos, how many objects are on it, its note, and every path it links to — the one thing a diagram can only be asked in words, and the only way a screen reader gets the lines at all
 - a box the game arrives at from another level wears the same `▸` its path button does
 - drag the diagram to move it, or use the arrow keys; **fit** scales the whole game into the window and **actual size** puts it back, and **`−`** and **`+`** do the same.
   At the fit the path names drop out and the level codes are scaled back to the size they were, since they are the only labels an overview that small can carry
@@ -396,7 +396,7 @@ Only the settings you have set are kept on this device, so a default that change
     Necrum Mines opens on Tunnel 1 with its secret area beside it, the Paramonian Temple lists the hub before the six trials it opens, and the Brewery reads its terminal, its first hub, zulags 1 to 5, its second hub, and on;
     turn it off for the order the games store their paths in
   - "Show demo paths" (off by default) adds Exoddus' 25 demo areas to the path buttons, marked `[Demo]`;
-    they are copies of real places that only the title-screen demos visit, so the map leaves them out of the buttons and out of search results, but a shared link to one still opens it and says what it is
+    they are copies of real places made for the title-screen demos, five of them never used, and no way through the game leads to one, so the map leaves them out of the buttons and out of search results, but a shared link to one still opens it and says what it is
 - **Objects and fields**
   - "List a screen's objects on click" (on by default) opens the screen-inventory panel when a click/tap finds nothing to follow
   - "Show more object fields" (off by default) reveals a "Fields" panel in the sidebar where you pick, per object type, which of its fields show in tooltips and the screen list (the notable ones pre-checked) — a ⚙ next to an object in a screen's list opens that type's row in the panel;

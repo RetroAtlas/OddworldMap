@@ -39,7 +39,7 @@ export const OFFSCREEN_NOTE =
 
 // what a path says about itself: a tooltip trails a path name that can carry a colon
 export const ENTRY_NOTE = "entry point (arrived at from another level)";
-export const DEMO_NOTE = "demo path (only the title-screen demos play here)";
+export const DEMO_NOTE = "demo path (a copy made for the title-screen demos)";
 export const EDITED_NOTE = "edited on this device";
 export const REMOVED_NOTE = "removed on this device";
 export const ADDED_NOTE = "added on this device";

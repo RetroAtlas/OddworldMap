@@ -27,7 +27,7 @@ The order a level's paths are listed in, the screen a path is entered on, how a 
   - A start marker cannot lead the chain: Bonewerkz' Annex 8 holds an `AbeStart` on its first screen while the walk comes in by a door on `BWP04C24`.
     Nor can the first object stored:
     five Exoddus paths are led into twice from one path, and for Bonewerkz' Annex 1 the door stored first lands on the screen whose sign reads EXIT, NO RETURN, where the lower-numbered one reads WELCOME TO ANNEX 1.
-  - A demo copy is no source, nothing travelling out of a path only the demos play.
+  - A demo copy is no source, since nobody travels out of one.
     The election reads the dataset alone, never a setting or the layout, and is memoized per dataset, which `invalidateEntry` lets go of with the other two.
 
 ## How a path opens

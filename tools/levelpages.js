@@ -137,7 +137,7 @@ function pathItem(data, L, P) {
 }
 
 const demoFootnote = (n, of = "these areas") =>
-  `      <p class="foot">Counts leave out ${count(n, "copy", "copies")} of ${of} that only the title-screen demos play.</p>`;
+  `      <p class="foot">Counts leave out ${count(n, "copy", "copies")} of ${of}, made for the title-screen demos.</p>`;
 
 // a pinned page screen where the default pick (the entry path's first stored
 // camera) is not the level's face

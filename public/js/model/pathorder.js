@@ -268,7 +268,7 @@ function entryCells(data) {
     else if (was.from === P) was.cells.push(cell);
   };
   for (const [L, P] of order) {
-    if (isDemoPath(P)) continue; // nothing travels out of a copy only the demos play
+    if (isDemoPath(P)) continue; // nobody travels out of a demo's copy
     for (const t of P.tlvs) {
       const d = wayThrough(t, data, L, P);
       const Q = d && pathIn(data, d.lv, d.pa);
