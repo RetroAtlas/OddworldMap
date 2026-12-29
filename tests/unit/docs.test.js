@@ -290,7 +290,6 @@ const OVER = {
   "docs/testing.md": 10000,
   "docs/viewer-boot.md": 3000,
   "docs/viewer-navigation.md": 6000,
-  "docs/viewer.md": 21000,
   "backlog/README.md": 3000,
   "backlog/item-012-curated-path-names.md": 2000,
   "backlog/item-015-path-buttons-game-order.md": 2000,
