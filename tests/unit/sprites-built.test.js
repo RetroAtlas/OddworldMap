@@ -136,3 +136,25 @@ test("built: a meat saw and a drill are drawn on the screen of the camera that b
   const [x, y] = [Math.floor(at.x / g.worldW) * g.worldW, Math.floor(at.y / g.worldH) * g.worldH];
   assert.deepEqual([bit.camAt, bit.cycle.p.win], [at, [x, y, x + g.visW, y + g.visH]]);
 });
+
+test("built: a background animation is drawn in its art's own colours whatever its record holds, both discs' constructors building it a raw texture", () => {
+  for (const [g, short, layers] of [
+    ["AO", "E1", [undefined]],
+    ["AE", "MI", [0, 1, 2, 3]],
+  ]) {
+    const lvl = data[g].levels.find((l) => l.short === short);
+    const path = structuredClone(lvl.paths.find((p) => p.id === 1));
+    const t = path.tlvs.find((o) => o.name === "BackgroundAnimation");
+    for (const layer of layers)
+      for (const is_semi_trans of [0, 1])
+        for (const semi_trans_mode of [0, 1, 2, 3]) {
+          Object.assign(t.fields, { layer, is_semi_trans, semi_trans_mode });
+          const [{ rgb, semi, blend }, ...more] = spriteDraws(data[g], lvl, path, t, sheets[g]);
+          assert.deepEqual(
+            [rgb, semi, blend, more],
+            [[128, 128, 128], is_semi_trans === 1, semi_trans_mode, []],
+            `${g} ${JSON.stringify(t.fields)}`,
+          );
+        }
+  }
+});

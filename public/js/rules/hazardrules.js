@@ -468,6 +468,7 @@ both("BackgroundAnimation", (c) => {
       yOff: 0,
       scale: 1,
       layer: ae ? (AE_BG_LAYER[f.layer] ?? 27) : 1,
+      rgb: [128, 128, 128],
       semi: f.is_semi_trans === 1,
       blend: f.semi_trans_mode || 0,
     }),

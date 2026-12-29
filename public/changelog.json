@@ -4,6 +4,13 @@
    "date": "2026-12-29",
    "tag": "fixed",
    "tiny": true,
+   "title": "No dark box around the campfires",
+   "detail": "With \"Objects as themselves\" on, the campfires of the Stock Yards burned inside a dark rectangle, plain to see against the night sky. A campfire is stored as a small picture with the sky painted in behind it, and the map dimmed the whole of it, as the game dims its creatures. The game shows it just as it is stored, and so does the map now. Oddysee's other moving backdrops, in Rupture Farms and Paramonia among them, are no longer too dark either."
+  },
+  {
+   "date": "2026-12-29",
+   "tag": "fixed",
+   "tiny": true,
    "title": "A tapped object's tooltip stays off its panel",
    "detail": "On a phone in edit mode, tapping an object opened its panel, and the object's tooltip could lie across the top of it until the next tap, over its name and the × that closes it. A tap in edit mode now opens the panel alone."
   },
