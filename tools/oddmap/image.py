@@ -184,7 +184,7 @@ def reencode_pngs(pairs):
     return [src for (src, _), m in zip(pairs, moved) if m]
 
 def decompress_4or5(data):
-    """the LZ scheme of paulsapps/alive's CompressionType4Or5 (MIT, see LICENSE):
+    """the LZ scheme of paulsapps/alive's CompressionType4Or5 (MIT, see NOTICE):
     0xxxxxxx = literals run, 1xxxxxyy yyyyyyyy = back-copy"""
     dst_len = struct.unpack_from("<I", data, 0)[0]
     out = bytearray()

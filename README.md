@@ -120,11 +120,11 @@ Beside the builder, [tools/visit.py](tools/visit.py) writes a PlayStation memory
 - `tools/PSXMDECDecoder.{cpp,h}` are GPL-2.0 (see file headers; originally from libbs / psxdev).
   The rest of the tooling and the viewer were written for this project, bar the two ported decoders below.
 - `decode_psx67` in [tools/oddmap/sprites.py](tools/oddmap/sprites.py) and `decompress_4or5` in [tools/oddmap/image.py](tools/oddmap/image.py) are Python ports of two frame decoders from [paulsapps/alive](https://github.com/paulsapps/alive) (MIT, © 2015 paulsapps;
-  the notice is reproduced in [LICENSE](LICENSE)).
+  the notice is reproduced in [NOTICE](NOTICE)).
 - Oddworld: Abe's Oddysee and Abe's Exoddus are © Oddworld Inhabitants.
   This project ships none of the games' own code (the object rules and the brains in the viewer are this project's own JavaScript, written from the decompilation's reading of the games' logic) and is intended for research, speedrunning and preservation;
   the extracted imagery and sound, the samples of every sound the map and the encyclopedia cards play as each level's bank holds them, remain the property of their copyright holders.
   The site says as much in the app, behind the sidebar's "About this map" link.
-- Copyright (C) 2026 mariobob, under GPL-2.0 (see [LICENSE](LICENSE)).
+- Copyright (C) 2026 mariobob, under GPL-2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)).
   The licence covers the code written for this project and nothing else: not the vendored decoder above, and not the extracted imagery and sound, which were never this project's to license.
 - A rights holder who wants something taken down can write to hello@retroatlas.org.

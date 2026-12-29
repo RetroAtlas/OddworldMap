@@ -205,7 +205,7 @@ def decode_ao_type3(src, total_len, out_len):
 
 def decode_psx67(src, bits_size, symbols, out_len):
     """the PlayStation Exoddus scheme, ids 6 (eight-bit codes) and 7 (six-bit),
-    a port of paulsapps/alive's CompressionType6or7AePsx (MIT, see LICENSE):
+    a port of paulsapps/alive's CompressionType6or7AePsx (MIT, see NOTICE):
     each block rebuilds a pair-substitution table from the stream, then expands
     coded symbols through it. The input is `symbols` codes long; the output runs
     to wherever the input ends, the rest of the frame staying zero."""
