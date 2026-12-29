@@ -291,7 +291,6 @@ const OVER = {
   "docs/stylesheet.md": 2000,
   "docs/testing.md": 10000,
   "docs/viewer-boot.md": 3000,
-  "docs/viewer-geometry.md": 25000,
   "docs/viewer-navigation.md": 6000,
   "docs/viewer-sound.md": 30000,
   "docs/viewer.md": 21000,

@@ -103,8 +103,8 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
     Where the two lie on two screens the map stands a lift at each, a choice, each screen showing what a camera with no past builds there, where the console keeps the one lift the first of the two cameras to load builds:
     Scrabania's path 4, the Bonewerkz's path 9 and the Brewery's ender's path 1 hold such a shaft.
     A shaft with no start point gets its lift at the first stop its path lists, where the game builds it at the stop whose camera loads first ([format-gotchas.md](format-gotchas.md)).
-    Its ropes hang where the lift's update rehangs them every tick, not where the constructor first puts them:
-    a camera's objects are built at the end of a tick, so the update has run before the lift is first drawn, and Oddysee's constructor hangs the right-hand rope fifty units higher, short of the platform.
+    - Its ropes hang where the lift's update rehangs them every tick, not where the constructor first puts them:
+      a camera's objects are built at the end of a tick, so the update has run before the lift is first drawn, and Oddysee's constructor hangs the right-hand rope fifty units higher, short of the platform.
   - A drill starts on at any word of its `start_state_on` but none, as its constructor reads it (MI.OVL 0x800a678c, read on the disc), where the decomp wants the word one.
   - A meat saw stands twelve units across from its record's corner, its blade and its motor alike, as its constructor puts it (R1.OVL 0x800ada1c, read on the disc, the lines alike in each of the five overlays that link it), where the decomp has eight;
     its hums and strokes are heard from that point.
@@ -114,13 +114,13 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
   - Oddysee adds its base render offset to where a frame draws, five units down on every physics object, which the rule context carries as `yOff` and `draw` adds unless a rule zeroes it, as the engine's classes that zero it do;
     Exoddus has none.
   - Every record is placed in the coordinates of the camera its anchor falls in and clipped to that camera's window, as the game shows an object only on the screen it stands on (a lift's top wheel hangs at its pulley, screens above the lift's own rect), unless the record names a camera of its own (`camAt`):
-    a falling item lives on the screen of the camera that builds it, the one whose object list holds it, and is gone at any camera change unless it is falling, so it shows on that screen alone, wherever its anchor lies or falls;
-    a meat saw and a drill are held to the screen of the camera that builds them as well, wherever a rise or a stroke carries their point, a drill dying at every change of camera and a saw once Abe is 1,024 units from it across;
-    and a trapdoor and a lift's platform with its bottom wheel are drawn on the screen of the camera that builds them too, where the game's render, which draws an object on the screen its frame's bounding rect meets, finds them.
-    Their art stands 72 to 83 units above their point, so one whose rect starts near the foot of an Exoddus screen has its point in the cell below, which would clip the whole of it away and leave a lift's ropes with nothing at their end;
-    48 of Exoddus's 150 trapdoors and 48 of its 90 lifts stand so.
-    A lift's top wheel stays on its pulley's own screen, the game drawing it by the pulley's point.
-    The foreground masks go down among the sprites untinted, one per layer a camera's FG1 blocks draw on, or dimmed as the screens are while Dim backgrounds is on, and the FG1 toggle's tinted highlight goes over all of it:
+    - a falling item lives on the screen of the camera that builds it, the one whose object list holds it, and is gone at any camera change unless it is falling, so it shows on that screen alone, wherever its anchor lies or falls;
+    - a meat saw and a drill are held to the screen of the camera that builds them as well, wherever a rise or a stroke carries their point, a drill dying at every change of camera and a saw once Abe is 1,024 units from it across;
+    - and a trapdoor and a lift's platform with its bottom wheel are drawn on the screen of the camera that builds them too, where the game's render, which draws an object on the screen its frame's bounding rect meets, finds them.
+      Their art stands 72 to 83 units above their point, so one whose rect starts near the foot of an Exoddus screen has its point in the cell below, which would clip the whole of it away and leave a lift's ropes with nothing at their end;
+      48 of Exoddus's 150 trapdoors and 48 of its 90 lifts stand so.
+      A lift's top wheel stays on its pulley's own screen, the game drawing it by the pulley's point.
+  - The foreground masks go down among the sprites untinted, one per layer a camera's FG1 blocks draw on, or dimmed as the screens are while Dim backgrounds is on, and the FG1 toggle's tinted highlight goes over all of it:
     a mask covers the sprites of every layer below its own and lies under those of its own layer.
     That is where the game puts a full block's tile, its screen manager drawing after every object, and where a partial block lies whenever its FG1 object follows the camera's objects in the draw list, as the camera load builds them;
     the list's removals move its last entry into the hole, so the game's own order there turns on how the camera was reached, and the map takes the load's.
@@ -132,19 +132,19 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
     tick t draws the laser where its detector's t-th update since the camera built it leaves it, and tick 0 where the constructor does, on the left edge of its rect for a direction of none and on the right for any other (E2.OVL 0x800a4944 and M5.OVL 0x800a6564, read on the discs, where the decomp knows 0 and 1 alone).
     The discs' own code was run for it once in `tools/oddmap/r3000.py`:
     each overlay that holds the class built every detector its game places from the record's own bytes by its constructor and ran its update 1,200 ticks with nothing alive to meet the laser, and the cycle has the laser where every run leaves it at every tick and asks tick for tick as every run does.
-    A detector whose `disable_switch_id` a fresh game reads as on, the always-on id, shows no laser and makes no sweep and no blip, its flare standing:
-    both discs' updates clear the laser's render flag and return ahead of the sweep while that switch reads on (E2.OVL 0x800a4ca0 and M5.OVL 0x800a698c, read on the discs), Exoddus's where no Greeter carries the detector.
+    - A detector whose `disable_switch_id` a fresh game reads as on, the always-on id, shows no laser and makes no sweep and no blip, its flare standing:
+      both discs' updates clear the laser's render flag and return ahead of the sweep while that switch reads on (E2.OVL 0x800a4ca0 and M5.OVL 0x800a698c, read on the discs), Exoddus's where no Greeter carries the detector.
   - A UXB's light runs a cycle on the same count (`uxb`).
-    The light before a pattern's first green is red whichever way the engine's flag for it stands:
-    a constructor leaves that flag as it finds it in memory the console's own allocator hands out (Oddysee's clears it in its two Stockyards levels), but the flag only chooses which of the two ticks the update asks to have sounded, and the palette is the one the set-up loaded until an update loads the green.
-    Before a pattern's first green the tick the cycle asks for is the red one, the map's reading, where the console's is the flag's:
-    a UXB whose pattern opens on a digit of two or more, 6 of Oddysee's 16 armed ones and 50 of Exoddus's 62, asks for the green tick under its red light for as long as the flag reads clear and for the red one where it reads set, and from its first green on the flag is the light's.
-    No armed UXB of Oddysee's Stockyards, where the flag is known, opens on such a digit.
-    The discs' own code was run for it once in `tools/oddmap/r3000.py`:
-    Oddysee's executable and each overlay of Exoddus's two discs that holds the class built every armed UXB its game places, and ten patterns no placed one has, from the record's own bytes by its constructor, then ran its update 600 ticks, once with the flag clear and once with it set;
-    the cycle shows the animation, the frame and the light's palette every run leaves at every tick, and asks tick for tick what every run of the placed ones asks with the flag set, and with it clear but before the first green.
-    What the run also shows is left as it was:
-    the console draws the flash through whatever palette the light last loaded, so the flash that follows a green light is green, about a third of the flashes the placed patterns give, and the map draws every flash in the light's own red, the sheets carrying the flash in that palette alone.
+    - The light before a pattern's first green is red whichever way the engine's flag for it stands:
+      a constructor leaves that flag as it finds it in memory the console's own allocator hands out (Oddysee's clears it in its two Stockyards levels), but the flag only chooses which of the two ticks the update asks to have sounded, and the palette is the one the set-up loaded until an update loads the green.
+    - Before a pattern's first green the tick the cycle asks for is the red one, the map's reading, where the console's is the flag's:
+      a UXB whose pattern opens on a digit of two or more, 6 of Oddysee's 16 armed ones and 50 of Exoddus's 62, asks for the green tick under its red light for as long as the flag reads clear and for the red one where it reads set, and from its first green on the flag is the light's.
+      No armed UXB of Oddysee's Stockyards, where the flag is known, opens on such a digit.
+    - The discs' own code was run for it once in `tools/oddmap/r3000.py`:
+      Oddysee's executable and each overlay of Exoddus's two discs that holds the class built every armed UXB its game places, and ten patterns no placed one has, from the record's own bytes by its constructor, then ran its update 600 ticks, once with the flag clear and once with it set;
+      the cycle shows the animation, the frame and the light's palette every run leaves at every tick, and asks tick for tick what every run of the placed ones asks with the flag set, and with it clear but before the first green.
+    - What the run also shows is left as it was:
+      the console draws the flash through whatever palette the light last loaded, so the flash that follows a green light is green, about a third of the flashes the placed patterns give, and the map draws every flash in the light's own red, the sheets carrying the flash in that palette alone.
   - A Mine's body runs a cycle that moves nothing (`mine`):
     its loop stands as a plain loop's does, two frames held four ticks each over the flash's two held two, and the cycle is there to say what the Mine's update asks for.
     That is `Mine`'s update in both games as the decomp has it and as the discs do.
@@ -152,67 +152,67 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
     Oddysee's executable and each overlay of Exoddus's two discs that holds the class built every Mine its game places from the record's own bytes by its constructor, then ran its update 400 ticks with the word free and the Mine on the camera's window, and the cycle asks tick for tick as every run does.
     Run a camera at a time too, the Mines of its list built and updated in the list's order from a free word, the first listed alone asks, on every camera of either game that holds a Mine.
   - The objects that act on their own run the decomp's brains (`BRAINS` and `MOTIONS`, declared in patrolkit.js and filled by the brain modules), stepped a tick at a time in the engine's own order, the brain and then the motion of whatever it left current, reading the last-frame flag and frame the previous tick's animation step left behind.
-    A device's stroke is the brain's offset from the record's anchor, so a saw blade or a drill stands at its rest position in the rule and travels in the brain.
-    The drill is stepped as its disc's code steps it:
-    in sixteen bits of a fraction, its speed's code of 250 read as 0x3333 of a unit, a stroke begun on the update that finds the frame count at its timer, where the PC build waits until past it, and its sparks set off from where its point last stood by the stroke its update leaves it in, by its speed and two more on its way out, where the PC build takes two off, by its speed on its way back and on the update that turns it back.
-    On the update that ends the stroke, whose rest is rolled ahead of them, the console's routine takes the offset from a register it sets only in a stroke, which its caller leaves holding the drill's own address (MI.OVL 0x800a6cc4 and 0x800a71f8, read on the disc), so the pair is thrown by the low half of an address the allocator decides, which, were every such half as likely, is a thousand units off or more for all but about three addresses in a hundred and off the drill's own screen for all but under one:
-    the map rolls that pair and draws none, a choice, where the PC build throws it at the drill's own point.
-    The dice are the game's:
-    `Math_NextRandom` walks a 256-byte table the sidecar carries off the executable, from a seed, and the seed is the one reading in it, the object's place in its path's list, since the game's is wherever its global counter stood when the screen loaded;
-    a class with its own index into the table (the Slog, the Fleech) walks a second copy of the seed.
-    A camera's Fleeches roll on the one cursor the console keeps for them all (a byte of the overlay's, SV.OVL 0x800dbb90, which its code steps at 23 places and clears at none, read on the disc):
-    the map starts it at the place of the first Fleech the camera's list holds, a choice as every seed is, each hanging one takes a byte of it for its swing as it is built, every one takes a byte in its turn of the first update, those placed asleep and those hanging too (the patrol brain's opening state, 0x800b03f8, read on the disc), and those on patrol then roll on in the list's order, each in its turn of an update, so a record's brain steps the others on patrol beside its own, those the list holds after it a tick behind (`peer`).
-    The wells are the one class read a camera at a time:
-    the game keeps one index for every well and one for every leaf, and only one camera's are alive at once, so the wells a camera builds that let leaves go roll the seed between them, a roll each a tick in the order its list holds them, their leaves take the second copy, and the seed is the place of the first of those wells.
-    A fresh game's switches read off except id 1, which always reads on, and a device that writes its own switch is answered from a table of its own.
-    Oddysee's crouched scrubber sets its first two timers as absolute frames the counter is long past, so its first scrub stands alone and its first break opens with a turn, and the port keeps the quirk.
-    The awake Slog's two idle timers and the flag its head-raise sets are memory no constructor writes in either game, so the console's Slog starts on whatever was there:
-    a timer under the frame count growls, or scratches, from its first idle update, one over it not until the count comes to it, and a flag found set holds its first growl on its fourth frame.
-    The map takes both timers as long past and the flag as clear, a choice, so that its first idle update growls and its next scratches, but where the roll its idle makes ahead of both raises its head.
-    The Slog is stepped as its disc's code steps it:
-    Exoddus's constructor ends on the object's own update, so the brain's first state is spent as the Slog is built and its first update, its timers taken so, growls (B3.OVL 0x800c6ba0), where Oddysee's first update is that state;
-    a growl after a woof stops its animation on its fourth frame and puts the growl timer a dozen frames on, which brings the next growl, and Oddysee's growl sets the animation stepping again once that timer is past, so the frame stands fourteen updates, where Exoddus's update sets it stepping on the next, so it stands two (D3.OVL 0x800b8bb8, B3.OVL 0x800c79e0);
-    and Oddysee's return to idle from a raised head rolls a timer nothing reads off the Slogs' own dice, a byte Exoddus's does not take (D3.OVL 0x800b716c).
-    A patrolling Paramite waits, turns or draws a hiss as both discs' code has it with nobody for it to see (the idle states of its patrol, Oddysee's F3.OVL 0x800ba328 and Exoddus's PV.OVL 0x800ba70c, each wait on an animation's end a test of the last-frame bit, as the decomp has it), and is stood on its grid as it returns to its idle from either, where the turn's end and the hiss's call MapFollowMe (`followMe`;
-    F3.OVL 0x800c0ac0 and 0x800c1b94, PV.OVL 0x800c3534 and 0x800c518c):
-    Exoddus's is built on its grid and stays, and Oddysee's, built where its record puts it, moves up to twelve units onto it as its first turn or hiss ends, within the cell of the camera that builds it, its place in its stack kept.
-    The way it faces as it is built is the map's, both constructors turning it by where Abe stands.
-    What one creature does to another is left out, each brain stepping as though no other creature stood in its path.
-    Oddysee's background Glukkon rolls on its first update for a timer nothing reads, and goes back to its idle once its line's animation is done (`st.m.done`), the flag the console's animation step sets as it passes the last frame, a frame's hold after the last frame first shows, where the PC build tests for the last frame (R6.OVL 0x800aba8c and 0x800abccc, EXE 0x80064c40).
-    A falling item waits at its rect's top in both games, whichever cell that lies in, and is drawn in the frames whose own bounding rect reaches the screen of the camera that builds it and in no other, the test the engine's render makes of an object before it draws one (the brain's `seen`, which `resolveRecord` asks of the frame it is about to show;
-    [ps1-fallingitem.md](ps1-fallingitem.md) has how both are held to the discs' own code):
-    a crate's frames carry a bounding rect ending seven to ten units above the item's point, which their art reaches, so a crate hanging less than that into its screen shows nothing, and a rock one frame of whose standing art ends short of the screen is gone for that frame.
+    - A device's stroke is the brain's offset from the record's anchor, so a saw blade or a drill stands at its rest position in the rule and travels in the brain.
+    - The drill is stepped as its disc's code steps it:
+      in sixteen bits of a fraction, its speed's code of 250 read as 0x3333 of a unit, a stroke begun on the update that finds the frame count at its timer, where the PC build waits until past it, and its sparks set off from where its point last stood by the stroke its update leaves it in, by its speed and two more on its way out, where the PC build takes two off, by its speed on its way back and on the update that turns it back.
+      - On the update that ends the stroke, whose rest is rolled ahead of them, the console's routine takes the offset from a register it sets only in a stroke, which its caller leaves holding the drill's own address (MI.OVL 0x800a6cc4 and 0x800a71f8, read on the disc), so the pair is thrown by the low half of an address the allocator decides, which, were every such half as likely, is a thousand units off or more for all but about three addresses in a hundred and off the drill's own screen for all but under one:
+        the map rolls that pair and draws none, a choice, where the PC build throws it at the drill's own point.
+    - The dice are the game's:
+      `Math_NextRandom` walks a 256-byte table the sidecar carries off the executable, from a seed, and the seed is the one reading in it, the object's place in its path's list, since the game's is wherever its global counter stood when the screen loaded;
+      a class with its own index into the table (the Slog, the Fleech) walks a second copy of the seed.
+      - A camera's Fleeches roll on the one cursor the console keeps for them all (a byte of the overlay's, SV.OVL 0x800dbb90, which its code steps at 23 places and clears at none, read on the disc):
+        the map starts it at the place of the first Fleech the camera's list holds, a choice as every seed is, each hanging one takes a byte of it for its swing as it is built, every one takes a byte in its turn of the first update, those placed asleep and those hanging too (the patrol brain's opening state, 0x800b03f8, read on the disc), and those on patrol then roll on in the list's order, each in its turn of an update, so a record's brain steps the others on patrol beside its own, those the list holds after it a tick behind (`peer`).
+      - The wells are the one class read a camera at a time:
+        the game keeps one index for every well and one for every leaf, and only one camera's are alive at once, so the wells a camera builds that let leaves go roll the seed between them, a roll each a tick in the order its list holds them, their leaves take the second copy, and the seed is the place of the first of those wells.
+    - A fresh game's switches read off except id 1, which always reads on, and a device that writes its own switch is answered from a table of its own.
+    - Oddysee's crouched scrubber sets its first two timers as absolute frames the counter is long past, so its first scrub stands alone and its first break opens with a turn, and the port keeps the quirk.
+    - The awake Slog's two idle timers and the flag its head-raise sets are memory no constructor writes in either game, so the console's Slog starts on whatever was there:
+      a timer under the frame count growls, or scratches, from its first idle update, one over it not until the count comes to it, and a flag found set holds its first growl on its fourth frame.
+      The map takes both timers as long past and the flag as clear, a choice, so that its first idle update growls and its next scratches, but where the roll its idle makes ahead of both raises its head.
+    - The Slog is stepped as its disc's code steps it:
+      Exoddus's constructor ends on the object's own update, so the brain's first state is spent as the Slog is built and its first update, its timers taken so, growls (B3.OVL 0x800c6ba0), where Oddysee's first update is that state;
+      a growl after a woof stops its animation on its fourth frame and puts the growl timer a dozen frames on, which brings the next growl, and Oddysee's growl sets the animation stepping again once that timer is past, so the frame stands fourteen updates, where Exoddus's update sets it stepping on the next, so it stands two (D3.OVL 0x800b8bb8, B3.OVL 0x800c79e0);
+      and Oddysee's return to idle from a raised head rolls a timer nothing reads off the Slogs' own dice, a byte Exoddus's does not take (D3.OVL 0x800b716c).
+    - A patrolling Paramite waits, turns or draws a hiss as both discs' code has it with nobody for it to see (the idle states of its patrol, Oddysee's F3.OVL 0x800ba328 and Exoddus's PV.OVL 0x800ba70c, each wait on an animation's end a test of the last-frame bit, as the decomp has it), and is stood on its grid as it returns to its idle from either, where the turn's end and the hiss's call MapFollowMe (`followMe`;
+      F3.OVL 0x800c0ac0 and 0x800c1b94, PV.OVL 0x800c3534 and 0x800c518c):
+      Exoddus's is built on its grid and stays, and Oddysee's, built where its record puts it, moves up to twelve units onto it as its first turn or hiss ends, within the cell of the camera that builds it, its place in its stack kept.
+      The way it faces as it is built is the map's, both constructors turning it by where Abe stands.
+    - What one creature does to another is left out, each brain stepping as though no other creature stood in its path.
+    - Oddysee's background Glukkon rolls on its first update for a timer nothing reads, and goes back to its idle once its line's animation is done (`st.m.done`), the flag the console's animation step sets as it passes the last frame, a frame's hold after the last frame first shows, where the PC build tests for the last frame (R6.OVL 0x800aba8c and 0x800abccc, EXE 0x80064c40).
+    - A falling item waits at its rect's top in both games, whichever cell that lies in, and is drawn in the frames whose own bounding rect reaches the screen of the camera that builds it and in no other, the test the engine's render makes of an object before it draws one (the brain's `seen`, which `resolveRecord` asks of the frame it is about to show;
+      [ps1-fallingitem.md](ps1-fallingitem.md) has how both are held to the discs' own code):
+      a crate's frames carry a bounding rect ending seven to ten units above the item's point, which their art reaches, so a crate hanging less than that into its screen shows nothing, and a rock one frame of whose standing art ends short of the screen is gone for that frame.
   - A new brain is a module beside the others:
     it registers its `BRAINS` entry, the `MOTIONS` entries keyed by the animations it chains and, where its construction sets state, a `STARTS` entry into the tables patrolkit.js declares, with each sound it makes stated in `SOUNDS` ([viewer-sound.md](viewer-sound.md)), and brains.js imports it so that it loads;
     the kind's rule hands the record to it through `brain`, or through `patrol` in spritekit.js for a creature walking the lines;
     its animations join `tools/data/sprite_anims.json` under a family by [docs/builder.md](builder.md)'s rules;
     `tests/unit/motion.test.js` pins what it does at given ticks, and `tests/unit/sprites.test.js` holds the rest, failing a sidecar animation no record reaches within its window and a record parked on an animation that neither loops nor is a listed one-shot, so an animation the brain never plays stays out of the sidecar.
-    A walker that stops covering ground, or turns about where it stands, joins a list a test holds ([builder.md](builder.md)).
+  - A walker that stops covering ground, or turns about where it stands, joins a list a test holds ([builder.md](builder.md)).
   - The creatures on patrol run the same machinery with a world under them (`patrol` in spritekit.js), behind the dependent Display toggle `show.patrols` (key `b`), which stays greyed while the objects are not shown or the setting is off.
-    That world holds two walls for each slam door a fresh game's switches hold shut, as the door's constructor adds them to the path's lines (SV.OVL 0x800d3bbc), each standing from a walker's first update whichever camera's list holds it, as all the map lays in a walker's world does, a choice, where the console builds one only as its camera loads, so that which stand there hangs on where the player has been.
-    A trap door's rule draws it closed or open by the test its constructor lays its floor by, its start state another than its switch's (R1.OVL 0x800d0334 and BA.OVL 0x800cff24, read on the discs).
-    A moving bomb carried over the void between Oddysee's screens keeps the engine's slip of reading the vertical skip's velocity against x.
-    `tlvAt`, the rectangle probe for a bound, a stopper or a slam door, is taken over the whole path where the engine takes it over the camera cell's own list.
-    In Oddysee a side of a Slig's zone that no bound gives reads zero, as the decomp clears the zone before its scan, and a Slig that no bound matched at all takes the decomp's hack values 12809 and 6405, where the console's constructor stores nothing to the zone but what its scan matches, in memory its allocator hands over as it finds it (D1.OVL 0x800c44ec, EXE 0x8007fabc), and so walks such a Slig by whatever was there:
-    three are so placed, and Scrabania's, a stopper within its reach either way, turns about where it stands whatever the zone holds;
-    Exoddus's constructor leaves a missed side the same way (B1.OVL 0x800c6f00, EXE 0x8006ec90), and the map reads it as zero:
-    of the seventeen so placed three, a stopper within their reach either way, turn about where they stand whatever the zone holds, nine more turn about where they stand or where the first thing to their left stops them, and five of the Bonewerkz come on a wall they would walk through and stand at it reloading.
-    The console's Slig does one of a few such things by what its memory held, and never stands still.
-    Where a motion has carried an Exoddus Scrab into an enemy stopper its update puts it back across, by the first two words of the first object its point's camera lists at its point, a way and a switch that reads on, which are the stopper's own where it stands first there and another object's where that one does, the word after a first field of four bytes or an only field being none, as in every record the discs hold (SV.OVL 0x800caf3c to 0x800cb01c and 0x800cc14c, with the search of one camera's list at EXE 0x8005cbf4, read on the disc, as the decomp has it;
-    Oddysee's makes no such test by the decomp), so that one knocked back into a stopper behind it is held short of it and one walking where such words lie walks on the spot, which no placed Scrab does.
-    Of Exoddus's Fleeches 22 of the 90 on patrol climb a hoist within their first 600 updates, one of them two hoists, and a hoist the raised head no longer finds over it, which every placed one does, is climbed as the brain first found it, a choice.
-    The Slurg creeps a unit every other tick with no floor following, pauses on its rolled timer in its turning art without turning, and turns at a Scrab bound at its own point, a wall six units ahead or an edge, its start_direction naming the way it does not go first.
-    The Greeter's three records (body, flare, laser) each run the whole brain and read their own part of it, the body timing every part, the flare and the laser each looping its own animation on from the Greeter's first tick, being objects of their own whose animations nothing sets again (the detector's update, FD.OVL 0x800ac960, calls for none, read on the disc, and the decomp's laser has no update), the laser riding along and sweeping two units a tick between the ends of its reach with fifteen-tick waits, through a word as through its roll, the detector's update lighting both while the Greeter patrols or turns and leaving them as they are while it speaks (FD.OVL 0x800acdac, read on the disc).
-    The Bat hangs its ticks_before_moving, takes off accelerating 1.8 a tick along its track and, where the game removes it at the chain's end, returns to its perch as a fresh screen would show it.
-    The flying Slig's motions are the map's own chain over the PC build's animations (`FLY_MOTIONS`), which parts from the console's, in these three ways among others:
-    one that starts straight up from rest is drawn idle as it rises, where the console starts it through an animation the sidecar does not hold ([format-gotchas.md](format-gotchas.md));
-    one that sinks and is pushed up plays its turn-round into its rise, where the console's ends its descent or levels out and keeps the turn-round for a push away from its facing (BA.OVL 0x800ae3e8, read on the disc);
-    and one at rest turns on its turn's last frame, where the console's pushed sideways turns on its fifth (BA.OVL 0x800ae140, read on the disc).
-    What the patrols leave out, each stated:
-    a Fleech's death of a fall of over 300 units, 150 at half scale, which none placed falls, so that one an edit builds so high lands as any other;
-    the fall at a line's end;
-    the Scrab's walk-to-run transitions, which only a chase asks for, and its death in a DeathDrop its walk enters, a yell and a death its update makes of one at its point;
-    and the Elum, which exists only once Abe has reached its start.
+    - That world holds two walls for each slam door a fresh game's switches hold shut, as the door's constructor adds them to the path's lines (SV.OVL 0x800d3bbc), each standing from a walker's first update whichever camera's list holds it, as all the map lays in a walker's world does, a choice, where the console builds one only as its camera loads, so that which stand there hangs on where the player has been.
+    - A trap door's rule draws it closed or open by the test its constructor lays its floor by, its start state another than its switch's (R1.OVL 0x800d0334 and BA.OVL 0x800cff24, read on the discs).
+    - A moving bomb carried over the void between Oddysee's screens keeps the engine's slip of reading the vertical skip's velocity against x.
+    - `tlvAt`, the rectangle probe for a bound, a stopper or a slam door, is taken over the whole path where the engine takes it over the camera cell's own list.
+    - In Oddysee a side of a Slig's zone that no bound gives reads zero, as the decomp clears the zone before its scan, and a Slig that no bound matched at all takes the decomp's hack values 12809 and 6405, where the console's constructor stores nothing to the zone but what its scan matches, in memory its allocator hands over as it finds it (D1.OVL 0x800c44ec, EXE 0x8007fabc), and so walks such a Slig by whatever was there:
+      three are so placed, and Scrabania's, a stopper within its reach either way, turns about where it stands whatever the zone holds;
+    - Exoddus's constructor leaves a missed side the same way (B1.OVL 0x800c6f00, EXE 0x8006ec90), and the map reads it as zero:
+      of the seventeen so placed three, a stopper within their reach either way, turn about where they stand whatever the zone holds, nine more turn about where they stand or where the first thing to their left stops them, and five of the Bonewerkz come on a wall they would walk through and stand at it reloading.
+      The console's Slig does one of a few such things by what its memory held, and never stands still.
+    - Where a motion has carried an Exoddus Scrab into an enemy stopper its update puts it back across, by the first two words of the first object its point's camera lists at its point, a way and a switch that reads on, which are the stopper's own where it stands first there and another object's where that one does, the word after a first field of four bytes or an only field being none, as in every record the discs hold (SV.OVL 0x800caf3c to 0x800cb01c and 0x800cc14c, with the search of one camera's list at EXE 0x8005cbf4, read on the disc, as the decomp has it;
+      Oddysee's makes no such test by the decomp), so that one knocked back into a stopper behind it is held short of it and one walking where such words lie walks on the spot, which no placed Scrab does.
+    - Of Exoddus's Fleeches 22 of the 90 on patrol climb a hoist within their first 600 updates, one of them two hoists, and a hoist the raised head no longer finds over it, which every placed one does, is climbed as the brain first found it, a choice.
+    - The Slurg creeps a unit every other tick with no floor following, pauses on its rolled timer in its turning art without turning, and turns at a Scrab bound at its own point, a wall six units ahead or an edge, its start_direction naming the way it does not go first.
+    - The Greeter's three records (body, flare, laser) each run the whole brain and read their own part of it, the body timing every part, the flare and the laser each looping its own animation on from the Greeter's first tick, being objects of their own whose animations nothing sets again (the detector's update, FD.OVL 0x800ac960, calls for none, read on the disc, and the decomp's laser has no update), the laser riding along and sweeping two units a tick between the ends of its reach with fifteen-tick waits, through a word as through its roll, the detector's update lighting both while the Greeter patrols or turns and leaving them as they are while it speaks (FD.OVL 0x800acdac, read on the disc).
+    - The Bat hangs its ticks_before_moving, takes off accelerating 1.8 a tick along its track and, where the game removes it at the chain's end, returns to its perch as a fresh screen would show it.
+    - The flying Slig's motions are the map's own chain over the PC build's animations (`FLY_MOTIONS`), which parts from the console's, in these three ways among others:
+      one that starts straight up from rest is drawn idle as it rises, where the console starts it through an animation the sidecar does not hold ([format-gotchas.md](format-gotchas.md));
+      one that sinks and is pushed up plays its turn-round into its rise, where the console's ends its descent or levels out and keeps the turn-round for a push away from its facing (BA.OVL 0x800ae3e8, read on the disc);
+      and one at rest turns on its turn's last frame, where the console's pushed sideways turns on its fifth (BA.OVL 0x800ae140, read on the disc).
+    - What the patrols leave out, each stated:
+      a Fleech's death of a fall of over 300 units, 150 at half scale, which none placed falls, so that one an edit builds so high lands as any other;
+      the fall at a line's end;
+      the Scrab's walk-to-run transitions, which only a chase asks for, and its death in a DeathDrop its walk enters, a yell and a death its update makes of one at its point;
+      and the Elum, which exists only once Abe has reached its start.
   - Oddysee's light effects (the glows and the door and hub lights) pulse on one shared timer, as the engine's DoorLight does.
     The frame is processed at the pulse's peak colour and the level is drawn as the additive pass's alpha, so the flint glow, the one switchable light (red until its switch is thrown, green after), has its fixed channels dim with the pulse where the game holds them, a stated approximation;
     the door and hub lights pulse grey over their own red art;
@@ -223,17 +223,17 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
     What stays out, each gated on a switch or a player: gas, water and the bees, and the leaves of a well whose switch a fresh game holds off.
   - A frame of the running clock, a paint of the live view while the clock runs, leaves the records it stepped for the pass that plays what they sound:
     `stepped` in spritepaint.js, beside `movedBy`, holds every record the paint asked at its tick, in the path's order, each with what it was asked with, the set, the scene's tick and the patrols', and the camera of the path it stands on.
-    That camera is the screen the painter clips the record to, both told by one point (`standsAt` in [js/painter/placement.js](../public/js/painter/placement.js), through which `cameraOf` finds the clip's):
-    the one its anchor lies on, which for a creature on patrol is the one it has walked or flown onto;
-    the one a record names (`camAt`), wherever its anchor lies or falls;
-    for a rope tiled across screens, which is drawn on each, the one its span's foot hangs on;
-    and for a record that draws nothing at that tick, a hint fly's among them, the one it was placed on.
-    It is none where that point's cell holds no camera or lies off the path's grid (`worldCam` in model.js), as for the top wheel of a lift hung at its pulley in a row of cells the path holds no camera in, which two Exoddus lifts' are.
-    Any other paint leaves none:
-    an export's, after which the last frame's records stand as they were (`keptBoxes`), a paint with the clock stopped, which asks every brain at tick 0 and is answered a step on, and a paint that draws no sprites.
-    The records stand until the next paint, so a clock that stops finds the last frame's still there.
-    A hidden category's records are not among them, nor the carried object's and those of the copy carried, which stands in its first frame;
-    a patrol's record is, while the patrols are off, where it was placed and with no tick of the patrols'.
+    - That camera is the screen the painter clips the record to, both told by one point (`standsAt` in [js/painter/placement.js](../public/js/painter/placement.js), through which `cameraOf` finds the clip's):
+      the one its anchor lies on, which for a creature on patrol is the one it has walked or flown onto;
+      the one a record names (`camAt`), wherever its anchor lies or falls;
+      for a rope tiled across screens, which is drawn on each, the one its span's foot hangs on;
+      and for a record that draws nothing at that tick, a hint fly's among them, the one it was placed on.
+      It is none where that point's cell holds no camera or lies off the path's grid (`worldCam` in model.js), as for the top wheel of a lift hung at its pulley in a row of cells the path holds no camera in, which two Exoddus lifts' are.
+    - Any other paint leaves none:
+      an export's, after which the last frame's records stand as they were (`keptBoxes`), a paint with the clock stopped, which asks every brain at tick 0 and is answered a step on, and a paint that draws no sprites.
+      The records stand until the next paint, so a clock that stops finds the last frame's still there.
+    - A hidden category's records are not among them, nor the carried object's and those of the copy carried, which stands in its first frame;
+      a patrol's record is, while the patrols are off, where it was placed and with no tick of the patrols'.
   - The map is heard from one screen, the listener, the screen nearest the middle of the view with the screens judged as lying edge to edge, and only while that screen shows in the view ([viewer-sound.md](viewer-sound.md)).
     The cost is taken with the gaps shown.
     The slack is canvas there, a middle over it elects the screen the packing would fold it onto, and that screen need not be the one in view:
@@ -245,18 +245,26 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
   - A hint fly spells its message while Abe chants, by the `hintfly` brain as the PS1 overlays run it ([docs/format-gotchas.md](format-gotchas.md) has where the decomp differs, [ps1-hintfly.md](ps1-hintfly.md) how the brain is held to the disc's own code).
   - A wire or an arrow ends in the middle of its object's `endBox` ([js/painter/placement.js](../public/js/painter/placement.js)):
     where the sprite is what is drawn of the object (`drawnAs`), the box `bodyBox` puts about it at the ticks the frame is painted at (`ticksOf`, which `paintSprites` reads too, the carried object standing in its first frame), else its marker's `drawBox`.
-    The box stands still while an animation plays:
-    of each record it takes the rect that animation's frames fill on average, weighed by their areas, about the record's point, so an end moves as the record does and at a change of animation or facing, and at nothing else.
-    The rectangle on show would not do, since a frame is cut to its own art and its middle jumps from one to the next, by about three units a tick for a portal's doves and nearly fifty for an electric wall, which blinks through blank frames a texel wide;
-    and a wire's dots are laid out from the end it starts at, so a shaking end would shimmer along the whole of it.
+    - The box stands still while an animation plays:
+      of each record it takes the rect that animation's frames fill on average, weighed by their areas, about the record's point, so an end moves as the record does and at a change of animation or facing, and at nothing else.
+      The rectangle on show would not do, since a frame is cut to its own art and its middle jumps from one to the next, by about three units a tick for a portal's doves and nearly fifty for an electric wall, which blinks through blank frames a texel wide;
+      and a wire's dots are laid out from the end it starts at, so a shaking end would shimmer along the whole of it.
   - `objectShown` in spriteart.js, the category gate plus, with the markers off, a record among the last paint's sprites, is what the marker and wire painters, the hover, the tooltip's wiring lines and the ruler's snap all judge by, so what is hidden is hidden everywhere alike.
   - What the rules leave out, each a stated gap rather than a guess:
-    the drop shadows the creatures cast, the tint the console gives a sprite by the shadow zones of the screen in view, which leaves what a level hides in one standing lit, the screen shake a falling item's smash sets off, the creatures a falling item would hurt, none of which is in its way at a fresh start, the motion detectors' beam triangles, the green of a UXB's flash after its green light, the switch-gated gas and water and the bees, objects the game keeps unrendered at a fresh start (security doors, status lights, door flames, electric walls off, which is where a wall's switch reads its start state, the always-on id reading on and every other off, an id off the 256 the games keep among them, past 255 or under none, where each game's reader takes a byte of whatever memory lies beyond its table with no bound on the id and the map's off is its choice:
-    both discs' updates, E2.OVL 0x800a7730 and B2.OVL 0x800a30a8, with the switch's reading at EXE 0x80044864 in Exoddus;
-    the train door, Glukkons and portals waiting on a switch), and anything a random draw places (a dove's scatter, an electric wall's start frame, a tortured Mudokon's) which takes the deterministic reading instead.
-    A creature whose idle waits on Abe (a sleeping Slog's or Fleech's wake-up) stands on its spawn frame, and a sleeper the console wakes without him sleeps on, every object being drawn from the state its record places it in:
+    - the drop shadows the creatures cast,
+    - the tint the console gives a sprite by the shadow zones of the screen in view, which leaves what a level hides in one standing lit,
+    - the screen shake a falling item's smash sets off,
+    - the creatures a falling item would hurt, none of which is in its way at a fresh start,
+    - the motion detectors' beam triangles,
+    - the green of a UXB's flash after its green light,
+    - the switch-gated gas and water and the bees,
+    - objects the game keeps unrendered at a fresh start (security doors, status lights, door flames, electric walls off, which is where a wall's switch reads its start state, the always-on id reading on and every other off, an id off the 256 the games keep among them, past 255 or under none, where each game's reader takes a byte of whatever memory lies beyond its table with no bound on the id and the map's off is its choice:
+      both discs' updates, E2.OVL 0x800a7730 and B2.OVL 0x800a30a8, with the switch's reading at EXE 0x80044864 in Exoddus;
+      the train door, Glukkons and portals waiting on a switch),
+    - and anything a random draw places (a dove's scatter, an electric wall's start frame, a tortured Mudokon's) which takes the deterministic reading instead.
+  - A creature whose idle waits on Abe (a sleeping Slog's or Fleech's wake-up) stands on its spawn frame, and a sleeper the console wakes without him sleeps on, every object being drawn from the state its record places it in:
     eleven crawling Sligs whose panic switch is the always-on id and a Slog whose anger switch is, woken as their screen loads, and four Fleeches of Mudanchee Vault, which the decomp wakes at a howl or a shriek on their screen or as a Scrab comes near them.
-    A lift, which moves only when Abe rides it or a lift mover's switch sends it, stands where a fresh game builds it with both wheels still, as the engine holds them while a lift is at rest.
+  - A lift, which moves only when Abe rides it or a lift mover's switch sends it, stands where a fresh game builds it with both wheels still, as the engine holds them while a lift is at rest.
 
 ## Alignment anchors
 
