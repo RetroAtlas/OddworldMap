@@ -8,6 +8,7 @@ one preparatory commit, one event, nine moves by script, two closing commits · 
 Eighty-two ES modules sit flat in `public/js` (16,896 lines, `wc -l public/js/*.js`), and the one thing that says how they relate is [tests/unit/imports.test.js](../tests/unit/imports.test.js), which fails a cycle once one has closed, holds `model.js` from reaching `state.js`, and otherwise lets any module import any other.
 [CLAUDE.md](../CLAUDE.md)'s topic-doc index groups them by area for a reader, but every area is a vertical slice (the geometry entry names `geometry.js` at the bottom of the graph and `interaction.js` at the top), so a reader opening the directory sees eighty-two names and learns the architecture only by reading imports.
 Folders by layer put it at the first level, and a table in the imports test, which folder may import from which, fails a dependency that points the wrong way by directory, before it closes a cycle.
+
 Kept in view and not designed for:
 the modules that know nothing of this game's data end up apart from the ones that do, so a viewer shared with another map has its candidates visible;
 the layout is the whole of that aim here, with no seam or adapter built for it.
@@ -98,15 +99,18 @@ then the pure check becomes a walk of the four folders that import in bare Node 
 
 The series landed as the sketch has it, fifteen commits:
 the filing, the drawer's event with a spec at a phone's width (`tests/browser/drawer.spec.js`, the suite's eighty-first test), the preparatory commit, the nine moves in the order `ui`, `engine`, `model`, `rules`, `data`, `painter`, `navigation`, `panels`, `chrome`, the pure check as a walk, the hub's place ahead of the panels in module evaluation held by a test, and this record.
+
 The sketch held for every module's place and for every row but two:
 `model`'s names `engine/lcd.js` rather than the engine, and `data`'s names `engine/collide.js`, `ui/dialog.js`, `ui/icons.js` and `ui/searchquery.js` rather than the two folders, so that a further import from either folder is a row change on purpose;
 the table is held to being an order of its own, a file standing for its folder and no row naming a folder whose row names it back, and a file a row names has to be one a module of that folder imports;
 and the root row names the nine folders and `config.js`.
 `imports.test.js` also holds `interaction.js` ahead of every panel it does not import in module evaluation, so its drawer's focus hand-off runs before a panel rebuilds its controls.
+
 What the landing settled beyond the sketch:
 the pure check imports fifty-one modules where the list named thirty-six, the four it keeps by name beside the four folders (`config.js`, `ui/redraw.js`, `ui/searchquery.js`, `painter/kept.js`) being the four of the old list that live outside them;
 `tests/unit/imports.test.js` grew from five tests to seven, so the unit suite counts 623;
 and CLAUDE.md's Source bullet split in two, the folders and the rule a new module follows standing in a bullet of their own.
+
 Measured as it landed and cheap to recount with `git show --stat -M`:
 the nine moves touched 43, 46, 118, 15, 80, 29, 25, 31 and 31 files, every moved file paired as a rename at 79% or better and 31 of the 80 byte-identical, every added line under `public/js` an import statement or part of one, and `npm run pixels` against each commit's parent alike on all 29 views at every commit that touched a module.
 

@@ -9,6 +9,7 @@ nothing here needs a disc
 
 Editing a shipped path is done:
 an object's fields, place and size change, an object leaves, arrives from a picker of the game's types or is duplicated, every edit stays on the device and marked, and the path saves as the level editor's own JSON ([42](item-042-level-editor.md)).
+
 The next thing a builder wants is a level that was never on the disc.
 The picture is the sibling map's editor, KulaWorldMap's, which makes a level of its own or copies a shipped one, keeps drafts in the browser until they are saved as the map's own file or as the level the game loads, and lets the game's own rules refuse what it could not load:
 here, screens chosen from a selector and laid on a grid that opens at a default size and grows as a screen is placed past its edge, each template screen arriving with its objects, which then edit, move, remove and duplicate exactly as a shipped path's do, and the whole saved as the relive JSON the exporter already writes, so the level plays in relive the way an edited path does.

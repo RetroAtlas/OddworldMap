@@ -62,6 +62,7 @@ By the census of each path's factories, Oddysee's light effects are of the kind 
 
 An edit reaches the same question from the other side, since it places any type on any path.
 The sound files hold a sound the map states for a level's bank only where a path of that level builds what states it or the levels place it there already, so an object an edit places in a level whose code builds none of its kind is silent.
+
 One placed on a path whose own overlay builds none of it, in a level another path of which does, is drawn and heard as the 13 are.
 So is one set in a state its path's overlay holds no code for:
 an overlay may hold a motion of a class it links as a bare return, as two of the Brewery's (`B4.OVL`, `BH.OVL`) hold the Slig's sleep and its waking from it, and Scrabania's two (`D1.OVL`, `D3.OVL`) the Mudokon's scrubs and its sit-chant, so a Slig set asleep or a Mudokon set to scrub there runs an empty motion on the PlayStation and makes no sound;

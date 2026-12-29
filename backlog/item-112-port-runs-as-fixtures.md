@@ -12,10 +12,12 @@ A port of the PlayStation's code into the viewer is held in three links.
 The disc's own routines run beside a Python model of them (`tools/*_verify.py`, which needs a disc);
 the model's runs are printed (`tools/*_trace.py`, which needs none);
 and the viewer's unit tests hold the JavaScript port to those runs.
+
 The last link is copied by hand:
 the runs are printed and their numbers written into the port's unit tests as literals, and a `PortLiterals` class in the builder's suite makes the runs again, reads the JavaScript test as text, and asserts each number's literal stands in it once ([docs/ps1-code.md](../docs/ps1-code.md)).
 Twelve classes do so, over seventeen unit tests:
 in `tools/tests/test_hintfly.py`, `test_fallingitem.py`, `test_well.py`, `test_collide.py` and `test_lcd.py`, and for the sound in `test_patrolkit_literals.py`, `test_spu_literals.py`, `test_spu_law_literals.py`, `test_spu_pool_literals.py`, `test_soundmix_literals.py`, `test_reverb_literals.py` and `test_sequencer_literals.py`, over what they share in `tools/tests/literals.py`.
+
 A run too long to paste is held by its digest, pasted into the unit test's source as the literals are:
 every press of the catalogue (`SCHEDULED` and `PRESSED` in `tests/unit/soundmix-press.test.js`), every body and pair of envelope words the site ships (`SHIPPED` and `CARRIED` in `spu.test.js`), every row and note a bank keys (`LAW`, `NOTED` and `LONE` in `spu-law.test.js`), every sequence the site ships (`SHIPPED` in `sequencer.test.js`).
 
@@ -106,22 +108,27 @@ The sweep of `tests/unit/sprites.test.js` and the gate's test of `tests/unit/fal
 **The SPU's port.**
 A trace of its own, `tools/spu_trace.py`, keeps the six bodies and every table of words, pitches and flags the test had made up, which its class had read out of the test's source block by block, and writes `tests/fixtures/spu-runs.json`:
 418 shipped bodies a line each where one digest of the lines stood, 111 pairs of envelope words likewise, and the rows of each of the test's tables in the shape it had them, the rule each made-up pair shows moved from a comment into its row.
+
 `tests/unit/spu.test.js` reads it, 420 lines where it was 809, its tests and their order as they were, and holds that the file leaves out no body and no pair the site ships;
 `tools/tests/test_spu_trace.py` writes it again and compares its bytes in the time the class took, and `test_spu_literals.py` is gone with its 343 lines.
+
 The count of frames a voice sounds for, the map's reading, moved from the builder's tests' helper into the trace, where the press's reference and the last class that reads tests now take it from.
 
 **The voice's law.**
 A trace of its own, `tools/law_trace.py`, keeps the test's tables of notes, volumes, sides and pitches and the seven tones it had made of the hum's, which its class had read out of the test's source, and writes `tests/fixtures/law-runs.json`:
 a line for each of the 2,918 pairs of a sound and a bank it is asked for under where one digest a game stood, a line a bank, the count and the digest of its lines, for the programs and notes its file keys, as a sequence's note and as a note with no row, where one digest a game stood over 16,440 lines of each, and the rows of each of the test's tables in the shape it had them.
+
 `tests/unit/spu-law.test.js` reads it, 526 lines where it was 907, its tests and their order as they were, and holds that the file leaves out no pair and no bank the site ships;
 `tools/tests/test_law_trace.py` writes it again and compares its bytes, in a third of the time the class took, and `test_spu_law_literals.py` is gone with its 474 lines.
 Where the test holds two answers of the port's against each other or a refusal, and no number, the trace asks the same of the model as it writes.
+
 A line as `JSON.stringify` writes it and the digest of lines moved from the builder's tests' helper into `tools/oddmap/fixture.py`, where a trace can take them.
 
 **The map's pass.**
 The class that read the four tests of `soundmix.js` and `press.js` held two things, and what a pass hears and starts is the first:
 a trace of its own, `tools/pass_trace.py`, over the hint fly's, the LCD screens' and the voice's, writes `tests/fixtures/pass-runs.json`, 95 lines:
 the askings of a swarm at rest and of two a path places, two screens' ticks, the voices an asking comes to in a bank, each whole where the test had held its rate and its gain, the bodies eight banks play of what can be heard, a body's buffer, and three tones made of the hum's.
+
 `tests/unit/soundmix.test.js` and `tests/unit/soundmix-pass.test.js` read it, the bodies' hashed names gone from the second with 113 of its lines, and `tools/tests/test_pass_trace.py` writes it again and compares its bytes.
 The sounds that can be heard and the envelopes the map plays are stated in the trace, which a brain that states a new sound now edits where it had edited the test and the class that counted its rows.
 The class keeps the three tests of the press.
@@ -131,8 +138,10 @@ The press's reference, `tools/tests/pressing.py`, and the class's own reading of
 `tests/fixtures/press-runs.json` is the snapshot:
 the 13,294 presses the two digests stood over, a line a press with the banks it is the same in named together, 3,909 lines, and a line for each of the 2,148 voices they draw with the digest of its frames, so a difference names the press or the voice and tells a schedule that moved from a drawing;
 with them the call held, re-keyed and made late, the body that goes round, and the three sequences the test had made up, their voices a line each where a digest stood.
+
 `tests/fixtures/press-edges-runs.json` is the bank `tests/unit/soundmix-edges.test.js` had made up, with its five sequences' voices a line each.
 The depths a press is heard through went into the reverb's file, where `tests/unit/soundmix-reverb.test.js` reads them.
+
 `tests/unit/soundmix-press.test.js` and `tests/unit/soundmix-edges.test.js` read the two files, the first holding that its file leaves out no press and no voice;
 `tools/tests/test_press_trace.py` writes both again and compares their bytes and keeps the reference's own tests;
 and `test_soundmix_literals.py`, `literals.py` and `pressing.py` are gone with the last text the builder's suite read out of a unit test.

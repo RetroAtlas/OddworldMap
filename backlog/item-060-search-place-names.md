@@ -85,8 +85,10 @@ And the summary needed a second empty phrasing after all: a places-only query li
 
 A screen candidate (`R2 P1 C3`) carries its path's blob plus the tokens naming its camera (`c3`, `c03`, its cam name from the C on), but is listed only when a query term matches one of those camera tokens — its blob is its path's, so a bare name query would otherwise drag every matching path's whole screen list in.
 Clicking one centers that camera.
+
 A camera name is typed a letter at a time, so its beginnings are tokens too (`beginnings`):
 a path holds those of the part its screens' names share, from the first letter past the level's code (`r2p`, `r2p0`, `r2p01`), and a screen those of its own name from the C on (`r2p01c`, `r2p01c0`, `r2p01c03`), among its camera tokens.
 A term typed toward a name answers with the paths while it is short of the C and with the screens from it, so with no more rows than a level has paths or a path has screens, 28 and 37 at most over both games, where a screen answering any beginning of its name would list 235 at `brp`;
 a term that stops within the level's code is no beginning, and answers as the code does, whole or not at all.
+
 A path's screens are indexed by number, the order their names run in, where the data holds them by grid cell.

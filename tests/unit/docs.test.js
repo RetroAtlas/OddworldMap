@@ -271,35 +271,7 @@ const LONGEST = 1000;
 
 // A file that already holds longer paragraphs stands here at the next thousand
 // above their characters together, a row a commit may lower and none may raise.
-const OVER = {
-  "backlog/README.md": 3000,
-  "backlog/item-012-curated-path-names.md": 2000,
-  "backlog/item-015-path-buttons-game-order.md": 2000,
-  "backlog/item-022-level-path-music.md": 2000,
-  "backlog/item-042-level-editor.md": 9000,
-  "backlog/item-060-search-place-names.md": 2000,
-  "backlog/item-075-stale-schema-layout-override.md": 2000,
-  "backlog/item-084-switch-wiring-overlay.md": 2000,
-  "backlog/item-089-packed-layout-untruths.md": 2000,
-  "backlog/item-092-member-type-parser-blind-spots.md": 3000,
-  "backlog/item-097-draw-the-shipped-ahead-sprites.md": 7000,
-  "backlog/item-098-level-maker.md": 2000,
-  "backlog/item-099-sprite-sheets-per-family.md": 3000,
-  "backlog/item-100-regional-releases.md": 8000,
-  "backlog/item-101-file-size-caps.md": 2000,
-  "backlog/item-102-modules-in-folders.md": 4000,
-  "backlog/item-103-settings-dialog-home.md": 2000,
-  "backlog/item-104-stylesheet-partials.md": 2000,
-  "backlog/item-105-purge-edge-at-deploy.md": 3000,
-  "backlog/item-106-wayback-complete-copies.md": 2000,
-  "backlog/item-107-open-a-path-where-it-reads.md": 2000,
-  "backlog/item-108-unbuilt-hint-flies.md": 2000,
-  "backlog/item-110-switches-come-alive.md": 8000,
-  "backlog/item-112-port-runs-as-fixtures.md": 7000,
-  "backlog/item-113-objects-answer-each-other.md": 4000,
-  "backlog/item-114-disc-checks-run-as-one.md": 2000,
-  "backlog/item-119-seams-for-browser-held-computations.md": 2000,
-};
+const OVER = {};
 const nextThousand = (n) => Math.ceil(n / 1000) * 1000;
 
 test("every paragraph and list item is short enough to make one point", () => {

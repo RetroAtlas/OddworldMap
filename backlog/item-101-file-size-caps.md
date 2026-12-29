@@ -23,12 +23,12 @@ the test's failures each say which move is due.
 - Three modules stay ratcheted rather than split, [interaction.js](../public/js/chrome/interaction.js), [edits.js](../public/js/data/edits.js) and [model.js](../public/js/model/model.js), each at 900:
   each is one subject whose sections are not a module's worth today, and a row of 900 brakes it at a feature's size.
   The row is a tripwire on known work, and the cut for each is named here so that the change that trips it need not find it.
-  `interaction.js` cuts at its hover inspection section, `updateHover` and what follows it, into `hover.js`; the parked collision-lines slice of [42](item-042-level-editor.md) will trip it.
-  `edits.js` cuts at the device store and its guards, `EDITS_KEY`, `sanitizeEdits`, `validValue`, `validDelta`, `validAdded` and `validRect`, into `editstore.js`;
-  that slice or the level maker of [98](item-098-level-maker.md) will trip it.
-  `model.js` cuts at the destinations, `pairTargets`, `destOf`, `destTrusted`, `wayThrough`, `resolveTarget`, `computeEntryPaths`, `isLoopback` and `computeConnections`, into `destinations.js`, the seam `destinations.test.js` already cuts at;
-  the pens of [96](item-096-scrab-pens.md) in `patrolZone` will trip it.
-  The sections were about 220, 140 and 250 lines; the symbols are the cut.
+  - `interaction.js` cuts at its hover inspection section, `updateHover` and what follows it, into `hover.js`; the parked collision-lines slice of [42](item-042-level-editor.md) will trip it.
+  - `edits.js` cuts at the device store and its guards, `EDITS_KEY`, `sanitizeEdits`, `validValue`, `validDelta`, `validAdded` and `validRect`, into `editstore.js`;
+    that slice or the level maker of [98](item-098-level-maker.md) will trip it.
+  - `model.js` cuts at the destinations, `pairTargets`, `destOf`, `destTrusted`, `wayThrough`, `resolveTarget`, `computeEntryPaths`, `isLoopback` and `computeConnections`, into `destinations.js`, the seam `destinations.test.js` already cuts at;
+    the pens of [96](item-096-scrab-pens.md) in `patrolZone` will trip it.
+  - The sections were about 220, 140 and 250 lines; the symbols are the cut.
 - A split follows the sections a file already has, a subject to a file, moving every line verbatim, and no section comment is added to make a cut possible:
   a comment that heads a single function to prepare a split is not a section.
   A hand table that outgrows its file is split by what its rows are, never by count alone.

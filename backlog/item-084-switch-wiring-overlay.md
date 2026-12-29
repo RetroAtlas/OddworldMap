@@ -57,8 +57,10 @@ an edge hides with either endpoint (`markerShown` both ends), so a hidden catego
 One state array per game (`SwitchStates`, 256 slots), reset only on level change — AE Map.cpp skips the reset on force-load and restores the array from quicksaves;
 AO's reset loop clears only ids 0–235, 236 being the one-shot setter's "already ran" guard.
 Ids 0 and 1 are hardwired (`Get(0)` = 0, `Get(1)` = 1) and `Do_Operation` refuses anything below 2, so live wires are ids 2–255 and a consumer carrying 1 is "always on" rather than wired.
+
 Cross-path wires within a level are therefore engine-real;
 they stay off the canvas and reach the hover tooltip as text ("answers 11 — set in P2"), stated only when the partner actually exists in another non-demo path — which is exactly what the R2 P1 hub door and the P13/P14 boardroom flames needed, their feeds living in the zulag paths.
+
 The tooltip describes the drawn wires — a local partner in a hidden category is neither drawn nor named, while a cross-path note names a path rather than a marker — and a gate door's own id counts as an output alone, the gate rewriting it every frame, so no inbound feed is ever claimed that the engine would override.
 
 The curated table (`WIRES` in config.js) came out of checking every switch-named field against the decomp's read/write sites, and that checking was most of the work:

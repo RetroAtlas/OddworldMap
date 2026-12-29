@@ -74,19 +74,19 @@ its help pages say there is no "crawl my site now", that Save Page Now saves one
 What exists:
 
 - **Save Page Now 2**, the API behind the save form, documented only in a Google Doc by the archive's Vangelis Banos ([the API document](https://docs.google.com/document/d/1Nsv52MvSjbLb2PCpHlat0gkzw0EvtSgpKHu4mk0MnrA/mobilebasic), updated 2026-07-22, and [its changelog](https://docs.google.com/document/d/19RJsRncGUw2qHqGGg9lqYZYf7KKXMDL1Mro5o1Qw6QI/mobilebasic)).
-  Authentication is the account's S3-style key pair from archive.org/account/s3.php, sent as `authorization: LOW key:secret`;
-  anonymous saves still work but are counted by IP, and GitHub's runners share theirs.
-  One URL per request:
-  `POST https://web.archive.org/save` returns a job id, `GET /save/status/<id>` answers pending, success or error (results kept about an hour;
-  the success lists the embeds captured, at most 500).
-  Options worth having:
-  `force_get=1` for a file that is not a page (a faster queue with no browser), `skip_first_archive=1`, and `if_not_archived_within`, which defaults to one hour:
-  a URL captured less than an hour ago is not captured again, the old capture is returned instead, so a re-capture after a deploy must set it low.
-  Limits:
-  7 captures a minute and 30,000 a day for an authenticated account (3 and 200 anonymous), the same URL at most 5 times a day (the error text says 10;
-  one third-party report met a cap of 1 "for that Resource type" on a PDF), 5 GB of captured data a day, 2 GB per file, a 10 s connection timeout, and above 20 captures of one host in a minute each new one waits a fifth of a second per capture in flight.
-  Captures land in the public Wayback Machine at once unless `delay_wb_availability=1`.
-  The archive's September 2026 protections answer traffic they take for automated with 429s, and the document's figures have moved four times since 2023; more quota is by mail to info@archive.org.
+  - Authentication is the account's S3-style key pair from archive.org/account/s3.php, sent as `authorization: LOW key:secret`;
+    anonymous saves still work but are counted by IP, and GitHub's runners share theirs.
+  - One URL per request:
+    `POST https://web.archive.org/save` returns a job id, `GET /save/status/<id>` answers pending, success or error (results kept about an hour;
+    the success lists the embeds captured, at most 500).
+  - Options worth having:
+    `force_get=1` for a file that is not a page (a faster queue with no browser), `skip_first_archive=1`, and `if_not_archived_within`, which defaults to one hour:
+    a URL captured less than an hour ago is not captured again, the old capture is returned instead, so a re-capture after a deploy must set it low.
+  - Limits:
+    7 captures a minute and 30,000 a day for an authenticated account (3 and 200 anonymous), the same URL at most 5 times a day (the error text says 10;
+    one third-party report met a cap of 1 "for that Resource type" on a PDF), 5 GB of captured data a day, 2 GB per file, a 10 s connection timeout, and above 20 captures of one host in a minute each new one waits a fifth of a second per capture in flight.
+  - Captures land in the public Wayback Machine at once unless `delay_wb_availability=1`.
+  - The archive's September 2026 protections answer traffic they take for automated with 429s, and the document's figures have moved four times since 2023; more quota is by mail to info@archive.org.
 - **Bulk routes under the same account**:
   [Save Page Now for Google Sheets](https://archive.org/services/wayback-gsheets/), 5,000 URLs a sheet against the same 30,000 a day, each row written back with its capture or error, one sheet at a time, defaulting to a 6 hour skip and a delayed availability of about 10 hours, with a third-party walkthrough of 2026-02 warning that captures can take days or weeks to show;
   and mail to spn@archive.org, the first 300 links of each message, 10 messages a day.

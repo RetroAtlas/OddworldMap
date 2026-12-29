@@ -52,9 +52,11 @@ It starts at `leaf_x`/`leaf_y` where they are set (in Exoddus, an offset from th
 for Oddysee `FallingMeat_Waiting`, `Meat_Gib`, `Explosion_Stick`).
 It waits `fall_interval` in its rumbling art, falls at up to 20 a tick (1.8 more each tick), smashes on its floor and starts over, for good:
 nothing can switch id 1 off, and none sets `max_falling_items`.
+
 The smash is a `ParticleBurst`, debris flung in three dimensions and scaled by depth for 91 ticks:
 rocks (`Explosion_Rock`), or in the Bonewerkz sticks (`Explosion_Stick`) beside a blast at three quarters scale (`AirExplosion`), and in Oddysee meat and sticks;
 the screen shake stays out.
+
 23 Exoddus (6 rocks at half scale in PV P5, 17 crates in the Bonewerkz) and 3 Oddysee (R2 P7).
 An Exoddus item is built by the camera holding its rect's midpoint, and each one's rect's bottom point lies on that camera's screen, so none retires after a fall as one whose point lay off it would;
 the BW P4 crate at (611,1039), its corner in BWP04C03, is BWP04C06's.
@@ -109,9 +111,12 @@ All 10 breathe a Z every 60 ticks, their switches being off, which Exoddus's `zz
 **The falling items on the always-on switch** (`fallingitem.js`, their debris in `effects.js`).
 Every placed falling item runs the decomp's brain and reads its switch through `switchGet`, so the 26 on id 1 move at a fresh start and the rest wait in their first art until something writes theirs:
 each rumbles `fall_interval` in its second art, falls in the engine's 16.16 gaining 1.8 a tick (0.9 at half scale), smashes where the raycast meets the floor of its plane, stands back where it waited in its first art for a tick and rumbles again.
+
 The smash throws the decomp's `ParticleBurst` from the item's own dice cursor, ported per game, and in the Bonewerkz the `AirExplosion` blast beside it;
 the item and all it throws show on the screen of the camera that builds it alone.
+
 `tests/unit/sprites.test.js` sweeps the 26 for a minute: each lands on a floor of its plane more than once, throws its debris there and starts over.
+
 An Oddysee rock outside Rupture Farms, none of which falls at a fresh start, rumbles in `AO_FallingRock_Waiting` and bursts into `Explosion_Rock` and sticks once an edit drops it, the sheet having taken both in the rebuild that brought the F1 P2 walk-ins.
 
 Where the sketch was wrong:
@@ -149,18 +154,23 @@ Where the sketch was wrong:
 
 **The wells' leaves** (`well.js`, the rule in `furniturerules.js`, `raycastFixed` in `collide.js`).
 Every well whose record says so and whose switch is none or the always-on id lets its leaves go, 49 in Oddysee on 38 screens and 170 in Exoddus on 126, and `Well_Leaf` leaves `SHIPPED_AHEAD` in both games.
+
 The numbers are the PS1 overlays':
 the well's constructor, inits and update and the leaf's constructor and update were read off `F1.OVL` and `MI.OVL`, the same code in each of the 11 Oddysee overlays and 37 Exoddus ones that link them, and run in `tools/oddmap/r3000.py`'s interpreter beside the port, every well of a camera built by its path's own factory from its record, with the executable's multiply, divide, raycast and point-in-camera test, over 1,024 ticks of each of the 164 cameras:
 the two agree on the place and speed of every leaf at every tick (in Oddysee the 1,904 of the 1,960 leaves let go that outlive the tick that makes them, over 139,005 leaf-ticks, the other 56 being the D2 P3 ceiling well's below;
 in Exoddus all 6,800, over 540,965), on both dice cursors, and on whether the executable's render draws each leaf.
+
 A screen is read as its camera freshly loaded, so its wells share the game's one cursor for wells and their leaves its one for leaves, both from the seed every brain takes, the place in its path's list of the first of those wells;
 each well's record flies the whole camera's leaves in a copy of its own and draws its own.
+
 An Exoddus well, which is its screen's own art, now has a rule and leaves `KEPT_UNSEEN` for the known types whose state draws nothing, a leaf being no part of its well:
 whether it lets leaves go or not it is a marker with the markers on and present unseen with them off, as before, once its game's sprite sidecar is in, and the leaves fly either way.
 Until then it waits on the sidecar as every type with a rule does, where before it did not:
 while the sidecar is on its way the well is off the map, with no marker, hover or follow, and where the sidecar failed it is a marker with the markers off too, where it was unseen.
+
 The one Oddysee well that lets leaves go with no art of its own, of a type that had its rule already, is drawn as it was.
 A well is pointed at over its rect alone, never over a leaf.
+
 `tests/unit/well.test.js` holds the brain and the rule, a traced leaf of each game against the PlayStation's run and every placed well over those 1,024 ticks, and `tests/unit/kept.test.js` what a well is drawn as.
 
 Where the sketch was wrong:
@@ -194,9 +204,11 @@ Each of the ten `SlogHut` records lets a Z go from its record's corner while its
 D4.OVL 0x800c44a8):
 seven on a delay of 60 and one each on 45, 35 and 22, where the sketch had every one on 60.
 The one in the background, in Scrabanian Temple's Bullet Run, lets go a Z of half the size on layer 20, the rest on 39.
+
 Each Z pops aloud as a sleeper's does ([109](item-109-sound-effects.md)), the brain keeping the pop's statement for the type, which joins those the card of the sleepers' Zs stands by.
 One of Rupture Farms Return's stands above its screen's window, so that screen hears three pop and shows the Zs of two, as the console does:
 its render places a Z at its point less the camera's offset, which is the cell's corner and 440 across and 240 down, plus the screen's origin of 184 and 120, so this one's is drawn 33 lines above the screen's top and rises from there (R9.OVL 0x800b4e48, EXE 0x8003c7b8 and 0x800199ec, read on the disc).
+
 `tests/unit/sprites.test.js` holds every placed spawner of both games to its corner, switch, delay, layer and scale.
 
 ## Not shipped, and why

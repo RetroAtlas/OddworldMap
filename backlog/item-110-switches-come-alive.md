@@ -53,6 +53,7 @@ Each slice ships a changelog entry and first reads its classes off the overlays 
 None is run beside a model as the hint fly, the falling item's place and the wells' leaves are ([docs/ps1-code.md](../docs/ps1-code.md)):
 the lever's and the wheel's timing lies in animation flags that such a run would be answering rather than running, and `Brain_8_AngryWorker` is one case of the Mudokon's brain table.
 What such a check would share stands in `tools/oddmap` all the same (`records.py`, `render.py`, `collide.py`, `fixed.py`).
+
 Docs:
 `docs/viewer-geometry.md` in all;
 `docs/viewer.md` from 2;
@@ -75,9 +76,11 @@ First the circuit in `engine/motion.js`, drawing nothing new:
 the records of a path whose brains name a common live id, or one another as a worker does its lever, share one table and step together, a tick at a time in the path's object order;
 any other record steps alone as today.
 `pathRecords` in `rules/sprites.js` builds a path's records whole and joins them, the one call `spriteRecords` makes.
+
 Then `angryworker` in `engine/idlebrains.js` and `lever` and `wheel` in a new `engine/switchgear.js`, `rules/mudokonrules.js` finding a state 2 Mudokon's lever or wheel by the engine's probe;
 the nine drills answer through `switchGet` as they stand.
 Eight names leave `SHIPPED_AHEAD`.
+
 Unit: a new `tests/unit/circuits.test.js` holds the 15 to the numbers above, a circuit without a worker to what its records draw alone, and an ask behind a circuit's tick to what the run showed.
 Browser, `motion.spec.js`: a worked lever moves (the page joins its circuits).
 
@@ -86,9 +89,11 @@ No rebuild; `switchgear.js` and `rules/hazardrules.js`.
 A brain says when its state draws nothing (`gone`), apart from hiding a frame, and `drawnAs` in `painter/kept.js` asks it at the paint's tick, where it asks today whether an object's records are all `bodiless` as an Exoddus well's are, before its test for the art:
 an object whose records are all gone reads as one with none, a marker under Markers for the rest, else unseen.
 A wall of either game gets a record in either state (35 of the 135 are off), gone while its id equals `start_state`.
+
 StatusLight gets a rule and `vUpdate` whole but its red:
 with its own id on it is green, steady while a listed id is off and then lit four ticks in eight, counted from the lit half so a stopped clock shows BR P25's, the one lit at a fresh start;
 six of PV P15's nine come on with its wheel.
+
 `sprites.test.js`'s sweep counts a turn between shown and gone as moving and asks no showing of a record gone throughout; `sheets.spec.js`'s list for Necrum Mines P1 gains Light.
 Unit: `circuits.test.js`, `kept.test.js`.
 Browser, `markers.spec.js`: a wall its brain hides paints its marker.
@@ -108,11 +113,14 @@ After the decisions; no rebuild.
 A lever hears one as `VPull` from the pointer's side (the left from its row) and refuses it mid-pull, its worker pulling against it all the same.
 A wheel is held by one press and let go by the next, clearing its id where `turn_off_when_stopped` says; PV P15's, its place taken, takes none.
 The light's red lands here (own id off, a listed one on): 71 lights list a lever's or a wheel's id.
+
 A press is offered only while `motionRunning()`:
 with the clock stopped the tool is greyed and the click lists, so with motion reduced, by the system or by Reduce motion in Settings, nothing is pressed.
 `painter/spriteart.js` exports it to `chrome/interaction.js` (between follow and list), `chrome/hover.js` (the hint line and cursor), `panels/campanel.js` (a row tool) and `panels/place.js` (a start-over line).
 A press answers with a toast naming what it operates and how many objects read it, the screen reader's sign too, and `paintWires` draws a wire full strength while its id reads on.
+
 A falling item keeps its own copy of each drill in its way (`peer`; 10 pairs, all BW P4's): nothing in the Bonewerkz turns those drills' id 151 on, so no press reaches them.
+
 `sprites.test.js` sweeps each path again with its switches pressed, which takes the press-only names off `SHIPPED_AHEAD`.
 Unit: `motion.test.js` (the log replays), `circuits.test.js` (a toggle pressed twice, a refused pull).
 Browser, in a spec of their own, `motion.spec.js` standing at 781 of its 800 lines:
@@ -144,12 +152,13 @@ a turning wheel squeaks every tenth tick at a volume it rolls.
 Whether to build it as planned.
 Slices 1 to 4 rest on none of the three choices below and wait on that alone.
 As planned takes in two things a verdict may overrule.
-One is the bar above, no port run beside the disc's own code, where the tree holds three that are:
-a check a class, as [docs/ps1-code.md](../docs/ps1-code.md) lays out for the next port, is a model, a finder of its routines by their shape, a run on a disc machine and the port's test held to the model's numbers, and slice 1, whose constructor has been read off the PC build alone, is then more than small.
-The other is five readings that are the map's own and not the game's:
-a light's blink counted from its lit half, where the game's phase is its frame counter (slice 3);
-a lever pulled from its left when the press comes from its row, and a worked wheel taking no press (5);
-a ring's puller letting go at once, and an invisible switch firing once after its delay, where the game's arms again at once and fires again for as long as Abe stands in it (6).
+
+- One is the bar above, no port run beside the disc's own code, where the tree holds three that are:
+  a check a class, as [docs/ps1-code.md](../docs/ps1-code.md) lays out for the next port, is a model, a finder of its routines by their shape, a run on a disc machine and the port's test held to the model's numbers, and slice 1, whose constructor has been read off the PC build alone, is then more than small.
+- The other is five readings that are the map's own and not the game's:
+  a light's blink counted from its lit half, where the game's phase is its frame counter (slice 3);
+  a lever pulled from its left when the press comes from its row, and a worked wheel taking no press (5);
+  a ring's puller letting go at once, and an invisible switch firing once after its delay, where the game's arms again at once and fires again for as long as Abe stands in it (6).
 
 **How a press is made.**
 (a) A click or tap on a switch drawn as its sprite (a lever, a wheel, a plate, a ring) operates it, as a click on a door follows it, and a tool on the object's row in the screen list operates anything, invisible switches included.
@@ -165,9 +174,11 @@ a press lasts until the path starts over (leaving and returning, a reload, an ed
 nothing is stored, linked or exported, and an embed takes a press as it takes the chant.
 (b) The level, for the visit, the game's own scope: presses kept in memory and replayed into each path's scene as it opens.
 (c) Kept on the device or carried in the link, which is under Ruled out.
+
 Recommended: (a), which (b) can follow.
 It is what the scene does on every arrival;
 a second press undoes the 180 of Exoddus's 274 levers and 36 of Oddysee's 101 that are toggles, and the panel's line is the one explicit put-back for the other 94 and 65, which a second pull does not undo in the game either.
+
 (b) alone reaches the 75 Oddysee and 137 Exoddus consumers whose switch sits on another path, mostly doors with their flames and status lights, at the cost of a mark wherever a path stands not as shipped, an answer for ids two paths reuse (BR P1's 158 is its demo copy's too, and BR P25's hub door rewrites it every tick) and for the ranges the game wipes as Abe passes (13 ResetSwitchRange objects, Oddysee's 14 ResetPath), and a replay that skips every transition.
 
 **What a press does to who is in its way.**

@@ -69,6 +69,7 @@ Over the 559 pairs of same-level paths, demo copies counted in, whose names sit 
 It could hardly do otherwise — a sort by number inside a run cannot invert a pair inside that run, and the tail group never enters into it, no sectioned path in either game carrying a number at all — so the score says only that the numbering was obeyed.
 Hoist a level's way in to the head, as any usable order must, and the key gives up that 1 as well:
 Bonewerkz' `Entrance and Annex 2` ahead of `Annex 1`, the same pair the walk gives up and for the same reason.
+
 What decides it is that the numbering is not the question.
 The key has nothing to say about the seventeen levels whose areas carry no numbers — the Stock Yards keep their entrance last, both temples keep their hub last, and Necrum keeps an order nobody walks — and where it does fire it files the unnumbered areas alphabetically, which puts the Mines' Boiler Room ahead of Tunnel 1's own secret area and the Slig Barracks' hub behind every block it opens.
 

@@ -17,6 +17,7 @@ Cut the dialog's wiring, `markDefault`, `initSettings`, `workerRegistered`, `mar
 `initSettings` drops the stored view and the stored location through the module's own `VIEW_KEY` and `LOC_KEY`, and the store exports a clear of the location (`clearStoredLocation`) but none of the view, so it gains one;
 `displayLabel` stays with the store, a label the navigation and the level pages read;
 `main.js` calls `initSettings` from the new module and `offline.js` takes the worker's registration from it, and `tests/unit/settings.test.js`'s read of the module's source for its `bind` calls follows the wiring.
+
 `data/`'s row then names `ui/searchquery.js` alone among the primitives, for `placesearch.js`;
 `settings.js` loses the header note that keeps its DOM work out of import time, since nothing left in it touches the page;
 and the folder's charter, DOM-free, holds in calls as well as at import.

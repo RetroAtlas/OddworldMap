@@ -99,12 +99,15 @@ every executable flips its frame on `VSync(2)`, two vertical blanks a frame, so 
 ### Where each release's levels come from
 
 Oddysee's level data falls into four families, read off which `Path` chunks each release shares byte for byte.
-Rev 1, Rev 2 and the Japanese release share theirs: the Japanese release holds every one of Rev 1's 74 chunks.
-The first pressing, France and Germany share theirs: France holds all 74 of the first pressing's and Germany 73.
-Italy and Spain share theirs with each other and 69 of the 74 with the first pressing.
-The English European edition's is its own, sharing 8 to 11 chunks with any other, though its art keeps the first pressing's on the two screens Rev 1 redrew (D2P10C04 and F1P02C04).
+
+- Rev 1, Rev 2 and the Japanese release share theirs: the Japanese release holds every one of Rev 1's 74 chunks.
+- The first pressing, France and Germany share theirs: France holds all 74 of the first pressing's and Germany 73.
+- Italy and Spain share theirs with each other and 69 of the 74 with the first pressing.
+- The English European edition's is its own, sharing 8 to 11 chunks with any other, though its art keeps the first pressing's on the two screens Rev 1 redrew (D2P10C04 and F1P02C04).
+
 So the base's levels are Rev 1's, a revision of the first pressing's that the localized editions, built from the first pressing, never received;
 and Oddysee's English European edition reworked them again on its own.
+
 Exoddus's localized editions keep the base's levels, French and German moving two lines in one path, and three of them (French, Italian and Spanish) carry on disc 1 the test level the Japanese release carries, which the others do not.
 
 ### Oddysee `eu`
@@ -213,16 +216,16 @@ Exoddus's localized editions keep the base's levels, French and German moving tw
   three FD P11 security orbs move and a Glukkon switch's `x_position` goes from 2060 to 2062.
 - **Cameras.**
   Every one of the 1,155 is re-encoded, its MDEC stream 17% smaller on average.
-  351 are edits:
-  zone and tunnel numbers on signs (ZULAG, ANNEX and TUNNEL become ブロック), MINE CAR, the story stones, the tally boards' captions (147 of the 187 tally board cameras;
-  the rest show a hidden board or none of its caption), the menus (19), the credits (6), and the exit prompt.
-  The edits are spread 85 in BR, 65 in MI, 46 in FD, 41 in BW, 40 in BA, 19 in ST, 15 in NE, 12 in BM, 11 each in PV and SV, and 6 in CR.
-  The other 804 are re-encodes alone.
-  On the window measure they reach 11.1, while the edits start at 22.0.
-  MIP04C35 is the one edit as small as a touch-up: a few pixels of a ledge's highlight, at 23.6.
-  Hand stones keep their print here: 50 of the 73 hand stone cameras are re-encodes alone, and the print compared by eye is unchanged.
-  12 cameras change their foreground coverage, 5 of them among the re-encodes: blocks moved between render layers, pillars added or cut.
-  197 more re-cut their partial blocks' own pixels with the same coverage.
+  - 351 are edits:
+    zone and tunnel numbers on signs (ZULAG, ANNEX and TUNNEL become ブロック), MINE CAR, the story stones, the tally boards' captions (147 of the 187 tally board cameras;
+    the rest show a hidden board or none of its caption), the menus (19), the credits (6), and the exit prompt.
+    The edits are spread 85 in BR, 65 in MI, 46 in FD, 41 in BW, 40 in BA, 19 in ST, 15 in NE, 12 in BM, 11 each in PV and SV, and 6 in CR.
+  - The other 804 are re-encodes alone.
+    On the window measure they reach 11.1, while the edits start at 22.0.
+    MIP04C35 is the one edit as small as a touch-up: a few pixels of a ledge's highlight, at 23.6.
+  - Hand stones keep their print here: 50 of the 73 hand stone cameras are re-encodes alone, and the print compared by eye is unchanged.
+  - 12 cameras change their foreground coverage, 5 of them among the re-encodes: blocks moved between render layers, pillars added or cut.
+    197 more re-cut their partial blocks' own pixels with the same coverage.
 - **Messages.**
   The LCD table has the same 101 slots, the same 70 filled, in the same 10 overlays.
   A space is 0x02 and the scroll-in lead is 31 of them;
@@ -309,12 +312,12 @@ Exoddus's localized editions keep the base's levels, French and German moving tw
   A redrawn screen is mostly the base's picture, a sign or a caption in a scene, and the fourteen releases' screens shipped whole would cost about 320 MB.
   So a camera ships the release's pixels over the 16×16 macroblocks it changes, one rectangle over each 8-connected group whose rectangle lies inside no other's, drawn over the base's screen;
   a camera the base lacks, or one whose patches would cover it all, ships whole, and the masks ship whole, few of them equal to the base's (30 of the Japanese Exoddus's 290).
-  A block counts by its camera's rule.
-  Oddysee has no gate, so any pixel that differs counts, and a patched screen is the release's own pixel for pixel.
-  Exoddus counts a block where a window over it measures at least 12, the gate less its margin, which the margin test holds every camera that only re-encodes under, so the base's encode stands in only for what a re-encode alone could change.
-  It counts them again over the screen the patches compose, until no window there reaches 12:
-  a window across a patch's edge sums the change on both of its sides, and noise that cancelled there stands alone once the patch draws one side (one across the edge of the Spanish Exoddus's patch on BMP01C02 measures 6.6 against the base and 12.8 once the patch is drawn, so the patch takes one more column of blocks).
-  The gate itself, applied a block at a time, would leave 1,716 to 1,919 blocks a release between 12 and 16 to the base, edits among them (a faint arc redrawn on the Japanese MIP02C06's RETURN TO sign measures 16.0 at its strongest block), and taking them costs the Japanese release 0.7 MB.
+  - A block counts by its camera's rule.
+    - Oddysee has no gate, so any pixel that differs counts, and a patched screen is the release's own pixel for pixel.
+    - Exoddus counts a block where a window over it measures at least 12, the gate less its margin, which the margin test holds every camera that only re-encodes under, so the base's encode stands in only for what a re-encode alone could change.
+      It counts them again over the screen the patches compose, until no window there reaches 12:
+      a window across a patch's edge sums the change on both of its sides, and noise that cancelled there stands alone once the patch draws one side (one across the edge of the Spanish Exoddus's patch on BMP01C02 measures 6.6 against the base and 12.8 once the patch is drawn, so the patch takes one more column of blocks).
+    - The gate itself, applied a block at a time, would leave 1,716 to 1,919 blocks a release between 12 and 16 to the base, edits among them (a faint arc redrawn on the Japanese MIP02C06's RETURN TO sign measures 16.0 at its strongest block), and taking them costs the Japanese release 0.7 MB.
 - **Oddysee takes no block gate.**
   Its edited screens were re-encoded whole, so about half of a patched screen's blocks differ by noise alone, and a gate leaving those to the base would cut its art again:
   Abe a GoGo's 16 MB comes to about 14 MB with a gate of 2 on the window measure and about 8.5 MB with a gate of 5, each with the blocks it keeps grown by one.
@@ -384,11 +387,11 @@ One file per game and release, `release_{ao,ae}_<code>.json` beside the base dat
 
 - **Its identity:** its code and name, its title (Abe a GoGo, Abe '99, L'Odyssée d'Abe, L'Exode d'Abe, the base's title elsewhere), its executable's name, its clock (`hz`, 25 or 30), its code page, and its note, which the switch shows.
 - **Objects, per path, in the edit sandbox's delta shape** (`{objects: {key: {fields, rect, removed}, "+n": {name, rect, fields}}, next}`, [docs/viewer-editing.md](../docs/viewer-editing.md)).
-  A key is the base object's pristine origin, `Name@x1,y1` with `#n` where the tuple repeats, so it is stable for as long as the base discs are.
-  A changed field carries its final value; a moved or resized object its whole rect; a removed one `removed: true`.
-  An added object is a `+n` entry with its type, rect and every field, and one field the sandbox does not use, `after`:
-  the key of the object it follows in the release's own list, since a release adds objects mid-list and the brains seed their dice from an object's place in it (Exoddus's Japanese gas countdowns each close their camera's run, with other cameras' objects after them).
-  Objects are aligned per camera, as the census aligned them, so an object a release refiles under another camera arrives as a removal and an addition, which is also how the game builds it.
+  - A key is the base object's pristine origin, `Name@x1,y1` with `#n` where the tuple repeats, so it is stable for as long as the base discs are.
+  - A changed field carries its final value; a moved or resized object its whole rect; a removed one `removed: true`.
+  - An added object is a `+n` entry with its type, rect and every field, and one field the sandbox does not use, `after`:
+    the key of the object it follows in the release's own list, since a release adds objects mid-list and the brains seed their dice from an object's place in it (Exoddus's Japanese gas countdowns each close their camera's run, with other cameras' objects after them).
+  - Objects are aligned per camera, as the census aligned them, so an object a release refiles under another camera arrives as a removal and an addition, which is also how the game builds it.
 - **Collision lines, per path, whole.**
   A line has no identity but its index, and the links between lines are indices, so a path whose lines differ at all carries its full list and its links, in the release's order.
   Oddysee's English European edition's 64 paths make this the largest part of any overlay and still small beside the base.
@@ -407,6 +410,7 @@ A camera is regional where it *looks* different, or where its foreground coverag
 For Oddysee that is every camera whose pixels differ:
 its Japanese release's smallest edit, the hand print on D2P03C03's bell song stone, sits at 6.0 on the window measure, too near its re-encodes (2.8 to 4.8 across Oddysee's releases) for a gate to stand between them, and shipping those costs at most 0.12 MB a release.
 For Exoddus it is a gate of 16 on the window measure, the middle of a gap from 11.1 to 22.0, and a test holds the margin, failing any camera that lands within it until the release table records a verdict.
+
 A regional camera ships as patches of its own pixels over the base's screen, a block at a time by its game's rule (any pixel for Oddysee, the gate less its margin for Exoddus), with every mask cut from its own pixels, so a regional foreground sits over its own picture, or for Exoddus over one no further from it than a re-encode.
 [docs/viewer.md](../docs/viewer.md) says once that a release's screens show its picture, the base's encode standing in wherever the release only re-encoded.
 
@@ -478,12 +482,15 @@ a full scratch rebuild of both base games matching every committed file, then ea
 The mechanism and the first four overlays.
 `build_map.py --census` reads any release off its own discs and reports what differs from the committed base on every layer the map draws, and `--release <code>` writes it as an overlay;
 nothing in the comparison names a release.
+
 All fourteen releases run through the census in a minute or two, and the four the table marks as carried are committed:
 Oddysee `eu` (9 images, 0.2 MB), Oddysee `jp` (288 images, 16 MB), Exoddus `eu` (its identity, clock and note alone) and Exoddus `jp` (838 images, 13 MB).
+
 Exoddus `jp` carries 357 cameras, its 351 edits, the 5 re-encodes whose foreground coverage changes and the menu's added title logo, and shares the base's art for the other 799;
 the margin test passes with no camera inside it.
 Its edits ship as 532 patches over 337 screens and 14 screens whole, the 5 re-encodes as their masks over the base's screens;
 Oddysee `jp`'s 188 cameras ship as 110 patches over 109 screens and 79 whole, every patched screen its own pixel for pixel.
+
 A scratch build of each reproduces it byte for byte, and a full scratch rebuild of both base games matched all 3,305 committed files before the builder changed and again after.
 
 Where the slice drifted from the design:

@@ -8,13 +8,16 @@ one step in the deploy job, two secrets, one deploy watched · **Where:** `.gith
 
 `oddworldmap.com` is proxied by Cloudflare in front of GitHub Pages.
 Pages sends every file with `max-age=600`, and the site has no say over its headers ([43](item-043-cam-artwork-caching.md) met the same wall when Pages re-stamped every validator on each deploy), and Cloudflare's edge keeps the files whose extensions it caches by default, `.js`, `.css` and `.png` among them, for that long, each from the moment it was last fetched, while HTML and `.json` pass through to the origin every time (`cf-cache-status` MISS and HIT on the first three and none on the others).
+
 The viewer is ES modules with no build step, so `index.html`, the nine stylesheet partials and the 83 modules are asked for by stable names, and a deploy that changes several of them is seen by a visitor as whichever mix the edge holds:
 a fresh `main.js` beside a stale module that still exports the names it imports links and misbehaves silently, which [CLAUDE.md](../CLAUDE.md#traps-that-reach-every-area) records as the trap behind any viewer bug the tests cannot reproduce;
 one that no longer exports them fails to link and leaves the map blank;
 a stale partial drops its rules.
 The window is up to ten minutes after a deploy, longer in effect since each file expires on its own clock, and a visitor who meets it leaves rather than reports it.
+
 Two deploys in one day changed many files at once, the stylesheet cut into partials ([104](item-104-stylesheet-partials.md)) and every module moved into a folder ([102](item-102-modules-in-folders.md)), and the live page broke for visitors in that window;
 Development Mode, switched on by hand for its three hours, was the remedy.
+
 Until the same day the zone's Browser Cache TTL overrode the origin with four hours (clients were told `max-age=14400`), so a browser kept the mix far longer than the edge did;
 the zone respects the origin's headers now, which closes the browser's side to the same 600 s.
 The edge's side is what this item closes: a purge of the code files from the deploy job, as soon as the deploy is live.

@@ -37,9 +37,11 @@ Then re-emit both sidecars into a scratch directory and byte-compare against the
 The first check landed as sketched.
 The second shipped as an equality test, and a review of the commit found that it guards every entry shape except the only one the table holds — the *Watch out* above is why, and it is where this item's own reasoning went wrong.
 It warned that a guard must not conflate "the parser said nothing" with "the override says nothing", which is true, and the comparison it implied does keep those apart.
+
 But `parse_object_schema` writes a type's key only `if fields:`, so no derived layout is ever empty, while every entry this table holds *is* an empty layout.
 Nothing about `[] == derived` can therefore ever be true:
 let the decomp give `RingCancel` a real CTOR and the cache be re-parsed, and `schema.get(109)` becomes a populated list, unequal to `[]`, so `schema[109] = []` would blank the fields the parser had just found with nothing raised.
+
 Standing in for that state confirms it: an `("AO", 84): []` entry leaves `game_setup("AO")` silent and `DoorFlame`'s three fields as `[]`.
 That stand-in is now `test_an_empty_override_cannot_blank_a_derived_layout`, which fails against the equality spelling and passes against what replaced it.
 

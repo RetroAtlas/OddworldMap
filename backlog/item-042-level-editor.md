@@ -264,26 +264,30 @@ That touches [68](item-068-repo-licensing.md), the open question of what terms t
 **An object can be moved, resized, removed, added and duplicated, each through the one edit model.**
 A move or a resize is a `rect` beside the field deltas under the object's pristine key, applied by the materialization and marked `moved` or `resized` wherever edited data shows;
 the drag carries the selection by the click's own ranking, so what selects is what drags, a dashed ghost standing where the release would commit, Shift snapping the midpoint onto the engine's x grid the way the sprite rules stand a sprite, and Shift with the arrows nudging a unit at a time, a held key's autorepeat one undo step through a tag the trail joins steps on until another kind of step, an undo or a redo ends the run.
+
 A removal is a `removed` flag the other deltas survive:
 the object leaves the standing path and every export, and stands as a ghost while the mode is on, drawn, hovered and listed where its deltas left it, selectable like any object and restored from the panel or the screen list, so a reload, which drops the trail, still has a way back short of reverting the path.
+
 An addition is a `+n` entry carrying its type's name, its rect and all of its fields, materialized after the shipped objects so their list positions hold, from a type picker that is the panel's second view, placed at the view's centre on the screen under it and sized and valued like a typical placement of its kind:
 the type table behind it reads the pristine levels, so it answers the same whatever has been edited, and a type's defaults stand in for the shipped values in every funnel;
 a duplicate is the same entry for a copy beside the original on its own screen.
+
 One guard decides a rect, `validRect`, by column and row on each axis for the corner and the midpoint, the two points the games' camera indexes list a rect by, so an export never meets one off the grid.
 
 **Where the sketch was wrong.**
-The `t` an added object exports under came from the game's own placements rather than from the schema, which also settled which types can be added:
-the ones the game places, since a type with no placement has no `map_data` name, no category and no sprite rule;
-the four never-placed schema types stay out.
-A ghost had to be the object as its deltas left it, not the shipped one, or a door moved to another screen and then removed would have ghosted on the wrong screen and restored elsewhere.
-The nudge run needed an ending rule the trail could own without a clock, which is why an undo clears the tag of the step it exposes.
-The three per-dataset memos (the numbers panel's type counts, the type card's field cache, the place search's candidates) never go stale under this slice, since an addable type is a placed type and places do not change;
-the one memo that does matter is the type table itself, which reads pristine placements for that reason.
-A copy placed to the right alone would have left its screen for many Exoddus objects, whose screens leave little room beside the right edge, and been clamped back over its original near the grid's edge, so the spot is the first beside the original that keeps its screen, and a second add of a kind steps aside the same way.
-`freeSpot` answers where a new object goes near a rect:
-the rect itself where no object stands exactly there, else the first spot beside it (to the right, the left, below and above by its own size plus one, a grid unit at least, then a grid unit further out a ring at a time, then over it by grid units) that keeps the rect's screen, the cells of its corner and midpoint, and stands on nothing exactly, the rect fitted onto the grid where no spot does;
-measured over the shipped placements, a spot beside every object keeps its screen, the 494 Exoddus zones too big for one landing over their original a grid unit on.
-Backspace was already the route planner's key, so the planner yields to a removal, and a hash link into the page the visitor is already on is a hash change rather than a reload, so a spec that means a reload reloads.
+
+- The `t` an added object exports under came from the game's own placements rather than from the schema, which also settled which types can be added:
+  the ones the game places, since a type with no placement has no `map_data` name, no category and no sprite rule;
+  the four never-placed schema types stay out.
+- A ghost had to be the object as its deltas left it, not the shipped one, or a door moved to another screen and then removed would have ghosted on the wrong screen and restored elsewhere.
+- The nudge run needed an ending rule the trail could own without a clock, which is why an undo clears the tag of the step it exposes.
+- The three per-dataset memos (the numbers panel's type counts, the type card's field cache, the place search's candidates) never go stale under this slice, since an addable type is a placed type and places do not change;
+  the one memo that does matter is the type table itself, which reads pristine placements for that reason.
+- A copy placed to the right alone would have left its screen for many Exoddus objects, whose screens leave little room beside the right edge, and been clamped back over its original near the grid's edge, so the spot is the first beside the original that keeps its screen, and a second add of a kind steps aside the same way.
+  - `freeSpot` answers where a new object goes near a rect:
+    the rect itself where no object stands exactly there, else the first spot beside it (to the right, the left, below and above by its own size plus one, a grid unit at least, then a grid unit further out a ring at a time, then over it by grid units) that keeps the rect's screen, the cells of its corner and midpoint, and stands on nothing exactly, the rect fitted onto the grid where no spot does;
+    measured over the shipped placements, a spot beside every object keeps its screen, the 494 Exoddus zones too big for one landing over their original a grid unit on.
+- Backspace was already the route planner's key, so the planner yields to a removal, and a hash link into the page the visitor is already on is a hash change rather than a reload, so a spec that means a reload reloads.
 
 **What the maker will need from here.**
 Importing an exported JSON back into the sandbox;
@@ -299,10 +303,13 @@ The maker itself is [98](item-098-level-maker.md).
 **The trail is a trail of the store, never of the map.**
 A step is what a hand did to a path's deltas through the two funnels, a field committed or the path reverted, and the trail holds the path's store entry as it stood before each one, cloned because the funnels write into the live entry.
 Undo and redo put the held entry back and swap, the way a revert does, so every surface follows through the swap that already exists and nothing downstream knows a trail is there.
+
 It is kept per path and for the session, the edits themselves persisting as before;
 a revert is one step, so a mistaken one comes back with one press;
 a boot apply is no step, and forgetting all in Settings empties every trail.
+
 Ctrl/⌘ Z and Shift (Ctrl/⌘ Y too) act on the path in hand whenever the mode is on and the keyboard is not in a form field, where the browser's own undo keeps the keystroke, and the panel's footer carries the two buttons.
+
 The later slices inherit undo the moment their edits route through the funnels: the snapshot is the whole entry.
 
 ## Shipped: Phase 3, slice 1, 2026-09-12
@@ -312,7 +319,9 @@ An edit is a per-field delta keyed by the object's pristine origin (its name and
 10 groups in Oddysee, 41 in Exoddus);
 a path carrying deltas stands in the dataset as a new object built over the pristine one, its unedited TLVs kept by identity and its edited ones fresh with their navigation bucket derived again;
 a path whose deltas are all gone stands as the pristine object itself, which makes an unedited export's digest structural rather than asserted.
+
 The deltas live on the device under one localStorage key, read by shape alone, and apply inside `loadGame`'s chain before a dataset is shown, each answering to its object or being dropped with a note.
+
 Edit mode (a sidebar button and `e`, both waiting on a setting that is off by default and arms the mode without ever gating the data:
 stored edits apply and are marked whatever it says) turns a click into a selection;
 the panel lists every archived field as a select over the labelled values or an s16 number input, with what the disc shipped beside anything changed;
@@ -324,13 +333,14 @@ and edited state is marked wherever it shows, exports included, in every export'
 It needed one sidecar key, the builder's whole level-id map, since the served level list keeps one level per archive and 69 Exoddus destinations name an ender id.
 
 **The gap list above was right about what and wrong about how.**
-The caches needed no invalidation:
-once the data is copy-on-write, a memo keyed on path or level identity misses on its own, and only the two game-wide election memos in `pathorder.js` are reset by hand — a level's walk starts from an entry another level's door decides.
-The hole an adversarial review of the plan found was not a memo at all but the place-search rows holding level and path objects, through which one click landed the viewer on the shipped data with the edits gone;
-the answer is a rule rather than a fix, the navigation seam resolving levels and paths by short and id and every "same path" guard comparing places, never identity.
-The selection model became a mode and a `state.sel` slot, cleared on a real path change and re-pointed by the one helper every swap goes through.
-Persistence, which the Ruled-out section left open as "a different proposition", was decided for the device, with the marks as the condition:
-a later visit can never mistake an edit for the game's data.
+
+- The caches needed no invalidation:
+  once the data is copy-on-write, a memo keyed on path or level identity misses on its own, and only the two game-wide election memos in `pathorder.js` are reset by hand — a level's walk starts from an entry another level's door decides.
+- The hole an adversarial review of the plan found was not a memo at all but the place-search rows holding level and path objects, through which one click landed the viewer on the shipped data with the edits gone;
+  the answer is a rule rather than a fix, the navigation seam resolving levels and paths by short and id and every "same path" guard comparing places, never identity.
+- The selection model became a mode and a `state.sel` slot, cleared on a real path change and re-pointed by the one helper every swap goes through.
+- Persistence, which the Ruled-out section left open as "a different proposition", was decided for the device, with the marks as the condition:
+  a later visit can never mistake an edit for the game's data.
 
 **What remains is the rest of the scope the sketch's later slices name:** moving and resizing objects (a `rect` delta the materialization already spreads), adding and removing them, and the collision lines.
 Each is planned after the one before it ships.
@@ -442,11 +452,13 @@ The runbook at the discs:
 dump a byte-exact LVL (`tools/relive_verify.py --dump-lvl AO R1 /tmp/R1.LVL`), then `relive_check enum /tmp/R1.LVL` — the **time-boxed leg**, the first moment relive's `OpenPathBnd` meets a PS1 LVL;
 if it refuses, the fallback is the GOG PC copy priced above and everything else stands.
 Then per path `relive_check export` (no camera images at all, the dump having hidden every cam, and the diff never reads them) and `tools/relive_diff.py ours.json reference.json`, recording totals and the tolerated-class counts with the date.
+
 First divergence:
 minimize to one object or line, read the path-chunk bytes at that offset, classify as our extraction bug, our exporter bug, or a reference-side quirk (candidates already known:
 AE `Next_TLV`'s skip-the-last-entry TODO, and AO tables compiled from the pin versus our parse pinned at `AO_COMMIT`).
 One reference-side quirk is already confirmed and tolerated:
 the reference indexes AE's per-level mud table by the **path index** it was handed (`ToPathInfo` receives `PathAt`'s id, and past path 14 it reads beyond the 15-row table), where the engine — and our export — read it by level id, so the diff holds AE's `num_muds_in_path` known-divergent until an upstream fix.
+
 The rebuild that captured the collision links, ShadowZone's colours and [93](item-093-securityclaw-layout.md)'s words spent the fallback entries and the `--strict-links` flag with them.
 
 ## Byproducts this spike owes elsewhere

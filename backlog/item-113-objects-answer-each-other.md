@@ -25,11 +25,11 @@ No reaction has been run on a disc but the electric wall's.
 - **A bird portal is scared away** (`BirdPortal::IsScaredAway`, asked on each update of an idle portal;
   read in both discs' code, Oddysee's EXE 0x80043e24 and Exoddus's B2.OVL 0x800c1f28, where it is as the decomp has it).
   An object of one of six types scares it, on the portal's path and at its scale, within 75 units of it across, in Exoddus the whole units of 75 times the portal's scale, and 30 up or down of the floor under it.
-  By the types the discs' constructors set, those are a Slig, a Scrab and a Paramite in both games and, in Oddysee, a lift's or a ring's Mudokon;
-  of the rest the decomp names Abe's in both and the Elum's in Oddysee, whose constructors were not read, and Exoddus's sixth is a type it finds nothing to carry.
-  A Mudokon a Mudokon record places, at work or chanting, scares none in either game:
-  its constructor sets a type the test names as it opens and another before it returns (R1.OVL 0x800b26ec, MI.OVL 0x800b378c), which in Oddysee the lift's and the ring's cases pass over.
-  A portal scared sends its doves off, sounds the dove at 70 and is gone.
+  - By the types the discs' constructors set, those are a Slig, a Scrab and a Paramite in both games and, in Oddysee, a lift's or a ring's Mudokon;
+    of the rest the decomp names Abe's in both and the Elum's in Oddysee, whose constructors were not read, and Exoddus's sixth is a type it finds nothing to carry.
+  - A Mudokon a Mudokon record places, at work or chanting, scares none in either game:
+    its constructor sets a type the test names as it opens and another before it returns (R1.OVL 0x800b26ec, MI.OVL 0x800b378c), which in Oddysee the lift's and the ring's cases pass over.
+  - A portal scared sends its doves off, sounds the dove at 70 and is gone.
 - **Two Scrabs fight** (`Scrab::FindScrabToFight`, asked by a Scrab on patrol).
   A Scrab takes for its opponent another on its own level of the floor and in the camera with it, in Oddysee one that is not dying, in Exoddus one that is not possessed and has no wall between it and the Scrab;
   the fight ends with one at no health, howling as it dies, and the other stamping and howling over it.
@@ -38,11 +38,11 @@ No reaction has been run on a disc but the electric wall's.
   a Mudokon makes such a noise as it speaks with its flag to alert enemies set, and as it runs in the camera (`Mudokon::M_Speak`, its run loop);
   and a Fleech's anger rises at speech, an alarm or a loud noise in range, and by its whole at a noise within six grid squares (`Fleech::IncreaseAnger`).
 - **An electric wall that is on** electrocutes whatever alive touches it, in both games (the wall's update, read in both discs' code, Oddysee's E2.OVL 0x800a7814 on and Exoddus's B2.OVL 0x800a3168 on, where it is as the decomp has it, and each run beside a model of its loop over 3,000 made-up lists of objects).
-  The wall's rect is its frame's own taken five units down, and across it the four units to either side of the wall's x;
-  an object whose frame's rect meets it, edges among them, is electrocuted once, with a zap at 127 and a white flash, but for a grenade in Oddysee, and in Exoddus a bone, a falling item, a grenade, a scrap of meat and a rock, an object of another scale than the wall's, and Abe while the game holds him bulletproof.
-  What the game keeps among the living is whatever is built on the living objects' constructor (EXE 0x80016c4c and 0x80017ad8):
-  by a census of the kinds whose factories build on it, the creatures and with them every mine and bomb, the lifts and trap doors, the sacks, the security orbs and claws, Oddysee's falling items, rolling balls, their stoppers and chime locks, and Exoddus's bone bags, mine cars, slam doors, door locks and slap locks.
-  Its louder buzz for one that lives within 50 units more of it, asked on every third frame, changes nothing, and the live map sounds it.
+  - The wall's rect is its frame's own taken five units down, and across it the four units to either side of the wall's x;
+    an object whose frame's rect meets it, edges among them, is electrocuted once, with a zap at 127 and a white flash, but for a grenade in Oddysee, and in Exoddus a bone, a falling item, a grenade, a scrap of meat and a rock, an object of another scale than the wall's, and Abe while the game holds him bulletproof.
+  - What the game keeps among the living is whatever is built on the living objects' constructor (EXE 0x80016c4c and 0x80017ad8):
+    by a census of the kinds whose factories build on it, the creatures and with them every mine and bomb, the lifts and trap doors, the sacks, the security orbs and claws, Oddysee's falling items, rolling balls, their stoppers and chime locks, and Exoddus's bone bags, mine cars, slam doors, door locks and slap locks.
+  - Its louder buzz for one that lives within 50 units more of it, asked on every third frame, changes nothing, and the live map sounds it.
 - **Swept for the portals**, by the places the map draws its records at and by its own patrols over 6,000 ticks.
   Nine of Oddysee's 80 drawn portals have a Slig of their scale placed within the reach, 8 to 65 units off on the portal's own floor and screen, on R1P15C13, E1P03C08, F1P09C02, R2P02C06, R2P04C03, R2P09C05, R2P15C12, R2P15C14 and R2P16C10:
   the console's waits a first update that builds its doves and is scared on its second, after one coo.
@@ -55,12 +55,12 @@ No reaction has been run on a disc but the electric wall's.
   NE.OVL 0x800af338);
   no other sleeping Fleech has a Scrab of its scale come that near, and no Slig, falling item or walking Mudokon stands on a sleeper's screen.
 - **A Paramite strikes at a Fleech, and a Fleech heeds a Scrab or a Paramite**, in Exoddus.
-  A Paramite on patrol with nothing to chase looks at the point a grid ahead of it, at its feet, for a Fleech of its scale, and facing one asks for its attack and goes back to its idle after (the idle state of its patrol, read in the disc's code, PV.OVL 0x800bbb88, as `Paramite::Brain_Patrol_State_12_Idle` has it;
-  the attack's motion and what it does to the Fleech unread).
-  A Fleech awake on patrol that finds a living Scrab or Paramite of its scale within eight grid squares, at about its height and with no wall between, and then within two, has its anger raised to no less than halfway between its most and its attack's increaser and, facing it, stops its crawl or turns about (`Fleech::Brain_Patrol_State_4` with `Fleech::IsScrabOrParamiteNear`, read in the decomp alone).
-  By the map's own patrols over 6,000 ticks, no wall asked, ten of the 90 Fleeches on patrol come within those two grid squares:
-  five on Mudomo Vault's path 6 and four on its path 7, all of one Paramite on each, from tick 1,354 on, and one on Mudanchee Vault's path 6, 26 units from a Scrab at tick 236.
-  Which of the two answers first where a Fleech nears a Paramite, and so whether the strike is made on those screens, no run says.
+  - A Paramite on patrol with nothing to chase looks at the point a grid ahead of it, at its feet, for a Fleech of its scale, and facing one asks for its attack and goes back to its idle after (the idle state of its patrol, read in the disc's code, PV.OVL 0x800bbb88, as `Paramite::Brain_Patrol_State_12_Idle` has it;
+    the attack's motion and what it does to the Fleech unread).
+  - A Fleech awake on patrol that finds a living Scrab or Paramite of its scale within eight grid squares, at about its height and with no wall between, and then within two, has its anger raised to no less than halfway between its most and its attack's increaser and, facing it, stops its crawl or turns about (`Fleech::Brain_Patrol_State_4` with `Fleech::IsScrabOrParamiteNear`, read in the decomp alone).
+  - By the map's own patrols over 6,000 ticks, no wall asked, ten of the 90 Fleeches on patrol come within those two grid squares:
+    five on Mudomo Vault's path 6 and four on its path 7, all of one Paramite on each, from tick 1,354 on, and one on Mudanchee Vault's path 6, 26 units from a Scrab at tick 236.
+    Which of the two answers first where a Fleech nears a Paramite, and so whether the strike is made on those screens, no run says.
 - **A moving bomb is set off by what it touches** (the test its update makes ahead of its state, read in Exoddus's code, BD.OVL 0x800ac574 called from 0x800ac05c, and in Oddysee's by the decomp alone).
   A bomb not yet set off asks of each living object but itself whose flag to set off explosives is up and whose health is above none whether its frame's rect meets the bomb's own, edges among them, at the bomb's scale;
   one that does sets it off, a tick then and an explosion a frame on, and with the bomb go its hum and the word it held for it.

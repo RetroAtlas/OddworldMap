@@ -43,9 +43,11 @@ Then the AO batch, and later all of AE.
 **The last thirteen Oddysee names.**
 Nothing citable names them:
 the game's own level tables stop at the level, the Prima official guide captions them screen by screen, the Barebones guide skips Monsaic Lines and titles Paramonia P6 only as a joke, and the wikis, nine web walkthroughs, the 1997-98 print guides, the speedrun community and the remake all describe these stretches without naming them.
+
 What the game does do is speak on them, so the names rest on its own words read off the camera art, the way the Exoddus names rest on the boards:
 the hint flies (`Leap of Faith`, `Run Elum Run`, `Farewell Elum`), the painted boards (`Password Lift` under the PASSWORD board, `Honey and Bees` beside ELUM LIKES HONEY BUT HATES BEES! and NEED BEES?, `The Trial Wells` under the boards reading PARAMONIA and SCRABANIA) and the story stones (`The Flintlock` from the stone headed FLINT LOCK, `The Bell Song` from the puzzle map's GET BELL SONG HERE), and where a path says nothing, on the thing it is built around (`The Sentries`, `The Beehive`, `The Bee Chase`, `The Trap Doors`, `The Guarded Well`).
 All thirteen are names, none a nickname: the only players' labels found are one speedrun guide's split names, which is not what a nickname records.
+
 The sketch's derived list counted fifteen because it counted the credits and the menu level, which are not places and stay unnamed in both games;
 the gap is now defined as the paths a player walks, and both games have none left.
 The Exoddus clause stands as written: nothing found contradicts Terminal 3 by elimination.

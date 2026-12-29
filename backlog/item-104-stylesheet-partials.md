@@ -21,12 +21,12 @@ Partials also say where a rule goes by file name, which a 2,020-line file with g
   the other five cuts land after a closing brace, on a heading comment or on a bare selector.
 - The link order is the cascade, and the names carry it:
   [tests/unit/stylesheet.test.js](../tests/unit/stylesheet.test.js) requires `index.html`'s stylesheet links, in document order, to equal the `.css` files under `public/css` sorted by name, each once, every href under `css/`, every name of the shape above.
-  The order is load-bearing in four places, measured by a parse of every rule with its specificity:
-  the narrow partial last, since it restates selectors first written in six of the other eight partials at equal specificity, setting properties they set;
-  the map after the sidebar (`body.editing #editTools` against `body.graph #editTools`, both (1,1,1), the graph meant to win);
-  the dialogs after the panels (`.listhead` and `.tc-fhead` padding on the type card's heads, both (0,1,0));
-  the chrome after the readouts (`#tip .e` against `#tip .edited` and `.released`, both (1,1,0)).
-  Every other overlap across sections resolves on specificity, and the base and search partials carry no dependency either way.
+  - The order is load-bearing in four places, measured by a parse of every rule with its specificity:
+    the narrow partial last, since it restates selectors first written in six of the other eight partials at equal specificity, setting properties they set;
+    the map after the sidebar (`body.editing #editTools` against `body.graph #editTools`, both (1,1,1), the graph meant to win);
+    the dialogs after the panels (`.listhead` and `.tc-fhead` padding on the type card's heads, both (0,1,0));
+    the chrome after the readouts (`#tip .e` against `#tip .edited` and `.released`, both (1,1,0)).
+  - Every other overlap across sections resolves on specificity, and the base and search partials carry no dependency either way.
 - A new partial takes a free number between what it must follow and what must follow it, a multiple of five where one is free, with no rename:
   every future partial is an insert, since the narrow block is pinned last by the cascade and the tokens first, and the stylesheet's history (92 commits since it left `index.html`;
   seven of the nine subjects present that day, the other two within three days, none since) says inserts will be rare but never appends.

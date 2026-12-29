@@ -81,9 +81,11 @@ The change that once left the reverb's check unable to start fails it while the 
 **The census held to the decomp.**
 `tools/oddmap/pccalls.py` reads the pinned decomp's calls of the four calls for an effect, the two players of a sequence and the classes' routines into `tools/data/pccalls_{ao,ae}.json`, a line a call as written, and `tools/tests/test_pccalls.py` holds the committed census to them.
 Of Oddysee's 508 rows of numbers alone 506 are a call of the decomp's, and of Exoddus's 551, 540; of the decomp's 587 and 618 calls of numbers alone all but six and eight are a row.
+
 The 13 rows and 14 calls that part stand in the module's two lists, each with why and each read on the discs or in the decomp's source:
 the console's Mudokons call a sequence for a whistle, its UXB calls for its tick itself, Exoddus's console keeps a rolling rock whose factory the decomp leaves unwritten and the memory card's pages, its moving bomb hums no quieter with the hero far off, in both games, and its hero says word 16 as a Fleech's bite kills him where the PC build's laughs;
 the PC build has a page that takes a save's name off a keyboard and Exoddus's timed mine, a class no overlay links.
+
 Of the rows of the routines compared, moving one of a row's numbers by one fails the test for 441 of Oddysee's 651 and 483 of Exoddus's 723, and taking a row out for 106 and 117, the others standing behind a row of the same numbers in another routine;
 of the cache's calls, taking one out fails it for 110 of Oddysee's 715 and 122 of Exoddus's 755.
 

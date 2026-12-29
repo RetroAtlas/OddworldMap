@@ -18,10 +18,12 @@ A floor line drawn across a gap is one continuous stroke that silently skips 656
 The screen list and the numbers panel bucket a marker by its drawn centre, so one folded onto a neighbour is counted there:
 619 of AO's 5623 markers are tallied under a screen they cover no part of, against 2 of AE's 10602.
 Of AO's, 457 cover screen in some other cell and 162 cover none anywhere.
+
 Reproduce by bucketing each marker under `cellAt(markerCentre(t))` and asking whether `screenRuns` puts any of its on-screen coverage in that cell.
 Pin the boundary or the answer moves:
 a column is half-open at the top, so a run `[a, b]` covers column `c` when it overlaps `[c·W, (c+1)·W)` in positive length, or when `a === b` and that point falls inside.
 Sampling a run by its upper endpoint instead floors into the next column and drops the cell the marker really covers.
+
 A marker whose centre lands in the slack is counted under no screen at all and is not in the figure, which is a separate 415.
 The row carries an `offscreen` tag where nothing of it is on screen at all, but the header count and the By-the-numbers screen tier still count it where it landed.
 

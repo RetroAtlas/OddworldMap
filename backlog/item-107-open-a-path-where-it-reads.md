@@ -155,12 +155,13 @@ What the measuring showed:
   Every measured run was let go by the signal.
 
 Measured on the throttled phone against the commit before (slow 4G's 1.6 Mbit/s, the CPU slowed four times, the default boot, medians of two or three runs), over a link paced as the live site was seen to deliver, with 150 ms of round trip.
-Served one response at a time, as over HTTP/2:
-the first view complete at 5.7 s where it took 8.1 s, its sprites at 7.5 s rather than 9.9 s, the other game's dataset in at 10.0 s where it had come first, at 6.6 s, and the whole path at 19.3 s either way.
-Shared among the responses, as over HTTP/3: 5.3 s rather than 5.9 s, 7.1 s rather than 8.0 s, the dataset at 9.6 s rather than 13.6 s, the whole path at 19.0 s rather than 18.7 s.
-Throttled by the browser instead, which honours no priority:
-7.9 s rather than 8.4 s and 10.2 s rather than 11.1 s, the dataset at 20.1 s rather than 13.2 s, behind the rest of the path, and the whole path at 22.5 s rather than 21.8 s.
-A 1280×720 window on fast 4G: 3.7 s rather than 3.8 s, the sprites at 4.2 s rather than 4.4 s, the dataset at 4.7 s rather than 4.4 s.
+
+- Served one response at a time, as over HTTP/2:
+  the first view complete at 5.7 s where it took 8.1 s, its sprites at 7.5 s rather than 9.9 s, the other game's dataset in at 10.0 s where it had come first, at 6.6 s, and the whole path at 19.3 s either way.
+- Shared among the responses, as over HTTP/3: 5.3 s rather than 5.9 s, 7.1 s rather than 8.0 s, the dataset at 9.6 s rather than 13.6 s, the whole path at 19.0 s rather than 18.7 s.
+- Throttled by the browser instead, which honours no priority:
+  7.9 s rather than 8.4 s and 10.2 s rather than 11.1 s, the dataset at 20.1 s rather than 13.2 s, behind the rest of the path, and the whole path at 22.5 s rather than 21.8 s.
+- A 1280×720 window on fast 4G: 3.7 s rather than 3.8 s, the sprites at 4.2 s rather than 4.4 s, the dataset at 4.7 s rather than 4.4 s.
 
 Left as it is:
 

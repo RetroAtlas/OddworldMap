@@ -49,13 +49,16 @@ The split itself adds 1.3 MB of artwork to history for both games, a whole-game 
 A path asks for the sheets its records draw from, each record's own animation's and, where a record runs a brain, the shared particles and font, together with its foreground masks, and its sprites appear together once all of them have arrived or failed, its objects standing unseen meanwhile, still pointed at, followed and wired, the clock waiting for them and the scene starting as they appear.
 Rupture Farms P15 fetches 16 sheets, 205 KB, where it fetched the whole of Oddysee's 1,012 KB, and Necrum Mines P1 13 sheets, 159 KB, against 723 KB;
 the median path fetches 126 KB of Oddysee's and 132 KB of Exoddus's.
+
 A place whose sprites have drawn draws whatever lands from then on, so an edit there that brings a new family holds nothing else back, and a sheet that fails leaves the objects drawing from it as markers, a screen or a board whose font failed among them, until the map asks again.
+
 A link into a later path of a level fetches that path alone (*Open a link on its own path, not its level's first on the way*), where the link to Necrum Mines P4 had fetched Mines P1's 3.7 MB of screens and masks before its own.
 
 Below `SPRITE_ZOOM`, 0.12×, where a creature is about six pixels tall, a place yet to draw its sprites asks for none of their sheets or masks, its objects standing there unseen to hover, tap and follow, deciding a frame after the paint that wants them against the view as it settles, so a link's fit-zoom paint on the way asks for nothing;
 the objects turned on there, the edit mode and an export ask whatever the zoom.
 A phone opens both games' first paths at 0.07 to 0.09× and a window of 1280×720 or more at 0.22× and above, so a phone's opening view waits and a desktop's does not;
 a window narrower than about 700 px can open an Exoddus path below the gate too.
+
 Measured cold on a throttled slow-4G phone over HTTP/2 against a local server (three runs each, against the tree before the split):
 the opening path downloads 2,813 KB rather than 3,895 KB, all of it screens, data and code;
 a pinch to 0.15× at 10.6 s has the path's sprites in by 19.3 s, where the whole sheet came at 25.4 s;

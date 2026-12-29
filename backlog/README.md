@@ -39,10 +39,12 @@ The **Status:** line is the canonical state; body headings describe the shape of
 
 A shipped item keeps the file it always had, at the path it always had:
 the status flips, the outcome is recorded, and everything already there stays — including the sketch, which is what lets the entry say where its own guess turned out wrong, and the *Decided* and *Ruled out* sections, which are worth more after shipping than before.
+
 A substantial outcome, or one that resolves a choice the sketch left open, gets a **Shipped** section;
 a small item whose existing *Decided* or *Findings* section already says exactly what landed does not repeat it for the sake of a heading.
 A *Sketch* is not that record — it is what was proposed, and an item closing on one alone reads as though it shipped, which [49](item-049-png-export-revoke-race.md) is the reason to say:
 implementations drift from their sketch, sometimes into the very shape the item warned against, and the drift is the part worth keeping.
+
 Nothing moves to a `done/` directory and nothing is renamed: an item's path is its identity, and one that changed on shipping would strand every reference to it.
 A *retired* item follows the same rule, keeping whatever made it worth writing down;
 [37](item-037-per-path-notes.md) is the example, retired rather than completed because a backlog entry saying "write more notes" invites forced ones.
@@ -52,8 +54,10 @@ Item-specific reasoning and cross-references stay inside this folder.
 An item may cite another committed item, while a commit message, code comment, [CLAUDE.md](../CLAUDE.md) and the [docs/](../docs/) files each state the reasoning they need instead of substituting a backlog pointer for it:
 a doc states every rule, trap and reason a working session needs, and may point at an item's record for the measurements, the run counts or a register of addresses that would only swell it;
 nothing committed cites an untracked item.
+
 Cite a commit hash only after it is pushed, and name the subject line before then so a rebase cannot stale the record.
 A subject is written in italics with its hash beside it once it has one, a reference to another item is a link on its number rather than a bare number, and a reference into this repo's own source names the symbol rather than a line — a line number is falsified by the next edit above it, and the test can check a link but not a coordinate.
+
 The repository is public, so every item is public writing rather than a private scratch pad — the site itself serves only `public/`, and this folder is not in it.
 
 **Next up** is the one priority ordering.
