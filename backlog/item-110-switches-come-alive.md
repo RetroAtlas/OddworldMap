@@ -98,7 +98,7 @@ Base discs only.
 `tools/data/sprite_anims.json` takes, each another ordinal of a file it names already, Exoddus's trap door and slam door transitions, pressed plates, ring pulls and `Status_Light_Red`, Oddysee's trap door transitions and both games' door openings;
 Oddysee's Switch family stays as it is.
 Then the trap door's four states, its id written back as a closing ends;
-the slam door, MI P6's open at a fresh start (id 1, drawn shut today);
+the slam door, MI P6's open at a fresh start (id 1, which always reads on);
 and TimerTrigger as the first gate, a circuit member with a brain and no record, from a new `rules/gaterules.js`.
 Unit: `circuits.test.js` holds BR P1's five ids.
 
