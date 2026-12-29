@@ -182,7 +182,7 @@ A note about an area goes in that area's file, and a new file gets an entry here
   `tests/unit/docs.test.js` holds every file to what it makes, and `tools/prose.js` says where a sentence ends.
 - A paragraph or a list item of that prose makes one point, in at most 1,000 characters, whatever lines it runs over.
   A new point is a paragraph or a bullet of its own, never one more clause on one that makes a point already, and one that would pass the length is cut where its sentences join.
-  `tests/unit/docs.test.js` holds each to it, and a file that already holds longer ones to its row in a table, the next thousand above their characters together, which a commit may lower and none may raise.
+  `tests/unit/docs.test.js` holds each to it.
 - No dates in prose: a date stays only where it is the content, in a changelog entry, a backlog item's **Filed:** line, and a `shipped` or `retired` Status with its index bullet.
   Nothing says the day a thing was measured, run, heard or decided; a measurement names the versions it was taken on where they matter, and when a sentence was written is the history's to say.
 - A user-facing change ships its docs in the same commit — update [docs/viewer.md](docs/viewer.md), which says what every control does for the visitor, and the `docs/` file for its area (CLAUDE.md only for what every session needs, and the README only where the project's own summary of itself moves), and add its `changelog.json` entry.

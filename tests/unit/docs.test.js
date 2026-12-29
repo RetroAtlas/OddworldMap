@@ -269,28 +269,13 @@ test("from a paragraph a line, the tool breaks each file as it stands", () => {
 
 const LONGEST = 1000;
 
-// A file that already holds longer paragraphs stands here at the next thousand
-// above their characters together, a row a commit may lower and none may raise.
-const OVER = {};
-const nextThousand = (n) => Math.ceil(n / 1000) * 1000;
-
 test("every paragraph and list item is short enough to make one point", () => {
-  const all = files();
-  const wrong = Object.keys(OVER)
-    .filter((file) => !all.includes(file))
-    .map((file) => `${file}: gone; move or take out its row`);
-  for (const file of all) {
-    const long = [...paragraphs(read(file))]
-      .map(({ at, own }) => ({ at, size: own.map((line) => line.trim()).join(" ").length }))
-      .filter(({ size }) => size > LONGEST);
-    const held = long.reduce((sum, { size }) => sum + size, 0);
-    const row = OVER[file] ?? 0;
-    const due = nextThousand(held);
-    const lines = long.map(({ at }) => at).join(", ");
-    const found = `${file}: ${held} characters in paragraphs over ${LONGEST}, its row ${row}`;
-    if (due > row)
-      wrong.push(`${found}; cut where sentences join, a point to each, at line ${lines}`);
-    if (due < row) wrong.push(`${found}; ${due ? `lower it to ${due}` : "take it out"}`);
-  }
+  const wrong = [];
+  for (const file of files())
+    for (const { at, own } of paragraphs(read(file))) {
+      const size = own.map((line) => line.trim()).join(" ").length;
+      if (size > LONGEST)
+        wrong.push(`${file}:${at}: ${size} characters; cut it where its sentences join`);
+    }
   assert.deepEqual(wrong, []);
 });
