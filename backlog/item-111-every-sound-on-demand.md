@@ -92,56 +92,56 @@ Ahead of the voice whole and of the library (M3 and M4), the browser's figures m
 - **Oddysee's Abe and the objects no record places.**
   The census files 26 of Oddysee's main-table calls under Abe's start and 72 under fifteen objects the map places nowhere, 33 of them the pause menu's at the pause screen's numbers;
   all but the pause menu's, the Elum's, which M5 brought, and the death's fade, which only the menu's overlay links, are sounds of play.
-  Most of Abe's deaths are a knock that sounds his own cry, a row of his class table, beside the main table's calls.
-  Touching a hand stone or a movie stone, Abe keys the swell at a pitch of -300 under a tone centred five octaves above its row's note, so the console reads the pitch 38 halves before its table, in every bank that keys it;
-  a bell song stone sounds the plain transition alone.
-  The gas he chokes on, which the Board Room's gas clock lets out, is keyed in that level's bank alone, the one level that places one.
-  The bullets' ricochets and misses, which the decomp's PC build makes through five calls, are one call on the disc, of either take at either volume.
-  A ring Mudokon gives Abe the power only where its `action` is 1, the one Paramonia places pulling a lever instead (`Mudokon.cpp`'s ring Mudokon), and once Paramonia and Scrabania are done his update hands him the Shrykull as he comes into Monsaic Lines with no portal (`Abe.cpp`), its code linked into `L2.OVL`, which that level's paths 3, 5 and 6 load.
-  A bell rung strikes as many times as its ring sets its count, the low bell once, the middle twice and the high three times (`L1.OVL` stores the count at 0x800a57bc to 0x800a5828), four frames apart, its update at 0x800a53e0 counting it down at 0x800a542c before each strike and working the strike's volume and pitch out of it:
-  the middle bell strikes at 90 and 0 and then at 45 and 128, the high at 90 and 0, 60 and 128 and 30 and 256.
+  - Most of Abe's deaths are a knock that sounds his own cry, a row of his class table, beside the main table's calls.
+  - Touching a hand stone or a movie stone, Abe keys the swell at a pitch of -300 under a tone centred five octaves above its row's note, so the console reads the pitch 38 halves before its table, in every bank that keys it;
+    a bell song stone sounds the plain transition alone.
+  - The gas he chokes on, which the Board Room's gas clock lets out, is keyed in that level's bank alone, the one level that places one.
+  - The bullets' ricochets and misses, which the decomp's PC build makes through five calls, are one call on the disc, of either take at either volume.
+  - A ring Mudokon gives Abe the power only where its `action` is 1, the one Paramonia places pulling a lever instead (`Mudokon.cpp`'s ring Mudokon), and once Paramonia and Scrabania are done his update hands him the Shrykull as he comes into Monsaic Lines with no portal (`Abe.cpp`), its code linked into `L2.OVL`, which that level's paths 3, 5 and 6 load.
+  - A bell rung strikes as many times as its ring sets its count, the low bell once, the middle twice and the high three times (`L1.OVL` stores the count at 0x800a57bc to 0x800a5828), four frames apart, its update at 0x800a53e0 counting it down at 0x800a542c before each strike and working the strike's volume and pitch out of it:
+    the middle bell strikes at 90 and 0 and then at 45 and 128, the high at 90 and 0, 60 and 128 and 30 and 256.
 - **Exoddus's Abe and the objects no record places.**
   The census files 27 of Exoddus's main-table calls under Abe's start and 93 under fifteen objects the map places nowhere, 49 of them the pause menu's at the pause screen's numbers;
   all but the pause menu's, the rolling rock's, which no shipped level places, the main menu's transition and the particle burst's call by the camera, whose volume the census gives as arithmetic of what its piece holds, are sounds of play.
-  Its hand stone's swell reads 38 halves before the pitch table in every bank that keys it, as Oddysee's does.
-  The brew machines of the Mines and of Necrum hold no brew, and stand on paths that load no code of the fart a brew gives, under banks that key none of the brewing;
-  the meters' countdown is loaded in the Mines alone.
-  The power rings are given by the slap locks that give invisibility and by the Mudokons whose state gives healing rings, 3 or 4 (`Mudokon.cpp`), the Brewery's four, and a sleeper's Zs pop over a Slig that starts asleep, a Slog or a Fleech asleep, a Fleech that hangs or goes to sleep (`Fleech.cpp`), every crawling Slig, each of which the levels place asleep, and every Z spawner;
-  the overlays of 85 paths link the rings' code and of 108 the Zs', where they stand on 15 and on 34, so the code a path loads bounds where a maker stands and does not decide it.
-  The Shrykull turning back is two moments:
-  as the state begins, a roar of either effect at -512, and thirteen frames later, at frame 20 of its loop, the pair at -2000 and 0 (`B3.OVL` 0x800c0b34 to 0x800c0bdc), the state beginning wherever the loop stands, so that only one begun before frame 7 roars.
-  A bullet's hit at half scale and either take of its ricochet are called on ways the census cannot tell the dice of, where the fit holds only the rolls a call makes among its own arguments.
+  - Its hand stone's swell reads 38 halves before the pitch table in every bank that keys it, as Oddysee's does.
+  - The brew machines of the Mines and of Necrum hold no brew, and stand on paths that load no code of the fart a brew gives, under banks that key none of the brewing;
+    the meters' countdown is loaded in the Mines alone.
+  - The power rings are given by the slap locks that give invisibility and by the Mudokons whose state gives healing rings, 3 or 4 (`Mudokon.cpp`), the Brewery's four, and a sleeper's Zs pop over a Slig that starts asleep, a Slog or a Fleech asleep, a Fleech that hangs or goes to sleep (`Fleech.cpp`), every crawling Slig, each of which the levels place asleep, and every Z spawner;
+    the overlays of 85 paths link the rings' code and of 108 the Zs', where they stand on 15 and on 34, so the code a path loads bounds where a maker stands and does not decide it.
+  - The Shrykull turning back is two moments:
+    as the state begins, a roar of either effect at -512, and thirteen frames later, at frame 20 of its loop, the pair at -2000 and 0 (`B3.OVL` 0x800c0b34 to 0x800c0bdc), the state beginning wherever the loop stands, so that only one begun before frame 7 roars.
+  - A bullet's hit at half scale and either take of its ricochet are called on ways the census cannot tell the dice of, where the fit holds only the rolls a call makes among its own arguments.
 
 Ahead of Abe, the Mudokons and every creature (M5):
 
 - **Oddysee's Abe's class sounds.**
   His moves are his movement routine's words and his speech his game speak's, each a row of its class table or a roll among a few, at the volume and pitch his motion hands it;
   turning, leaping from a run and climbing up a ledge are the main table's `AbeGenericMovement`, which the movement routine plays for those words.
-  His laugh is `voice/8` but in Rupture Farms Return and the Board Room, where the game speak routine plays `voice/11` for the hero (`Abe.cpp`'s `Mudokon_SFX`), as the model's run has it.
-  A falling rock's crush, a beast's mauling and a hop into a bell knock him back, and the knock cries his ouch at a pitch rolled between -127 and 127 on ways the census cannot tell the dice of;
-  a press rolls that pitch alone, so each moment is stated with the knock his movement table plays, `move/2` in Rupture Farms' three levels and `move/9` elsewhere, in the levels where what knocks him stands;
-  a swarm's sting while he lives cries at a pitch rolled from 200 times the whole part of the health he has lost over 0.15 to 200 more, and the sting that kills him cries at 1000, beside the death noise of his movement table.
-  A rock sack or a meat sack hit sounds the death noise of Abe's movement table at its row's pitch beside the sack's hit, and the honey sack landing the soft thud at -1000 beside its own;
-  no sack's code makes a sound as it lands.
-  The main menu speaks through Abe's game speak:
-  “Hello” as the game opens, “Follow me” as a game begins, “Okay” as one of its pages opens, and on its game speak page each word as its button is pressed and “Goodbye” as the page is left (`MainMenu.cpp`'s `Menu::GameSpeak_Update`), calls the census gives no owner since the menu's overlay alone links them, all in the menu's bank, `OPTSNDFX`, which the menu and the credits load.
-  His laugh after his fart and his anger after a knock are the word his update says off his say field, 15 and 27 frames on, and his “Oops” as a Mudokon dies and at an electric wall, his whistles and his chant are sequences, which M6 brought.
+  - His laugh is `voice/8` but in Rupture Farms Return and the Board Room, where the game speak routine plays `voice/11` for the hero (`Abe.cpp`'s `Mudokon_SFX`), as the model's run has it.
+  - A falling rock's crush, a beast's mauling and a hop into a bell knock him back, and the knock cries his ouch at a pitch rolled between -127 and 127 on ways the census cannot tell the dice of;
+    a press rolls that pitch alone, so each moment is stated with the knock his movement table plays, `move/2` in Rupture Farms' three levels and `move/9` elsewhere, in the levels where what knocks him stands;
+    a swarm's sting while he lives cries at a pitch rolled from 200 times the whole part of the health he has lost over 0.15 to 200 more, and the sting that kills him cries at 1000, beside the death noise of his movement table.
+  - A rock sack or a meat sack hit sounds the death noise of Abe's movement table at its row's pitch beside the sack's hit, and the honey sack landing the soft thud at -1000 beside its own;
+    no sack's code makes a sound as it lands.
+  - The main menu speaks through Abe's game speak:
+    “Hello” as the game opens, “Follow me” as a game begins, “Okay” as one of its pages opens, and on its game speak page each word as its button is pressed and “Goodbye” as the page is left (`MainMenu.cpp`'s `Menu::GameSpeak_Update`), calls the census gives no owner since the menu's overlay alone links them, all in the menu's bank, `OPTSNDFX`, which the menu and the credits load.
+  - His laugh after his fart and his anger after a knock are the word his update says off his say field, 15 and 27 frames on, and his “Oops” as a Mudokon dies and at an electric wall, his whistles and his chant are sequences, which M6 brought.
 - **Oddysee's Mudokons' class sounds.**
   A Mudokon that listens to Abe speaks at its record's `voice_pitch` (`Mudokon.cpp`'s `Brain_ListeningToAbe`), and a ring, lift or sling Mudokon at 300 in its song, its password and its answers, a ring or lift Mudokon's own voice pitch staying 0, its records holding none.
-  The listening Mudokon answers Abe's “Hello” with its own, his “Follow me” and his “Wait” with “Okay”, or with a refusal where a wall stands in its way or it stands between two screens, his fart with its second laugh, his laugh with a fart, his anger with a shrug, and, idle, his “Wait” with its angry word;
-  the laugh of the brain's twelfth state is reached by nothing.
-  A ring Mudokon greets Abe unless it gives its ring without a password, then asks for the password where its `give_password` is set and else sings its code, as the lift Mudokon does once it has walked in;
-  no placed record's code holds a laugh, so the laugh a song can hold is never sung.
-  Every one of Oddysee's four sling Mudokons whistles its code, `dont_whistle_password` being 0 on all of them, so the brain that asks for the password, which the decomp's own note expects no level to use, is never entered, and none of its calls is made.
-  The movement routine plays a knock as `move/2` in Rupture Farms, its Return and the Board Room and `move/9` elsewhere, by the model's run, and a Mudokon's own motion adds a thud at 80 and -200 in those three levels alone as it lands knocked back or dead.
-  A Mudokon hurt but alive cries its ouch or its struggle as a roll falls under 64 or not, at a pitch twice a byte less 256, both of which the census reads, so each branch can be stated with the 256 pitches its byte gives;
-  its deaths by an electric wall, a falling rock, a Scrab and a swarm, each made beside an object, voice rows its card plays in other moments.
+  - The listening Mudokon answers Abe's “Hello” with its own, his “Follow me” and his “Wait” with “Okay”, or with a refusal where a wall stands in its way or it stands between two screens, his fart with its second laugh, his laugh with a fart, his anger with a shrug, and, idle, his “Wait” with its angry word;
+    the laugh of the brain's twelfth state is reached by nothing.
+  - A ring Mudokon greets Abe unless it gives its ring without a password, then asks for the password where its `give_password` is set and else sings its code, as the lift Mudokon does once it has walked in;
+    no placed record's code holds a laugh, so the laugh a song can hold is never sung.
+  - Every one of Oddysee's four sling Mudokons whistles its code, `dont_whistle_password` being 0 on all of them, so the brain that asks for the password, which the decomp's own note expects no level to use, is never entered, and none of its calls is made.
+  - The movement routine plays a knock as `move/2` in Rupture Farms, its Return and the Board Room and `move/9` elsewhere, by the model's run, and a Mudokon's own motion adds a thud at 80 and -200 in those three levels alone as it lands knocked back or dead.
+  - A Mudokon hurt but alive cries its ouch or its struggle as a roll falls under 64 or not, at a pitch twice a byte less 256, both of which the census reads, so each branch can be stated with the 256 pitches its byte gives;
+    its deaths by an electric wall, a falling rock, a Scrab and a swarm, each made beside an object, voice rows its card plays in other moments.
 - **Oddysee's Sligs' class sounds.**
   A Slig speaks at a pitch its constructor makes, 45 times a byte's remainder by five less 90 (`Slig.cpp`), so a pick of the five in the byte's order states it as the console rolls it.
-  Its game speak is what its player keys once Abe takes it over (`Slig.cpp`'s `GetNextMotionIncGameSpeak`), and taken over it cries “Help” and then says “Hi” or laughs as a byte falls;
-  falling to its death it cries “Help” once and then three more times, fading.
-  Its steps, turns, rising and snores are its own movement table's, played at two sides, and its skid, landing and knocks Abe's, a knock by the level's row as a Mudokon's is, with a thud at 80 and -200 when it is smashed down and, in Rupture Farms and its Return alone, when it is knocked back.
-  The security door speaks in a Slig's voice, “Hi” at -200 and its password's words at -100 (`SecurityDoor.cpp`), and the placed doors' codes, 7557 and 575, hold only the two words the decomp calls `eBullshit` and `eBullshit2`, which the cards call its scoffs.
+  - Its game speak is what its player keys once Abe takes it over (`Slig.cpp`'s `GetNextMotionIncGameSpeak`), and taken over it cries “Help” and then says “Hi” or laughs as a byte falls;
+    falling to its death it cries “Help” once and then three more times, fading.
+  - Its steps, turns, rising and snores are its own movement table's, played at two sides, and its skid, landing and knocks Abe's, a knock by the level's row as a Mudokon's is, with a thud at 80 and -200 when it is smashed down and, in Rupture Farms and its Return alone, when it is knocked back.
+  - The security door speaks in a Slig's voice, “Hi” at -200 and its password's words at -100 (`SecurityDoor.cpp`), and the placed doors' codes, 7557 and 575, hold only the two words the decomp calls `eBullshit` and `eBullshit2`, which the cards call its scoffs.
 - **Oddysee's Slogs', Scrabs' and Paramites' class sounds.**
   The Slog's and the Paramite's routines are handed a word alone and play it at two sides at their rows' own numbers, every Paramite word at -520, the Slog's dying yelp at a pitch the routine rolls from -127 to 127 and its running step a roll among four rows;
   a Slog barks as it runs on a roll of its own generator (`Slog.cpp`'s `Slog_NextRandom`), not the engine's dice the census follows.
@@ -150,20 +150,20 @@ Ahead of Abe, the Mudokons and every creature (M5):
   A Scrab's attack on Abe sounds his own ouch beside the kill in each of the three motions that make it (`Scrab.cpp`'s run, its stop and its lunge), as a Paramite's does, and a Slog lowering its head growls at its row's own pitch, a call that takes no dice.
 - **Oddysee's Elum's class sounds.**
   The census files the Elum's calls under its own word, `elum`, the object the Elum's start makes, so its sounds stand by the starts' records, in Paramonia and Scrabania.
-  Its routine plays its own table, a walking or running step a roll among three rows at a pitch below its row's, and Abe's movement table for its turn, its skid and its knocks, a knock the level's row, `move/9` wherever an Elum stands;
-  the Elum answers Abe's speech with two rows of Abe's own table, a howl and a grunt (`Elum.cpp`'s `Motion_14_Speak` to `Motion_16_Speak`).
-  Abe climbs onto it over five frames of his motion, a reach, a heave, the smack with the main table's mounting sound, the Elum taking his weight and his settling, and off it over four (`Abe.cpp`'s `Motion_136_ElumMountEnd` and `Motion_137_ElumUnmountBegin`).
-  Abe's hops and leaps into a bell are his running or hopping into the wall where an Elum's start stands, which rings its bell and knocks him back with the cry whose dice the census cannot tell (`Abe.cpp`'s `Motion_30_HopMid` and `Motion_33_RunJumpMid`).
+  - Its routine plays its own table, a walking or running step a roll among three rows at a pitch below its row's, and Abe's movement table for its turn, its skid and its knocks, a knock the level's row, `move/9` wherever an Elum stands;
+    the Elum answers Abe's speech with two rows of Abe's own table, a howl and a grunt (`Elum.cpp`'s `Motion_14_Speak` to `Motion_16_Speak`).
+  - Abe climbs onto it over five frames of his motion, a reach, a heave, the smack with the main table's mounting sound, the Elum taking his weight and his settling, and off it over four (`Abe.cpp`'s `Motion_136_ElumMountEnd` and `Motion_137_ElumUnmountBegin`).
+  - Abe's hops and leaps into a bell are his running or hopping into the wall where an Elum's start stands, which rings its bell and knocks him back with the cry whose dice the census cannot tell (`Abe.cpp`'s `Motion_30_HopMid` and `Motion_33_RunJumpMid`).
 - **Exoddus's Abe's and main menu's class sounds.**
   Exoddus's Abe greets by his mood (`Abe.cpp`'s `DoGameSpeak`), his neutral “Hello” only while the Mudokons he has saved and those lost are even, a happy “Hi” where the saved outnumber the lost and a sad one where the lost do (`Abe.cpp:1397` to `1411`), each stated, and his “Oops” and his “Stop it” are sequences of the table of sequences, not rows, which M6 brought;
   his call to everyone is a row.
-  Most of his deaths knock him back with the cry whose dice the census cannot tell, as Oddysee's do, a roll the call makes among its own arguments, so a crush and a mauling are stated with the knock each level gives;
-  a Greeter's zap kills him with his ouch and a death noise and no knock, and an electric wall makes him say “Oops”.
-  Exoddus's knock is `move/2` in the Mines, Bonewerkz, the FeeCo Depot, the Barracks and the Brewery and `move/9` elsewhere.
-  The heave of his hoist, which his push against a wall makes too, keys a row no bank of Exoddus holds.
-  The main menu's game speak pages play Abe's, a Slig's and a Glukkon's words at their rows' own numbers, Abe's “Stop it” among them a sequence.
-  The evil fart drifts at pitches worked out of its own numbers and at a pitch rolled on dice the census cannot tell; a bullet's ricochet, a roll the call makes among its own arguments, is stated.
-  A bone bag, a meat sack or a rock sack hit sounds the death noise of Abe's table, as Oddysee's sacks do.
+  - Most of his deaths knock him back with the cry whose dice the census cannot tell, as Oddysee's do, a roll the call makes among its own arguments, so a crush and a mauling are stated with the knock each level gives;
+    a Greeter's zap kills him with his ouch and a death noise and no knock, and an electric wall makes him say “Oops”.
+  - Exoddus's knock is `move/2` in the Mines, Bonewerkz, the FeeCo Depot, the Barracks and the Brewery and `move/9` elsewhere.
+  - The heave of his hoist, which his push against a wall makes too, keys a row no bank of Exoddus holds.
+  - The main menu's game speak pages play Abe's, a Slig's and a Glukkon's words at their rows' own numbers, Abe's “Stop it” among them a sequence.
+  - The evil fart drifts at pitches worked out of its own numbers and at a pitch rolled on dice the census cannot tell; a bullet's ricochet, a roll the call makes among its own arguments, is stated.
+  - A bone bag, a meat sack or a rock sack hit sounds the death noise of Abe's table, as Oddysee's sacks do.
 - **Exoddus's Mudokons' class sounds.**
   An Exoddus Mudokon speaks through a routine of its own (`Mudokon.cpp`'s `Sound`), on its own screen at its row's volume and its record's `voice_pitch`, off the screen at 80, and, sick, at the pitch's negative or with a retch at a pitch of a roll from -5 to 0 times 100 less its voice pitch.
   Its greeting and its refusal go by its mood (`Brain_ListeningToAbe`'s first and nineteenth states), and its mood changes as it is played, a slap angering it, so its record's emotion does not bound which it says;
@@ -172,11 +172,11 @@ Ahead of Abe, the Mudokons and every creature (M5):
 - **Exoddus's Sligs' class sounds.**
   An Exoddus Slig and a flying Slig speak at a pitch their constructors make as Oddysee's Slig's is, 45 times a byte's remainder by five less 90 (`Slig.cpp`, `FlyingSlig.cpp`);
   a crawling Slig's own pitch is set only as it is loaded from a save, so it speaks at 0 as it is built.
-  Every line a Slig speaks by its next motion, possessed or not, its patrol's “Freeze” as it spots Abe among them, comes through a call whose word the census reads out of a table in its overlay, its twelve bytes at motions 20 to 31 alike in every overlay that links the call, read off the discs, by which the cards state each line;
-  taken over it cries “Help” and then says “Hi” or laughs as a byte falls, as Oddysee's does.
-  A flying Slig's cries of pain take their word from the frame count's parity and a Greeter that speaks on its own picks its word from the frame count, each word an entry of its own, as the Greeter's named words, “Hi”, “What” and its laugh, are, at 100 and 700;
-  a flying Slig's engine takes a word that is a byte's remainder by three over nine, each of its three whirs one time in three, where the decomp has the third unused.
-  Exoddus's security doors' codes hold all three of their Slig's password words, two scoffs and a laugh (`SecurityDoor.cpp`).
+  - Every line a Slig speaks by its next motion, possessed or not, its patrol's “Freeze” as it spots Abe among them, comes through a call whose word the census reads out of a table in its overlay, its twelve bytes at motions 20 to 31 alike in every overlay that links the call, read off the discs, by which the cards state each line;
+    taken over it cries “Help” and then says “Hi” or laughs as a byte falls, as Oddysee's does.
+  - A flying Slig's cries of pain take their word from the frame count's parity and a Greeter that speaks on its own picks its word from the frame count, each word an entry of its own, as the Greeter's named words, “Hi”, “What” and its laugh, are, at 100 and 700;
+    a flying Slig's engine takes a word that is a byte's remainder by three over nine, each of its three whirs one time in three, where the decomp has the third unused.
+  - Exoddus's security doors' codes hold all three of their Slig's password words, two scoffs and a laugh (`SecurityDoor.cpp`).
 - **Exoddus's Slogs', Scrabs' and Paramites' class sounds.**
   Exoddus's Slog, Scrab and Paramite routines are as Oddysee's, but the Paramite's is handed a pitch, which its every call hands at 0, and plays every word at -520 still;
   a Slog jumping up at Abe yips and bites, and lowering its head growls on a roll the census reads, which states it.
@@ -210,33 +210,34 @@ From the sequenced sounds (M6) on:
   Oddysee's bell song stones whistle and fart in their song from code the census owns to no object (`BellSong.cpp`), and Exoddus's main menu chants on its game speak page from its overlay alone (`MainMenu.cpp`), each given its type by the fit's table of such calls.
 - **Oddysee's calls no object owns, and those of objects no card stands for.**
   Of its census's 692 rows, no object owns 50, in 27 routines, and 40 are of objects no type's card stood for, read off the disc by what calls each routine, names its address or builds it, and off the decomp.
-  The menu's pages, each of which another sets as its update, move its cursor and have Abe say “Okay” as its other pages do (`MainMenu.cpp`);
-  the Slig's shot and the Slog's bite are frames of their animations, which the table their animation calls names (`Animation.cpp`), and the spent shell the shot drops hits the floor at 19 times three less the hits before, at 19 at the least (`BulletShell.cpp`);
-  a hanging honey sack lets a drip fall every 90 frames, whose sound is the drip's (`HoneySack.cpp`, `HoneyDrip.cpp`), linked in every overlay that builds a honey sack;
-  a chiming stone's song chimes low for a 1 of its code, in the middle for a 2 and high for a 3, and nothing for any other digit (EXE 0x80059660), where the decomp chimes high for any other;
-  the camera swapper whooshes as it boxes the screen out, the change a door whose `wipe_effect` is 5 gives, as 46 do (`CameraSwapper.cpp`);
-  the map lights the creatures in view purple and sounds the possession's effect at 40 and 2400 at a change of screen through a movie, a door's or a way off a path's whose wipe is 0 or 8, an express well's or a bird portal's (`Map.cpp`'s `RemoveObjectsWithPurpleLight`);
-  and the hum is the disc's map code's at a change of level.
-  Four routines no code reaches, their address named nowhere:
-  copies of `LiftPoint::StayOnFloor` and of `Elum::ToKnockback`, whose calls the lift's update and the Elum's routines make inline, the UXB's tick in view, linked ahead of its constructor, and a player of a sequence by its place.
-  The rest are the background music's start, its start again as the camera swapper goes and its stop, the music controller's sequences, their stops and the changes of their volumes, and the stop a loop from the next screen keys as its object goes (`ScopedSeq.cpp`).
-  Of the 40, 39 are the pause menu's, its pausing and the game going on at 40 and 2400, its cursor at 45 and 400 and a page opening at 90, eleven calls each, and the music's stops, start and volumes beneath them;
-  the other is the menu's fade, the census's `death fade out`, the type the menu's transition stores, as the death's fade does, which sounds as Abe's “Okay” opens another page (`MainMenu.cpp`).
+  - The menu's pages, each of which another sets as its update, move its cursor and have Abe say “Okay” as its other pages do (`MainMenu.cpp`);
+  - the Slig's shot and the Slog's bite are frames of their animations, which the table their animation calls names (`Animation.cpp`), and the spent shell the shot drops hits the floor at 19 times three less the hits before, at 19 at the least (`BulletShell.cpp`);
+  - a hanging honey sack lets a drip fall every 90 frames, whose sound is the drip's (`HoneySack.cpp`, `HoneyDrip.cpp`), linked in every overlay that builds a honey sack;
+  - a chiming stone's song chimes low for a 1 of its code, in the middle for a 2 and high for a 3, and nothing for any other digit (EXE 0x80059660), where the decomp chimes high for any other;
+  - the camera swapper whooshes as it boxes the screen out, the change a door whose `wipe_effect` is 5 gives, as 46 do (`CameraSwapper.cpp`);
+  - the map lights the creatures in view purple and sounds the possession's effect at 40 and 2400 at a change of screen through a movie, a door's or a way off a path's whose wipe is 0 or 8, an express well's or a bird portal's (`Map.cpp`'s `RemoveObjectsWithPurpleLight`);
+  - and the hum is the disc's map code's at a change of level.
+  - Four routines no code reaches, their address named nowhere:
+    copies of `LiftPoint::StayOnFloor` and of `Elum::ToKnockback`, whose calls the lift's update and the Elum's routines make inline, the UXB's tick in view, linked ahead of its constructor, and a player of a sequence by its place.
+  - The rest are the background music's start, its start again as the camera swapper goes and its stop, the music controller's sequences, their stops and the changes of their volumes, and the stop a loop from the next screen keys as its object goes (`ScopedSeq.cpp`).
+  - Of the 40, 39 are the pause menu's, its pausing and the game going on at 40 and 2400, its cursor at 45 and 400 and a page opening at 90, eleven calls each, and the music's stops, start and volumes beneath them;
+    the other is the menu's fade, the census's `death fade out`, the type the menu's transition stores, as the death's fade does, which sounds as Abe's “Okay” opens another page (`MainMenu.cpp`).
 - **Exoddus's calls no object owns, and those of objects no card stands for.**
   Of its census's 776 rows, no object owns 26, in 20 routines, and 76 are of objects no type's card stood for, read as Oddysee's were.
-  The menu's pages, each named in its table of pages, move its cursor as its other pages do, and its page of a memory card's saves turns down at 120 and 2400 a save whose name the executable does not take for the game's (`ST.OVL` 0x800a84dc, the check at 0x80054d64), a page the decomp's PC build, which loads from files, does not make;
-  the Slig's shot and the Slog's bite are frames of their animations, and the spent shell the shot drops (`BulletShell.cpp`) hits the floor at 19 times three less the hits before, at 19 at the least, as Oddysee's does;
-  the camera swapper boxes the screen out for a door whose `wipe_effect` is 5, as 278 are, or a teleporter whose `camera_swap_effect` is 5, as 46 are;
-  the map's purple light is as Oddysee's, and both calls of the hum are the disc's map code's.
-  Six routines no code reaches, which the census marks `unreached`:
-  copies of `MovingBomb::BlowUp`, `FlyingSlig::ToSpottedEnemy`, `Door::PlaySound` and `UXB::PlaySFX`, whose calls their objects make inline, the background music's stop and a player of a sequence by its place.
-  The rest are the background music's start, its start again as the camera swapper goes and the stop a loop from the next screen keys as its object goes.
-  Of the 76, 50 are the pause menu's, its pausing and the game going on at 40 and 2400, the path starting over at 40 and 3400, its cursor at 45 and 400, a page opening at 90 and a save turned down at 120 and 2400 on its page of a memory card's saves, as the main menu's, and the music's stop beneath them;
-  12 the music controller's sequences, their stops and the changes of their volumes;
-  11 the rolling rock's, which no level places;
-  one the burst of debris an explosion, a falling rock, a foot switch stepped on, a mine car, a flying Slig, a Greeter or a Glukkon throws up, whose pieces bounce (`ParticleBurst.cpp`);
-  one the menu's fade, `main menu transistion` in the decomp's words, which sounds as the menu changes its screen, as Oddysee's does (`MainMenuTransition.cpp`);
-  and one the door flames', which burn and hold their fire at 40 while their switch is on, the first of them alone keying it (`DoorFlame.cpp`), and of which Necrum, Mudomo Vault and Mudanchee Vault place 60, none of whose banks keys a tone of the fire's row.
+  - The menu's pages, each named in its table of pages, move its cursor as its other pages do, and its page of a memory card's saves turns down at 120 and 2400 a save whose name the executable does not take for the game's (`ST.OVL` 0x800a84dc, the check at 0x80054d64), a page the decomp's PC build, which loads from files, does not make;
+  - the Slig's shot and the Slog's bite are frames of their animations, and the spent shell the shot drops (`BulletShell.cpp`) hits the floor at 19 times three less the hits before, at 19 at the least, as Oddysee's does;
+  - the camera swapper boxes the screen out for a door whose `wipe_effect` is 5, as 278 are, or a teleporter whose `camera_swap_effect` is 5, as 46 are;
+  - the map's purple light is as Oddysee's, and both calls of the hum are the disc's map code's.
+  - Six routines no code reaches, which the census marks `unreached`:
+    copies of `MovingBomb::BlowUp`, `FlyingSlig::ToSpottedEnemy`, `Door::PlaySound` and `UXB::PlaySFX`, whose calls their objects make inline, the background music's stop and a player of a sequence by its place.
+  - The rest are the background music's start, its start again as the camera swapper goes and the stop a loop from the next screen keys as its object goes.
+  - Of the 76,
+    - 50 are the pause menu's, its pausing and the game going on at 40 and 2400, the path starting over at 40 and 3400, its cursor at 45 and 400, a page opening at 90 and a save turned down at 120 and 2400 on its page of a memory card's saves, as the main menu's, and the music's stop beneath them;
+    - 12 the music controller's sequences, their stops and the changes of their volumes;
+    - 11 the rolling rock's, which no level places;
+    - one the burst of debris an explosion, a falling rock, a foot switch stepped on, a mine car, a flying Slig, a Greeter or a Glukkon throws up, whose pieces bounce (`ParticleBurst.cpp`);
+    - one the menu's fade, `main menu transistion` in the decomp's words, which sounds as the menu changes its screen, as Oddysee's does (`MainMenuTransition.cpp`);
+    - and one the door flames', which burn and hold their fire at 40 while their switch is on, the first of them alone keying it (`DoorFlame.cpp`), and of which Necrum, Mudomo Vault and Mudanchee Vault place 60, none of whose banks keys a tone of the fire's row.
 - **The pit falls.**
   A Slig falling into a pit, in either game, and a crawling Slig in Exoddus cry “Help” each fifteen frames of a fall of sixty at twice the frames left, the volume the census gives as arithmetic of the object's timer and the frame counter, and play the gun's note six frames short of the bottom (Oddysee's `Slig.cpp:4677`, Exoddus's `Slig.cpp:2767` and `CrawlingSlig.cpp:1324`).
 - **A sequence cut short.**
@@ -298,15 +299,15 @@ and this item filed, with [109](item-109-sound-effects.md) and [22](item-022-lev
 **M2. The data's final shape, and the main tables' sounds the port plays** (14 to 21 commits).
 
 - *Foundations*, each a commit and ahead of what grows on it.
-  One id a sound wherever it is named:
-  a main table's row by its word, with `#place` where rows share one, another table's row by `<table>/<place>` under a short name curated a table, a sequence by `seq/<name>` and a note by `note/<name>`, so the live map's words stand as they are.
-  A small index a game and a file a bank named for its bytes, carrying each reached row in each bank where one of its makers stands, the refusals with their reasons and a `format` its loaders refuse when they do not know it;
-  the live map moved onto them with every voice it plays unchanged.
-  The sound tests' literal holds made a digest a game of the models' runs over every pair of a row and a bank, beside exemplars chosen by what they exercise, with the count of single changes the new holds fail on against the old;
-  `hearing.test.js` holding what the brains and cycles state rather than what the data carries.
-  The player at two sides ported and tied to the model's runs on both discs, for the calls a lever, a pull ring and Exoddus's crawling Slig's button make at two sides.
-  The service worker's rule for the sound files, cache-first and never retired, a file named for its bytes never changing, with a fresh ask for the index after a missing file.
-  `tools/data/sound_effects.json` retired for the catalogue.
+  - One id a sound wherever it is named:
+    a main table's row by its word, with `#place` where rows share one, another table's row by `<table>/<place>` under a short name curated a table, a sequence by `seq/<name>` and a note by `note/<name>`, so the live map's words stand as they are.
+  - A small index a game and a file a bank named for its bytes, carrying each reached row in each bank where one of its makers stands, the refusals with their reasons and a `format` its loaders refuse when they do not know it;
+    the live map moved onto them with every voice it plays unchanged.
+  - The sound tests' literal holds made a digest a game of the models' runs over every pair of a row and a bank, beside exemplars chosen by what they exercise, with the count of single changes the new holds fail on against the old;
+    `hearing.test.js` holding what the brains and cycles state rather than what the data carries.
+  - The player at two sides ported and tied to the model's runs on both discs, for the calls a lever, a pull ring and Exoddus's crawling Slig's button make at two sides.
+  - The service worker's rule for the sound files, cache-first and never retired, a file named for its bytes never changing, with a fresh ask for the index after a missing file.
+  - `tools/data/sound_effects.json` retired for the catalogue.
 - *Brings.*
   About a hundred main-table sounds on their types' cards, 47 of them Oddysee's:
   among them the bullets, the levers' pull, the meat saws, the wells' leaves, the rock and meat sacks, the lifts, the electric walls' zap, the alarms, the Mudokons' scrubbing and Oddysee's Glukkons' lines.
@@ -324,17 +325,17 @@ and this item filed, with [109](item-109-sound-effects.md) and [22](item-022-lev
 **M3. The voice whole** (9 to 14 commits): the envelope, the loops, the key-off and the wide roll.
 
 - *Foundations.*
-  `engine/spu.js` split in a commit of its own:
-  the SPU stays, its decode, grid and interpolator and then its envelope and loops, importing nothing and handed its fineness, and the law and the allocator move to `engine/voice.js` with their tests, as `spu.py` and `voice.py` part.
-  The envelope's model, its oracle settled first, what the suite whose captures `tools/spu_verify.py` reads asserts of the envelope and on whose word:
-  held to the 31 captures and, once their provenance holds, to those asserts, each rule no capture reaches named, term by term, as the published description's.
-  Its form in the browser chosen by measurement, a gain curve on the voice the expected answer, rendered offline against the model at every pair of envelope words the site ships, at a floor in dB.
-  A looping body held over three laps at every pitch it is keyed at, at a floor, and refused where it misses.
-  The library's key-off modelled and run on both discs in `voice_verify.py`.
-  Each tone classed by its own words as ending by itself or held, a held one sounding a stated time, about ten seconds, and then its release.
-  The console's roll over a span of 256 or more ported to `patrolkit.js` alone and held to the model's by `PortLiterals`.
-  The emit's refusals lifted, all but Exoddus's signed centre.
-  The census reads a call's arguments jointly, branch by branch, so that the values a record's field or a scale makes come in their pairs, and the catalogue's entries are held to the pairs.
+  - `engine/spu.js` split in a commit of its own:
+    the SPU stays, its decode, grid and interpolator and then its envelope and loops, importing nothing and handed its fineness, and the law and the allocator move to `engine/voice.js` with their tests, as `spu.py` and `voice.py` part.
+  - The envelope's model, its oracle settled first, what the suite whose captures `tools/spu_verify.py` reads asserts of the envelope and on whose word:
+    held to the 31 captures and, once their provenance holds, to those asserts, each rule no capture reaches named, term by term, as the published description's.
+    Its form in the browser chosen by measurement, a gain curve on the voice the expected answer, rendered offline against the model at every pair of envelope words the site ships, at a floor in dB.
+  - A looping body held over three laps at every pitch it is keyed at, at a floor, and refused where it misses.
+  - The library's key-off modelled and run on both discs in `voice_verify.py`.
+  - Each tone classed by its own words as ending by itself or held, a held one sounding a stated time, about ten seconds, and then its release.
+  - The console's roll over a span of 256 or more ported to `patrolkit.js` alone and held to the model's by `PortLiterals`.
+  - The emit's refusals lifted, all but Exoddus's signed centre.
+  - The census reads a call's arguments jointly, branch by branch, so that the values a record's field or a scale makes come in their pairs, and the catalogue's entries are held to the pairs.
 - *Brings.*
   About seventy more main-table sounds, 37 of them Oddysee's:
   the Slig's shot, the doors, the bell hammer and the flint lock ringing out, the swells, the security orb's and the fires' hums held a stated time and released, and the eating's and the web drop's rolls.
@@ -446,11 +447,13 @@ a gain curve on the grid is the live map's to take, with its next sounds ([109](
 It took fourteen commits, past the sketch's six to ten:
 beside the milestone's own nine stand a test's wait for a race older than M4, the start a press's call takes at the frame of its moment and the fit's reading of what a call's loads hold, which the bells' strikes ask for, a press voicing a call only where its index carries it, which Exoddus's Shrykull's catalogue brought to light, and search's tests split out of the smoke spec ahead of its Sounds group.
 It brought 79 more entries that play, 43 of them Oddysee's, and 24 more that later milestones brought, with Abe's 28 in Oddysee and 22 in Exoddus and 12 and 11 makers no record places.
+
 The library is the home of Abe's sounds and of those whose maker has no card, the Shrykull among them, and holds the bullets beside their makers' cards;
 the death bird has a fold of its own and the respawn's doves stand among Abe's.
 It holds every sound the cards play, which is not every call of the game:
 the 30 of Oddysee's main-table rows and the 27 of Exoddus's that the census gives no owner, the bell song's own chimes among them, had no maker the census named then.
 The explosions waited on M6 and were listed on no card until it.
+
 A search hit's press asks for its game's index as the hit first shows, to name itself, and for its bank's file as it is pressed, resolving the sound from where the game stands then, a relaxing for search of the rule that nothing of sound is fetched before a press, as M1 relaxed it for an open fold.
 And the offline rows list a game's bodies off the banks' files the device keeps until a download asks for every one, since listing them off the network as Settings opened would store files in the sound bucket that no press asked for.
 
@@ -459,10 +462,13 @@ The sketch gave 15 to 24 commits and about 220 sounds, 89 of Oddysee's and 130 o
 It took 27:
 three cutting a file before it passed its cap, six giving the catalogue, the fit or the press a form or a rule ahead of the content that uses it, one holding every call a card's type makes to an entry or a reason, and one closing its record;
 and the indexes carry 95 more of Oddysee's sounds and 128 more of Exoddus's than before it, 223 in all, through 94 more bodies of Oddysee's and 99 of Exoddus's.
+
 The foundations it named were the census's and the model's already, the class tables read at the discs' lengths and every class routine run on both discs by `tools/class_verify.py`, so the milestone's own were the emit's reading of a class's row, the catalogue's form for a class's call held to the census and to the model's run, the opener's record handed to the card, and the cards' contents.
+
 The bar holds:
 every entry is tied to the class trace by `tools/tests/test_class_literals.py` and to the census by its call, the row each word plays is read off the model's run, and speech is labelled with its words in quotes, held to the rows the words name.
 Every call a card's type makes stands in an entry or in `soundcards_out.json` with why, which a test holds.
+
 What the code allowed once given a rule is stated:
 a roll a call makes among its own arguments on dice the census cannot tell, Abe's knock among them, two sides one roll, a word worked out of the frame count or read off its object, an Exoddus Slig's words by the table every overlay holds, and a call no object owns in the overlay that builds its maker.
 A sound some of whose picks a level leaves silent says so, the first of its commits, since the class tables' calls pick among takes often;
@@ -473,20 +479,23 @@ The sketch gave 12 to 18 commits and about forty sounds, 22 a game.
 It took 14 on top of the five commits of the sequencer's that stood before it, its table and files, the census of its players, its model, its note through the voice's law and its trace.
 The indexes carry 23 more of Oddysee's sounds and 21 more of Exoddus's, the sequences themselves, in 21 and 16 files, through 21 more bodies of Oddysee's and 29 of Exoddus's;
 on the cards 62 of Oddysee's sounds and 46 of Exoddus's play a sequence, and a Slog's panting and its six loops in Exoddus are listed as on no level's sounds.
+
 The foundations it named that those five had not laid were the port, tied to the model's runs over the runs by hand and every sequence the site ships, the note's key-on and the pool's key-offs, tied to the model's, a press's schedule on one pool of the library's 24 voices, held to a reference of the models' and bounded at its minute, the file a sequence is served in, which the music takes as it stands, and the emit's refusals, of which no sequence of either game meets one.
+
 The bar holds:
 every statement of a sequence's call is held to its census row, a class's to the model's run, each maker no record places to every place one of the types that build what makes it stands, and a browser test presses a sequence without waiting it out.
 
 - What a pass of the sequencer's check leaves open (`tools/sequencer_verify.py`).
-  Of 53 single changes to the model, every rule and each of the six places the builds part among them, the checks of Oddysee's disc and Exoddus's first, each run over the sequences the census names, two pieces of its music and the runs by hand, fail on 50 between them, Oddysee's on 45 and Exoddus's on 46, each build's terms on its own disc, and the builder's suite, which needs no disc, on the same 50.
-  The three neither fails no run can show:
-  a meta event leaving the channel as it was, a status byte always following a rewind and the stop setting the channel back;
-  the end of a track raising no ended flag, which the blank's stop clears before anything reads it;
-  and the plays left to count past a half or a byte, which every use of them masks.
-  Of 62 single changes to the finder and the check, the suite fails on 59 and the same two checks, each run over four or five sequences, the runs by hand and the hash, on 30.
-  The 32 the checks pass are ten parts of a shape the executables need no telling by, the tick's count of calls and its tempo's routine twice, the handlers' spacing, every handler stored by the open, the size of the table told by its sixteen alone, its area handed by name, the table of records built by the tick too, an address's `addiu` taken off its `lui`'s own register, the 7 controller 7's branch is compared with loaded off zero and the dispatcher loading no word but the five handlers, the last three of which the suite passes as well;
-  what no run reaches, a note or a kind past a byte and a table of fewer than sixteen, no run opening past four;
-  and what a check cannot miss of itself, a field left uncompared, the calls compared by their count, the countdown read unsigned, the record left uncompared after a play again, a run ended with something still to be done to it, a play again, a stop or the PAL run made at another blank or rate, a name's bytes left unheld, the open's answer to a refusal, the open and the play asking the voices nothing, a refusal its chunk does not say taken and one it says left unasked, the runs by hand and the names made up left out of what fails, the names made up cut to two the decomp's hash agrees on and the hash's misses left unlisted.
+  - Of 53 single changes to the model, every rule and each of the six places the builds part among them, the checks of Oddysee's disc and Exoddus's first, each run over the sequences the census names, two pieces of its music and the runs by hand, fail on 50 between them, Oddysee's on 45 and Exoddus's on 46, each build's terms on its own disc, and the builder's suite, which needs no disc, on the same 50.
+    The three neither fails no run can show:
+    a meta event leaving the channel as it was, a status byte always following a rewind and the stop setting the channel back;
+    the end of a track raising no ended flag, which the blank's stop clears before anything reads it;
+    and the plays left to count past a half or a byte, which every use of them masks.
+  - Of 62 single changes to the finder and the check, the suite fails on 59 and the same two checks, each run over four or five sequences, the runs by hand and the hash, on 30.
+    The 32 the checks pass are
+    - ten parts of a shape the executables need no telling by, the tick's count of calls and its tempo's routine twice, the handlers' spacing, every handler stored by the open, the size of the table told by its sixteen alone, its area handed by name, the table of records built by the tick too, an address's `addiu` taken off its `lui`'s own register, the 7 controller 7's branch is compared with loaded off zero and the dispatcher loading no word but the five handlers, the last three of which the suite passes as well;
+    - what no run reaches, a note or a kind past a byte and a table of fewer than sixteen, no run opening past four;
+    - and what a check cannot miss of itself, a field left uncompared, the calls compared by their count, the countdown read unsigned, the record left uncompared after a play again, a run ended with something still to be done to it, a play again, a stop or the PAL run made at another blank or rate, a name's bytes left unheld, the open's answer to a refusal, the open and the play asking the voices nothing, a refusal its chunk does not say taken and one it says left unasked, the runs by hand and the names made up left out of what fails, the names made up cut to two the decomp's hash agrees on and the hash's misses left unlisted.
 
 **M7 against its sketch.**
 The sketch gave one convolver, with a send a bus at its depth.
@@ -501,35 +510,36 @@ It landed after M4 and ahead of M5, where the sketch has the milestones in their
   2.8% of a core against 6.3 to 6.4% in the suite's Chromium, 151, 3.6 to 4.0% against 5.4 to 5.9% in Firefox and 4.0 to 4.3% against 5.6 to 6.5% in WebKit, a gain alone taking 1.2 to 2.8%.
 - Measured in the suite's pinned Chromium, 151, at 44,100 Hz, over the 396 voices the site then shipped that are sent to the reverb, 205 of Oddysee's and 191 of Exoddus's told apart by body, pitch, sides, envelope and depth, each drawn as the trace draws a call's, through Studio Large at its level's depth over the voice and a second of its tail:
   the port run as a worklet and handed each voice's two sides as the SPU's integers gives the model's every sample at the parity it runs, and handed a voice as the page plays one, its frames through a gain a side that carries the main volume, a side multiplied in floats where the SPU cuts it down, it parts from the model by 3 at the most, a median of 98.5 and 97.6 dB under full scale.
-  One convolver of the linear response averaged over the two parities parts from the model by a median of 88.8 and 87.8 dB under full scale and by as little as 36.4 and 33.7 dB, 8.2 and 8.5 dB under the wet signal itself, on the falling item's landing in Scrabania Escape and in Bonewerkz, whose writes pass sixteen bits, which no linear form follows.
+  - One convolver of the linear response averaged over the two parities parts from the model by a median of 88.8 and 87.8 dB under full scale and by as little as 36.4 and 33.7 dB, 8.2 and 8.5 dB under the wet signal itself, on the falling item's landing in Scrabania Escape and in Bonewerkz, whose writes pass sixteen bits, which no linear form follows.
 - What a pass of the reverb's check leaves open (`tools/reverb_verify.py`).
-  Of 114 single changes, 35 to the finder, 7 to the depth's law, 5 to `records`, the record's depth and the start and the loader `voicecode.code` returns, and 67 to the check, the runs on the two base discs fail on 52 and the builder's suite on 111, 113 between them;
-  the one neither fails on, a depth of none taken as under none, comes to none either way.
-  The suite fails on every change to the finder and the discs on 17, Oddysee's on one more than Exoddus's, the presets taken from the table of starts on, which Oddysee's parameters build and Exoddus's do not;
-  the 18 they pass are parts of a shape the three executables do not need to be told by, eight, and refusals none of them meets, ten.
-  The discs fail on 6 of the 7 to the depth's law and on 4 of the 5 to the reader, all but a record's depth read signed, which no record past 0x7FFF reaches.
-  Of the 67 to the check the discs fail on 25.
-  Of the 42 they pass, three are terms of the model no run of a disc reaches, an argument under none, a depth past 0x7FFF, which no record holds, and the clearing's mode, which is every disc's type;
-  two set the registers the disc and the model start from alike, the control register's start and the marks left where no call writes;
-  and 37 weaken the check itself, which a disc the model agrees with passes:
-  a comparison or a run taken out or narrowed, a refusal never met, and the numbers and names a line gives and its count of the lines that differ.
-  The suite fails on all but two of the 67, both in `opened`, which only a disc's executable reaches:
-  the list read as the sequence file's word, which both base discs fail at the change between two levels of one sequence file, and another mode's preset handed on, which the published comparison and the start's run fail.
+  - Of 114 single changes, 35 to the finder, 7 to the depth's law, 5 to `records`, the record's depth and the start and the loader `voicecode.code` returns, and 67 to the check, the runs on the two base discs fail on 52 and the builder's suite on 111, 113 between them;
+    the one neither fails on, a depth of none taken as under none, comes to none either way.
+  - The suite fails on every change to the finder and the discs on 17, Oddysee's on one more than Exoddus's, the presets taken from the table of starts on, which Oddysee's parameters build and Exoddus's do not;
+    the 18 they pass are parts of a shape the three executables do not need to be told by, eight, and refusals none of them meets, ten.
+  - The discs fail on 6 of the 7 to the depth's law and on 4 of the 5 to the reader, all but a record's depth read signed, which no record past 0x7FFF reaches.
+  - Of the 67 to the check the discs fail on 25.
+    Of the 42 they pass, three are terms of the model no run of a disc reaches, an argument under none, a depth past 0x7FFF, which no record holds, and the clearing's mode, which is every disc's type;
+    two set the registers the disc and the model start from alike, the control register's start and the marks left where no call writes;
+    and 37 weaken the check itself, which a disc the model agrees with passes:
+    a comparison or a run taken out or narrowed, a refusal never met, and the numbers and names a line gives and its count of the lines that differ.
+  - The suite fails on all but two of the 67, both in `opened`, which only a disc's executable reaches:
+    the list read as the sequence file's word, which both base discs fail at the change between two levels of one sequence file, and another mode's preset handed on, which the published comparison and the start's run fail.
 - Over the voices the site ships that are sent to the reverb and sound, 976 of Oddysee's and 1,256 of Exoddus's told apart by body, pitch, sides, envelope and depth, the rows each drawn as a press asks and the notes each bank keys at full volume and centred, a held voice keyed off after 1.5 seconds and drawn for 2.5, through Studio Large at its level's depth on both turns over the voice and a second of its tail, the integer network parts from the linear by 88.7 and 87.8 dB under full scale at the median, and by as little as 29.5 and 26.6 dB on such a note in Scrabania Escape and in Mudanchee Vault.
 - **One figure of a console's reaches the output.**
   The captures' suite's prose has a console's final mix (2026-10-07) of a work area of noise at ±0x2000 read with the reverb off through filters of no volume, at output volumes of 0x4000 and 0x2000 and a main volume of 0x3FFF:
   an RMS of 3,984 and 1,992 and peaks of 8,508 and 4,254.
   Over that program's registers, work area and pattern the model gives an RMS of 3,956 and 1,978 and peaks of 7,762 and 3,881, every other frame ±4,096 and ±2,048 exactly.
-  The figure holds the output's gain at unity within 0.7%, where an output stuffed with none and not doubled gives 1,978 and one held between its turns and not doubled 3,609.
-  And it refutes the shape of the model's resampling back:
-  of samples of ±0x1000 the published taps give a frame between the side's turns 7,785.5 at the most, whatever their order, so no gain that brings the RMS to 3,984 brings the peak past 7,878, and an emulator the same prose has at the model's RMS, 3,957, matches the console on about half its samples.
-  So the output's resampling back is the model's, which holds that figure's gain within 0.7% and not its peaks.
+  - The figure holds the output's gain at unity within 0.7%, where an output stuffed with none and not doubled gives 1,978 and one held between its turns and not doubled 3,609.
+  - And it refutes the shape of the model's resampling back:
+    of samples of ±0x1000 the published taps give a frame between the side's turns 7,785.5 at the most, whatever their order, so no gain that brings the RMS to 3,984 brings the peak past 7,878, and an emulator the same prose has at the model's RMS, 3,957, matches the console on about half its samples.
+    So the output's resampling back is the model's, which holds that figure's gain within 0.7% and not its peaks.
 
 **Past the milestones.**
 What the seven had left was finished after them.
 A test holds every row of either game's census to an entry's call or to a row of `tools/data/soundcards_out.json` with why (`tests/unit/soundcards-census.test.js`), the calls no object owns given their makers (Findings):
 both pause screens in the library, and on the cards the menus' fades, the screen boxing out and the creatures' purple light at a change of screen, a Slog's bite, a Slig's spent shell and Oddysee's honey drip and chiming stones, Exoddus's door flames listed as held by no level's sounds.
 The hum of a change of level or through a movie, which the sketch left to an item of its own, is on both games' Abe's cards, held two seconds, a note with no row carried in `MONK`, the bank a level's loader opens first.
+
 The catalogue is finished, every entry stating its calls in full:
 the census's arithmetic, a burst's flight by a model run beside the disc's (`tools/flight_verify.py`), a table, a made pitch and a note with no row are among what states them, and a call made for an object drawn at half scale is voiced as the game voices it.
 And a press is worked out a slice of the clock at a time and mixed at full scale ahead of its game's main volume, as DuckStation reads the console's order, nine too quiet to tell from nothing saying so.
@@ -550,11 +560,11 @@ presses played cleanly on a phone with its silent switch on, and the live map's 
 - **What the site serves**:
   what the map or a card plays, as the disc's bytes:
   every sound the games' code reaches, in each bank where one of its makers stands, each level's own recording kept, about 1.5 MB of sample bodies over both games, 1,519,904 bytes, and no level's bank whole.
-  It lifts [109](item-109-sound-effects.md)'s "only the bodies the map plays" in the commit that first ships a body only a card plays, which rewrites that entry with the README's summary and its line on whose the sound is, `LICENSE` and About.
-  One body a sound would have served about 1.2 MB and voiced every level as one of them, Rupture Farms' own footsteps and the Paramonian Temple's doves unheard;
-  keeping the rule would have offered a card only what the map plays.
-  The cost:
-  from 38 to 89% of a level's bank on the site, the menus' apart, and more than half in all but two of Oddysee's enders, every spoken line of both games among it, and [106](item-106-wayback-complete-copies.md)'s verdict on the sound files covering that much more.
+  - It lifts [109](item-109-sound-effects.md)'s "only the bodies the map plays" in the commit that first ships a body only a card plays, which rewrites that entry with the README's summary and its line on whose the sound is, `LICENSE` and About.
+  - One body a sound would have served about 1.2 MB and voiced every level as one of them, Rupture Farms' own footsteps and the Paramonian Temple's doves unheard;
+    keeping the rule would have offered a card only what the map plays.
+  - The cost:
+    from 38 to 89% of a level's bank on the site, the menus' apart, and more than half in all but two of Oddysee's enders, every spoken line of both games among it, and [106](item-106-wayback-complete-copies.md)'s verdict on the sound files covering that much more.
 - **Where every sound is offered**: the type cards, a library a game with Abe's group at its head, and a Sounds group in search.
   The cards and search alone, Abe's sounds on the `AbeStart` card, would have put the best-known sounds behind a card that stands on 2 of Oddysee's 74 paths and 5 of Exoddus's 117, and the cards alone would have left every sound no placed type makes with no home.
   The cost: a dialog more, opened from another without losing it.
