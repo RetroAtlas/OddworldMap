@@ -8,6 +8,7 @@ export default [
   {
     ignores: [
       "node_modules/",
+      ".claude/",
       "tools/*",
       "!tools/levelpages.js",
       "!tools/pixels.js",
