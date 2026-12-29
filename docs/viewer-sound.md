@@ -2,6 +2,7 @@
 
 What a brain or a record with no brain asks for and what a reader is answered:
 how a brain states each sound as the game's call for it, the steps to having one state a sound, how its one-shot is an event stamped with its tick, how its pitch is settled, how a record with no brain says its sounds by the tick, and what a frame of the running clock leaves a reader to ask with.
+
 Then of how the page plays it what its code does not say of itself:
 what the ports of the voice's and the SPU's models, the reverb's and the sequencer's take for granted and leave out, with what a browser makes of a body drawn onto a grid and of a voice keyed at no pitch;
 the rule of who hears;
@@ -10,6 +11,7 @@ of the pass a frame the listener, the one Mine of a screen that is heard, the pl
 of the press what it refuses and the level it plays at;
 the page's side of it, with what a failure does;
 and sound as a browser plays it, the limiter, the click or key that makes its context, the hidden tab and what of the models the page does not play.
+
 What a function does is its comment's to say, and no list here tells it again.
 What the discs hold of it, how it is read, the law it is voiced by and the census of the games' calls are in [sound.md](sound.md).
 
@@ -18,10 +20,13 @@ What the discs hold of it, how it is read, the law it is voiced by and the censu
 In the viewer a sound begins in a brain.
 A brain states each sound it makes in `SOUNDS` of [js/engine/patrolkit.js](../public/js/engine/patrolkit.js) and asks for it where its object's update does, through `sound`, which hands the statement on to `play`, the engine's player as far as a brain meets it;
 what it asked is read back through `resolveSounds` in [js/engine/motion.js](../public/js/engine/motion.js), as what it gives off is through `resolveEffects`.
+
 What each brain states is its entry in `SOUNDS`, and the frames it asks on are its module's to say;
 how each call was read off the discs, with what stands on the decomp alone and what is the map's choice, is on record in [backlog item 109](../backlog/item-109-sound-effects.md), under *How each sound is known*.
 That record is of the statements it lists and is added to by none: how a new statement's call was read goes in its commit's message.
+
 Where a call waits on the game's frame count, on its parity or a remainder of it, the count is the map's, 1,000 as a screen's objects are built, where the console's is whatever the game has come to, so the phase of such a beat is the map's choice.
+
 A record that runs no brain says its sounds by the tick, below.
 
 ### Where a sound follows the disc against the decomp, and what the map leaves out
@@ -71,19 +76,19 @@ A step a line, by the rules the rest of this part gives:
 ### A statement and the event its asking leaves
 
 - **A statement is the game's own call.**
-  A brain's entry in `SOUNDS`, under the brain's name, holds each sound as the call the game's code makes for it:
-  `game` and `object`, the record whose object asks or whose brain lets go the object that does, by its type's name;
-  `routine`, the call it is made through, by the census's word for it, `plain` for the call at the row's own pitch, `pitched` for the one at a pitch and `camera` for the one that sides a sound by the camera;
-  `effect`, the effect's word, or the rows a roll lands among, the call's own or a class's routine's, or the rows of the words a byte picks among;
-  `before`, the rolls the object's code makes on the way to the call that are none of its arguments, each as its two ends, in their order;
-  `volume` and `pitch`, each a number or the two ends of a roll, the pitch left out where it is the brain's own to give as it asks, or stated as the field of the record that holds it, and the volume left out where its row works it out of what its object holds then, the brain asking by the statement with the two ends its row's roll comes to;
-  `half` where the call is made for an object at half scale, of a call that is handed its object's scale;
-  and for a call of a class's routine its `word`, with `left` and `right` in place of a volume where its routine plays it at two sides, `given` where the call hands the routine a volume or a pitch, and `reads` where its row works the word out of a load.
-  A pitch stated as two ends is the player's own roll, over the effect's row's range where the call hands the player no pitch, as the plain call and the call by the camera hand it none.
-  So the rolls a sound takes are its statement's, in the game's order:
-  the ones before it, the effect's, the volume's or the one side's, which the brain makes, the byte that picks a side, then the player's.
-  A statement says a roll by numbers alone, so a roll whose ends are the object's own fields stands in none:
-  an LCD screen's update picks its next message between two ids of its record on one of its two ways to its call, and its statement, which has no `before`, fits the way that rolls nothing, at a volume of none, which asks for the row's own as a motion detector's does, below.
+  - A brain's entry in `SOUNDS`, under the brain's name, holds each sound as the call the game's code makes for it:
+    - `game` and `object`, the record whose object asks or whose brain lets go the object that does, by its type's name;
+    - `routine`, the call it is made through, by the census's word for it, `plain` for the call at the row's own pitch, `pitched` for the one at a pitch and `camera` for the one that sides a sound by the camera;
+    - `effect`, the effect's word, or the rows a roll lands among, the call's own or a class's routine's, or the rows of the words a byte picks among;
+    - `before`, the rolls the object's code makes on the way to the call that are none of its arguments, each as its two ends, in their order;
+    - `volume` and `pitch`, each a number or the two ends of a roll, the pitch left out where it is the brain's own to give as it asks, or stated as the field of the record that holds it, and the volume left out where its row works it out of what its object holds then, the brain asking by the statement with the two ends its row's roll comes to;
+    - `half` where the call is made for an object at half scale, of a call that is handed its object's scale;
+    - and for a call of a class's routine its `word`, with `left` and `right` in place of a volume where its routine plays it at two sides, `given` where the call hands the routine a volume or a pitch, and `reads` where its row works the word out of a load.
+  - A pitch stated as two ends is the player's own roll, over the effect's row's range where the call hands the player no pitch, as the plain call and the call by the camera hand it none.
+    So the rolls a sound takes are its statement's, in the game's order:
+    the ones before it, the effect's, the volume's or the one side's, which the brain makes, the byte that picks a side, then the player's.
+  - A statement says a roll by numbers alone, so a roll whose ends are the object's own fields stands in none:
+    an LCD screen's update picks its next message between two ids of its record on one of its two ways to its call, and its statement, which has no `before`, fits the way that rolls nothing, at a volume of none, which asks for the row's own as a motion detector's does, below.
 - **A one-shot is an event.**
   `play` leaves `{ effect, tick, volume, pitch }` in the brain's state, which `sound` marks `half` where its statement is and gives `sides` in place of a volume where its statement has two or it is called by the camera from a side, on a list of its own, since a brain may replace its effects whole:
   the effect's word, the brain's tick, the volume the player is handed, before it holds one between 10 and 127, and the pitch its voice is changed to, in 128ths of a semitone.
@@ -111,10 +116,10 @@ A step a line, by the rules the rest of this part gives:
 - **A record with no brain says its sounds by the tick.**
   A cycle keeps no state for an asking to be left in, so what its object's update asks for is answered from the tick alone:
   `ASKS` in motion.js holds, under a cycle's kind, a function of the record, the set and a tick that answers the statement the update asks by on that tick, one the kind states in `SOUNDS` as a brain states its own, several in the order the update asks them, or nothing.
-  Such a record has no dice, so its statement gives numbers alone, unless its kind names in `DICE` the dice an asking makes its statement's rolls on, a function of the record, the set and the asking's tick as well.
-  A kind whose object keeps the voices its call keys, to stop them ahead of its next, names what it keeps them under in `KEEPS`, and each of its askings is then kept under that name behind a stop of it on the same tick.
-  A patrol held in place, the patrols off, asks by the kind its cycle names for its rest (`rest`), where it names one.
-  The tick is the count of the object's updates since its camera built it, which a cycle is drawn by too ([viewer-geometry.md](viewer-geometry.md#objects-as-themselves-the-sprites)), so such a record's ticks are the scene's and its generation the scene's, the patrols on or off.
+  - Such a record has no dice, so its statement gives numbers alone, unless its kind names in `DICE` the dice an asking makes its statement's rolls on, a function of the record, the set and the asking's tick as well.
+  - A kind whose object keeps the voices its call keys, to stop them ahead of its next, names what it keeps them under in `KEEPS`, and each of its askings is then kept under that name behind a stop of it on the same tick.
+  - A patrol held in place, the patrols off, asks by the kind its cycle names for its rest (`rest`), where it names one.
+  - The tick is the count of the object's updates since its camera built it, which a cycle is drawn by too ([viewer-geometry.md](viewer-geometry.md#objects-as-themselves-the-sprites)), so such a record's ticks are the scene's and its generation the scene's, the patrols on or off.
 - **An object the rules make no record of asks for nothing.**
   A sound is a record's, its brain's or its cycle's, so what the map draws no record of is silent whatever the console does with it:
   an LCD screen whose messages are all blank has none, and the console ticks it once, at its first update ([viewer-geometry.md](viewer-geometry.md#objects-as-themselves-the-sprites)).
@@ -127,9 +132,9 @@ A step a line, by the rules the rest of this part gives:
 - **What to ask it with is what a frame of the running clock leaves.**
   After a paint of the live view made while the clock runs, `stepped` in [js/painter/spritepaint.js](../public/js/painter/spritepaint.js) holds every record it asked, in the path's order, with the set, the tick and the patrols' tick it asked with and the camera of the path the record stands on, the screen its sounds belong to, or none where it stands on no screen.
   A reader asks `resolveSounds` of each record with exactly what stands beside it, and a record no longer among them is one the paint no longer steps.
-  Any other paint leaves none, so a stopped clock, whose brains stand a step past the tick it asks, has nothing to be asked of once it has painted, the last frame's records standing until then;
-  its stop is said, as `clock-changed` with `detail: { running }`, where a scene started over is not.
-  [viewer-geometry.md](viewer-geometry.md#objects-as-themselves-the-sprites) has which records a paint leaves and how a record's screen is told.
+  - Any other paint leaves none, so a stopped clock, whose brains stand a step past the tick it asks, has nothing to be asked of once it has painted, the last frame's records standing until then;
+    its stop is said, as `clock-changed` with `detail: { running }`, where a scene started over is not.
+    [viewer-geometry.md](viewer-geometry.md#objects-as-themselves-the-sprites) has which records a paint leaves and how a record's screen is told.
 
 ## The port of the SPU and of each game's law
 
@@ -159,22 +164,22 @@ Whatever either refuses it refuses by a thrown error.
   So no argument tells the game beside the index, where the two could part, and an index that names no game the port knows is refused.
 - **`keyed` is the law as the emit leaves it**:
   the game's mono player at one volume and the key-on beneath it, for a sound of the index in a bank, by the bank's file (`tones`, the tones the row's program and note key there), a voice a tone in the key-on's order, each with the pitch the SPU is handed, the tone's own and then the one an event's pitch changes it to, none leaving it as keyed, its two sides, its envelope words, its bit for the reverb and its priority.
-  Exoddus's player holds a volume from 1 and takes its row's own signed, and its key-on reads the note and a tone's volume, centre and shift signed and leaves the two sides unsquared;
-  of those an index brings a port the hold and the sides alone, and the rest is ported as the model has it for a tone made up.
-  It takes for granted what the emit refuses of a row, a bank and a program and the words no call hands the law as the model has them, and nothing more:
-  a pitch read off the pitch table is the word the index carries at its place (`around`), as the console reads what its executable holds there, and none where the index carries none, a place the game's code writes at as it runs, which only a pitch a record's field holds can read ([sound.md](sound.md) has the choice).
-  `sounded` is what a browser plays of a voice, its grid's speed and each side's gain with the gain of the game's main volume multiplied in, 0x3FFF over 0x4000 for Oddysee and 0x3264 for Exoddus by the volume each index carries, so that a level set by ear on one game leaves the other at its own.
+  - Exoddus's player holds a volume from 1 and takes its row's own signed, and its key-on reads the note and a tone's volume, centre and shift signed and leaves the two sides unsquared;
+    of those an index brings a port the hold and the sides alone, and the rest is ported as the model has it for a tone made up.
+  - It takes for granted what the emit refuses of a row, a bank and a program and the words no call hands the law as the model has them, and nothing more:
+    a pitch read off the pitch table is the word the index carries at its place (`around`), as the console reads what its executable holds there, and none where the index carries none, a place the game's code writes at as it runs, which only a pitch a record's field holds can read ([sound.md](sound.md) has the choice).
+- `sounded` is what a browser plays of a voice, its grid's speed and each side's gain with the gain of the game's main volume multiplied in, 0x3FFF over 0x4000 for Oddysee and 0x3264 for Exoddus by the volume each index carries, so that a level set by ear on one game leaves the other at its own.
 - **A voice keyed at a pitch of none is answered like any other**, at a pitch of 0 and, by `sounded`, a rate of 0.
   The console keys it:
   its counter never steps, so it stands on its body's first four samples, silence in every body of the discs, for as long as its envelope holds it, and it holds a voice of the 24 meanwhile.
-  A source at a rate of none stands on its buffer's first frame the same way, without ending, as Chromium 151, Firefox 153 and WebKit 26.5 play one where that frame is silence, as the first frame of every buffer the map and a press draw is, and that frame is the one the SPU draws of the four samples;
-  in a press to refuse the voice or leave it out would give another tone its place.
-  Firefox plays a first frame that is not silence as a slow drift away from it rather than the frame, where Chromium and WebKit hold any first frame.
-  It never ends by itself, so a press lets it go by its pool, and the live map, which keeps no pool for it to hold a place in, starts no source for it (`start` in `soundmix.js`):
-  a Mudokon an edit gives a voice pitch far under its line's own speaks at such a pitch wherever the word it reads off the table shifts down to none.
-  Exoddus's signed centre comes to such a pitch for the waterfall's tone alone, which the emit refuses, and of the pairs of a row and a bank the emit takes of the two main tables, 1,323 of Oddysee's and 1,723 of Exoddus's, no tone is keyed at none or changed to it within its row's range, the lowest keyed being 0x80;
-  a pitch a record's field holds reaches it.
-  Of the sequences the emit carries, the two explosions key voices at none in every bank that carries them, three of their 48 in Oddysee and two in Exoddus, their notes reading a word of none before the pitch table.
+  - A source at a rate of none stands on its buffer's first frame the same way, without ending, as Chromium 151, Firefox 153 and WebKit 26.5 play one where that frame is silence, as the first frame of every buffer the map and a press draw is, and that frame is the one the SPU draws of the four samples;
+    in a press to refuse the voice or leave it out would give another tone its place.
+    Firefox plays a first frame that is not silence as a slow drift away from it rather than the frame, where Chromium and WebKit hold any first frame.
+  - It never ends by itself, so a press lets it go by its pool, and the live map, which keeps no pool for it to hold a place in, starts no source for it (`start` in `soundmix.js`):
+    a Mudokon an edit gives a voice pitch far under its line's own speaks at such a pitch wherever the word it reads off the table shifts down to none.
+  - Exoddus's signed centre comes to such a pitch for the waterfall's tone alone, which the emit refuses, and of the pairs of a row and a bank the emit takes of the two main tables, 1,323 of Oddysee's and 1,723 of Exoddus's, no tone is keyed at none or changed to it within its row's range, the lowest keyed being 0x80;
+    a pitch a record's field holds reaches it.
+    Of the sequences the emit carries, the two explosions key voices at none in every bank that carries them, three of their 48 in Oddysee and two in Exoddus, their notes reading a word of none before the pitch table.
 
 ### The allocator and its pool
 
@@ -186,21 +191,24 @@ Whatever either refuses it refuses by a thrown error.
 ### What is not ported of the SPU and the law
 
 - **Not ported**:
-  the two samples a key-on leaves the filter, a body being drawn once from a still filter, which no body of the discs can tell apart;
-  a row's block, program and note as Exoddus's player reads them signed, with the tones a note read so keys, the emit refusing of either game a row that has one past 127;
-  the call that sides a sound by the camera, whose own screen hears at full scale the plain call at the call's volume, as `voice_verify.py` holds each disc's own call to the model's (`effect_camera`), and its left and right of that screen the call at two sides at two thirds and two ninths of it (EXE 0x80038c00 and 0x80038c6c in Oddysee, 0x80045bc8 and 0x80045c74 in Exoddus), which the brain kit works out, for an asking and for a press, from the side a byte picks (`sidesFrom`);
-  what a player does where a tone finds no voice and the change of pitch of every voice still keyed with its row, for the same reason;
-  the library's hold on silent voices, which a pool takes at none as the model has it;
-  and a blank's hand-over to the SPU, with a side in fifteen bits in Exoddus's, no side made of an index and its banks passing 0x3FFF.
+  - the two samples a key-on leaves the filter, a body being drawn once from a still filter, which no body of the discs can tell apart;
+  - a row's block, program and note as Exoddus's player reads them signed, with the tones a note read so keys, the emit refusing of either game a row that has one past 127;
+  - the call that sides a sound by the camera, whose own screen hears at full scale the plain call at the call's volume, as `voice_verify.py` holds each disc's own call to the model's (`effect_camera`), and its left and right of that screen the call at two sides at two thirds and two ninths of it (EXE 0x80038c00 and 0x80038c6c in Oddysee, 0x80045bc8 and 0x80045c74 in Exoddus), which the brain kit works out, for an asking and for a press, from the side a byte picks (`sidesFrom`);
+  - what a player does where a tone finds no voice and the change of pitch of every voice still keyed with its row, for the same reason;
+  - the library's hold on silent voices, which a pool takes at none as the model has it;
+  - and a blank's hand-over to the SPU, with a side in fifteen bits in Exoddus's, no side made of an index and its banks passing 0x3FFF.
 
 ## The port of the reverb
 
 [js/engine/reverb.js](../public/js/engine/reverb.js) is the viewer's port of the reverb's model ([sound.md](sound.md)) and of the library's law by which a level's depth is its output volume (`depth`), over what an index carries and nothing else:
 the published network over its work area in the integers the SPU keeps (`network`), its turns at 44,100 Hz with the published taps' resampling in and out and the output volume (`unit`, a frame at a time, and `reverbed` over a run of frames), every read and write in the model's order and every choice of the model's taken as the model takes it.
+
 It refuses what the model refuses, a vIIR of -0x8000 and a work area off the SPU's memory, takes for granted what the emit refuses of a preset, and imports nothing, so a worklet loads it alone (`MODULE`):
 in a worklet's scope it is the network as a processor (`PROCESSOR`), which says through its port that it runs once made, of the voices a bus sends, which carry the main volume's gain, taken back over that gain and rounded, a unit off the SPU's own on some samples where a bus multiplies a voice's side in floats that the SPU cuts down, and its output handed back under it.
+
 Run in a worklet with stereo noise sent to it at the deepest depth it takes 2.8% of a core in the suite's Chromium and 3.6 to 4.3% in Firefox and WebKit, where a convolver of the linear response takes 5.4 to 6.5% and a gain alone 1.2 to 2.8%;
 in Chromium held to a desktop's efficiency cores, which run a fixed piece of JavaScript 4.6 times slower, it takes 3.9 to 4.9%, the convolver 10.2 to 10.3% and a gain alone 2.0 to 2.7%, and every form, a gain alone among them, falls behind its clock at times.
+
 Not ported: the reverb off, which no level sounds under, and the linear network and its response, which the model keeps for what a convolution could take of it.
 
 ## The port of the sequencer
@@ -217,13 +225,16 @@ An effect's calls are tested as the game tests them, by the effect's word, the l
 What has walked onto its screen is:
 a record is heard on the screen it is drawn on, so a creature whose beat carries it in from the next screen is heard there, the map's choice, as the console's camera hears one it built before it moved.
 Every effect the map hears is heard whole on its object's own screen and nowhere else (`onItsScreen`), each for a reason of its own.
+
 A statement made for an object at half scale says `half`, as a card's call does, and its asking carries it:
 of a main table's call the pass asks the player for what the call asks then (`asked` in [js/engine/voice.js](../public/js/engine/voice.js)), and a class's call's sides, or its one volume, and its pitch are already what its routine hands the player, which the pass tells by the asking's effect, a row of a class's table.
+
 An effect with no test in the table is heard nowhere, which `audible` says of it:
 `tests/unit/hearing.test.js` holds every effect a brain or a cycle states to having one, and of the effects an index carries no other, so a sound carried for a card alone is heard nowhere on the map.
 
 A record is heard wherever the bank its path plays through keys its sound, whatever its path's own code builds.
 The 13 hint flies of Scrabania, Paramonia and Monsaic Lines and the four Bats of Stock Yards path 4 are records the console never builds, their path's factory for the type a bare return (the Bat's at E4.OVL 0x800bbca8, read on the disc), and the map draws and sounds them as it does the rest until [backlog item 108](../backlog/item-108-unbuilt-hint-flies.md) is decided.
+
 What an edit places is heard by the same rule:
 the emit keys a stated sound under a bank only where a path that plays through it builds what states it or the levels place it there (`places` in [sounds.py](../tools/oddmap/sounds.py)), so an object placed in a level whose code builds none of its kind is silent, and one placed where another path of its level builds it is heard on a path whose own overlay builds none of it too, or holds as a bare return the motion that makes the sound, as two of the Brewery's hold the Slig's sleep and Scrabania's the Mudokon's scrubs, where the console makes nothing.
 
@@ -232,17 +243,17 @@ the emit keys a stated sound under a bank only where a path that plays through i
 [js/model/soundcards.js](../public/js/model/soundcards.js) is what a type's card offers of its sounds, beside the bank a path sounds through and the lasting silences (`bankOf` and `soundless`).
 
 - **A card voices a sound in a bank among its type's own** (`cardSounds`).
-  A call that takes a pitch of a record's field, or one stepped, or not, less what the field holds, takes the field from the record the card is opened from where that record holds it, else the default the catalogue states, every call of the sound and of each other recording of it alike, and `cardSounds` answers whose voice it is (`voice`);
-  `voiceOf` is what a record holds of the fields a list's sounds take a pitch from, which keys the list's keeping.
-  A note with no row keys in the bank its call names wherever it is made, which every level leaves open, so each of its places is voiced in that bank and heard through the bank the place sounds through, which the card names as the sound's `through` and its list's request carries, and its places hold one recording;
-  `voices` keys a note in the bank its index record names and in no other.
-  The console hears the hum, the one note it keys so, through its place's reverb at a change through a movie within the place and at the end of a change into it;
-  at a change of level its loader turns the reverb off, sets its depth to none and clears it while the new level's banks load (EXE 0x8004b3e4 in Oddysee and 0x800594b8 in Exoddus), so that the hum starts under the reverb of the level left and sounds dry through the load, where a card, which knows of no level a change comes from, hears it through its place's throughout.
+  - A call that takes a pitch of a record's field, or one stepped, or not, less what the field holds, takes the field from the record the card is opened from where that record holds it, else the default the catalogue states, every call of the sound and of each other recording of it alike, and `cardSounds` answers whose voice it is (`voice`);
+    `voiceOf` is what a record holds of the fields a list's sounds take a pitch from, which keys the list's keeping.
+  - A note with no row keys in the bank its call names wherever it is made, which every level leaves open, so each of its places is voiced in that bank and heard through the bank the place sounds through, which the card names as the sound's `through` and its list's request carries, and its places hold one recording;
+    `voices` keys a note in the bank its index record names and in no other.
+    - The console hears the hum, the one note it keys so, through its place's reverb at a change through a movie within the place and at the end of a change into it;
+      at a change of level its loader turns the reverb off, sets its depth to none and clears it while the new level's banks load (EXE 0x8004b3e4 in Oddysee and 0x800594b8 in Exoddus), so that the hum starts under the reverb of the level left and sounds dry through the load, where a card, which knows of no level a change comes from, hears it through its place's throughout.
 - **A sound is voiced as the recording its bank holds, with a button for each other** (`also`).
   A take is apart where its level records the sound otherwise or tunes it otherwise, the same body at another centre or shift.
   A sound of several calls is one recording in two places where every call is.
   The hint fly's Monsaic Lines bank holds its hum trimmed and encoded again, one recording with the rest, and Oddysee's ticks, a tone's volume of 100 in the banks of Rupture Farms, its ender and the two of Scrabania and 127 in the rest, differ by their level alone, so a level's encoding again of the same take is never offered, the rule finding it one recording.
-  41 of Oddysee's sounds are recorded or tuned apart, its lift's stop three ways, in Rupture Farms, in Scrabania and in Paramonia with Monsaic Lines, and its doves in the Paramonian Temple and Paramonia Escape apart from every other level among them, and 23 of Exoddus's, the Mudokons' choking, the electric walls' zap and the security doors' siren among them.
+  - 41 of Oddysee's sounds are recorded or tuned apart, its lift's stop three ways, in Rupture Farms, in Scrabania and in Paramonia with Monsaic Lines, and its doves in the Paramonian Temple and Paramonia Escape apart from every other level among them, and 23 of Exoddus's, the Mudokons' choking, the electric walls' zap and the security doors' siren among them.
 
 ## What a pass computes
 
@@ -274,11 +285,11 @@ the emit keys a stated sound under a bank only where a path that plays through i
 - **A stop lets a kept voice fall under its release.**
   The console's stop keys off each voice of the mask it is handed by its place (EXE 0x8004baa8 in Oddysee and 0x80059b90 in Exoddus), and the SPU brings the voice down by its tone's release.
   `hear` passes each stop a brain makes once, as it does an asking, with a listener or none, and a pass lets fall, once, every voice it still holds that the stop's record keeps under the stop's name from an asking of a tick before the stop's.
-  An asking kept as spare a pass passes over while it holds a voice its record keeps under the name that has yet to be let fall, and makes where it holds none, the record's askings unheard until then, the voice let fall or played out.
-  The rule is the map's own:
-  the console makes such a call where the word it keeps the call's answer in is none, and a call its pool refuses is answered -1 (Exoddus's key-on, EXE 0x80075e70, read on the disc), which is not none, so the console calls again for no voice refused and its stop is then one of every voice ([sound.md](sound.md)), where the map calls wherever no voice of the call sounds and stops its own.
-  A release that does not bring the level down before the body ends leaves the voice sounding to its end, as the console does:
-  Oddysee's air stream's takes eight parts off the level's 32,767 every three quarters of a second.
+  - An asking kept as spare a pass passes over while it holds a voice its record keeps under the name that has yet to be let fall, and makes where it holds none, the record's askings unheard until then, the voice let fall or played out.
+    The rule is the map's own:
+    the console makes such a call where the word it keeps the call's answer in is none, and a call its pool refuses is answered -1 (Exoddus's key-on, EXE 0x80075e70, read on the disc), which is not none, so the console calls again for no voice refused and its stop is then one of every voice ([sound.md](sound.md)), where the map calls wherever no voice of the call sounds and stops its own.
+  - A release that does not bring the level down before the body ends leaves the voice sounding to its end, as the console does:
+    Oddysee's air stream's takes eight parts off the level's 32,767 every three quarters of a second.
 - **A voice that goes round sounds until it is let fall, and is let fall as its listener moves.**
   Such a voice is ended by its record's brain, which stops what it keeps, by its sequence's key-off, or by the pass:
   on the first tick it hears from a screen its listener has moved to, or from none, a pass lets fall by its release every voice that goes round that it holds, whatever started it.
@@ -287,13 +298,13 @@ the emit keys a stated sound under a bank only where a path that plays through i
   a falling item's air plays out, for under a second, after its listener has moved, as the console's does, its item living through a change of camera while it falls.
 - **A sequence plays as the library plays one, two blanks a tick.**
   The console keeps one record of a sequence, whoever calls for it, and so does a pass, by the sequence's word, for as long as it keeps its voices.
-  The game's player of a sequence at its table's volume (EXE 0x8004bcac in Oddysee and 0x80059d84 in Exoddus, read on the discs) passes over a call for one still playing that does not ask to start it over, stops one that does by the library's stop, which keys off every voice the sequence keyed, holds the table's volume between 10 and 127, Oddysee's reading a half unsigned and Exoddus's a byte signed, hands it to the library as both of the sequence's volumes and plays it the times asked.
-  The game's player at two sides (EXE 0x8004bf84 in Oddysee and 0x8005a048 in Exoddus, read on the discs) stops a sequence still playing by the library's stop whatever it is asked, holds each side it is handed between 10 and 127, a half signed in either game, hands the two to the library as the sequence's volumes and plays it the times asked.
-  The game's stop of a sequence (EXE 0x8004c4c0 in Oddysee and 0x8005a548 in Exoddus, read on the discs) leaves one be that does not play by the library's test and stops another by the library's stop.
-  A pass makes it of each sequence an object of its game states a stop of, on the first tick it hears from a screen its listener has moved to, or from none, where it hears no call of the sequence on that tick:
-  an object that stops its sequence once it is out of the camera in view, with none of its kind in it, is out of it from then, and the rule is the map's, whose listener moves where the console's objects go on updating.
-  A stop stated as its object's destructor's it makes a tick later, of a sequence that played as its listener moved, ahead of that tick's calls and whatever the new screen calls for:
-  an object that dies once it is out of the camera in view is destroyed after that update, each game's main loop taking the dead out after a frame's updates and its display (Oddysee's EXE 0x8004e058 and Exoddus's 0x80044ee4, read on the discs).
+  - The game's player of a sequence at its table's volume (EXE 0x8004bcac in Oddysee and 0x80059d84 in Exoddus, read on the discs) passes over a call for one still playing that does not ask to start it over, stops one that does by the library's stop, which keys off every voice the sequence keyed, holds the table's volume between 10 and 127, Oddysee's reading a half unsigned and Exoddus's a byte signed, hands it to the library as both of the sequence's volumes and plays it the times asked.
+  - The game's player at two sides (EXE 0x8004bf84 in Oddysee and 0x8005a048 in Exoddus, read on the discs) stops a sequence still playing by the library's stop whatever it is asked, holds each side it is handed between 10 and 127, a half signed in either game, hands the two to the library as the sequence's volumes and plays it the times asked.
+  - The game's stop of a sequence (EXE 0x8004c4c0 in Oddysee and 0x8005a548 in Exoddus, read on the discs) leaves one be that does not play by the library's test and stops another by the library's stop.
+    A pass makes it of each sequence an object of its game states a stop of, on the first tick it hears from a screen its listener has moved to, or from none, where it hears no call of the sequence on that tick:
+    an object that stops its sequence once it is out of the camera in view, with none of its kind in it, is out of it from then, and the rule is the map's, whose listener moves where the console's objects go on updating.
+    - A stop stated as its object's destructor's it makes a tick later, of a sequence that played as its listener moved, ahead of that tick's calls and whatever the new screen calls for:
+      an object that dies once it is out of the camera in view is destroyed after that update, each game's main loop taking the dead out after a frame's updates and its display (Oddysee's EXE 0x8004e058 and Exoddus's 0x80044ee4, read on the discs).
 - **The effects are sent to their level's reverb.**
   Where its scene hands it a maker of a reverb's network (`scene.reverb`) and its path's level (`scene.lvl`), a pass sends the effects' bus to the reverb the path's bank is heard through (`reverbOf`, a press's too) at `REVERB_GAIN`, under a key of its game, bank and level, and asks nothing while that key stands.
   So a level's reverb rings on from path to path, and a path of another level lets it go for its own, Rupture Farms and its return, which share a bank, among them:
@@ -317,29 +328,29 @@ the emit keys a stated sound under a bank only where a path that plays through i
 [js/chrome/press.js](../public/js/chrome/press.js) is what a press plays, the pass's voices of what it asks keyed on a pool of its own by the pass's count of the blanks.
 
 - **What a press plays is the call** (`pressVoices`).
-  A voice keyed at a pitch of none plays nothing, as the console's stands on its body's silent first samples, and one too slow to fall silent within the minute a press follows a sequence through, by its envelope, its body's end at its pitch or its cut, from the press's start, plays nothing either, as a voice of Oddysee's explosion keyed at a pitch of 2 and one of Exoddus's hand stone's swell at 5 would sound on for minutes, nor one that never ends, of a body that goes round which neither its call nor a later tone's cut keys off, the map's choice where the console's sounds on until its voice is taken, so that every press ends within its minute.
-  A call whose effect the index does not carry in the bank voices nothing, though the bank's file, which keys its tones by program and note for every sound the bank carries, keys its row's through another's:
-  what an index carries in a bank is what the port plays as the console does.
-  A press's voices play on a bus at `PREVIEW_GAIN`, 1 in `config.js`, a press at the level the map plays one call at at full strength:
-  a press is one call, as a tick or a blip the map sounds alone is, where a swarm's hum stands some 4 dB over one call's.
-  That level was set by ear against the game as remembered, a press against the map's own UXB tick and the map's hum ducking under a press.
+  - A voice keyed at a pitch of none plays nothing, as the console's stands on its body's silent first samples, and one too slow to fall silent within the minute a press follows a sequence through, by its envelope, its body's end at its pitch or its cut, from the press's start, plays nothing either, as a voice of Oddysee's explosion keyed at a pitch of 2 and one of Exoddus's hand stone's swell at 5 would sound on for minutes, nor one that never ends, of a body that goes round which neither its call nor a later tone's cut keys off, the map's choice where the console's sounds on until its voice is taken, so that every press ends within its minute.
+  - A call whose effect the index does not carry in the bank voices nothing, though the bank's file, which keys its tones by program and note for every sound the bank carries, keys its row's through another's:
+    what an index carries in a bank is what the port plays as the console does.
+  - A press's voices play on a bus at `PREVIEW_GAIN`, 1 in `config.js`, a press at the level the map plays one call at at full strength:
+    a press is one call, as a tick or a blip the map sounds alone is, where a swarm's hum stands some 4 dB over one call's.
+    That level was set by ear against the game as remembered, a press against the map's own UXB tick and the map's hum ducking under a press.
 - **What a press plays is its schedule on a pool of its own** (`pressVoices`, and `pressSequence` for a sequence with nothing else keyed):
   each call made at the blank of its frame, its row's tones keyed there in the place the pool gives each (`pool`, `allot`, `blank`) under the effects' kind and keyed off at its hold or its interval, or its sequence started there under a kind of its own, the order it is called in, the sequences already playing ticking at a blank ahead of the calls made at it, as the library's blank comes ahead of the game's frame.
-  A blank's key-ons and key-offs reach the SPU at the next blank, so the pool is told at a blank of the level of the voice its place held two blanks before, its envelope's after the frames since it started, none from its body's end:
-  a voice is keyed off at the frames from its start to its key-off's blank, and a tone given the place of a voice still keyed there cuts it at its own start.
-  A note keyed off in the blank it was keyed in is never keyed on, the blank handing the SPU its key-off alone, and a press refuses one whose place a voice still sounding held, the SPU being handed the new voice's words and a key-off under that voice, which no model holds.
+  - A blank's key-ons and key-offs reach the SPU at the next blank, so the pool is told at a blank of the level of the voice its place held two blanks before, its envelope's after the frames since it started, none from its body's end:
+    a voice is keyed off at the frames from its start to its key-off's blank, and a tone given the place of a voice still keyed there cuts it at its own start.
+  - A note keyed off in the blank it was keyed in is never keyed on, the blank handing the SPU its key-off alone, and a press refuses one whose place a voice still sounding held, the SPU being handed the new voice's words and a key-off under that voice, which no model holds.
 
 ## The page's side: one pass a frame, the files and the row's line
 
 [js/chrome/sound.js](../public/js/chrome/sound.js) is the page's side of it, wired by `initSound`.
 
 - **One pass a frame**, on `frame-due`, behind the painter's own listener, so that `stepped`, the view and the path are one paint's.
-  `frame-due` follows every tick of a running clock but not every paint, and the paint that stops the clock is not followed by one, so the stop is answered from its own event:
-  `clock-changed` with the clock stopped cuts the effects' voices and lets go of the records the last pass held, which covers the Objects toggle, the two motion settings, the world graph, a hidden tab and a path whose sprites have yet to stand.
-  The setting switched off does the same.
-  The event is said from inside a paint as well, and nothing here paints in answer.
-  A `soundPass` is handed the level in hand and, while the `reverb` setting is on and once the page's context holds the reverb's worklet, the maker of a reverb's network (`network`), so the map sounds dry until the worklet is in and through its level's reverb from the first pass after:
-  `worklets` is asked as a pass first sounds, and where the worklet did not come the map sounds dry until a retry, below, as it does throughout in a context of another rate than the SPU's, where `network` makes none.
+  - `frame-due` follows every tick of a running clock but not every paint, and the paint that stops the clock is not followed by one, so the stop is answered from its own event:
+    `clock-changed` with the clock stopped cuts the effects' voices and lets go of the records the last pass held, which covers the Objects toggle, the two motion settings, the world graph, a hidden tab and a path whose sprites have yet to stand.
+    The setting switched off does the same.
+    The event is said from inside a paint as well, and nothing here paints in answer.
+  - A `soundPass` is handed the level in hand and, while the `reverb` setting is on and once the page's context holds the reverb's worklet, the maker of a reverb's network (`network`), so the map sounds dry until the worklet is in and through its level's reverb from the first pass after:
+    `worklets` is asked as a pass first sounds, and where the worklet did not come the map sounds dry until a retry, below, as it does throughout in a context of another rate than the SPU's, where `network` makes none.
 - **The files.**
   A loader that meets an index or a bank's file of a format it does not know refuses it, marking its game's sound outdated for the visit, and the page is silent under the row's line that the map has been updated rather than playing it wrong, as is a page whose device keeps an older index than its loader;
   the check guards a loader of an older page, not a module of an older graph that a newer loader hands what it takes;
@@ -386,12 +397,12 @@ the emit keys a stated sound under a bank only where a path that plays through i
   `armAudio`, which `initSound` calls, listens on the window, in the capture phase, for `pointerdown`, `pointerup`, `touchend`, `click` and `keydown`, which between them are a mouse's press, a finger's lift, a pan of the map that ends in no click, and a key.
   While sound is wanted and the context is not running, the first of them that carries the browser's leave to play (`navigator.userActivation.isActive`, where the browser has it) makes the context, once, asked for at 44,100 Hz, adds to it the worklets the page is armed with (`armAudio`'s `worklets`), the reverb's port alone and only while `REVERB_GAIN` is above none, and resumes it (`ready`);
   `worklets` answers whether they are in, an add that failed being made again at the next ask.
-  `ready` answers the page's mixer once the context runs, waiting on none of its worklets, or none where the browser plays no sound, so a handler that is to play at once awaits it, having called it ahead of anything else it awaits:
-  a context made in a click reads running at once in Chromium alone, Firefox's and WebKit's reading suspended until the resume settles, and one at rest reads suspended just after a resume in all three.
-  A finger's touch-down and a press of Escape carry no leave, and a context resumed without it stays pending under a warning in the console.
-  The setting's own switch wakes it too, from its change handler, which runs inside the click or the key that flipped it.
-  The listeners stand ahead of every dialog's key trap, `initSound` being called before any is wired, so a key pressed in an open dialog wakes the sound as well.
-  `audio()` answers the page's mixer only while its context runs, so no pass starts a voice on a context at rest.
+  - `ready` answers the page's mixer once the context runs, waiting on none of its worklets, or none where the browser plays no sound, so a handler that is to play at once awaits it, having called it ahead of anything else it awaits:
+    a context made in a click reads running at once in Chromium alone, Firefox's and WebKit's reading suspended until the resume settles, and one at rest reads suspended just after a resume in all three.
+  - A finger's touch-down and a press of Escape carry no leave, and a context resumed without it stays pending under a warning in the console.
+  - The setting's own switch wakes it too, from its change handler, which runs inside the click or the key that flipped it.
+  - The listeners stand ahead of every dialog's key trap, `initSound` being called before any is wired, so a key pressed in an open dialog wakes the sound as well.
+  - `audio()` answers the page's mixer only while its context runs, so no pass starts a voice on a context at rest.
 - **A hidden tab's context rests.**
   The clock's stop has cut the effects by then, and the player a press, and 20 ms on (`REST`), their fades done, the context is suspended;
   as the tab shows again it is resumed, where sound is still wanted.
@@ -400,17 +411,17 @@ the emit keys a stated sound under a bank only where a path that plays through i
 ### What of the models the page does not play
 
 - **What the page does not play of what the models hold.**
-  The limit of 24 voices on the live map, where every voice sounds in a place of its own.
-  The envelope's first frames and its rest:
-  a voice whose attack is at its fastest stands at the top from its first frame, where by the SPU's model the hum's rises over its first five frames and then stays a hair under full ([sound.md](sound.md)), and one whose level rests by the top stands at the top from its attack's end, a hair over the model's rest.
-  And the mix, which the SPU's published description does not describe, follows DuckStation's reading of the console's order (its SPU's mix of a sample, `src/core/spu.cpp` at its commit e83373430efc):
-  the voices' sum and what the reverb gives held at sixteen bits and then given the main volume, so that on Exoddus's loudest presses the sum is held before the main volume's 2.1 dB come off it;
-  Oddysee's main volume is full, and its sum held so is the sum held after it.
-  The master then holds the buses' sum at full scale.
+  - The limit of 24 voices on the live map, where every voice sounds in a place of its own.
+  - The envelope's first frames and its rest:
+    a voice whose attack is at its fastest stands at the top from its first frame, where by the SPU's model the hum's rises over its first five frames and then stays a hair under full ([sound.md](sound.md)), and one whose level rests by the top stands at the top from its attack's end, a hair over the model's rest.
+  - And the mix, which the SPU's published description does not describe, follows DuckStation's reading of the console's order (its SPU's mix of a sample, `src/core/spu.cpp` at its commit e83373430efc):
+    the voices' sum and what the reverb gives held at sixteen bits and then given the main volume, so that on Exoddus's loudest presses the sum is held before the main volume's 2.1 dB come off it;
+    Oddysee's main volume is full, and its sum held so is the sum held after it.
+    The master then holds the buses' sum at full scale.
 
 ### A press's list and its player
 
 - **The player takes them one at a time** (`pressPlayer`).
   `ready` is called ahead of any wait, while the gesture that made the request still stands, and the request goes on after its bodies' wait only while it is still the one in hand, so the latest press wins and one stopped or superseded while its body was coming plays nothing.
-  Its voices play on the preview bus at the level it is handed, each pinned to the context's clock a lead past the time read as its draws are done (`LEAD`, 25 ms, past an audio callback of a slow device and the loop that starts them, so that no callback falls among their starts), and as many of its body's frames after that as its start gives, the mixer's duck holding the other buses down from a press's first sound until no request is in hand, so one press taking another's place leaves the map's effects silent, and the browser's audio session stands at `playback` from the first request taken until none is left, so that a phone's silent switch leaves a press heard as it leaves a video's;
-  a session that refuses to be set is let be.
+  - Its voices play on the preview bus at the level it is handed, each pinned to the context's clock a lead past the time read as its draws are done (`LEAD`, 25 ms, past an audio callback of a slow device and the loop that starts them, so that no callback falls among their starts), and as many of its body's frames after that as its start gives, the mixer's duck holding the other buses down from a press's first sound until no request is in hand, so one press taking another's place leaves the map's effects silent, and the browser's audio session stands at `playback` from the first request taken until none is left, so that a phone's silent switch leaves a press heard as it leaves a video's;
+    a session that refuses to be set is let be.
