@@ -278,7 +278,7 @@ whether shipped or retired, each records what was decided, what was ruled out an
   self-contained, every URL on it root-absolute, since Pages serves it at whatever address was asked.
   _2026-08-30._
 - [**68.** Say what the repo is licensed as](item-068-repo-licensing.md) — `NOTICE` names the holder and carries the same per-tree scope the README publishes, beside a `LICENSE` that is the licence's own text alone;
-  the `package.json` half evaporated on inspection, the package being private, and GPL-2.0 turned out to be inherited from the vendored decoder rather than chosen.
+  the `package.json` half evaporated on inspection, the package being private, and the GPL turned out to be inherited from the vendored decoder rather than chosen, version 2 or any later by its header, so the code here stands under version 3 or any later.
   _2026-08-29._
 - [**91.** Two builds in one checkout corrupt each other's artwork](item-091-concurrent-build-tmpdir.md) — a scratch directory per run instead of one per checkout;
   the collision needed each build to have its own directory, not each camera its own filename.

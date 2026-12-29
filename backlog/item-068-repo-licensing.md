@@ -79,7 +79,7 @@ Recorded so the next reader does not re-derive it.
 
 **What the decision section asked to confirm rather than assume.**
 `tools/PSXMDECDecoder.cpp` is GPL-2.0-**or-later** by its own header, and it arrived in the initial commit `b032c25` three days before `LICENSE` did in `217bdd2`.
-It compiles into `cam2rgba` beside code written here, so GPL-2.0 for that combined work is a consequence of vendoring it rather than a preference that could be revisited while it stays.
+It compiles into `cam2rgba` beside code written here, so the GPL for that combined work, in version 2 or any later, is a consequence of vendoring it rather than a preference that could be revisited while it stays.
 The two facts are related, and this is the direction.
 
 ## Shipped: the licence text alone, beside a NOTICE
@@ -90,3 +90,11 @@ the holder and each tree's claim, then the MIT notice of the two ported decoders
 GitHub names a repository's licence only where the file is a licence's text alone, so with the notice in it this repository's page named none, where the sibling maps' pages name theirs.
 
 What it gives up is the holder's name in a copied `LICENSE`, the reason the notice stood there: `NOTICE` and the README name the holder, and a copy that takes `LICENSE` alone leaves the name behind.
+
+## Shipped: version 3 or any later
+
+The code written here is under version 3 of the GPL or any later version, as the sibling maps' code is, since the maps share code and version 2 alone cannot be combined with version 3.
+
+The vendored decoder allows it, being under version 2 or any later version by its own header:
+`cam2rgba`, which compiles it beside code written here, is under version 3 as a whole, and the decoder's own files keep their terms.
+The MIT licence of the two ported decoders allows it as well.
