@@ -4,6 +4,13 @@
    "date": "2026-12-29",
    "tag": "fixed",
    "tiny": true,
+   "title": "A tapped object's tooltip stays off its panel",
+   "detail": "On a phone in edit mode, tapping an object opened its panel, and the object's tooltip could lie across the top of it until the next tap, over its name and the × that closes it. A tap in edit mode now opens the panel alone."
+  },
+  {
+   "date": "2026-12-29",
+   "tag": "fixed",
+   "tiny": true,
    "title": "Adding a Mudokon adds a Mudokon",
    "detail": "In edit mode, typing \"mudokon\" under \"Add an object…\" and pressing Enter added a LiftMudokon. The list ran in alphabetical order, and Enter takes the first name on it. The type of exactly the name you type now comes first, then the names that begin with it, then the rest. Oddysee's Switch and Exoddus' Slig and SligSpawner stood behind longer names in the same way."
   },

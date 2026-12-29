@@ -300,6 +300,7 @@ The sidebar stays, so the game buttons, search and Settings all still work; pres
 
 With Settings → "Edit objects" on, an **Edit objects** button appears under the World graph (or press **`e`**);
 it turns a click on a marker into a selection (every object has its marker in the mode, whatever Markers for the rest says), and a panel lists every field the game stores for that object — a dropdown of the values the game knows, or a number to type — with what the disc shipped beside anything you have changed and a ↺ to put it back.
+On a touch screen a tap selects, and the panel opens without the object's tooltip, which would lie across it.
 The map moves in the mode as out of it and, with "Sound effects" on, sounds; each edit starts the path's scene over, every object from its first frame, and cuts short what was sounding.
 
 **Drag the selected object** to move it where it should stand (the object follows the pointer whole, its sprite standing where the game would stand it there, its outline and its wires and arrows with it, and the move lands when you let go;

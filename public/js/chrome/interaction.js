@@ -143,6 +143,7 @@ function onPointerDown(e) {
   }
   mouse.x = p.x;
   mouse.y = p.y;
+  onMap = true;
   if (pointers.size === 1) {
     if (state.show.ruler) {
       const pt = snapAtMouse();
@@ -210,6 +211,7 @@ function onPointerMove(e) {
   }
   mouse.x = p.x;
   mouse.y = p.y;
+  onMap = true;
   if (moving) {
     if (moving.cancelled) return;
     if (Math.abs(p.x - moving.start.x) + Math.abs(p.y - moving.start.y) > slip(e)) {
@@ -319,7 +321,9 @@ function onClick() {
   }
   updateHover(mouse, panning); // taps arrive without a preceding hover move
   if (state.edit) {
-    selectObject(hovered()[0] ?? null);
+    const t = hovered()[0] ?? null;
+    selectObject(t);
+    if (t && !onMap) tip.style.display = "none"; // no pointer is left to take it off the panel
     return;
   }
   for (const t of hovered()) {

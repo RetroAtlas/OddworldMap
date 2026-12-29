@@ -261,3 +261,30 @@ test("an embed shows the shipped map: no button, and the key is refused", async 
   expect(await editOn(page)).toBe(false);
   expect(errors).toEqual([]);
 });
+
+test.describe("on a touch screen", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("a tap opens an object's panel with no tooltip over it, where a mouse keeps its own", async ({
+    page,
+  }) => {
+    const errors = trackErrors(page);
+    await armEditing(page);
+    await page.goto("/#AE");
+    await settleAny(page);
+    await attach(page);
+    await page.keyboard.press("e");
+    await page.waitForFunction(() => window.__st.edit === true);
+    const door = await aimAtDoor(page);
+    const tip = page.locator("#tip");
+    // the mouse rests on the map as the finger comes and goes, so its click enters nothing
+    await page.mouse.move(door.x, door.y);
+    await expect(tip).toBeVisible();
+    await page.touchscreen.tap(door.x, door.y);
+    await expect(page.locator("#editTitle")).toContainText("Door");
+    await expect(tip).toBeHidden();
+    await page.mouse.click(door.x, door.y);
+    await expect(tip).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+});
