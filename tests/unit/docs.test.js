@@ -275,7 +275,6 @@ const OVER = {
   "README.md": 3000,
   "CLAUDE.md": 3000,
   "docs/builder.md": 5000,
-  "docs/curated-data.md": 22000,
   "docs/format-gotchas.md": 35000,
   "docs/ps1-classes.md": 4000,
   "docs/ps1-code.md": 2000,
