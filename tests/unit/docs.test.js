@@ -319,7 +319,6 @@ const OVER = {
   "backlog/item-106-wayback-complete-copies.md": 2000,
   "backlog/item-107-open-a-path-where-it-reads.md": 2000,
   "backlog/item-108-unbuilt-hint-flies.md": 2000,
-  "backlog/item-109-sound-effects.md": 121000,
   "backlog/item-110-switches-come-alive.md": 8000,
   "backlog/item-111-every-sound-on-demand.md": 34000,
   "backlog/item-112-port-runs-as-fixtures.md": 7000,
