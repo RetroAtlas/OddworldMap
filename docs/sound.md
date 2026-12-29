@@ -5,6 +5,7 @@ Of the reader, why an effect is a row and goes by its word, a sequence by its na
 Of the law each game voices a sound by, the hum of a change of level, a changed pitch, the main volume, the reverb's set-up and what of a word is the sound chip's published description and on no disc.
 Of the SPU's model, rule by rule, what holds each, the captures of a console's voice, the asserts of its envelope, the published description alone or nothing, and of its reverb's network whose each rule is, the description's or the model's.
 Of the sequencer's model, what it refuses and leaves out.
+
 What the emit refuses so that a port may take it for granted, and what a pitch read off either end of the pitch table reads.
 And the census of the calls each game's code makes for an effect or a sequence: what a row holds and does not, and what a statement of a brain's is to be.
 How the map plays it is in [viewer-sound.md](viewer-sound.md).
@@ -45,10 +46,10 @@ The site is written none of its answers, only what it reads, for a port to answe
 The law is the model's to say, a term a routine in its own words, each with what Exoddus's has otherwise; what follows is what those do not say.
 
 - **The player of a note with no row** keys a program's note in a bank the call names by the number the library opened it under, through the key-on the players key a row's through, one routine in either game.
-  The game keys one note so, the hum of a change of level or of a change through a movie, but for one into the credits and a movie's within the menu, or in Oddysee within the boardroom, at 90 in Oddysee and at 70 in Exoddus (EXE 0x8003b0a4 and 0x8004812c), and stops it as the change ends:
-  program 0's note 36 in the bank the level's loader opens first, before a level's own, and never closes, `MONK`, which every change of level leaves open as bank 0.
-  Oddysee keys it once a change, and Exoddus again where a change plays its movie before it loads the next screen, its swap effect 11, a door's or a path change's wipe 8 and the Brewery ender's, once that movie has played (EXE 0x800490f0);
-  its other movies, a door's wipe 0, an express well's, a bird portal's and the menu's, play once the change has loaded and the hum has stopped.
+  - The game keys one note so, the hum of a change of level or of a change through a movie, but for one into the credits and a movie's within the menu, or in Oddysee within the boardroom, at 90 in Oddysee and at 70 in Exoddus (EXE 0x8003b0a4 and 0x8004812c), and stops it as the change ends:
+    program 0's note 36 in the bank the level's loader opens first, before a level's own, and never closes, `MONK`, which every change of level leaves open as bank 0.
+    Oddysee keys it once a change, and Exoddus again where a change plays its movie before it loads the next screen, its swap effect 11, a door's or a path change's wipe 8 and the Brewery ender's, once that movie has played (EXE 0x800490f0);
+    its other movies, a door's wipe 0, an express well's, a bird portal's and the menu's, play once the change has loaded and the hum has stopped.
 - **A changed pitch** counts `(fine + shift) >> 3` sixteenths, the fine part being the pitch's 128ths; sixteen and more carry one semitone to the note, and the rest is not held to fifteen.
   So a voice moves in sixteenths of a semitone, a pitch of 1 to 7 changing nothing of a tone of no shift, and the change is made only of a voice still keyed with the bank, the program and the note the player names, sounding or not.
   A player answered with -1 asks it of all 24 voices, and so changes the voices of earlier calls of the same row.
@@ -61,17 +62,17 @@ The law is the model's to say, a term a routine in its own words, each with what
 - **The main volume** the game hands the library, 127 a side in Oddysee and 100 in Exoddus, is set in the SPU's main volume as `volume * 129` in fifteen bits, 0x3FFF and 0x3264.
   No key-on reads it and no voice's side holds it.
 - **The reverb** is set up by the library as the game's start and its loader of a level's banks ask it, one law for both games ([ps1-reverb.md](ps1-reverb.md#the-reverbs-set-up-and-its-check) holds it to both executables).
-  The start sets the reverb's depth to none, its type to 4 and turns it on.
-  The type writes the reverb's 32 registers as the fifth row of the library's table of ten presets holds them, the published description's Studio Large word for word, and its work area's start, 0xF204 in eights of bytes, so that the work area runs from 0x79020 to the end of the SPU's memory, 0x6FE0 bytes;
-  it leaves the output volume at none.
-  A level's depth, the half at +16 of its record, is written as the loader loads the level's banks:
-  it turns the reverb off, sets its depth to none, clears the work area with none, loads the banks, sets the level's depth and turns the reverb on.
-  The level change calls the loader whenever the level's id changes and at no change of path within a level, handing it the list of banks and the depth of the record of the level it goes to, and every record names a list of its own, even where two levels load one bank, so every change of level turns the reverb off, clears its work area and writes the new level's depth, Rupture Farms to its return and a menu to the credits among them.
-  Handed the list it loaded last the loader touches nothing, which no change of level does.
-  A depth is taken by its low sixteen bits, signed, and both output volumes are set to `depth * 0x7FFF / 127`, cut toward zero, in sixteen bits (`depth`):
-  the levels' 16, 23, 24 and 32 are 0x1020, 0x172E, 0x1830 and 0x2040.
-  The reverb's turning on refuses where its work area lies in memory the library has handed out, and no level's banks reach it, each opened beside `MONK` from a fresh library as the game's loader opens them.
-  Which voices it hears is the key-on's, a voice's bit among those sent to the reverb.
+  - The start sets the reverb's depth to none, its type to 4 and turns it on.
+    The type writes the reverb's 32 registers as the fifth row of the library's table of ten presets holds them, the published description's Studio Large word for word, and its work area's start, 0xF204 in eights of bytes, so that the work area runs from 0x79020 to the end of the SPU's memory, 0x6FE0 bytes;
+    it leaves the output volume at none.
+  - A level's depth, the half at +16 of its record, is written as the loader loads the level's banks:
+    it turns the reverb off, sets its depth to none, clears the work area with none, loads the banks, sets the level's depth and turns the reverb on.
+    The level change calls the loader whenever the level's id changes and at no change of path within a level, handing it the list of banks and the depth of the record of the level it goes to, and every record names a list of its own, even where two levels load one bank, so every change of level turns the reverb off, clears its work area and writes the new level's depth, Rupture Farms to its return and a menu to the credits among them.
+    Handed the list it loaded last the loader touches nothing, which no change of level does.
+  - A depth is taken by its low sixteen bits, signed, and both output volumes are set to `depth * 0x7FFF / 127`, cut toward zero, in sixteen bits (`depth`):
+    the levels' 16, 23, 24 and 32 are 0x1020, 0x172E, 0x1830 and 0x2040.
+  - The reverb's turning on refuses where its work area lies in memory the library has handed out, and no level's banks reach it, each opened beside `MONK` from a fresh library as the game's loader opens them.
+  - Which voices it hears is the key-on's, a voice's bit among those sent to the reverb.
 - **What the SPU makes of a word** is on neither disc, and `rate` and `gain` say it of a pitch and of a side in a port's terms.
   A pitch of 0x1000 plays a body at 44,100 samples a second, so a voice's rate is `pitch * 44100 / 4096` hertz, and no faster than a pitch of 0x3FFF gives, where the SPU's model below holds its step;
   no row of the table is keyed past 0x2000 at its own pitch.
@@ -263,23 +264,23 @@ A bank under which nothing asks for an effect is neither carried for it nor read
   Every bank a level of either game loads is so, in each of its programs that have tones.
 - **A pitch read off the pitch table is the word the executable holds there.**
   A tone's pitch, at the row's note or changed by any pitch its roll lands on or a call of the catalogue's hands its player, a roll's range of 256 or more reaching as far under its low end as above it, the roll taking two bytes of the dice, reads a half of the table at a place, and off either end of the table the half-word the executable holds at that place, 176 places under it and 16 over it being all a pitch can reach (`BEFORE`, `AFTER` in [voice.py](../tools/oddmap/voice.py)).
-  The emit reads them off the executable at the table the voice's finder locates, the discs' executables agreeing on every one (`neighbours` in [sounds.py](../tools/oddmap/sounds.py)), and the index carries every one by place (`around`), so that a port keys a tone as the console does at any pitch:
-  a call may hand its player the pitch a field of its record holds, a Mudokon's voice pitch, which an edit sets to any of sixteen bits', and a pitch more than five octaves under a tone's centre, and not by whole ones, reads one of the 176 places under the table.
-  Some of those places hold words the library writes as the game runs, so the emit leaves out every place a store of the executable's code writes by name, through the register a `lui` has set or one an `addiu` or an `ori` of it then made the whole address in, as far as its routine's return (`stored` in [exe.py](../tools/oddmap/exe.py)), but where each such store writes there the half-word the executable holds, a store of the zero register or of a number set just ahead of it, and but for a place the program's start alone writes:
-  the emit runs the start in the interpreter, from the executable's entry to its first call (`started`), and carries what it leaves at a place every store by name to which is one of that run's, the heap's base and in Exoddus its size, -64 to -61 under Exoddus's table (0x2078, 0x801F, 0xCF80 and none) and 206 and 207 over Oddysee's.
-  That leaves out nine places about Oddysee's table, eight within 14 under it and one over it, and fourteen about Exoddus's, ten within 66 under it and the four over it.
-  A tone that reads one left out at its row's note, in its row's roll or at a pitch a call of the catalogue's states is refused, which leaves those places to the pitch a record's field holds, and there a port keys the voice at a pitch of none, at which it stands on its body's first samples.
-  Read in the discs' code, that is the console's own to the ear at each of the eighteen under the two tables, each holding a number the game's start leaves for good, which the law's shift of five bits or more brings to a pitch of three at the most, a voice as good as still.
-  Each game sets the library's tick mode once, to none under its flag (Oddysee's EXE 0x8004b294, Exoddus's 0x80059368), and starts the library once after it (0x8004b2ac, 0x80059380);
-  at that mode the library's start (0x80078464, 0x8007344c) clears the word it would keep a handler in and the two bytes beside it, sets a third to 127 and hangs no routine on the vertical blank, so the flag of the routine it would hang stays none;
-  the mode's word is none and its flag one, and Exoddus's -66 is a flag its start-up sets to one.
-  So the map's none is a choice at the byte of 127 alone, -5 under Oddysee's table and -7 under Exoddus's, where the console keys a pitch of three, one or none.
-  The four over Exoddus's table, which the SPU library writes at its start and as voices are keyed, and the one over Oddysee's, a flag the start-up sets, no pitch a record's field holds reaches.
-  What the scan cannot see is a store through a pointer handed to a routine or loaded from memory, or by an index off a base:
-  of a carried place it says only that no store by name writes it, and the check's runs ([ps1-voice.md](ps1-voice.md)) saw none within those halves but the SPU library's over Exoddus's table.
-  The places the catalogue's pitches read are words nothing writes:
-  in Oddysee, -131, -99, -83 and -51 lie in the library's presets of the reverb, -38 and -35 in its template of a voice's words, which its set-up copies to the SPU, and -3 in the high half of a word it sets to none or one, always none;
-  in Exoddus, -38 and -35 lie in the template too, -51 in a high half nothing writes, and -131, -99, -83 and -3 in words nothing reaches by name.
+  - The emit reads them off the executable at the table the voice's finder locates, the discs' executables agreeing on every one (`neighbours` in [sounds.py](../tools/oddmap/sounds.py)), and the index carries every one by place (`around`), so that a port keys a tone as the console does at any pitch:
+    a call may hand its player the pitch a field of its record holds, a Mudokon's voice pitch, which an edit sets to any of sixteen bits', and a pitch more than five octaves under a tone's centre, and not by whole ones, reads one of the 176 places under the table.
+  - Some of those places hold words the library writes as the game runs, so the emit leaves out every place a store of the executable's code writes by name, through the register a `lui` has set or one an `addiu` or an `ori` of it then made the whole address in, as far as its routine's return (`stored` in [exe.py](../tools/oddmap/exe.py)), but where each such store writes there the half-word the executable holds, a store of the zero register or of a number set just ahead of it, and but for a place the program's start alone writes:
+    the emit runs the start in the interpreter, from the executable's entry to its first call (`started`), and carries what it leaves at a place every store by name to which is one of that run's, the heap's base and in Exoddus its size, -64 to -61 under Exoddus's table (0x2078, 0x801F, 0xCF80 and none) and 206 and 207 over Oddysee's.
+    - That leaves out nine places about Oddysee's table, eight within 14 under it and one over it, and fourteen about Exoddus's, ten within 66 under it and the four over it.
+      A tone that reads one left out at its row's note, in its row's roll or at a pitch a call of the catalogue's states is refused, which leaves those places to the pitch a record's field holds, and there a port keys the voice at a pitch of none, at which it stands on its body's first samples.
+      Read in the discs' code, that is the console's own to the ear at each of the eighteen under the two tables, each holding a number the game's start leaves for good, which the law's shift of five bits or more brings to a pitch of three at the most, a voice as good as still.
+    - Each game sets the library's tick mode once, to none under its flag (Oddysee's EXE 0x8004b294, Exoddus's 0x80059368), and starts the library once after it (0x8004b2ac, 0x80059380);
+      at that mode the library's start (0x80078464, 0x8007344c) clears the word it would keep a handler in and the two bytes beside it, sets a third to 127 and hangs no routine on the vertical blank, so the flag of the routine it would hang stays none;
+      the mode's word is none and its flag one, and Exoddus's -66 is a flag its start-up sets to one.
+      So the map's none is a choice at the byte of 127 alone, -5 under Oddysee's table and -7 under Exoddus's, where the console keys a pitch of three, one or none.
+    - The four over Exoddus's table, which the SPU library writes at its start and as voices are keyed, and the one over Oddysee's, a flag the start-up sets, no pitch a record's field holds reaches.
+    - What the scan cannot see is a store through a pointer handed to a routine or loaded from memory, or by an index off a base:
+      of a carried place it says only that no store by name writes it, and the check's runs ([ps1-voice.md](ps1-voice.md)) saw none within those halves but the SPU library's over Exoddus's table.
+  - The places the catalogue's pitches read are words nothing writes:
+    in Oddysee, -131, -99, -83 and -51 lie in the library's presets of the reverb, -38 and -35 in its template of a voice's words, which its set-up copies to the SPU, and -3 in the high half of a word it sets to none or one, always none;
+    in Exoddus, -38 and -35 lie in the template too, -51 in a high half nothing writes, and -131, -99, -83 and -3 in words nothing reaches by name.
 - **Refused of a tone**:
   a volume or a pan past 127, under which no product passes 32 bits and no side 0x3FFF, as no tone of the banks the levels load has;
   and what the model itself refuses, a tone of noise, one of a body its bank lacks and a program that counts more than sixteen tones.
@@ -289,11 +290,11 @@ A bank under which nothing asks for an effect is neither carried for it nor read
   Its row's four bytes are read signed by the reader as by the game, so a block, a program or a note past 127 stands under none and is refused with the rest, and a volume past 127 is in the index as the number under none the game takes it for, which a player holds to its least.
   A program whose count of tones reads under none keys nothing, and its list is empty.
   A tone's volume past 127 is refused of both games.
-  What is left is a tone's priority, its centre and its shift, and a tone with one of them past 127 is refused of Exoddus alone:
-  the banks its levels load hold two such tones, the waterfall's in FeeCo Depot's two, of no effect the site carries.
-  A side so made is at most 0x3FFF, which the fifteen bits its blank hands on hold whole, and its first quotient is of no number under none.
-  So a port of Exoddus's law has from the index and its banks' files what one of Oddysee's has, and of its own only what the law says of the calls and the players:
-  a volume held from 1, two thirds of one for an object at half scale, and a side left unsquared.
+  - What is left is a tone's priority, its centre and its shift, and a tone with one of them past 127 is refused of Exoddus alone:
+    the banks its levels load hold two such tones, the waterfall's in FeeCo Depot's two, of no effect the site carries.
+  - A side so made is at most 0x3FFF, which the fifteen bits its blank hands on hold whole, and its first quotient is of no number under none.
+    So a port of Exoddus's law has from the index and its banks' files what one of Oddysee's has, and of its own only what the law says of the calls and the players:
+    a volume held from 1, two thirds of one for an object at half scale, and a side left unsquared.
 - **Refused of a body**: one that is no whole blocks, and one `decode` in `spu.py` refuses, so that the viewer's decoder meets no body the tree cannot play.
 - **Refused of the executable**:
   a library set up with other voices than the model's 24, a pitch table other than the model's, which `code` in `voicecode.py` refuses, and a main volume of two unlike sides.
@@ -312,36 +313,36 @@ It is what a sound's numbers are taken from where no model runs the object's cod
 - **A row is a call**, told apart by the routine it lies in and its place there:
   `function`, the routine by its own words, and `at`, the call's place in bytes from the routine's entry, with `linked`, the units that link the routine, `EXE` or an overlay.
   So a call many overlays link is one row.
-  `routine` is what is called:
-  `plain`, `pitched`, `sided` or `camera`, the game's four calls for an effect by its number, at the row's own pitch, at a pitch, at two sides and sided by the camera;
-  `mono` or `stereo`, the two players beneath them, called with a row's address;
-  `note`, the player of a note with no row;
-  `seq` or `seqsides`, the game's two players of a sequence, at the volume the table of sequences gives it and at two sides, `seqstop`, its stop of a sequence, and `seqvolume`, its change of a sequence's two volumes;
-  or a class's routine, by its table's short name, `voice` or `slog`.
-  After it stand the call's arguments under their names, in their order:
-  `effect`, `volume` or `left` and `right`, `pitch`, `direction`, and Oddysee's `object` or Exoddus's `scale`;
-  a player's `row`, `volume` or sides, and the two ends of its pitch, `low` and `high`;
-  the note's `bank`, by the number the library opened it under, which its player hands the key-on above the program where the players hand it the bank a row's block counts in the level's list, `program` and `note`;
-  a sequence's `sequence`, a player's `repeat`, the times it is to play, none for good, and the player at the table's volume `restart`, which while the sequence plays has it played over again, or a player's and the change of volume's `left` and `right`;
-  and a class's routine's `word`, with the `volume`, `pitch`, `object` and `direction` it takes of them, as the census's tables of what each is handed have them (`SEQUENCED`, `HANDED`).
+  - `routine` is what is called:
+    `plain`, `pitched`, `sided` or `camera`, the game's four calls for an effect by its number, at the row's own pitch, at a pitch, at two sides and sided by the camera;
+    `mono` or `stereo`, the two players beneath them, called with a row's address;
+    `note`, the player of a note with no row;
+    `seq` or `seqsides`, the game's two players of a sequence, at the volume the table of sequences gives it and at two sides, `seqstop`, its stop of a sequence, and `seqvolume`, its change of a sequence's two volumes;
+    or a class's routine, by its table's short name, `voice` or `slog`.
+  - After it stand the call's arguments under their names, in their order:
+    `effect`, `volume` or `left` and `right`, `pitch`, `direction`, and Oddysee's `object` or Exoddus's `scale`;
+    a player's `row`, `volume` or sides, and the two ends of its pitch, `low` and `high`;
+    the note's `bank`, by the number the library opened it under, which its player hands the key-on above the program where the players hand it the bank a row's block counts in the level's list, `program` and `note`;
+    a sequence's `sequence`, a player's `repeat`, the times it is to play, none for good, and the player at the table's volume `restart`, which while the sequence plays has it played over again, or a player's and the change of volume's `left` and `right`;
+    and a class's routine's `word`, with the `volume`, `pitch`, `object` and `direction` it takes of them, as the census's tables of what each is handed have them (`SEQUENCED`, `HANDED`).
 - **An argument is as much as the code says.**
   A number is a literal.
   A list is the several the argument is one of, by the path taken to the call or by the caller, numbers first.
-  Words are whatever else:
-  `roll(18, 24)`, what the engine's roll between those ends returned;
-  `byte`, a byte of the dice read inline;
-  `arg1`, the routine's own second argument where its callers do not settle it;
-  `call@120`, what the call 120 bytes into the routine returned;
-  a load, by its kind and where it is made, `h[arg0+0xf8]` a half through the routine's first argument, `bu[0x8008ea90]` a byte at an address of the executable's, `hu[0x80089950 + arg1]` a half of a table by an index, with `overlay` for an address in an overlay, which every overlay links elsewhere;
-  arithmetic over those, `*.` the engine's 16.16 product and `/.` its quotient, `/` and `%` a quotient and a remainder by a number, cut toward zero, `/u` and `%u` unsigned ones, and `s16(…)` and its like for a cut to a half or a byte;
-  and `computed` for what the pass does not keep.
-  An `effect` is the effect's word, by the low byte of the number handed, with the row's place after a word several rows go by (`PossessEffect#21`);
-  a `row` is the word of a row of the main table, a class's short name and the row's place where it lies in a copy of the class's table (`scrab/8`), `row(…)` with the six numbers of a row of another, or `rows[…]` for a row of a table by an index;
-  a `sequence` is the name the table of sequences gives the sequence in the place the low sixteen bits of the number handed say, less its file's extension, or the number where that is past the table;
-  and a `word` is the number a class's routine is handed, the place of the row it plays in most classes' tables and a case of its switch in the movement routines' and Oddysee's Elum's, which play rows of their own picking, and where a caller hands it a load through the object it hands the routine first, it is that load, a field of the object, or a half or byte of the table a pointer the object keeps points into, at a place left computed, as an Exoddus Mudokon's sound routine is handed the answer it keeps as an angry worker, `u8(h[arg0+0x160])`, and its answer out of its table of responses, `u8(h[overlay + computed])`.
-  Where a routine reads a call's arguments out of a table of entries by a field of its object, and its own tests leave some entry no way to the call, each argument is what the entries hand it, entry by entry, along the ways each comes by:
-  Exoddus's main menu takes each speaker's words from its frame table so, leaving before its switch for its first entry and for an entry whose sound is -1, and the rows and sides its horned and spider beasts' pages hand the player at two sides.
-  A volume of 0 asks for the row's own, and a player's end of 32767 for the row's own end.
+  - Words are whatever else:
+    `roll(18, 24)`, what the engine's roll between those ends returned;
+    `byte`, a byte of the dice read inline;
+    `arg1`, the routine's own second argument where its callers do not settle it;
+    `call@120`, what the call 120 bytes into the routine returned;
+    a load, by its kind and where it is made, `h[arg0+0xf8]` a half through the routine's first argument, `bu[0x8008ea90]` a byte at an address of the executable's, `hu[0x80089950 + arg1]` a half of a table by an index, with `overlay` for an address in an overlay, which every overlay links elsewhere;
+    arithmetic over those, `*.` the engine's 16.16 product and `/.` its quotient, `/` and `%` a quotient and a remainder by a number, cut toward zero, `/u` and `%u` unsigned ones, and `s16(…)` and its like for a cut to a half or a byte;
+    and `computed` for what the pass does not keep.
+  - An `effect` is the effect's word, by the low byte of the number handed, with the row's place after a word several rows go by (`PossessEffect#21`);
+  - a `row` is the word of a row of the main table, a class's short name and the row's place where it lies in a copy of the class's table (`scrab/8`), `row(…)` with the six numbers of a row of another, or `rows[…]` for a row of a table by an index;
+  - a `sequence` is the name the table of sequences gives the sequence in the place the low sixteen bits of the number handed say, less its file's extension, or the number where that is past the table;
+  - and a `word` is the number a class's routine is handed, the place of the row it plays in most classes' tables and a case of its switch in the movement routines' and Oddysee's Elum's, which play rows of their own picking, and where a caller hands it a load through the object it hands the routine first, it is that load, a field of the object, or a half or byte of the table a pointer the object keeps points into, at a place left computed, as an Exoddus Mudokon's sound routine is handed the answer it keeps as an angry worker, `u8(h[arg0+0x160])`, and its answer out of its table of responses, `u8(h[overlay + computed])`.
+  - Where a routine reads a call's arguments out of a table of entries by a field of its object, and its own tests leave some entry no way to the call, each argument is what the entries hand it, entry by entry, along the ways each comes by:
+    Exoddus's main menu takes each speaker's words from its frame table so, leaving before its switch for its first entry and for an entry whose sound is -1, and the rows and sides its horned and spider beasts' pages hand the player at two sides.
+  - A volume of 0 asks for the row's own, and a player's end of 32767 for the row's own end.
 - **`constructed` gives the sound's numbers as its object is made**, where its `volume`, `pitch`, `left` or `right` loads a field of the object its routine is handed and comes to numbers with that field at the numbers the object's constructors store there:
   a death smoke's pitch, `(0x8980000 *. w[arg0+0xb4])` cut to its whole part, is `[1100, 2200]`, and the Z ball's, `h[arg0+0xe2]`, is `[-800, -400, 0]`.
   It is a field as the object begins and no more, which a routine may change before the call, as an Oddysee Mudokon shrinks under its death smoke;
@@ -349,11 +350,11 @@ It is what a sound's numbers are taken from where no model runs the object's cod
   A statement that says what the loads its numbers are worked out of hold as the call is made, a catalogue's call's `reads` ([curated-data.md](curated-data.md)), has its numbers worked out of the row's arithmetic at those values instead, every one of them, as a bell counts its strikes down before each.
 - **`joint` gives what the arguments that are each one of several hand together, a way each**:
   `of`, those of its `effect`, `row`, `word`, `sequence`, `volume`, `pitch`, `left`, `right`, `low` and `high` that every way to the call hands as a number, an effect or a row of its routine's own, and `values`, what each way hands of them in that order, said as the row says them, where two or more are such and the ways hand each the values the row lists.
-  A Security Orb's call is at 35 and a pitch of 720 or at 55 and 700, never 35 and 700, Oddysee's falling item's is `FallingItemHit` at 110 and -1536 or `MeatsawUp` at 80 and -400, and Exoddus's main menu plays its spider beast's `paramite/0` at a pitch of 64 or at the row's own and its `paramite/1`, `paramite/2` and `paramite/5` at their own, both ends alike, and its horned beast's `scrab/0` at 55 a side and `scrab/8` at 110;
-  and the routine that starts the loops of the next screens plays each at sides of its own, Exoddus's `PATROL` at 45 and 15 either way round or at 45 a side, where Oddysee's plays it at 55 in place of 45.
-  A call several overlays link has it where every overlay's row reads the same arguments together, its ways all of theirs.
-  Where it is missing, which of an argument's values goes with which of another's is not read:
-  a way hands one of them otherwise, as what the routine's callers hand it, a load or a roll, or reaches a value only back through a block it passed, or the ways are past `WAYS` walks ([ps1-soundcalls.md](ps1-soundcalls.md#the-census-of-the-calls-for-a-sound)).
+  - A Security Orb's call is at 35 and a pitch of 720 or at 55 and 700, never 35 and 700, Oddysee's falling item's is `FallingItemHit` at 110 and -1536 or `MeatsawUp` at 80 and -400, and Exoddus's main menu plays its spider beast's `paramite/0` at a pitch of 64 or at the row's own and its `paramite/1`, `paramite/2` and `paramite/5` at their own, both ends alike, and its horned beast's `scrab/0` at 55 a side and `scrab/8` at 110;
+    and the routine that starts the loops of the next screens plays each at sides of its own, Exoddus's `PATROL` at 45 and 15 either way round or at 45 a side, where Oddysee's plays it at 55 in place of 45.
+  - A call several overlays link has it where every overlay's row reads the same arguments together, its ways all of theirs.
+    Where it is missing, which of an argument's values goes with which of another's is not read:
+    a way hands one of them otherwise, as what the routine's callers hand it, a load or a roll, or reaches a value only back through a block it passed, or the ways are past `WAYS` walks ([ps1-soundcalls.md](ps1-soundcalls.md#the-census-of-the-calls-for-a-sound)).
 - **`under` gives the conditions on its object's record every way to the call passes**, each `[field, "is" or "not", number]`:
   a comparison with a number of a field of the object its routine is handed first that the object's constructors store from the record they are handed, by the name the record's schema gives it, on the side that leads to the call.
   The hub doors' tune is made where a door's `start_state` is 2 in Oddysee and where its `door_type` is 2 in Exoddus, and Exoddus's bird portal's as it hands over the Shrykull where its `portal_type` is 2.
@@ -373,12 +374,13 @@ It is what a sound's numbers are taken from where no model runs the object's cod
 
 ### What stands beside the calls, and what no row holds
 
-- **Beside the calls** the table has `effects`, each effect a row names as the disc's table has it, its volume and the two ends of its pitch, which is what a volume of 0 and a call that hands no pitch come to;
-  `sequences`, each sequence a row names with its `place` in the table of sequences, which is the number the game's code plays it by, the `volume` the table gives it, which the player at the table's volume plays it at, and the sequence `files` of the levels that hold its chunk, none where no level's does, a game's players playing nothing of a sequence whose record the loader gives no chunk;
-  `classes`, each class's table by its short name as the disc holds it at its length, each row its volume and the two ends of its pitch, so that the lengths stand with no disc and a word handed past one is in sight;
-  `paths`, each path's overlay of `classes` and the overlay its `factories` lie in, which in Oddysee is the same one;
-  and `builds`, for each overlay of factories, the types of record it makes an object for, of those some call belongs to.
-  A record on a path whose factories make nothing for its type is never built on the console, whatever the map draws.
+- **Beside the calls** the table has
+  - `effects`, each effect a row names as the disc's table has it, its volume and the two ends of its pitch, which is what a volume of 0 and a call that hands no pitch come to;
+  - `sequences`, each sequence a row names with its `place` in the table of sequences, which is the number the game's code plays it by, the `volume` the table gives it, which the player at the table's volume plays it at, and the sequence `files` of the levels that hold its chunk, none where no level's does, a game's players playing nothing of a sequence whose record the loader gives no chunk;
+  - `classes`, each class's table by its short name as the disc holds it at its length, each row its volume and the two ends of its pitch, so that the lengths stand with no disc and a word handed past one is in sight;
+  - `paths`, each path's overlay of `classes` and the overlay its `factories` lie in, which in Oddysee is the same one;
+  - and `builds`, for each overlay of factories, the types of record it makes an object for, of those some call belongs to.
+    A record on a path whose factories make nothing for its type is never built on the console, whatever the map draws.
 - **What no row holds**:
   the rows a class's routine plays for the word it is handed, which `tools/oddmap/classes.py` models and `tools/class_verify.py` holds to every copy of every class's routine on the discs ([ps1-classes.md](ps1-classes.md#the-class-routines-model-and-its-check));
   and when the call is made.
@@ -390,9 +392,9 @@ It is what a sound's numbers are taken from where no model runs the object's cod
 - **A statement is held to a row** by `tests/unit/soundcalls.test.js`, through the fit of `tests/unit/soundrows.js` that holds the catalogue's calls too:
   each statement is to be a call the table has under its object, or under what it lets go, the Z for its pop and the burst for a bounce, in the executable or in the overlay of classes of every path whose factories build its type, whatever the levels place there:
   the routine, the effect, the volume as a number or a roll's ends, the pitch as the number or roll the call at a pitch hands, or for a call that hands none the ends of the effect's own row, and the statement's rolls, the ones before and then the volume's, a volume left to the brain taking the roll its row works it out of, as an order the row's dice are taken in.
-  A row whose order of dice the census cannot tell holds no brain's statement, but for a call the test names with the type whose brain states it (`READ`), on a reading of its routine:
-  there a statement is to roll only what the row makes among its own arguments, each once, as one of the catalogue's is.
-  What a statement leaves to the brain is to be something the row has computed.
-  Where a path's overlay holds no such call the statement is listed in the test by path (`STUBBED`), as read on the discs, an overlay holding a motion of a class's as a bare return, the Slig's sleep in two of the Brewery's and the Mudokon's scrubs and sit-chant in Scrabania's.
-  The console's Slig set asleep there, or its Mudokon set to scrub, runs an empty motion and makes no sound, where the map sounds one an edit sets so, its bank keying the sound for the level's other paths;
-  no level places one.
+  - A row whose order of dice the census cannot tell holds no brain's statement, but for a call the test names with the type whose brain states it (`READ`), on a reading of its routine:
+    there a statement is to roll only what the row makes among its own arguments, each once, as one of the catalogue's is.
+  - What a statement leaves to the brain is to be something the row has computed.
+  - Where a path's overlay holds no such call the statement is listed in the test by path (`STUBBED`), as read on the discs, an overlay holding a motion of a class's as a bare return, the Slig's sleep in two of the Brewery's and the Mudokon's scrubs and sit-chant in Scrabania's.
+    The console's Slig set asleep there, or its Mudokon set to scrub, runs an empty motion and makes no sound, where the map sounds one an edit sets so, its bank keying the sound for the level's other paths;
+    no level places one.

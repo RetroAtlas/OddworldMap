@@ -286,7 +286,6 @@ const OVER = {
   "docs/ps1-voice-runs.md": 4000,
   "docs/ps1-voice.md": 3000,
   "docs/relive.md": 2000,
-  "docs/sound.md": 19000,
   "docs/stylesheet.md": 2000,
   "docs/testing.md": 10000,
   "docs/viewer-boot.md": 3000,
