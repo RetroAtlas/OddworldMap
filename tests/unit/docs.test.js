@@ -266,3 +266,86 @@ test("from a paragraph a line, the tool breaks each file as it stands", () => {
     assert.equal(mended(lines.join("\n")), text, file);
   }
 });
+
+const LONGEST = 1000;
+
+// A file that already holds longer paragraphs stands here at the next thousand
+// above their characters together, a row a commit may lower and none may raise.
+const OVER = {
+  "README.md": 3000,
+  "CLAUDE.md": 3000,
+  "docs/builder.md": 5000,
+  "docs/curated-data.md": 22000,
+  "docs/format-gotchas.md": 35000,
+  "docs/ps1-classes.md": 4000,
+  "docs/ps1-code.md": 2000,
+  "docs/ps1-fallingitem.md": 2000,
+  "docs/ps1-listing.md": 2000,
+  "docs/ps1-reverb.md": 2000,
+  "docs/ps1-sequencer.md": 2000,
+  "docs/ps1-soundcalls.md": 4000,
+  "docs/ps1-spu.md": 4000,
+  "docs/ps1-voice-runs.md": 4000,
+  "docs/ps1-voice.md": 3000,
+  "docs/relive.md": 2000,
+  "docs/sound.md": 19000,
+  "docs/stylesheet.md": 2000,
+  "docs/testing.md": 10000,
+  "docs/viewer-boot.md": 3000,
+  "docs/viewer-geometry.md": 25000,
+  "docs/viewer-navigation.md": 6000,
+  "docs/viewer-sound.md": 30000,
+  "docs/viewer.md": 21000,
+  "backlog/README.md": 3000,
+  "backlog/item-012-curated-path-names.md": 2000,
+  "backlog/item-015-path-buttons-game-order.md": 2000,
+  "backlog/item-022-level-path-music.md": 2000,
+  "backlog/item-042-level-editor.md": 9000,
+  "backlog/item-060-search-place-names.md": 2000,
+  "backlog/item-075-stale-schema-layout-override.md": 2000,
+  "backlog/item-084-switch-wiring-overlay.md": 2000,
+  "backlog/item-089-packed-layout-untruths.md": 2000,
+  "backlog/item-092-member-type-parser-blind-spots.md": 3000,
+  "backlog/item-094-live-map.md": 26000,
+  "backlog/item-097-draw-the-shipped-ahead-sprites.md": 7000,
+  "backlog/item-098-level-maker.md": 2000,
+  "backlog/item-099-sprite-sheets-per-family.md": 3000,
+  "backlog/item-100-regional-releases.md": 8000,
+  "backlog/item-101-file-size-caps.md": 2000,
+  "backlog/item-102-modules-in-folders.md": 4000,
+  "backlog/item-103-settings-dialog-home.md": 2000,
+  "backlog/item-104-stylesheet-partials.md": 2000,
+  "backlog/item-105-purge-edge-at-deploy.md": 3000,
+  "backlog/item-106-wayback-complete-copies.md": 2000,
+  "backlog/item-107-open-a-path-where-it-reads.md": 2000,
+  "backlog/item-108-unbuilt-hint-flies.md": 2000,
+  "backlog/item-109-sound-effects.md": 121000,
+  "backlog/item-110-switches-come-alive.md": 8000,
+  "backlog/item-111-every-sound-on-demand.md": 34000,
+  "backlog/item-112-port-runs-as-fixtures.md": 7000,
+  "backlog/item-113-objects-answer-each-other.md": 4000,
+  "backlog/item-114-disc-checks-run-as-one.md": 2000,
+  "backlog/item-119-seams-for-browser-held-computations.md": 2000,
+};
+const nextThousand = (n) => Math.ceil(n / 1000) * 1000;
+
+test("every paragraph and list item is short enough to make one point", () => {
+  const all = files();
+  const wrong = Object.keys(OVER)
+    .filter((file) => !all.includes(file))
+    .map((file) => `${file}: gone; move or take out its row`);
+  for (const file of all) {
+    const long = [...paragraphs(read(file))]
+      .map(({ at, own }) => ({ at, size: own.map((line) => line.trim()).join(" ").length }))
+      .filter(({ size }) => size > LONGEST);
+    const held = long.reduce((sum, { size }) => sum + size, 0);
+    const row = OVER[file] ?? 0;
+    const due = nextThousand(held);
+    const lines = long.map(({ at }) => at).join(", ");
+    const found = `${file}: ${held} characters in paragraphs over ${LONGEST}, its row ${row}`;
+    if (due > row)
+      wrong.push(`${found}; cut where sentences join, a point to each, at line ${lines}`);
+    if (due < row) wrong.push(`${found}; ${due ? `lower it to ${due}` : "take it out"}`);
+  }
+  assert.deepEqual(wrong, []);
+});
