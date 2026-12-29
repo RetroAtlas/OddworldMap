@@ -6,7 +6,7 @@ how the unit files are collected;
 and how the specs probe and settle the page.
 Then where a check lives, with `npm run pixels` and `npm run styles`, the proofs that two trees draw and style alike;
 how a test is added;
-and the budgets, the size caps with their table and a browser test's time.
+and the budgets, the size caps with their tables and a browser test's time.
 What a test file holds is its titles' to say, and no list here says it again.
 
 ## `python3 -m unittest discover -s tools/tests`
@@ -119,6 +119,10 @@ What a test file holds is its titles' to say, and no list here says it again.
   A change that would push a file past its cap or its row splits the file first, in a commit of its own, where the sections it already has join, a subject to a file;
   a hand table that outgrows its file is split by what its rows are, never by count alone;
   and no section comment is added to make a cut possible.
+- A doc's words: each topic doc, the README and CLAUDE.md stand in a second table of `sizes.test.js`, at the next thousand words above their size.
+  A commit that takes one past its row cuts first, and raises the row only for what belongs in that doc, so that the growth shows in the diff.
+  A doc that shrinks past a thousand has its row lowered, a new doc needs a row and a deleted one loses its row, the test's message saying which move is due.
+  The backlog has no rows, its items being working records.
 - A browser test's time:
   a test is timed out at ten seconds here and twenty in CI (`timeout` in `playwright.config.js`), and `budget.js`, the reporter beside `list`, fails the run on any passed test over five seconds here, at Playwright's default workers, or ten in CI unless it carries `test.slow()` with a line saying what it waits for, printing the wall time, the tests' summed time and every test over the budget.
   The CI figures are the local ones doubled, as the timeouts are, and the suite's floor in CI is the tests' summed time over its workers, so a test that waits on a long window costs every run its wait.

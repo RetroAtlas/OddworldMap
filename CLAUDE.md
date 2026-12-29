@@ -167,6 +167,8 @@ A note about an area goes in that area's file, and a new file gets an entry here
 - A topic doc, like this file, holds what the code cannot show: a rule, a trap, how a behaviour is known where the code alone would mislead, what a control does for the visitor, and where to look.
   It lists nothing that exists, a folder's modules, a file's exports or what a test asserts: a glob, the file and the test's titles say that, and a list is one more place a change has to move.
   A list of work to do is a backlog item's.
+- Each topic doc, the README and this file have a row of words in `tests/unit/sizes.test.js` ([docs/testing.md](docs/testing.md#the-budgets)):
+  a commit that outgrows one cuts first, and raises the row only for what belongs there.
 - A fixup commit names the commit that introduced the text it corrects, and may sit anywhere on the branch: `--autosquash` reorders it into place.
   Retargeting it at a nearer commit to dodge a conflict is the one move to refuse, since that folds a correction into a commit which never carried the text.
   A fixup hoisted past later commits that touched the same lines can conflict, and resolving that is ordinary work rather than a reason to reshape the branch.
