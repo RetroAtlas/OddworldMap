@@ -408,7 +408,7 @@ rule("AO", "FlintLockFire", (c) => {
   const layer = c.half ? 6 : 25;
   return [
     draw(c, "FlintLock_Hammers_Disabled", t.x1, t.y1, { layer }),
-    draw(c, "FlintLock_Gourd", t.x1, t.y1, { layer, frozen: true }),
+    draw(c, "FlintLock_Gourd", t.x1, t.y1, { layer, rgb: [128, 128, 128], frozen: true }),
   ];
 });
 

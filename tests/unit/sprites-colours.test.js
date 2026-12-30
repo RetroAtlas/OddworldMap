@@ -4,7 +4,8 @@ import { spriteDraws } from "../../public/js/rules/sprites.js";
 import { under } from "./madeup.js";
 import { GAMES, data } from "./spriterecords.js";
 
-// the colour each object's code draws its pictures in, over made-up records
+// the colour each object's code draws its pictures in and how it lays them down, over made-up
+// records
 
 const grey = (v) => [v, v, v];
 const yards = (rgb) => ({ E1: rgb, E2: rgb });
@@ -51,6 +52,32 @@ const BY_LEVEL = {
   ],
 };
 
+// a type, which of its pictures and how its code lays them where that is not as most are laid: as a
+// raw texture, which 128 stands for, in a mode that adds, or solid, blending no pixel
+const RAW = grey(128);
+const LAID = {
+  AO: [
+    ["Mine", /Flash/, { rgb: RAW, semi: true, blend: 0 }],
+    ["UXB", /^Bomb/, { rgb: RAW, semi: true, blend: 1 }],
+    ["TimedMine", /^Bomb/, { rgb: RAW, semi: true, blend: 1 }],
+    ["FlintLockFire", /Gourd/, { rgb: RAW, semi: true, blend: 0 }],
+    ["Dove", /./, { semi: false }],
+    ["BirdPortal", /Dove/, { semi: false }],
+    ["RockSack", /./, { semi: false }],
+    ["LiftPoint", /Wheel/, { semi: false }],
+    ["BoomMachine", /Pipe/, { semi: false }],
+    ["BellHammer", /./, { semi: false }],
+  ],
+  AE: [
+    ["Mine", /Flash/, { rgb: RAW, semi: true, blend: 0 }],
+    ["UXB", /^Bomb/, { rgb: RAW, semi: true, blend: 1 }],
+    ["BirdPortal", /Dove/, { semi: false }],
+    ["RockSack", /./, { semi: false }],
+    ["LiftPoint", /Wheel/, { semi: false }],
+    ["BoomMachine", /Pipe/, { semi: false }],
+  ],
+};
+
 // the pictures of a type its rule draws of the first object it draws any of, under every level's name
 function everywhere(g, type, pictures) {
   for (const lvl of data[g].levels)
@@ -72,4 +99,13 @@ test("colours: an object lit by its level is drawn in the colour its constructor
     for (const [type, pictures, named, other] of BY_LEVEL[g])
       for (const { as, r } of everywhere(g, type, pictures))
         assert.deepEqual(r.rgb, named[as] ?? other, `${g} ${type} ${r.anim} in ${as}`);
+});
+
+test("colours: a picture its object's code lays another way than most, as a raw texture in the colours it is stored in or solid, is drawn so", () => {
+  for (const g of GAMES)
+    for (const [type, pictures, how] of LAID[g])
+      for (const { as, r } of everywhere(g, type, pictures)) {
+        const laid = Object.fromEntries(Object.keys(how).map((k) => [k, r[k]]));
+        assert.deepEqual(laid, how, `${g} ${type} ${r.anim} in ${as}`);
+      }
 });

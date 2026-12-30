@@ -4,6 +4,13 @@
    "date": "2026-12-30",
    "tag": "fixed",
    "tiny": true,
+   "title": "Flint lock gourds as bright as in the game",
+   "detail": "With \"Objects as themselves\" on, the gourds of Oddysee's flint locks were a fifth too dark. The game dims a flint lock's hammers and leaves its gourd as it is painted, and so does the map now."
+  },
+  {
+   "date": "2026-12-30",
+   "tag": "fixed",
+   "tiny": true,
    "title": "A lift's wheels match their lift",
    "detail": "With \"Objects as themselves\" on, the wheel under each of Oddysee's lifts and the one its ropes run over were brighter than the platform. The game lights all three alike, and so does the map now."
   },
