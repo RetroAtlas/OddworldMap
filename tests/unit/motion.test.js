@@ -317,7 +317,10 @@ test("cycle: the chime lock's ball bobs about its point by minus the engine's si
 
 test("cycle: the portal doves circle at four angle steps a tick, by the engine's cosine across and minus its sine down, cut down at half scale, an Abe portal's ring breathing its width", () => {
   const dove = (more) =>
-    cycled("Dove_Flying", { kind: "orbit", cx: 100, cy: 200, rx: 30, ry: 35, phase: 0, ...more });
+    cycled("Dove_Flying", {
+      ...{ kind: "orbit", cx: 100, cy: 200, rx: 30, ry: 35, phase: 0, turn: 4 },
+      ...more,
+    });
   const at = (r, t) => [resolveRecord(r, cycleSet, t).x, resolveRecord(r, cycleSet, t).y];
   const r = dove();
   assert.deepEqual(at(r, 1), [100 + 978135 / 32768, 200 - 228375 / 65536]);

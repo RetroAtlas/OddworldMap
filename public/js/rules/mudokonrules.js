@@ -212,6 +212,7 @@ both("BirdPortal", (c) => {
           cx: px,
           cy: py + 30 * s + c.yOff,
           phase: 42 * i,
+          turn: 4,
           rx: 30 * s,
           ry: 35 * s,
           abe,

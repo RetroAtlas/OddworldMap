@@ -1,6 +1,6 @@
 # 97. Draw what the sheets carry ahead of their brains
 
-**Status:** open — the falling items on the always-on switch shipped 2026-10-13, the wells' leaves 2026-11-20, Oddysee's Zzz spawners 2026-12-12 · **Effort:** medium in all, a small rule or brain each (the shadows also need a subtractive blend in the painter) · **Where:** viewer, `furniturerules.js` for the lever, the slap lock and the wheel, `hazardrules.js` for the detectors and the claw, `creaturerules.js` for the web line, the honey and the Scrab's fall, `mudokonrules.js` for the Mudokons, and the brain modules;
+**Status:** open — the falling items on the always-on switch shipped 2026-10-13, the wells' leaves 2026-11-20, Oddysee's Zzz spawners 2026-12-12, Oddysee's claws 2026-12-30 · **Effort:** medium in all, a small rule or brain each (the shadows also need a subtractive blend in the painter) · **Where:** viewer, `furniturerules.js` for the lever, the slap lock and the wheel, `hazardrules.js` for the detectors and the claw, `creaturerules.js` for the web line, the honey and the Scrab's fall, `mudokonrules.js` for the Mudokons, and the brain modules;
 no disc
 
 **Filed:** 2026-10-09, from an audit of every animation the map could draw at a fresh start without a player that the sheets did not ship, made so that one rebuild could carry them all (*Ship the next brains' sprites in one rebuild, ahead of the brains*).
@@ -210,6 +210,21 @@ One of Rupture Farms Return's stands above its screen's window, so that screen h
 its render places a Z at its point less the camera's offset, which is the cell's corner and 440 across and 240 down, plus the screen's origin of 184 and 120, so this one's is drawn 33 lines above the screen's top and rises from there (R9.OVL 0x800b4e48, EXE 0x8003c7b8 and 0x800199ec, read on the disc).
 
 `tests/unit/sprites.test.js` holds every placed spawner of both games to its corner, switch, delay, layer and scale.
+
+**Oddysee's claws and the flares they carry** (the rules in `hazardrules.js`, `sway` in `motion.js`).
+All 26 claws sway about their record's corner, two units across and eight down, half that in the background, the angle two of 256 on a tick, with both their parts at one place.
+A claw whose screen has motion detectors holds its upper part still, and each one's flare hangs on it, a unit left and eleven up, on every tick: the three of E2, with eight detectors.
+With two claws on a screen, which none has, the last built holds the flares, each claw setting every one of them on its own update.
+
+The update is the disc's (E2.OVL 0x800a6390), run in `tools/oddmap/r3000.py` over the whole sway at both scales, and every place it gives is the map's to the whole unit.
+What the update asks of Abe is left out: a claw creeps after him half a unit a tick within its record's width, so each stands where it is built, at the left end of that.
+
+`tests/unit/claw.test.js` holds the sway, the flares and the claw that takes them over made-up screens.
+
+Where the sketch was wrong:
+
+- The bob is eight units on minus the sine and two across on the cosine, which is what the routines the decomp calls `Math_Cosine` and `Math_Sine` give ([docs/format-gotchas.md](../docs/format-gotchas.md)):
+  a claw is built two units right of its record's corner and level with it, not eight units under it.
 
 ## Not shipped, and why
 

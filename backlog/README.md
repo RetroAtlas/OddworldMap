@@ -97,7 +97,7 @@ Everything else can be built anywhere.
   _Small._
 - [**97.** Draw what the sheets carry ahead of their brains](item-097-draw-the-shipped-ahead-sprites.md) — one rebuild gave the sheets 37 animations no code draws yet, `SHIPPED_AHEAD` naming them per game;
   a rule or brain each takes its names off the list, from the angry worker's lever and the fleech's hoist climb to the slap locks' shake and the drop shadow;
-  the falling items on the always-on switch fall, smash and start over, the wells let their leaves go and Oddysee's Zzz spawners breathe.
+  the falling items on the always-on switch fall, smash and start over, the wells let their leaves go, Oddysee's Zzz spawners breathe and its claws sway with the flares they carry.
   _Medium in all, a small one each._
 - [**109.** Sound effects on the live map](item-109-sound-effects.md):
   the live map is heard as the game is from the screen nearest the view's middle, quieter as the view zooms out, behind a setting that is off until asked for;

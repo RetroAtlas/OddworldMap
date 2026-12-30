@@ -358,8 +358,8 @@ export function poseAt(r, set, tick, patrolAt = tick) {
     } else if (cy.kind === "chime") {
       x = cy.x - (5 * sine16(4 * tick)) / 65536;
       y = cy.y - (3 * sine16(3 * tick)) / 65536;
-    } else if (cy.kind === "orbit") {
-      const a = cy.phase + 4 * tick;
+    } else if (cy.kind === "orbit" || cy.kind === "sway") {
+      const a = cy.phase + cy.turn * tick;
       let rx = cy.rx;
       if (cy.abe) {
         // the width walks between 30 and 0 one unit a tick, turning at each end

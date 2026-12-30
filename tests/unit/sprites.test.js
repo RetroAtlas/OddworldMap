@@ -100,7 +100,6 @@ const SHIPPED_AHEAD = {
     "Mudokon_WalkBegin",
     "ObjectShadow", // a creature's drop shadow
     "Scrab_AO_ToFall", // a scrab walking off its line's end
-    "Security_Claw_Upper_NoRotation", // a claw carrying motion detectors
     "Slig_Running", // the F1 P2 slig running off its screen
     "Slig_StandToRun",
   ]),

@@ -1,6 +1,6 @@
 import { raycastDiag, raycastDown } from "../engine/collide.js";
 import { onBackgroundPlane } from "../model/fields.js";
-import { filedAt } from "../model/model.js";
+import { filedAt, filedCell } from "../model/model.js";
 import {
   FLOOR,
   TRACK,
@@ -291,6 +291,19 @@ rule("AE", "Drill", (c) => {
   ];
 });
 
+// the last object of a type that this one's camera builds
+const lastBeside = (c, name) => {
+  const cell = (o) => filedCell(o, c.path, c.geo, c.game);
+  return c.path.tlvs.findLast((o) => o.name === name && cell(o) === cell(c.t));
+};
+
+// the sway of Oddysee's security claw about its corner, for what hangs so far from it
+const swaying = (c, claw, dx, dy) => {
+  const s = onBackgroundPlane(c.game, claw) ? 0.5 : 1;
+  const phase = -2; // its first update leaves it where it is built
+  return { kind: "sway", cx: claw.x1 + dx, cy: claw.y1 + dy, rx: 2 * s, ry: 8 * s, phase, turn: 2 };
+};
+
 // the detector's flare where the device sits and the laser sweeping the rect
 both("MotionDetector", (c) => {
   const { t, f } = c;
@@ -303,6 +316,8 @@ both("MotionDetector", (c) => {
       const abe = c.abeStart || [0, 0];
       [fx, fy] = f.device_x ? [f.device_x - abe[0], f.device_y - abe[1]] : [t.x1, t.y1];
     } else [fx, fy] = [f.device_x, f.device_y];
+    // every claw takes the flares of its screen, and the last it builds keeps them
+    const claw = ae ? null : lastBeside(c, "SecurityClaw");
     out.push(
       draw(c, "MotionDetector_Flare", fx, fy, {
         yOff: 0,
@@ -310,6 +325,7 @@ both("MotionDetector", (c) => {
         layer: 36,
         rgb: [64, 0, 0],
         blend: 1,
+        cycle: claw ? swaying(c, claw, -1, -11) : null,
         apart: true, // the device stays where it is while its laser sweeps
       }),
     );
@@ -347,16 +363,22 @@ rule("AO", "SecurityOrb", (c) => [
 ]);
 rule("AO", "SecurityClaw", (c) => {
   const { t } = c;
-  const s = c.half ? 0.5 : 1;
   const yards = AO_STOCKYARDS.has(c.lvl.short);
+  // it holds still where it has flares to carry
+  const upper = lastBeside(c, "MotionDetector")
+    ? "Security_Claw_Upper_NoRotation"
+    : "Security_Claw_Upper_Rotating";
+  const cycle = swaying(c, t, 0, c.yOff);
   return [
     draw(c, "Security_Claw_Lower_Idle", t.x1, t.y1, {
       layer: c.half ? 9 : 28,
       rgb: yards ? [80, 55, 55] : [127, 127, 127],
+      cycle,
     }),
-    draw(c, "Security_Claw_Upper_Rotating", t.x1, t.y1 + 8 * s, {
+    draw(c, upper, t.x1, t.y1, {
       layer: 27,
       rgb: yards ? [105, 55, 55] : [127, 127, 127],
+      cycle,
       lives: true,
     }),
   ];

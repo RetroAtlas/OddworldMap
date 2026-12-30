@@ -201,7 +201,7 @@ test("sounds: a motion detector at half scale asks as one in front does, Exoddus
 
 test("sounds: a motion detector whose disable switch is the always-on id shows no laser and asks for nothing, as both discs' updates hide it and return, its flare standing", () => {
   for (const [g, short, id, place] of [
-    ["AO", "E2", 4, 3],
+    ["AO", "E1", 6, 71],
     ["AE", "MI", 5, 78],
   ]) {
     const { data, set } = shipped[g];

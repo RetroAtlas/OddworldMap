@@ -4,6 +4,13 @@
    "date": "2026-12-30",
    "tag": "fixed",
    "tiny": true,
+   "title": "Oddysee's security claws sway",
+   "detail": "With \"Objects as themselves\" on, the security claws of Rupture Farms and the Stock Yards now sway as they do in the game, both halves together, where the upper half used to sit too low. The lights of the motion detectors around one hang from it instead of floating beside it."
+  },
+  {
+   "date": "2026-12-30",
+   "tag": "fixed",
+   "tiny": true,
    "title": "The pointer picks the sprite on top",
    "detail": "Where two objects of one size overlap, like Mudokons scrubbing side by side, pointing at them named and picked the one behind. It is now the one in front."
   },
