@@ -95,7 +95,7 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
 ## Objects as themselves: the sprites
 
 - The "Objects as themselves" Display toggle (`show.objects`, on by default, key `o`) draws each placed object the game has a sprite for as that sprite instead of its marker, animating on the engine's clock while the "Animate the objects" setting (`animate`, on by default) allows:
-  the sprites are a Display matter, what is drawn now, and their animation a Settings one, how the app behaves across visits.
+  the sprites are a Display matter, what is drawn now, and their animation a Settings one.
   - Position is the constructor's own arithmetic, not the marker's:
     most standing objects take the rect's midpoint or corner, snap x to the engine's grid (`snapX`, 25 units at full scale and 13 at half, each game from its own origin) and raycast down to the floor (`raycastDown`, the nearest line of the asked types, foreground or background by scale), so a sprite stands on the collision line the game stands it on and not on its rectangle's bottom edge.
   - A lift is the factory's to build, not each start point's:
@@ -219,8 +219,9 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
       the fall at a line's end;
       the Scrab's walk-to-run transitions, which only a chase asks for, and its death in a DeathDrop its walk enters, a yell and a death its update makes of one at its point;
       and the Elum, which exists only once Abe has reached its start.
-  - Oddysee's light effects (the glows and the door and hub lights) pulse on one shared timer, each drawn in the colour the timer's level gives it (`lightLevel`), all three channels alike, but for the flint glow, the one switchable light, which pulses in red alone until its switch is thrown and in green after, its other channels held at the rest.
-    The levels are the update's own (R1.OVL 0x800a65a0), run on the disc over a window of every length; the lights' size field is not read.
+  - Oddysee's light effects (the glows and the door and hub lights) pulse on one shared timer, whose level is the colour each is drawn in, all three channels alike, but for the flint glow, the one switchable light, which pulses in red alone until its switch is thrown and in green after.
+    A glow is as wide and as high as its `size` about its record's corner, and a door's light or a hub's as large as its art from that corner, a door's six units on, the art's own offset read for none.
+    That is their update and their render (R1.OVL 0x800a65a0 and 0x800a68d4), run on the disc over a window of every length and over sizes to 511.
   - A brain may give off effects, read back by `resolveEffects` and painted with the records on layers of their own, clipped to the camera an effect names or else the one its point falls in.
     The sit-chanting Mudokon lets its first chant orb go as it is built, its constructor ending on a call of its update (L1.OVL 0x800ae754, read on the disc).
     A Fleech's tongue is read on the disc, the render at SV.OVL 0x800ab5b0 and each frame's point off `FLEECH.BAN`, but for when a frame's point is taken, which is the decomp's.
@@ -242,7 +243,7 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
   - The map is heard from one screen, the listener, the screen nearest the middle of the view with the screens judged as lying edge to edge, and only while that screen shows in the view ([viewer-sound.md](viewer-sound.md)).
     The cost is taken with the gaps shown.
     The slack is canvas there, a middle over it elects the screen the packing would fold it onto, and that screen need not be the one in view:
-    in Oddysee, whose slack is wider than its screens, the elected screen is out of a view that shows another on 25.0% of the views of a 1030 by 720 canvas at zoom 1 and 41.6% at zoom 2, and on 29.5% of a 390 by 664 one at zoom 1, where packed, and in Exoddus either way, it is under 2% at every size and zoom measured (over every path of both games, on a lattice of view middles).
+    in Oddysee, whose slack is wider than its screens, the elected screen is out of a view that shows another on a quarter of a desktop canvas's views at zoom 1 and two fifths at zoom 2, where packed, and in Exoddus either way, it is under 2% ([item 109](../backlog/item-109-sound-effects.md) has the counts).
     Such a view hears nothing.
   - The LCD screens (`LCDScreen`, `LCD`) scroll their messages in the game's own font, by the `lcd` brain in [js/engine/lcd.js](../public/js/engine/lcd.js), a port of the screen's update and render as the PS1 overlays run them rather than as the decomp has them, the decomp's numbers being the PC build's ([docs/format-gotchas.md](format-gotchas.md) has the facts and where they were read).
     A board whose fixed message and whole random range are blank returns no record and runs dark, present unseen like an open door.

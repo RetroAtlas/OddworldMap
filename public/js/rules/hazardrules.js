@@ -447,9 +447,11 @@ rule("AO", "LightEffect", (c) => {
   // the flint glow is the switchable light, red until its switch is thrown
   return [
     draw(c, anim, t.x1 + (flip ? -xoff : xoff), t.y1, {
+      yOff: 0,
       scale: 1,
       layer: 17,
       flip,
+      size: f.type < 4 ? f.size : 0,
       blend: 3,
       cycle: { kind: "pulse", red: f.type === 3 },
     }),

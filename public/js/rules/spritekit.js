@@ -217,6 +217,7 @@ export function draw(c, anim, x, y, o = {}) {
     frozen: !!o.frozen,
     copy: !!o.copy,
     cycle: o.cycle ?? null,
+    size: o.size ?? null,
     tile: o.tile ?? null,
     camAt: o.camAt ?? null,
     apart: !!o.apart,

@@ -104,6 +104,15 @@ test("frameRect: a copy truncates its offset and size apart, and a bare sprite i
   assert.deepEqual(frameRect(f, { scale: 0.35, bare: true }, false), { x: 0, y: 0, w: 9, h: 7 });
 });
 
+test("frameRect: a picture given a size is that wide and high about its point whatever its frame, or as large as its frame from it", () => {
+  const f = frame(19, 15, -9, -14);
+  assert.deepEqual(frameRect(f, { ...FULL, size: 12 }, false), { x: -6, y: -6, w: 11, h: 11 });
+  assert.deepEqual(frameRect(f, { ...FULL, size: 7 }, false), { x: -3, y: -3, w: 6, h: 6 });
+  assert.deepEqual(frameRect(f, { ...FULL, size: 7 }, true), { x: -10, y: -3, w: 6, h: 6 });
+  assert.deepEqual(frameRect(f, { ...FULL, size: 0 }, false), { x: 0, y: 0, w: 18, h: 14 });
+  assert.deepEqual(frameRect(f, { ...FULL, size: 0 }, true), { x: -19, y: 0, w: 18, h: 14 });
+});
+
 test("texelsOf: all but a frame's last column and row, or the first of a mirrored one, and all of a bare sprite's", () => {
   const f = frame(9, 7, -7, -9),
     upended = { ...HALF, flipY: true };

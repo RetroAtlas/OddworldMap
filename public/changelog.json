@@ -4,6 +4,13 @@
    "date": "2026-12-30",
    "tag": "fixed",
    "tiny": true,
+   "title": "Oddysee's lights stand where they should",
+   "detail": "With \"Objects as themselves\" on, the lights over the doors of Rupture Farms Return sat in the middle of their lamps, and every glow took the size of its picture: the gold ones too wide, the red one that turns green with its switch too small. The door lights now stand at the ends of their lamps, and each glow has the size the level gives it, as on the PlayStation."
+  },
+  {
+   "date": "2026-12-30",
+   "tag": "fixed",
+   "tiny": true,
    "title": "Oddysee's lights no longer dim too far",
    "detail": "With \"Objects as themselves\" on, the glows and the door and hub lights of Oddysee dimmed too far between two swells, their bright middles to little more than half of what the game shows. They now brighten and dim as on the PlayStation."
   },
