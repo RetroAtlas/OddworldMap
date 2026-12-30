@@ -41,7 +41,7 @@ both("Slig", (c) => {
   const asleep = f.start_state === 2;
   const yards = !ae && AO_STOCKYARDS.has(c.lvl.short);
   const anim = (asleep ? "Slig_Sleeping" : "Slig_Idle") + (yards ? "@StockYardsSlig" : "");
-  const rgb = ae ? [102, 127, 118] : yards ? [127, 127, 127] : [105, 105, 105];
+  const rgb = yards ? [127, 127, 127] : [102, 127, 118];
   let cycle = asleep ? brain(c, "sligSleep", false, { off: [x - spawnX, c.yOff] }) : null;
   if (f.start_state === 1) {
     const { left, right } = sligBounds(t, c.path, c.geo, c.game);

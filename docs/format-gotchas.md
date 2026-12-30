@@ -171,6 +171,10 @@ the camera grid and its 368×240 window, cams and FG1, sprite animations and the
     The atlas keeps it as a third alpha state, 254, and the viewer decides per object.
     The polygon's mode says how such a texel is blended: half of it over half of what stands behind, the whole of it added, the whole of it taken away, or a quarter of it added.
     A texel without the bit covers what stands behind it whatever the mode, as the four in the middle of Oddysee's flint glow do.
+  - An object that takes its colour from a table of tints takes its level's row, or the table's last where no row names the level.
+    The decomp misleads about three of Oddysee's:
+    where no row names the level its PC build leaves a Slig and a timed mine the colour every object starts with, and the disc's routine (EXE `0x80021378`) takes the last row;
+    and the disc's table for a moving bomb has a row for the Scrabanian Temple that the PC's lacks.
 - The LCD screens' font is `LCDFONT.FNT`, one `Font` chunk per level archive:
   a header `{s16 width, height, depth, colours}`, a 16-entry CLUT and the 4bpp texels, low nibble first, 112×109 and identical across a game's levels, the two games' differing in one glyph:
   Exoddus drew a colon where Oddysee had a stray mark, and Oddysee's table points its colon at a blank cell, so an Oddysee colon draws nothing.

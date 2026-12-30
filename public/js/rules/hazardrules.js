@@ -101,6 +101,7 @@ rule("AO", "TimedMine", (c) => {
     y = t.y1 + 24;
   const s = c.half ? 0.5 : 1;
   const layer = c.half ? 16 : 35;
+  const rgb = AO_YARDS_TINT(c, [60, 60, 60], [127, 127, 127]);
   return [
     draw(c, "Bomb_RedGreenTick", x, y - trunc(s * 14), {
       layer,
@@ -108,12 +109,12 @@ rule("AO", "TimedMine", (c) => {
       blend: 1,
       yOff: 0,
     }),
-    draw(c, "TimedMine_Idle", x, y, { layer, rgb: [105, 105, 105], lives: true }),
+    draw(c, "TimedMine_Idle", x, y, { layer, rgb, lives: true }),
   ];
 });
 
 const AE_BOMB_TINT = { BA: [97, 97, 97] };
-const AO_BOMB_TINT = { E1: [30, 30, 55], E2: [30, 30, 55] };
+const AO_BOMB_TINT = { D2: [100, 100, 100], E1: [30, 30, 55], E2: [30, 30, 55] };
 both("MovingBomb", (c) => {
   const { t, f } = c;
   const hit = raycastDiag(c.lines, t.x1, t.y1, t.x1 + 24, t.y1 + 24, TRACK);

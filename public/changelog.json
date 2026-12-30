@@ -4,6 +4,13 @@
    "date": "2026-12-30",
    "tag": "fixed",
    "tiny": true,
+   "title": "Oddysee's Sligs in their own colours",
+   "detail": "With \"Objects as themselves\" on, Oddysee's Sligs were too dark and too brown everywhere but in the Stock Yards, its timed mines were too dark, and the moving bombs of the Scrabanian Temple too bright. The map had those colours from the PC version, and it has the PlayStation's now."
+  },
+  {
+   "date": "2026-12-30",
+   "tag": "fixed",
+   "tiny": true,
    "title": "Sparks fly from the strike",
    "detail": "With \"Objects as themselves\" on, the sparks a chisel or a drill throws came a moment after the strike, and most were gone before they had flown anywhere. In the game they are there the moment it lands and all of them fly outward before they thin out, and so they do on the map now."
   },
