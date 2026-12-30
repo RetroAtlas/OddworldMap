@@ -228,7 +228,7 @@ rule("AE", "ParamiteWebLine", (c) => {
       scale: s,
       layer: c.half ? 5 : 24,
       rgb: c.half ? [50, 50, 200] : [10, 10, 10],
-      semi: false,
+      copy: true,
       tile: { top, bottom, step: c.half ? 7 : 15 },
     }),
   ];

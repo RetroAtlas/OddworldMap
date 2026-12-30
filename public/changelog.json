@@ -4,6 +4,13 @@
    "date": "2026-12-30",
    "tag": "fixed",
    "tiny": true,
+   "title": "Ropes and webs hang as in the game",
+   "detail": "With \"Objects as themselves\" on, the ropes of lifts and pull rings and the webs Paramites climb down were drawn solid. Most ropes also hung a little out of place, and those in Exoddus' background were too thick. They now hang as on the PlayStation, with the scenery showing through."
+  },
+  {
+   "date": "2026-12-30",
+   "tag": "fixed",
+   "tiny": true,
    "title": "Motion detectors' red lights on their devices",
    "detail": "With \"Objects as themselves\" on, the red light on the device behind Oddysee's motion detectors was drawn on its side and 11 pixels too far right. It now sits on the device, the right way up, as on the PlayStation."
   },

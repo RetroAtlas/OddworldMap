@@ -68,6 +68,40 @@ export function texelsOf(frame, r, flip) {
   return { x: flip ? 1 : 0, y: r.flipY ? 1 : 0, w: w - 1, h: h - 1 };
 }
 
+// a frame drawn whole at a height, with its rect about the point there and the texels it shows
+export const wholeFrame = (frame, r, flip, y) => ({
+  y,
+  rect: frameRect(frame, r, flip),
+  cut: texelsOf(frame, r, flip),
+});
+
+// the segments of a tiled record a camera's window shows, in the order they are painted, each as a
+// frame drawn whole is. They hang upward from a foot, each under the one below it, the foot first
+// brought back by whole segments where it lies past the span's bottom or the window's, and one the
+// span ends within is cut a texel for a row whatever its scale
+export function segmentsOn(frame, r, y, cam, layout) {
+  const { step } = r.tile;
+  const { rect, cut } = wholeFrame(frame, r, false, y);
+  const top = Math.max(r.tile.top - cam.wy, 0),
+    bottom = Math.min(r.tile.bottom - cam.wy, layout.visH);
+  const past = Math.trunc(y) - r.tile.bottom;
+  let foot = Math.trunc(y) - cam.wy - (past > 0 ? past - (past % step) : 0);
+  if (foot > layout.visH) foot = layout.visH + (foot % step);
+  const segments = [];
+  for (; foot > top; foot -= step) {
+    const above = Math.max(top - (foot + rect.y), 0),
+      below = Math.max(foot + rect.y + rect.h - bottom, 0);
+    const h = rect.h - above - below;
+    if (h <= 0) continue;
+    segments.unshift({
+      y: cam.wy + foot,
+      rect: { ...rect, y: rect.y + above, h },
+      cut: { ...cut, y: cut.y + above, h: cut.h - above - below },
+    });
+  }
+  return segments;
+}
+
 // the part of a box a camera's window shows, or null where it shows none
 export function clipBox(b, cam, layout) {
   const x1 = Math.max(b.x, cam.dx),

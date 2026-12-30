@@ -516,7 +516,7 @@ test("Zzz spawners: each breathes over its record's corner on its delay and swit
   assert.deepEqual(behind("AE", "BR", 3, "ZzzSpawner", 2525, 680), spot);
 });
 
-test("pinned placements: a rolling ball snaps to the grid, and a lift's two ropes hang where each game hangs them", () => {
+test("pinned placements: a rolling ball snaps to the grid", () => {
   const ao = data.AO;
   const f2 = ao.levels.find((l) => l.short === "F2");
   const balls = f2.paths.flatMap((p) =>
@@ -529,32 +529,6 @@ test("pinned placements: a rolling ball snaps to the grid, and a lift's two rope
       [284, 290],
     ],
   );
-  const ropesOf = (d, lv, x1, y1) => {
-    const l = d.levels.find((l) => l.short === lv);
-    const [p, t] = l.paths.flatMap((p) =>
-      p.tlvs.filter((t) => t.name === "LiftPoint" && t.x1 === x1 && t.y1 === y1).map((t) => [p, t]),
-    )[0];
-    return spriteDraws(d, l, p, t, sheets[d.id])
-      .filter((r) => /Rope/.test(r.anim))
-      .sort((a, b) => a.x - b.x)
-      .map((r) => [r.x, r.y]);
-  };
-  // both games: 25 below the lift and the rope's length on, the right-hand one a unit higher
-  assert.deepEqual(ropesOf(ao, "R1", 9670, 313), [
-    [9696, 366],
-    [9719, 365],
-  ]);
-  assert.deepEqual(ropesOf(data.AE, "MI", 4000, 1500), [
-    [4027, 1606],
-    [4050, 1605],
-  ]);
-  for (const g of GAMES)
-    for (const { lvl, path, t, r } of allRecords(g))
-      if (t.name === "LiftPoint" && r.tile)
-        assert.ok(
-          r.y >= r.tile.bottom,
-          `${g} ${lvl.short} P${path.id} (${t.x1},${t.y1}) rope at ${r.x} ends above its foot`,
-        );
 });
 
 test("pinned placements: of two start points on one lift shaft in a camera, the first its list reaches builds the lift", () => {

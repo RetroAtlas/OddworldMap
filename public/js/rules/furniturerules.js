@@ -247,16 +247,17 @@ rule("AO", "FootSwitch", (c) => [
   draw(c, "Foot_Switch_Temple", c.t.x1 + 12, c.t.y1, { layer: 25 }),
 ]);
 
-// a rope is one frame tiled upward from its bottom to its top, every segment
-// clipped to that span (Rope)
-const rope = (c, anim, x, y, top, bottom, s, o = {}) =>
+// a rope: one frame hung upward from its foot to its top, each segment a copy of the rope's own
+// picture and so see-through as that one is
+const ropeStep = (s) => (s === 1 ? 15 : 7);
+const rope = (c, anim, x, y, top, bottom, s) =>
   draw(c, anim, x, y, {
-    scale: c.game === "AE" && s === 0.5 ? 0.7 : s,
+    scale: s,
     layer: s === 1 ? 24 : 5,
-    semi: false,
-    tile: { top, bottom, step: s === 1 ? 15 : 7 },
+    rgb: c.game === "AO" ? [128, 128, 128] : [127, 127, 127],
+    copy: true,
+    tile: { top, bottom, step: ropeStep(s) },
     yOff: 0,
-    ...o,
   });
 
 const aeRope = (c) => (AE_VAULTS.has(c.lvl.short) ? "AE_Rope@NECROPE" : "AE_Rope");
@@ -280,11 +281,11 @@ rule("AO", "PullRingRope", (c) => {
   const s = c.half ? 0.5 : 1;
   const len = f.rope_length || 0;
   const farms = AO_PULLRING_FARMS.has(c.lvl.short);
-  const nudge = farms ? -2 : c.lvl.short === "D1" ? 2 : 0;
   const x = t.x1 + 12;
   const y = len + t.y1 + 24;
+  const bottom = y + c.yOff;
   return [
-    rope(c, aoRope(c), x + nudge + 1, y + c.yOff, y - len, y + c.yOff, s, { rgb: [128, 128, 128] }),
+    rope(c, aoRope(c), farms ? x - 2 : x, bottom - 16, y - len, bottom, s),
     draw(c, farms ? "Pullring_Farms_Idle" : "Pullring_Desert_Idle", x, y),
   ];
 });
@@ -317,7 +318,6 @@ const AO_LIFT = {
   D7: "Desert2",
 };
 const AO_LIFT_WHEEL = { Desert2: "Desert" };
-const AO_ROPE_NUDGE = { D1: [2, 1], D2: [2, 1], D7: [2, 1] };
 function liftPoint(c) {
   const { t } = c;
   if (!liftBuilt(t, c.path, c.geo, c.game)) return [];
@@ -373,7 +373,7 @@ function liftPoint(c) {
   let top = 0;
   const topWheel = [];
   if (pulley) {
-    top = pulley.y1 - 19 * s;
+    top = trunc(pulley.y1 - 19 * s);
     const px = trunc((-10 * s + 13 * s) / 2 + Math.floor(x));
     topWheel.push(
       draw(c, `LiftTopWheel_${wheelTheme}`, px, pulley.y1, {
@@ -390,35 +390,14 @@ function liftPoint(c) {
     : c.lvl.short === "NE"
       ? [...topWheel, plat, wheel]
       : [wheel, ...topWheel, plat];
-  const [n1, n2] = AO_ROPE_NUDGE[c.lvl.short] || [0, 0];
-  const bottom = Math.floor(t.y1 + 25 * s);
-  const step = s === 1 ? 15 : 7;
-  // the ropes hang as the update rehangs them each tick, the phase a 16.16
-  // remainder read raw
-  const v = Math.trunc(y * 1.5 * s) / 65536;
-  const ropeName = ae ? aeRope(c) : aoRope(c);
-  const ropeRgb = ae ? [127, 127, 127] : [128, 128, 128];
+  // the ropes hang as the update rehangs them each tick, wound by the lift's height, one each way
+  const bottom = trunc(t.y1 + 25 * s);
+  const foot = y + 25 * s + ropeStep(s);
+  const wound = trunc(y * 1.5 * s) % ropeStep(s);
+  const name = ae ? aeRope(c) : aoRope(c);
   lift.push(
-    rope(
-      c,
-      ropeName,
-      Math.floor(x + 13 * s + (ae ? 0 : n2)),
-      trunc(25 * s + y + step - v),
-      top,
-      bottom,
-      s,
-      { rgb: ropeRgb },
-    ),
-    rope(
-      c,
-      ropeName,
-      Math.floor(x - 10 * s + (ae ? 0 : n1)),
-      trunc(v + 25 * s + y + step),
-      top,
-      bottom,
-      s,
-      { rgb: ropeRgb },
-    ),
+    rope(c, name, trunc(x + 13 * s), trunc(foot - wound), top, bottom, s),
+    rope(c, name, trunc(x - 10 * s), trunc(foot + wound), top, bottom, s),
   );
   return lift;
 }

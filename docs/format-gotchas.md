@@ -83,6 +83,10 @@ the camera grid and its 368×240 window, cams and FG1, sprite animations and the
       seen on the frames both games draw in an emulator.
   - **The decomp's Oddysee motion detector turns its flare on its side and moves it 11 to the right, as the PC build does.**
     The PS1's draws it upright at its device: its constructor sets no such flag and its render hands the flare on as it stands (`E2.OVL` `0x800a47c4` and `0x800a50d8`).
+  - **The decomp hangs a lift's ropes all but still, and Oddysee's a unit or two aside, as the PC build does.**
+    It takes what a lift's height winds its ropes by as a 16.16 fraction, under a unit at any height, and moves a lift's and a pull ring's ropes sideways by level.
+    The PS1 winds a lift's by whole units, one up and one down (the update in Oddysee's EXE at `0x80053eb0`), and moves only a pull ring's, two to the left in the Rupture Farms levels (`0x800556c0`);
+    the ropes of both running games hang so.
   - **The decomp's flying Slig pauses and starts upward as the PC build does.**
     Its `PatrolDelay` rolls a pause further only where `patrol_pause_min` exceeds `patrol_pause_max`, and its idle motion asks for the start of an upward flight inside a test for a push downward, so never.
     The PS1 overlay rolls a byte's remainder by the maximum less the minimum where the minimum is the lower (`BA.OVL` 0x800aa52c), and from rest begins a flight up on a push upward as it begins one down (0x800addd8), through the `MoveUpStart` animation.
@@ -181,6 +185,7 @@ the camera grid and its 368×240 window, cams and FG1, sprite animations and the
     and the disc's table for a moving bomb has a row for the Scrabanian Temple that the PC's lacks.
   - An object's own animation is set up to be lit in the object's colour and to blend the texels that carry the bit.
     Any further one it holds, a light or a part, stays a raw texture, drawn in the colours it is stored in, and solid, until the object's code says otherwise (Oddysee's EXE `0x80020644` and `0x8006410c`, Exoddus's `0x80026284` and `0x80019468`).
+    A rope's segment, a web line's and a burst's piece are copies of the picture of the object's own animation, lit and blended as that is (`0x800659a0` and `0x8001ba50`).
 - The LCD screens' font is `LCDFONT.FNT`, one `Font` chunk per level archive:
   a header `{s16 width, height, depth, colours}`, a 16-entry CLUT and the 4bpp texels, low nibble first, 112×109 and identical across a game's levels, the two games' differing in one glyph:
   Exoddus drew a colon where Oddysee had a stray mark, and Oddysee's table points its colon at a blank cell, so an Oddysee colon draws nothing.

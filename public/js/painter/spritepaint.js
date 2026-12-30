@@ -13,12 +13,12 @@ import {
   cameraAt,
   cameraOf,
   clipBox,
-  frameRect,
   joinBoxes,
   pixelAt,
+  segmentsOn,
   standsAt,
-  texelsOf,
   ticksOf,
+  wholeFrame,
 } from "./placement.js";
 import { dimmedImg, img } from "./screens.js";
 import { artOf, frameTiles, paintedSprites } from "./spriteart.js";
@@ -104,19 +104,11 @@ export function paintSprites(f, dim) {
       ctx.beginPath();
       ctx.rect(cam.dx, cam.dy, layout.visW, layout.visH);
       ctx.clip();
-      if (r.tile) {
-        // a rope or web: one frame tiled upward from its bottom, cut to its span
-        ctx.beginPath();
-        ctx.rect(cam.dx, cam.dy + (r.tile.top - cam.wy), layout.visW, r.tile.bottom - r.tile.top);
-        ctx.clip();
-      }
-      if (r.tile) {
-        let yy = shown.y;
-        const { top, bottom, step } = r.tile;
-        if (yy > bottom) yy = bottom + ((yy - bottom) % step);
-        for (; yy >= top - step; yy -= step)
-          noteBox(t, drawFrame(ctx, cam, tiles, frame, r, shown, shown.x, yy), cam, layout);
-      } else noteBox(t, drawFrame(ctx, cam, tiles, frame, r, shown, shown.x, shown.y), cam, layout);
+      const parts = r.tile
+        ? segmentsOn(frame, r, shown.y, cam, layout)
+        : [wholeFrame(frame, r, shown.flip, shown.y)];
+      for (const part of parts)
+        noteBox(t, drawPart(ctx, cam, tiles, part, r, shown, shown.x), cam, layout);
       ctx.restore();
     }
   }
@@ -287,7 +279,8 @@ function paintEffect(ctx, layout, set, e, view) {
     const tiles = frameTiles(set.sheets[frame[0]], frame, e.semi ?? true, e.blend, e.rgb);
     if (tiles) {
       const r = { scale: e.scale, flipY: false, copy: !!e.copy, bare: !!e.bare };
-      box = drawFrame(ctx, cam, tiles, frame, r, { flip: false, bright: 1 }, e.x, e.y);
+      const shown = { flip: false, bright: 1 };
+      box = drawPart(ctx, cam, tiles, wholeFrame(frame, r, false, e.y), r, shown, e.x);
     }
   } else if (e.kind === "text") paintText(ctx, layout, cam, set, e, view);
   else if (e.kind === "strip") paintStrip(ctx, cam, e);
@@ -302,11 +295,9 @@ function paintEffect(ctx, layout, set, e, view) {
   return box && { box, cam };
 }
 
-// one frame at a world anchor, what it adds at the share its pulse has come to, and the rectangle
-// it was drawn in
-function drawFrame(ctx, cam, tiles, frame, r, shown, wx, wy) {
-  const { x, y, w, h } = frameRect(frame, r, shown.flip);
-  const cut = texelsOf(frame, r, shown.flip);
+// one part of a picture at a world anchor, what it adds at the share its pulse has come to, and the
+// rectangle it was drawn in
+function drawPart(ctx, cam, tiles, { y: wy, rect: { x, y, w, h }, cut }, r, shown, wx) {
   const [px, py] = pixelAt(cam, wx, wy);
   ctx.save();
   ctx.translate(px + x, py + y);
