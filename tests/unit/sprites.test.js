@@ -781,16 +781,19 @@ test("pinned placements: an Exoddus lift or trapdoor at the foot of its screen i
   );
 });
 
-// a lift's top wheel is drawn by its pulley's point alone, which can lie a screen below the wheel
+// a lift's top wheel is drawn by its pulley's point alone, which can lie a screen below the wheel,
+// and a Paramite that comes down a web waits over the top of its screen
+const outOfSight = (t, r) =>
+  /^LiftTopWheel_/.test(r.anim) || (t.name === "Paramite" && t.fields.entrance_type === 1);
 test("a record's frame shows on the screen it is drawn on wherever it shows on a screen of its path", () => {
   const astray = [];
   for (const g of GAMES) {
     const G = data[g].geometry;
     for (const { lvl, path, t, r } of allRecords(g)) {
-      if (!r.anim || r.tile || /^LiftTopWheel_/.test(r.anim)) continue;
+      if (!r.anim || r.tile || outOfSight(t, r)) continue;
       const s = resolveRecord(r, sheets[g], 0);
       if (!s) continue;
-      const f = frameRect(s.anim.frames[s.frame], r, s.flip, g === "AE");
+      const f = frameRect(s.anim.frames[s.frame], r, s.flip);
       const x = Math.trunc(s.x) + f.x,
         y = Math.trunc(s.y) + f.y;
       const meets = (wx, wy) => x + f.w > wx && x < wx + G.visW && y + f.h > wy && y < wy + G.visH;

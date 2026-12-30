@@ -11,6 +11,7 @@ import {
   joinBoxes,
   pixelAt,
   standsAt,
+  texelsOf,
   ticksOf,
 } from "../../public/js/painter/placement.js";
 import { state } from "../../public/js/data/state.js";
@@ -24,7 +25,6 @@ import { AE_GEOMETRY, AO_GEOMETRY, pitches } from "./fixtures.js";
 const frame = (w, h, xoff, yoff) => ["Sheet", 0, 0, w, h, xoff, yoff];
 const FULL = { scale: 1 },
   HALF = { scale: 0.5 };
-const [AO, AE] = [false, true];
 
 test("cameraAt: the window of the cell a point falls in, in world and in draw space", () => {
   const [packed, spaced] = pitches(AO_GEOMETRY);
@@ -66,54 +66,52 @@ test("pixelAt: a world point cut to whole units, from its camera's corner", () =
   assert.deepEqual(pixelAt(cam, 1270, 590), [358, 230], "the slack before the window runs back");
 });
 
-test("frameRect: an offset is rounded toward the point and a size is kept", () => {
-  assert.deepEqual(frameRect(frame(18, 39, 24, 1), FULL, false, AE), { x: 24, y: 1, w: 18, h: 39 });
-  assert.deepEqual(frameRect(frame(21, 80, -10, -79), FULL, false, AE), {
-    x: -9,
-    y: -78,
-    w: 21,
-    h: 80,
-  });
+// a rock and a frame that leans to one side of its point, with the corners tools/tests/test_render.py
+// holds the model of the console's render to
+const ROCK = frame(37, 28, -18, -31),
+  LEANS = frame(40, 47, -24, -46);
+const cornersOf = (f, r, flip) => {
+  const { x, y, w, h } = frameRect(f, r, flip);
+  return [x, y, x + w, y + h];
+};
+
+test("frameRect: a frame is laid from its offset and filled a pixel short each way", () => {
+  assert.deepEqual(cornersOf(ROCK, FULL, false), [-17, -30, 19, -3]);
+  assert.deepEqual(frameRect(frame(18, 39, 24, 1), FULL, false), { x: 24, y: 1, w: 17, h: 38 });
 });
 
-test("frameRect: a flip measures back from the point by the offset and the size together", () => {
-  const f = frame(21, 80, -10, -79);
-  assert.deepEqual(frameRect(f, FULL, true, AO), { x: -12, y: -78, w: 21, h: 80 });
-  assert.deepEqual(frameRect(f, { ...FULL, flipY: true }, false, AO), {
-    x: -9,
-    y: -2,
-    w: 21,
-    h: 80,
-  });
+test("frameRect: a scaled frame is its size scaled and stands a unit higher", () => {
+  assert.deepEqual(cornersOf(ROCK, HALF, false), [-8, -16, 9, -3]);
+  assert.deepEqual(cornersOf(LEANS, { scale: 0.3 }, false), [-6, -14, 5, -1]);
+  assert.deepEqual(cornersOf(ROCK, { scale: 1.5 }, false), [-26, -47, 28, -6]);
 });
 
-test("frameRect: at half scale the offset is a unit higher, and Exoddus's size a pixel larger", () => {
-  const f = frame(21, 80, -10, -79);
-  assert.deepEqual(frameRect(f, HALF, false, AO), { x: -4, y: -40, w: 10, h: 40 });
-  assert.deepEqual(frameRect(f, HALF, false, AE), { x: -4, y: -40, w: 11, h: 41 });
-  assert.deepEqual(frameRect(f, HALF, true, AO), { x: -6, y: -40, w: 10, h: 40 });
-  assert.deepEqual(frameRect(f, HALF, true, AE), { x: -7, y: -40, w: 11, h: 41 });
-  // any other scale takes the unit and not the pixel
-  assert.deepEqual(frameRect(frame(10, 20, 10, -20), { scale: 1.5 }, false, AE), {
-    x: 15,
-    y: -30,
-    w: 15,
-    h: 30,
-  });
+// rounded apart, the offset and the size would stand it a pixel further back
+test("frameRect: a mirrored frame is measured back by its offset and size together", () => {
+  assert.deepEqual(cornersOf(ROCK, FULL, true), [-19, -30, 17, -3]);
+  const upended = { ...FULL, flipY: true };
+  assert.deepEqual(cornersOf(ROCK, upended, false), [-17, 2, 19, 29]);
+  assert.deepEqual(cornersOf(ROCK, upended, true), [-19, 2, 17, 29]);
 });
 
-test("frameRect: a copy truncates its offset and size, and a bare sprite reads no offset", () => {
+test("frameRect: a copy truncates its offset and size apart, and a bare sprite is whole", () => {
   const f = frame(9, 7, -7, -9);
   const copy = { scale: 0.35, copy: true };
-  assert.deepEqual(frameRect(f, copy, false, AE), { x: -2, y: -3, w: 3, h: 2 });
-  assert.deepEqual(frameRect(f, copy, true, AE), { x: -1, y: -3, w: 3, h: 2 });
-  assert.deepEqual(frameRect(f, { ...copy, flipY: true }, false, AE), { x: -2, y: 1, w: 3, h: 2 });
-  assert.deepEqual(frameRect(f, { scale: 0.35, bare: true }, false, AE), {
-    x: 0,
-    y: 0,
-    w: 9,
-    h: 7,
-  });
+  assert.deepEqual(frameRect(f, copy, false), { x: -2, y: -3, w: 2, h: 1 });
+  assert.deepEqual(frameRect(f, copy, true), { x: -1, y: -3, w: 2, h: 1 });
+  assert.deepEqual(frameRect(f, { ...copy, flipY: true }, false), { x: -2, y: 1, w: 2, h: 1 });
+  assert.deepEqual(frameRect(f, { ...FULL, copy: true }, false), { x: -7, y: -9, w: 8, h: 6 });
+  assert.deepEqual(frameRect(f, { scale: 0.35, bare: true }, false), { x: 0, y: 0, w: 9, h: 7 });
+});
+
+test("texelsOf: all but a frame's last column and row, or the first of a mirrored one, and all of a bare sprite's", () => {
+  const f = frame(9, 7, -7, -9),
+    upended = { ...HALF, flipY: true };
+  assert.deepEqual(texelsOf(f, HALF, false), { x: 0, y: 0, w: 8, h: 6 });
+  assert.deepEqual(texelsOf(f, HALF, true), { x: 1, y: 0, w: 8, h: 6 });
+  assert.deepEqual(texelsOf(f, upended, false), { x: 0, y: 1, w: 8, h: 6 });
+  assert.deepEqual(texelsOf(f, upended, true), { x: 1, y: 1, w: 8, h: 6 });
+  assert.deepEqual(texelsOf(f, { ...upended, bare: true }, true), { x: 0, y: 0, w: 9, h: 7 });
 });
 
 test("clipBox: the part inside the camera's window, and null where none is", () => {
@@ -138,9 +136,9 @@ test("joinBoxes: the box about two, whichever way round", () => {
 // a record standing in an animation of the given frames, and the pose it hands over
 const record = (frames, o = {}) => ({ scale: 1, pose: { anim: { frames }, x: 100, y: 200 }, ...o });
 const standing = (r, pose) => ({ ...r, pose: { ...r.pose, ...pose } });
-const boxOf = (recs, layout = AE_GEOMETRY, ae = AE) => bodyBox(recs, (r) => r.pose, layout, ae);
-const WIDE = frame(20, 40, 5, -40), // 5..25 by -39..1, of 800 texels
-  SLIM = frame(10, 40, 20, -40), // 20..30 by -39..1, of 400
+const boxOf = (recs, layout = AE_GEOMETRY) => bodyBox(recs, (r) => r.pose, layout);
+const WIDE = frame(21, 41, 5, -40), // fills 5..25 by -39..1, 800 pixels
+  SLIM = frame(11, 41, 20, -40), // 20..30 by -39..1, 400
   BLANK = frame(1, 1, -60, -90);
 const close = (b, want) => {
   for (const k in want) assert.ok(Math.abs(b[k] - want[k]) < 1e-9, `${k}: ${b[k]}`);
@@ -149,23 +147,22 @@ const close = (b, want) => {
 test("bodyBox: one frame's box is the one it is drawn in", () => {
   assert.deepEqual(boxOf([record([WIDE])]), { x: 105, y: 161, w: 20, h: 40 });
   const flipped = standing(record([WIDE]), { flip: true });
-  assert.deepEqual(boxOf([flipped]), { x: 75, y: 161, w: 20, h: 40 });
-  // a half-scale one's, in each game, and in the second screen down at the cell's own pitch
+  assert.deepEqual(boxOf([flipped]), { x: 74, y: 161, w: 20, h: 40 });
+  // a half-scale one's, and in the second screen down at the cell's own pitch
   const half = record([WIDE], { scale: 0.5 });
-  assert.deepEqual(boxOf([half], AE_GEOMETRY, AE), { x: 102, y: 180, w: 11, h: 21 });
-  assert.deepEqual(boxOf([half], AE_GEOMETRY, AO), { x: 102, y: 180, w: 10, h: 20 });
+  assert.deepEqual(boxOf([half]), { x: 102, y: 180, w: 9, h: 19 });
   const [packed, spaced] = pitches(AE_GEOMETRY);
   const below = standing(record([WIDE]), { x: 400.9, y: 400.9 });
   assert.deepEqual(boxOf([below], packed), { x: 398, y: 341, w: 20, h: 40 });
   assert.deepEqual(boxOf([below], spaced), { x: 405, y: 361, w: 20, h: 40 });
 });
 
-test("bodyBox: an animation's frames are averaged by their areas, a blank one all but left out", () => {
+test("bodyBox: an animation's frames are averaged by their areas, a blank one left out", () => {
   // the wide frame weighs twice the slim one
-  close(boxOf([record([WIDE, SLIM])]), { x: 110, y: 161, w: 50 / 3, h: 40 });
-  const b = boxOf([record([WIDE, SLIM, BLANK])]);
-  assert.ok(Math.abs(b.x + b.w / 2 - (110 + 25 / 3)) < 0.1, `${b.x + b.w / 2}`);
-  assert.ok(Math.abs(b.y + b.h / 2 - 181) < 0.1, `${b.y + b.h / 2}`);
+  const mean = { x: 110, y: 161, w: 50 / 3, h: 40 };
+  close(boxOf([record([WIDE, SLIM])]), mean);
+  close(boxOf([record([WIDE, SLIM, BLANK])]), mean);
+  assert.equal(boxOf([record([BLANK])]), null);
 });
 
 test("bodyBox: a frozen record is the frame it stands on, and one its brain tests those it lets show", () => {
@@ -201,7 +198,7 @@ test("bodyBox: each part is clipped to its camera's screen, and a body none of w
   const clipped = { x: 105, y: 211, w: 20, h: 29 };
   assert.deepEqual(boxOf([low]), clipped);
   // a frame 59 to 19 above a point ten down the next screen lies wholly above that screen
-  const above = standing(record([frame(20, 40, 5, -60)]), { y: 270 });
+  const above = standing(record([frame(21, 41, 5, -60)]), { y: 270 });
   assert.equal(boxOf([above]), null);
   assert.deepEqual(boxOf([above, low]), clipped);
   // a creature on patrol keeps the box it would be drawn in
@@ -254,9 +251,7 @@ test("endBox: the box about the sprite an object is drawn as, at the ticks it is
   const carried = frameWith([LASER], { held: { to: DETECTOR } });
   assert.deepEqual(endBox(carried, DETECTOR), { x: 105, y: 161, w: 20, h: 40 });
   const half = frameWith([{ ...LASER, scale: 0.5 }]);
-  assert.deepEqual(endBox(half, DETECTOR), { x: 132, y: 180, w: 11, h: 21 });
-  const oddysee = { ...half, data: { id: "AO" } };
-  assert.deepEqual(endBox(oddysee, DETECTOR), { x: 132, y: 180, w: 10, h: 20 });
+  assert.deepEqual(endBox(half, DETECTOR), { x: 132, y: 180, w: 9, h: 19 });
 });
 
 test("endBox: the marker's box where the sprite is not what is drawn, or none of it shows", () => {
@@ -292,8 +287,7 @@ function ends(g) {
         if (recs.length) found.push({ id, type: t.name, recs });
       }
     }
-  const body = (recs, tick) =>
-    bodyBox(recs, (r) => poseAt(r, set, tick), data.geometry, g === "AE");
+  const body = (recs, tick) => bodyBox(recs, (r) => poseAt(r, set, tick), data.geometry);
   return (read[g] = { geo: data.geometry, set, found, body });
 }
 
@@ -304,14 +298,13 @@ test("bodyBox: the middle of a shipped wire's or arrow's end lies in the frame o
   const counts = {};
   for (const g of ["AO", "AE"]) {
     const { geo, set, found, body } = ends(g);
-    const ae = g === "AE";
     // the boxes the frames on show are painted in, a blank one apart
     const painted = (recs, tick) => {
       const boxes = [];
       for (const r of recs) {
         const shown = r.tile || r.apart ? null : resolveRecord(r, set, tick);
         if (!shown) continue;
-        const rect = frameRect(shown.anim.frames[shown.frame], r, shown.flip, ae);
+        const rect = frameRect(shown.anim.frames[shown.frame], r, shown.flip);
         const cam = cameraOf(r, shown, geo);
         const [px, py] = pixelAt(cam, shown.x, shown.y);
         const b = clipBox({ ...rect, x: px + rect.x, y: py + rect.y }, cam, geo);
@@ -347,7 +340,7 @@ test("bodyBox: the middle of a shipped wire's or arrow's end lies in the frame o
     }
   }
   // the rest are clipped away whole, or let none of their frames show
-  assert.deepEqual(counts, { AO: { boxed: 395, not: 19 }, AE: { boxed: 1669, not: 51 } });
+  assert.deepEqual(counts, { AO: { boxed: 395, not: 19 }, AE: { boxed: 1654, not: 66 } });
 });
 
 // the one record of an object whose parts lie apart that its body is

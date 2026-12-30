@@ -449,7 +449,7 @@ test("a UXB's light is added in full to the bomb under it", async ({ page }) => 
     const [sheet, fx, fy, fw, fh] = anim.frames[frame];
     const cut = new OffscreenCanvas(fw, fh).getContext("2d");
     cut.drawImage(screens.img(set.sheets[sheet]), -fx, -fy);
-    return { art: [...cut.getImageData(0, 0, fw, fh).data], bare, lit };
+    return { art: [...cut.getImageData(0, 0, across, down).data], bare, lit };
   }, BOMB);
   const added = bare.map((v, i) => (i % 4 < 3 && art[i | 3] ? Math.min(255, v + art[i]) : v));
   expect(added).not.toEqual(bare);

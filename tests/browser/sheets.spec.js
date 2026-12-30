@@ -611,7 +611,7 @@ test.describe("below the zoom a creature reads at", () => {
       const drawImage = CanvasRenderingContext2D.prototype.drawImage;
       let tiles = 0;
       CanvasRenderingContext2D.prototype.drawImage = function (source, ...rest) {
-        if (source instanceof HTMLCanvasElement && rest.length === 4) tiles++;
+        if (source instanceof HTMLCanvasElement) tiles++;
         drawImage.call(this, source, ...rest);
       };
       try {

@@ -36,44 +36,36 @@ export const pixelAt = (cam, x, y) => [
   cam.dy + (Math.trunc(y) - cam.wy),
 ];
 
-// the rect a frame fills about its point's pixel, as Animation::vRender places it:
-// the frame's own offset scaled, a half-scale frame's y offset a unit less and
-// Exoddus's a pixel larger, every rounding a truncation of v + 0.499; a copy of
-// another's frame as AnimationUnknown places it, its offset and size scaled and
-// truncated toward zero; a bare sprite has its corner at the point and reads no
-// offset
-export function frameRect(frame, r, flip, ae) {
+// the rect a frame fills about its point's pixel, as the PlayStation lays its quad and fills it
+// short of the right and the bottom edge: the frame's own offset and size scaled, a scaled
+// frame's y offset a unit less, every rounding a truncation of v + 0.499, a mirrored frame
+// measured back from the point by its offset and size together; a copy of another's frame with
+// its offset and size truncated toward zero, each apart; a bare sprite whole, with its corner
+// at the point
+export function frameRect(frame, r, flip) {
   const [, , , w, h, xoff, yoff] = frame;
-  const s = r.scale;
   if (r.bare) return { x: 0, y: 0, w, h };
-  if (r.copy) {
-    const dw = Math.trunc(w * s),
-      dh = Math.trunc(h * s),
-      ox = Math.trunc(xoff * s),
-      oy = Math.trunc(yoff * s);
-    return { x: flip ? -ox - dw : ox, y: r.flipY ? -oy - dh : oy, w: dw, h: dh };
-  }
-  const t = (v) => Math.trunc(v + 0.499);
-  let fw = w,
-    fh = h,
-    ox = xoff,
-    oy = yoff;
-  if (s !== 1) {
-    fw *= s;
-    fh *= s;
-    ox *= s;
-    oy = oy * s - 1;
-    if (ae && s === 0.5) {
-      fw += 1;
-      fh += 1;
-    }
-  }
+  const s = r.scale;
+  const whole = (v) => Math.trunc(r.copy ? v : v + 0.499);
+  const back = (off, size) => (r.copy ? -whole(off) - whole(size) : -whole(off + size));
+  const across = w * s,
+    down = h * s,
+    dx = xoff * s,
+    dy = yoff * s - (r.copy || s === 1 ? 0 : 1);
   return {
-    x: flip ? -t(ox) - t(fw) : t(ox),
-    y: r.flipY ? -t(oy) - t(fh) : t(oy),
-    w: Math.floor(fw - 0.501) + 1,
-    h: Math.floor(fh - 0.501) + 1,
+    x: flip ? back(dx, across) : whole(dx),
+    y: r.flipY ? back(dy, down) : whole(dy),
+    w: whole(across - 1),
+    h: whole(down - 1),
   };
+}
+
+// the texels of a frame that rect shows: all but the last column and row, or the first of a
+// mirrored one
+export function texelsOf(frame, r, flip) {
+  const [, , , w, h] = frame;
+  if (r.bare) return { x: 0, y: 0, w, h };
+  return { x: flip ? 1 : 0, y: r.flipY ? 1 : 0, w: w - 1, h: h - 1 };
 }
 
 // the part of a box a camera's window shows, or null where it shows none
@@ -98,12 +90,12 @@ export function joinBoxes(a, b) {
 }
 
 // the rect frames fill about their point on average, by area: it stands still while an
-// animation plays through them, and a blank frame, a texel wide, has next to no say in it
-function meanRect(frames, r, flip, ae) {
+// animation plays through them, and a blank frame, a texel wide, has no say in it
+function meanRect(frames, r, flip) {
   const mean = { x: 0, y: 0, w: 0, h: 0 };
   let area = 0;
   for (const frame of frames) {
-    const rect = frameRect(frame, r, flip, ae);
+    const rect = frameRect(frame, r, flip);
     const part = rect.w * rect.h;
     area += part;
     for (const k in mean) mean[k] += part * rect[k];
@@ -123,11 +115,11 @@ function framesOf(r, { anim, seen }) {
 // it shows. It stands still while an animation plays and goes where the records go; a tiled
 // record and one standing apart are no part of it, and a creature on patrol between two
 // screens keeps the box it would be drawn in
-export function bodyBox(recs, poseOf, layout, ae) {
+export function bodyBox(recs, poseOf, layout) {
   let body = null;
   for (const r of recs) {
     const pose = r.tile || r.apart ? null : poseOf(r);
-    const rect = pose && meanRect(framesOf(r, pose), r, pose.flip, ae);
+    const rect = pose && meanRect(framesOf(r, pose), r, pose.flip);
     if (!rect) continue;
     const cam = cameraOf(r, pose, layout);
     const [px, py] = pixelAt(cam, pose.x, pose.y);
@@ -145,10 +137,10 @@ export const ticksOf = ({ scene, held }, t) =>
 // the box a wire or an arrow ends in the middle of: the one about the object's sprite where
 // that is what is drawn of it, else its marker's
 export function endBox(f, t) {
-  const { data, layout, scene, art } = f;
+  const { layout, scene, art } = f;
   if (scene && drawnAs(t, scene.sprites, art) === "sprite") {
     const poseOf = (r) => poseAt(r, scene.set, ...ticksOf(f, t));
-    const body = bodyBox(scene.sprites.get(t), poseOf, layout, data.id === "AE");
+    const body = bodyBox(scene.sprites.get(t), poseOf, layout);
     if (body) return body;
   }
   return drawBox(t, layout);

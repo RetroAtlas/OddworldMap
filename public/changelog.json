@@ -4,6 +4,13 @@
    "date": "2026-12-30",
    "tag": "fixed",
    "tiny": true,
+   "title": "Sprites at the size the game draws them",
+   "detail": "With \"Objects as themselves\" on, every sprite was drawn a pixel too wide and a pixel too tall, and those in Exoddus' background two pixels each way. Most of the ones turned to face the other way also stood a pixel too far left. They now have the size and the place the PlayStation gives them."
+  },
+  {
+   "date": "2026-12-30",
+   "tag": "fixed",
+   "tiny": true,
    "title": "Mine cars on solid treads",
    "detail": "With \"Objects as themselves\" on, the scenery showed through the treads of Exoddus' mine cars. The game draws them solid, and so does the map now."
   },

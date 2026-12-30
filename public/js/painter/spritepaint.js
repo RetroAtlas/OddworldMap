@@ -17,6 +17,7 @@ import {
   joinBoxes,
   pixelAt,
   standsAt,
+  texelsOf,
   ticksOf,
 } from "./placement.js";
 import { dimmedImg, img } from "./screens.js";
@@ -55,7 +56,7 @@ export function keptBoxes() {
 // where the game clips too, so a frame reaching past it never paints over a
 // neighbouring screen
 export function paintSprites(f, dim) {
-  const { ctx, data, layout, path } = f;
+  const { ctx, layout, path } = f;
   const { sprites, set, tick, patrolAt, live } = f.scene;
   movedBy.clear();
   spriteBoxes.clear();
@@ -71,11 +72,10 @@ export function paintSprites(f, dim) {
     .flatMap((c) => (c.masks ?? []).map(([layer, src]) => [layer, src, c]))
     .sort((a, b) => a[0] - b[0]);
   let m = 0;
-  const ae = data.id === "AE";
   for (const { picture: r, t, effect, body } of drawList(f)) {
     for (; m < masks.length && masks[m][0] <= r.layer; m++) paintMask(f, masks[m], dim);
     if (effect) {
-      const drawn = paintEffect(ctx, layout, set, r, ae, f.view);
+      const drawn = paintEffect(ctx, layout, set, r, f.view);
       if (drawn && body) noteBox(t, drawn.box, drawn.cam, layout);
       continue;
     }
@@ -115,9 +115,8 @@ export function paintSprites(f, dim) {
         const { top, bottom, step } = r.tile;
         if (yy > bottom) yy = bottom + ((yy - bottom) % step);
         for (; yy >= top - step; yy -= step)
-          noteBox(t, drawFrame(ctx, cam, tiles, frame, r, shown, ae, shown.x, yy), cam, layout);
-      } else
-        noteBox(t, drawFrame(ctx, cam, tiles, frame, r, shown, ae, shown.x, shown.y), cam, layout);
+          noteBox(t, drawFrame(ctx, cam, tiles, frame, r, shown, shown.x, yy), cam, layout);
+      } else noteBox(t, drawFrame(ctx, cam, tiles, frame, r, shown, shown.x, shown.y), cam, layout);
       ctx.restore();
     }
   }
@@ -273,7 +272,7 @@ function paintStrip(ctx, cam, e) {
 // stands behind it and the rest additively, lines pixel by pixel, and clipped to
 // the camera it names or else the one its point falls in; a sprite's answer is
 // where it was drawn
-function paintEffect(ctx, layout, set, e, ae, view) {
+function paintEffect(ctx, layout, set, e, view) {
   const cam = e.cam
     ? cameraAt(layout, e.cam.x, e.cam.y)
     : cameraAt(layout, Math.trunc(e.x), Math.trunc(e.y));
@@ -288,7 +287,7 @@ function paintEffect(ctx, layout, set, e, ae, view) {
     const tiles = frameTiles(set.sheets[frame[0]], frame, e.semi ?? true, e.blend, e.rgb);
     if (tiles) {
       const r = { scale: e.scale, flipY: false, swap: false, copy: !!e.copy, bare: !!e.bare };
-      box = drawFrame(ctx, cam, tiles, frame, r, { flip: false, bright: 1 }, ae, e.x, e.y);
+      box = drawFrame(ctx, cam, tiles, frame, r, { flip: false, bright: 1 }, e.x, e.y);
     }
   } else if (e.kind === "text") paintText(ctx, layout, cam, set, e, view);
   else if (e.kind === "strip") paintStrip(ctx, cam, e);
@@ -305,8 +304,9 @@ function paintEffect(ctx, layout, set, e, ae, view) {
 
 // one frame at a world anchor, what it adds at the share its pulse has come to, and the rectangle
 // it was drawn in
-function drawFrame(ctx, cam, tiles, frame, r, shown, ae, wx, wy) {
-  const { x, y, w, h } = frameRect(frame, r, shown.flip, ae);
+function drawFrame(ctx, cam, tiles, frame, r, shown, wx, wy) {
+  const { x, y, w, h } = frameRect(frame, r, shown.flip);
+  const cut = texelsOf(frame, r, shown.flip);
   const [px, py] = pixelAt(cam, wx, wy);
   ctx.save();
   ctx.translate(px + x, py + y);
@@ -324,7 +324,7 @@ function drawFrame(ctx, cam, tiles, frame, r, shown, ae, wx, wy) {
   for (const { tile, op } of tiles) {
     ctx.globalCompositeOperation = op;
     ctx.globalAlpha = op === "lighter" ? shown.bright : 1;
-    ctx.drawImage(tile, 0, 0, across, down);
+    ctx.drawImage(tile, cut.x, cut.y, cut.w, cut.h, 0, 0, across, down);
   }
   ctx.restore();
   return { x: px + x, y: py + y, w, h };
