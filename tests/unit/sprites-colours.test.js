@@ -27,6 +27,7 @@ const BY_LEVEL = {
     ["TimedMine", /^TimedMine/, yards(grey(60)), grey(127)],
     ["MovingBomb", /./, { ...yards([30, 30, 55]), D2: grey(100) }, grey(127)],
     ["FallingItem", /./, { L1: [77, 120, 190] }, grey(105)],
+    ["LiftPoint", /^Lift/, {}, grey(105)],
   ],
   AE: [
     [

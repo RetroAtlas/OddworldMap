@@ -4,6 +4,13 @@
    "date": "2026-12-30",
    "tag": "fixed",
    "tiny": true,
+   "title": "A lift's wheels match their lift",
+   "detail": "With \"Objects as themselves\" on, the wheel under each of Oddysee's lifts and the one its ropes run over were brighter than the platform. The game lights all three alike, and so does the map now."
+  },
+  {
+   "date": "2026-12-30",
+   "tag": "fixed",
+   "tiny": true,
    "title": "The Stock Yards' UXBs are as bright as in the game",
    "detail": "With \"Objects as themselves\" on, the UXBs of Oddysee's Stock Yards were darkened to a dull blue. The PlayStation darkens the mines and the moving bombs there, but not the UXBs, and neither does the map now."
   },

@@ -334,11 +334,10 @@ function liftPoint(c) {
   const y = platformY(c, platform, s);
   const layer = c.half ? 6 : 25;
   const rgb = ae ? (c.lvl.short === "BA" ? [107, 107, 107] : [127, 127, 127]) : [105, 105, 105];
-  const wheelRgb = ae ? rgb : [128, 128, 128];
   const wheel = draw(c, `LiftBottomWheel_${wheelTheme}`, x + 3 * s, y - 5 * s, {
     yOff: 0,
     layer,
-    rgb: wheelRgb,
+    rgb,
     semi: false,
     frozen: true,
     camAt: platformCam(c),
@@ -379,7 +378,7 @@ function liftPoint(c) {
     topWheel.push(
       draw(c, `LiftTopWheel_${wheelTheme}`, px, pulley.y1, {
         layer,
-        rgb: wheelRgb,
+        rgb,
         semi: false,
         yOff: 0,
         frozen: true,
