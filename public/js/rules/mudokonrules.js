@@ -15,6 +15,7 @@ import {
   rule,
   both,
   stackOffset,
+  worldLines,
 } from "./spritekit.js";
 
 // ---- Mudokons, Glukkons and the rest ----------------------------------------
@@ -176,7 +177,7 @@ both("AbeStart", (c) => {
   const rgb = tint(ae ? AE_ABE_TINT : AO_ABE_TINT, c.lvl.short, [102, 102, 102]);
   const x = t.x1 + 12;
   const bottom = Math.floor(t.y1 / c.geo.worldH) * c.geo.worldH + c.geo.winY + c.geo.visH;
-  const hit = raycastDown(c.lines, x, t.y1, bottom, planeTypes(false, FLOOR));
+  const hit = raycastDown(worldLines(c), x, t.y1, bottom, planeTypes(false, FLOOR));
   return [draw(c, "Mudokon_Idle", x, hit ?? t.y1, { scale: 1, layer: 32, rgb })];
 });
 

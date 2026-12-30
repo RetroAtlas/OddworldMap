@@ -6,7 +6,7 @@
 // No DOM, so it stays importable in bare Node.
 
 import { onBackgroundPlane } from "../model/fields.js";
-import { rules } from "./spritekit.js";
+import { linesAsBuilt, rules } from "./spritekit.js";
 import "./furniturerules.js";
 import "./hazardrules.js";
 import "./creaturerules.js";
@@ -22,7 +22,6 @@ export function spriteDraws(data, lvl, path, t, set) {
     geo: data.geometry,
     lvl,
     path,
-    lines: path.lines,
     links: set.links?.[lvl.short]?.[path.id] ?? null,
     t,
     index: path.tlvs.indexOf(t),
@@ -33,6 +32,7 @@ export function spriteDraws(data, lvl, path, t, set) {
     font: set.font ?? null,
     abeStart: set.abe?.[lvl.short]?.[path.id],
   };
+  c.lines = linesAsBuilt(c);
   return fn(c) || [];
 }
 

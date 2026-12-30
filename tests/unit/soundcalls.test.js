@@ -216,7 +216,7 @@ const SOUNDING = {
     Slog: 24,
     SlogHut: 10,
     Paramite: 43,
-    Scrab: 28,
+    Scrab: 32,
     Bat: 51,
     Glukkon: 6,
     WellLocal: 16,

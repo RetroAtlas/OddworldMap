@@ -446,7 +446,7 @@ function fallingItem(c, [art, waiting], debris, blast = false) {
     waiting,
     x: t.x1,
     y: t.y1,
-    lines: c.lines,
+    lines: c.path.lines,
     floor: planeTypes(c.half, FLOOR),
     win,
     cam,
@@ -575,7 +575,7 @@ function leaves(c) {
   const p = {
     wells: wells.map((o) => leafOf(c, o)),
     own: wells.indexOf(t),
-    floors: c.lines.filter((l) => l[4] === 0 || l[4] === 4),
+    floors: c.path.lines.filter((l) => l[4] === 0 || l[4] === 4),
     win: [left, top, left + geo.visW, top + geo.visH],
     cam,
     hold: c.game === "AE" ? 1 : 0,

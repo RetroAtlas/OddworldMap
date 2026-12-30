@@ -17,11 +17,11 @@ import {
   brain,
   patrol,
   worldOf,
-  linesAsBuilt,
   draw,
   rule,
   both,
   stackOffset,
+  worldLines,
 } from "./spritekit.js";
 
 // ---- creatures --------------------------------------------------------------
@@ -159,7 +159,9 @@ both("Scrab", (c) => {
   const { t, f } = c;
   const ae = c.game === "AE";
   let x = t.x1 + 12;
-  const hit = raycastDown(c.lines, x, t.y1, t.y1 + 30, planeTypes(c.half, FLOOR));
+  const floor = (lines) => raycastDown(lines, x, t.y1, t.y1 + 30, planeTypes(c.half, FLOOR));
+  // one built before its floor comes to stand on it all the same
+  const hit = floor(c.lines) ?? floor(worldLines(c));
   if (hit !== null) x = snapAt(c, x);
   const anim = ae && hit === null ? "Scrab_JumpAndRunToFall" : "Scrab_Idle";
   const rgb = ae ? NE_TINT(c) : [127, 127, 127];
@@ -268,7 +270,7 @@ function fleech(c, alone = false) {
   const { t, f } = c;
   // its floor is the one under its record's corner as it is built, and it stands on its grid after
   const floors = planeTypes(c.half, FLOOR);
-  const stood = raycast(linesAsBuilt(c), t.x1, t.y1, t.x1, t.y1 + 24, floors);
+  const stood = raycast(c.lines, t.x1, t.y1, t.x1, t.y1 + 24, floors);
   const spawnX = snapAt(c, t.x1);
   const off = [stackOffset(c), 0];
   let x = spawnX + off[0];

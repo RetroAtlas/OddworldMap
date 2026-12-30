@@ -131,9 +131,10 @@ export function linesAsBuilt(c) {
   const lines = worldLines(c);
   const cell = (o) => filedCell(o, c.path, c.geo, c.game);
   const here = cell(c.t);
-  const late = (o) => cell(o) === here && c.path.tlvs.indexOf(o) > c.index;
-  const added = ADDED.get(c.path);
-  return lines.map((line, at) => (added.has(at) && late(added.get(at)) ? UNBUILT : line));
+  const late = [...ADDED.get(c.path)]
+    .filter(([, o]) => cell(o) === here && c.path.tlvs.indexOf(o) > c.index)
+    .map(([at]) => at);
+  return late.length ? lines.map((line, at) => (late.includes(at) ? UNBUILT : line)) : lines;
 }
 
 // the objects the camera of a point's cell lists, in its list's order, which is as far as the

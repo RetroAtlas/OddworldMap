@@ -4,6 +4,13 @@
    "date": "2026-12-30",
    "tag": "fixed",
    "tiny": true,
+   "title": "Creatures stand on their trap doors and lifts",
+   "detail": "With \"Objects as themselves\" on, some fifty Mudokons, four Scrabs and two Slogs that wait on a shut trap door or a lift were drawn a little above or below it. They now stand on it, and the Scrabs patrol there."
+  },
+  {
+   "date": "2026-12-30",
+   "tag": "fixed",
+   "tiny": true,
    "title": "Barracks and Bonewerkz doors stand higher",
    "detail": "With \"Objects as themselves\" on, the shut doors of the Slig Barracks and Bonewerkz were drawn a little too low. They now stand where the PlayStation puts them."
   },
