@@ -385,6 +385,7 @@ both("BoomMachine", (c) => {
   const left = f.nozzle_side === 1;
   const rgb = ae ? [127, 127, 127] : [105, 105, 105];
   return [
+    draw(c, "BoomMachine_Button_On", x, y, { scale: s, layer: 27, rgb, blend: 1, yOff: 0 }),
     draw(c, "BoomMachine_Pipe_Idle", x + (left ? -1 : 1) * 30 * s, y - 30 * s, {
       scale: s,
       layer: 27,
@@ -392,7 +393,6 @@ both("BoomMachine", (c) => {
       semi: false,
       flip: left,
     }),
-    draw(c, "BoomMachine_Button_On", x, y, { scale: s, layer: 27, rgb, blend: 1, yOff: 0 }),
   ];
 });
 

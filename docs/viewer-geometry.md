@@ -122,6 +122,9 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
       Their art stands 72 to 83 units above their point, so one whose rect starts near the foot of an Exoddus screen has its point in the cell below, which would clip the whole of it away and leave a lift's ropes with nothing at their end;
       48 of Exoddus's 150 trapdoors and 48 of its 90 lifts stand so.
       A lift's top wheel stays on its pulley's own screen, the game drawing it by the pulley's point.
+  - Within a layer the sprites lie as the game's draw list has them:
+    the game adds each picture at the head of its layer's list (EXE 0x8006b31c and EXE 0x8006aaec, read on the discs), so what it adds later lies under what it added before, a later object under an earlier one and an object's later picture under its first.
+    A rule lists an object's pictures in the order the game adds them, a bomb's light before its body.
   - The foreground masks go down among the sprites untinted, one per layer a camera's FG1 blocks draw on, or dimmed as the screens are while Dim backgrounds is on, and the FG1 toggle's tinted highlight goes over all of it:
     a mask covers the sprites of every layer below its own and lies under those of its own layer.
     That is where the game puts a full block's tile, its screen manager drawing after every object, and where a partial block lies whenever its FG1 object follows the camera's objects in the draw list, as the camera load builds them;

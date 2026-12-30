@@ -335,7 +335,6 @@ function liftPoint(c) {
   const layer = c.half ? 6 : 25;
   const rgb = ae ? (c.lvl.short === "BA" ? [107, 107, 107] : [127, 127, 127]) : [105, 105, 105];
   const wheelRgb = ae ? rgb : [128, 128, 128];
-  const out = [];
   const wheel = draw(c, `LiftBottomWheel_${wheelTheme}`, x + 3 * s, y - 5 * s, {
     yOff: 0,
     layer,
@@ -351,8 +350,6 @@ function liftPoint(c) {
     camAt: platformCam(c),
     lives: true,
   });
-  if (ae && c.lvl.short !== "NE") out.push(wheel, plat);
-  else out.push(plat, wheel);
   // the pulley: Exoddus walks up the column camera by camera, Oddysee looks in
   // the lift's own camera only
   const grid = c.half ? 13 : 25;
@@ -375,10 +372,11 @@ function liftPoint(c) {
     );
   }
   let top = 0;
+  const topWheel = [];
   if (pulley) {
     top = pulley.y1 - 19 * s;
     const px = trunc((-10 * s + 13 * s) / 2 + Math.floor(x));
-    out.push(
+    topWheel.push(
       draw(c, `LiftTopWheel_${wheelTheme}`, px, pulley.y1, {
         layer,
         rgb: wheelRgb,
@@ -388,6 +386,11 @@ function liftPoint(c) {
       }),
     );
   }
+  const lift = !ae
+    ? [plat, wheel, ...topWheel]
+    : c.lvl.short === "NE"
+      ? [...topWheel, plat, wheel]
+      : [wheel, ...topWheel, plat];
   const [n1, n2] = AO_ROPE_NUDGE[c.lvl.short] || [0, 0];
   const bottom = Math.floor(t.y1 + 25 * s);
   const step = s === 1 ? 15 : 7;
@@ -396,7 +399,7 @@ function liftPoint(c) {
   const v = Math.trunc(y * 1.5 * s) / 65536;
   const ropeName = ae ? aeRope(c) : aoRope(c);
   const ropeRgb = ae ? [127, 127, 127] : [128, 128, 128];
-  out.push(
+  lift.push(
     rope(
       c,
       ropeName,
@@ -418,7 +421,7 @@ function liftPoint(c) {
       { rgb: ropeRgb },
     ),
   );
-  return out;
+  return lift;
 }
 both("LiftPoint", liftPoint);
 

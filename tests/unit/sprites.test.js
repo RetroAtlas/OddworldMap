@@ -767,8 +767,8 @@ test("pinned placements: an Exoddus lift or trapdoor at the foot of its screen i
     .map((r) => [r.anim, cell(r), cell(r.camAt)]);
   assert.deepEqual(lift, [
     ["LiftBottomWheel_Mines", [10, 6], [10, 5]],
-    ["LiftPlatform_Mines", [10, 6], [10, 5]],
     ["LiftTopWheel_Mines", [10, 3], null],
+    ["LiftPlatform_Mines", [10, 6], [10, 5]],
   ]);
   // a trapdoor of BRP01C01, closing the floor at its foot
   const trap = recordAt("AE", "BR", 1, "TrapDoor", 525, 460);

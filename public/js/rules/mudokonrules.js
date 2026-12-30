@@ -97,8 +97,8 @@ rule("AE", "Mudokon", (c) => {
 });
 
 rule("AE", "TorturedMudokon", (c) => [
-  draw(c, "Tortured_Mudokon", c.t.x1, c.t.y1, { scale: 1, layer: 27 }),
   draw(c, "Tortured_Mudokon_Tears", c.t.x1, c.t.y1, { scale: 1, layer: 27, rgb: [128, 128, 128] }),
+  draw(c, "Tortured_Mudokon", c.t.x1, c.t.y1, { scale: 1, layer: 27 }),
 ]);
 
 const GLUKKON_TYPE = { 1: "Aslik", 2: "Dripik", 3: "Phleg" };

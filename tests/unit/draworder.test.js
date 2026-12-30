@@ -9,16 +9,18 @@ import { data, sheets } from "./spriterecords.js";
 const listed = (sprites, set, tick = 0) =>
   drawList({ scene: { sprites, set, tick, patrolAt: tick }, held: null });
 
-// what is painted of the first object of a type on a path that the brain named runs
-function given(g, short, id, name, brain, tick) {
+// what is painted of the first object of a type on a path whose records are the ones wanted
+function standing(g, short, id, name, wanted, tick = 0) {
   const lvl = data[g].levels.find((l) => l.short === short);
   const path = lvl.paths.find((p) => p.id === id);
   for (const t of path.tlvs.filter((o) => o.name === name)) {
     const recs = spriteDraws(data[g], lvl, path, t, sheets[g]);
-    if (recs[0]?.cycle?.brain === brain) return listed(new Map([[t, recs]]), sheets[g], tick);
+    if (wanted(recs)) return listed(new Map([[t, recs]]), sheets[g], tick);
   }
   return [];
 }
+const given = (g, short, id, name, brain, tick) =>
+  standing(g, short, id, name, (recs) => recs[0]?.cycle?.brain === brain, tick);
 
 test("drawList: back to front by layer, and within a layer a later object under an earlier", () => {
   const at = (anim, layer) => ({ anim, layer });
@@ -37,6 +39,33 @@ test("drawList: back to front by layer, and within a layer a later object under 
       ["near", "UXB"],
     ],
   );
+});
+
+// an object's pictures on one layer from the bottom up, by a path that places it
+const STACKS = {
+  "AO R1 15 Mine": ["Mine", "Mine_Flash"],
+  "AO R1 16 UXB": ["UXB_Active", "Bomb_RedGreenTick"],
+  "AO F1 1 TimedMine": ["TimedMine_Idle", "Bomb_RedGreenTick"],
+  "AO R1 15 MeatSaw": ["MeatSawMotor", "MeatSaw_Idle"],
+  "AO R1 15 BoomMachine": ["BoomMachine_Pipe_Idle", "BoomMachine_Button_On"],
+  "AO L1 3 FlintLockFire": ["FlintLock_Gourd", "FlintLock_Hammers_Disabled"],
+  "AO D1 2 LiftPoint": ["LiftTopWheel_Desert", "LiftBottomWheel_Desert", "LiftPlatform_Desert"],
+  "AE MI 4 Mine": ["Mine", "Mine_Flash"],
+  "AE MI 1 UXB": ["UXB_Active", "Bomb_RedGreenTick"],
+  "AE MI 5 MineCar": ["Mine_Car_Open", "Mine_Car_Tread_Idle"],
+  "AE BA 7 BoomMachine": ["BoomMachine_Pipe_Idle", "BoomMachine_Button_On"],
+  "AE BR 15 TorturedMudokon": ["Tortured_Mudokon", "Tortured_Mudokon_Tears"],
+  "AE MI 1 LiftPoint": ["LiftPlatform_Mines", "LiftTopWheel_Mines", "LiftBottomWheel_Mines"],
+  "AE NE 3 LiftPoint": ["LiftBottomWheel_Necrum", "LiftPlatform_Necrum", "LiftTopWheel_Necrum"],
+};
+test("drawList: an object's pictures on one layer lie as the game adds them to its draw list, the first on top", () => {
+  for (const [place, stack] of Object.entries(STACKS)) {
+    const [g, short, id, name] = place.split(" ");
+    const drawn = standing(g, short, +id, name, (recs) => recs.length >= stack.length)
+      .filter(({ picture }) => !picture.tile)
+      .map(({ picture }) => picture.anim);
+    assert.deepEqual(drawn, stack, place);
+  }
 });
 
 test("drawList: an object whose category is off gives no picture", () => {

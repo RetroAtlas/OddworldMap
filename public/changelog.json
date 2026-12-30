@@ -1,6 +1,13 @@
 {
  "entries": [
   {
+   "date": "2026-12-30",
+   "tag": "fixed",
+   "tiny": true,
+   "title": "The lights of mines and UXBs are in front of them",
+   "detail": "With \"Objects as themselves\" on, a mine's red light was drawn behind the mine, where next to nothing of it showed, and the red and green lights of UXBs and timed mines were drawn behind the bombs. The game draws them in front, and so does the map now. The same mistake had the parts of some machines the wrong way round: a lift's platform and its wheel, a meat saw's blade and its motor, a flint lock's hammers and its gourd, and a mine car and its treads."
+  },
+  {
    "date": "2026-12-29",
    "tag": "fixed",
    "tiny": true,
