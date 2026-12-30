@@ -71,6 +71,7 @@ const LAID = {
   AE: [
     ["Mine", /Flash/, { rgb: RAW, semi: true, blend: 0 }],
     ["UXB", /^Bomb/, { rgb: RAW, semi: true, blend: 1 }],
+    ["TorturedMudokon", /Tears/, { rgb: RAW, semi: false }],
     ["BirdPortal", /Dove/, { semi: false }],
     ["RockSack", /./, { semi: false }],
     ["LiftPoint", /Wheel/, { semi: false }],

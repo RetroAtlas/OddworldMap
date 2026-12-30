@@ -4,6 +4,13 @@
    "date": "2026-12-30",
    "tag": "fixed",
    "tiny": true,
+   "title": "Tortured Mudokons' tears in plain sight",
+   "detail": "With \"Objects as themselves\" on, the tears that run from the Brewery's tortured Mudokons were drawn half see-through, so they hardly showed. The game draws them solid, and so does the map now."
+  },
+  {
+   "date": "2026-12-30",
+   "tag": "fixed",
+   "tiny": true,
    "title": "Flint lock gourds as bright as in the game",
    "detail": "With \"Objects as themselves\" on, the gourds of Oddysee's flint locks were a fifth too dark. The game dims a flint lock's hammers and leaves its gourd as it is painted, and so does the map now."
   },
