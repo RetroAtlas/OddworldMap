@@ -349,16 +349,13 @@ function liftPoint(c) {
     camAt: platformCam(c),
     lives: true,
   });
-  // the pulley: Exoddus walks up the column camera by camera, Oddysee looks in
-  // the lift's own camera only
+  // the pulley: Exoddus's lift walks up the column camera by camera as it is built, Oddysee's looks
+  // in its own, and in the one above whenever the screen changes while it has none
   const grid = c.half ? 13 : 25;
   const col = Math.floor(t.x1 / c.geo.worldW);
-  const row = Math.floor(t.y1 / c.geo.worldH);
+  const rowOf = (o) => Math.floor(o.y1 / c.geo.worldH);
   const pulleys = c.path.tlvs.filter(
-    (p) =>
-      p.name === "Pulley" &&
-      Math.floor(p.x1 / c.geo.worldW) === col &&
-      Math.floor(p.y1 / c.geo.worldH) <= row,
+    (p) => p.name === "Pulley" && Math.floor(p.x1 / c.geo.worldW) === col && rowOf(p) <= rowOf(t),
   );
   let pulley = null;
   if (ae) {
@@ -366,9 +363,9 @@ function liftPoint(c) {
       .filter((p) => p.x1 >= t.x1 + grid / 2 && p.x1 <= t.x2 - grid / 2)
       .sort((a, b) => b.y1 - a.y1)[0];
   } else {
-    pulley = pulleys.find(
-      (p) => Math.floor(p.y1 / c.geo.worldH) === row && p.x1 >= t.x1 && p.x1 <= t.x2,
-    );
+    pulley = pulleys
+      .filter((p) => p.x1 >= t.x1 && p.x1 <= t.x2)
+      .sort((a, b) => rowOf(b) - rowOf(a))[0];
   }
   let top = 0;
   const topWheel = [];

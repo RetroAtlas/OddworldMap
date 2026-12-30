@@ -104,8 +104,8 @@ const HUNG = [
     1272,
     0,
     [
-      [503, 1318, 0, 1297],
-      [480, 1332, 0, 1297],
+      [503, 1318, 142, 1297],
+      [480, 1332, 142, 1297],
     ],
   ],
   [
@@ -184,6 +184,55 @@ test("ropes: a lift's two and a pull ring's hang where each game hangs them, at 
     );
     for (const r of ropes)
       assert.deepEqual([r.scale, r.layer, r.tile.step], scale ? [0.5, 5, 7] : [1, 24, 15], where);
+  }
+});
+
+// the pulleys over Oddysee's lift in Paramonia, by how many screens up each stands and how far
+// right of the lift's left edge, seventy-six wide, and the one of them it hangs from
+const COLUMN = [
+  [[[0, 40]], 0],
+  [[[1, 40]], 0],
+  [[[4, 40]], 0],
+  [
+    [
+      [3, 40],
+      [1, 40],
+      [2, 40],
+    ],
+    1,
+  ],
+  [
+    [
+      [2, 60],
+      [2, 20],
+    ],
+    0,
+  ],
+  [[[1, 0]], 0],
+  [[[1, 76]], 0],
+  [[[1, -1]], null],
+  [[[1, 77]], null],
+  [[[-1, 40]], null],
+  [[], null],
+];
+test("ropes: Oddysee's lift hangs from the first pulley over it in the nearest screen up its column that has one, and from none past its floor's ends or under it", () => {
+  const lvl = data.AO.levels.find((l) => l.short === "F2");
+  const path = lvl.paths.find((p) => p.id === 6);
+  const lift = path.tlvs.find((t) => t.name === "LiftPoint" && t.y1 === 2445);
+  assert.equal(lift.x2 - lift.x1, 76);
+  for (const [column, of] of COLUMN) {
+    const pulleys = column.map(([up, right], i) => {
+      const [x1, y1] = [lift.x1 + right, 2400 - up * 480 + 200 + i];
+      return { name: "Pulley", x1, y1, x2: x1 + 24, y2: y1 + 24, fields: { scale: 0 } };
+    });
+    const alone = { ...path, tlvs: [...pulleys, lift] };
+    const recs = spriteDraws(data.AO, lvl, alone, lift, sheets.AO);
+    const wheels = recs.filter((r) => /TopWheel/.test(r.anim)).map((r) => r.y);
+    const tops = recs.filter((r) => r.tile).map((r) => r.tile.top);
+    const y = of === null ? null : pulleys[of].y1;
+    const where = JSON.stringify(column);
+    assert.deepEqual(wheels, y === null ? [] : [y], where);
+    assert.deepEqual(tops, y === null ? [0, 0] : [y - 19, y - 19], where);
   }
 });
 

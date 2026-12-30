@@ -88,7 +88,6 @@ export const EDIT_REACHED = {
     "AO_FallingRock_Waiting", // a rock whose switch is set to the always-on id
     "Explosion_Rock", // the debris of such a rock
     "FallingMeat_Falling", // a slab of meat set on the always-on id
-    "LiftTopWheel_Lines", // a lift's pulley in the Monsaic Lines
     "Slig_ReloadGun", // a slig set to stand facing a wall, past its reload timer
     "Slig_ReloadGun@StockYardsSlig",
     "Swinging_Ball_Fast", // a swinging ball set to another speed

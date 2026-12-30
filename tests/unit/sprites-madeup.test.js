@@ -67,11 +67,10 @@ const STATES = [
   ["AO", "F2", 3, 22, {}, null, "Swinging_Ball_Normal", 2],
   ["AO", "F2", 3, 22, { speed: 1 }, null, "Swinging_Ball_Fast", 1],
   ["AO", "F2", 3, 22, { speed: 2 }, null, "Swinging_Ball_Slow", 3],
-  ["AO", "R1", 15, 113, {}, "L1", "LiftTopWheel_Lines", 1],
   ["AE", "MI", 4, 36, { state: 2 }, null, "Mudokon_Idle@BlindMud", 4],
 ];
 
-test("made up: a swinging ball set fast or slow, a lift drawn as the Monsaic Lines draw one and a blind Mudokon set to stand each draw an animation of their own, held as the sidecar has it", () => {
+test("made up: a swinging ball set fast or slow and a blind Mudokon set to stand each draw an animation of their own, held as the sidecar has it", () => {
   for (const [g, short, id, at, fields, as, name, hold] of STATES) {
     const lvl = data[g].levels.find((l) => l.short === short);
     const path = lvl.paths.find((p) => p.id === id);
