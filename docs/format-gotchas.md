@@ -81,6 +81,8 @@ the camera grid and its 368×240 window, cams and FG1, sprite animations and the
     Verified by `tools/fallingitem_verify.py`, which runs both executables' render beside a model of it over the falling items' frames, at half scale and others and mirrored each way ([ps1-fallingitem.md](ps1-fallingitem.md)).
     - The GPU fills a quad short of its right and bottom edges, so a frame shows neither its last column nor its last row, nor a mirrored or upended one its first:
       seen on the frames both games draw in an emulator.
+  - **The decomp's Oddysee motion detector turns its flare on its side and moves it 11 to the right, as the PC build does.**
+    The PS1's draws it upright at its device: its constructor sets no such flag and its render hands the flare on as it stands (`E2.OVL` `0x800a47c4` and `0x800a50d8`).
   - **The decomp's flying Slig pauses and starts upward as the PC build does.**
     Its `PatrolDelay` rolls a pause further only where `patrol_pause_min` exceeds `patrol_pause_max`, and its idle motion asks for the start of an upward flight inside a test for a push downward, so never.
     The PS1 overlay rolls a byte's remainder by the maximum less the minimum where the minimum is the lower (`BA.OVL` 0x800aa52c), and from rest begins a flight up on a push upward as it begins one down (0x800addd8), through the `MoveUpStart` animation.

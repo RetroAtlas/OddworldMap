@@ -286,7 +286,7 @@ function paintEffect(ctx, layout, set, e, view) {
     const frame = e.anim.frames[e.frame];
     const tiles = frameTiles(set.sheets[frame[0]], frame, e.semi ?? true, e.blend, e.rgb);
     if (tiles) {
-      const r = { scale: e.scale, flipY: false, swap: false, copy: !!e.copy, bare: !!e.bare };
+      const r = { scale: e.scale, flipY: false, copy: !!e.copy, bare: !!e.bare };
       box = drawFrame(ctx, cam, tiles, frame, r, { flip: false, bright: 1 }, e.x, e.y);
     }
   } else if (e.kind === "text") paintText(ctx, layout, cam, set, e, view);
@@ -318,13 +318,10 @@ function drawFrame(ctx, cam, tiles, frame, r, shown, wx, wy) {
     ctx.translate(0, h);
     ctx.scale(1, -1);
   }
-  // the texture's axes swapped: the frame stands on its side
-  if (r.swap) ctx.transform(0, 1, 1, 0, 0, 0);
-  const [across, down] = r.swap ? [h, w] : [w, h];
   for (const { tile, op } of tiles) {
     ctx.globalCompositeOperation = op;
     ctx.globalAlpha = op === "lighter" ? shown.bright : 1;
-    ctx.drawImage(tile, cut.x, cut.y, cut.w, cut.h, 0, 0, across, down);
+    ctx.drawImage(tile, cut.x, cut.y, cut.w, cut.h, 0, 0, w, h);
   }
   ctx.restore();
   return { x: px + x, y: py + y, w, h };

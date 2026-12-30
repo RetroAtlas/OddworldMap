@@ -67,7 +67,6 @@ const screen = (game, p, seed = 0) => ({
   blend: 0,
   frame: 0,
   frozen: false,
-  swap: false,
   cycle: { kind: "brain", brain: "lcd", game, seed, emo: false, p },
   tile: null,
   camAt: null,

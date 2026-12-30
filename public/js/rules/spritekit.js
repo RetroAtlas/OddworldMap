@@ -215,7 +215,6 @@ export function draw(c, anim, x, y, o = {}) {
     blend: o.blend ?? 0,
     frame: o.frame ?? 0,
     frozen: !!o.frozen,
-    swap: !!o.swap,
     cycle: o.cycle ?? null,
     tile: o.tile ?? null,
     camAt: o.camAt ?? null,

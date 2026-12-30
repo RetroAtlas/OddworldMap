@@ -302,7 +302,7 @@ both("MotionDetector", (c) => {
     if (ae) {
       const abe = c.abeStart || [0, 0];
       [fx, fy] = f.device_x ? [f.device_x - abe[0], f.device_y - abe[1]] : [t.x1, t.y1];
-    } else [fx, fy] = [f.device_x + 11, f.device_y];
+    } else [fx, fy] = [f.device_x, f.device_y];
     out.push(
       draw(c, "MotionDetector_Flare", fx, fy, {
         yOff: 0,
@@ -310,7 +310,6 @@ both("MotionDetector", (c) => {
         layer: 36,
         rgb: [64, 0, 0],
         blend: 1,
-        swap: !ae,
         apart: true, // the device stays where it is while its laser sweeps
       }),
     );

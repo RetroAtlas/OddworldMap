@@ -108,3 +108,20 @@ test("made up: a motion detector's laser starts on the right edge and sweeps lef
       assert.deepEqual(starts(some), [t.x2, t.x2 - step], `${g} ${some}`);
   }
 });
+
+test("made up: a motion detector's flare stands at its device, Exoddus's less the path's Abe start and at the rect's corner where the record names none", () => {
+  const flare = (g, short, id, at, device_x) => {
+    const lvl = data[g].levels.find((l) => l.short === short);
+    const path = lvl.paths.find((p) => p.id === id);
+    const t = path.tlvs[at];
+    const made = { ...t, fields: { ...t.fields, draw_flare: 1, device_x, device_y: 160 } };
+    const set = { ...under(g, lvl, path, lvl), abe: { [short]: { [id]: [300, 60] } } };
+    const [r] = spriteDraws(data[g], lvl, swapped(path, t, made), made, set);
+    assert.equal(r.anim, "MotionDetector_Flare", g);
+    return { at: [r.x, r.y], corner: [t.x1, t.y1] };
+  };
+  assert.deepEqual(flare("AO", "E1", 6, 24, 700).at, [700, 160]);
+  assert.deepEqual(flare("AE", "MI", 5, 78, 700).at, [400, 100]);
+  const unnamed = flare("AE", "MI", 5, 78, 0);
+  assert.deepEqual(unnamed.at, unnamed.corner);
+});
