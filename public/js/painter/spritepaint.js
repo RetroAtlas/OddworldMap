@@ -4,9 +4,10 @@
 
 import { markerShown } from "../config.js";
 import { drawX, drawY } from "../model/geometry.js";
+import { drawList } from "./draworder.js";
 import { drawnAs } from "./kept.js";
 import { drawBox, worldCam } from "../model/model.js";
-import { resolveEffects, resolveRecord } from "../engine/motion.js";
+import { resolveRecord } from "../engine/motion.js";
 import {
   cameraAt,
   cameraOf,
@@ -49,45 +50,20 @@ export function keptBoxes() {
   };
 }
 
-// the objects as the game draws them, back to front by layer and, within a
-// layer, the later-constructed under the earlier; each clipped to its own
-// camera's window, where the game clips too, so a frame reaching past it
-// never paints over a neighbouring screen
+// the objects as the game draws them, each clipped to its own camera's window,
+// where the game clips too, so a frame reaching past it never paints over a
+// neighbouring screen
 export function paintSprites(f, dim) {
   const { ctx, data, layout, path } = f;
   const { sprites, set, tick, patrolAt, live } = f.scene;
   movedBy.clear();
   spriteBoxes.clear();
   stepped.clear();
-  const recs = [];
-  let order = 0;
-  for (const [t, list] of sprites) {
-    if (!markerShown(t)) continue;
-    order++;
-    list.forEach((r, k) => recs.push([r, order, k, t]));
-  }
   // the carried object stands in its first frame
   if (live)
-    for (const [r, , , t] of recs)
-      if (t !== f.held?.to) stepped.set(r, { set, tick, patrolAt, cam: null });
-  // what the brains give off joins the records, on layers of its own, a strip
-  // under the record that holds it; where a record draws nothing itself, its
-  // effects are what its object is pointed at, but for those that fly free of it
-  const fx = [];
-  for (const [r, order, k, t] of recs)
-    if (r.cycle?.kind === "brain")
-      resolveEffects(r, set, ...ticksOf(f, t)).forEach((e, i) =>
-        fx.push([
-          e,
-          order,
-          e.kind === "strip" ? k - 0.5 : k + 1 + i / 1000,
-          t,
-          true,
-          r.anim === null && !r.cycle.free,
-        ]),
-      );
-  recs.push(...fx);
-  recs.sort((a, b) => a[0].layer - b[0].layer || b[1] - a[1] || a[2] - b[2]);
+    for (const [t, recs] of sprites)
+      if (markerShown(t) && t !== f.held?.to)
+        for (const r of recs) stepped.set(r, { set, tick, patrolAt, cam: null });
   // a foreground mask covers the sprites of every layer below its own and lies
   // under those of its own layer
   const masks = path.cams
@@ -95,11 +71,11 @@ export function paintSprites(f, dim) {
     .sort((a, b) => a[0] - b[0]);
   let m = 0;
   const ae = data.id === "AE";
-  for (const [r, , , t, isFx, isBody] of recs) {
+  for (const { picture: r, t, effect, body } of drawList(f)) {
     for (; m < masks.length && masks[m][0] <= r.layer; m++) paintMask(f, masks[m], dim);
-    if (isFx) {
+    if (effect) {
       const drawn = paintEffect(ctx, layout, set, r, ae, f.view);
-      if (drawn && isBody) noteBox(t, drawn.box, drawn.cam, layout);
+      if (drawn && body) noteBox(t, drawn.box, drawn.cam, layout);
       continue;
     }
     const shown = resolveRecord(r, set, ...ticksOf(f, t));
