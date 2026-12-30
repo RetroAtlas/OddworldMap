@@ -19,6 +19,9 @@ const BALL = { game: "AO", level: "F2", path: 4, x1: 284, y1: 696, x2: 308, y2: 
 // a Rupture Farms light effect under the Before Packaging walkway
 const LIGHT = { game: "AO", level: "R1", path: 15, x1: 4405, y1: 233, x2: 4429, y2: 257 };
 
+// a Stock Yards UXB, whose light is on at a fresh start
+const BOMB = { game: "AO", level: "E1", path: 2, x1: 455, y1: 293 };
+
 // the pulley of the Mines' first lift, three screens above the lift's rect, and a band
 // of the top wheel's frame between the two ropes
 const PULLEY = { game: "AE", level: "MI", path: 1, x1: 4025, y1: 925, x2: 4049, y2: 949 };
@@ -402,6 +405,55 @@ test("a hanging Fleech's tongue is painted between its mouth and its hoist", asy
     return { drawn, bare };
   }, HANGER);
   expect(read.drawn).not.toEqual(read.bare);
+  expect(errors).toEqual([]);
+});
+
+test("a UXB's light is added in full to the bomb under it", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await seedView(page, { show: { objects: true }, cats: ALL_CATS });
+  await page.goto(`/#AO/E1/2/${BOMB.x1}/${BOMB.y1}/1.00`);
+  await settle(page, BOMB);
+  await settleArtwork(page);
+  const { art, bare, lit } = await page.evaluate(async (w) => {
+    const u = (m) => new URL("js/" + m, location.href).href;
+    const { state } = await import(u("data/state.js"));
+    const motion = await import(u("engine/motion.js"));
+    const render = await import(u("painter/render.js"));
+    const screens = await import(u("painter/screens.js"));
+    const spriteart = await import(u("painter/spriteart.js"));
+    const spritepaint = await import(u("painter/spritepaint.js"));
+    const t = state.path.tlvs.find((o) => o.name === "UXB" && o.x1 === w.x1 && o.y1 === w.y1);
+    // the view on whole pixels, so a texel is a pixel
+    state.cam.x = Math.round(state.cam.x);
+    state.cam.y = Math.round(state.cam.y);
+    const recs = spriteart.paintedSprites.get(t);
+    const [light, bomb] = recs;
+    const paint = (...only) => {
+      recs.splice(0, recs.length, ...only);
+      render.draw();
+    };
+    paint(light);
+    const { x, y, w: across, h: down } = spritepaint.spriteBoxes.get(t);
+    const read = () =>
+      document
+        .getElementById("cv")
+        .getContext("2d")
+        .getImageData(x - state.cam.x, y - state.cam.y, across, down).data;
+    paint(bomb);
+    const bare = [...read()];
+    paint(light, bomb);
+    const lit = [...read()];
+    const set = spriteart.setOf(state.data);
+    const { anim, frame } = motion.resolveRecord(light, set, 0);
+    const [sheet, fx, fy, fw, fh] = anim.frames[frame];
+    const cut = new OffscreenCanvas(fw, fh).getContext("2d");
+    cut.drawImage(screens.img(set.sheets[sheet]), -fx, -fy);
+    return { art: [...cut.getImageData(0, 0, fw, fh).data], bare, lit };
+  }, BOMB);
+  const added = bare.map((v, i) => (i % 4 < 3 && art[i | 3] ? Math.min(255, v + art[i]) : v));
+  expect(added).not.toEqual(bare);
+  expect(lit).toEqual(added);
   expect(errors).toEqual([]);
 });
 

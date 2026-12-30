@@ -7,6 +7,7 @@ import { CACHE_MAX_IMAGES, SPRITE_ZOOM } from "../config.js";
 import { cv } from "../ui/dom.js";
 import { loadSprites } from "../data/data.js";
 import { artSettled } from "./artorder.js";
+import { passesOf, shaded } from "./blend.js";
 import { drawnAs, resetKept } from "./kept.js";
 import {
   motionRunning,
@@ -61,38 +62,37 @@ function retrySprites(gameId) {
   if (dropped) scheduleDraw();
 }
 
-// a frame as one object draws it: the texels the semi-transparency bit marks
-// blend only where the polygon is semi-transparent, and the engine modulates
-// every texel by the object's colour, 128 being neutral. The frame is cut
-// alone, so a smoothed draw repeats its own edge rather than reading the art
-// packed beside it
+// a frame as one object draws it: a tile for each pass its blend takes, with how the canvas
+// composes it, or null while the sheet is still coming. The frame is cut alone, so a smoothed draw
+// repeats its own edge rather than reading the art packed beside it
 const frameCache = new Map();
-export function processedFrame(src, frame, semi, rgb) {
+export function frameTiles(src, frame, semi, blend, rgb) {
   const [, fx, fy, fw, fh] = frame;
-  const key = `${src}|${fx},${fy},${fw},${fh}|${semi ? 1 : 0}|${rgb}`;
+  const key = `${src}|${fx},${fy},${fw},${fh}|${semi ? blend : "solid"}|${rgb}`;
   if (frameCache.has(key)) return frameCache.get(key);
   const im = img(src);
   if (!im.complete || !im.naturalWidth) return null;
-  const oc = document.createElement("canvas");
-  oc.width = fw;
-  oc.height = fh;
-  const octx = oc.getContext("2d");
-  if (!octx) return null;
-  octx.drawImage(im, -fx, -fy);
-  const id = octx.getImageData(0, 0, fw, fh);
-  const px = id.data;
-  const [r, g, b] = rgb;
-  for (let i = 0; i < px.length; i += 4) {
-    const a = px[i + 3];
-    if (!a) continue;
-    px[i] = Math.min(255, (px[i] * r) >> 7);
-    px[i + 1] = Math.min(255, (px[i + 1] * g) >> 7);
-    px[i + 2] = Math.min(255, (px[i + 2] * b) >> 7);
-    px[i + 3] = a === 254 ? (semi ? 128 : 255) : 255;
+  const blank = () => {
+    const oc = document.createElement("canvas");
+    oc.width = fw;
+    oc.height = fh;
+    return oc.getContext("2d");
+  };
+  const cut = blank();
+  if (!cut) return null;
+  cut.drawImage(im, -fx, -fy);
+  const art = cut.getImageData(0, 0, fw, fh).data;
+  const tiles = [];
+  for (const pass of passesOf(semi, blend)) {
+    const px = shaded(art, pass, rgb);
+    if (!px) continue;
+    const octx = tiles.length ? blank() : cut;
+    if (!octx) return null;
+    octx.putImageData(new ImageData(px, fw, fh), 0, 0);
+    tiles.push({ tile: octx.canvas, op: pass.op });
   }
-  octx.putImageData(id, 0, 0);
-  frameCache.set(key, oc);
-  return oc;
+  frameCache.set(key, tiles);
+  return tiles;
 }
 
 // the draw records of the standing path, keyed by object, and the sheet files

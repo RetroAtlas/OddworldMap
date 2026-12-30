@@ -169,6 +169,8 @@ the camera grid and its 368×240 window, cams and FG1, sprite animations and the
   - A CLUT entry of `0x0000` is a transparent texel and bit 15 is the PlayStation's semi-transparency bit, which blends the texel only on a polygon the object flagged semi-transparent;
     about a quarter of an ordinary sprite's pixels carry it (the soft edges), and a Dove's whole palette does while the Dove clears the flag.
     The atlas keeps it as a third alpha state, 254, and the viewer decides per object.
+    The polygon's mode says how such a texel is blended: half of it over half of what stands behind, the whole of it added, the whole of it taken away, or a quarter of it added.
+    A texel without the bit covers what stands behind it whatever the mode, as the four in the middle of Oddysee's flint glow do.
 - The LCD screens' font is `LCDFONT.FNT`, one `Font` chunk per level archive:
   a header `{s16 width, height, depth, colours}`, a 16-entry CLUT and the 4bpp texels, low nibble first, 112×109 and identical across a game's levels, the two games' differing in one glyph:
   Exoddus drew a colon where Oddysee had a stray mark, and Oddysee's table points its colon at a blank cell, so an Oddysee colon draws nothing.

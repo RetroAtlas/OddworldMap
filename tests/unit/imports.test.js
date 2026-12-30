@@ -105,6 +105,7 @@ const PURE_FILES = [
   "ui/redraw.js",
   "ui/searchquery.js",
   "painter/artorder.js",
+  "painter/blend.js",
   "painter/draworder.js",
   "painter/kept.js",
   "painter/placement.js",

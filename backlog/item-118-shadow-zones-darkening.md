@@ -53,7 +53,7 @@ The map is also where things are found, and a zone hides them, so the darkening 
   each record's colour with its zones' sum, at the point the render tests and on the screen it is drawn on;
   a brain's effects and a strip by their own points, the tongue a stretch at a time;
   the classes that ask for none left as they are.
-  A walker changes colour a unit at a time and a tinted frame is kept by its colour (`processedFrame`), so the tint is laid at draw time or the colours are stepped, and its cost a frame is measured on a phone before it ships.
+  A walker changes colour a unit at a time and a tinted frame is kept by its colour (`frameTiles`), so the tint is laid at draw time or the colours are stepped, and its cost a frame is measured on a phone before it ships.
 - **Finding things with it on**: a selection, a hover and a search's hit still mark an object drawn black, and the markers are untouched.
 - **The proof**: with the setting off every view draws as before (`npm run pixels`); a view of the matrix with it on.
 - **Docs**: [docs/viewer.md](../docs/viewer.md)'s Settings list, [docs/viewer-geometry.md](../docs/viewer-geometry.md) and the changelog.

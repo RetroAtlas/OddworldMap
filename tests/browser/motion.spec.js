@@ -601,7 +601,9 @@ test("the o key flips the toggle and the shortcuts dialog lists it", async ({ pa
   expect(errors).toEqual([]);
 });
 
-test("a hint fly's sprites hang from their flies' points, corner to point", async ({ page }) => {
+test("a hint fly's sprites hang from their flies' points, corner to point, their light added in full", async ({
+  page,
+}) => {
   const errors = trackErrors(page);
   // a standing clock, so the swarm is drawn as its brain's first step leaves it
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -627,37 +629,40 @@ test("a hint fly's sprites hang from their flies' points, corner to point", asyn
   // the Displays come on, and with them the hint fly alone
   await redraw(true);
   const lit = await pixels(page, AROUND);
-  // where each fly's sprite should have lit a pixel: its corner, and the texels its frame holds
+  // where each fly's sprite should have lit a pixel, and by how much: its corner, and the texels its
+  // frame holds
   const flies = await page.evaluate(
     async ([h, around]) => {
       const u = (m) => new URL("js/" + m, location.href).href;
       const st = await import(u("data/state.js"));
       const spriteart = await import(u("painter/spriteart.js"));
+      const screens = await import(u("painter/screens.js"));
       const motion = await import(u("engine/motion.js"));
       const t = st.state.path.tlvs.find((o) => o.name === "HintFly" && o.x1 === h.x1);
       const [r] = spriteart.paintedSprites.get(t);
       const set = spriteart.setOf(st.state.data);
       const [fly] = motion.resolveEffects(r, set, 0);
-      const frame = fly.anim.frames[fly.frame];
-      const tile = spriteart.processedFrame(set.sheets[frame[0]], frame, true, fly.rgb);
-      const { data } = tile.getContext("2d").getImageData(0, 0, tile.width, tile.height);
+      const [sheet, fx, fy, fw, fh] = fly.anim.frames[fly.frame];
+      const cut = new OffscreenCanvas(fw, fh).getContext("2d");
+      cut.drawImage(screens.img(set.sheets[sheet]), -fx, -fy);
+      const { data } = cut.getImageData(0, 0, fw, fh);
       const texels = [];
       for (let i = 0; i < data.length; i += 4)
-        if (data[i + 3]) texels.push([(i / 4) % tile.width, Math.floor(i / 4 / tile.width)]);
+        if (data[i + 3])
+          texels.push([(i / 4) % fw, Math.floor(i / 4 / fw), [...data.slice(i, i + 3)]]);
       return motion
         .resolveEffects(r, set, 0)
-        .flatMap((f) => texels.map(([x, y]) => [f.x - around.x1 + x, f.y - around.y1 + y]));
+        .flatMap((f) =>
+          texels.map(([x, y, rgb]) => [f.x - around.x1 + x, f.y - around.y1 + y, rgb]),
+        );
     },
     [HINT, AROUND],
   );
   const across = AROUND.x2 - AROUND.x1;
-  const changed = [];
-  for (let i = 0; i < lit.length; i += 4)
-    if (lit.slice(i, i + 4).some((v, k) => v !== bare[i + k]))
-      changed.push([(i / 4) % across, Math.floor(i / 4 / across)]);
-  const sorted = (points) => [...new Set(points.map(([x, y]) => `${x},${y}`))].sort();
+  const added = [...bare];
+  for (const [x, y, rgb] of flies) rgb.forEach((v, c) => (added[4 * (y * across + x) + c] += v));
   expect(flies.length).toBeGreaterThan(20);
-  expect(sorted(changed)).toEqual(sorted(flies));
+  expect([...lit]).toEqual(added.map((v) => Math.min(255, v)));
   expect(errors).toEqual([]);
 });
 

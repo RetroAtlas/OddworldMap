@@ -19,7 +19,7 @@ import {
   ticksOf,
 } from "./placement.js";
 import { dimmedImg, img } from "./screens.js";
-import { artOf, paintedSprites, processedFrame } from "./spriteart.js";
+import { artOf, frameTiles, paintedSprites } from "./spriteart.js";
 
 // how far each object on patrol has walked from its mark this frame, so its
 // label and edited mark can follow it
@@ -83,8 +83,8 @@ export function paintSprites(f, dim) {
     if (asked) asked.cam = worldCam(...standsAt(r, shown ?? r), path, layout);
     if (!shown) continue;
     const frame = shown.anim.frames[shown.frame];
-    const tile = processedFrame(set.sheets[frame[0]], frame, r.semi, shown.rgb);
-    if (!tile) continue;
+    const tiles = frameTiles(set.sheets[frame[0]], frame, r.semi, r.blend, shown.rgb);
+    if (!tiles) continue;
     if (shown.moved && !movedBy.has(t))
       movedBy.set(
         t,
@@ -109,19 +109,14 @@ export function paintSprites(f, dim) {
         ctx.rect(cam.dx, cam.dy + (r.tile.top - cam.wy), layout.visW, r.tile.bottom - r.tile.top);
         ctx.clip();
       }
-      if (r.blend === 1) ctx.globalCompositeOperation = "lighter";
-      else if (r.blend === 3) {
-        ctx.globalCompositeOperation = "lighter";
-        ctx.globalAlpha = 0.25 * shown.bright;
-      }
       if (r.tile) {
         let yy = shown.y;
         const { top, bottom, step } = r.tile;
         if (yy > bottom) yy = bottom + ((yy - bottom) % step);
         for (; yy >= top - step; yy -= step)
-          noteBox(t, drawFrame(ctx, cam, tile, frame, r, shown, ae, shown.x, yy), cam, layout);
+          noteBox(t, drawFrame(ctx, cam, tiles, frame, r, shown, ae, shown.x, yy), cam, layout);
       } else
-        noteBox(t, drawFrame(ctx, cam, tile, frame, r, shown, ae, shown.x, shown.y), cam, layout);
+        noteBox(t, drawFrame(ctx, cam, tiles, frame, r, shown, ae, shown.x, shown.y), cam, layout);
       ctx.restore();
     }
   }
@@ -273,9 +268,10 @@ function paintStrip(ctx, cam, e) {
   }
 }
 
-// an effect a brain gave off, drawn additively unless it says otherwise, any
-// lines as the engine's gouraud lines, and clipped to the camera it names or
-// else the one its point falls in; a sprite's answer is where it was drawn
+// an effect a brain gave off, a sprite as its blend says, a strip over what
+// stands behind it and the rest additively, any lines as the engine's gouraud
+// lines, and clipped to the camera it names or else the one its point falls in;
+// a sprite's answer is where it was drawn
 function paintEffect(ctx, layout, set, e, ae, view) {
   const cam = e.cam
     ? cameraAt(layout, e.cam.x, e.cam.y)
@@ -284,15 +280,14 @@ function paintEffect(ctx, layout, set, e, ae, view) {
   ctx.beginPath();
   ctx.rect(cam.dx, cam.dy, layout.visW, layout.visH);
   ctx.clip();
-  const opaque = (e.kind === "sprite" && e.blend === 0) || e.kind === "strip";
-  ctx.globalCompositeOperation = opaque ? "source-over" : "lighter";
+  if (e.kind !== "strip") ctx.globalCompositeOperation = "lighter";
   let box = null;
   if (e.kind === "sprite") {
     const frame = e.anim.frames[e.frame];
-    const tile = processedFrame(set.sheets[frame[0]], frame, e.semi ?? true, e.rgb);
-    if (tile) {
+    const tiles = frameTiles(set.sheets[frame[0]], frame, e.semi ?? true, e.blend, e.rgb);
+    if (tiles) {
       const r = { scale: e.scale, flipY: false, swap: false, copy: !!e.copy, bare: !!e.bare };
-      box = drawFrame(ctx, cam, tile, frame, r, { flip: false }, ae, e.x, e.y);
+      box = drawFrame(ctx, cam, tiles, frame, r, { flip: false, bright: 1 }, ae, e.x, e.y);
     }
   } else if (e.kind === "text") paintText(ctx, layout, cam, set, e, view);
   else if (e.kind === "strip") paintStrip(ctx, cam, e);
@@ -339,8 +334,9 @@ const Z_BURST = [
   [3, 4, 6, 7],
 ];
 
-// one frame at a world anchor, and the rectangle it was drawn in
-function drawFrame(ctx, cam, tile, frame, r, shown, ae, wx, wy) {
+// one frame at a world anchor, what it adds at the share its pulse has come to, and the rectangle
+// it was drawn in
+function drawFrame(ctx, cam, tiles, frame, r, shown, ae, wx, wy) {
   const { x, y, w, h } = frameRect(frame, r, shown.flip, ae);
   const [px, py] = pixelAt(cam, wx, wy);
   ctx.save();
@@ -353,11 +349,14 @@ function drawFrame(ctx, cam, tile, frame, r, shown, ae, wx, wy) {
     ctx.translate(0, h);
     ctx.scale(1, -1);
   }
-  if (r.swap) {
-    // the texture's axes swapped: the frame stands on its side
-    ctx.transform(0, 1, 1, 0, 0, 0);
-    ctx.drawImage(tile, 0, 0, h, w);
-  } else ctx.drawImage(tile, 0, 0, w, h);
+  // the texture's axes swapped: the frame stands on its side
+  if (r.swap) ctx.transform(0, 1, 1, 0, 0, 0);
+  const [across, down] = r.swap ? [h, w] : [w, h];
+  for (const { tile, op } of tiles) {
+    ctx.globalCompositeOperation = op;
+    ctx.globalAlpha = op === "lighter" ? shown.bright : 1;
+    ctx.drawImage(tile, 0, 0, across, down);
+  }
   ctx.restore();
   return { x: px + x, y: py + y, w, h };
 }

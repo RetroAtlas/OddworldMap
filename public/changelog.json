@@ -4,6 +4,13 @@
    "date": "2026-12-30",
    "tag": "fixed",
    "tiny": true,
+   "title": "Lights glow at full strength",
+   "detail": "With \"Objects as themselves\" on, everything the games draw as light was only half as bright as it should be, so the red and green lights of a UXB hardly showed. The games add the whole of a light to what is behind it, and the map added half. UXBs, timed mines, hint flies, laser beams, electric walls and Oddysee's glowing lamps now shine as they do in the games."
+  },
+  {
+   "date": "2026-12-30",
+   "tag": "fixed",
+   "tiny": true,
    "title": "Sleepers' Zs rise from behind them",
    "detail": "With \"Objects as themselves\" on, the Zs of a sleeping Slig, Slog or Fleech rose in front of it. The game draws them behind the sleeper, and so does the map now. The leaves blown out of a well had the same fault, and now pass behind the objects at their depth."
   },
