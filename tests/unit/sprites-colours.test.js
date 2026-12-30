@@ -23,6 +23,7 @@ const BY_LEVEL = {
     ["SecurityClaw", /Upper/, yards([105, 55, 55]), grey(127)],
     ["SecurityClaw", /Lower/, yards([80, 55, 55]), grey(127)],
     ["Mine", /^Mine$/, yards(grey(50)), grey(105)],
+    ["UXB", /^UXB/, yards(grey(127)), grey(105)],
     ["TimedMine", /^TimedMine/, yards(grey(60)), grey(127)],
     ["MovingBomb", /./, { ...yards([30, 30, 55]), D2: grey(100) }, grey(127)],
     ["FallingItem", /./, { L1: [77, 120, 190] }, grey(105)],

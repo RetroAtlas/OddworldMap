@@ -4,6 +4,13 @@
    "date": "2026-12-30",
    "tag": "fixed",
    "tiny": true,
+   "title": "The Stock Yards' UXBs are as bright as in the game",
+   "detail": "With \"Objects as themselves\" on, the UXBs of Oddysee's Stock Yards were darkened to a dull blue. The PlayStation darkens the mines and the moving bombs there, but not the UXBs, and neither does the map now."
+  },
+  {
+   "date": "2026-12-30",
+   "tag": "fixed",
+   "tiny": true,
    "title": "Oddysee's Sligs in their own colours",
    "detail": "With \"Objects as themselves\" on, Oddysee's Sligs were too dark and too brown everywhere but in the Stock Yards, its timed mines were too dark, and the moving bombs of the Scrabanian Temple too bright. The map had those colours from the PC version, and it has the PlayStation's now."
   },

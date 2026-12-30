@@ -81,7 +81,7 @@ rule("AO", "UXB", (c) => {
     y = t.y1 + 24;
   const s = c.half ? 0.5 : 1;
   const layer = c.half ? 16 : 35;
-  const rgb = AO_YARDS_TINT(c, [80, 90, 110], [105, 105, 105]);
+  const rgb = AO_YARDS_TINT(c, [127, 127, 127], [105, 105, 105]);
   const off = f.start_state === 1;
   return [
     draw(c, off ? "Bomb_RedGreenTick@GreenFlash" : "Bomb_RedGreenTick", x, y - trunc(s * 12), {
