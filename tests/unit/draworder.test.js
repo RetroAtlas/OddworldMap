@@ -9,18 +9,19 @@ import { data, sheets } from "./spriterecords.js";
 const listed = (sprites, set, tick = 0) =>
   drawList({ scene: { sprites, set, tick, patrolAt: tick }, held: null });
 
-// what is painted of the first object of a type on a path whose records are the ones wanted
-function standing(g, short, id, name, wanted, tick = 0) {
+// the objects of a type on a path whose records are the ones wanted, each with them
+function placed(g, short, id, name, wanted) {
   const lvl = data[g].levels.find((l) => l.short === short);
   const path = lvl.paths.find((p) => p.id === id);
-  for (const t of path.tlvs.filter((o) => o.name === name)) {
-    const recs = spriteDraws(data[g], lvl, path, t, sheets[g]);
-    if (wanted(recs)) return listed(new Map([[t, recs]]), sheets[g], tick);
-  }
-  return [];
+  return path.tlvs
+    .filter((t) => t.name === name)
+    .map((t) => [t, spriteDraws(data[g], lvl, path, t, sheets[g])])
+    .filter(([, recs]) => wanted(recs));
 }
+const run = (brain) => (recs) => recs[0]?.cycle?.brain === brain;
+// what is painted of the first of them alone
 const given = (g, short, id, name, brain, tick) =>
-  standing(g, short, id, name, (recs) => recs[0]?.cycle?.brain === brain, tick);
+  listed(new Map(placed(g, short, id, name, run(brain)).slice(0, 1)), sheets[g], tick);
 
 test("drawList: back to front by layer, and within a layer a later object under an earlier", () => {
   const at = (anim, layer) => ({ anim, layer });
@@ -61,7 +62,8 @@ const STACKS = {
 test("drawList: an object's pictures on one layer lie as the game adds them to its draw list, the first on top", () => {
   for (const [place, stack] of Object.entries(STACKS)) {
     const [g, short, id, name] = place.split(" ");
-    const drawn = standing(g, short, +id, name, (recs) => recs.length >= stack.length)
+    const [whole] = placed(g, short, +id, name, (recs) => recs.length >= stack.length);
+    const drawn = listed(new Map([whole]), sheets[g])
       .filter(({ picture }) => !picture.tile)
       .map(({ picture }) => picture.anim);
     assert.deepEqual(drawn, stack, place);
@@ -83,16 +85,66 @@ test("drawList: an object whose category is off gives no picture", () => {
   }
 });
 
-test("drawList: what a brain gives off stands among the records, a strip under the one that holds it", () => {
-  const kinds = given("AE", "NE", 1, "Fleech", "fleechHang", 30).map(({ picture, effect }) => [
-    picture.kind ?? picture.anim,
-    !!effect,
-  ]);
-  assert.deepEqual(kinds, [
-    ["strip", true],
-    ["Fleech_SleepingWithTongue", false],
-    ["z", true],
-  ]);
+test("drawList: what brains give off lies under every object placed on its layer, the younger under the older", () => {
+  // the two Sligs asleep on MIP05C03, each with a Z just out and one on its way up
+  const sligs = placed("AE", "MI", 5, "Slig", run("sligSleep")).slice(1, 3);
+  const who = (t) => sligs.findIndex(([slig]) => slig === t);
+  assert.deepEqual(
+    listed(new Map(sligs), sheets.AE, 61).map(({ picture, t }) => [
+      picture.kind ?? picture.anim,
+      who(t),
+      picture.age,
+    ]),
+    [
+      ["z", 1, 21],
+      ["z", 0, 21],
+      ["z", 1, 41],
+      ["z", 0, 41],
+      ["Slig_Sleeping", 1, undefined],
+      ["Slig_Sleeping", 0, undefined],
+    ],
+  );
+});
+
+// [where a brain runs, the tick it is looked at, what it has given off by then, how many ticks old
+// each of those is in the order they are painted]
+const GIVEN_OFF = [
+  ["AO", "L1", 1, "Mudokon", "chant", 20, "ChantOrb_Particle", [4, 12]],
+  ["AE", "MI", 1, "WellExpress", "well", 30, "Well_Leaf", [5, 27]],
+  ["AE", "PV", 5, "FallingItem", "fallingItem", 70, "Explosion_Rock", [14, 14, 14]],
+];
+test("drawList: a puff, a leaf and a burst's pieces lie by their age, under an object placed after the one that gave them off", () => {
+  for (const [g, short, id, name, brain, tick, what, ages] of GIVEN_OFF) {
+    const [giver] = placed(g, short, id, name, run(brain));
+    const given = (...more) =>
+      listed(new Map([giver, ...more]), sheets[g], tick)
+        .map(({ picture }) => picture)
+        .filter((p) => (p.name ?? p.kind) === what || p.anim === "later");
+    const [{ layer }] = given();
+    const later = [{ name: "Mine" }, [{ anim: "later", layer }]];
+    assert.deepEqual(
+      given(later).map((p) => p.age),
+      [...ages, undefined],
+      what,
+    );
+  }
+});
+
+test("drawList: a strip lies under the record that holds it, over what its brain gives off, a burst's pieces under its first, and a hint's flies over an object placed after it", () => {
+  assert.deepEqual(
+    given("AE", "NE", 1, "Fleech", "fleechHang", 30).map((e) => e.picture.kind ?? e.picture.anim),
+    ["z", "strip", "Fleech_SleepingWithTongue"],
+  );
+  const burst = given("AE", "BW", 4, "FallingItem", "fallingItem", 50)
+    .filter(({ picture }) => picture.name === "Explosion_Stick")
+    .map(({ picture }) => picture.copy);
+  assert.deepEqual(burst, [true, true, true, false]);
+  const [hint] = placed("AO", "E1", 1, "HintFly", run("hintfly"));
+  const later = [{ name: "Mine" }, [{ anim: "later", layer: 39 }]];
+  const overhead = listed(new Map([hint, later]), sheets.AO, 20).filter(
+    (e) => e.picture.layer === 39,
+  );
+  assert.equal(overhead[0].picture.anim, "later");
 });
 
 test("drawList: an object is pointed at by what its brain gives off where its record draws nothing, but for what flies free of it", () => {

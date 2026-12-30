@@ -4,6 +4,13 @@
    "date": "2026-12-30",
    "tag": "fixed",
    "tiny": true,
+   "title": "Sleepers' Zs rise from behind them",
+   "detail": "With \"Objects as themselves\" on, the Zs of a sleeping Slig, Slog or Fleech rose in front of it. The game draws them behind the sleeper, and so does the map now. The leaves blown out of a well had the same fault, and now pass behind the objects at their depth."
+  },
+  {
+   "date": "2026-12-30",
+   "tag": "fixed",
+   "tiny": true,
    "title": "The lights of mines and UXBs are in front of them",
    "detail": "With \"Objects as themselves\" on, a mine's red light was drawn behind the mine, where next to nothing of it showed, and the red and green lights of UXBs and timed mines were drawn behind the bombs. The game draws them in front, and so does the map now. The same mistake had the parts of some machines the wrong way round: a lift's platform and its wheel, a meat saw's blade and its motor, a flint lock's hammers and its gourd, and a mine car and its treads."
   },

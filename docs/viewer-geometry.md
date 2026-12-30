@@ -115,16 +115,18 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
     Exoddus has none.
   - An object whose constructor sets 0x8000 of its animation's flags goes to the GPU as a raw texture, drawn in the colours its art is stored in whatever colour the object holds, so its rule states 128, where `draw` would give it the game's default.
     A background animation is one in both games (EXE 0x8001969c and EXE 0x8001c3d4, read on the discs), and a campfire's art has the sky behind it painted in, so at the default it stands in a dark box.
-  - Every record is placed in the coordinates of the camera its anchor falls in and clipped to that camera's window, as the game shows an object only on the screen it stands on (a lift's top wheel hangs at its pulley, screens above the lift's own rect), unless the record names a camera of its own (`camAt`):
+  - Every record is placed in the coordinates of the camera its anchor falls in and clipped to that camera's window, as the game shows an object only on the screen it stands on, unless the record names a camera of its own (`camAt`):
     - a falling item lives on the screen of the camera that builds it, the one whose object list holds it, and is gone at any camera change unless it is falling, so it shows on that screen alone, wherever its anchor lies or falls;
     - a meat saw and a drill are held to the screen of the camera that builds them as well, wherever a rise or a stroke carries their point, a drill dying at every change of camera and a saw once Abe is 1,024 units from it across;
     - and a trapdoor and a lift's platform with its bottom wheel are drawn on the screen of the camera that builds them too, where the game's render, which draws an object on the screen its frame's bounding rect meets, finds them.
-      Their art stands 72 to 83 units above their point, so one whose rect starts near the foot of an Exoddus screen has its point in the cell below, which would clip the whole of it away and leave a lift's ropes with nothing at their end;
+      Their art stands 72 to 83 units above their point, so one whose rect starts near the foot of an Exoddus screen has its point in the cell below, which would clip the whole of it away;
       48 of Exoddus's 150 trapdoors and 48 of its 90 lifts stand so.
       A lift's top wheel stays on its pulley's own screen, the game drawing it by the pulley's point.
   - Within a layer the sprites lie as the game's draw list has them:
     the game adds each picture at the head of its layer's list (EXE 0x8006b31c and EXE 0x8006aaec, read on the discs), so what it adds later lies under what it added before, a later object under an earlier one and an object's later picture under its first.
     A rule lists an object's pictures in the order the game adds them, a bomb's light before its body.
+    What a brain gives off is an object built later still, so it lies under every sprite of its layer, the younger under the older, as sleepers' Zs do in both running games;
+    a Fleech's tongue, a hint's flies and a screen's text, which their own objects draw, stay with those.
   - The foreground masks go down among the sprites untinted, one per layer a camera's FG1 blocks draw on, or dimmed as the screens are while Dim backgrounds is on, and the FG1 toggle's tinted highlight goes over all of it:
     a mask covers the sprites of every layer below its own and lies under those of its own layer.
     That is where the game puts a full block's tile, its screen manager drawing after every object, and where a partial block lies whenever its FG1 object follows the camera's objects in the draw list, as the camera load builds them;
@@ -152,7 +154,6 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
       the console draws the flash through whatever palette the light last loaded, so the flash that follows a green light is green, about a third of the flashes the placed patterns give, and the map draws every flash in the light's own red, the sheets carrying the flash in that palette alone.
   - A Mine's body runs a cycle that moves nothing (`mine`):
     its loop stands as a plain loop's does, two frames held four ticks each over the flash's two held two, and the cycle is there to say what the Mine's update asks for.
-    That is `Mine`'s update in both games as the decomp has it and as the discs do.
     The discs' own code was run for it once in `tools/oddmap/r3000.py`:
     Oddysee's executable and each overlay of Exoddus's two discs that holds the class built every Mine its game places from the record's own bytes by its constructor, then ran its update 400 ticks with the word free and the Mine on the camera's window, and the cycle asks tick for tick as every run does.
     Run a camera at a time too, the Mines of its list built and updated in the list's order from a free word, the first listed alone asks, on every camera of either game that holds a Mine.

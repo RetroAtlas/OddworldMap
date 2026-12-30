@@ -396,7 +396,8 @@ function leanOf(pts) {
   return turn > 64 && turn < 192 ? -1 : 1;
 }
 
-// what a record's brain has given off at a tick, each with its place and layer
+// what a record's brain has given off at a tick, each with its place and layer, and with its age in
+// ticks but for what the record's own object draws
 export function resolveEffects(r, set, tick, patrolAt = tick) {
   const cy = r.cycle;
   if (!cy || cy.kind !== "brain" || (cy.patrol && patrolAt === null)) return [];
@@ -423,6 +424,7 @@ export function resolveEffects(r, set, tick, patrolAt = tick) {
         rgb: p.rgb,
         cam: p.cam ?? null,
         bare: fly,
+        age: fly ? null : at - p.born,
       });
     } else if (p.kind === "leaf") {
       // drawn in the frames whose bounding rect meets its screen
@@ -444,6 +446,7 @@ export function resolveEffects(r, set, tick, patrolAt = tick) {
         blend: 0,
         rgb: p.rgb,
         cam: p.cam,
+        age: at - p.born,
       });
     } else if (p.kind === "burst") {
       // the pieces draw the burst's own frame, opaque and unmodulated
@@ -465,6 +468,7 @@ export function resolveEffects(r, set, tick, patrolAt = tick) {
           rgb: RAW_RGB,
           cam: p.cam,
           copy: q.copy,
+          age: at - p.born,
         });
     } else if (p.kind === "z") {
       if (p.born > at) continue;
@@ -476,10 +480,19 @@ export function resolveEffects(r, set, tick, patrolAt = tick) {
         rgb: p.rgb,
         burst: p.state === "burst",
         layer: p.layer,
+        age: at - p.born,
       });
     } else if (p.kind === "spark") {
       if (p.born >= at || !p.seen) continue; // drawn from the tick after it is struck
-      out.push({ kind: "lines", x: p.x, y: p.y, scale: p.scale, segs: p.segs, layer: p.layer });
+      out.push({
+        kind: "lines",
+        x: p.x,
+        y: p.y,
+        scale: p.scale,
+        segs: p.segs,
+        layer: p.layer,
+        age: at - p.born,
+      });
     }
   }
   if (st.text) out.push({ ...st.text, layer: r.layer });
