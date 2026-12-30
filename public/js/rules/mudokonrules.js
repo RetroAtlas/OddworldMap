@@ -156,7 +156,7 @@ rule("AE", "MineCar", (c) => {
   const y = hit ?? t.y1;
   const layer = c.half ? 7 : 26;
   return [
-    draw(c, "Mine_Car_Tread_Idle", x, y, { layer, rgb: [128, 128, 128] }),
+    draw(c, "Mine_Car_Tread_Idle", x, y, { layer, semi: false }),
     draw(c, "Mine_Car_Open", x, y, { layer, lives: true }),
   ];
 });

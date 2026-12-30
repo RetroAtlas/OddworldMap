@@ -4,6 +4,13 @@
    "date": "2026-12-30",
    "tag": "fixed",
    "tiny": true,
+   "title": "Mine cars on solid treads",
+   "detail": "With \"Objects as themselves\" on, the scenery showed through the treads of Exoddus' mine cars. The game draws them solid, and so does the map now."
+  },
+  {
+   "date": "2026-12-30",
+   "tag": "fixed",
+   "tiny": true,
    "title": "Tortured Mudokons' tears in plain sight",
    "detail": "With \"Objects as themselves\" on, the tears that run from the Brewery's tortured Mudokons were drawn half see-through, so they hardly showed. The game draws them solid, and so does the map now."
   },
