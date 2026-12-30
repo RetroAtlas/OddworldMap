@@ -4,6 +4,13 @@
    "date": "2026-12-30",
    "tag": "fixed",
    "tiny": true,
+   "title": "Barracks and Bonewerkz doors stand higher",
+   "detail": "With \"Objects as themselves\" on, the shut doors of the Slig Barracks and Bonewerkz were drawn a little too low. They now stand where the PlayStation puts them."
+  },
+  {
+   "date": "2026-12-30",
+   "tag": "fixed",
+   "tiny": true,
    "title": "Oddysee's lifts hang from their wheels",
    "detail": "With \"Objects as themselves\" on, eighteen of Oddysee's lifts whose wheel hangs a screen or more above them were drawn without it, their ropes running on past it to the top of the map. Each rope now ends at its wheel, as in the game."
   },

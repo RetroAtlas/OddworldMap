@@ -69,8 +69,6 @@ rule("AE", "Door", (c) => {
   }
   x += f.x_offset || 0;
   y += f.y_offset || 0;
-  if (lv === "BA" && !metal) y += 14 * s;
-  else if (lv === "BW") y += 10 * s;
   return [draw(c, `Door_${theme}_Closed`, x, y, { layer: s === 1 ? 25 : 6 })];
 });
 

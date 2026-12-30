@@ -65,6 +65,37 @@ test("built: a door stands as its record starts it whatever its switch, both dis
   assert.equal(always.filter(([start]) => start === 1).length, 3);
 });
 
+test("built: a shut door of Exoddus's stands twelve units over the floor its record reaches, six in the background, or in from the record's corner over none, with its own offsets added, in every level alike", () => {
+  const fields = { start_state: 1, switch_id: 0, door_type: 0, x_offset: 2, y_offset: 3 };
+  const door = (scale) => ({
+    name: "Door",
+    x1: 100,
+    y1: 40,
+    x2: 124,
+    y2: 100,
+    fields: { ...fields, scale },
+  });
+  const floor = (type) => [[0, 90, 368, 90, type]];
+  for (const [scale, lines, y] of [
+    [0, floor(0), 90 - 12 + 3],
+    [1, floor(4), 90 - 6 + 3],
+    [0, [], 40 + 24 + 3],
+    [1, [], 40 + 24 + 3],
+  ]) {
+    const stood = new Map();
+    for (const lvl of data.AE.levels)
+      for (const placed of lvl.paths) {
+        const t = door(scale);
+        const [r] = spriteDraws(data.AE, lvl, { ...placed, lines, tlvs: [t] }, t, sheets.AE);
+        if (r) stood.set(r.anim, (stood.get(r.anim) ?? new Set()).add(`${r.x},${r.y}`));
+      }
+    assert.equal(stood.size, 7, "each level's own door, and the Barracks' metal one");
+    const places = new Set([...stood.values()].flatMap((at) => [...at]));
+    assert.equal(places.size, 1, [...places].join(" "));
+    assert.equal(+[...places][0].split(",")[1], y, `scale ${scale}, ${lines.length} floors`);
+  }
+});
+
 test("built: a drill starts on at any word of its start state but none, as its constructor reads it", () => {
   const lvl = data.AE.levels.find((l) => l.short === "MI");
   const path = structuredClone(lvl.paths.find((p) => p.id === 4));
