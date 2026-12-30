@@ -14,12 +14,17 @@ const backToFront = (a, b) =>
   b.part - a.part ||
   b.nth - a.nth;
 
+// which of the boxes a point falls in is meant first: one the eye sees, then the smaller, then of
+// two as large the one painted over the other
+export const meantFirst = (a, b) => b.drawn - a.drawn || a.area - b.area || b.over - a.over;
+
 // the age of what stands from the start, over anything given off since
 const PLACED = Number.MAX_SAFE_INTEGER;
 
 // the records of the objects shown and what their brains give off, on layers of its own. Where a
 // record draws nothing itself, its effects are what its object is pointed at (`body`), but for
-// those that fly free of it
+// those that fly free of it. Each says how high in the pile it lies (`over`), below zero, for the
+// markers lie over every sprite
 export function drawList(f) {
   const { sprites, set } = f.scene;
   const list = [];
@@ -37,5 +42,6 @@ export function drawList(f) {
       );
     });
   }
-  return list.sort(backToFront);
+  list.sort(backToFront).forEach((e, i) => (e.over = i - list.length));
+  return list;
 }

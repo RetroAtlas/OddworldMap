@@ -183,6 +183,18 @@ test("a falling item is drawn on the screen of the camera that builds it, not th
   expect(errors).toEqual([]);
 });
 
+// where on the page a point of the world stands
+const clientOf = (page, world) =>
+  page.evaluate(async (w) => {
+    const u = (m) => new URL("js/" + m, location.href).href;
+    const st = await import(u("data/state.js"));
+    const r = document.getElementById("cv").getBoundingClientRect();
+    return {
+      x: r.left + (st.dX(w.x) - st.state.cam.x) * st.state.cam.z,
+      y: r.top + (st.dY(w.y) - st.state.cam.y) * st.state.cam.z,
+    };
+  }, world);
+
 test("over a sprite's image, the hover names what the eye sees before an unseen rectangle beneath", async ({
   page,
 }) => {
@@ -193,15 +205,7 @@ test("over a sprite's image, the hover names what the eye sees before an unseen 
   await page.goto(`/?embed=1#AE/MI/1/${spot.x}/${spot.y}/1.00`);
   await settle(page, PULLEY);
   await settleArtwork(page);
-  const client = await page.evaluate(async (w) => {
-    const u = (m) => new URL("js/" + m, location.href).href;
-    const st = await import(u("data/state.js"));
-    const r = document.getElementById("cv").getBoundingClientRect();
-    return {
-      x: r.left + (st.dX(w.x) - st.state.cam.x) * st.state.cam.z,
-      y: r.top + (st.dY(w.y) - st.state.cam.y) * st.state.cam.z,
-    };
-  }, spot);
+  const client = await clientOf(page, spot);
   await page.mouse.move(client.x, client.y);
   const tip = page.locator("#tip");
   await expect(tip).toContainText("LiftPoint (4000,980)");
@@ -209,6 +213,26 @@ test("over a sprite's image, the hover names what the eye sees before an unseen 
   expect((await tip.textContent()).indexOf("LiftPoint (4000,1500)")).toBeLessThan(
     (await tip.textContent()).indexOf("LiftPoint (4000,980)"),
   );
+  expect(errors).toEqual([]);
+});
+
+test("where two sprites as large overlap, the hover names the one that lies on top first", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await seedView(page, { show: { objects: true, markers: false }, cats: ALL_CATS });
+  // the edge a shut trap door has over the one placed after it, beside it
+  const spot = { x: 449, y: 891 };
+  await page.goto(`/?embed=1#AE/BA/3/${spot.x}/${spot.y}/1.00`);
+  await settle(page, { game: "AE", level: "BA", path: 3 });
+  await settleArtwork(page);
+  const client = await clientOf(page, spot);
+  await page.mouse.move(client.x, client.y);
+  const tip = page.locator("#tip");
+  await expect(tip).toContainText("TrapDoor (425,880)");
+  await expect(tip).toContainText("TrapDoor (450,880)");
+  const said = await tip.textContent();
+  expect(said.indexOf("TrapDoor (425,880)")).toBeLessThan(said.indexOf("TrapDoor (450,880)"));
   expect(errors).toEqual([]);
 });
 

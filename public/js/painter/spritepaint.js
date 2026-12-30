@@ -26,15 +26,16 @@ import { artOf, frameTiles, paintedSprites } from "./spriteart.js";
 // how far each object on patrol has walked from its mark this frame, so its
 // label and edited mark can follow it
 export const movedBy = new Map();
-// the rectangle each object's sprite was last drawn in, clipped to its camera
+// the rectangle each object's sprite was last drawn in, clipped to its camera, and how high in
+// the pile the topmost of its pictures lay
 export const spriteBoxes = new Map();
 // what a frame of the running clock asked each record with, in the path's order, and its camera
 export const stepped = new Map();
-function noteBox(t, b, cam, layout) {
+function noteBox({ t, over }, b, cam, layout) {
   const shown = clipBox(b, cam, layout);
   if (!shown) return;
   const about = spriteBoxes.get(t);
-  spriteBoxes.set(t, about ? joinBoxes(about, shown) : shown);
+  spriteBoxes.set(t, { ...(about ? joinBoxes(about, shown) : shown), over });
 }
 
 // what the last frame left, put back after a paint that is no frame of the live view
@@ -72,11 +73,12 @@ export function paintSprites(f, dim) {
     .flatMap((c) => (c.masks ?? []).map(([layer, src]) => [layer, src, c]))
     .sort((a, b) => a[0] - b[0]);
   let m = 0;
-  for (const { picture: r, t, effect, body } of drawList(f)) {
+  for (const entry of drawList(f)) {
+    const { picture: r, t, effect, body } = entry;
     for (; m < masks.length && masks[m][0] <= r.layer; m++) paintMask(f, masks[m], dim);
     if (effect) {
       const drawn = paintEffect(ctx, layout, set, r, f.view);
-      if (drawn && body) noteBox(t, drawn.box, drawn.cam, layout);
+      if (drawn && body) noteBox(entry, drawn.box, drawn.cam, layout);
       continue;
     }
     const shown = resolveRecord(r, set, ...ticksOf(f, t));
@@ -108,7 +110,7 @@ export function paintSprites(f, dim) {
         ? segmentsOn(frame, r, shown.y, cam, layout)
         : [wholeFrame(frame, r, shown.flip, shown.y)];
       for (const part of parts)
-        noteBox(t, drawPart(ctx, cam, tiles, part, r, shown, shown.x), cam, layout);
+        noteBox(entry, drawPart(ctx, cam, tiles, part, r, shown, shown.x), cam, layout);
       ctx.restore();
     }
   }

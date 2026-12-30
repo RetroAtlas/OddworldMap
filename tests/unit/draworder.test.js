@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { catOf } from "../../public/js/config.js";
-import { drawList } from "../../public/js/painter/draworder.js";
+import { drawList, meantFirst } from "../../public/js/painter/draworder.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
 import { data, sheets } from "./spriterecords.js";
 
@@ -39,6 +39,28 @@ test("drawList: back to front by layer, and within a layer a later object under 
       ["mine", "Mine"],
       ["near", "UXB"],
     ],
+  );
+});
+
+test("meantFirst: what the eye sees, then the smaller, then of two as large the one painted over the other, a marker over any sprite", () => {
+  // two shut trap doors side by side, the edge of the later under the earlier's
+  const doors = placed("AE", "BA", 3, "TrapDoor", (recs) => recs.length);
+  const boxes = listed(new Map(doors.filter(([t]) => t.y1 === 880)), sheets.AE).map((e) => ({
+    of: e.t.x1,
+    drawn: true,
+    area: 390,
+    over: e.over,
+  }));
+  assert.deepEqual(
+    boxes.map((b) => b.of),
+    [450, 425],
+  );
+  const box = (of, area, over, drawn = true) => ({ of, drawn, area, over });
+  boxes.push(box("marker", 390, 0), box("later marker", 390, 1));
+  boxes.push(box("wider", 900, 2), box("unseen", 100, 3, false));
+  assert.deepEqual(
+    boxes.sort(meantFirst).map((b) => b.of),
+    ["later marker", "marker", 425, 450, "wider", "unseen"],
   );
 });
 

@@ -215,6 +215,7 @@ The toggles with a keyboard key wear it at the row's edge, and it lights while t
     foreground the game draws behind a creature or a door, or behind the debris of a smash, leaves it in view.
   - Objects without a sprite (zones, bounds, triggers) are what Markers for the rest governs;
     hovering and clicking work on the sprite as it is drawn, and on the object's own rectangle, a hint fly answering over the box about its flies and a well over its rectangle alone, never over its leaves.
+  - Where several objects lie under the pointer the tooltip names up to eight, first the ones to be seen, the smaller before the larger, and of two as large the one drawn over the other, and a click takes them in the same order.
 - **Markers for the rest** (on by default;
   needs the objects shown, and sits greyed until they are):
   keeps a marker for every object of a type the map has no sprite for, the zones, bounds, triggers, spawners and stoppers the game never shows and the few types it does not draw yet, which is the map's reference view.

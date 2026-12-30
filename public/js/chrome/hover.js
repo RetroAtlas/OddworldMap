@@ -19,6 +19,7 @@ import { state, GEO, LAYOUT, wX, wY, gX, gY } from "../data/state.js";
 import { setConnFocus, setHighlight, setPatrol, setWireFocus } from "../painter/render.js";
 import { objectShown, paintedSprites } from "../painter/spriteart.js";
 import { setChanted } from "../engine/motion.js";
+import { meantFirst } from "../painter/draworder.js";
 import { hitBoxes } from "../painter/spritepaint.js";
 import {
   computeWiring,
@@ -89,9 +90,7 @@ export function updateHover(mouse, panning) {
       )
       .slice(0, 4);
   }
-  // each object under the point by the smallest of its boxes the point fell
-  // in, ranked what the eye sees first, then the smaller box, then the one
-  // placed later (painted on top) among equals
+  // each object under the point by the first meant of its boxes the point fell in
   const under = [];
   state.path.tlvs.forEach((t, i) => {
     if (!objectShown(t)) return;
@@ -100,11 +99,10 @@ export function updateHover(mouse, panning) {
       const w = Math.max(b.w, 10),
         h = Math.max(b.h, 10);
       if (pt.x < b.x - 4 || pt.x > b.x + w + 4 || pt.y < b.y - 4 || pt.y > b.y + h + 4) continue;
-      const area = w * h;
-      if (!best || (b.drawn && !best.drawn) || (b.drawn === best.drawn && area < best.area))
-        best = { drawn: b.drawn, area };
+      const box = { t, drawn: b.drawn, area: w * h, over: b.over ?? i };
+      if (!best || meantFirst(box, best) < 0) best = box;
     }
-    if (best) under.push({ t, i, ...best });
+    if (best) under.push(best);
   });
   // the mode's ghosts after everything standing, at the rects they were removed with
   if (state.edit)
@@ -114,9 +112,9 @@ export function updateHover(mouse, panning) {
       const w = Math.max(b.w, 10),
         h = Math.max(b.h, 10);
       if (pt.x < b.x - 4 || pt.x > b.x + w + 4 || pt.y < b.y - 4 || pt.y > b.y + h + 4) return;
-      under.push({ t: g, i: -1 - i, drawn: false, area: Number.MAX_SAFE_INTEGER });
+      under.push({ t: g, drawn: false, area: Number.MAX_SAFE_INTEGER, over: -1 - i });
     });
-  under.sort((a, b) => b.drawn - a.drawn || a.area - b.area || b.i - a.i);
+  under.sort(meantFirst);
   hoverTlvs = under.map((u) => u.t);
   chantAtHovered();
   // partner preview: hovering a linked object outlines its counterpart when
