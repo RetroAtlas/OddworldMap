@@ -290,8 +290,8 @@ test("soundmix: a sad worker's sigh and an angry one's line are heard on its own
     return out.join(" ");
   };
   assert.equal(
-    lines(shipped("AE", "MI", 7), "MIP07C15", 122),
-    "73:28:90@101 73:28:90@666 85:28:90@555 85:28:90@444 109:28:90@333 110:28:90@101 122:28:90@444",
+    lines(shipped("AE", "MI", 7), "MIP07C15", 110),
+    "73:28:90@111 73:28:90@666 85:28:90@555 85:28:90@444 97:28:90@185 110:28:90@111",
   );
   assert.equal(lines(shipped("AE", "BR", 13), "BRP13C03", 125), "73:5:127@888 125:5:127@666");
   assert.equal(lines(shipped("AE", "BA", 5), "BAP05C08", 120), "120:5:127@null");

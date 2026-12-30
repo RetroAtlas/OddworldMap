@@ -112,8 +112,9 @@ const GIVEN_OFF = [
   ["AO", "L1", 1, "Mudokon", "chant", 20, "ChantOrb_Particle", [4, 12]],
   ["AE", "MI", 1, "WellExpress", "well", 30, "Well_Leaf", [5, 27]],
   ["AE", "PV", 5, "FallingItem", "fallingItem", 70, "Explosion_Rock", [14, 14, 14]],
+  ["AE", "MI", 2, "Drill", "drill", 110, "lines", [1, 1, 2, 2]],
 ];
-test("drawList: a puff, a leaf and a burst's pieces lie by their age, under an object placed after the one that gave them off", () => {
+test("drawList: a puff, a leaf, a burst's pieces and a spark lie by their age, under an object placed after the one that gave them off", () => {
   for (const [g, short, id, name, brain, tick, what, ages] of GIVEN_OFF) {
     const [giver] = placed(g, short, id, name, run(brain));
     const given = (...more) =>

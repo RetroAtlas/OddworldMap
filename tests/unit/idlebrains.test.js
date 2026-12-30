@@ -700,7 +700,7 @@ test("brain: a drill starts a stroke on the update that finds the frame count at
     dice: Array.from({ length: 256 }, (_, at) => named[at] ?? 1),
   });
   const struck = (r, set, tick) =>
-    resolveEffects(r, set, tick + 1)
+    resolveEffects(r, set, tick)
       .filter((e) => e.kind === "lines")
       .map((e) => [e.x, e.y]);
   // going out at five: seven on from where its point stood, on a byte that divides by seven
@@ -723,15 +723,15 @@ test("brain: a drill starts a stroke on the update that finds the frame count at
     [0, -1],
   ]);
   // the update that ends the stroke back rolls the rest, then the sparks, whose pair is drawn
-  // nowhere, its flash with it, and spends its forty bytes: the next stroke's first roll reads
-  // the byte at 81, and its second neither byte a pair unrolled or unmade would bring it to
+  // nowhere, its flash with it, and spends its fifty-two bytes: the next stroke's first roll reads
+  // the byte at 93, where a pair unmade would bring it to 41 and one that never flew to 65
   const rests = drill({ maxOff: 6 });
   const rolled = {
     anims: { ...IDLE_ANIMS, Zap_Sparks: anim(2, 1, true) },
-    dice: bytes({ 39: 5, 40: 0, 65: 0, 81: 0 }).dice,
+    dice: bytes({ 39: 5, 40: 0, 93: 0 }).dice,
   };
   for (const tick of [41, 42, 43]) assert.deepEqual(resolveEffects(rests, rolled, tick), []);
-  for (const tick of [47, 48])
+  for (const tick of [47, 48, 49])
     assert.deepEqual(struck(rests, rolled, tick), [
       [0, -115],
       [0, -89],

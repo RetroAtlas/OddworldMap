@@ -101,8 +101,9 @@ export function burstParts(p) {
   return out;
 }
 
-// a Spark: `count` lines at rolled angles, drawn for two ticks, the second
-// with a third of them pushed outward; and the Zap_Sparks sprite beside them
+// a Spark: `count` lines at rolled angles from a point, drawn on the tick it is
+// struck and the next two, each time further out and the last a third of them;
+// and the Zap_Sparks sprite beside them
 export function emitSpark(st, rnd, count, minAngle, maxAngle, x, y, seen = true) {
   const lines = [];
   for (let i = 0; i < count; i++)
@@ -162,13 +163,8 @@ export function stepEffects(st, now, rnd) {
       const a = st.anims[p.anim];
       if (!a || st.tick - p.born <= (a.frames.length - 1) * a.fps) keep.push(p);
     } else if (p.kind === "spark") {
-      // struck this tick, lit on the next two: all its lines, then a third of them
       const age = st.tick - p.born;
-      if (age >= 3) continue;
-      if (age === 0) {
-        keep.push(p);
-        continue;
-      }
+      if (age > 2) continue;
       if (age === 2) p.count = Math.trunc(p.count / 3);
       p.segs = [];
       for (let i = 0; i < p.count; i++) {

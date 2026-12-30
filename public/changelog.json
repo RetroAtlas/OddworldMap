@@ -4,6 +4,13 @@
    "date": "2026-12-30",
    "tag": "fixed",
    "tiny": true,
+   "title": "Sparks fly from the strike",
+   "detail": "With \"Objects as themselves\" on, the sparks a chisel or a drill throws came a moment after the strike, and most were gone before they had flown anywhere. In the game they are there the moment it lands and all of them fly outward before they thin out, and so they do on the map now."
+  },
+  {
+   "date": "2026-12-30",
+   "tag": "fixed",
+   "tiny": true,
    "title": "Crisp Zs and sparks",
    "detail": "With \"Objects as themselves\" on, the Zs that rise from a sleeper and the sparks a chisel or a drill throws were soft smears. The games draw them as thin lines of whole pixels, brighter at one end, and so does the map now."
   },

@@ -483,7 +483,7 @@ export function resolveEffects(r, set, tick, patrolAt = tick) {
         age: at - p.born,
       });
     } else if (p.kind === "spark") {
-      if (p.born >= at || !p.seen) continue; // drawn from the tick after it is struck
+      if (p.born > at || !p.seen) continue;
       out.push({
         kind: "lines",
         x: p.x,

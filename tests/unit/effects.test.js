@@ -74,7 +74,7 @@ test("effects: a sit-chanting Mudokon asks for its chant on every update, the on
   assert.deepEqual(resolveSounds(front, set, 9).stops, []);
 });
 
-test("effects: a chiselling Mudokon strikes sparks on the odd ticks of its stroke's last frame", () => {
+test("effects: a chiselling Mudokon strikes sparks on the odd ticks of its stroke's last frame, which fly outward from that tick for three", () => {
   const r = {
     ...worker("chisel"),
     cycle: { kind: "brain", brain: "chisel", game: "AE", seed: 0, emo: false, p: null },
@@ -83,20 +83,27 @@ test("effects: a chiselling Mudokon strikes sparks on the odd ticks of its strok
   // the chisel loops six frames at two ticks: its last frame is seen at ticks 12 and 13, the odd one strikes
   assert.deepEqual(resolveEffects(r, set, 12), []);
   const struck = resolveEffects(r, set, 13);
-  assert.equal(struck.length, 1, "the sprite shows at once, the lines a tick later");
-  assert.equal(struck[0].name, "Zap_Sparks");
-  assert.deepEqual([struck[0].x, struck[0].y], [18, -3]);
-  const lit = resolveEffects(r, set, 14);
-  const lines = lit.find((e) => e.kind === "lines");
-  assert.equal(lines.segs.length, 9, "nine lines on the first lit tick");
-  for (const [x0, y0, x1, y1] of lines.segs) {
-    assert.ok(Math.abs(x0) < 1e-9 && Math.abs(y0) < 1e-9, "from the strike point");
-    assert.ok(Math.abs(Math.hypot(x1, y1) - 3) < 1e-9, "sevens roll a length of three");
-  }
-  const later = resolveEffects(r, set, 15).find((e) => e.kind === "lines");
-  assert.equal(later.segs.length, 3, "a third of them pushed outward");
-  assert.ok(Math.hypot(later.segs[0][0], later.segs[0][1]) > 2);
-  assert.ok(!resolveEffects(r, set, 16).some((e) => e.kind === "lines"), "gone after two ticks");
+  assert.deepEqual(
+    struck.map((e) => [e.name ?? e.kind, e.x, e.y]),
+    [
+      ["lines", 18, -3],
+      ["Zap_Sparks", 18, -3],
+    ],
+  );
+  // how far from the strike each line begins and ends
+  const reaches = (tick) =>
+    resolveEffects(r, set, tick)
+      .filter((e) => e.kind === "lines")
+      .flatMap(({ segs }) =>
+        segs.map(([x0, y0, x1, y1]) =>
+          [Math.hypot(x0, y0), Math.hypot(x1, y1)].map((v) => Math.round(v * 1e6) / 1e6),
+        ),
+      );
+  // sevens roll a length of three and five from there to the next start, and a line grows by two
+  assert.deepEqual(reaches(13), new Array(9).fill([0, 3]));
+  assert.deepEqual(reaches(14), new Array(9).fill([8, 13]));
+  assert.deepEqual(reaches(15), new Array(3).fill([10, 17]));
+  assert.deepEqual(reaches(16), []);
 });
 
 test("effects: a sleeping slog breathes out a Z on the minute's ticks, which rises twenty units and bursts", () => {
