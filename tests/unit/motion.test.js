@@ -352,7 +352,7 @@ test("cycle: the portal doves circle at four angle steps a tick, by the engine's
   );
 });
 
-test("pulse: the door lights rest dim, then breathe up and back over the windows the dice set", () => {
+test("pulse: the door lights rest dim, then breathe up and back over the windows the dice set, the switchable one in its red alone", () => {
   const set = { anims: { GoldGlow: anim(1, 15, true) }, dice: new Array(256).fill(0) };
   const r = {
     anim: "GoldGlow",
@@ -364,7 +364,11 @@ test("pulse: the door lights rest dim, then breathe up and back over the windows
     frame: 0,
     cycle: { kind: "pulse" },
   };
-  const level = (t) => Math.round(resolveRecord(r, set, t).bright * 255);
+  const level = (t) => {
+    const [red, ...others] = resolveRecord(r, set, t).rgb;
+    assert.deepEqual(others, [red, red]);
+    return red;
+  };
   // zero dice: a first window of 30 ticks from tick 0, then rests of 6 and windows of 30
   assert.equal(level(0), 32);
   assert.equal(level(1), 57);
@@ -382,6 +386,13 @@ test("pulse: the door lights rest dim, then breathe up and back over the windows
   assert.equal(level(68), 32);
   assert.equal(level(3), 107, "a tick already passed reads the same");
   assert.equal(level(1), 57, "asking back behind the cursor answers from the record");
+  const flint = { ...r, cycle: { kind: "pulse", red: true } };
+  const shades = [0, 3, 15].map((t) => resolveRecord(flint, set, t).rgb);
+  assert.deepEqual(shades, [
+    [32, 32, 32],
+    [107, 32, 32],
+    [255, 32, 32],
+  ]);
 });
 
 test("clock: stopping cancels the queued frame, so a restart stacks no second callback", () => {

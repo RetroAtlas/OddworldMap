@@ -219,10 +219,8 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
       the fall at a line's end;
       the Scrab's walk-to-run transitions, which only a chase asks for, and its death in a DeathDrop its walk enters, a yell and a death its update makes of one at its point;
       and the Elum, which exists only once Abe has reached its start.
-  - Oddysee's light effects (the glows and the door and hub lights) pulse on one shared timer, as the engine's DoorLight does.
-    The frame is processed at the pulse's peak colour and the level is drawn as the additive pass's alpha, so the flint glow, the one switchable light (red until its switch is thrown, green after), has its fixed channels dim with the pulse where the game holds them, a stated approximation;
-    the door and hub lights pulse grey over their own red art;
-    the lights' size field is not read.
+  - Oddysee's light effects (the glows and the door and hub lights) pulse on one shared timer, each drawn in the colour the timer's level gives it (`lightLevel`), all three channels alike, but for the flint glow, the one switchable light, which pulses in red alone until its switch is thrown and in green after, its other channels held at the rest.
+    The levels are the update's own (R1.OVL 0x800a65a0), run on the disc over a window of every length; the lights' size field is not read.
   - A brain may give off effects, read back by `resolveEffects` and painted with the records on layers of their own, clipped to the camera an effect names or else the one its point falls in.
     The sit-chanting Mudokon lets its first chant orb go as it is built, its constructor ending on a call of its update (L1.OVL 0x800ae754, read on the disc).
     A Fleech's tongue is read on the disc, the render at SV.OVL 0x800ab5b0 and each frame's point off `FLEECH.BAN`, but for when a frame's point is taken, which is the decomp's.

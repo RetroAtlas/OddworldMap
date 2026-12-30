@@ -324,7 +324,6 @@ export function poseAt(r, set, tick, patrolAt = tick) {
     y = r.y,
     flip = r.flip,
     moved = false,
-    bright = 1,
     rgb = r.rgb,
     seen = null;
   const cy = r.cycle;
@@ -354,7 +353,8 @@ export function poseAt(r, set, tick, patrolAt = tick) {
       const d = (p < half ? out : n - out) * cy.speed;
       x = cy.left ? cy.x2 - d : cy.x1 + d;
     } else if (cy.kind === "pulse") {
-      bright = lightLevel(set, tick) / 255;
+      const level = lightLevel(set, tick);
+      rgb = cy.red ? [level, LIGHT_REST, LIGHT_REST] : [level, level, level];
     } else if (cy.kind === "chime") {
       x = cy.x - (5 * sine16(4 * tick)) / 65536;
       y = cy.y - (3 * sine16(3 * tick)) / 65536;
@@ -372,7 +372,7 @@ export function poseAt(r, set, tick, patrolAt = tick) {
     }
   }
   const a = anims[anim];
-  return a ? { name: anim, anim: a, at, x, y, flip, moved, bright, rgb, seen } : null;
+  return a ? { name: anim, anim: a, at, x, y, flip, moved, rgb, seen } : null;
 }
 
 // what a record shows at a tick: its pose in the frame it has come to

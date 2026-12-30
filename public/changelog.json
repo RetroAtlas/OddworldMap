@@ -4,6 +4,13 @@
    "date": "2026-12-30",
    "tag": "fixed",
    "tiny": true,
+   "title": "Oddysee's lights no longer dim too far",
+   "detail": "With \"Objects as themselves\" on, the glows and the door and hub lights of Oddysee dimmed too far between two swells, their bright middles to little more than half of what the game shows. They now brighten and dim as on the PlayStation."
+  },
+  {
+   "date": "2026-12-30",
+   "tag": "fixed",
+   "tiny": true,
    "title": "Ropes and webs hang as in the game",
    "detail": "With \"Objects as themselves\" on, the ropes of lifts and pull rings and the webs Paramites climb down were drawn solid. Most ropes also hung a little out of place, and those in Exoddus' background were too thick. They now hang as on the PlayStation, with the scenery showing through."
   },

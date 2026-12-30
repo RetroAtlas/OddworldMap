@@ -279,7 +279,7 @@ function paintEffect(ctx, layout, set, e, view) {
     const tiles = frameTiles(set.sheets[frame[0]], frame, e.semi ?? true, e.blend, e.rgb);
     if (tiles) {
       const r = { scale: e.scale, flipY: false, copy: !!e.copy, bare: !!e.bare };
-      const shown = { flip: false, bright: 1 };
+      const shown = { flip: false };
       box = drawPart(ctx, cam, tiles, wholeFrame(frame, r, false, e.y), r, shown, e.x);
     }
   } else if (e.kind === "text") paintText(ctx, layout, cam, set, e, view);
@@ -295,8 +295,7 @@ function paintEffect(ctx, layout, set, e, view) {
   return box && { box, cam };
 }
 
-// one part of a picture at a world anchor, what it adds at the share its pulse has come to, and the
-// rectangle it was drawn in
+// one part of a picture at a world anchor, and the rectangle it was drawn in
 function drawPart(ctx, cam, tiles, { y: wy, rect: { x, y, w, h }, cut }, r, shown, wx) {
   const [px, py] = pixelAt(cam, wx, wy);
   ctx.save();
@@ -311,7 +310,6 @@ function drawPart(ctx, cam, tiles, { y: wy, rect: { x, y, w, h }, cut }, r, show
   }
   for (const { tile, op } of tiles) {
     ctx.globalCompositeOperation = op;
-    ctx.globalAlpha = op === "lighter" ? shown.bright : 1;
     ctx.drawImage(tile, cut.x, cut.y, cut.w, cut.h, 0, 0, w, h);
   }
   ctx.restore();
