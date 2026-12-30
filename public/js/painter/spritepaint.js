@@ -6,6 +6,7 @@ import { markerShown } from "../config.js";
 import { drawX, drawY } from "../model/geometry.js";
 import { drawList } from "./draworder.js";
 import { drawnAs } from "./kept.js";
+import { litPixels } from "./lines.js";
 import { drawBox, worldCam } from "../model/model.js";
 import { resolveRecord } from "../engine/motion.js";
 import {
@@ -269,9 +270,9 @@ function paintStrip(ctx, cam, e) {
 }
 
 // an effect a brain gave off, a sprite as its blend says, a strip over what
-// stands behind it and the rest additively, any lines as the engine's gouraud
-// lines, and clipped to the camera it names or else the one its point falls in;
-// a sprite's answer is where it was drawn
+// stands behind it and the rest additively, lines pixel by pixel, and clipped to
+// the camera it names or else the one its point falls in; a sprite's answer is
+// where it was drawn
 function paintEffect(ctx, layout, set, e, ae, view) {
   const cam = e.cam
     ? cameraAt(layout, e.cam.x, e.cam.y)
@@ -292,47 +293,15 @@ function paintEffect(ctx, layout, set, e, ae, view) {
   } else if (e.kind === "text") paintText(ctx, layout, cam, set, e, view);
   else if (e.kind === "strip") paintStrip(ctx, cam, e);
   else {
-    const px = cam.dx + (e.x - cam.wx),
-      py = cam.dy + (e.y - cam.wy);
-    const segs =
-      e.kind === "lines"
-        ? e.segs
-        : e.burst
-          ? Z_BURST
-          : [
-              [-4, -4, 4, -4],
-              [4, -4, -4, 4],
-              [-4, 4, 4, 4],
-            ];
-    const rgb = e.kind === "lines" ? [31, 31, 127] : e.rgb;
-    ctx.lineWidth = 1;
-    for (const [x0, y0, x1, y1] of segs) {
-      const ax = px + x0 * e.scale,
-        ay = py + y0 * e.scale,
-        bx = px + x1 * e.scale,
-        by = py + y1 * e.scale;
-      const g = ctx.createLinearGradient(ax, ay, bx, by);
-      g.addColorStop(0, `rgb(${rgb.map((v) => Math.trunc(v / 2)).join(",")})`);
-      g.addColorStop(1, `rgb(${rgb.join(",")})`);
-      ctx.strokeStyle = g;
-      ctx.beginPath();
-      ctx.moveTo(ax, ay);
-      ctx.lineTo(bx, by);
-      ctx.stroke();
+    const [px, py] = pixelAt(cam, e.x, e.y);
+    for (const { x, y, rgb } of litPixels(e)) {
+      ctx.fillStyle = `rgb(${rgb.join(",")})`;
+      ctx.fillRect(px + x, py + y, 1, 1);
     }
   }
   ctx.restore();
   return box && { box, cam };
 }
-// the six rays of a Z's burst, inner end to outer
-const Z_BURST = [
-  [-3, -4, -6, -7],
-  [3, -4, 6, -7],
-  [4, -1, 7, -1],
-  [-4, 1, -7, 1],
-  [-3, 4, -6, 7],
-  [3, 4, 6, 7],
-];
 
 // one frame at a world anchor, what it adds at the share its pulse has come to, and the rectangle
 // it was drawn in

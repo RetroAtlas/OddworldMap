@@ -517,6 +517,51 @@ test("a strip's half-clear quad is painted skewed across its opaque one, the way
   expect(errors).toEqual([]);
 });
 
+test("a Z lights the pixels of its lines alone, each by the whole of what it adds", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await seedView(page, { show: { objects: true }, cats: ALL_CATS });
+  await page.goto(`/#AE/NE/1/${HANGER.x1}/${HANGER.y1}/1.00`);
+  await settle(page, HANGER);
+  await settleArtwork(page);
+  const { bare, drawn, lit } = await page.evaluate(async (w) => {
+    const u = (m) => new URL("js/" + m, location.href).href;
+    const st = await import(u("data/state.js"));
+    const lines = await import(u("painter/lines.js"));
+    const motion = await import(u("engine/motion.js"));
+    const render = await import(u("painter/render.js"));
+    const spriteart = await import(u("painter/spriteart.js"));
+    const { cam, data, lvl, path } = st.state;
+    const set = spriteart.setOf(data);
+    const t = path.tlvs.find((o) => o.name === "Fleech" && o.x1 === w.x1 && o.y1 === w.y1);
+    const [r] = spriteart.spriteRecords(data, lvl, path, set).get(t);
+    const { fx } = motion.brainAt(r, set, 0).state;
+    // the view on whole pixels, and the Z's point between two, beside the Fleech
+    cam.x = Math.round(cam.x);
+    cam.y = Math.round(cam.y);
+    const z = { kind: "z", x: w.x1 - 59.3, y: w.y1 + 0.7, scale: 0.7, rgb: [70, 70, 20] };
+    const read = () => {
+      render.draw();
+      const [x, y] = [st.dX(Math.trunc(z.x)) - cam.x, st.dY(Math.trunc(z.y)) - cam.y];
+      const ctx = document.getElementById("cv").getContext("2d");
+      return [...ctx.getImageData(x - 4, y - 4, 9, 9).data];
+    };
+    const bare = read();
+    fx.push({ ...z, layer: r.layer, born: 0 });
+    const drawn = read();
+    fx.pop();
+    return { bare, drawn, lit: lines.litPixels(z) };
+  }, HANGER);
+  const added = [...bare];
+  for (const { x, y, rgb } of lit)
+    rgb.forEach((v, c) => (added[4 * (9 * (y + 4) + x + 4) + c] += v));
+  expect(added).not.toEqual(bare);
+  expect(drawn).toEqual(added);
+  expect(errors).toEqual([]);
+});
+
 test("Dim backgrounds dims the foreground masks drawn over the sprites too", async ({ page }) => {
   const errors = trackErrors(page);
   // no categories on: with the objects off every marker draws, and one could cover the pixel

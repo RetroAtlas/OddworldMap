@@ -108,6 +108,7 @@ const PURE_FILES = [
   "painter/blend.js",
   "painter/draworder.js",
   "painter/kept.js",
+  "painter/lines.js",
   "painter/placement.js",
   "chrome/press.js",
   "chrome/soundmix.js",

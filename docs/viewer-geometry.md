@@ -225,7 +225,8 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
     the lights' size field is not read.
   - A brain may give off effects, read back by `resolveEffects` and painted with the records on layers of their own, clipped to the camera an effect names or else the one its point falls in.
     The sit-chanting Mudokon lets its first chant orb go as it is built, its constructor ending on a call of its update (L1.OVL 0x800ae754, read on the disc).
-    A Fleech's tongue is read on the disc, the render at SV.OVL 0x800ab5b0 and each frame's point off `FLEECH.BAN`, but for when a frame's point is taken, which is the decomp's, and for the sprite lying over the tongue, which is the order the PlayStation's library draws a list in.
+    A Fleech's tongue is read on the disc, the render at SV.OVL 0x800ab5b0 and each frame's point off `FLEECH.BAN`, but for when a frame's point is taken, which is the decomp's.
+    A Z, its burst and a strike's sparks are lines of whole pixels ([js/painter/lines.js](../public/js/painter/lines.js)), their corners the discs' render routines' and their steps an emulator's, held to frames of both running games.
     What stays out, each gated on a switch or a player: gas, water and the bees, and the leaves of a well whose switch a fresh game holds off.
   - A frame of the running clock, a paint of the live view while the clock runs, leaves the records it stepped for the pass that plays what they sound:
     `stepped` in spritepaint.js, beside `movedBy`, holds every record the paint asked at its tick, in the path's order, each with what it was asked with, the set, the scene's tick and the patrols', and the camera of the path it stands on.

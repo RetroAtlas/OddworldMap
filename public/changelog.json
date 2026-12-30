@@ -4,6 +4,13 @@
    "date": "2026-12-30",
    "tag": "fixed",
    "tiny": true,
+   "title": "Crisp Zs and sparks",
+   "detail": "With \"Objects as themselves\" on, the Zs that rise from a sleeper and the sparks a chisel or a drill throws were soft smears. The games draw them as thin lines of whole pixels, brighter at one end, and so does the map now."
+  },
+  {
+   "date": "2026-12-30",
+   "tag": "fixed",
+   "tiny": true,
    "title": "Lights glow at full strength",
    "detail": "With \"Objects as themselves\" on, everything the games draw as light was only half as bright as it should be, so the red and green lights of a UXB hardly showed. The games add the whole of a light to what is behind it, and the map added half. UXBs, timed mines, hint flies, laser beams, electric walls and Oddysee's glowing lamps now shine as they do in the games."
   },
