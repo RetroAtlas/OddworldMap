@@ -27,7 +27,8 @@
   font-size: 12px;
   font-weight: 600;
 }
-#camPanel .e {
+#camPanel .e,
+#editPanel .e {
   color: var(--dim);
   font-weight: 400;
   overflow-wrap: anywhere;
@@ -75,6 +76,10 @@
 /* the property form: one row per archived field, its control beside its name */
 #editPanel .cp-head {
   color: rgb(var(--edit-rgb));
+}
+.ep-type {
+  color: inherit;
+  font: inherit;
 }
 #editBody {
   overflow-y: auto;

@@ -229,6 +229,7 @@ body.embed #openSiteBtn {
 .pl-edited,
 #tip .edited,
 #camPanel .edited,
+#editPanel .edited,
 #searchResults .edited {
   color: rgb(var(--edit-rgb));
 }

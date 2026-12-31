@@ -1,6 +1,13 @@
 {
  "entries": [
   {
+   "date": "2026-12-31",
+   "tag": "fixed",
+   "tiny": true,
+   "title": "The edit panel's small print steps back",
+   "detail": "The edit panel's side notes (what the disc shipped, the keys, the count of your edits) were as bright as the fields themselves, and in its title the object's name was dimmer than the name of its screen. The notes are now dim, as they are in the screen list, and the object's name leads the title."
+  },
+  {
    "date": "2026-12-30",
    "tag": "fixed",
    "tiny": true,
