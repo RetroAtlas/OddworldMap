@@ -312,7 +312,7 @@ the panel's **Place** rows type its position and size instead, with what the dis
 it stays as a dotted ghost while you are editing, listed in the screen list too, and **restore** from either puts it back as it was, deltas and all, its category coming back on if the filters had it off;
 off the map and in every export a removed object is simply gone.
 
-**Add an object…** under the Edit objects button (or **`n`**, or the panel's own link) opens a picker of every type the game places, with a line on what each is;
+**Add object…** under the Edit objects button (or **`n`**, or the panel's own link) opens a picker of every type the game places, with a line on what each is;
 picking one puts a fresh object at the middle of the view (beside anything standing exactly there, so a second one of the kind does not hide the first), sized and set up like a typical one of its kind (each field takes the value most of the game's own carry), selected and ready to drag, and brings its category back on if the filters had it off.
 It carries every field the type stores, so it exports whole for the level editor, and it is marked added wherever it shows.
 
@@ -329,7 +329,7 @@ Edits stay on this device — they are there after a reload, marked as edited �
 a copied link opens on the shipped object, and a link to an object you added opens on nothing anywhere but this device, which the copy's toast says.
 
 **undo** and **redo** in the panel, or **Ctrl/⌘ Z** and **Shift+Ctrl/⌘ Z** (Ctrl/⌘ Y too), step through the path's edits one at a time for as long as the tab is open — a revert is one step, so a mistaken one comes back with one press;
-**Revert this path** puts a path back as the disc has it, and the setting's own row forgets every edit on the device and its trail with it.
+**revert path** puts a path back as the disc has it, and the setting's own row forgets every edit on the device and its trail with it.
 
 Edited data says so wherever it shows:
 the path's button and the chip carry a mark, the tooltip, the screen list and a search hit name the fields you changed, the world graph marks the path's box, and every export of an edited path says so in its name (`oddworld-ae-MI-P1-edited.json`, `…-view-edited.png`, `oddworld-ae-graph-edited.svg`).
@@ -429,7 +429,7 @@ Only the settings you have set are kept on this device, so a default that change
       and no limit of 24 voices is kept, so a crowded screen sounds what the game would have cut
     - the other releases of either game and an embedded map play none of the map's own sounds, and where nothing can sound the setting's row says why
     - an object's encyclopedia card plays its own sounds on a press whether the setting is on or off, a press being the request, where the setting governs what the map sounds by itself
-    - "Every sound the cards play, in one list", at the foot of the group, opens the game's library of sounds in Settings' place, Settings gone at once:
+    - "List all sounds", at the foot of the group, opens the game's library of sounds in Settings' place, Settings gone at once:
       Abe first, his sounds open, then every kind of object the map places that makes a sound of its own, under the sidebar's categories and by name, what the game makes by the one kind of object that places it under that kind's, as the Elum by its start, then what the game makes that the map places nowhere, under Not placed on the map and by name, a leading "The" aside, from the bullets, the pause menu and the Shrykull to a sleeper's Zs.
       - Each is a fold saying how many sounds it lists, its head kept at the very top of the list while it is open and its sounds scroll under it, a sound the keyboard moves to scrolling clear of the head, and plays its own sounds as its card does, as in the level you are looking at and in that level's reverb, one sound at a time whether the setting is on or off;
         what a kind makes through another, a Slig's bullets, stands in that other's fold.

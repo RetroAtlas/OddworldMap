@@ -111,7 +111,7 @@ function render(name) {
     const foot = document.createElement("button");
     foot.type = "button";
     foot.className = "linkbtn tc-library";
-    foot.textContent = `Every sound the cards play in ${GAME_SHORT[G.id] ?? G.id}, in one list`;
+    foot.textContent = `List all ${GAME_SHORT[G.id] ?? G.id} sounds`;
     foot.hidden = !!G.release;
     foot.onclick = () => library(G.id, libraryAt(G.id, name));
     fold.append(foot);

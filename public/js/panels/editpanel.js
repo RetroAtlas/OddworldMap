@@ -42,7 +42,7 @@ import {
   typeTable,
   undoEdit,
 } from "../data/edits.js";
-import { ADDED_NOTE, REMOVED_NOTE, catOf, markerShown } from "../config.js";
+import { ADDED_NOTE, REMOVED_NOTE, REVERT_TIP, catOf, markerShown } from "../config.js";
 import { typeSummary } from "../model/typeinfo.js";
 import { toast } from "../ui/toast.js";
 import { scheduleDraw } from "../ui/redraw.js";
@@ -369,7 +369,7 @@ function render() {
       shipped.textContent = `shipped: ${was[0]},${was[1]} ${was[2] - was[0]}×${was[3] - was[1]}`;
       shipped.append(
         " ",
-        putBack("Put it back where it shipped", () => commitRect(was)),
+        putBack("Reset position and size", () => commitRect(was)),
       );
       into.append(shipped);
     }
@@ -421,7 +421,7 @@ function render() {
       was.textContent = `shipped: ${pristine.fields[k]}`;
       was.append(
         " ",
-        putBack(`Put ${k} back as shipped`, () => commit(k, pristine.fields[k])),
+        putBack(`Reset ${k}`, () => commit(k, pristine.fields[k])),
       );
       row.append(was);
     }
@@ -476,17 +476,13 @@ function foot() {
   if (pathEdited(state.path))
     foot.append(
       " · ",
-      linkButton("Revert this path", null, () =>
+      linkButton("revert path", REVERT_TIP, () =>
         revertPath(state.data.id, state.lvl.short, state.path.id),
       ),
     );
   foot.append(
     " · ",
-    linkButton(
-      "add an object…",
-      "Pick one of the game's types to put on the path (n)",
-      openAddPicker,
-    ),
+    linkButton("add object…", "Pick one of the game's types to put on the path (n)", openAddPicker),
   );
   body.append(foot);
 }
@@ -506,7 +502,7 @@ export function openAddPicker() {
 }
 
 function renderPicker(query) {
-  title.innerHTML = `Add an object <span class="e">${esc(`${state.lvl.short} P${state.path.id}`)}</span>`;
+  title.innerHTML = `Add object <span class="e">${esc(`${state.lvl.short} P${state.path.id}`)}</span>`;
   body.innerHTML = "";
   const filter = document.createElement("input");
   filter.type = "search";

@@ -1,7 +1,7 @@
 // Where the map is: a chip in the map chrome naming the current level and path,
 // and the panel it discloses, which carries what the chip has no room for.
 
-import { DEMO_NOTE, EDITED_NOTE, ENTRY_NOTE } from "../config.js";
+import { DEMO_NOTE, EDITED_NOTE, ENTRY_NOTE, REVERT_TIP } from "../config.js";
 import { $, typingIn } from "../ui/dom.js";
 import { esc } from "../model/util.js";
 import { state } from "../data/state.js";
@@ -41,7 +41,7 @@ function fill() {
     (state.entry[lvl.short]?.has(path.id) ? `<div class="pl-entry">${esc(ENTRY_NOTE)}</div>` : "") +
     (isDemoPath(path) ? `<div class="pl-demo">${esc(DEMO_NOTE)}</div>` : "") +
     (pathEdited(path)
-      ? `<div class="pl-edited">${esc(EDITED_NOTE)} · <button type="button" class="linkbtn pl-revert">revert this path</button></div>`
+      ? `<div class="pl-edited">${esc(EDITED_NOTE)} · <button type="button" class="linkbtn pl-revert" title="${esc(REVERT_TIP)}">revert path</button></div>`
       : "") +
     (state.show.release && data.release && pathReleased(path)
       ? `<div class="pl-release">${esc(`changed in the ${data.release.name} release`)}</div>`

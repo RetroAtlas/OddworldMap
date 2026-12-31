@@ -43,6 +43,7 @@ export const DEMO_NOTE = "demo path (a copy made for the title-screen demos)";
 export const EDITED_NOTE = "edited on this device";
 export const REMOVED_NOTE = "removed on this device";
 export const ADDED_NOTE = "added on this device";
+export const REVERT_TIP = "Every object on this path back as the disc has it";
 
 export const LINE_COLORS = { 0:"#43d94c", 1:"#ff5c5c", 2:"#ff9d3d", 3:"#5ca9ff", 4:"#2b8f33", 5:"#a33c3c", 6:"#a3702b" };
 export const LINE_NAMES = { 0:"Floor", 1:"Wall (left)", 2:"Wall (right)", 3:"Ceiling",

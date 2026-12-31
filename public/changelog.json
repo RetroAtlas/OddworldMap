@@ -4,6 +4,13 @@
    "date": "2026-12-31",
    "tag": "improved",
    "tiny": true,
+   "title": "Fewer words on the buttons",
+   "detail": "Some labels said more than they had to. In edit mode, \"put back as shipped\" is now \"reset\", \"Revert this path\" is \"revert path\" and \"Add an object…\" is \"Add object…\", with the rest in their tooltips. The link to the list of every sound a game makes now reads \"List all sounds\" in Settings, and \"List all Oddysee sounds\" or \"List all Exoddus sounds\" on an object's card."
+  },
+  {
+   "date": "2026-12-31",
+   "tag": "improved",
+   "tiny": true,
    "title": "An easier list to add an object from",
    "detail": "In edit mode, the list of types to add ran each one's colour swatch, name and description together as one piece of text. The name now has a line to itself, set off from the swatch, with the description under it in smaller, dimmer print."
   },

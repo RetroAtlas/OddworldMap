@@ -90,7 +90,7 @@ test("the mode selects an object, the form edits it, and every surface follows",
   await page.waitForFunction(() => window.__st.edit === true);
   const back = await aimAtDoor(page);
   await page.mouse.click(back.x, back.y);
-  await page.locator("#editBody .ep-foot .linkbtn", { hasText: "Revert this path" }).click();
+  await page.locator("#editBody .ep-foot .linkbtn", { hasText: "revert path" }).click();
   await page.waitForFunction(() => window.__st.path === window.__pristine);
   await expect(page.locator("#placeEdited")).toBeHidden();
   expect((await download(page, "#exportJsonBtn")).suggestedFilename()).toBe(

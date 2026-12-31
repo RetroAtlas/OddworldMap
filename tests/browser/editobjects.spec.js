@@ -129,12 +129,12 @@ test("the picker adds an object at the view's centre, marked added, exported who
   const before = await page.evaluate(() => window.__st.path.tlvs.length);
   // the sidebar's button comes with the mode and opens the picker, as n does
   await page.click("#editAddBtn");
-  await expect(page.locator("#editTitle")).toContainText("Add an object");
+  await expect(page.locator("#editTitle")).toContainText("Add object");
   await page.keyboard.press("Escape");
   await expect(page.locator("#editPanel")).toBeHidden();
   await page.keyboard.press("n");
   await expect(page.locator("#editPanel")).toBeVisible();
-  await expect(page.locator("#editTitle")).toContainText("Add an object");
+  await expect(page.locator("#editTitle")).toContainText("Add object");
   const filter = page.locator("#editBody .ep-filter");
   await expect(filter).toBeFocused();
   await expect(filter).toHaveValue("");
@@ -195,7 +195,7 @@ test("the picker adds an object at the view's centre, marked added, exported who
 
   // the picker over a selection takes none of the form's keys: Backspace on a focused row removes nothing
   await page.keyboard.press("n");
-  await expect(page.locator("#editTitle")).toContainText("Add an object");
+  await expect(page.locator("#editTitle")).toContainText("Add object");
   await page.locator("#editBody .ep-filter").press("Enter");
   await expect(page.locator("#editBody .ep-typerow").first()).toBeFocused();
   await page.keyboard.press("Backspace");
