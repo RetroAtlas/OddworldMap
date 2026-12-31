@@ -108,7 +108,7 @@ test("the selection drags where the pointer carries it, nudges on the arrows and
   await page.waitForFunction((d) => window.__st.sel?.x1 === d.x1, door);
   expect(await selRect(page)).toEqual([door.x1, door.y1, door.x2, door.y2]);
 
-  // put back as shipped takes every change to the object away in one press, and one undo brings it back
+  // reset takes every change to the object away in one press, and one undo brings it back
   await input("x").fill(String(door.x1 + 30));
   await input("x").press("Tab");
   await page.waitForFunction((d) => window.__st.sel?.x1 === d.x1 + 30, door);

@@ -266,11 +266,8 @@ function actions(t) {
       () => attempt(() => removeObject(t)),
     );
     if (isEdited(t) && !isAdded(t))
-      act(
-        "revert",
-        "put back as shipped",
-        "Every field and the place back as the disc has it",
-        () => attempt(() => revertObject(t)),
+      act("revert", "reset", "Every field and the place back as the disc has it", () =>
+        attempt(() => revertObject(t)),
       );
   }
   body.append(row);

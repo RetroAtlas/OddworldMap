@@ -306,7 +306,7 @@ The map moves in the mode as out of it and, with "Sound effects" on, sounds; eac
 
 **Drag the selected object** to move it where it should stand (the object follows the pointer whole, its sprite standing where the game would stand it there, its outline and its wires and arrows with it, and the move lands when you let go;
 hold **Shift** to snap it to the engine's grid, where a sprite would stand), or nudge it one unit at a time with **Shift+arrows**, a grid square at a time with **Alt/⌥+Shift+arrows** (a run of nudges is one undo step);
-the panel's **Place** rows type its position and size instead, with what the disc shipped beside them and a ↺, and **put back as shipped** puts the whole object back as the disc has it, fields and place alike, in one press.
+the panel's **Place** rows type its position and size instead, with what the disc shipped beside them and a ↺, and **reset** puts the whole object back as the disc has it, fields and place alike, in one press.
 
 **remove** (or **Del**) takes the selected object off the path:
 it stays as a dotted ghost while you are editing, listed in the screen list too, and **restore** from either puts it back as it was, deltas and all, its category coming back on if the filters had it off;
