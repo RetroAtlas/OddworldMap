@@ -118,12 +118,6 @@
 .ep-filter {
   margin: 6px 0 5px;
 }
-.ep-typerow {
-  font-size: 12px;
-}
-.ep-typerow.off {
-  opacity: 0.6;
-}
 .ep-place {
   display: flex;
   gap: 4px;
@@ -279,6 +273,20 @@
 .rowbtn:hover,
 .rowbtn.active {
   background: var(--panel2);
+}
+.ep-typerow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1px 6px;
+  align-items: center;
+  padding: 4px 8px;
+}
+.ep-typerow .e {
+  grid-column: 2;
+  font-size: 11px;
+}
+.ep-typerow.off {
+  opacity: 0.75;
 }
 .cp-row-wrap {
   display: flex;

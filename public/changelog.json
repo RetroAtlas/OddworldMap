@@ -2,6 +2,13 @@
  "entries": [
   {
    "date": "2026-12-31",
+   "tag": "improved",
+   "tiny": true,
+   "title": "An easier list to add an object from",
+   "detail": "In edit mode, the list of types to add ran each one's colour swatch, name and description together as one piece of text. The name now has a line to itself, set off from the swatch, with the description under it in smaller, dimmer print."
+  },
+  {
+   "date": "2026-12-31",
    "tag": "fixed",
    "tiny": true,
    "title": "The edit panel's small print steps back",

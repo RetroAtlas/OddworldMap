@@ -533,9 +533,9 @@ function renderPicker(query) {
       if (!shown) b.classList.add("off");
       const about = typeSummary(name);
       b.innerHTML =
-        `<span class="sw" style="background:${c.color}"></span>${esc(name)}` +
+        `<span class="sw" style="background:${c.color}"></span><span>${esc(name)}</span>` +
         (about ? ` <span class="e">${esc(about)}</span>` : "") +
-        (shown ? "" : ` <span class="e">· hidden by the ${esc(c.label)} filter</span>`);
+        (shown ? "" : ` <span class="e">hidden by the ${esc(c.label)} filter</span>`);
       b.onclick = () => addHere(name);
       list.append(b);
     }
