@@ -7,6 +7,7 @@ import {
   advance,
   brainAt,
   frameAt,
+  layerAt,
   motionTick,
   patrolTick,
   poseAt,
@@ -271,6 +272,28 @@ test("cycle: an electric wall flips every eight ticks, the pose it stands in fac
     ticks.map((t) => poseAt(r, cycleSet, t).flip),
     ticks.map(() => false),
   );
+});
+
+test("cycle: a swinging ball comes to each frame a tick sooner than a loop does, and lies behind the scenery from the update that finds it on its eighth frame to the one that finds it past its nineteenth", () => {
+  // [the frame it starts in, [tick, its frame, its layer]...], as the disc's update leaves three
+  // placed balls (F2.OVL 0x800c5558, in tools/oddmap/r3000.py)
+  const swings = [
+    [0, [1, 0, 36], [2, 1, 36], [14, 7, 36], [15, 7, 22], [38, 19, 22], [39, 19, 36]],
+    [6, [1, 6, 36], [2, 7, 36], [3, 7, 22], [26, 19, 22], [27, 19, 36], [40, 26, 36]],
+    [13, [1, 13, 22], [12, 19, 22], [13, 19, 36], [28, 0, 36], [42, 7, 36], [43, 7, 22]],
+  ];
+  const set = { anims: { Ball: anim(27, 2, true) } };
+  for (const [frame, ...states] of swings) {
+    const r = { ...cycled("Ball", { kind: "swing", behind: 22 }), frame, layer: 36 };
+    for (const [tick, ...state] of states)
+      assert.deepEqual(
+        [resolveRecord(r, set, tick).frame, layerAt(r, set, tick)],
+        state,
+        `from ${frame} at ${tick}`,
+      );
+    assert.deepEqual([resolveRecord(r, set, 0).frame, layerAt(r, set, 0)], states[0].slice(1));
+  }
+  assert.equal(layerAt({ ...cycled("Ball", null), layer: 9 }, set, 15), 9, "any other on its own");
 });
 
 test("poseAt: what a record stands in and where, the frame it has come to left to resolveRecord", () => {

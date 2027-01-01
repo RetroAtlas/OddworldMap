@@ -42,6 +42,27 @@ test("drawList: back to front by layer, and within a layer a later object under 
   );
 });
 
+test("drawList: a picture whose cycle moves it between layers lies on the one it has at the tick", () => {
+  const ball = { anim: "ball", layer: 36, frame: 0, cycle: { kind: "swing", behind: 22 } };
+  const sprites = new Map([
+    [{ name: "ZBall" }, [ball]],
+    [{ name: "Mine" }, [{ anim: "mine", layer: 30 }]],
+  ]);
+  const set = {
+    anims: { ball: { fps: 2, loop: true, loop_start: 0, frames: Array(27).fill([]) } },
+  };
+  const pile = (tick) => listed(sprites, set, tick).map((e) => [e.picture.anim, e.layer]);
+  const front = [
+    ["mine", 30],
+    ["ball", 36],
+  ];
+  const behind = [
+    ["ball", 22],
+    ["mine", 30],
+  ];
+  assert.deepEqual([pile(14), pile(15), pile(38), pile(39)], [front, behind, behind, front]);
+});
+
 test("meantFirst: what the eye sees, then the smaller, then of two as large the one painted over the other, a marker over any sprite", () => {
   // two shut trap doors side by side, the edge of the later under the earlier's
   const doors = placed("AE", "BA", 3, "TrapDoor", (recs) => recs.length);

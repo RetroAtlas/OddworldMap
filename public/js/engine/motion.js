@@ -322,6 +322,18 @@ export function lightLevel(set, tick) {
 }
 const roll = (p, dice, min, max) => min + (dice[p.seed++ & 255] % (max - min + 1));
 
+// a swinging ball's constructor steps its animation once, so each frame stands a tick sooner than a
+// loop's, and its update puts it behind the scenery by the frame the last step left it in
+const SWUNG = 1;
+const AWAY = [7, 18];
+
+// the layer a record's picture goes down on at a tick
+export function layerAt(r, set, tick) {
+  if (r.cycle?.kind !== "swing") return r.layer;
+  const found = frameAt(set.anims[r.anim], tick - 1 + SWUNG, r.frame);
+  return found >= AWAY[0] && found <= AWAY[1] ? r.cycle.behind : r.layer;
+}
+
 // the engine's render's test of a frame, which draws one only where its own bounding rect, about its
 // object's point, reaches the window of the screen: for a record held to its screen
 const reaches = ({ held, scale, flipY }, x, y, flip) =>
@@ -372,7 +384,8 @@ export function poseAt(r, set, tick, patrolAt = tick) {
       const out = Math.min(p % half, n);
       const d = (p < half ? out : n - out) * cy.speed;
       x = cy.left ? cy.x2 - d : cy.x1 + d;
-    } else if (cy.kind === "pulse") {
+    } else if (cy.kind === "swing") at = tick + SWUNG;
+    else if (cy.kind === "pulse") {
       const level = lightLevel(set, tick);
       rgb = cy.red ? [level, LIGHT_REST, LIGHT_REST] : [level, level, level];
     } else if (cy.kind === "chime") {

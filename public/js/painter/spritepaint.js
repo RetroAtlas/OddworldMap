@@ -74,8 +74,8 @@ export function paintSprites(f, dim) {
     .sort((a, b) => a[0] - b[0]);
   let m = 0;
   for (const entry of drawList(f)) {
-    const { picture: r, t, effect, body } = entry;
-    for (; m < masks.length && masks[m][0] <= r.layer; m++) paintMask(f, masks[m], dim);
+    const { picture: r, layer, t, effect, body } = entry;
+    for (; m < masks.length && masks[m][0] <= layer; m++) paintMask(f, masks[m], dim);
     if (effect) {
       const drawn = paintEffect(ctx, layout, set, r, f.view);
       if (drawn && body) noteBox(entry, drawn.box, drawn.cam, layout);
