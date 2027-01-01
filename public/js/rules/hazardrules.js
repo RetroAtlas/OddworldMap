@@ -294,6 +294,19 @@ rule("AE", "Alarm", (c) => {
   return [draw(c, null, t.x1, t.y1, { cycle: { ...cycle, free: true } })];
 });
 
+// Oddysee's death clock writes its time at its corner, running where the switch of one on its screen
+// reads on, whose alarm the first of those sets off, unseen in the Stockyards
+rule("AO", "DeathClock", (c) => {
+  const { t, font } = c;
+  if (!font) return [];
+  const { cam } = builtBy(c);
+  const starts = (o) => o.name === "DeathClock" && switchRead(o.fields?.start_switch_id);
+  const first = filedBy(c)(cam.x, cam.y).find(starts);
+  const alarm = first === t && !AO_STOCKYARDS.has(c.lvl.short) ? cam : null;
+  const cycle = brain(c, "deathClock", false, { x1: t.x1, y1: t.y1, font, runs: !!first, alarm });
+  return [draw(c, null, t.x1, t.y1, { yOff: 0, layer: 22, cycle })];
+});
+
 // the last object of a type that this one's camera builds
 const lastBeside = (c, name) => {
   const cell = (o) => filedCell(o, c.path, c.geo, c.game);

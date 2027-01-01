@@ -3,6 +3,12 @@
   {
    "date": "2027-01-01",
    "tag": "new",
+   "title": "Two minutes to the Board Room",
+   "detail": "With \"Objects as themselves\" on, the clocks on the way to Oddysee's Board Room now count down from two minutes in the red figures of the game, while the alarm reddens their screens in slow pulses. At zero they start over, where in the game Abe would be out of time."
+  },
+  {
+   "date": "2027-01-01",
+   "tag": "new",
    "tiny": true,
    "title": "The alarm goes off in Bonewerkz",
    "detail": "With \"Objects as themselves\" on, the two screens of Exoddus's Executive Office Approach were as dark as their artwork. The alarm that is already sounding when Abe walks in now reddens them in slow pulses for its five minutes, as in the game. Alarms are counted under the \"Hazards\" filter, so they show with the other hazards."

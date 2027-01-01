@@ -1,5 +1,5 @@
-// The LCD screens and the Mudokon tally boards: what the game writes in the
-// font off the disc. A port of the LCDScreen and LCDStatusBoard update and
+// The LCD screens, the Mudokon tally boards and the death clock: what the game
+// writes in the font off the disc. A port of the LCDScreen and LCDStatusBoard update and
 // render as the PS1 overlays run them rather than as the decomp has them, its
 // numbers being the PC build's: a screen's pen steps a fixed count of pixels a
 // tick, a character is spent once the step has carried it off and the
@@ -9,6 +9,7 @@
 // afresh each frame.
 // No DOM, so it stays importable in bare Node.
 
+import { reddened } from "./alarm.js";
 import { BRAINS, SOUNDS, STARTS, randomRange, sound, switchGet } from "./patrolkit.js";
 
 // every message opens on this many spaces, which the sidecar leaves out
@@ -230,4 +231,25 @@ BRAINS.tally = (st, now, rnd) => {
     palette: STATS_PALETTE,
     run: st.rows.map((r) => ({ ...r, rgb: flicker(st, rnd) })),
   };
+};
+
+// Oddysee's death clock counts two minutes down from the first update that finds its switch on, under
+// an alarm, stands three seconds at none and starts over, Abe and his path with him having ended
+const COUNT = 120; // in seconds, of thirty updates
+const ALARMED = 3600;
+const ENDS = 3690;
+const two = (n) => String(n).padStart(2, "0");
+BRAINS.deathClock = (st, now, rnd) => {
+  const { x1, y1, font, runs, alarm } = st.p;
+  const since = runs ? (st.tick - 1) % ENDS : 0;
+  const left = Math.max(COUNT - Math.trunc(since / 30), 0);
+  const run = [];
+  let x = x1;
+  for (const g of glyphRun(font, `${two(Math.trunc(left / 60))}:${two(left % 60)}`)) {
+    run.push({ g, x, dy: 0, rgb: flicker(st, rnd) });
+    x += advance(font, g);
+  }
+  const box = [x1, y1, x, y1 + fontTall(font)];
+  st.text = { kind: "text", x: x1, y: y1, clip: null, box, palette: STATS_PALETTE, run };
+  st.tint = alarm && since > 0 && since <= ALARMED ? reddened(since - 1, 1, alarm) : null;
 };
