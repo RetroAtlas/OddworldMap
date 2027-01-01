@@ -95,8 +95,10 @@ const ONE_SHOTS = new Set();
 const SHIPPED_AHEAD = {
   AO: new Set([
     "DeathFlare_2", // a sling Mudokon appearing
+    "Mudokon_LeverUse", // a ring Mudokon set to pull a lever at once
     "Mudokon_Sling_Idle", // a sling Mudokon
     "Mudokon_Sling_Speak",
+    "Mudokon_Speak2", // a ring Mudokon and the F1 P2 lift one saying hello
     "Mudokon_Walk", // the F1 P2 lift Mudokon walking in
     "Mudokon_WalkBegin",
     "ObjectShadow", // a creature's drop shadow
