@@ -81,7 +81,7 @@ the drills alone are counted running, the 92 of Exoddus's 181 that the map's own
   - going down (0x800ae3e8) it turns about only where it is pushed sideways away from its facing, and once no longer pushed down it levels out where pushed sideways and else ends its descent;
     that turn (0x800ae77c) flips it at its last frame and goes on by the same tests;
   - going up (0x800ae924, with its turn at 0x800aed04) mirrors it;
-  - its turn at rest (0x800ae140), where pushed sideways, flips it at its fifth frame and goes on down, up, or level, level by a quick turn where it then faces away from the push, and else as it had faced by `M_TurnToHorizontalMovement`, an animation the sidecar does not hold;
+  - its turn at rest (0x800ae140), where pushed sideways, flips it at its fifth frame and goes on down, up, or level, level by a quick turn where it then faces away from the push, and else as it had faced by `M_TurnToHorizontalMovement`, an animation the sheets carry ahead of it;
     where not pushed it flips at its last frame and starts down, starts up or rests.
 
 ## The work, in slices

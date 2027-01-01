@@ -901,6 +901,14 @@
    "anim": 4
   }
  },
+ "FlyingSlig_MoveUpStart": {
+  "family": "FlyingSlig",
+  "ae": {
+   "file": "FLYSLIG.BND",
+   "rid": 450,
+   "anim": 12
+  }
+ },
  "FlyingSlig_MoveUpToHorizontal": {
   "family": "FlyingSlig",
   "ae": {
@@ -923,6 +931,14 @@
    "file": "FLYSLIG.BND",
    "rid": 450,
    "anim": 2
+  }
+ },
+ "FlyingSlig_TurnToHorizontalMovement": {
+  "family": "FlyingSlig",
+  "ae": {
+   "file": "FLYSLIG.BND",
+   "rid": 450,
+   "anim": 29
   }
  },
  "Foot_Switch_Bonewerkz_Idle": {
@@ -2761,12 +2777,28 @@
    "anim": 1
   }
  },
+ "Tortured_Mudokon_Released": {
+  "family": "Mudokon",
+  "ae": {
+   "file": "MUDTORT.BAN",
+   "rid": 518,
+   "anim": 0
+  }
+ },
  "Tortured_Mudokon_Tears": {
   "family": "Mudokon",
   "ae": {
    "file": "TEARS.BAN",
    "rid": 375,
    "anim": 0
+  }
+ },
+ "Tortured_Mudokon_Zap": {
+  "family": "Mudokon",
+  "ae": {
+   "file": "MUDTORT.BAN",
+   "rid": 518,
+   "anim": 2
   }
  },
  "Trap_Door_Closed": {

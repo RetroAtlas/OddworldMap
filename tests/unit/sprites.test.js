@@ -109,6 +109,8 @@ const SHIPPED_AHEAD = {
   AE: new Set([
     "ChantOrb_Particle", // the flare running down a web line
     "Fleech_DeathByFalling", // a fleech dying of a fall of over 300 units
+    "FlyingSlig_MoveUpStart", // a flying Slig starting up from rest
+    "FlyingSlig_TurnToHorizontalMovement", // one turned at rest onto its way
     "Lever_Pull_Left", // a lever an angry worker pulls
     "Lever_Pull_Release_Left",
     "Lever_Pull_Release_Right",
@@ -122,6 +124,8 @@ const SHIPPED_AHEAD = {
     "Scrab_Landing", // a scrab landing from a fall
     "SlapLock_Shaking", // a slap lock holding its ghost
     "Status_Light_Green", // a status light whose switch is on
+    "Tortured_Mudokon_Released", // a tortured Mudokon whose release or kill switch is set on
+    "Tortured_Mudokon_Zap",
     "Work_Wheel_Turning", // a wheel an angry worker turns
   ]),
 };

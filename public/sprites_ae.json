@@ -15,7 +15,7 @@
   "FDP01": "cams/ae/sprites/FDP01.7ec49e3bcd9d.png",
   "FallingItem": "cams/ae/sprites/FallingItem.02ca281d8db0.png",
   "Fleech": "cams/ae/sprites/Fleech.49dd4e41466b.png",
-  "FlyingSlig": "cams/ae/sprites/FlyingSlig.80b8da16160b.png",
+  "FlyingSlig": "cams/ae/sprites/FlyingSlig.4ed83a9ca864.png",
   "Font": "cams/ae/sprites/Font.97b67052327a.png",
   "Glukkon": "cams/ae/sprites/Glukkon.389f14baa622.png",
   "Greeter": "cams/ae/sprites/Greeter.085c96c1ab9d.png",
@@ -25,7 +25,7 @@
   "MIP04": "cams/ae/sprites/MIP04.e02371a88b0f.png",
   "MineCar": "cams/ae/sprites/MineCar.05099bb7027b.png",
   "MovingBomb": "cams/ae/sprites/MovingBomb.bac3fb0b5b71.png",
-  "Mudokon": "cams/ae/sprites/Mudokon.33e3f2b1c873.png",
+  "Mudokon": "cams/ae/sprites/Mudokon.5825ad36b283.png",
   "Paramite": "cams/ae/sprites/Paramite.c0c633edaaf0.png",
   "Particles": "cams/ae/sprites/Particles.2440ba64ec6b.png",
   "Phleg": "cams/ae/sprites/Phleg.79581216ffb1.png",
@@ -5109,6 +5109,52 @@
     ]
    ]
   },
+  "FlyingSlig_MoveUpStart": {
+   "fps": 1,
+   "loop": false,
+   "loop_start": 0,
+   "frames": [
+    [
+     "FlyingSlig",
+     212,
+     0,
+     44,
+     34,
+     -16,
+     -47,
+     -25,
+     -44,
+     20,
+     -13
+    ],
+    [
+     "FlyingSlig",
+     170,
+     0,
+     42,
+     33,
+     -16,
+     -47,
+     -24,
+     -43,
+     18,
+     -13
+    ],
+    [
+     "FlyingSlig",
+     130,
+     0,
+     40,
+     33,
+     -15,
+     -47,
+     -23,
+     -43,
+     16,
+     -12
+    ]
+   ]
+  },
   "FlyingSlig_MoveUpToHorizontal": {
    "fps": 1,
    "loop": false,
@@ -5387,6 +5433,52 @@
      -51,
      21,
      -7
+    ]
+   ]
+  },
+  "FlyingSlig_TurnToHorizontalMovement": {
+   "fps": 1,
+   "loop": false,
+   "loop_start": 0,
+   "frames": [
+    [
+     "FlyingSlig",
+     551,
+     133,
+     43,
+     42,
+     -26,
+     -49,
+     -26,
+     -49,
+     16,
+     -9
+    ],
+    [
+     "FlyingSlig",
+     594,
+     133,
+     43,
+     43,
+     -27,
+     -50,
+     -27,
+     -50,
+     15,
+     -9
+    ],
+    [
+     "FlyingSlig",
+     637,
+     133,
+     44,
+     43,
+     -29,
+     -50,
+     -29,
+     -50,
+     14,
+     -9
     ]
    ]
   },
@@ -18387,6 +18479,78 @@
     ]
    ]
   },
+  "Tortured_Mudokon_Released": {
+   "fps": 1,
+   "loop": false,
+   "loop_start": 0,
+   "frames": [
+    [
+     "Mudokon",
+     0,
+     215,
+     30,
+     65,
+     -17,
+     -66,
+     -17,
+     -66,
+     12,
+     -3
+    ],
+    [
+     "Mudokon",
+     30,
+     215,
+     34,
+     61,
+     -17,
+     -63,
+     -17,
+     -63,
+     16,
+     -4
+    ],
+    [
+     "Mudokon",
+     64,
+     215,
+     32,
+     47,
+     -17,
+     -46,
+     -17,
+     -46,
+     14,
+     0
+    ],
+    [
+     "Mudokon",
+     96,
+     215,
+     33,
+     29,
+     -17,
+     -28,
+     -17,
+     -28,
+     15,
+     0
+    ],
+    [
+     "Mudokon",
+     129,
+     215,
+     20,
+     7,
+     -16,
+     -6,
+     -16,
+     -6,
+     3,
+     0
+    ]
+   ]
+  },
   "Tortured_Mudokon_Tears": {
    "fps": 1,
    "loop": true,
@@ -18394,8 +18558,8 @@
    "frames": [
     [
      "Mudokon",
-     982,
-     147,
+     149,
+     215,
      9,
      17,
      -4,
@@ -18407,8 +18571,8 @@
     ],
     [
      "Mudokon",
-     991,
-     147,
+     158,
+     215,
      10,
      12,
      -5,
@@ -18420,8 +18584,8 @@
     ],
     [
      "Mudokon",
-     1001,
-     147,
+     168,
+     215,
      6,
      18,
      -2,
@@ -18433,8 +18597,8 @@
     ],
     [
      "Mudokon",
-     1007,
-     147,
+     174,
+     215,
      7,
      18,
      -2,
@@ -18446,8 +18610,8 @@
     ],
     [
      "Mudokon",
-     982,
-     147,
+     149,
+     215,
      9,
      17,
      -4,
@@ -18459,8 +18623,8 @@
     ],
     [
      "Mudokon",
-     1014,
-     147,
+     181,
+     215,
      7,
      17,
      -2,
@@ -18469,6 +18633,221 @@
      -16,
      4,
      0
+    ]
+   ]
+  },
+  "Tortured_Mudokon_Zap": {
+   "fps": 1,
+   "loop": true,
+   "loop_start": 4,
+   "frames": [
+    [
+     "Mudokon",
+     756,
+     147,
+     23,
+     68,
+     -11,
+     -67,
+     -11,
+     -67,
+     11,
+     -1
+    ],
+    [
+     "Mudokon",
+     779,
+     147,
+     23,
+     68,
+     -11,
+     -67,
+     -11,
+     -67,
+     11,
+     -1
+    ],
+    [
+     "Mudokon",
+     802,
+     147,
+     23,
+     68,
+     -11,
+     -67,
+     -11,
+     -67,
+     11,
+     -1
+    ],
+    [
+     "Mudokon",
+     825,
+     147,
+     22,
+     67,
+     -11,
+     -67,
+     -11,
+     -67,
+     10,
+     -2
+    ],
+    [
+     "Mudokon",
+     847,
+     147,
+     31,
+     68,
+     -12,
+     -67,
+     -26,
+     -67,
+     25,
+     -3
+    ],
+    [
+     "Mudokon",
+     878,
+     147,
+     35,
+     66,
+     -13,
+     -67,
+     -33,
+     -67,
+     24,
+     -8
+    ],
+    [
+     "Mudokon",
+     913,
+     147,
+     34,
+     66,
+     -14,
+     -67,
+     -33,
+     -67,
+     22,
+     -6
+    ],
+    [
+     "Mudokon",
+     947,
+     147,
+     35,
+     66,
+     -18,
+     -67,
+     -32,
+     -67,
+     20,
+     -4
+    ],
+    [
+     "Mudokon",
+     847,
+     147,
+     31,
+     68,
+     -12,
+     -67,
+     -26,
+     -67,
+     25,
+     -3
+    ],
+    [
+     "Mudokon",
+     878,
+     147,
+     35,
+     66,
+     -13,
+     -67,
+     -33,
+     -67,
+     24,
+     -8
+    ],
+    [
+     "Mudokon",
+     913,
+     147,
+     34,
+     66,
+     -14,
+     -67,
+     -33,
+     -67,
+     22,
+     -6
+    ],
+    [
+     "Mudokon",
+     947,
+     147,
+     35,
+     66,
+     -18,
+     -67,
+     -32,
+     -67,
+     20,
+     -4
+    ],
+    [
+     "Mudokon",
+     847,
+     147,
+     31,
+     68,
+     -12,
+     -67,
+     -26,
+     -67,
+     25,
+     -3
+    ],
+    [
+     "Mudokon",
+     878,
+     147,
+     35,
+     66,
+     -13,
+     -67,
+     -33,
+     -67,
+     24,
+     -8
+    ],
+    [
+     "Mudokon",
+     913,
+     147,
+     34,
+     66,
+     -14,
+     -67,
+     -33,
+     -67,
+     22,
+     -6
+    ],
+    [
+     "Mudokon",
+     947,
+     147,
+     35,
+     66,
+     -18,
+     -67,
+     -32,
+     -67,
+     20,
+     -4
     ]
    ]
   },

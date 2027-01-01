@@ -93,7 +93,7 @@ the camera grid and its 368×240 window, cams and FG1, sprite animations and the
     - The rest of a patrol is the decomp's:
       the brains that wait on the timer and the one that pushes (0x800aa108, 0x800aa448, 0x800aa23c), the push decided by the line's neighbours and the bounds at its ends (0x800ad0ec), the line with the length its record stores (0x800adb84), the step along it (0x800ad938) and the move, in the executable's product and quotient, with the three bob tables (0x800af7a0, the tables at 0x800d244c, 0x800d2470 and 0x800d249c), and every motion that waits on its animation's end tests the last-frame bit.
     - Read by disassembling those routines in `BA.OVL`, with no run of them;
-      `flyingslig.js` follows the PlayStation in the pause, and its motions are the decomp's, the sprite sidecar holding no `MoveUpStart`.
+      `flyingslig.js` follows the PlayStation in the pause, and its motions are the decomp's, which leave `MoveUpStart` on the sheets undrawn.
   - **The decomp's Oddysee Slig waits out a wall and clears its zone as the PC build does.**
     Its walk, meeting a wall two strides ahead, stands only once the walk is on its last frame, and its constructor clears the patrol zone ahead of the scan for its bounds, with numbers of its own for a Slig no bound matches.
     The PS1 overlay stands the Slig on the update that meets the wall, as Exoddus's does (`D1.OVL` 0x800c03d8), and stores nothing to the zone but what the scan matches (0x800c44ec to 0x800c4640), in memory the allocator hands over as it finds it (the executable's 0x8007fabc, the BIOS's `malloc` beneath it), so the zone of a Slig short of a bound is whatever was there;
