@@ -195,6 +195,7 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
     the kind's rule hands the record to it through `brain`, or through `patrol` in spritekit.js for a creature walking the lines;
     its animations join `tools/data/sprite_anims.json` under a family by [docs/builder.md](builder.md)'s rules;
     `tests/unit/motion.test.js` pins what it does at given ticks, and `tests/unit/sprites.test.js` holds the rest, failing a sidecar animation no record reaches within its window and a record parked on an animation that neither loops nor is a listed one-shot, so an animation the brain never plays stays out of the sidecar.
+  - A brain whose object steps its own animation, by a hold it rolls or a frame it sets, keeps in `frame` the one each tick leaves it on.
   - A walker that stops covering ground, or turns about where it stands, joins a list a test holds ([builder.md](builder.md)).
   - The creatures on patrol run the same machinery with a world under them (`patrol` in spritekit.js), behind the dependent Display toggle `show.patrols` (key `b`), which stays greyed while the objects are not shown or the setting is off.
     - That world holds two walls for each slam door a fresh game's switches hold shut, as the door's constructor adds them to the path's lines (SV.OVL 0x800d3bbc), each standing from a walker's first update whichever camera's list holds it, as all the map lays in a walker's world does, a choice, where the console builds one only as its camera loads, so that which stand there hangs on where the player has been.

@@ -152,6 +152,11 @@ function uxbState(digits, tick) {
 // the ticks an asking stands for: its own and the two after it
 const HEARD = 3;
 
+// the frame an update at tick T finds another object's animation on, that one's brain stepped through
+// the tick where its update comes first and through the tick before where it comes after
+const foundOn = (st, a, T, first) =>
+  st.frame === undefined ? frameAt(a, T - st.set) : first ? st.m.frame : st.frame;
+
 const brainStates = new WeakMap();
 const variantOf = (r) => (r.anim?.includes("@") ? r.anim.slice(r.anim.indexOf("@")) : "");
 
@@ -219,14 +224,15 @@ function freshState(r, set, gen, host = null) {
       y: rec.y + ps.dy,
       flip: ps.flip,
       scale: rec.scale,
-      frame: a?.frames[frameAt(a, T - ps.set)] ?? null,
+      frame: a?.frames[foundOn(ps, a, T, first)] ?? null,
     };
   };
   STARTS[cy.brain]?.(st, r);
   return st;
 }
 
-// a brain stepped a tick at a time to `want`
+// a brain stepped a tick at a time to `want`; one that holds its animation's frames itself keeps in
+// `frame` the one its tick's step leaves it on
 function stepTo(st, r, set, want) {
   const cy = r.cycle;
   const variant = variantOf(r);
@@ -235,7 +241,7 @@ function stepTo(st, r, set, want) {
     const T = ++st.tick;
     const was = st.cur;
     const a = was && set.anims[was + variant];
-    const frame = a ? frameAt(a, T - st.set) : 0;
+    const frame = a ? (st.frame ?? frameAt(a, T - st.set)) : 0;
     const last = !!a && frame === a.frames.length - 1;
     // an animation is done once its step has passed its last frame
     const done = !!a && T - st.set > a.frames.length * a.fps;
@@ -272,6 +278,7 @@ export function brainAt(r, set, tick) {
   return {
     anim: (st.show ?? st.cur) + variantOf(r),
     at: st.show ? tick : tick - st.set + 1,
+    own: st.frame ?? null,
     flip: st.flip,
     state: st,
     dx: st.dx,
@@ -336,6 +343,7 @@ export function poseAt(r, set, tick, patrolAt = tick) {
     flip = r.flip,
     moved = false,
     rgb = r.rgb,
+    own = null,
     seen = null;
   const cy = r.cycle;
   let at = tick; // the tick the shown animation counts from
@@ -350,6 +358,7 @@ export function poseAt(r, set, tick, patrolAt = tick) {
       flip = w.flip;
       moved = !!cy.patrol;
       if (w.rgb) rgb = w.rgb;
+      own = w.own;
       seen = w.seen;
     } else if (cy.kind === "uxb") {
       const st = uxbState(cy.digits, tick);
@@ -384,7 +393,8 @@ export function poseAt(r, set, tick, patrolAt = tick) {
   }
   const a = anims[anim];
   if (!a) return null;
-  return { name: anim, anim: a, at, x, y, flip, moved, rgb, seen: seen ?? reaches(r, x, y, flip) };
+  seen ??= reaches(r, x, y, flip);
+  return { name: anim, anim: a, at, own, x, y, flip, moved, rgb, seen };
 }
 
 // what a record shows at a tick: its pose in the frame it has come to, or nothing in a frame its
@@ -392,8 +402,8 @@ export function poseAt(r, set, tick, patrolAt = tick) {
 export function resolveRecord(r, set, tick, patrolAt = tick) {
   const pose = poseAt(r, set, tick, patrolAt);
   if (!pose) return null;
-  const { at, seen, ...shown } = pose;
-  shown.frame = r.frozen ? r.frame : frameAt(shown.anim, at, r.frame);
+  const { at, own, seen, ...shown } = pose;
+  shown.frame = r.frozen ? r.frame : (own ?? frameAt(shown.anim, at, r.frame));
   if (seen && !seen(shown.anim.frames[shown.frame])) return null;
   if (r.cycle?.kind === "wall" && Math.floor(tick / 8) % 2) shown.flip = !shown.flip;
   return shown;
@@ -404,6 +414,8 @@ const TRAIL = 2 * HEARD;
 const leftAt = (st) => ({
   cur: st.cur,
   set: st.set,
+  frame: st.frame,
+  m: st.m,
   flip: st.flip,
   dx: st.dx,
   dy: st.dy,
@@ -446,7 +458,7 @@ function standing(rec, set, T, patrolT, first) {
   const was = watch(rec, set, first ? now : now - 1);
   const a = was.hidden || was.cur === null ? null : set.anims[was.cur + variantOf(rec)];
   if (!a) return null;
-  const frame = a.frames[frameAt(a, now - was.set)];
+  const frame = a.frames[foundOn(was, a, now, first)];
   return { x: rec.x + was.dx, y: rec.y + was.dy, flip: was.flip, scale: rec.scale, frame };
 }
 
