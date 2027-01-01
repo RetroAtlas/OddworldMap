@@ -249,7 +249,7 @@ Of F1 P2's two walk-ins the Slig that runs off its screen is left.
 - **Waiting on Abe:** the ring-giving Mudokons, the sick Mudokons' answers, the Glukkon switches, the seven Exoddus sligs placed to chase, the Elum, the surprise-web paramites (none on switch 1), the hand stones.
 - **Waiting on a switch off at a fresh start:** all 88 door flames, the security doors, the train doors, the bee nests, gas, water, the falling items on other ids, the explosion sets, the spawners.
 - **Not animations:** the LCD screens and status boards (a font), the gas countdowns and the meters.
-  Oddysee's stars are placed but the game's own render of them is empty.
+  Oddysee's stars were counted here too, the PC build's render of them being empty; the PlayStation's is not, and they are drawn.
 
 ## No art needed
 

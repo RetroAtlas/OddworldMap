@@ -77,6 +77,11 @@ Where a sprite stands and how it is painted is [viewer-geometry.md](viewer-geome
 - Oddysee's background Glukkon rolls on its first update for a timer nothing reads, and goes back to its idle once its line's animation is done (`st.m.done`), the flag the console's animation step sets as it passes the last frame, a frame's hold after the last frame first shows, where the PC build tests for the last frame (R6.OVL 0x800aba8c and 0x800abccc, EXE 0x80064c40).
 - A rock sack and a bone bag sway by an animation whose hold their constructors clear, each frame standing the two to ten updates they roll as they find the last one's run out (F1.OVL 0x800b9848 and 0x800b9aa8, MI.OVL 0x800c1efc and FD.OVL 0x800a636c), on layer 27 at either scale, where a meat sack keeps its animation's hold and its scale's layer:
   every one placed was run on the discs at both scales over dice of one byte, and the map comes to each frame on the same updates.
+- A star over Oddysee's Stockyards or its Return burns low for two to eight updates and flares for four to eight, over and over, each as its rolls have it and as bright as another makes it (E1.OVL 0x800a5b80).
+  - It is three pixels by four, half clear, laid from its record's corner with its art's own offset read for none, by a routine of its own (E1.OVL 0x800a5e00) that the PC build leaves empty, so that no star shows there.
+  - The overlays of the Stockyards' first four paths and of its Return's build every light effect as a star, whatever its type (E1.OVL 0x800c6e70), so that eight their records call glows are among the 39.
+    The Stockyards' sixth path and the farms have the door lights' factory, which makes of a star an object that draws nothing.
+  - All 39 were run on the disc, with their fields set otherwise, over two other dice and across the edges of a screen, and the map has each as bright and on the same pixels at every update.
 - Oddysee's ring Mudokon says hello once, sixty updates after it is built, and stands from then on (F1.OVL 0x800b7160, every one run on the disc), as nobody answers it.
   One an edit sets to act without its password pulls the lever before it from its first update, its lever staying as it is.
   The two placed to give their rings so, in Rupture Farms' return, chant from theirs on the console and ring Abe; the map stands them, a choice, there being nobody to give a ring to.

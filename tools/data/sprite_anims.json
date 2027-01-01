@@ -2713,6 +2713,14 @@
    "anim": 1
   }
  },
+ "Star": {
+  "family": "Star",
+  "ao": {
+   "file": "STAR.BAN",
+   "rid": 1039,
+   "anim": 0
+  }
+ },
  "Status_Light_Green": {
   "family": "Light",
   "ae": {

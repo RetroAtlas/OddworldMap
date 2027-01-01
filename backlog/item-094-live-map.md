@@ -279,7 +279,7 @@ The probe ran against `~/workplace/discs` through the builder's own `Disc`, `Lvl
 - **The PC offsets do solve to ordinals.**
   The table region's layout is the same sequence of header sizes on both platforms, so the recorded PC offsets of a chunk's several records pin the alignment:
   482 chunks resolve to a unique ordinal, 11 to two candidates (the lift wheels, whose one uniquely solvable chunk, `RLIFT.BND`, shows both records to be the turning animations of two wheel designs, which settles the rest;
-  `ABEDOOR`, `ABENOELM`, `DOGBLOW`, `R1ROPES`), 3 chunks are absent (`PARAMITE.BND` 611, `ROLLROCK.BAN`, `STAR.BAN`, none drawn at spawn).
+  `ABEDOOR`, `ABENOELM`, `DOGBLOW`, `R1ROPES`), 3 chunks are absent (`PARAMITE.BND` 611, `ROLLROCK.BAN`, `STAR.BAN`, none drawn at spawn by the PC build, the PlayStation drawing the star).
 - **One copy per asset.**
   No `(file, resource id)` chunk differs across levels in either game, none differs between the two Exoddus discs, and a same-id camera animation is identical in every camera carrying it.
   The per-level lift and door files that share a resource id are byte-identical where the decomp's tables treat them alike (`FDLIFT`/`BALIFT`/`BWLIFT`/`BRLIFT` are `MILIFT`, `PVLIFT`/`SVLIFT` are `NELIFT`) and differ where they name a theme of their own;

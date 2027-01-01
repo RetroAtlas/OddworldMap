@@ -477,7 +477,9 @@ rule("AO", "RollingBallStopper", (c) => [
   }),
 ]);
 
-// an Oddysee light effect is one of the door lights; the star draws nothing
+// an Oddysee light effect is one of the door lights, but a star whatever its type on the paths of the
+// Stockyards and its Return whose overlay builds nothing else of one, which their path 6 is not among
+const starlit = (c) => AO_STOCKYARDS.has(c.lvl.short) && c.path.id !== 6;
 const AO_LIGHT = {
   1: "GoldGlow",
   2: "GreenGlow",
@@ -487,6 +489,10 @@ const AO_LIGHT = {
 };
 rule("AO", "LightEffect", (c) => {
   const { t, f } = c;
+  if (starlit(c)) {
+    const looks = { yOff: 0, scale: 0.4, layer: 17, size: 0, camAt: builtBy(c).cam, frozen: true };
+    return [draw(c, "Star", t.x1, t.y1, { ...looks, cycle: brain(c, "star") })];
+  }
   const anim = AO_LIGHT[f.type];
   if (!anim) return [];
   const flip = f.direction === 0;

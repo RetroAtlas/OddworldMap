@@ -3,6 +3,13 @@
   {
    "date": "2027-01-01",
    "tag": "new",
+   "tiny": true,
+   "title": "Stars over the Stock Yards",
+   "detail": "With \"Objects as themselves\" on, the stars over Oddysee's Stock Yards and Stock Yards Return were bare markers, since the PC version never draws them. The PlayStation does, and they now twinkle as they do there. Eight lights beside them that showed as gold or green glows are stars there too."
+  },
+  {
+   "date": "2027-01-01",
+   "tag": "new",
    "title": "Tear extractors spark",
    "detail": "With \"Objects as themselves\" on, the Mudokons strung up in the tear extractors of the Brewery now take their shocks at random, as in the game, an arc crackling behind each. The game also flashes the whole screen with every shock. The map leaves that out, since flashes that fast can set off a seizure."
   },
