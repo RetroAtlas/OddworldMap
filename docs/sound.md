@@ -384,7 +384,7 @@ It is what a sound's numbers are taken from where no model runs the object's cod
 - **What no row holds**:
   the rows a class's routine plays for the word it is handed, which `tools/oddmap/classes.py` models and `tools/class_verify.py` holds to every copy of every class's routine on the discs ([ps1-classes.md](ps1-classes.md#the-class-routines-model-and-its-check));
   and when the call is made.
-  The test about a call, which of an object's screens and states it fires in and how often, is the routine's to run and no reading of its arguments, so it is the decomp's where no model runs the code beside it, as the hint fly's and the LCD screens' models do, or the disc's own update has been run for it, as a UXB's, a Mine's and a motion detector's were ([viewer-geometry.md](viewer-geometry.md#objects-as-themselves-the-sprites)).
+  The test about a call, which of an object's screens and states it fires in and how often, is the routine's to run and no reading of its arguments, so it is the decomp's where no model runs the code beside it, as the hint fly's and the LCD screens' models do, or the disc's own update has been run for it, as a UXB's, a Mine's and a motion detector's were ([viewer-motion.md](viewer-motion.md#the-cycles)).
   And an argument that is computed is read off the routine `--where` finds, as is what a field holds at the call.
 
 ### How a statement is held to a row

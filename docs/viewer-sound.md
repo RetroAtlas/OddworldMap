@@ -119,10 +119,10 @@ A step a line, by the rules the rest of this part gives:
   - Such a record has no dice, so its statement gives numbers alone, unless its kind names in `DICE` the dice an asking makes its statement's rolls on, a function of the record, the set and the asking's tick as well.
   - A kind whose object keeps the voices its call keys, to stop them ahead of its next, names what it keeps them under in `KEEPS`, and each of its askings is then kept under that name behind a stop of it on the same tick.
   - A patrol held in place, the patrols off, asks by the kind its cycle names for its rest (`rest`), where it names one.
-  - The tick is the count of the object's updates since its camera built it, which a cycle is drawn by too ([viewer-geometry.md](viewer-geometry.md#objects-as-themselves-the-sprites)), so such a record's ticks are the scene's and its generation the scene's, the patrols on or off.
+  - The tick is the count of the object's updates since its camera built it, which a cycle is drawn by too ([viewer-motion.md](viewer-motion.md#the-cycles)), so such a record's ticks are the scene's and its generation the scene's, the patrols on or off.
 - **An object the rules make no record of asks for nothing.**
   A sound is a record's, its brain's or its cycle's, so what the map draws no record of is silent whatever the console does with it:
-  an LCD screen whose messages are all blank has none, and the console ticks it once, at its first update ([viewer-geometry.md](viewer-geometry.md#objects-as-themselves-the-sprites)).
+  an LCD screen whose messages are all blank has none, and the console ticks it once, at its first update ([viewer-motion.md](viewer-motion.md#what-each-kind-does-by-its-brain)).
 
 ### What a reader is answered and what it asks with
 
@@ -273,7 +273,7 @@ the emit keys a stated sound under a bank only where a path that plays through i
   So a pass with no listener, no context or no file passes its askings over, and whatever comes later starts from what is asked from then on.
 - **One Mine a screen is heard.**
   The game keeps a word for the Mine that sounds: a Mine asks only where the word is free or names it, and takes it.
-  A camera with no past finds the word free and builds its screen's Mines together, so the first its list holds takes the word and the others never ask, on every camera of either game that holds a Mine ([viewer-geometry.md](viewer-geometry.md#objects-as-themselves-the-sprites) has the run).
+  A camera with no past finds the word free and builds its screen's Mines together, so the first its list holds takes the word and the others never ask, on every camera of either game that holds a Mine ([viewer-motion.md](viewer-motion.md#the-cycles) has the run).
   So of the Mines a paint stepped, `hear` passes over every one but the first the path lists on its own screen, whichever screen the listener stands on, a Mine on no screen being no screen's first.
   A Mine is passed over as an asking with no listener is: one that comes to be its screen's first, the Mine ahead of it hidden or taken away, is heard from what it asks from then on.
 - **Every voice sounds in a place of its own.**

@@ -113,7 +113,7 @@ Held across them all:
   The docs say of each such claim how it is known:
   a walk no run has held beside the console's is the stepper's, a start the console reads off memory nothing set is the map's choice, and a reading of the decomp alone is said to be that.
 - **Docs**:
-  every slice moves `docs/sound.md` and `docs/viewer-sound.md`, as the music's do, `docs/viewer.md`, `docs/viewer-geometry.md` and the changelog, `testing.md` with a spec or a test file, CLAUDE.md with a module, `ps1-code.md` and `format-gotchas.md` with a disc read;
+  every slice moves `docs/sound.md` and `docs/viewer-sound.md`, as the music's do, `docs/viewer.md`, `docs/viewer-motion.md` and the changelog, `testing.md` with a spec or a test file, CLAUDE.md with a module, `ps1-code.md` and `format-gotchas.md` with a disc read;
   the first also `builder.md`, `decomp.md`, `viewer-boot.md` and the rights wording of the README, `LICENSE` and About, which names sound once, for effects and music alike, and moves again in the commit of [111](item-111-every-sound-on-demand.md) that first ships a body only a card plays.
   None needs art or a map rebuild.
 
@@ -696,7 +696,7 @@ Where the sketch was wrong:
 A sweeping laser stands eighteen ticks at each end where the cycle had sixteen, a period of 2n + 34 for a sweep of n steps where it ran 2n + 30.
 The eighteen are the update's, the same in both games' `MotionDetector` as the decomp has it and as the discs do:
 the update after the one that brings the laser to an end finds it there and sets a timer of fifteen frames, the first that finds the frame past the timer turns it, and the next moves it.
-`tests/unit/motion.test.js` holds the cycle, and [docs/viewer-geometry.md](../docs/viewer-geometry.md) states it with what was run.
+`tests/unit/motion.test.js` holds the cycle, and [docs/viewer-motion.md](../docs/viewer-motion.md) states it with what was run.
 
 Run on the three base discs, in `tools/oddmap/r3000.py`:
 
@@ -717,7 +717,7 @@ Where the sketch was wrong:
 The cycle ran a tick ahead of the update:
 it flashed on ticks 0 and 1 of every twelve and lit on tick 2, where both games' `UXB` updates, in the decomp and on the discs, set the flash on the first update of every twelve, counted from the camera's building, and the light on the third.
 The flash now follows updates 1 and 2 and the light the third, tick 0 draws the light as the constructor's set-up leaves it, red, and the flash stands on its second frame at its second tick, the light's own picture a row higher, where the cycle held its first, the bright bar, through both.
-`tests/unit/motion.test.js` holds the cycle, and [docs/viewer-geometry.md](../docs/viewer-geometry.md) states it with what was run.
+`tests/unit/motion.test.js` holds the cycle, and [docs/viewer-motion.md](../docs/viewer-motion.md) states it with what was run.
 
 Run on the three base discs, in `tools/oddmap/r3000.py`:
 
@@ -936,7 +936,7 @@ the askings of the tick asked and the two before it, from the first update on an
 The page hears and draws as it did.
 
 `tests/unit/motion.test.js` holds the answer over a cycle of its own and `tests/unit/soundmix.test.js` that a pass hears and cuts such a record as it does a brain's, and the two fail on each of 23 single changes to the answer;
-[docs/viewer-sound.md](../docs/viewer-sound.md) and [docs/viewer-geometry.md](../docs/viewer-geometry.md) say the rest.
+[docs/viewer-sound.md](../docs/viewer-sound.md) and [docs/viewer-motion.md](../docs/viewer-motion.md) say the rest.
 
 **The UXBs' ticks** (`uxb` in `ASKS` and `SOUNDS` of `public/js/engine/motion.js`, `uxbCycle` in `public/js/rules/hazardrules.js`), the first of the second slice's askings.
 An armed UXB's light asks for its tick as both games' update does:
@@ -945,7 +945,7 @@ Before a pattern's first green, where the console asks by the flag its construct
 
 The cycle carries its game, so a record asks by its own game's statements, and `tests/unit/soundcalls.test.js` holds a cycle's statement to its object's update's own row of the census, to numbers alone, and what every shipped record of such a kind asks by, through eight seconds of updates, to its own kind and game.
 
-`tests/unit/motion.test.js` holds placed UXBs of both games to the ticks the discs' update asks on, and [docs/viewer-geometry.md](../docs/viewer-geometry.md), [docs/viewer-sound.md](../docs/viewer-sound.md), [docs/sound.md](../docs/sound.md) and [docs/testing.md](../docs/testing.md) say the rest.
+`tests/unit/motion.test.js` holds placed UXBs of both games to the ticks the discs' update asks on, and [docs/viewer-motion.md](../docs/viewer-motion.md), [docs/viewer-sound.md](../docs/viewer-sound.md), [docs/sound.md](../docs/sound.md) and [docs/testing.md](../docs/testing.md) say the rest.
 
 Measured:
 
@@ -965,7 +965,7 @@ A Mine's body runs a cycle of its own, which moves nothing and says what the Min
 `RedTick` through the plain call at a volume of 35, at either scale, on every update that finds the body on its loop's second frame.
 Each Mine's asking is stated as if it held the game's word for the Mine that sounds; which Mine of a screen does is the hearer's.
 `tests/unit/motion.test.js` holds placed Mines of both games, at both scales, to the updates the discs' own update asks on, with the frame the body shows the tick before, and `tests/unit/soundcalls.test.js` the two statements to the `Mine` rows;
-[docs/viewer-geometry.md](../docs/viewer-geometry.md) and [docs/viewer-sound.md](../docs/viewer-sound.md) say the rest.
+[docs/viewer-motion.md](../docs/viewer-motion.md) and [docs/viewer-sound.md](../docs/viewer-sound.md) say the rest.
 
 Run on the three base discs, in `tools/oddmap/r3000.py`:
 
@@ -1000,7 +1000,7 @@ Oddysee's through the plain call and Exoddus's through the call that sides a sou
 The two of Bonewerkz's Executive Office Approach, which have no speed, are on no cycle and ask for nothing.
 
 `tests/unit/motion.test.js` holds placed detectors of both games to the ticks the discs' update asks on, at either end, and `tests/unit/soundcalls.test.js` the two statements to the `MotionDetector` rows, Oddysee's the plain call's and Exoddus's the camera's;
-[docs/viewer-geometry.md](../docs/viewer-geometry.md) and [docs/viewer-sound.md](../docs/viewer-sound.md) say the rest.
+[docs/viewer-motion.md](../docs/viewer-motion.md) and [docs/viewer-sound.md](../docs/viewer-sound.md) say the rest.
 
 Measured:
 
@@ -1162,7 +1162,7 @@ A screen under a release's font that reads its codes its own way asks for nothin
 No roll moved and nothing draws otherwise.
 
 `tools/lcd_trace.py` prints the model's runs over what the site ships, `tests/unit/lcd.test.js` holds the brain to them, and `PortLiterals` makes the same runs and looks the test's numbers up;
-[docs/ps1-code.md](../docs/ps1-code.md), [docs/viewer-sound.md](../docs/viewer-sound.md) and [docs/viewer-geometry.md](../docs/viewer-geometry.md) say the rest.
+[docs/ps1-code.md](../docs/ps1-code.md), [docs/viewer-sound.md](../docs/viewer-sound.md) and [docs/viewer-motion.md](../docs/viewer-motion.md) say the rest.
 
 Measured:
 
@@ -1374,7 +1374,7 @@ and a flying Slig flies its track, an awake Slog and an Exoddus drill step, as t
 A chime lock's ball and a bird portal's doves move by the routines the console calls, the one the decomp names a cosine giving minus a sine.
 
 The routines were read and a few run; no whole walk has been held beside the console's, so the tick a frame falls on is the stepper's.
-[docs/viewer-geometry.md](../docs/viewer-geometry.md) and [docs/format-gotchas.md](../docs/format-gotchas.md) hold each walk and where the PC build parts from it.
+[docs/viewer-motion.md](../docs/viewer-motion.md) and [docs/format-gotchas.md](../docs/format-gotchas.md) hold each walk and where the PC build parts from it.
 
 Found on the way and filed apart:
 what one object does to another ([113](item-113-objects-answer-each-other.md)), the hum at a change of level ([116](item-116-level-change-hum-on-the-live-map.md)), a release's own sound ([117](item-117-a-releases-own-sound.md)) and the shadow zones' darkening ([118](item-118-shadow-zones-darkening.md)).
@@ -1912,7 +1912,7 @@ An open slam door is not looked at, its rect being its opening animation's frame
 of those placed, the nearest to a wall that is on at its height stands 225 units off.
 Nor is Abe, whom the map does not play.
 
-[viewer-geometry.md](../docs/viewer-geometry.md#objects-as-themselves-the-sprites) has each update with what was run of it.
+[viewer-motion.md](../docs/viewer-motion.md#the-cycles) has each update with what was run of it.
 
 ### Who hears each
 

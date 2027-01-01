@@ -92,7 +92,7 @@ the lever's and the wheel's timing lies in animation flags that such a run would
 What such a check would share stands in `tools/oddmap` all the same (`records.py`, `render.py`, `collide.py`, `fixed.py`).
 
 Docs:
-`docs/viewer-geometry.md` in all;
+`docs/viewer-geometry.md` and `docs/viewer-motion.md` in all;
 `docs/viewer.md` from 2;
 `docs/testing.md` in 2, 3, 5 and 6;
 `docs/viewer-panels.md` in 5 and 6;
