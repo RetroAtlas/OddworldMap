@@ -169,6 +169,10 @@ Each needs a verdict before anyone builds it.
   what the sound costs that it need not, the failures nothing answers and the places its lists lose a visitor or say less than they know, none of which plays a sound wrong;
   each to be taken when its module is next worked on, or ruled out.
   _Small each._
+- [**121.** The scene's clock repaints the whole path](item-121-the-clock-repaints-the-whole-path.md):
+  every tick draws every screen and every record of the path, whatever the view shows and though nothing moves, which keeps the page 12 to 29% busy for as long as it is in front;
+  skipping what is out of the view, a clock that stands where nothing moves, or one that stops after a while without input.
+  _Small to medium; viewer._
 
 ## Deferred
 
