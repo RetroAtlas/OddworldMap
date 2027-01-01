@@ -525,6 +525,7 @@ test("walls: a body's mark is how far its record is drawn from its object's poin
     "AE slig",
     "AE slurg",
     "AO bomb",
+    "AO liftMudokon",
     "AO paramite",
     "AO scrab",
     "AO slig",

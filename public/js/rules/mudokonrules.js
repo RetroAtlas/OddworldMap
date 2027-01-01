@@ -1,4 +1,4 @@
-import { inCamera, raycastDiag, raycastDown } from "../engine/collide.js";
+import { inCamera, raycast, raycastDiag, raycastDown } from "../engine/collide.js";
 import {
   FLOOR,
   FLOOR_WALLS,
@@ -58,7 +58,13 @@ rule("AO", "Mudokon", (c) => {
     job ? brain(c, job) : null,
   );
 });
-rule("AO", "LiftMudokon", (c) => mudokonAO(c, "Mudokon_Idle", false, c.f.start_direction === 1));
+rule("AO", "LiftMudokon", (c) => {
+  const { t, f } = c;
+  const hit = raycast(c.lines, t.x1, t.y1, t.x2, t.y2, planeTypes(c.half, FLOOR_WALLS));
+  const p = { line: hit?.line ?? null, far: f.how_far_to_walk };
+  const cycle = patrol(c, "liftMudokon", p, { x: mid(t), y: hit?.y ?? t.y2 });
+  return mudokonAO(c, "Mudokon_Idle", false, f.start_direction === 1, 0, cycle, builtBy(c));
+});
 // one set to act without its password gives its ring as the screen loads, which needs Abe, and stands
 rule("AO", "RingMudokon", (c) => {
   const { f } = c;

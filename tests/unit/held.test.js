@@ -13,6 +13,7 @@ const HELD = {
     "BackgroundAnimation",
     "BoomMachine",
     "HoneySack",
+    "LiftMudokon",
     "MeatSack",
     "RingMudokon",
     "RockSack",

@@ -97,8 +97,6 @@ const SHIPPED_AHEAD = {
     "DeathFlare_2", // a sling Mudokon appearing
     "Mudokon_Sling_Idle", // a sling Mudokon
     "Mudokon_Sling_Speak",
-    "Mudokon_Walk", // the F1 P2 lift Mudokon walking in
-    "Mudokon_WalkBegin",
     "ObjectShadow", // a creature's drop shadow
     "Scrab_AO_ToFall", // a scrab walking off its line's end
     "Slig_Running", // the F1 P2 slig running off its screen

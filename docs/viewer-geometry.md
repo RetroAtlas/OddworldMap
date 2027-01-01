@@ -196,6 +196,13 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
     - Oddysee's ring Mudokon says hello once, sixty updates after it is built, and stands from then on (F1.OVL 0x800b7160, every one run on the disc), as nobody answers it.
       One an edit sets to act without its password pulls the lever before it from its first update, its lever staying as it is.
       The two placed to give their rings so, in Rupture Farms' return, chant from theirs on the console and ring Abe; the map stands them, a choice, there being nobody to give a ring to.
+    - The Mudokon at the Beehive's lift walks in as far as its record has it once 120 updates are out, and says its hello sixty after it stands (F1.OVL 0x800b7320 and 0x800b3de8), on patrol, so that the Patrols toggle holds it in place.
+      - It walks by the console's own routine (`linewalk.js`), which covers less than its stride on a slope, the square root there being six steps of an iteration that wants more;
+        the other walkers' `moveOnLine` takes the whole stride.
+      - One that comes on a wall stands there for good and says nothing.
+      - One whose floor ends stands at the edge until the rest of its way is counted down, a choice:
+        the console plays the fall of ABEEDGE.BAN there, a file this Mudokon's constructor never asks for, over the walk's, and hangs it where it left the floor.
+      - It was run on the disc as placed and made up, on a slope, between walls and off an edge, and the map has it at the same point along its floor at every update.
     - Oddysee's bees fly by one brain for all the honey sacks and holes of a screen (`bees.js`), since the console keeps four swarms alive at once, of fifteen bees at most, where the PC build keeps two of twenty-five (F1.OVL 0x800c988c).
       - A sack keeps five about its point and lets a drip fall at the first target its camera lists, on its ninety-first update and every ninety-one after (F1.OVL 0x800b0030 and 0x800b0384);
         the hole in the Paramonian Temple sends a swarm up the track its rect crosses on its interval, unless a ball lies over its corner (F3.OVL 0x800c61b4).
