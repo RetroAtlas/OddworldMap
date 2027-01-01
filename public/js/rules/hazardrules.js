@@ -365,7 +365,7 @@ rule("AO", "SecurityClaw", (c) => {
   const held = builtBy(c);
   return [
     draw(c, "Security_Claw_Lower_Idle", t.x1, t.y1, {
-      layer: c.half ? 9 : 28,
+      layer: 28,
       rgb: yards ? [80, 55, 55] : [127, 127, 127],
       cycle,
       held,

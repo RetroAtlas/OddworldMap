@@ -83,6 +83,22 @@ test("claw: it turns while its screen has no detector, whose flare then keeps to
   );
 });
 
+test("claw: its lower part hangs a layer in front of its upper at either scale", () => {
+  const { lvl, path } = YARDS;
+  for (const scale of [0, 1]) {
+    const t = { ...claw, fields: { ...claw.fields, scale } };
+    const layers = spriteDraws(data.AO, lvl, { ...path, tlvs: [t] }, t, sheets.AO).map((r) => [
+      r.anim,
+      r.layer,
+      r.scale,
+    ]);
+    assert.deepEqual(layers, [
+      [LOWER, 28, scale ? 0.5 : 1],
+      [UPPER, 27, scale ? 0.5 : 1],
+    ]);
+  }
+});
+
 test("claw: Exoddus's, which it builds as an orb, takes no flare", () => {
   const mines = place("AE", "MI", 5);
   const [detector] = mines.of("MotionDetector").filter((t) => t.fields.draw_flare === 1);
