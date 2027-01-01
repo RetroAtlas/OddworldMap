@@ -9,7 +9,15 @@ import { GAMES, allRecords, data, sheets } from "./spriterecords.js";
 
 // the kinds an update or a change of screen ends with the camera that built them
 const HELD = {
-  AO: ["BackgroundAnimation", "BoomMachine", "MeatSack", "RockSack", "SecurityClaw", "SecurityOrb"],
+  AO: [
+    "BackgroundAnimation",
+    "BoomMachine",
+    "MeatSack",
+    "RockSack",
+    "SecurityClaw",
+    "SecurityOrb",
+    "ZBall",
+  ],
   AE: [
     "BackgroundAnimation",
     "BoneBag",

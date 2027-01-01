@@ -159,6 +159,10 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
     The discs' own code was run for it once in `tools/oddmap/r3000.py`:
     Oddysee's executable and each overlay of Exoddus's two discs that holds the class built every Mine its game places from the record's own bytes by its constructor, then ran its update 400 ticks with the word free and the Mine on the camera's window, and the cycle asks tick for tick as every run does.
     Run a camera at a time too, the Mines of its list built and updated in the list's order from a free word, the first listed alone asks, on every camera of either game that holds a Mine.
+  - A swinging ball runs a cycle that moves it between layers (`swing`, which `layerAt` reads):
+    its update sets it in front of the scenery or behind it, layers 36 and 22, 17 and 3 in the background, by the frame the last step left it in, and each frame stands a tick sooner than a loop's, its constructor having stepped it once (F2.OVL 0x800c533c and 0x800c5558).
+    - One whose point lies off its screen is gone from its first update, and so is one on any level but the Paramonian Temple, the only one whose paths load its art.
+    - The six placed were run on the disc over 170 updates at either scale and each speed, and the map has each on the same frame and layer at every one.
   - The objects that act on their own run the decomp's brains (`BRAINS` and `MOTIONS`, declared in patrolkit.js and filled by the brain modules), stepped a tick at a time in the engine's own order, the brain and then the motion of whatever it left current, reading the last-frame flag and frame the previous tick's animation step left behind.
     - A device's stroke is the brain's offset from the record's anchor, so a saw blade or a drill stands at its rest position in the rule and travels in the brain.
     - The drill is stepped as its disc's code steps it:

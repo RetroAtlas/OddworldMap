@@ -4,6 +4,13 @@
    "date": "2027-01-01",
    "tag": "fixed",
    "tiny": true,
+   "title": "Swinging balls swing past what stands beside them",
+   "detail": "With \"Objects as themselves\" on, the swinging balls of the Paramonian Temple were drawn over everything beside them all the way round. As in the game, each now comes forward in front of what stands in its way and goes back behind it: add a creature there in edit mode to see it."
+  },
+  {
+   "date": "2027-01-01",
+   "tag": "fixed",
+   "tiny": true,
    "title": "Sacks of rocks and bones sway unevenly",
    "detail": "With \"Objects as themselves\" on, the sacks of rocks in both games and the bags of bones in Exoddus swung to an even beat. They now hang and lurch by the dice, each pose held for a moment or up to a third of a second, as in the game."
   },

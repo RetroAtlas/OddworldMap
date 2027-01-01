@@ -1,4 +1,4 @@
-import { raycastDiag, raycastDown } from "../engine/collide.js";
+import { inCamera, raycastDiag, raycastDown } from "../engine/collide.js";
 import { onBackgroundPlane } from "../model/fields.js";
 import { filedAt, filedCell } from "../model/model.js";
 import {
@@ -385,11 +385,14 @@ const ZBALL_START = [6, 0, 13];
 rule("AO", "ZBall", (c) => {
   if (c.lvl.short !== "F2") return [];
   const { t, f } = c;
+  if (!inCamera(c.geo, t.x1, t.y1)) return []; // gone on its first update
   return [
     draw(c, `Swinging_Ball_${ZBALL_SPEED[f.speed] || "Normal"}`, t.x1, t.y1, {
-      layer: 27,
+      layer: c.half ? 17 : 36,
       rgb: [128, 128, 128],
       frame: ZBALL_START[f.start_position] ?? 0,
+      cycle: { kind: "swing", behind: c.half ? 3 : 22 },
+      held: builtBy(c),
     }),
   ];
 });
