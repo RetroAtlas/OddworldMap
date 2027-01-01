@@ -30,11 +30,43 @@ Of the above, the mapping is by level id and the synth is what the effects build
   The calm rule (`UpdateAmbiance_47F0B0`) plays a piece a slot from up to three stages by the time since arrival, Oddysee rolling among up to five off the engine's dice.
   The typed rule (`UpdateMusic_47F260`) plays what is asked of it.
   Their tables stand in both executables as the decomp has them.
+- **Where they lie on the discs**, read there and run nowhere; the tables are the decomp's byte for byte, less the closing row it adds.
+
+  | What, in the executable | Oddysee | Exoddus |
+  |---|---|---|
+  | `BackgroundMusic`'s update, which starts no loop on level 0, path 1, screen 10, the menu's | 0x8004c8b4 | 0x8005a924 |
+  | The blank's count, which every rule below reads halved | 0x80039fc8 | 0x8004718c |
+  | The calm rule | 0x80038f80 | 0x80046044 |
+  | The typed rule | 0x8003918c | 0x80046270 |
+  | The update that runs both and lets a type lapse | 0x8003969c | 0x800466c8 |
+  | `PlayMusic`, which a creature calls | 0x80039d30 | 0x80046e6c |
+  | A placed trigger as it is built, and its update | 0x8003a0fc, 0x8003a344 | 0x800472d8, 0x80047458 |
+  | The stages, a row a level: three of a bound, a first piece and a last | 0x8008ce10 | 0x80085b50 |
+  | The pieces, a row each: its sequence and its slot in units | 0x8008cc24 | 0x8008597c |
+  | The types' tables | from 0x8008cfd0 | from 0x80085c40 |
+  | The beat a typed piece changes on, a byte a level | | 0x80085dd8 |
+  | The sequences' names and volumes | 0x8008b28c | 0x80084840 |
+  | What the voices do with a bend | 0x8007cb58 | 0x8007720c |
+  | What they do with controller 7, a channel's volume | 0x8007d5d0, not read: no sequence of its carries one | 0x80077e6c |
 - **Creatures ask with nobody about**, each call under its own test:
   the camera's reach (`Map::GetDirection`) for a walking Slig, a patrolling Scrab, Paramite or Glukkon and an awake Slog, its own screen for a Fleech, none at a Slig's or flying Slig's leg ends.
   Exoddus answers with one of two tensions; Oddysee with type 4, 7 or, for a Scrab or Paramite, 11: one piece, then the calm rule on its first stage.
   A type lapses 160 units after its last asking.
   As placed, a typed piece would stand on 178 of Oddysee's 603 screens and 398 of Exoddus's 999, its demo paths apart.
+- **What each asks for**, the PC build's but for the two calls whose addresses stand here:
+
+  | Who asks, and when | Its test | Oddysee | Exoddus |
+  |---|---|---|---|
+  | A Slig walking or turning (Exoddus's MI.OVL 0x800c8438, 0x800c8e40) | the camera's reach | type 4 | the first tension |
+  | The same at a leg's ends | none | type 4 | the first tension |
+  | A flying Slig as a leg starts | none | not placed | the first tension |
+  | A Scrab or a Paramite on patrol, every tick | the camera's reach | type 11 | the first tension |
+  | A Glukkon on patrol, every tick | the camera's reach | asks for nothing | the first tension |
+  | An awake Slog standing idle (Oddysee's E2.OVL 0x800c3c80) | the camera's reach | type 7 | the second tension |
+  | An alert Fleech, which asks for none off its screen | its own screen | not placed | the second tension |
+
+  The first tension and type 4 are a level's own piece of 3.7 to 10.7 s (`MI_4_1`, `BAEND_4`), the second tension another of 5.3 s (`_7_1` or `_8_1`);
+  type 7 is `ALL_4_1`, 5.9 s, as is type 11's one piece, `FE_4_1` and `DE_4_1` in the two escapes.
 - **Two pieces Exoddus's console plays otherwise than its decomp**, read on the disc:
   a roll that answers the first piece of the table plays it (EXE 0x80046608), where the decomp drops it, and a secret area's long piece plays at 127 (0x8004648c), where the decomp has 80.
 - **Five placed triggers sound with nobody playing, all Oddysee's.**
@@ -46,6 +78,15 @@ Of the above, the mapping is by level id and the synth is what the effects build
   It ticks on the vertical blank, 60 a second, its tempo rounded to whole beats a minute and its step to a tenth of a tick, and the controller counts the same blanks halved:
   wall time, where the map's clock stands for six reasons (`syncMotion`), Animate off and the graph among them.
   Both discs' open, play and tick routines, run in `r3000.py` beside a 40-line model, agree on every event of every sequence.
+- **A bend moves the voices sounding and nothing after them**, read on both discs:
+  a voice of the sequence, the bank and the channel's program, `b` being the event's second byte, goes `(b - 64)` times its tone's byte 13 over 63 semitones from its own note above the centre, and times byte 12 over 64 below it.
+  Nothing is kept on the sequence, so a note keyed under a standing bend starts at its own pitch, as 8 notes of `D1AMB` and 127 of `D2AMB` are, and a tone whose two bytes are 0 never moves.
+- **Controller 7 makes the sounding voices' sides again**, read on Exoddus's disc:
+  over the same voices, the velocity each was keyed at times the new value over 127, then the channel's volume for the notes to come.
+  It passes over the voices the mask of reserved ones names (0x8009efd8).
+- **What its voices are**, by the SPU's published envelope: a loop under a calm piece holds 16 at most and under a mood 20, so a pool of 24 is never full and no figure exercises its rule.
+  Of the 174 tones Oddysee's loops and calm pieces play and the 228 of Exoddus's, 142 and 212 send to the reverb and 13 and 13 loop, and half of them play at a quarter of their body's rate or less.
+  The banks rank them under the effects: a priority of 5 or less on 107 of Oddysee's and of 10 or less on 131 of Exoddus's, where most effects have 127.
 - **Bytes**, distinct bodies over both games: the loops reach 105, 421 KB; with the gameplay levels' calm pieces 196, 781 KB; with the moods 230, 875 KB, 385 to 820 KB beyond the effects' 346.
   A level's loop and calm pieces are 17 to 111 KB, a game's sidecar 33 to 152 as the slices land, the whole score 1,209 (255 sequences).
 
@@ -170,4 +211,7 @@ Needs the discs.
 - The controller has run nowhere:
   its routines and `BackgroundMusic` were read on both discs, the level change on neither, and every creature's call but the Exoddus Slig's walk and the Oddysee Slog's idle is the PC build's.
 - No release's disc was read: whether the stages of the ten at 25 frames a second stretch is open.
+- Which of several creatures asking in one tick holds the type was not followed:
+  the rule is `PlayMusic`'s owner over the order the game updates its objects in, which is taken to be the order a path stores them.
+- FD P2 and BW P9 are entered by the doors of both their level and its ender, so that they play the base's music is the map's own reading.
 - The menu drives its music from code that was not read; it and the credits keep the loop alone.
