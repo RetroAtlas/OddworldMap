@@ -1,7 +1,7 @@
 # 110. Switches come alive
 
-**Status:** undecided · whether to build it, and three choices about a visitor's press · **Effort:** large;
-slice 1 small, 2 medium, the rest small to medium, each more if its port is to be held to a run of the disc's own code · **Where:** viewer;
+**Status:** undecided · whether to build the rest, slice 1 standing, and three choices about a visitor's press · **Effort:** large;
+slice 2 medium, the rest small to medium, each more if its port is to be held to a run of the disc's own code · **Where:** viewer;
 slice 4 needs the base discs, slice 7's art three releases' too
 
 **Filed:** 2026-11-26, from a read of 2026-11-19 over the pinned decomp, the base discs and the shipped data:
@@ -28,6 +28,25 @@ the worker's lever states (BR.OVL 0x800bf5ac, and BM.OVL 0x800c2ae4 with its fla
 - The 15 stand at 14 levers, all toggles, and PV P15's wheel (4 on demo paths), whose id an invisible switch of that path writes too, once Abe stands in it.
   On played paths they drive 8 trap doors (3 through a TimerTrigger), 10 electric walls, 9 drills, 3 slam doors and 6 status lights.
   BR P1's two self-closing trap doors and BR P12's four one-stroke drills write their id off as they finish, so every pull there opens or strokes; elsewhere a pull undoes the last.
+- **What each works**, the eleven on played paths, counted over the shipped data:
+
+  | Worker | Works | Id | What reads it |
+  |---|---|---|---|
+  | BR P1 (900, 340) | the lever, left | 158 | trap doors at (825, 460) and (925, 460), self-closing after 10 and 5 ticks |
+  | BR P1 (1750, 340) | the lever, right | 166 | a TimerTrigger of interval 1 onto 167, 168 and 170: trap doors at (1625, 460), (1700, 460) and (1775, 460) |
+  | BR P5 (1025, 600) | the lever, right | 36 | trap doors at (975, 460) and (925, 460), walls at (900, 460) and (1050, 460) |
+  | BR P5 (675, 860) | the lever, right | 32 | five walls, three of them on at a fresh start |
+  | BR P5 (1375, 960) | the lever, left | 33 | three walls, one of them on |
+  | BR P12 (2075, 320) | the lever, right | 110 | drills at (2100, 340) and (2000, 340), a stroke of 36 and 40 ticks |
+  | BR P12 (1900, 320) | the lever, left | 109 | drills at (2125, 340) and (1975, 340), 48 and 32 ticks |
+  | BR P14 (1300, 340) | the lever, right | 139 | slam doors at (1150, 440) and (1425, 440), shut at a fresh start |
+  | BR P14 (1700, 340) | the lever, right | 137 | a slam door at (1525, 440), shut |
+  | BM P1 (1250, 1380) | the lever, left | 16 | a trap door at (1350, 1500), self-closing after 120 |
+  | PV P15 (1450, 340) | the wheel | 23 | five drills and six status lights, on some 8 ticks after it starts |
+
+  The four on demo paths are copies: BR P7's work 158 and 166, BR P13's 32 and 33.
+- **A pull, tick by tick**, off the code and the frame counts: the lever's sound on the pull's frame 3, the switch on its last, the 11th, the worker idle again at the 18th and the lever at the 19th.
+  A worker's first wait is 30 to 45 in the Ender too, and one that finds no lever rolls its wait all the same.
 - A Mudokon's constructor stands it where its rect's diagonal meets a floor, the top of a closed trap door built before it included:
   54 Exoddus Mudokons (44 on played paths, BM P1's worker one) stand on such a door and are drawn at their rect's foot, which for 50 of them (40) lies below the door's top, for 45 by 4 units.
   Oddysee's constructor does the same, and `Fleech::Init` stands a Fleech on a floor within 24 units under its rect's top, such a door included:
@@ -38,6 +57,24 @@ the worker's lever states (BR.OVL 0x800bf5ac, and BM.OVL 0x800c2ae4 with its fla
   The rest wait on Abe: on played paths 464 of Exoddus's 476 levers, wheels, plates and rings and its 113 invisible switches, and Oddysee's 113 and 84.
   Of all those, 580 and 196 write a live id, and 151 and 136 of them reach on their own path, through its gates, nothing these slices move:
   no trap door, slam door, wall, drill, saw, status light, falling item, LCD screen or Zzz spawner.
+
+What a circuit has to answer, read in the decomp alone:
+
+- **The table is a level's**: 256 counters, id 0 reading 0 and id 1 reading 1, with `SwitchStates_Do_Operation` refusing both.
+  A change of level clears 2 to 255 in Exoddus and 0 to 235 in Oddysee, a change of path or camera nothing, and a death puts the save's back.
+- **Most of what listens reads it every update**:
+  a light, a wall, either kind of door, a trap door, a drill, a saw, a falling item, a bomb, a Zzz spawner, a lift mover, a door's blocker and flame, and the spawners.
+  A bird portal, Oddysee's chime lock and its lights over doors read it once, as they are built.
+- **The gates compute only once built**, when their own screen is loaded, where the map has the whole path at once:
+  a TimerTrigger toggles its four outputs `trigger_interval` after its input leaves the value it was built on, and again as the input returns;
+  a WheelSyncer writes its output every tick from its six inputs;
+  a MultiSwitchController runs its action where all six come on within `on_off_delay`, and zeroes them where they do not;
+  a gate door writes the AND of its eight hubs into its own id every tick.
+- **Some write their own id off as they finish**:
+  a self-closing trap door (60 in Exoddus and 16 in Oddysee), a drill of behaviour 2 (8), a saw of type 2 (2), a falling item that resets (69 and 15 on a live id) and a spawner whose creature dies.
+  Two of Oddysee's, R1 P20's at (1453, 712) and (1503, 712), stand open at a fresh start and close themselves by a timer nothing sets there, so what they do is open.
+- **A plate** that anyone works (42 of Exoddus's 102, all four of Oddysee's) takes any living object of its scale whose point is inside its rect, and Exoddus's ignores whoever stands on it at its first update.
+- **An express well's switch** also picks which of its two destinations it rides to ([docs/format-gotchas.md](../docs/format-gotchas.md)), which a press would change.
 
 The map:
 
@@ -212,3 +249,10 @@ Nothing a worker drives reaches anyone, and the falls and deaths want art the sh
   No release's disc was read.
 - That nothing else works a switch unattended was swept over what the map walks alone, for 18,000 ticks.
 - Nothing here was run in a browser, a suite or a build; what a click, a tap, the hover line and the row tools do is read off the handlers.
+
+## Shipped
+
+**Slice 1**, wider than it was sketched: *Stand creatures on the trap doors and lifts built under them* (7015087fc).
+Every rule of either game that casts for its object's floor casts over the trap doors and the lifts at rest built before the object as well as over the path's lines, so 52 Mudokons, R1 P15's among them, four of Oddysee's Scrabs and two Slogs stand where they were drawn at their rect's edge.
+The Findings' counts of who is drawn there are of the tree before it.
+The pixel matrix has not gained BR P5, BM P1 and PV P15, which slice 2's first commit now wants.

@@ -157,8 +157,8 @@ Each needs a verdict before anyone builds it.
   _Small to medium; a verdict first, then one rebuild._
 - [**110.** Switches come alive](item-110-switches-come-alive.md):
   Exoddus's 15 angry workers stand idle beside levers and a wheel that never move, and every other switch but one plate waits on Abe with nothing to throw it;
-  a switch table a path's objects share, the workers pulling and turning with the trap doors, walls, drills, slam doors and lights they drive, then a visitor's press on a switch, in seven slices of which the first four rest on none of the choices;
-  whether to build it, and how a press is made, what puts it back and what it does to who stands in its way.
+  a switch table a path's objects share, the workers pulling and turning with the trap doors, walls, drills, slam doors and lights they drive, then a visitor's press on a switch, in seven slices of which the first stands and the next three rest on none of the choices;
+  whether to build the rest, and how a press is made, what puts it back and what it does to who stands in its way.
   _Large; a verdict first, then the base discs for slice 4 and three releases' for slice 7._
 - [**113.** Objects answer each other](item-113-objects-answer-each-other.md):
   the live map's brains step alone where the game's objects answer one another with nobody playing:
