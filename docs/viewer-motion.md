@@ -94,6 +94,14 @@ Where a sprite stands and how it is painted is [viewer-geometry.md](viewer-geome
   - Its ghost is gone where the tomb's switch of its second reads on.
   - Both were run on the disc at both scales, over four other dice and off each edge of a screen, and the map has each shake, each frame and each ring on the same update.
   - Where a path's overlay builds no ring the console pulses none (EXE 0x8004a934): every path that holds a lock has one that does, and the map pulses it wherever an edit puts a lock, a choice.
+- An Exoddus tortured Mudokon runs its body's loop from a frame rolled as it is built, and each update that finds it on its seventh rolls:
+  two times in three it goes back to its first, and else it goes on through its shock, an arc, the electric wall's own loop, behind it from there to its last (BG.OVL 0x800b72f0 and BI.OVL 0x800bb67c).
+  - The arc is there as it is built too, until the body first comes to its last.
+  - One whose kill switch reads on shakes by an animation of its own and goes on sparking, and one whose release reads on falls for five updates and is gone, its tears and its arc with the first of them.
+  - They were run on the disc from each of the body's 25 frames, over five other dice, with either switch on and off the edges of a screen, and the map has each of the three pictures in the same frame on the same update.
+    Its own render lays its tears and its arc with no test of a frame, so those are cut by their screen alone.
+  - The console lights the whole screen as each shock starts and one time in eleven on each update through it: four to seven times a second on the screens that hold them, up to fourteen in one.
+    The map leaves the flashes out, a choice: web accessibility guidelines allow three a second (WCAG 2.3.1), past which a flash can set off a seizure.
 - An Exoddus web line runs a flare down itself, the chant orb at three tenths, two units an update or one in the background, from its top once the wait it rolls as it is built is out and again from there past its foot (PV.OVL 0x800d5f08 and 0x800d6a24).
   The console adds it ahead of the line and so over it, which is why it is a record of its own before the line's (0x800d6490).
   It stands upright there, where the PC build swaps its axes.

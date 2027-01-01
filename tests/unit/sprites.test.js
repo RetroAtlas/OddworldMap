@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { ownSheet, recordSheets, spriteDraws, spriteTypes } from "../../public/js/rules/sprites.js";
 import { setMessages } from "../../public/js/model/messages.js";
 import { resolveEffects } from "../../public/js/engine/givenoff.js";
-import { ASKS, brainAt, resolveRecord } from "../../public/js/engine/motion.js";
+import { ASKS, brainAt, frameAt, resolveRecord } from "../../public/js/engine/motion.js";
 import { raycast } from "../../public/js/engine/collide.js";
 import { filedCell } from "../../public/js/model/model.js";
 import { cameraOf, frameRect } from "../../public/js/painter/placement.js";
@@ -32,8 +32,8 @@ const SPRITE_TYPES = { AO: 50, AE: 51 };
 // a brain's cycle has no period, since it rolls dice; two hundred seconds of
 // it is long past the longest timer and holds every break and turn
 const BRAIN_WINDOW = 6000;
-// brains none of whose placed records changes its animation, its place or a frame it holds itself,
-// or gives anything off
+// brains none of whose placed records changes its animation or its place, shows a frame its
+// animation left alone would not, comes and goes, or gives anything off
 const UNCHANGING = new Set([
   "AO fallingItem false AO_FallingRock_Falling", // Oddysee's rocks, none on the always-on switch
   "AO well false null", // the one Oddysee well with leaves and no art, each lost above its screen
@@ -42,8 +42,8 @@ const unchanging = (r) =>
   UNCHANGING.has(`${r.cycle.game} ${r.cycle.brain} ${r.cycle.emo} ${r.anim}`);
 function brainAnims(r, set) {
   const names = new Set();
-  const steps = brainAt(r, set, 1).own !== null;
-  let moved = false;
+  let moved = false,
+    gone = false;
   for (let t = 0; t <= BRAIN_WINDOW; t++) {
     for (const e of resolveEffects(r, set, t)) {
       assert.ok(Number.isFinite(e.x) && Number.isFinite(e.y), `${r.anim} effect at ${t}`);
@@ -52,13 +52,16 @@ function brainAnims(r, set) {
       moved = true;
     }
     const shown = resolveRecord(r, set, t);
+    gone ||= brainAt(r, set, t).hidden;
     if (!shown) continue; // a brain may hide its record for a spell
 
     assert.ok(shown.frame >= 0 && shown.frame < shown.anim.frames.length, `${r.anim} at ${t}`);
     assert.ok(Number.isFinite(shown.x) && Number.isFinite(shown.y), `${r.anim} place at ${t}`);
     names.add(shown.name);
-    if (shown.x !== r.x || shown.y !== r.y || (steps && shown.frame !== r.frame)) moved = true;
+    const alone = frameAt(shown.anim, t, r.frame);
+    if (shown.x !== r.x || shown.y !== r.y || shown.frame !== alone) moved = true;
   }
+  moved ||= gone && names.size > 0;
   // a brain that tests the frame it is drawn in may never pass one
   if (r.anim === null)
     assert.equal(
@@ -115,8 +118,6 @@ const SHIPPED_AHEAD = {
     "ObjectShadow", // a creature's drop shadow
     "Scrab_Landing", // a scrab landing from a fall
     "Status_Light_Green", // a status light whose switch is on
-    "Tortured_Mudokon_Released", // a tortured Mudokon whose release or kill switch is set on
-    "Tortured_Mudokon_Zap",
     "Work_Wheel_Turning", // a wheel an angry worker turns
   ]),
 };

@@ -18,6 +18,7 @@ import {
   rule,
   both,
   stackOffset,
+  switchRead,
   worldLines,
 } from "./spritekit.js";
 
@@ -132,15 +133,23 @@ rule("AE", "Mudokon", (c) => {
   ];
 });
 
-rule("AE", "TorturedMudokon", (c) => [
-  draw(c, "Tortured_Mudokon_Tears", c.t.x1, c.t.y1, {
-    scale: 1,
-    layer: 27,
-    rgb: [128, 128, 128],
-    semi: false,
-  }),
-  draw(c, "Tortured_Mudokon", c.t.x1, c.t.y1, { scale: 1, layer: 27 }),
-]);
+// its tears and its arc are laid by a render of its own, which tests no frame of theirs
+rule("AE", "TorturedMudokon", (c) => {
+  const { t, f } = c;
+  const held = builtBy(c);
+  const put = (anim, looks) => draw(c, anim, t.x1, t.y1, { scale: 1, layer: 27, ...looks });
+  if (switchRead(f.release_switch_id))
+    return [put("Tortured_Mudokon_Released", { held, cycle: brain(c, "letGo") })];
+  const killed = !!switchRead(f.kill_switch_id);
+  const body = killed ? "Tortured_Mudokon_Zap" : "Tortured_Mudokon";
+  const cycle = brain(c, "torture", false, { body, killed });
+  const beside = { camAt: held.cam, rgb: [128, 128, 128], semi: false };
+  return [
+    put("Tortured_Mudokon_Tears", beside),
+    put("Electric_Wall", { ...beside, layer: 26, apart: true, cycle }), // it comes and goes
+    put(body, { held, cycle }),
+  ];
+});
 
 const GLUKKON_TYPE = { 1: "Aslik", 2: "Dripik", 3: "Phleg" };
 rule("AE", "Glukkon", (c) => {

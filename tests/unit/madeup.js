@@ -98,5 +98,7 @@ export const EDIT_REACHED = {
     "CrawlingSlig_Idle", // a crawling slig whose state is set awake
     "Mudokon_Idle@BlindMud", // a blind Mudokon set to stand
     "Scrab_JumpAndRunToFall", // a scrab whose scale leaves it no floor
+    "Tortured_Mudokon_Released", // a tortured Mudokon whose release switch is the always-on id
+    "Tortured_Mudokon_Zap", // one whose kill switch is
   ]),
 };

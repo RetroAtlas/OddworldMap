@@ -31,8 +31,11 @@ const HELD = {
     "SecurityClaw",
     "SecurityOrb",
     "SlapLock",
+    "TorturedMudokon",
   ],
 };
+// the pictures of one its own render lays, which tests no frame of theirs
+const UNTESTED = { TorturedMudokon: ["Tortured_Mudokon_Tears", "Electric_Wall"] };
 
 // the records of a placed object at a scale, its corner so far from its own screen's
 function at(g, short, id, place, scale, wx, wy) {
@@ -101,7 +104,10 @@ test("held: every picture of such a kind is drawn on the screen of the camera th
       const left = (cell % path.w) * geo.worldW + geo.winX,
         top = Math.floor(cell / path.w) * geo.worldH + geo.winY;
       const where = `${g} ${t.name}@${t.x1},${t.y1}`;
-      assert.deepEqual(r.held.win, [left, top, left + geo.visW, top + geo.visH], where);
+      const win = UNTESTED[t.name]?.includes(r.anim)
+        ? undefined
+        : [left, top, left + geo.visW, top + geo.visH];
+      assert.deepEqual(r.held?.win, win, where);
       const { wx, wy } = cameraOf(r, r, geo);
       assert.deepEqual([wx, wy], [left, top], where);
     }

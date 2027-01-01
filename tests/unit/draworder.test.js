@@ -98,7 +98,7 @@ const STACKS = {
   "AE MI 1 UXB": ["UXB_Active", "Bomb_RedGreenTick"],
   "AE MI 5 MineCar": ["Mine_Car_Open", "Mine_Car_Tread_Idle"],
   "AE BA 7 BoomMachine": ["BoomMachine_Pipe_Idle", "BoomMachine_Button_On"],
-  "AE BR 15 TorturedMudokon": ["Tortured_Mudokon", "Tortured_Mudokon_Tears"],
+  "AE BR 15 TorturedMudokon": ["Electric_Wall", "Tortured_Mudokon", "Tortured_Mudokon_Tears"],
   "AE MI 1 LiftPoint": ["LiftPlatform_Mines", "LiftTopWheel_Mines", "LiftBottomWheel_Mines"],
   "AE NE 3 LiftPoint": ["LiftBottomWheel_Necrum", "LiftPlatform_Necrum", "LiftTopWheel_Necrum"],
 };
