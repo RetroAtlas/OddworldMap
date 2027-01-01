@@ -25,3 +25,4 @@ import "./fallingitem.js";
 import "./hintfly.js";
 import "./lcd.js";
 import "./well.js";
+import "./sack.js";

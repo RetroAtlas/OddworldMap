@@ -399,16 +399,22 @@ function liftPoint(c) {
 }
 both("LiftPoint", liftPoint);
 
-rule("AE", "RockSack", (c) => [
-  draw(c, "RockSack_Idle", mid(c.t), c.t.y2, { semi: false, lives: true }),
-]);
+// a rock sack or a bone bag hangs on its own layer at either scale
+const swinging = (c) => ({
+  layer: 27,
+  semi: false,
+  cycle: brain(c, "sack"),
+  held: builtBy(c),
+  lives: true,
+});
+rule("AE", "RockSack", (c) => [draw(c, "RockSack_Idle", mid(c.t), c.t.y2, swinging(c))]);
 rule("AO", "RockSack", (c) => [
   draw(
     c,
     AO_STOCKYARDS.has(c.lvl.short) ? "RockSack_Idle@BlueRockSack" : "RockSack_Idle",
     c.t.x1,
     c.t.y1,
-    { semi: false, lives: true },
+    swinging(c),
   ),
 ]);
 rule("AE", "MeatSack", (c) => [
@@ -422,11 +428,7 @@ rule("AO", "MeatSack", (c) => [
   draw(c, "MeatSack_Idle", c.t.x1, c.t.y1, { held: builtBy(c), lives: true }),
 ]);
 rule("AE", "BoneBag", (c) => [
-  draw(c, "BoneBag_Idle", mid(c.t), c.t.y2, {
-    semi: false,
-    rgb: NE_TINT(c),
-    lives: true,
-  }),
+  draw(c, "BoneBag_Idle", mid(c.t), c.t.y2, { ...swinging(c), rgb: NE_TINT(c) }),
 ]);
 
 // a falling item waits at its rect's top, in its first art until its switch

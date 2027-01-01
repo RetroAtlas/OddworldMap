@@ -1,6 +1,13 @@
 {
  "entries": [
   {
+   "date": "2027-01-01",
+   "tag": "fixed",
+   "tiny": true,
+   "title": "Sacks of rocks and bones sway unevenly",
+   "detail": "With \"Objects as themselves\" on, the sacks of rocks in both games and the bags of bones in Exoddus swung to an even beat. They now hang and lurch by the dice, each pose held for a moment or up to a third of a second, as in the game."
+  },
+  {
    "date": "2026-12-31",
    "tag": "improved",
    "tiny": true,

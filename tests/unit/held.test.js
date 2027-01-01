@@ -9,8 +9,16 @@ import { GAMES, allRecords, data, sheets } from "./spriterecords.js";
 
 // the kinds an update or a change of screen ends with the camera that built them
 const HELD = {
-  AO: ["BackgroundAnimation", "BoomMachine", "MeatSack", "SecurityClaw", "SecurityOrb"],
-  AE: ["BackgroundAnimation", "BoomMachine", "MeatSack", "SecurityClaw", "SecurityOrb"],
+  AO: ["BackgroundAnimation", "BoomMachine", "MeatSack", "RockSack", "SecurityClaw", "SecurityOrb"],
+  AE: [
+    "BackgroundAnimation",
+    "BoneBag",
+    "BoomMachine",
+    "MeatSack",
+    "RockSack",
+    "SecurityClaw",
+    "SecurityOrb",
+  ],
 };
 
 // the records of a placed object at a scale, its corner so far from its own screen's

@@ -32,7 +32,8 @@ const SPRITE_TYPES = { AO: 47, AE: 50 };
 // a brain's cycle has no period, since it rolls dice; two hundred seconds of
 // it is long past the longest timer and holds every break and turn
 const BRAIN_WINDOW = 6000;
-// brains none of whose placed records changes its animation or place, or gives anything off
+// brains none of whose placed records changes its animation, its place or a frame it holds itself,
+// or gives anything off
 const UNCHANGING = new Set([
   "AO fallingItem false AO_FallingRock_Falling", // Oddysee's rocks, none on the always-on switch
   "AO well false null", // the one Oddysee well with leaves and no art, each lost above its screen
@@ -41,6 +42,7 @@ const unchanging = (r) =>
   UNCHANGING.has(`${r.cycle.game} ${r.cycle.brain} ${r.cycle.emo} ${r.anim}`);
 function brainAnims(r, set) {
   const names = new Set();
+  const steps = brainAt(r, set, 1).own !== null;
   let moved = false;
   for (let t = 0; t <= BRAIN_WINDOW; t++) {
     for (const e of resolveEffects(r, set, t)) {
@@ -55,7 +57,7 @@ function brainAnims(r, set) {
     assert.ok(shown.frame >= 0 && shown.frame < shown.anim.frames.length, `${r.anim} at ${t}`);
     assert.ok(Number.isFinite(shown.x) && Number.isFinite(shown.y), `${r.anim} place at ${t}`);
     names.add(shown.name);
-    if (shown.x !== r.x || shown.y !== r.y) moved = true;
+    if (shown.x !== r.x || shown.y !== r.y || (steps && shown.frame !== r.frame)) moved = true;
   }
   // a brain that tests the frame it is drawn in may never pass one
   if (r.anim === null)
