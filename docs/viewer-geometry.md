@@ -254,6 +254,7 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
     A Fleech's tongue is read on the disc, the render at SV.OVL 0x800ab5b0 and each frame's point off `FLEECH.BAN`, but for when a frame's point is taken, which is the decomp's.
     A Z, its burst and a strike's sparks are lines of whole pixels ([js/painter/lines.js](../public/js/painter/lines.js)), their corners the discs' render routines' and their steps an emulator's, held to frames of both running games.
     What stays out, each gated on a switch or a player: gas, water and a nest's bees, and the leaves of a well whose switch a fresh game holds off.
+  - A brain may hold a `tint` as well, a colour added over the whole of the screen it names, as both games lay a plain tile over the picture (EXE 0x80057228 in Exoddus, read on the disc).
   - A frame of the running clock, a paint of the live view while the clock runs, leaves the records it stepped for the pass that plays what they sound:
     `stepped` in spritepaint.js, beside `movedBy`, holds every record the paint asked at its tick, in the path's order, each with what it was asked with, the set, the scene's tick and the patrols', and the camera of the path it stands on.
     - That camera is the screen the painter clips the record to, both told by one point (`standsAt` in [js/painter/placement.js](../public/js/painter/placement.js), through which `cameraOf` finds the clip's):

@@ -3,6 +3,7 @@
 // where a drawn object can be pointed at
 
 import { markerShown } from "../config.js";
+import { addedAt } from "./blend.js";
 import { drawX, drawY } from "../model/geometry.js";
 import { drawList } from "./draworder.js";
 import { drawnAs } from "./kept.js";
@@ -286,7 +287,11 @@ function paintEffect(ctx, layout, set, e, view) {
     }
   } else if (e.kind === "text") paintText(ctx, layout, cam, set, e, view);
   else if (e.kind === "strip") paintStrip(ctx, cam, e);
-  else {
+  else if (e.kind === "tint") {
+    ctx.fillStyle = `rgb(${e.rgb.join(",")})`;
+    ctx.globalAlpha = addedAt(e.blend);
+    ctx.fillRect(cam.dx, cam.dy, layout.visW, layout.visH);
+  } else {
     const [px, py] = pixelAt(cam, e.x, e.y);
     for (const { x, y, rgb } of litPixels(e)) {
       ctx.fillStyle = `rgb(${rgb.join(",")})`;

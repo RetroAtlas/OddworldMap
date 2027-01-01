@@ -338,6 +338,20 @@ test("effects: a Zzz spawner breathes out on its interval while its switch is of
   }
 });
 
+BRAINS.flush = (st) => {
+  const tint = { rgb: [25 * st.tick, 0, 0], blend: 3, layer: 39, cam: { x: 400, y: 200 } };
+  st.tint = st.tick % 3 ? tint : null;
+};
+
+test("effects: a tint a brain holds is given off over the screen it names, on the layer it names, for as long as the brain holds it", () => {
+  const r = fxCreature(null, "flush");
+  const given = { kind: "tint", x: 400, y: 200, blend: 3, layer: 39, cam: { x: 400, y: 200 } };
+  const at = (tick) => resolveEffects(r, fxSet(0), tick);
+  assert.deepEqual(at(1), [{ ...given, rgb: [25, 0, 0] }]);
+  assert.deepEqual(at(2), [{ ...given, rgb: [50, 0, 0] }]);
+  assert.deepEqual(at(3), []);
+});
+
 BRAINS.ribbon = (st) => {
   const pts = [[0, 0], st.p?.to ?? [4, -st.tick]];
   st.strip = st.tick < 3 ? null : { kind: "strip", x: 2, y: 5, pts, rgb: [150, 100, 100] };

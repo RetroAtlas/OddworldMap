@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { passesOf, shaded } from "../../public/js/painter/blend.js";
+import { addedAt, passesOf, shaded } from "../../public/js/painter/blend.js";
 
 // what the canvas makes of a source at an alpha over a background, by the operators the passes name
 const COMPOSED = {
@@ -51,4 +51,11 @@ test("blend: a pass that draws none of a frame's texels has no picture", () => {
   assert.deepEqual(pictures(SEE_THROUGH), [false, true]);
   assert.deepEqual(pictures(COVERS), [true, true]);
   assert.deepEqual(pictures(0), [false, false]);
+});
+
+test("blend: a plain colour is added whole by the additive mode and a quarter of it by the fourth, as a see-through texel is", () => {
+  for (const mode of [1, 3]) {
+    const added = B.map((b, c) => Math.round(Math.min(255, b + F[c] * addedAt(mode))));
+    assert.deepEqual(added, under(true, mode, SEE_THROUGH), `mode ${mode}`);
+  }
 });

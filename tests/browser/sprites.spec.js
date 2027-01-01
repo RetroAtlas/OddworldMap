@@ -541,6 +541,62 @@ test("a strip's half-clear quad is painted skewed across its opaque one, the way
   expect(errors).toEqual([]);
 });
 
+test("a tint is added over the whole of the screen it names and nothing of the next", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await seedView(page, { show: { objects: true }, cats: ALL_CATS });
+  await page.goto("/#AE/NE/1");
+  await settle(page, HANGER);
+  await settleArtwork(page);
+  // a tint made for a hanging Fleech's brain to hold: the corners of its screen, a pixel in from each,
+  // and the pixel past its right edge and past its foot
+  const read = await page.evaluate(async (w) => {
+    const u = (m) => new URL("js/" + m, location.href).href;
+    const st = await import(u("data/state.js"));
+    const model = await import(u("model/model.js"));
+    const motion = await import(u("engine/motion.js"));
+    const placement = await import(u("painter/placement.js"));
+    const render = await import(u("painter/render.js"));
+    const spriteart = await import(u("painter/spriteart.js"));
+    const { data, lvl, path, cam } = st.state;
+    const set = spriteart.setOf(data);
+    const t = path.tlvs.find((o) => o.name === "Fleech" && o.x1 === w.x1 && o.y1 === w.y1);
+    const [r] = spriteart.spriteRecords(data, lvl, path, set).get(t);
+    const brain = motion.brainAt(r, set, 0).state;
+    const { dx, dy } = placement.cameraAt(st.LAYOUT, r.x, r.y);
+    const { visW, visH } = st.LAYOUT;
+    const cv = document.getElementById("cv");
+    const pixels = () =>
+      [
+        [1, 1],
+        [visW - 2, 1],
+        [1, visH - 2],
+        [visW - 2, visH - 2],
+        [visW + 1, 90],
+        [90, visH + 1],
+      ].map(([x, y]) => {
+        const at = { x: dx + x + 0.5, y: dy + y + 0.5, z: 4 };
+        Object.assign(cam, model.centerCam(at, cv.clientWidth, cv.clientHeight));
+        render.draw();
+        const [px, py] = [Math.floor(cv.width / 2), Math.floor(cv.height / 2)];
+        return [...cv.getContext("2d").getImageData(px, py, 1, 1).data];
+      });
+    const bare = pixels();
+    brain.tint = { rgb: [100, 0, 0], blend: 3, layer: 39, cam: { x: r.x, y: r.y } };
+    const drawn = pixels();
+    brain.tint = null;
+    return { bare, drawn };
+  }, HANGER);
+  const lit = read.bare.map(([red, ...rest], i) => [
+    i < 4 ? Math.min(255, red + 25) : red,
+    ...rest,
+  ]);
+  expect(read.drawn).toEqual(lit);
+  expect(errors).toEqual([]);
+});
+
 test("a Z lights the pixels of its lines alone, each by the whole of what it adds", async ({
   page,
 }) => {

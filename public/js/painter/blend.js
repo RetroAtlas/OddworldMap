@@ -23,6 +23,8 @@ const MODES = [
 ];
 
 export const passesOf = (semi, blend) => (semi ? MODES[blend & 3] : SOLID);
+// the alpha a plain colour is added at over what stands behind it, by a mode that adds
+export const addedAt = (blend) => MODES[blend & 3].at(-1).alphas[1] / 255;
 
 // a frame's texels as a pass draws them, each modulated by the object's colour, 128 being neutral,
 // or null where the pass draws none of them. The art marks a see-through texel by an alpha of 254
