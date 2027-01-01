@@ -155,4 +155,6 @@ Where a sprite stands and how it is painted is [viewer-geometry.md](viewer-geome
   A Fleech's tongue is read on the disc, the render at SV.OVL 0x800ab5b0 and each frame's point off `FLEECH.BAN`, but for when a frame's point is taken, which is the decomp's.
   A Z, its burst and a strike's sparks are lines of whole pixels ([js/painter/lines.js](../public/js/painter/lines.js)), their corners the discs' render routines' and their steps an emulator's, held to frames of both running games.
   What stays out, each gated on a switch or a player: gas, water and a nest's bees, and the leaves of a well whose switch a fresh game holds off.
+- An ability ring's pulse is a band between two edges, spreading four units an update, its colour three quarters of the last's at each, and gone past fifty units or off its screen (SV.OVL 0x800c849c, the Exoddus overlay's own).
+  Its corners are the console's, sixteen of them, thirty-two past fifty units wide and sixty-four past a hundred and fifty, held to 111 rings its render laid on the disc at both scales, and the painter fills the band whole where the console lays a polygon a side.
 - A brain may hold a `tint` as well, a colour added over the whole of the screen it names, as both games lay a plain tile over the picture (EXE 0x80057228 in Exoddus, read on the disc).

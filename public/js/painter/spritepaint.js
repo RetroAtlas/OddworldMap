@@ -287,7 +287,15 @@ function paintEffect(ctx, layout, set, e, view) {
     }
   } else if (e.kind === "text") paintText(ctx, layout, cam, set, e, view);
   else if (e.kind === "strip") paintStrip(ctx, cam, e);
-  else if (e.kind === "tint") {
+  else if (e.kind === "ring") {
+    ctx.fillStyle = `rgb(${e.rgb.join(",")})`;
+    ctx.beginPath();
+    for (const edge of e.edges)
+      edge.forEach(([x, y], i) =>
+        ctx[i ? "lineTo" : "moveTo"](cam.dx + (x - cam.wx), cam.dy + (y - cam.wy)),
+      );
+    ctx.fill("evenodd");
+  } else if (e.kind === "tint") {
     ctx.fillStyle = `rgb(${e.rgb.join(",")})`;
     ctx.globalAlpha = addedAt(e.blend);
     ctx.fillRect(cam.dx, cam.dy, layout.visW, layout.visH);

@@ -130,6 +130,42 @@ export function emitSpark(st, rnd, count, minAngle, maxAngle, x, y, seen = true)
   if (seen) emitSprite(st, "Zap_Sparks", x, y, layer);
 }
 
+// an AbilityRing's pulse: a band of light spreading from a point by so much a tick, each tick at three
+// quarters of its colour and gone past fifty units, wider than it is tall by a tenth, all but its end
+// by the scale it is made at, in raw 16.16
+const WIDE = 0x11999;
+export function emitRing(st, x, y, rgb, { cam, win }) {
+  const size = scaleOf(st) * FP;
+  const [speed, thick] = [fpMul(4 * FP, size), fpMul(5 * FP, size)];
+  st.fx.push({
+    kind: "ring",
+    x,
+    y,
+    rgb,
+    speed,
+    thick,
+    outer: speed,
+    inner: 0,
+    cam,
+    win,
+    born: st.tick,
+  });
+}
+// the corners of a ring's two edges as its render lays them, the more the wider it has spread
+export function ringEdges({ x, y, inner, outer }) {
+  const corners = outer <= 50 * FP ? 16 : outer <= 150 * FP ? 32 : 64;
+  return [outer, inner].map((r) =>
+    Array.from({ length: corners }, (_, k) => {
+      const turn = (k * 256) / corners;
+      const across = mul(mul(r, cosine16(turn)), WIDE);
+      return [
+        Math.trunc(x) + Math.trunc(across / FP),
+        Math.trunc(y) + Math.trunc(mul(r, -sine16(turn)) / FP),
+      ];
+    }),
+  );
+}
+
 // a SnoozeParticle: a dim yellow Z rising twenty units with the table's
 // wobble, growing as it goes, then bursting for two ticks
 const Z_DX = [
@@ -207,6 +243,11 @@ export function stepEffects(st, now, rnd) {
           keep.push(p);
         }
       }
+    } else if (p.kind === "ring") {
+      p.outer += p.speed;
+      p.inner = Math.max(p.outer - p.thick, 0);
+      p.rgb = p.rgb.map((v) => (v >> 1) + (v >> 2));
+      if (p.inner < 51 * FP) keep.push(p);
     } else if (p.kind === "fly" || p.kind === "leaf" || p.kind === "swarm") {
       keep.push(p); // its brain moves it
     } else if (p.kind === "burst") {

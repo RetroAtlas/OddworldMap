@@ -1,10 +1,10 @@
 // What a record's brain has given off at a tick, read back for the painter: each
-// picture, run of text, strip, tint or set of lines with its place and its layer.
+// picture, run of text, strip, ring, tint or set of lines with its place and its layer.
 // No DOM, so it stays importable in bare Node.
 
 import { swarmParts } from "./bees.js";
 import { boundingRect, rectsMeet } from "./collide.js";
-import { burstParts } from "./effects.js";
+import { burstParts, ringEdges, within } from "./effects.js";
 import { brainAt, frameAt } from "./motion.js";
 import { angleOf } from "./patrolkit.js";
 
@@ -115,6 +115,11 @@ export function resolveEffects(r, set, tick, patrolAt = tick) {
         layer: p.layer,
         age: at - p.born,
       });
+    } else if (p.kind === "ring") {
+      // drawn while its point is on its screen
+      const { x, y, rgb, cam, win, born } = p;
+      if (born > at || !within(win, Math.trunc(x), Math.trunc(y)) || !rgb.some(Boolean)) continue;
+      out.push({ kind: "ring", x, y, rgb, edges: ringEdges(p), layer: 39, cam, age: at - born });
     }
   }
   if (st.text) out.push({ ...st.text, layer: r.layer });

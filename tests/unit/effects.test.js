@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { BRAINS } from "../../public/js/engine/brains.js";
-import { tongueTo } from "../../public/js/engine/effects.js";
+import { emitRing, tongueTo } from "../../public/js/engine/effects.js";
 import { resolveEffects } from "../../public/js/engine/givenoff.js";
 import { resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
 import { ROAMER_ANIMS, anim, creature, worker } from "./creatures.js";
@@ -336,6 +336,132 @@ test("effects: a Zzz spawner breathes out on its interval while its switch is of
     assert.ok(Math.abs(z.y - (1190 - 0.35)) < 1e-9, game);
     assert.ok(Math.abs(z.scale - (0.2 + 0.015 * 0.35)) < 1e-9, game);
   }
+});
+
+BRAINS.chime = (st) => {
+  const { at, win } = st.p;
+  if (st.tick === 3) emitRing(st, ...at, [0, 255, 0], { cam: { x: 0, y: 260 }, win });
+};
+
+test("effects: a ring spreads from its point a band at a time, its colour three quarters of the last's, over as many corners as its width asks, where the disc's render lays them", () => {
+  const ring = (scale, tick, at = [114, scale === 1 ? 424 : 444]) => {
+    const r = { ...fxCreature(null, "chime", { at, win: [0, 260, 368, 500] }), scale };
+    return resolveEffects(r, fxSet(0), tick).find((e) => e.kind === "ring") ?? null;
+  };
+  // [scale, tick, its green, its corners, its outer edge's first and third, its inner's]
+  for (const [scale, tick, green, corners, outer, inner] of [
+    [
+      1,
+      3,
+      190,
+      16,
+      [
+        [122, 424],
+        [120, 419],
+      ],
+      [
+        [117, 424],
+        [116, 422],
+      ],
+    ],
+    [
+      1,
+      9,
+      31,
+      16,
+      [
+        [149, 424],
+        [138, 402],
+      ],
+      [
+        [143, 424],
+        [134, 405],
+      ],
+    ],
+    [
+      1,
+      13,
+      9,
+      16,
+      [
+        [166, 424],
+        [150, 390],
+      ],
+      [
+        [161, 424],
+        [147, 394],
+      ],
+    ],
+    [
+      1,
+      14,
+      6,
+      32,
+      [
+        [171, 424],
+        [166, 404],
+      ],
+      [
+        [165, 424],
+        [161, 406],
+      ],
+    ],
+    [
+      0.5,
+      3,
+      190,
+      16,
+      [
+        [118, 444],
+        [117, 442],
+      ],
+      [
+        [115, 444],
+        [115, 443],
+      ],
+    ],
+    [
+      0.5,
+      9,
+      31,
+      16,
+      [
+        [131, 444],
+        [126, 433],
+      ],
+      [
+        [128, 444],
+        [124, 435],
+      ],
+    ],
+    [
+      0.5,
+      15,
+      4,
+      16,
+      [
+        [144, 444],
+        [135, 424],
+      ],
+      [
+        [142, 444],
+        [133, 426],
+      ],
+    ],
+  ]) {
+    const e = ring(scale, tick);
+    const where = `scale ${scale} at ${tick}`;
+    const counts = e.edges.map((edge) => edge.length);
+    assert.deepEqual([e.rgb, e.layer, counts], [[0, green, 0], 39, [corners, corners]], where);
+    const some = e.edges.map((edge) => [edge[0], edge[2]]);
+    assert.deepEqual(some, [outer, inner], where);
+  }
+  // gone once its inner edge is past fifty units or its colour spent, and while its point is off its screen
+  const there = (scale, ...ticks) => ticks.map((tick) => !!ring(scale, tick));
+  assert.deepEqual(there(1, 2, 3, 14, 15), [false, true, true, false]);
+  assert.deepEqual(there(0.5, 17, 18), [true, false]);
+  const at = (...points) => points.map((point) => !!ring(1, 5, point));
+  assert.deepEqual(at([0, 260], [368, 500], [-1, 300], [200, 501]), [true, true, false, false]);
 });
 
 BRAINS.flush = (st) => {
