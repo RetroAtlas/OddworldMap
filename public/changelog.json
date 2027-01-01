@@ -2,6 +2,12 @@
  "entries": [
   {
    "date": "2027-01-01",
+   "tag": "new",
+   "title": "Bees about the honey sacks",
+   "detail": "With \"Objects as themselves\" on, five bees now fly about each of Oddysee's two honey sacks, and the one in Paramonia drips, as in the game. In the Paramonian Temple's first Trial of the Rolling Boulder, a swarm of fifteen streams up out of its hole every three seconds or so."
+  },
+  {
+   "date": "2027-01-01",
    "tag": "fixed",
    "tiny": true,
    "title": "Swinging balls swing past what stands beside them",

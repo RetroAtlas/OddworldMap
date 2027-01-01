@@ -2,12 +2,11 @@
 // picture, run of text, strip or set of lines with its place and its layer.
 // No DOM, so it stays importable in bare Node.
 
+import { swarmParts } from "./bees.js";
 import { boundingRect, rectsMeet } from "./collide.js";
 import { burstParts } from "./effects.js";
 import { brainAt, frameAt } from "./motion.js";
 import { angleOf } from "./patrolkit.js";
-
-const RAW_RGB = [128, 128, 128];
 
 // the way a strip's half-clear quads are skewed: back where its last point lies left of its first
 function leanOf(pts) {
@@ -31,13 +30,16 @@ export function resolveEffects(r, set, tick, patrolAt = tick) {
       // a fly is a bare sprite showing the frame its hint's animation stands on
       const fly = p.kind === "fly";
       const frame = fly ? frameAt(a, at) : frameAt(a, at - p.born + 1);
+      // one that goes with its screen is drawn in the frames whose bounding rect meets it
+      if (p.win && !rectsMeet(boundingRect(a.frames[frame], p.x, p.y, p.scale, false), p.win))
+        continue;
       out.push({
         kind: "sprite",
         anim: a,
         name: p.anim,
         frame,
         x: p.x,
-        y: p.y,
+        y: p.y + (p.lift ?? 0),
         scale: p.scale,
         layer: p.layer,
         blend: p.blend,
@@ -68,12 +70,12 @@ export function resolveEffects(r, set, tick, patrolAt = tick) {
         cam: p.cam,
         age: at - p.born,
       });
-    } else if (p.kind === "burst") {
-      // the pieces draw the burst's own frame, opaque and unmodulated
+    } else if (p.kind === "burst" || p.kind === "swarm") {
+      // the pieces of one and the bees of the other all draw its own frame
       const a = set.anims[p.anim];
       if (!a || p.born > at) continue;
       const frame = frameAt(a, at - p.born + 1);
-      for (const q of burstParts(p))
+      for (const q of p.kind === "burst" ? burstParts(p) : swarmParts(p))
         out.push({
           kind: "sprite",
           anim: a,
@@ -84,11 +86,11 @@ export function resolveEffects(r, set, tick, patrolAt = tick) {
           scale: q.scale,
           layer: p.layer,
           blend: 0,
-          semi: false,
-          rgb: RAW_RGB,
+          semi: p.semi,
+          rgb: p.rgb,
           cam: p.cam,
           copy: q.copy,
-          age: at - p.born,
+          age: p.placed ? null : at - p.born,
         });
     } else if (p.kind === "z") {
       if (p.born > at) continue;

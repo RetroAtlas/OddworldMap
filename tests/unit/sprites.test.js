@@ -27,7 +27,7 @@ const ITEMS = JSON.parse(
 
 // the sprite-drawing types the rules cover, pinned so a rule going missing
 // shows up as a count rather than as blank screens
-const SPRITE_TYPES = { AO: 47, AE: 50 };
+const SPRITE_TYPES = { AO: 48, AE: 50 };
 
 // a brain's cycle has no period, since it rolls dice; two hundred seconds of
 // it is long past the longest timer and holds every break and turn
@@ -94,9 +94,7 @@ const ONE_SHOTS = new Set();
 // written; one leaves its game's list with the code that draws it
 const SHIPPED_AHEAD = {
   AO: new Set([
-    "Bee_Swarm", // a honey sack's swarm and the bee hole's
     "DeathFlare_2", // a sling Mudokon appearing
-    "Honey_Drip", // a hanging honey sack
     "Mudokon_Sling_Idle", // a sling Mudokon
     "Mudokon_Sling_Speak",
     "Mudokon_Walk", // the F1 P2 lift Mudokon walking in
@@ -273,6 +271,8 @@ test("a record with no animation of its own names the sheet its brain draws from
         assert.equal(own, set.anims.HintFly.frames[0][0], `${g} ${t.name}`);
       else if (r.cycle.brain === "well")
         assert.equal(own, set.anims.Well_Leaf.frames[0][0], `${g} ${t.name}`);
+      else if (r.cycle.brain === "bees")
+        assert.equal(own, set.anims.Bee_Swarm.frames[0][0], `${g} ${t.name}`);
       else assert.equal(own, want, `${g} ${t.name} runs ${r.cycle.brain}`);
     }
   }

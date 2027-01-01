@@ -12,6 +12,7 @@ const HELD = {
   AO: [
     "BackgroundAnimation",
     "BoomMachine",
+    "HoneySack",
     "MeatSack",
     "RockSack",
     "SecurityClaw",

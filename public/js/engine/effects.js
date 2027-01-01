@@ -67,13 +67,15 @@ export function emitBurst(st, rnd, now, b) {
     layer: b.scale === FP ? 39 : 20,
     win: b.win,
     cam: b.cam,
+    semi: false,
+    rgb: PARTICLE_RGB,
     parts,
     born: st.tick,
     timer: now + LIFE,
   });
 }
 
-const within = ([left, top, right, bottom], x, y) =>
+export const within = ([left, top, right, bottom], x, y) =>
   x >= left && x <= right && y >= top && y <= bottom;
 
 // a piece's bounce, the call its burst's maker states: the roll its code throws away, then a volume
@@ -205,7 +207,7 @@ export function stepEffects(st, now, rnd) {
           keep.push(p);
         }
       }
-    } else if (p.kind === "fly" || p.kind === "leaf") {
+    } else if (p.kind === "fly" || p.kind === "leaf" || p.kind === "swarm") {
       keep.push(p); // its brain moves it
     } else if (p.kind === "burst") {
       // Oddysee carries a piece over the void between screens; a piece turned

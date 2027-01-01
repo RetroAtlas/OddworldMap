@@ -1,4 +1,12 @@
-import { inCamera, raycast, raycastDiag, raycastDown } from "../engine/collide.js";
+import {
+  boundingRect,
+  inCamera,
+  raycast,
+  raycastDiag,
+  raycastDown,
+  raycastFixed,
+  rectsMeet,
+} from "../engine/collide.js";
 import { onBackgroundPlane } from "../model/fields.js";
 import { filedCell, sligBounds, tlvCell } from "../model/model.js";
 import { hintSpelling, hintWords, lcdMessages } from "../model/messages.js";
@@ -15,10 +23,13 @@ import {
   AO_YARDS_TINT,
   NE_TINT,
   brain,
+  builtBy,
+  filedBy,
   patrol,
   worldOf,
   draw,
   rule,
+  rules,
   both,
   stackOffset,
   worldLines,
@@ -441,4 +452,71 @@ rule("AO", "Honey", (c) => [
     rgb: [128, 128, 128],
   }),
 ]);
-rule("AO", "HoneySack", (c) => [draw(c, "HoneySack_Hanging", c.t.x1, c.t.y1, { layer: 31 })]);
+
+// what sends a screen's bees out: a honey sack, over the first drip target its camera lists, and a
+// hole, which a ball lying over its corner stops and one that sends them after Abe never does here
+const FP = 65536;
+const AFTER_ABE = 1;
+const UP_TRACK = 2;
+const MAKERS = {
+  HoneySack: (c, t, beside) => {
+    const target = beside.find((o) => o.name === "HoneyDripTarget");
+    return {
+      hangs: true,
+      x: t.x1,
+      y: t.y1,
+      scale: onBackgroundPlane(c.game, t) ? 0.5 : 1,
+      bees: 5,
+      speed: 0,
+      drip: target ? [target.x1, target.y1] : null,
+    };
+  },
+  BeeSwarmHole: (c, t, beside) => {
+    const { x1, y1, x2, y2, fields: f } = t;
+    const ray = [x1, y1, x2, y2].map((v) => v * FP);
+    return {
+      x: x1,
+      y: y1,
+      scale: 1,
+      bees: f.bees_amount,
+      speed: (f.speed & 0xffff) * 256,
+      rect: [x1, y1, x2, y2],
+      interval: f.start_interval & 0xffff,
+      track: f.movement_type === UP_TRACK ? raycastFixed(worldLines(c), ...ray, TRACK) : null,
+      stopped: f.movement_type === AFTER_ABE || beside.some((o) => plugs(c, o, x1, y1)),
+    };
+  },
+};
+function plugs(c, t, x, y) {
+  if (t.name !== "RollingBall") return false;
+  const half = onBackgroundPlane(c.game, t);
+  const index = c.path.tlvs.indexOf(t);
+  const [r] = rules.AO.RollingBall({ ...c, t, f: t.fields || {}, index, half });
+  const frame = c.anims[r.anim].frames[r.frame];
+  return rectsMeet(boundingRect(frame, r.x, r.y - c.yOff, r.scale, r.flip), [x, y, x, y]);
+}
+// those of one screen run one brain between them, each record a copy from the first's seed
+function bees(c) {
+  const { cam, win } = builtBy(c);
+  const beside = filedBy(c)(cam.x, cam.y);
+  const makers = beside.filter((t) => t.name in MAKERS);
+  const p = {
+    makers: makers.map((t) => MAKERS[t.name](c, t, beside)),
+    own: makers.indexOf(c.t),
+    lines: worldLines(c),
+    links: c.links,
+    win,
+    cam,
+    lift: c.yOff,
+  };
+  return { ...brain(c, "bees", false, p), seed: c.path.tlvs.indexOf(makers[0]) & 255 };
+}
+rule("AO", "HoneySack", (c) => {
+  const { t } = c;
+  if (!inCamera(c.geo, t.x1, t.y1)) return []; // gone on its first update
+  const held = builtBy(c);
+  return [draw(c, "HoneySack_Hanging", t.x1, t.y1, { layer: 33, cycle: bees(c), held })];
+});
+rule("AO", "BeeSwarmHole", (c) => [
+  draw(c, null, c.t.x1, c.t.y1, { cycle: { ...bees(c), free: true } }), // a bee is no part of its hole
+]);

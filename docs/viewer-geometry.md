@@ -193,6 +193,14 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
     - Oddysee's background Glukkon rolls on its first update for a timer nothing reads, and goes back to its idle once its line's animation is done (`st.m.done`), the flag the console's animation step sets as it passes the last frame, a frame's hold after the last frame first shows, where the PC build tests for the last frame (R6.OVL 0x800aba8c and 0x800abccc, EXE 0x80064c40).
     - A rock sack and a bone bag sway by an animation whose hold their constructors clear, each frame standing the two to ten updates they roll as they find the last one's run out (F1.OVL 0x800b9848 and 0x800b9aa8, MI.OVL 0x800c1efc and FD.OVL 0x800a636c), on layer 27 at either scale, where a meat sack keeps its animation's hold and its scale's layer:
       every one placed was run on the discs at both scales over dice of one byte, and the map comes to each frame on the same updates.
+    - Oddysee's bees fly by one brain for all the honey sacks and holes of a screen (`bees.js`), since the console keeps four swarms alive at once, of fifteen bees at most, where the PC build keeps two of twenty-five (F1.OVL 0x800c988c).
+      - A sack keeps five about its point and lets a drip fall at the first target its camera lists, on its ninety-first update and every ninety-one after (F1.OVL 0x800b0030 and 0x800b0384);
+        the hole in the Paramonian Temple sends a swarm up the track its rect crosses on its interval, unless a ball lies over its corner (F3.OVL 0x800c61b4).
+      - A bee turns for the swarm's point by a quarter of the way every sixth update and rolls how far it goes each way (F1.OVL 0x800c9ce0), and the first drawn is the swarm's own picture with the rest its copies, in its colour (F1.OVL 0x800cae04).
+        The point is led along its track by the console's own walk in 16.16 (`linewalk.js`, EXE 0x80066b18), since a fraction dropped there has a bee elsewhere within a hundred updates.
+      - Both were run on the disc as placed and made up, each field of the hole's record at its ends, off each edge of their screen, at both scales, beside one another and under a ball, and the map has every bee and every drip where each run has it, on the same rolls.
+      - A hole set to send its bees after Abe sends none, and a swarm that comes on a creature the console would have it chase goes on its way, which none placed meets.
+        A sack is drawn wherever an edit puts it, a choice, where the console has its art on the two screens whose camera files carry it.
     - A falling item waits at its rect's top in both games, whichever cell that lies in, and is drawn by that test too, in the frames that reach the screen of the camera that builds it (the brain's `seen`, which `resolveRecord` asks of the frame it is about to show;
       [ps1-fallingitem.md](ps1-fallingitem.md) has how both are held to the discs' own code):
       a crate's frames carry a bounding rect ending seven to ten units above the item's point, which their art reaches, so a crate hanging less than that into its screen shows nothing, and a rock one frame of whose standing art ends short of the screen is gone for that frame.
@@ -235,7 +243,7 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
     The sit-chanting Mudokon lets its first chant orb go as it is built, its constructor ending on a call of its update (L1.OVL 0x800ae754, read on the disc).
     A Fleech's tongue is read on the disc, the render at SV.OVL 0x800ab5b0 and each frame's point off `FLEECH.BAN`, but for when a frame's point is taken, which is the decomp's.
     A Z, its burst and a strike's sparks are lines of whole pixels ([js/painter/lines.js](../public/js/painter/lines.js)), their corners the discs' render routines' and their steps an emulator's, held to frames of both running games.
-    What stays out, each gated on a switch or a player: gas, water and the bees, and the leaves of a well whose switch a fresh game holds off.
+    What stays out, each gated on a switch or a player: gas, water and a nest's bees, and the leaves of a well whose switch a fresh game holds off.
   - A frame of the running clock, a paint of the live view while the clock runs, leaves the records it stepped for the pass that plays what they sound:
     `stepped` in spritepaint.js, beside `movedBy`, holds every record the paint asked at its tick, in the path's order, each with what it was asked with, the set, the scene's tick and the patrols', and the camera of the path it stands on.
     - That camera is the screen the painter clips the record to, both told by one point (`standsAt` in [js/painter/placement.js](../public/js/painter/placement.js), through which `cameraOf` finds the clip's):
@@ -272,7 +280,7 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
     - the creatures a falling item would hurt, none of which is in its way at a fresh start,
     - the motion detectors' beam triangles,
     - the green of a UXB's flash after its green light,
-    - the switch-gated gas and water and the bees,
+    - the switch-gated gas and water and a nest's bees,
     - objects the game keeps unrendered at a fresh start (security doors, status lights, door flames, electric walls off, which is where a wall's switch reads its start state, the always-on id reading on and every other off, an id off the 256 the games keep among them, past 255 or under none, where each game's reader takes a byte of whatever memory lies beyond its table with no bound on the id and the map's off is its choice:
       both discs' updates, E2.OVL 0x800a7730 and B2.OVL 0x800a30a8, with the switch's reading at EXE 0x80044864 in Exoddus;
       the train door, Glukkons and portals waiting on a switch),
