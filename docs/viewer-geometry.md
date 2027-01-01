@@ -170,10 +170,11 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
     - the creatures a falling item would hurt, none of which is in its way at a fresh start,
     - the motion detectors' beam triangles,
     - the green of a UXB's flash after its green light,
-    - the switch-gated gas and water and a nest's bees,
+    - the switch-gated gas and water,
+    - what the console draws with nobody playing of five kinds the map shows as markers, the rocks that trickle from a hoist leading off a screen, a nest's bees, the train doors sliding shut, the gas countdowns and the meters ([125](../backlog/item-125-what-the-console-draws-where-the-map-shows-a-marker.md)),
     - objects the game keeps unrendered at a fresh start (security doors, status lights, door flames, electric walls off, which is where a wall's switch reads its start state, the always-on id reading on and every other off, an id off the 256 the games keep among them, past 255 or under none, where each game's reader takes a byte of whatever memory lies beyond its table with no bound on the id and the map's off is its choice:
       both discs' updates, E2.OVL 0x800a7730 and B2.OVL 0x800a30a8, with the switch's reading at EXE 0x80044864 in Exoddus;
-      the train door, Glukkons and portals waiting on a switch),
+      Glukkons and portals waiting on a switch),
     - and anything a random draw places (a dove's scatter, an electric wall's start frame) which takes the deterministic reading instead.
   - A creature whose idle waits on Abe (a sleeping Slog's or Fleech's wake-up) stands on its spawn frame, and a sleeper the console wakes without him sleeps on, every object being drawn from the state its record places it in:
     eleven crawling Sligs whose panic switch is the always-on id and a Slog whose anger switch is, woken as their screen loads, and four Fleeches of Mudanchee Vault, which the decomp wakes at a howl or a shriek on their screen or as a Scrab comes near them.

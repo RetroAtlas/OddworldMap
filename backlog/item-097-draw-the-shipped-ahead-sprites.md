@@ -247,7 +247,8 @@ Of F1 P2's two walk-ins the Slig that runs off its screen is left.
 
 - **Never drawn without Abe**, so the test would refuse them: `Mudokon_TurnWheelEnd` (only Abe's voice stops a wheel worker), Exoddus's `Scrab_WalkToFall` and Oddysee's `Scrab_Landing` (above).
 - **Waiting on Abe:** the ring-giving Mudokons, the sick Mudokons' answers, the Glukkon switches, the seven Exoddus sligs placed to chase, the Elum, the surprise-web paramites (none on switch 1), the hand stones.
-- **Waiting on a switch off at a fresh start:** all 88 door flames, the security doors, the train doors, the bee nests, gas, water, the falling items on other ids, the explosion sets, the spawners.
+- **Waiting on a switch off at a fresh start:** all 88 door flames, the security doors, gas, water, the falling items on other ids, the explosion sets, the spawners.
+  The train doors and the bee nests, counted here by the PC build, are drawn from the start ([125](item-125-what-the-console-draws-where-the-map-shows-a-marker.md)).
 - **Not animations:** the LCD screens and status boards (a font), the gas countdowns and the meters.
   Oddysee's stars were counted here too, the PC build's render of them being empty; the PlayStation's is not, and they are drawn.
 

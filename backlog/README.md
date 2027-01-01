@@ -127,6 +127,10 @@ Everything else can be built anywhere.
   the console goes slower along a slope than along the flat, so 47 of Oddysee's 51 bats and some moving bombs run ahead of theirs on the map, by up to 363 units in a minute;
   the walk ported for the bees in the place of the map's own, which puts a bat where the disc has it.
   _Small; a disc machine for Exoddus's routine._
+- [**125.** What the console draws where the map shows a marker](item-125-what-the-console-draws-where-the-map-shows-a-marker.md):
+  five kinds the PlayStation draws with nobody playing and the map shows as markers, found by building each such object on the discs;
+  the rocks that trickle from 404 hoists, the bees about four nests, three train doors sliding shut, 20 gas countdowns and six meters.
+  _Small to medium each; viewer, with one sprite rebuild a game._
 
 ## Code and build
 
