@@ -100,7 +100,6 @@ const SHIPPED_AHEAD = {
     "Slig_StandToRun",
   ]),
   AE: new Set([
-    "ChantOrb_Particle", // the flare running down a web line
     "Fleech_DeathByFalling", // a fleech dying of a fall of over 300 units
     "FlyingSlig_MoveUpStart", // a flying Slig starting up from rest
     "FlyingSlig_TurnToHorizontalMovement", // one turned at rest onto its way

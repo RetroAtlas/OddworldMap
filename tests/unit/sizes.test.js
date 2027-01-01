@@ -60,7 +60,7 @@ const WORDS = {
   "docs/viewer-boot.md": 4000,
   "docs/viewer-editing.md": 2000,
   "docs/viewer-geometry.md": 5000,
-  "docs/viewer-motion.md": 5000,
+  "docs/viewer-motion.md": 6000,
   "docs/viewer-navigation.md": 4000,
   "docs/viewer-panels.md": 3000,
   "docs/viewer-sound.md": 11000,

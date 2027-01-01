@@ -236,7 +236,16 @@ rule("AE", "ParamiteWebLine", (c) => {
   const top = Math.max(Math.min(ly1, ly2), camTop);
   const bottom = Math.min(Math.max(ly1, ly2), camTop + 240);
   const s = c.half ? 0.7 : 1;
+  const p = { speed: c.half ? 1 : 2, length: bottom - top };
   return [
+    draw(c, "ChantOrb_Particle", lx, top, {
+      scale: 0.3,
+      layer: c.half ? 5 : 24,
+      rgb: [100, 100, 100],
+      blend: 1,
+      cycle: brain(c, "webFlare", false, p),
+      apart: true, // the line stays where it hangs while its flare runs
+    }),
     draw(c, "ParamiteWeb", lx, bottom, {
       scale: s,
       layer: c.half ? 5 : 24,

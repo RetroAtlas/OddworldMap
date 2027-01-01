@@ -90,6 +90,10 @@ Where a sprite stands and how it is painted is [viewer-geometry.md](viewer-geome
 - An Exoddus alarm whose switch reads on as its screen loads reddens it in rounds of forty updates, in four steps up to a red of a hundred added at a quarter, held for seventeen, and four down, for as long as its record has it last (BW.OVL 0x800cd3fc and 0x800cd55c, run on the disc at six lengths).
   - The second of a screen ends on its first update, the console keeping one alarm at a time.
   - The console's goes on reddening whichever screen Abe walks to next on its path, where the map leaves it on its own.
+- An Exoddus web line runs a flare down itself, the chant orb at three tenths, two units an update or one in the background, from its top once the wait it rolls as it is built is out and again from there past its foot (PV.OVL 0x800d5f08 and 0x800d6a24).
+  The console adds it ahead of the line and so over it, which is why it is a record of its own before the line's (0x800d6490).
+  It stands upright there, where the PC build swaps its axes.
+  All twenty-five were run on the disc at both scales over 400 updates, and the map has each flare on the same unit and frame at every one.
 - Oddysee's death clock counts two minutes down from its first update where its switch reads on, in the tally boards' font and palette (R6.OVL 0x800a6004 and 0x800a631c), under an alarm of its own that reddens its screen in the same rounds as Exoddus's from the third, added whole (0x800a4ddc), unseen in the Stockyards.
   - It stands at none for three seconds and starts over, a choice: the console ends Abe then, 3,690 updates on, and his path begins again with him.
   - The gas it lets in at none is left out with all gas.

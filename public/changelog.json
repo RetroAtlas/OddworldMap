@@ -3,6 +3,13 @@
   {
    "date": "2027-01-01",
    "tag": "new",
+   "tiny": true,
+   "title": "Gleams down the web lines",
+   "detail": "With \"Objects as themselves\" on, the web lines of Mudomo Vault hung dark. A small gleam now runs down each of them and starts again at the top, as in the game."
+  },
+  {
+   "date": "2027-01-01",
+   "tag": "new",
    "title": "Two minutes to the Board Room",
    "detail": "With \"Objects as themselves\" on, the clocks on the way to Oddysee's Board Room now count down from two minutes in the red figures of the game, while the alarm reddens their screens in slow pulses. At zero they start over, where in the game Abe would be out of time."
   },

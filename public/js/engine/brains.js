@@ -29,3 +29,4 @@ import "./sack.js";
 import "./bees.js";
 import "./passwordmudokon.js";
 import "./alarm.js";
+import "./webflare.js";
