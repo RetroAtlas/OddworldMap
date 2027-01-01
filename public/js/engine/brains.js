@@ -30,3 +30,4 @@ import "./bees.js";
 import "./passwordmudokon.js";
 import "./alarm.js";
 import "./webflare.js";
+import "./slaplock.js";

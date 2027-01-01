@@ -30,6 +30,7 @@ const HELD = {
     "RockSack",
     "SecurityClaw",
     "SecurityOrb",
+    "SlapLock",
   ],
 };
 

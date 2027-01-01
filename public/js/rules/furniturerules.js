@@ -289,12 +289,18 @@ rule("AO", "PullRingRope", (c) => {
   ];
 });
 
-rule("AE", "SlapLock", (c) => [
-  draw(c, "SlapLock_Initiate", mid(c.t), c.t.y2, {
-    layer: c.half ? 6 : 25,
-    lives: { half: false },
-  }),
-]);
+// a slap lock's ghost is gone where the tomb's switch of its second reads on
+rule("AE", "SlapLock", (c) => {
+  const { t, f } = c;
+  const held = builtBy(c);
+  const p = {
+    ghost: !!f.has_ghost && !switchRead(f.target_tomb_id_2),
+    pulses: f.give_invisibility_power_up ? held : null,
+  };
+  const cycle = brain(c, "slapLock", false, p);
+  const looks = { layer: c.half ? 6 : 25, cycle, held, lives: { half: false } };
+  return [draw(c, "SlapLock_Initiate", mid(t), t.y2, looks)];
+});
 
 rule("AE", "WorkWheel", (c) => {
   const { t } = c;

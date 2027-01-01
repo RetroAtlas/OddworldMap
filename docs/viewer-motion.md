@@ -90,6 +90,10 @@ Where a sprite stands and how it is painted is [viewer-geometry.md](viewer-geome
 - An Exoddus alarm whose switch reads on as its screen loads reddens it in rounds of forty updates, in four steps up to a red of a hundred added at a quarter, held for seventeen, and four down, for as long as its record has it last (BW.OVL 0x800cd3fc and 0x800cd55c, run on the disc at six lengths).
   - The second of a screen ends on its first update, the console keeping one alarm at a time.
   - The console's goes on reddening whichever screen Abe walks to next on its path, where the map leaves it on its own.
+- An Exoddus slap lock shakes for as long as it holds its ghost, first 26 to 33 updates after it is built and then 26 to 281 after each shake, and one that gives invisibility pulses a green ring from forty units over its foot on every sixty-fourth of the frame count, ghost or none (NE.OVL 0x800b09d4 and 0x800b0ca8).
+  - Its ghost is gone where the tomb's switch of its second reads on.
+  - Both were run on the disc at both scales, over four other dice and off each edge of a screen, and the map has each shake, each frame and each ring on the same update.
+  - Where a path's overlay builds no ring the console pulses none (EXE 0x8004a934): every path that holds a lock has one that does, and the map pulses it wherever an edit puts a lock, a choice.
 - An Exoddus web line runs a flare down itself, the chant orb at three tenths, two units an update or one in the background, from its top once the wait it rolls as it is built is out and again from there past its foot (PV.OVL 0x800d5f08 and 0x800d6a24).
   The console adds it ahead of the line and so over it, which is why it is a record of its own before the line's (0x800d6490).
   It stands upright there, where the PC build swaps its axes.
