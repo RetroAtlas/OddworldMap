@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
-import { resolveEffects, resolveRecord } from "../../public/js/engine/motion.js";
+import { resolveEffects } from "../../public/js/engine/givenoff.js";
+import { resolveRecord } from "../../public/js/engine/motion.js";
 import { patrolZone, sligBounds } from "../../public/js/model/model.js";
 import { drawX } from "../../public/js/model/geometry.js";
 import {

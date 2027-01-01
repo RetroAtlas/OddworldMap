@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { BRAINS } from "../../public/js/engine/brains.js";
 import { tongueTo } from "../../public/js/engine/effects.js";
-import { resolveEffects, resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
+import { resolveEffects } from "../../public/js/engine/givenoff.js";
+import { resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
 import { ROAMER_ANIMS, anim, creature, worker } from "./creatures.js";
 
 const FX_ANIMS = {

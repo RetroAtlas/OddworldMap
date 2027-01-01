@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { resolveEffects } from "../../public/js/engine/givenoff.js";
 import {
   advance,
   brainAt,
   resetScene,
-  resolveEffects,
   resolveSounds,
   setChanted,
 } from "../../public/js/engine/motion.js";

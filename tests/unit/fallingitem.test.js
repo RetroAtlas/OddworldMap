@@ -1,13 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import {
-  brainAt,
-  poseAt,
-  resolveEffects,
-  resolveRecord,
-  resolveSounds,
-} from "../../public/js/engine/motion.js";
+import { resolveEffects } from "../../public/js/engine/givenoff.js";
+import { brainAt, poseAt, resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
 import { burstParts } from "../../public/js/engine/effects.js";
 import { fpDiv, fpMul } from "../../public/js/engine/patrolkit.js";
 import { anim } from "./creatures.js";

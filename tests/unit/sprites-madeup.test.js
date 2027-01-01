@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resolveEffects, resolveRecord } from "../../public/js/engine/motion.js";
+import { resolveEffects } from "../../public/js/engine/givenoff.js";
+import { resolveRecord } from "../../public/js/engine/motion.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
 import { EDIT_REACHED, drawnApart, reshaped, swapped, under } from "./madeup.js";
 import { GAMES, data } from "./spriterecords.js";

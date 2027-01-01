@@ -2,7 +2,7 @@
 // Importable in bare Node: no DOM.
 
 import { markerShown } from "../config.js";
-import { resolveEffects } from "../engine/motion.js";
+import { resolveEffects } from "../engine/givenoff.js";
 import { ticksOf } from "./placement.js";
 
 // back to front by layer and, within a layer, as the game's draw list goes: each picture is added

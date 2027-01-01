@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resolveEffects, resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
+import { resolveEffects } from "../../public/js/engine/givenoff.js";
+import { resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
 import { PATROL_ANIMS, anim, cries, tlv, walker, world } from "./creatures.js";
 
 // a fleech on its grid, on a floor to as far as is given with a wall where one is, or on the lines

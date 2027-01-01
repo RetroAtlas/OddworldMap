@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
 import { armFieldData } from "../../public/js/model/fields.js";
-import { brainAt, resolveEffects, resolveSounds } from "../../public/js/engine/motion.js";
+import { resolveEffects } from "../../public/js/engine/givenoff.js";
+import { brainAt, resolveSounds } from "../../public/js/engine/motion.js";
 import { AE_GEOMETRY, AO_GEOMETRY } from "./fixtures.js";
 
 // ---- a well's leaves ---------------------------------------------------------

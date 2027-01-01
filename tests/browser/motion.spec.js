@@ -637,11 +637,11 @@ test("a hint fly's sprites hang from their flies' points, corner to point, their
       const st = await import(u("data/state.js"));
       const spriteart = await import(u("painter/spriteart.js"));
       const screens = await import(u("painter/screens.js"));
-      const motion = await import(u("engine/motion.js"));
+      const { resolveEffects } = await import(u("engine/givenoff.js"));
       const t = st.state.path.tlvs.find((o) => o.name === "HintFly" && o.x1 === h.x1);
       const [r] = spriteart.paintedSprites.get(t);
       const set = spriteart.setOf(st.state.data);
-      const [fly] = motion.resolveEffects(r, set, 0);
+      const [fly] = resolveEffects(r, set, 0);
       const [sheet, fx, fy, fw, fh] = fly.anim.frames[fly.frame];
       const cut = new OffscreenCanvas(fw, fh).getContext("2d");
       cut.drawImage(screens.img(set.sheets[sheet]), -fx, -fy);
@@ -650,11 +650,9 @@ test("a hint fly's sprites hang from their flies' points, corner to point, their
       for (let i = 0; i < data.length; i += 4)
         if (data[i + 3])
           texels.push([(i / 4) % fw, Math.floor(i / 4 / fw), [...data.slice(i, i + 3)]]);
-      return motion
-        .resolveEffects(r, set, 0)
-        .flatMap((f) =>
-          texels.map(([x, y, rgb]) => [f.x - around.x1 + x, f.y - around.y1 + y, rgb]),
-        );
+      return resolveEffects(r, set, 0).flatMap((f) =>
+        texels.map(([x, y, rgb]) => [f.x - around.x1 + x, f.y - around.y1 + y, rgb]),
+      );
     },
     [HINT, AROUND],
   );

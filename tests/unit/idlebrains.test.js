@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resolveEffects, resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
+import { resolveEffects } from "../../public/js/engine/givenoff.js";
+import { resolveRecord, resolveSounds } from "../../public/js/engine/motion.js";
 import { IDLE_ANIMS, WORK_ANIMS, anim, creature, segments, worker, world } from "./creatures.js";
 import { AE_GEOMETRY, AO_GEOMETRY } from "./fixtures.js";
 

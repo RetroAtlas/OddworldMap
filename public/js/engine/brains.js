@@ -9,7 +9,7 @@
 
 // the registry: every brain module, and the tables they fill
 export { BRAINS, MOTIONS, SOUNDS, SPAWN_FRAME, STARTS } from "./patrolkit.js";
-export { burstParts, stepEffects } from "./effects.js";
+export { stepEffects } from "./effects.js";
 import "./idlebrains.js";
 import "./slog.js";
 import "./slig.js";
