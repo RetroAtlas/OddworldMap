@@ -32,6 +32,14 @@ export const firstFiled = (c) => {
       index < c.index && o.name === c.t.name && cellOf(c.geo, filedAt(o, c.game)) === here,
   );
 };
+// the camera that builds an object and that camera's window, the screen of one that lives no longer
+// than it: where it is drawn and where its calls by the camera are its own screen's
+export function builtBy(c) {
+  const cam = filedAt(c.t, c.game);
+  const left = Math.floor(cam.x / c.geo.worldW) * c.geo.worldW + c.geo.winX;
+  const top = Math.floor(cam.y / c.geo.worldH) * c.geo.worldH + c.geo.winY;
+  return { cam, win: [left, top, left + c.geo.visW, top + c.geo.visH] };
+}
 export const ALL_LINES = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 // the levels whose themed art and tints differ
 export const AE_VAULTS = new Set(["NE", "PV", "SV"]);
@@ -200,13 +208,15 @@ const body = (c, o) => ({
 
 // the record a rule returns, with the engine's defaults: full scale on layer
 // 27 and half on layer 8, the game's base colour, a semi-transparent polygon;
-// `lives` marks the body of an object the game keeps among the living
+// `held` keeps one to the screen `builtBy` gives, in the frames whose own rect
+// reaches it, and `lives` marks the body of an object the game keeps among the living
 export function draw(c, anim, x, y, o = {}) {
   const scale = o.scale ?? (c.half ? 0.5 : 1);
+  const yOff = o.yOff ?? c.yOff;
   return {
     anim,
     x,
-    y: y + (o.yOff ?? c.yOff),
+    y: y + yOff,
     scale,
     flip: !!o.flip,
     flipY: !!o.flipY,
@@ -220,8 +230,9 @@ export function draw(c, anim, x, y, o = {}) {
     cycle: o.cycle ?? null,
     size: o.size ?? null,
     tile: o.tile ?? null,
-    camAt: o.camAt ?? null,
+    camAt: o.camAt ?? o.held?.cam ?? null,
     apart: !!o.apart,
+    ...(o.held && { held: { win: o.held.win, off: [0, yOff] } }),
     ...(o.lives && { lives: body(c, o) }),
   };
 }

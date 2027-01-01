@@ -13,6 +13,7 @@ import {
   AO_YARDS_TINT,
   NE_TINT,
   brain,
+  builtBy,
   patrol,
   draw,
   firstFiled,
@@ -203,15 +204,6 @@ both("ElectricWall", (c) => {
   ];
 });
 
-// the camera that builds an object, on whose screen alone it is drawn, and that camera's window,
-// the screen its calls by the camera are its own screen's from
-function builtBy(c) {
-  const cam = filedAt(c.t, c.game);
-  const left = Math.floor(cam.x / c.geo.worldW) * c.geo.worldW + c.geo.winX;
-  const top = Math.floor(cam.y / c.geo.worldH) * c.geo.worldH + c.geo.winY;
-  return { cam, win: [left, top, left + c.geo.visW, top + c.geo.visH] };
-}
-
 rule("AO", "MeatSaw", (c) => {
   const { t, f } = c;
   const x = t.x1 + 12;
@@ -353,13 +345,14 @@ const AE_ORB_TINT = { NE: [137, 137, 137] };
 const securityOrbAE = (c) => [
   draw(c, "Security_Orb", c.t.x1, c.t.y1, {
     rgb: tint(AE_ORB_TINT, c.lvl.short, [127, 127, 127]),
+    held: builtBy(c),
     lives: true,
   }),
 ];
 rule("AE", "SecurityOrb", securityOrbAE);
 rule("AE", "SecurityClaw", securityOrbAE);
 rule("AO", "SecurityOrb", (c) => [
-  draw(c, "Security_Orb", c.t.x1, c.t.y1, { layer: 27, lives: true }),
+  draw(c, "Security_Orb", c.t.x1, c.t.y1, { layer: 27, held: builtBy(c), lives: true }),
 ]);
 rule("AO", "SecurityClaw", (c) => {
   const { t } = c;
@@ -369,16 +362,19 @@ rule("AO", "SecurityClaw", (c) => {
     ? "Security_Claw_Upper_NoRotation"
     : "Security_Claw_Upper_Rotating";
   const cycle = swaying(c, t, 0, c.yOff);
+  const held = builtBy(c);
   return [
     draw(c, "Security_Claw_Lower_Idle", t.x1, t.y1, {
       layer: c.half ? 9 : 28,
       rgb: yards ? [80, 55, 55] : [127, 127, 127],
       cycle,
+      held,
     }),
     draw(c, upper, t.x1, t.y1, {
       layer: 27,
       rgb: yards ? [105, 55, 55] : [127, 127, 127],
       cycle,
+      held,
       lives: true,
     }),
   ];
@@ -406,14 +402,16 @@ both("BoomMachine", (c) => {
   const y = t.y1;
   const left = f.nozzle_side === 1;
   const rgb = ae ? [127, 127, 127] : [105, 105, 105];
+  const held = builtBy(c);
   return [
-    draw(c, "BoomMachine_Button_On", x, y, { scale: s, layer: 27, rgb, blend: 1, yOff: 0 }),
+    draw(c, "BoomMachine_Button_On", x, y, { scale: s, layer: 27, rgb, blend: 1, yOff: 0, held }),
     draw(c, "BoomMachine_Pipe_Idle", x + (left ? -1 : 1) * 30 * s, y - 30 * s, {
       scale: s,
       layer: 27,
       rgb,
       semi: false,
       flip: left,
+      held,
     }),
   ];
 });
@@ -493,6 +491,7 @@ both("BackgroundAnimation", (c) => {
       rgb: [128, 128, 128],
       semi: f.is_semi_trans === 1,
       blend: f.semi_trans_mode || 0,
+      held: builtBy(c),
     }),
   ];
 });

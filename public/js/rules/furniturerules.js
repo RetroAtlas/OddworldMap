@@ -14,6 +14,7 @@ import {
   AO_STOCKYARDS,
   NE_TINT,
   brain,
+  builtBy,
   builtClosed,
   builtShut,
   draw,
@@ -413,10 +414,13 @@ rule("AO", "RockSack", (c) => [
 rule("AE", "MeatSack", (c) => [
   draw(c, "MeatSack_Idle", c.t.x1, c.t.y1, {
     rgb: NE_TINT(c),
+    held: builtBy(c),
     lives: true,
   }),
 ]);
-rule("AO", "MeatSack", (c) => [draw(c, "MeatSack_Idle", c.t.x1, c.t.y1, { lives: true })]);
+rule("AO", "MeatSack", (c) => [
+  draw(c, "MeatSack_Idle", c.t.x1, c.t.y1, { held: builtBy(c), lives: true }),
+]);
 rule("AE", "BoneBag", (c) => [
   draw(c, "BoneBag_Idle", mid(c.t), c.t.y2, {
     semi: false,
@@ -431,11 +435,8 @@ rule("AE", "BoneBag", (c) => [
 // the one whose list holds it, and it retires after a fall where its rect's
 // foot lies off that screen
 function fallingItem(c, [art, waiting], debris, blast = false) {
-  const { t, f, geo } = c;
-  const cam = filedAt(t, c.game);
-  const left = Math.floor(cam.x / geo.worldW) * geo.worldW + geo.winX;
-  const top = Math.floor(cam.y / geo.worldH) * geo.worldH + geo.winY;
-  const win = [left, top, left + geo.visW, top + geo.visH];
+  const { t, f } = c;
+  const { cam, win } = builtBy(c);
   const [fx, fy] = [mid(t), t.y2];
   const p = {
     switchId: f.switch_id,
@@ -569,14 +570,12 @@ function leaves(c) {
   if (!letsGo(t)) return null;
   const here = filedCell(t, path, geo, c.game);
   const wells = path.tlvs.filter((o) => letsGo(o) && filedCell(o, path, geo, c.game) === here);
-  const cam = filedAt(t, c.game);
-  const left = Math.floor(cam.x / geo.worldW) * geo.worldW + geo.winX;
-  const top = Math.floor(cam.y / geo.worldH) * geo.worldH + geo.winY;
+  const { cam, win } = builtBy(c);
   const p = {
     wells: wells.map((o) => leafOf(c, o)),
     own: wells.indexOf(t),
     floors: c.path.lines.filter((l) => l[4] === 0 || l[4] === 4),
-    win: [left, top, left + geo.visW, top + geo.visH],
+    win,
     cam,
     hold: c.game === "AE" ? 1 : 0,
     lift: c.yOff,

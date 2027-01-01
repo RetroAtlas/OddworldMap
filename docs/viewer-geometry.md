@@ -122,6 +122,8 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
       Their art stands 72 to 83 units above their point, so one whose rect starts near the foot of an Exoddus screen has its point in the cell below, which would clip the whole of it away;
       48 of Exoddus's 150 trapdoors and 48 of its 90 lifts stand so.
       A lift's top wheel stays on its pulley's own screen, the game drawing it by the pulley's point.
+    - An object that goes with its camera is drawn on that camera's screen alone and only in the frames whose own bounding rect, smaller than its art, reaches it, the test both games' render makes of every animated object (EXE 0x80020330 and EXE 0x80025fb0), which a rule asks for by handing `draw` its `builtBy` as `held`:
+      the discs' own code draws a boom machine, a meat sack and an orb stood across every edge of a screen, at either scale, in the same frames.
   - Within a layer the sprites lie as the game's draw list has them:
     the game adds each picture at the head of its layer's list (EXE 0x8006b31c and EXE 0x8006aaec, read on the discs), so what it adds later lies under what it added before, a later object under an earlier one and an object's later picture under its first.
     A rule lists an object's pictures in the order the game adds them, a bomb's light before its body.
@@ -185,7 +187,7 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
       The way it faces as it is built is the map's, both constructors turning it by where Abe stands.
     - What one creature does to another is left out, each brain stepping as though no other creature stood in its path.
     - Oddysee's background Glukkon rolls on its first update for a timer nothing reads, and goes back to its idle once its line's animation is done (`st.m.done`), the flag the console's animation step sets as it passes the last frame, a frame's hold after the last frame first shows, where the PC build tests for the last frame (R6.OVL 0x800aba8c and 0x800abccc, EXE 0x80064c40).
-    - A falling item waits at its rect's top in both games, whichever cell that lies in, and is drawn in the frames whose own bounding rect reaches the screen of the camera that builds it and in no other, the test the engine's render makes of an object before it draws one (the brain's `seen`, which `resolveRecord` asks of the frame it is about to show;
+    - A falling item waits at its rect's top in both games, whichever cell that lies in, and is drawn by that test too, in the frames that reach the screen of the camera that builds it (the brain's `seen`, which `resolveRecord` asks of the frame it is about to show;
       [ps1-fallingitem.md](ps1-fallingitem.md) has how both are held to the discs' own code):
       a crate's frames carry a bounding rect ending seven to ten units above the item's point, which their art reaches, so a crate hanging less than that into its screen shows nothing, and a rock one frame of whose standing art ends short of the screen is gone for that frame.
   - A new brain is a module beside the others:

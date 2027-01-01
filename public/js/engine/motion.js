@@ -315,6 +315,17 @@ export function lightLevel(set, tick) {
 }
 const roll = (p, dice, min, max) => min + (dice[p.seed++ & 255] % (max - min + 1));
 
+// the engine's render's test of a frame, which draws one only where its own bounding rect, about its
+// object's point, reaches the window of the screen: for a record held to its screen
+const reaches = ({ held, scale, flipY }, x, y, flip) =>
+  held
+    ? (frame) =>
+        rectsMeet(
+          boundingRect(frame, x - held.off[0], y - held.off[1], scale, flip, flipY),
+          held.win,
+        )
+    : null;
+
 // what a record stands in at a tick, after the cycles the game runs without a
 // player, whichever of its frames shows then
 export function poseAt(r, set, tick, patrolAt = tick) {
@@ -372,16 +383,17 @@ export function poseAt(r, set, tick, patrolAt = tick) {
     }
   }
   const a = anims[anim];
-  return a ? { name: anim, anim: a, at, x, y, flip, moved, rgb, seen } : null;
+  if (!a) return null;
+  return { name: anim, anim: a, at, x, y, flip, moved, rgb, seen: seen ?? reaches(r, x, y, flip) };
 }
 
-// what a record shows at a tick: its pose in the frame it has come to
+// what a record shows at a tick: its pose in the frame it has come to, or nothing in a frame its
+// brain's test or the render's refuses
 export function resolveRecord(r, set, tick, patrolAt = tick) {
   const pose = poseAt(r, set, tick, patrolAt);
   if (!pose) return null;
   const { at, seen, ...shown } = pose;
   shown.frame = r.frozen ? r.frame : frameAt(shown.anim, at, r.frame);
-  // a brain's own test of the frame, where the engine's render makes one
   if (seen && !seen(shown.anim.frames[shown.frame])) return null;
   if (r.cycle?.kind === "wall" && Math.floor(tick / 8) % 2) shown.flip = !shown.flip;
   return shown;
@@ -427,7 +439,7 @@ function standing(rec, set, T, patrolT, first) {
     const held = rec.anim === null ? set.anims[rec.lives?.art] : null;
     const p = held
       ? { ...rec, anim: held, frame: frameAt(held, T - 1, rec.frame) }
-      : resolveRecord(rec, set, T - 1, null);
+      : resolveRecord({ ...rec, held: null }, set, T - 1, null); // alive, its frame drawn or not
     return p && { x: p.x, y: p.y, flip: p.flip, scale: rec.scale, frame: p.anim.frames[p.frame] };
   }
   const now = cy.patrol ? patrolT : T;
