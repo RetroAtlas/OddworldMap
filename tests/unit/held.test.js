@@ -14,6 +14,7 @@ const HELD = {
     "BoomMachine",
     "HoneySack",
     "MeatSack",
+    "RingMudokon",
     "RockSack",
     "SecurityClaw",
     "SecurityOrb",

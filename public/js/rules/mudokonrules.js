@@ -9,6 +9,7 @@ import {
   ALL_LINES,
   AO_YARDS_TINT,
   brain,
+  builtBy,
   patrol,
   draw,
   tint,
@@ -28,7 +29,7 @@ const AO_MUD_JOB = {
 };
 const AO_MUD_BRAIN = { 0: "standscrub", 1: "crouchscrub", 2: "chant" };
 const aoMudTint = (c) => AO_YARDS_TINT(c, [25, 25, 25], [87, 103, 67]);
-function mudokonAO(c, anim, snap, flip, xNudge = 0, cycle = null) {
+function mudokonAO(c, anim, snap, flip, xNudge = 0, cycle = null, held = null) {
   const { t } = c;
   const hit = raycastDiag(c.lines, t.x1, t.y1, t.x2, t.y2, planeTypes(c.half, FLOOR_WALLS));
   let x = mid(t);
@@ -40,6 +41,7 @@ function mudokonAO(c, anim, snap, flip, xNudge = 0, cycle = null) {
       flip,
       rgb: aoMudTint(c),
       cycle,
+      held,
       lives: true,
     }),
   ];
@@ -57,9 +59,15 @@ rule("AO", "Mudokon", (c) => {
   );
 });
 rule("AO", "LiftMudokon", (c) => mudokonAO(c, "Mudokon_Idle", false, c.f.start_direction === 1));
-rule("AO", "RingMudokon", (c) =>
-  mudokonAO(c, "Mudokon_Idle", false, c.f.start_direction === 0, c.f.action === 0 ? 8 : 0),
-);
+// one set to act without its password gives its ring as the screen loads, which needs Abe, and stands
+rule("AO", "RingMudokon", (c) => {
+  const { f } = c;
+  const pulls = f.action === 0;
+  const unasked = f.give_ring_without_password === 1;
+  const cycle = unasked && !pulls ? null : brain(c, "ringMudokon", false, { pulls: unasked });
+  const nudge = pulls ? 8 : 0;
+  return mudokonAO(c, "Mudokon_Idle", false, f.start_direction === 0, nudge, cycle, builtBy(c));
+});
 
 const AE_MUD_STATE = { 0: "Mudokon_Chisel", 1: "Mudokon_CrouchScrub" };
 const AE_MUD_BRAIN = { 0: "chisel", 1: "scrub" };

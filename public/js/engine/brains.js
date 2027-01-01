@@ -27,3 +27,4 @@ import "./lcd.js";
 import "./well.js";
 import "./sack.js";
 import "./bees.js";
+import "./passwordmudokon.js";
