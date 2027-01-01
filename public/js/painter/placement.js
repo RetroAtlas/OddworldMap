@@ -41,19 +41,24 @@ export const pixelAt = (cam, x, y) => [
 // frame's y offset a unit less, every rounding a truncation of v + 0.499, a mirrored frame
 // measured back from the point by its offset and size together; a copy of another's frame with
 // its offset and size truncated toward zero, each apart; a picture given a size that wide and
-// high about the point, or as large as its frame where the size is none, whatever its frame's
+// high about the point, or as its frame is scaled where the size is none, whatever its frame's
 // offset; a bare sprite whole, with its corner at the point
 export function frameRect(frame, r, flip) {
   const [, , , w, h, xoff, yoff] = frame;
   if (r.bare) return { x: 0, y: 0, w, h };
-  if (r.size != null) {
-    const half = Math.trunc(r.size / 2);
-    const [across, down] = [r.size || w, r.size || h];
-    return { x: (flip ? -across : 0) - half, y: 0 - half, w: across - 1, h: down - 1 };
-  }
   const s = r.scale;
   const whole = (v) => Math.trunc(r.copy ? v : v + 0.499);
   const back = (off, size) => (r.copy ? -whole(off) - whole(size) : -whole(off + size));
+  if (r.size != null) {
+    const half = Math.trunc(r.size / 2);
+    const [across, down] = [r.size || w * s, r.size || h * s];
+    return {
+      x: (flip ? back(0, across) : 0) - half,
+      y: 0 - half,
+      w: whole(across - 1),
+      h: whole(down - 1),
+    };
+  }
   const across = w * s,
     down = h * s,
     dx = xoff * s,

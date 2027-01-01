@@ -111,6 +111,10 @@ test("frameRect: a picture given a size is that wide and high about its point wh
   assert.deepEqual(frameRect(f, { ...FULL, size: 7 }, true), { x: -10, y: -3, w: 6, h: 6 });
   assert.deepEqual(frameRect(f, { ...FULL, size: 0 }, false), { x: 0, y: 0, w: 18, h: 14 });
   assert.deepEqual(frameRect(f, { ...FULL, size: 0 }, true), { x: -19, y: 0, w: 18, h: 14 });
+  // one of no size is as large as its frame is scaled
+  const small = { ...FULL, scale: 0.4, size: 0 };
+  assert.deepEqual(frameRect(frame(11, 12, -5, -8), small, false), { x: 0, y: 0, w: 3, h: 4 });
+  assert.deepEqual(frameRect(frame(11, 12, -5, -8), small, true), { x: -4, y: 0, w: 3, h: 4 });
 });
 
 test("texelsOf: all but a frame's last column and row, or the first of a mirrored one, and all of a bare sprite's", () => {
