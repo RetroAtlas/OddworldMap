@@ -118,6 +118,14 @@ Everything else can be built anywhere.
   the console tints every sprite by the shadow zones of the screen in view, and the levels hide Paramites, Mudokons and Fleeches in them, where the map draws each at its own colour;
   the zones' rule held to both discs and laid in the painter behind a setting under "Objects and fields", off by default so that everything stays easy to find.
   _Medium; a disc machine for the routine's run._
+- [**122.** The row a raycast stands an object on](item-122-the-row-a-raycast-stands-an-object-on.md):
+  the console's raycast drops an object a few 256ths over its floor and its render cuts that to a whole row, so most of what rests on a floor stands a row higher there than on the map, 580 of Oddysee's pictures and 2,977 of Exoddus's;
+  the constructors' raycasts through the port of the disc's that the wells' leaves fly by.
+  _Small in code, wide in what it moves; viewer._
+- [**123.** The console's walk on a sloped track](item-123-the-consoles-walk-on-a-sloped-track.md):
+  the console goes slower along a slope than along the flat, so 47 of Oddysee's 51 bats and some moving bombs run ahead of theirs on the map, by up to 363 units in a minute;
+  the walk ported for the bees in the place of the map's own, which puts a bat where the disc has it.
+  _Small; a disc machine for Exoddus's routine._
 
 ## Code and build
 
@@ -128,6 +136,10 @@ Everything else can be built anywhere.
 - [**119.** Seams for the computations a browser test still holds](item-119-seams-for-browser-held-computations.md):
   what DOM-bound modules compute that no unit test can reach, held by browser tests until each module hands it out as a function a unit test calls.
   _Small each; viewer._
+- [**124.** A build goes on past a camera its decoder fails on](item-124-a-camera-the-decoder-fails-on.md):
+  a release's build takes a camera whose decoder fails for one with no art and clears the pictures it did not write, and says nothing;
+  the build stops there instead, with the camera's name and the decoder's own words.
+  _Small; builder._
 
 ## Moonshot
 
