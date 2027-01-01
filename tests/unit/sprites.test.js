@@ -27,7 +27,7 @@ const ITEMS = JSON.parse(
 
 // the sprite-drawing types the rules cover, pinned so a rule going missing
 // shows up as a count rather than as blank screens
-const SPRITE_TYPES = { AO: 48, AE: 50 };
+const SPRITE_TYPES = { AO: 49, AE: 50 };
 
 // a brain's cycle has no period, since it rolls dice; two hundred seconds of
 // it is long past the longest timer and holds every break and turn
@@ -94,9 +94,6 @@ const ONE_SHOTS = new Set();
 // written; one leaves its game's list with the code that draws it
 const SHIPPED_AHEAD = {
   AO: new Set([
-    "DeathFlare_2", // a sling Mudokon appearing
-    "Mudokon_Sling_Idle", // a sling Mudokon
-    "Mudokon_Sling_Speak",
     "ObjectShadow", // a creature's drop shadow
     "Scrab_AO_ToFall", // a scrab walking off its line's end
     "Slig_Running", // the F1 P2 slig running off its screen

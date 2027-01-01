@@ -1,9 +1,11 @@
 import { inCamera, raycast, raycastDiag, raycastDown } from "../engine/collide.js";
+import { within } from "../engine/effects.js";
 import {
   FLOOR,
   FLOOR_WALLS,
   planeTypes,
   snapAt,
+  trunc,
   mid,
   midY,
   ALL_LINES,
@@ -73,6 +75,25 @@ rule("AO", "RingMudokon", (c) => {
   const cycle = unasked && !pulls ? null : brain(c, "ringMudokon", false, { pulls: unasked });
   const nudge = pulls ? 8 : 0;
   return mudokonAO(c, "Mudokon_Idle", false, f.start_direction === 0, nudge, cycle, builtBy(c));
+});
+
+// a sling Mudokon stands where its rect's diagonal crosses the foreground's floor, at either scale, and
+// one that finds none, or stands off its screen, is gone from its first update
+const digits = (n) => (n ? String(n).length : 0);
+function wordsOf({ code_1: first, code_2: second }) {
+  const [a, b] = [first & 0xffff, second & 0xffff];
+  return Math.max(digits((b ? b + a * 10 ** digits(b) : a) % 2 ** 32), 1);
+}
+rule("AO", "SlingMudokon", (c) => {
+  const { t, f } = c;
+  const hit = raycastDiag(c.lines, t.x1, t.y1, t.x2, t.y2, FLOOR);
+  const held = builtBy(c);
+  if (!hit || !within(held.win, trunc(hit.x), trunc(hit.y))) return [];
+  const asks = !!f.dont_whistle_password;
+  const p = { asks, words: asks ? 1 : wordsOf(f), ...held, lift: c.yOff };
+  const cycle = brain(c, "slingMudokon", false, p);
+  const looks = { layer: 27, cycle, held, lives: true };
+  return [draw(c, "Mudokon_Sling_Idle", hit.x, hit.y, looks)];
 });
 
 const AE_MUD_STATE = { 0: "Mudokon_Chisel", 1: "Mudokon_CrouchScrub" };

@@ -431,6 +431,7 @@ const LIVING = {
     "SecurityClaw",
     "SecurityOrb",
     "Slig",
+    "SlingMudokon",
     "Slog",
     "TimedMine",
     "TrapDoor",

@@ -87,6 +87,11 @@ Where a sprite stands and how it is painted is [viewer-geometry.md](viewer-geome
   - One whose floor ends stands at the edge until the rest of its way is counted down, a choice:
     the console plays the fall of ABEEDGE.BAN there, a file this Mudokon's constructor never asks for, over the walk's, and hangs it where it left the floor.
   - It was run on the disc as placed and made up, on a slope, between walls and off an edge, and the map has it at the same point along its floor at every update.
+- Oddysee's sling Mudokon is out of sight until its fifteenth update, a flare burning at its feet from the twelfth, and shows itself as magenta is added over its screen for that one (L1.OVL 0x800c6d00).
+  It then has a word for each digit of its two codes, one every forty updates as its idle comes round to its first frame (0x800c687c), or one alone where its record has it ask for them.
+  - It stands on the foreground's floor at either scale, its constructor looking for one before it reads its scale (0x800c6120), and one that finds none or stands off its screen is gone from its first update.
+  - Its turn to Abe as it appears is left out.
+  - The four were run on the disc as placed and with eleven other codes, at both scales and at each edge of a screen, and the map shows the same frame on every update, the flare's first two missing where it burns at a screen's very top.
 - Oddysee's bees fly by one brain for all the honey sacks and holes of a screen (`bees.js`), since the console keeps four swarms alive at once, of fifteen bees at most, where the PC build keeps two of twenty-five (F1.OVL 0x800c988c).
   - A sack keeps five about its point and lets a drip fall at the first target its camera lists, on its ninety-first update and every ninety-one after (F1.OVL 0x800b0030 and 0x800b0384);
     the hole in the Paramonian Temple sends a swarm up the track its rect crosses on its interval, unless a ball lies over its corner (F3.OVL 0x800c61b4).

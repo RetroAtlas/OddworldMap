@@ -1,6 +1,7 @@
 // Oddysee's Mudokons that have a password, with nobody to answer them.
 // No DOM, so it stays importable in bare Node.
 
+import { emitSprite } from "./effects.js";
 import { moveOnLineFixed } from "./linewalk.js";
 import {
   BRAINS,
@@ -86,4 +87,39 @@ MOTIONS.Mudokon_Walk = (st, last, frame) => {
   if (blocked(st)) return;
   stride(st);
   if (st.line !== null && (frame === 5 || frame === 14)) followMe(st, false);
+};
+
+// ---- the sling's: out of sight until a flare at its feet has burned three ticks, it shows itself
+// under a flash, then has a word for each digit of its code, or the one that asks for it, each begun
+// as its idle comes round to its first frame
+const FLARES = 12;
+const SHOWS = 15;
+const SPEAK = "Mudokon_Sling_Speak",
+  IDLE = "Mudokon_Sling_Idle";
+STARTS.slingMudokon = (st) => {
+  st.hidden = st.still = true;
+  st.left = st.p.words;
+  st.timer = SPAWN_FRAME + SHOWS + (st.p.asks ? 29 : 41);
+};
+BRAINS.slingMudokon = (st, now) => {
+  const { cam, win, lift } = st.p;
+  const s = scaleOf(st);
+  if (st.tick === FLARES) {
+    emitSprite(st, "DeathFlare_2", st.ax, st.ay - lift + 20 * s, s === 1 ? 39 : 17, 2 * s, cam);
+    Object.assign(st.fx.at(-1), { win, lift });
+  }
+  st.tint = st.tick === SHOWS ? { rgb: [255, 0, 255], blend: 3, layer: 39, cam } : null;
+  if (st.tick === SHOWS) st.hidden = st.still = false;
+  if (!st.left || now <= st.timer || st.cur !== IDLE || st.m.frame !== 0) return;
+  st.next = SPEAK;
+  st.left--;
+  st.timer = now + 31;
+};
+MOTIONS[IDLE] = (st) => {
+  if (!st.next) return;
+  st.cur = st.next;
+  st.next = null;
+};
+MOTIONS[SPEAK] = (st, last) => {
+  if (last) st.cur = IDLE;
 };

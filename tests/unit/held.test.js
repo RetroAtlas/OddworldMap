@@ -19,6 +19,7 @@ const HELD = {
     "RockSack",
     "SecurityClaw",
     "SecurityOrb",
+    "SlingMudokon",
     "ZBall",
   ],
   AE: [
