@@ -4,8 +4,8 @@
 with the setting on, Oddysee's hint flies hum and both games' UXBs, Mines, LCD screens and motion detectors tick on the map, and a press against the map's own UXB tick and the map's hum ducking under a press confirmed by ear against the game as remembered, as [111](item-111-every-sound-on-demand.md) records;
 and the first part of what follows them stands, what the console sounds with nobody playing of everything the brains and cycles already run, each object from the state its record places it in, on the frames read off both discs' code, through its level's reverb and with no pool of voices;
 
-the second part is planned:
-the kinds of object the map does not animate yet, drawn, then the neighbouring screens' sounds behind a hearing rule that carries where an asking is made, then those kinds' sounds and the moments that want brain work · **Effort:** large:
+the second part has begun:
+the kinds of object the map did not animate are drawn, each to the disc's own run and asking for nothing yet, and left are the neighbouring screens' sounds behind a hearing rule that carries where an asking is made, those kinds' sounds, which want nothing of that rule, and the moments that want brain work · **Effort:** large:
 a creature's kind of motion or a kind of object a commit, as the first part went · **Where:** a disc machine for each sound's reading and emit, then the viewer
 
 **Filed:** 2026-11-26, from a read of what a map with nobody playing would sound like and of how the PlayStation voices an effect, made with the read for the level's music ([22](item-022-level-path-music.md)).
@@ -62,10 +62,41 @@ the drills alone are counted running, the 92 of Exoddus's 181 that the map's own
 
   | What it wants | Sounds | Of what |
   |---|---|---|
-  | A brain or a cycle for an object that has none on the map | 43, of 22 kinds | the orbs and claws, Oddysee's fires, gas, Z balls, honey sack, bees and death clock, the alarms, the boom machines, the sacks and the bone bag, the slap locks, the web lines, the tortured, sling, lift and ring Mudokons, and seven of Abe's and the menus', which want a verdict first |
+  | A statement alone, for a kind the map has drawn since | 36, of 19 kinds | the orbs and claws, Oddysee's fires, gas, Z balls, honey sack, bees and death clock, the alarms, the boom machines, the sacks and the bone bag, the slap locks, the web lines, the tortured, sling, lift and ring Mudokons |
+  | A verdict first | 7 | Abe's and the menus' |
   | A loop raised for the screen beside | 30 | each game's Sligs (6) and Paramites (3), Oddysee's Slogs (6) and meat saws (3), Exoddus's Fleeches (3) |
   | Work on a brain the map runs | 9 | Exoddus's crawling Slig awake (5) and the Glukkon that appears in a flash, Oddysee's Slig running and landing and its Scrab falling to its death |
   | Nothing, for it plays nothing | 11 | the four rumbles of Exoddus's falling item, whose tone no bank it stands in keys, and its Slogs' panting and their six loops from the screen beside, whose sequences no file holds |
+- **What the kinds drawn want to be sounded.**
+  Each was built by its path's own factory and run on the base discs beside the map's, and the calls it made are these, by the update counted from the one that follows its screen's load.
+  The gas asks for nothing until a clock has run out, where the map starts the clock over, so its two stay off the map.
+
+  | Kind | Placed | Its call | The updates it falls on |
+  |---|---|---|---|
+  | Security orbs, and Exoddus's two claws | 24 in Oddysee, 216 in Exoddus | `SecurityOrb` at 55 and a pitch of 700, in the background at 35 and 720, Exoddus's there at half scale | each that finds its animation on the third, seventh or eleventh frame: 10 to 13, 26 to 29 and on by sixteen |
+  | Oddysee's claws | 26 | `SecurityOrb` at 55 and -300 | each twentieth |
+  | Oddysee's fires | 9 of its 57 background animations | `LoudFire` at its row's own, kept, and stopped as the fire ends | the first alone |
+  | Boom machines | 16 and 3 | `RedTick` at 25 and -1200 | the two in ten that find its button lit: 8 and 9, 18 and 19 and on |
+  | Rock sacks, meat sacks and bone bags | 19 and 24 | `SackWobble` at 24, its pitch rolled from -2400 to -2200 | each that finds it on its third frame rolls a byte, under 40 sounding, once a stay on that frame |
+  | Oddysee's swinging balls | 6 | start position 0: `ZBall` at 50 and -800, then `SackWobble` at 40 and -3200; 1: `ZBall` at 50 and -400; 2: none | 15 and 16, 21 and 22, 43 and 44, 49 and 50 and on; 1 and 2, 27 and 28, 55 and 56 and on |
+  | Oddysee's bees, about a sack or from the hole | 3 | `Bees1` or `Bees2`, rolled, at a volume rolled 16 to 22 | twice an update a swarm, each where a roll of 0 to 100 is under 40 |
+  | Its honey drips | 2 sacks | `HoneyDrip` at its row's own | 106 and each ninety-first after, which finds the drip on its eighth frame; F2 P2's too, whose drips no screen shows |
+  | Its ring Mudokons | 9 of 11 | the Mudokon's hello, its voice 3 at 300 | 61 |
+  | Its lift Mudokon | 1 | a footstep on the walk's sixth frame and its fifteenth, then the hello | 130 and 139, then 207 |
+  | Its sling Mudokons | 4 | `MenuNavigation` at 45 and 400, then a word a digit of its codes: `WHISTLE2` for a 1, `WHISTLE1` for a 2, its voice 7 for a 3 and 8 for a 4, at 300, and nothing for another; one that asks for the code, as none placed does, `PossessEffect` at -600 and its voice 9 | 12, then 80 and each fortieth after; 1 and 48 for one that asks |
+  | Its death clocks | 5 of 6 run | `RedTick` at 55 and -1000, and `Alarm` at its row's own from the alarm it makes | 31 and each thirtieth after; 2, 6, 42, 46 and on by forty |
+  | Exoddus's alarms | 2 of 11 | `SecurityDoorDeny` at its row's own | 1, 5, 41, 45 and on by forty, the second of a screen on 1 alone |
+  | Its web lines | 25 | `WebDrop1` or `WebDrop2`, rolled, at a volume rolled 40 to 80 | each that starts the flare again from its top |
+  | Its slap locks | 53 of 59 | `SpiritLockShake` at its row's own | each that starts a shake; the ring of one that gives invisibility is silent |
+  | Its tortured Mudokons | 10 | `ElectricZap` at 70 with each shock, one time in two beside a cry, voice 9 or 16 at 127, and voice 22 at 100 one time in nine as its body is found on its last frame, each pitched within 100 over one its constructor rolls from 800 to 1000 | by its own rolls, a shock every 34 updates or so |
+
+- **Who hears those.**
+  None of these calls is made by the camera, and none sides or fades, the voices and the footsteps among them, and every one of their makers ends with the screen that builds it, its own slot for a change of screen or its update run on the discs for it, but for these:
+  an alarm once it goes, Exoddus's and the death clock's, which sounds over its whole path, and a hole's swarm and a falling honey drip for as long as they last.
+  The map, whose listener has newly arrived, hears each on its own screen, as it hears the kinds it has.
+  So these sounds want nothing of the hearing rule below, and can be stated before it or after.
+  - The bees' buzz and the alarm's call are on cards of their own, `bee swarm` and `alarm`, since an object the records name makes each of those.
+  - The rolls are to come off the dice a brain sounds on, apart from those that move it, as the brains that sound already have them.
 - **The next screens' loops.**
   As a change of screen ends, and after a pause, by the decomp, each game stops every loop it started for a screen beside and starts them anew:
   for the screens to the left, to the right, above and below in turn, each record there neither built nor spent starts its kind's sequence, unless that kind already plays for that side, above and below being one side.
@@ -178,8 +209,8 @@ Its first part is in, as the Shipped section has it: every moment of a creature 
 The second part is planned here and sized once the first stands.
 What the site serves is [111](item-111-every-sound-on-demand.md)'s rule, as Decided has it.
 
-- **The kinds of object the map does not animate yet** come first, the 22 the findings count: each is drawn with what moves it on the console, and states no sound yet.
-- **Hearing the next screens** comes ahead of any more sounds, every later one standing on who hears it:
+- **The kinds of object the map did not animate** are drawn with what moves them on the console, as the Shipped section has it, and state no sound yet.
+- **Hearing the next screens** comes ahead of the sounds that stand on it, which are those of the creatures and the electric walls, the meat saws and the drills, and of none of the kinds drawn since:
   an asking carries where it is made and hearing is keyed by its statement, so that a call by `GetDirection` is heard from a screen beside its own at two thirds and to its side, a class's routine fades its creature, and the loops the game raises for a neighbouring screen's creatures (`Start_Sounds_for_TLV`) play, a loop passing over a kind whose record stands on the screen in view, since the map runs those and hears them where they are drawn.
   The electric walls (135) and Oddysee's meat saws (19) are heard so from a neighbour on the console.
 - **The moments that want brain work first**, a port of the motion and then its sound:
@@ -196,12 +227,12 @@ What the site serves is [111](item-111-every-sound-on-demand.md)'s rule, as Deci
   - Mudanchee Vault's path 6's Slurg spawner, the one spawner on the always-on switch, builds a Slurg every 200 updates until it has built five, by the decomp, and none on the map.
 - **The console's test of a frame**, which one routine makes for every animated object:
   a frame is drawn only where the rect its animation gives it meets the window of the camera in view (`tools/oddmap/render.py`, run on the discs).
-  The map makes it for a falling item and a well's leaves alone, so at a fresh start 15 of Exoddus's Paramites show one row of their art and four of its drills seven at the top of a screen where the console draws nothing, and nothing of Oddysee's does.
-  The kinds drawn first are to meet it.
-- **The sounds of the kinds drawn first**, each stated once, under that hearing:
-  what hums, the security orbs (238) and Oddysee's claws (26), whose tone is the moving bomb's and whose keeping the kit already has, and its nine fires;
-  the rolled timers left, the tortured Mudokons (10), Oddysee's Z balls and honey drips;
-  and the rest of what the findings list.
+  The map makes it for a falling item, a well's leaves and every kind a rule hands the camera that builds it, which the kinds drawn since are, and for nothing else:
+  at a fresh start 13 of Exoddus's Paramites show one row of their art and four of its drills seven at the top of a screen where the console draws nothing, and nothing of Oddysee's does.
+  A drill ends with its screen and can be handed it; a creature that outlives its own wants the test by the screen it is drawn in.
+- **The sounds of the kinds drawn**, each stated once, on the updates the findings list:
+  what hums, the security orbs and the claws, whose tone is the moving bomb's and whose keeping the kit already has, and Oddysee's nine fires;
+  then the rest of that table, a kind a commit, none waiting for the next screens.
 - **What one object does to another** with nobody playing, an electric wall's zap and a Scrab's fight among it, waits on the objects answering each other ([113](item-113-objects-answer-each-other.md)).
 - **Whole walks run on the discs**, a class at a time:
   its constructor, its bound scan and its update in `r3000.py` beside the brain, a check in the tree with a trace, so that the tick a creature's frame falls on is held and not the frame alone.
@@ -1518,6 +1549,22 @@ The seven Fleeches were each looked at against their ledges, walls and stoppers 
     36 of Oddysee's in the menu's overlay, `S1.OVL`, 25 in the executable and four in other overlays, and ten of Exoddus's in `ST.OVL`, twelve in the executable and 14 in other overlays, its grenade's among them.
   - A routine no code names, that nothing calls by name, builds the address of, holds the address of as a word or names the table of an object's own routines it lies in, marks its calls `unreached` (`Census.reached`):
     on the base discs five of Oddysee's rows, in copies of `LiftPoint::StayOnFloor`, `Elum::ToKnockback` and the UXB's tick in view, whose calls their objects make inline, and a player of a sequence by its place, and eight of Exoddus's, in copies of `MovingBomb::BlowUp`, `FlyingSlig::ToSpottedEnemy`, `Door::PlaySound`, `UXB::PlaySFX` and its grenade's countdown, the background music's stop and the same player.
+
+**The kinds of object the map did not animate, drawn** (`sack.js`, `bees.js`, `linewalk.js`, `passwordmudokon.js`, `alarm.js`, `webflare.js`, `slaplock.js`, `torturedmudokon.js` and the clocks of `lcd.js` under `public/js/engine`, `held` and the rules under `public/js/rules`), the first of the second part.
+[docs/viewer-motion.md](../docs/viewer-motion.md#what-each-kind-does-by-its-brain) has what each does, how it is known and what of it is a choice.
+
+- The security orbs, Oddysee's fires, the boom machines, the meat sacks and Exoddus's claws ran as the console's do already, and took the test of a frame alone.
+- Left out, each a choice:
+  the flashes the tortured Mudokons light their screens with, four to seven a second where accessibility guidelines allow three;
+  the gas, and the clock's end, which starts it over;
+  the chant and the ring of the two Mudokons of Rupture Farms' return that give theirs unasked;
+  and the turn to Abe of the sling Mudokons.
+- Each was held to the base discs by hand:
+  its path's own factory and the updates after it stepped in `r3000.py` beside the map's brain, as placed, with its fields set otherwise, at both scales and across the edges of its screen, until every frame and layer agreed on every update, and every place but for the row a raycast stands its object on.
+  No tool in the tree makes those runs again.
+  What holds the map to them is the disc's numbers in each kind's unit test, and a check of their own is the whole walks' work, above.
+- Found on the way and filed apart:
+  the row a raycast stands an object on ([122](item-122-the-row-a-raycast-stands-an-object-on.md)), the console's walk on a sloped track ([123](item-123-the-consoles-walk-on-a-sloped-track.md)) and a build that goes on past a camera its decoder fails on ([124](item-124-a-camera-the-decoder-fails-on.md)).
 
 ## Decided
 

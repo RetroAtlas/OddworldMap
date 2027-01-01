@@ -67,7 +67,8 @@ The sections below it are inventories by kind and state, so their bullets do not
 
 - [105. Purge the edge's copies of the code after each deploy](item-105-purge-edge-at-deploy.md): the step is in the deploy job; the zone id and a purge token as secrets, then one deploy watched.
 - [109. Sound effects on the live map](item-109-sound-effects.md):
-  the second part of what follows its two slices, the kinds of object not yet animated drawn first, then the neighbouring screens' sounds behind a hearing rule that carries where an asking is made, then those kinds' sounds and the moments that want brain work.
+  the second part of what follows its two slices, its kinds of object drawn:
+  the sounds of those kinds, which wait for nothing, the neighbouring screens' sounds behind a hearing rule that carries where an asking is made, and the moments that want brain work.
 
 **Field system:** every gameplay object carries its full field archive, each value transform is write-once and collision-safe and keyed by the field's game type, enum values are generated straight from the decomp, and per-object default visibility is curated.
 A bare-int field carries the unit it is measured in ([28](item-028-readable-units.md)).
@@ -96,14 +97,14 @@ Everything else can be built anywhere.
   it turns at the nearest post its probe meets, so its pen is the nearest post of each side on its floor, and every patrolling Scrab that has both walks between them.
   _Small._
 - [**97.** Draw what the sheets carry ahead of their brains](item-097-draw-the-shipped-ahead-sprites.md) — one rebuild gave the sheets 37 animations no code draws yet, `SHIPPED_AHEAD` naming them per game;
-  a rule or brain each takes its names off the list, from the angry worker's lever and the fleech's hoist climb to the slap locks' shake and the drop shadow;
-  the falling items on the always-on switch fall, smash and start over, the wells let their leaves go, Oddysee's Zzz spawners breathe and its claws sway with the flares they carry.
+  a rule or brain each takes its names off the list, from the angry worker's lever and the fleech's hoist climb to the status light and the drop shadow;
+  the falling items on the always-on switch fall, smash and start over, the wells let their leaves go, Oddysee's Zzz spawners breathe, its claws sway with the flares they carry, its bees fly and its sling Mudokons go through their codes, and Exoddus's slap locks shake, its web lines gleam and its tortured Mudokons spark.
   _Medium in all, a small one each._
 - [**109.** Sound effects on the live map](item-109-sound-effects.md):
   the live map is heard as the game is from the screen nearest the view's middle, quieter as the view zooms out, behind a setting that is off until asked for;
   the disc's own sample bodies under the PlayStation's voice law and through each level's reverb, what the console sounds with nobody playing of everything the brains and cycles already run standing, each object from the state it is placed in, on the frames read off both discs' code;
   open:
-  the kinds of object not yet animated, the neighbouring screens' sounds and the moments that want brain work.
+  the sounds of the kinds of object drawn since, the neighbouring screens' sounds and the moments that want brain work.
   _Large; a disc machine for each sound's reading._
 - [**116.** The hum at a change of level on the live map](item-116-level-change-hum-on-the-live-map.md):
   the console hums as a level loads and after a door's movie, which Abe's card and the library play and the live map leaves out though it changes level too;

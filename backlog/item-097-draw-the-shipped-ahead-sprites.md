@@ -1,6 +1,6 @@
 # 97. Draw what the sheets carry ahead of their brains
 
-**Status:** open — the falling items on the always-on switch shipped 2026-10-13, the wells' leaves 2026-11-20, Oddysee's Zzz spawners 2026-12-12, Oddysee's claws 2026-12-30 · **Effort:** medium in all, a small rule or brain each (the shadows also need a subtractive blend in the painter) · **Where:** viewer, `furniturerules.js` for the lever, the slap lock and the wheel, `hazardrules.js` for the detectors and the claw, `creaturerules.js` for the web line, the honey and the Scrab's fall, `mudokonrules.js` for the Mudokons, and the brain modules;
+**Status:** open — the falling items on the always-on switch shipped 2026-10-13, the wells' leaves 2026-11-20, Oddysee's Zzz spawners 2026-12-12, Oddysee's claws 2026-12-30, and 2027-01-01 the slap locks, the web lines' flares, the honey sacks with the bee hole, the sling and the lift Mudokons, the tortured Mudokons' arcs and the Bonewerkz alarms · **Effort:** medium in all, a small rule or brain each (the shadows also need a subtractive blend in the painter) · **Where:** viewer, `furniturerules.js` for the lever, the slap lock and the wheel, `hazardrules.js` for the detectors and the claw, `creaturerules.js` for the web line, the honey and the Scrab's fall, `mudokonrules.js` for the Mudokons, and the brain modules;
 no disc
 
 **Filed:** 2026-10-09, from an audit of every animation the map could draw at a fresh start without a player that the sheets did not ship, made so that one rebuild could carry them all (*Ship the next brains' sprites in one rebuild, ahead of the brains*).
@@ -226,6 +226,23 @@ Where the sketch was wrong:
 - The bob is eight units on minus the sine and two across on the cosine, which is what the routines the decomp calls `Math_Cosine` and `Math_Sine` give ([docs/format-gotchas.md](../docs/format-gotchas.md)):
   a claw is built two units right of its record's corner and level with it, not eight units under it.
 
+**Seven more of the entries above** (`slaplock.js`, `webflare.js`, `bees.js`, `passwordmudokon.js`, `torturedmudokon.js` and `alarm.js` under `public/js/engine`), drawn with every other kind the map had no brain for ([109](item-109-sound-effects.md)):
+the slap locks, the web lines' flares, the sling Mudokons, the honey sacks and the bee hole, the lift Mudokon, the tortured Mudokons' arcs and the Bonewerkz alarms.
+Each was run on the disc beside the map's, as placed and with its fields set otherwise, and [docs/viewer-motion.md](../docs/viewer-motion.md#what-each-kind-does-by-its-brain) has what each does and where it was read.
+
+Where the sketch was wrong:
+
+- A slap lock's ring pulses whether it holds a ghost or not: 18 of the 59 pulse it, 12 of them among the 53 that shake.
+  A shake begins on the update after its roll is out, 26 to 33 from the start and 26 to 281 after each.
+- A web line's flare stands upright, the swapped axes being the PC build's.
+- A sling Mudokon is out of sight for fourteen updates, its flare burning from the twelfth, and its words come forty apart, each waiting for its idle to come round, one for each digit of both its codes.
+- The bee hole sends fifteen bees where its record asks for twenty, the most the console gives a swarm, and the console keeps four swarms alive at once where the PC build keeps two.
+- The lift Mudokon stands for its first 120 updates and walks the 64 units after them.
+- A tortured Mudokon's arc stands behind it from the start too, until its body first comes to its last frame, and the body starts in a frame it rolls and goes back to its first two times in three.
+  What lights the whole screen with each shock is left out, a choice, for the rate it does so at.
+
+Of F1 P2's two walk-ins the Slig that runs off its screen is left.
+
 ## Not shipped, and why
 
 - **Never drawn without Abe**, so the test would refuse them: `Mudokon_TurnWheelEnd` (only Abe's voice stops a wheel worker), Exoddus's `Scrab_WalkToFall` and Oddysee's `Scrab_Landing` (above).
@@ -259,6 +276,9 @@ The rebuild that added the Oddysee rocks' waiting art (`AO_FallingRock_Waiting`,
 The map data and the Exoddus sheet came out byte for byte as before.
 
 ## Grown since filing
+
+One rebuild a game has put six more animations on the sheets ahead of their code:
+for Oddysee the Mudokon's hello and its pull at a lever, for Exoddus a tortured Mudokon's release and its death, which only an edit reaches, all four drawn since, and the flying Slig's turn at rest onto its way and its start up from rest, which wait on its motions ([109](item-109-sound-effects.md)).
 
 Since [99](item-099-sprite-sheets-per-family.md) the sheets are one per family, so a rebuild re-packs only the sheets of the families it changes, and the cost that had these animations ship ahead is a family's sheet rather than the whole game's.
 
