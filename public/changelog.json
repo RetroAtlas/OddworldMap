@@ -3,6 +3,13 @@
   {
    "date": "2027-01-01",
    "tag": "new",
+   "tiny": true,
+   "title": "The alarm goes off in Bonewerkz",
+   "detail": "With \"Objects as themselves\" on, the two screens of Exoddus's Executive Office Approach were as dark as their artwork. The alarm that is already sounding when Abe walks in now reddens them in slow pulses for its five minutes, as in the game. Alarms are counted under the \"Hazards\" filter, so they show with the other hazards."
+  },
+  {
+   "date": "2027-01-01",
+   "tag": "new",
    "title": "Sling Mudokons flash into sight",
    "detail": "With \"Objects as themselves\" on, the four Mudokons with slingshots in Monsaic Lines were bare markers. Each now appears in a flash half a second after its screen opens and goes through its password a word at a time, as in the game."
   },

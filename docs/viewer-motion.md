@@ -87,6 +87,9 @@ Where a sprite stands and how it is painted is [viewer-geometry.md](viewer-geome
   - One whose floor ends stands at the edge until the rest of its way is counted down, a choice:
     the console plays the fall of ABEEDGE.BAN there, a file this Mudokon's constructor never asks for, over the walk's, and hangs it where it left the floor.
   - It was run on the disc as placed and made up, on a slope, between walls and off an edge, and the map has it at the same point along its floor at every update.
+- An Exoddus alarm whose switch reads on as its screen loads reddens it in rounds of forty updates, in four steps up to a red of a hundred added at a quarter, held for seventeen, and four down, for as long as its record has it last (BW.OVL 0x800cd3fc and 0x800cd55c, run on the disc at six lengths).
+  - The second of a screen ends on its first update, the console keeping one alarm at a time.
+  - The console's goes on reddening whichever screen Abe walks to next on its path, where the map leaves it on its own.
 - Oddysee's sling Mudokon is out of sight until its fifteenth update, a flare burning at its feet from the twelfth, and shows itself as magenta is added over its screen for that one (L1.OVL 0x800c6d00).
   It then has a word for each digit of its two codes, one every forty updates as its idle comes round to its first frame (0x800c687c), or one alone where its record has it ask for them.
   - It stands on the foreground's floor at either scale, its constructor looking for one before it reads its scale (0x800c6120), and one that finds none or stands off its screen is gone from its first update.

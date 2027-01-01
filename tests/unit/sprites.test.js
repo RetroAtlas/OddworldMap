@@ -27,7 +27,7 @@ const ITEMS = JSON.parse(
 
 // the sprite-drawing types the rules cover, pinned so a rule going missing
 // shows up as a count rather than as blank screens
-const SPRITE_TYPES = { AO: 49, AE: 50 };
+const SPRITE_TYPES = { AO: 49, AE: 51 };
 
 // a brain's cycle has no period, since it rolls dice; two hundred seconds of
 // it is long past the longest timer and holds every break and turn
@@ -260,7 +260,8 @@ test("a record with no animation of its own names the sheet its brain draws from
     const set = sheets[g];
     for (const { t, r } of sweep(g)) {
       if (r.anim !== null) continue;
-      const want = { lcd: set.font.sheet, tally: set.font.sheet, zzz: null }[r.cycle?.brain];
+      const { sheet } = set.font;
+      const want = { lcd: sheet, tally: sheet, zzz: null, alarm: null }[r.cycle?.brain];
       const own = ownSheet(set, r);
       if (r.cycle?.kind !== "brain") {
         assert.equal(own, null, `${g} ${t.name} asks as ${r.cycle?.kind}`);

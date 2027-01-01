@@ -14,6 +14,7 @@ import {
   NE_TINT,
   brain,
   builtBy,
+  filedBy,
   patrol,
   draw,
   firstFiled,
@@ -281,6 +282,16 @@ rule("AE", "Drill", (c) => {
       },
     ),
   ];
+});
+
+// an alarm goes off as its screen loads where its switch reads on, the second of a screen ending there
+rule("AE", "Alarm", (c) => {
+  const { t, f } = c;
+  const { cam } = builtBy(c);
+  const on = (o) => o.name === "Alarm" && switchRead(o.fields?.switch_id);
+  if (filedBy(c)(cam.x, cam.y).find(on) !== t) return [];
+  const cycle = brain(c, "alarm", false, { duration: f.duration & 0xffff, cam });
+  return [draw(c, null, t.x1, t.y1, { cycle: { ...cycle, free: true } })];
 });
 
 // the last object of a type that this one's camera builds
