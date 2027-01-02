@@ -87,6 +87,7 @@ HELD = {
     "AE": {
         "Alarm": MADE, "BackgroundAnimation": Held(but=("BR P8",)), "BoneBag": LOUD, "BoomMachine": STILL,
         "CrawlingSligButton": STILL, "Door": STANDS, "DoorBlocker": STILL, "FallingItem": STANDS._replace(but=("BW P4",)),
+        "GasCountdown": Held(dice=ROLLED, less=("face",), made=True),
         "Glukkon": WALKS._replace(beside=("Glukkon", "TrapDoor"), tinted=True, but=("BR P16",)),
         "LCDStatusBoard": STILL, "Lever": STANDS, "LiftPoint": Held(apart=True), "MeatSack": STILL, "Mine": STANDS,
         "MineCar": STANDS, "MotionDetector": Held(less=("face",)), "MovingBomb": Held(stands=RIDES),

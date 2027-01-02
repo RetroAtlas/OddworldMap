@@ -116,6 +116,10 @@ Where a sprite stands and how it is painted is [viewer-geometry.md](viewer-geome
   - The gas it lets in at none is left out with all gas.
   - One whose switch reads off stands at two minutes, and runs with one on its screen that reads on, the console keeping one start for them all.
     The start is the whole path's there, so that a waiting clock Abe comes to late is running; the map reads each screen as its camera freshly loaded.
+- Exoddus's gas countdown writes its record's own time the same way (FE.OVL 0x800a3e90 and 0x800a4424), and stands at the whole of it until its switch reads on, which none placed does at a fresh start.
+  - One an edit sets on the always-on id counts from its first update in whole seconds of what is left (0x800a410c), with every other on its screen, under an alarm the first of them sets off for as long, its red a quarter of Oddysee's.
+    One whose stopping switch reads on holds them all at the whole of theirs.
+  - It starts over three seconds past none, as the death clock does, and lets in no gas.
 - Oddysee's sling Mudokon is out of sight until its fifteenth update, a flare burning at its feet from the twelfth, and shows itself as magenta is added over its screen for that one (L1.OVL 0x800c6d00).
   It then has a word for each digit of its two codes, one every forty updates as its idle comes round to its first frame (0x800c687c), or one alone where its record has it ask for them.
   - It stands on the foreground's floor at either scale, its constructor looking for one before it reads its scale (0x800c6120), and one that finds none or stands off its screen is gone from its first update.

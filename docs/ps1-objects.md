@@ -49,7 +49,7 @@ How the runner and the check are built is their docstrings' to say:
 - A pass says nothing of the texels, the palette or the order within a layer, nor of the sounds, which [the census](ps1-soundcalls.md) holds.
 - Where the two are let differ, each by a flag of the type's row:
   - what the console's raycast stands a row higher than the map's, or a column aside ([122](../backlog/item-122-the-row-a-raycast-stands-an-object-on.md));
-  - the beam of a motion detector, which the map leaves out, and the flashes of a tortured Mudokon's whole screen, left out for the harm flashes that fast can do;
+  - the beam of a motion detector and the gas a countdown lets in once it is out, which the map leaves out, and the flashes of a tortured Mudokon's whole screen, left out for the harm flashes that fast can do;
   - a lift, which the map draws by its shaft's start alone and on every screen it reaches, where a run of one of its stops builds it at that stop.
 - And the records of a held type that are passed over (`but`), by their path or by a field:
   - the moving bombs on a sloped track ([123](../backlog/item-123-the-consoles-walk-on-a-sloped-track.md));

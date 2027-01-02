@@ -16,10 +16,10 @@ const screen = (ids, lvl = level("R6")) => {
   const tlvs = ids.map((start_switch_id) => ({ ...CLOCK, fields: { start_switch_id } }));
   return tlvs.map((t) => spriteDraws(data.AO, lvl, { ...PATH, tlvs }, t, set)[0]);
 };
-const given = (r, tick, kind) => resolveEffects(r, set, tick).find((e) => e.kind === kind);
+const given = (r, tick, kind, of = set) => resolveEffects(r, of, tick).find((e) => e.kind === kind);
 const GLYPHS = new Map([..."0123456789:"].map((ch) => [codeGlyph(set.font, ch.charCodeAt(0)), ch]));
-const time = (r, tick) =>
-  given(r, tick, "text")
+const time = (r, tick, of = set) =>
+  given(r, tick, "text", of)
     .run.map(({ g }) => GLYPHS.get(g))
     .join("");
 
@@ -81,4 +81,130 @@ test("death clock: it writes from its record's corner in the tally boards' palet
   }
   const running = CLOCKS.map((t) => time(spriteDraws(data.AO, level("R6"), PATH, t, set)[0], 61));
   assert.deepEqual(running, ["02:00", ...new Array(6).fill("01:58")]);
+});
+
+const gas = sheets.AE;
+const DEPOT = data.AE.levels.find((l) => l.short === "FD");
+const TUNNEL = DEPOT.paths.find((p) => p.id === 11);
+const COUNTDOWN = TUNNEL.tlvs.find((t) => t.name === "GasCountdown");
+// the countdowns of one screen, each by the switch that starts it, its time and the one that stops it
+const counting = (...made) => {
+  const tlvs = made.map(
+    ([start_timer_switch_id, gas_countdown_time, stop_timer_switch_id = 0]) => ({
+      ...COUNTDOWN,
+      fields: { start_timer_switch_id, gas_countdown_time, stop_timer_switch_id },
+    }),
+  );
+  return tlvs.map((t) => spriteDraws(data.AE, DEPOT, { ...TUNNEL, tlvs }, t, gas)[0]);
+};
+const red = (r, tick) => given(r, tick, "tint", gas)?.rgb[0] ?? 0;
+
+test("gas countdown: it stands at the whole of its time until its switch starts it, in whole seconds of what is left from then on, and starts over three seconds past none", () => {
+  const all = data.AE.levels.flatMap((l) =>
+    l.paths.flatMap((p) =>
+      p.tlvs
+        .filter((t) => t.name === "GasCountdown")
+        .map((t) => time(spriteDraws(data.AE, l, p, t, gas)[0], 400, gas)),
+    ),
+  );
+  const standing = ["00:02", "00:02", "00:05", ...new Array(5).fill("00:30")];
+  assert.deepEqual(all, [...standing, ...new Array(12).fill("04:00")]);
+  const [r] = counting([1, 900]);
+  for (const [tick, want] of [
+    [1, "00:30"],
+    [2, "00:29"],
+    [31, "00:29"],
+    [32, "00:28"],
+    [871, "00:01"],
+    [872, "00:00"],
+    [990, "00:00"],
+    [991, "00:30"],
+    [992, "00:29"],
+  ])
+    assert.equal(time(r, tick, gas), want, `${tick}`);
+  // a time past a word's half is read whole, what it has run for as one that turns over
+  for (const [of, tick, want] of [
+    [40000, 1, "22:13"],
+    [40000, 30, "22:12"],
+    [40000, 32769, "40:25"],
+    [40000, 40092, "36:21"],
+    [65535, 61, "36:22"],
+    [-1, 61, "36:22"],
+    [0, 1, "00:00"],
+  ])
+    assert.equal(time(counting([1, of])[0], tick, gas), want, `${of} at ${tick}`);
+});
+
+test("gas countdown: those of a screen run together, the first its switch starts setting off the alarm for its time, and one whose switch stops them has each stand", () => {
+  // [each countdown, what each says at the sixty-second tick, the red each lays at the ninth], as on the disc
+  for (const [made, says, reds] of [
+    [
+      [
+        [1, 900],
+        [60, 600],
+      ],
+      ["00:27", "00:17"],
+      [100, 0],
+    ],
+    [
+      [
+        [60, 900],
+        [1, 600],
+      ],
+      ["00:27", "00:17"],
+      [0, 100],
+    ],
+    [
+      [
+        [1, 900],
+        [1, 600],
+      ],
+      ["00:27", "00:17"],
+      [100, 0],
+    ],
+    [
+      [
+        [60, 900],
+        [60, 600],
+      ],
+      ["00:30", "00:20"],
+      [0, 0],
+    ],
+    [
+      [
+        [1, 900],
+        [60, 600, 1],
+      ],
+      ["00:30", "00:20"],
+      [100, 0],
+    ],
+    [
+      [
+        [1, 900, 1],
+        [60, 600],
+      ],
+      ["00:30", "00:20"],
+      [0, 0],
+    ],
+  ]) {
+    const rs = counting(...made);
+    assert.deepEqual(
+      [rs.map((r) => time(r, 62, gas)), rs.map((r) => red(r, 9))],
+      [says, reds],
+      `${made}`,
+    );
+  }
+  const [r] = counting([1, 60]);
+  const ticks = [1, 2, 3, 4, 5, 6, 22, 23, 26, 42, 43, 46, 61, 62, 151, 153];
+  const reds = [0, 0, 25, 50, 75, 100, 100, 75, 0, 0, 25, 100, 100, 0, 0, 25];
+  assert.deepEqual(
+    ticks.map((tick) => red(r, tick)),
+    reds,
+  );
+  const { blend, layer, cam } = given(r, 9, "tint", gas);
+  assert.deepEqual([blend, layer, cam], [3, 39, { x: COUNTDOWN.x1 + 12, y: COUNTDOWN.y1 + 12 }]);
+  for (const of of [0, -1, 40000]) assert.equal(red(counting([1, of])[0], 9), 0);
+  const text = given(r, 1, "text", gas);
+  assert.deepEqual([text.x, text.y, text.layer, text.clip], [COUNTDOWN.x1, COUNTDOWN.y1, 22, null]);
+  assert.equal(text.palette, STATS_PALETTE);
 });

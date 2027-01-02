@@ -307,6 +307,21 @@ rule("AO", "DeathClock", (c) => {
   return [draw(c, null, t.x1, t.y1, { yOff: 0, layer: 22, cycle })];
 });
 
+// Exoddus's gas countdown writes its time at its corner, running where the switch that starts one on
+// its screen reads on and none that stops one does, under an alarm the first it starts sets off
+rule("AE", "GasCountdown", (c) => {
+  const { t, f, font } = c;
+  if (!font) return [];
+  const { cam } = builtBy(c);
+  const clocks = filedBy(c)(cam.x, cam.y).filter((o) => o.name === "GasCountdown");
+  const stops = (o) => switchRead(o.fields?.stop_timer_switch_id);
+  const first = clocks.find((o) => switchRead(o.fields?.start_timer_switch_id) && !stops(o));
+  const time = f.gas_countdown_time & 0xffff;
+  const p = { x1: t.x1, y1: t.y1, font, time, runs: !!first && !clocks.some(stops) };
+  const cycle = brain(c, "gasCountdown", false, { ...p, alarm: first === t ? cam : null });
+  return [draw(c, null, t.x1, t.y1, { yOff: 0, layer: 22, cycle })];
+});
+
 // the last object of a type that this one's camera builds
 const lastBeside = (c, name) => {
   const cell = (o) => filedCell(o, c.path, c.geo, c.game);

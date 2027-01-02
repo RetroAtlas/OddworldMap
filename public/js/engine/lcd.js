@@ -233,16 +233,10 @@ BRAINS.tally = (st, now, rnd) => {
   };
 };
 
-// Oddysee's death clock counts two minutes down from the first update that finds its switch on, under
-// an alarm, stands three seconds at none and starts over, Abe and his path with him having ended
-const COUNT = 120; // in seconds, of thirty updates
-const ALARMED = 3600;
-const ENDS = 3690;
+// a time of so many seconds written from a clock's corner, each glyph's colour rolled
 const two = (n) => String(n).padStart(2, "0");
-BRAINS.deathClock = (st, now, rnd) => {
-  const { x1, y1, font, runs, alarm } = st.p;
-  const since = runs ? (st.tick - 1) % ENDS : 0;
-  const left = Math.max(COUNT - Math.trunc(since / 30), 0);
+function writeTime(st, rnd, left) {
+  const { x1, y1, font } = st.p;
   const run = [];
   let x = x1;
   for (const g of glyphRun(font, `${two(Math.trunc(left / 60))}:${two(left % 60)}`)) {
@@ -251,5 +245,29 @@ BRAINS.deathClock = (st, now, rnd) => {
   }
   const box = [x1, y1, x, y1 + fontTall(font)];
   st.text = { kind: "text", x: x1, y: y1, clip: null, box, palette: STATS_PALETTE, run };
+}
+
+// Oddysee's death clock counts two minutes down from the first update that finds its switch on, under
+// an alarm, stands three seconds at none and starts over, Abe and his path with him having ended
+const SECOND = 30;
+const LINGER = 3 * SECOND;
+const COUNT = 120;
+const ALARMED = COUNT * SECOND;
+BRAINS.deathClock = (st, now, rnd) => {
+  const { runs, alarm } = st.p;
+  const since = runs ? (st.tick - 1) % (ALARMED + LINGER) : 0;
+  writeTime(st, rnd, Math.max(COUNT - Math.trunc(since / SECOND), 0));
   st.tint = alarm && since > 0 && since <= ALARMED ? reddened(since - 1, 1, alarm) : null;
+};
+
+// Exoddus's gas countdown counts its record's own time down the same way, in whole seconds of what
+// is left, the time it has run for read as a word that turns over
+const TURNS = 0x10000;
+const signed = (n) => (n << 16) >> 16;
+BRAINS.gasCountdown = (st, now, rnd) => {
+  const { time, runs, alarm } = st.p;
+  const ends = time + LINGER < TURNS / 2 ? time + LINGER : TURNS;
+  const since = (st.tick - 1) % ends;
+  writeTime(st, rnd, Math.max(Math.trunc((time - (runs ? signed(since) : 0)) / SECOND), 0));
+  st.tint = alarm && since <= signed(time) ? reddened(since - 1, 3, alarm) : null;
 };

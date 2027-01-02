@@ -3,6 +3,12 @@
   {
    "date": "2027-01-02",
    "tag": "new",
+   "title": "Gas countdowns show their time",
+   "detail": "With \"Objects as themselves\" on, Exoddus's gas countdowns were nowhere to be seen. Each now shows the time it will count down from in the game's own flickering digits, from two seconds in FeeCo Depot to four minutes on the way out of the Brewery."
+  },
+  {
+   "date": "2027-01-02",
+   "tag": "new",
    "tiny": true,
    "title": "Bees about their nests",
    "detail": "With \"Objects as themselves\" on, Oddysee's four bee nests showed as bare markers. A few bees now drift about each, as in the game before anything stirs them up."

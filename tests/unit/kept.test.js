@@ -107,8 +107,8 @@ test("kept: the set is cached by path, the two toggles and the filters, and rese
   const navWas = nav.on,
     pensWas = PENS.on;
   const P = stand([tlv("Slig")]);
-  assert.ok(KEPT_UNSEEN.length >= 6);
-  const [s1, s2, s3, s4, s5, s6] = KEPT_UNSEEN.map((name) => tlv(name));
+  const six = Array.from({ length: 6 }, (_, k) => KEPT_UNSEEN[k % KEPT_UNSEEN.length]);
+  const [s1, s2, s3, s4, s5, s6] = six.map((name) => tlv(name));
   // a stone added to the path after its set was built: kept only once the set is rebuilt
   const arrives = (s) => (P.tlvs.push(s), kept(s));
   try {
