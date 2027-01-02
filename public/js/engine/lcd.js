@@ -1,5 +1,5 @@
-// The LCD screens, the Mudokon tally boards and the death clock: what the game
-// writes in the font off the disc. A port of the LCDScreen and LCDStatusBoard update and
+// The LCD screens, the Mudokon tally boards, the clocks and the meters: what the game
+// writes in the font off the disc, and a meter's dial. A port of the objects' update and
 // render as the PS1 overlays run them rather than as the decomp has them, its
 // numbers being the PC build's: a screen's pen steps a fixed count of pixels a
 // tick, a character is spent once the step has carried it off and the
@@ -233,13 +233,16 @@ BRAINS.tally = (st, now, rnd) => {
   };
 };
 
-// a time of so many seconds written from a clock's corner, each glyph's colour rolled
-const two = (n) => String(n).padStart(2, "0");
-function writeTime(st, rnd, left) {
+// a time of so many seconds written from a clock's corner, its minutes in so many digits at least and
+// each glyph's colour rolled
+function writeTime(st, rnd, left, digits = 2) {
   const { x1, y1, font } = st.p;
+  const two = [Math.trunc(left / 60), left % 60].map((n, k) =>
+    String(n).padStart(k ? 2 : digits, "0"),
+  );
   const run = [];
   let x = x1;
-  for (const g of glyphRun(font, `${two(Math.trunc(left / 60))}:${two(left % 60)}`)) {
+  for (const g of glyphRun(font, two.join(":"))) {
     run.push({ g, x, dy: 0, rgb: flicker(st, rnd) });
     x += advance(font, g);
   }
@@ -270,4 +273,28 @@ BRAINS.gasCountdown = (st, now, rnd) => {
   const since = (st.tick - 1) % ends;
   writeTime(st, rnd, Math.max(Math.trunc((time - (runs ? signed(since) : 0)) / SECOND), 0));
   st.tint = alarm && since <= signed(time) ? reddened(since - 1, 3, alarm) : null;
+};
+
+// a meter's dial stands as its record has it built
+BRAINS.meter = (st) => {
+  st.faces = st.p;
+};
+
+// the mine's alarm as Exoddus's meters write it: each of a screen in turn sets one off, with its own
+// seconds, or hides the time they all share, of which every one set off takes a tick an update
+STARTS.mineAlarm = (st) => {
+  st.left = 0;
+  st.alarms = 0;
+  st.shown = false;
+};
+BRAINS.mineAlarm = (st, now, rnd) => {
+  for (const seconds of st.p.meters) {
+    if (seconds !== null && !st.shown) {
+      st.left = (seconds * SECOND) >>> 0;
+      st.alarms++;
+    }
+    st.shown = seconds !== null;
+  }
+  st.left = Math.max(st.left - st.alarms, 0);
+  writeTime(st, rnd, Math.trunc(st.left / SECOND), 1);
 };

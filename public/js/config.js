@@ -101,10 +101,8 @@ export const barrierDir = t => {
 // hundreds of posts are clutter for anyone not reading patrol ranges
 export const PENS = { on: false };
 
-// types the game shows that the rules cannot draw yet, and the stones Abe
-// uses: kept on the map to point at while the markers are off
-export const KEPT_UNSEEN = ["ColourfulMeter", "HandStone", "MovieHandStone", "BellSongStone",
-                            "MovieStone"];
+// the stones Abe uses: kept on the map to point at while the markers are off
+export const KEPT_UNSEEN = ["HandStone", "MovieHandStone", "BellSongStone", "MovieStone"];
 
 // the one visibility rule for map markers: what is drawn is exactly what can
 // be pointed at

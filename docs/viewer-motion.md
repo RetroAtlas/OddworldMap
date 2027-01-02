@@ -116,6 +116,10 @@ each placed record, and for most of them records an edit can make, is run on tha
   - One an edit sets on the always-on id counts from its first update in whole seconds of what is left (0x800a410c), with every other on its screen, under an alarm the first of them sets off for as long, its red a quarter of Oddysee's.
     One whose stopping switch reads on holds them all at the whole of theirs.
   - It starts over three seconds past none, as the death clock does, and lets in no gas.
+- An Exoddus meter stands full where its record starts it so and its switch reads off, as six of the thirteen do, its dial nineteen polygons side by side over its corner (B3.OVL 0x800a9284 and 0x800a9730), and is not drawn otherwise.
+  - One of fewer bars than none, which only an edit makes, runs the mine's alarm from its first update (M7.OVL 0x800ae870 and 0x800a3024), and where the last of a screen is one each of them writes the time left.
+    It stands at none once it is out, without the shaking the console's ends in, and is written whole past 99 minutes, a choice, where the console's letters overrun the memory it keeps for five.
+  - One of no bars stops the console as it is built, and the map draws it as any other, a choice.
 - Oddysee's sling Mudokon is out of sight until its fifteenth update, a flare burning at its feet from the twelfth, and shows itself as magenta is added over its screen for that one (L1.OVL 0x800c6d00).
   It then has a word for each digit of its two codes, one every forty updates as its idle comes round to its first frame (0x800c687c), or one alone where its record has it ask for them.
   - It stands on the foreground's floor at either scale, its constructor looking for one before it reads its scale (0x800c6120), and one that finds none or stands off its screen is gone from its first update.

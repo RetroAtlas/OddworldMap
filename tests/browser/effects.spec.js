@@ -3,6 +3,8 @@ import { ALL_CATS, seedView, settle, settleArtwork, trackErrors } from "./helper
 
 // a Fleech that hangs in Necrum, whose brain can be made to give off anything
 const HANGER = { game: "AE", level: "NE", path: 1, x1: 425, y1: 619 };
+// a meter of Bonewerkz's that starts full
+const METER = { game: "AE", level: "BW", path: 4, x1: 2432, y1: 311 };
 
 test("a ring lights its band and nothing inside it or out", async ({ page }) => {
   const errors = trackErrors(page);
@@ -110,5 +112,30 @@ test("a brain's polygons stand over what is behind them, a pixel a unit of the s
   }, HANGER);
   const shades = [0, 10, 20, 30, 200].map((red) => [red, 127, 0, 255]);
   expect(read.drawn).toEqual([read.bare[0], ...shades, read.bare[6]]);
+  expect(errors).toEqual([]);
+});
+
+test("a meter is pointed at where its dial stands, over its marker", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await seedView(page, { show: { objects: true }, cats: ALL_CATS });
+  await page.goto(`/#AE/BW/4/${METER.x1}/${METER.y1}/2.00`);
+  await settle(page, METER);
+  await settleArtwork(page);
+  const boxes = await page.evaluate(async (w) => {
+    const u = (m) => new URL("js/" + m, location.href).href;
+    const st = await import(u("data/state.js"));
+    const render = await import(u("painter/render.js"));
+    const spritepaint = await import(u("painter/spritepaint.js"));
+    const t = st.state.path.tlvs.find((o) => o.x1 === w.x1 && o.y1 === w.y1);
+    render.draw();
+    return spritepaint
+      .hitBoxes(t, st.LAYOUT)
+      .map(({ x, y, w, h, drawn }) => [x - st.dX(t.x1), y - st.dY(t.y1), w, h, drawn]);
+  }, METER);
+  expect(boxes).toEqual([
+    [0, 0, 24, 24, false],
+    [-4, -24, 42, 15, true],
+  ]);
   expect(errors).toEqual([]);
 });

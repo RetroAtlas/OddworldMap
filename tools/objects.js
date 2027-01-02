@@ -83,6 +83,12 @@ const MADE = {
         );
       });
     }),
+  faces: ({ faces }, { left, top }) =>
+    faces.map((corners) => {
+      const at = corners.flatMap(({ x, y }) => [x - left, y - top]);
+      const shades = corners.map((corner) => corner.rgb);
+      return made("face", at, shades, null);
+    }),
   z: lit,
   lines: lit,
 };

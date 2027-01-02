@@ -86,6 +86,7 @@ HELD = {
     },
     "AE": {
         "Alarm": MADE, "BackgroundAnimation": Held(but=("BR P8",)), "BoneBag": LOUD, "BoomMachine": STILL,
+        "ColourfulMeter": Held(dice=ROLLED, beside=("ColourfulMeter",), made=True),
         "CrawlingSligButton": STILL, "Door": STANDS, "DoorBlocker": STILL, "FallingItem": STANDS._replace(but=("BW P4",)),
         "GasCountdown": Held(dice=ROLLED, less=("face",), made=True),
         "Glukkon": WALKS._replace(beside=("Glukkon", "TrapDoor"), tinted=True, but=("BR P16",)),

@@ -29,6 +29,12 @@ const TONGUE = [
   [37, 25, 25],
   [37, 25, 25],
 ];
+const LEAF = [
+  [0, 127, 0],
+  [0, 127, 0],
+  [12, 127, 0],
+  [12, 127, 0],
+];
 // each read off a run of the disc's own code, by its game, level, path, place and tick
 const DRAWN = [
   ["AO", "E1", 1, 21, 1, ["sprite", "Security_Orb", 0, 27, [105, 105, 105], 0, [46, 26, 75, 53]]],
@@ -45,8 +51,16 @@ const DRAWN = [
     1,
     ["face", null, null, 34, TONGUE, null, [209, 141, 209, 143, 209, 130, 209, 132]],
   ],
+  [
+    "AE",
+    "BW",
+    4,
+    43,
+    1,
+    ["face", null, null, 23, LEAF, null, [178, 36, 180, 42, 180, 34, 182, 42]],
+  ],
 ];
-test("the map's side of the comparison: a frame, a rope's tiles, a clock's glyphs, a screen's tint, a sleeper's Z and a tongue's strip are told as the disc's code hands them the GPU", () => {
+test("the map's side of the comparison: a frame, a rope's tiles, a clock's glyphs, a screen's tint, a sleeper's Z, a tongue's strip and a meter's dial are told as the disc's code hands them the GPU", () => {
   for (const [g, short, id, place, tick, want] of DRAWN) {
     const drawn = at(g, short, id, place, tick).map(told);
     const found = drawn.some((p) => JSON.stringify(p) === JSON.stringify(want));

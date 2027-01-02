@@ -205,7 +205,7 @@ The toggles with a keyboard key wear it at the row's edge, and it lights while t
     - and the LCD screens scroll their messages in the game's own font, read off the disc, at the PlayStation's pace:
       a board's own message in green, the hint it draws from its range in red, each glyph flickering as the game's do, and a message scrolling in from the right a couple of seconds after its screen is reached;
     - the Mudokon tally boards count in the same font as a fresh game does, Oddysee's 99 left and none lost or saved (71 and 28 on the Stockyards entrance's, where the game writes off the unsaved), Exoddus's the Mudokons in its level and in its own area and none saved or lost, the hidden boards staying hidden;
-    - and the clocks on Oddysee's way to the Board Room count their two minutes down, each screen of theirs reddening in slow pulses as the alarm sounds, and start over where the game would end Abe, while Exoddus's gas countdowns stand at the whole of their time, as they do until something starts them.
+    - and the clocks on Oddysee's way to the Board Room count their two minutes down, each screen of theirs reddening in slow pulses as the alarm sounds, and start over where the game would end Abe, while Exoddus's gas countdowns stand at the whole of their time, as they do until something starts them, and those of its meters that start full show their dials from green to red.
   - Only what the game decides without a player moves, but for the hint flies' words, where the pointer stands in for Abe's chant;
     the creatures that walk their beats stand in place, looping their standing animation, until Patrols is on as well, which the toggle's note says.
   - With the setting off, or with motion reduced (the **Reduce motion** setting, which stands as the system has it until you set it), every sprite stands on its first frame, which is also what an export draws.
@@ -225,7 +225,7 @@ The toggles with a keyboard key wear it at the row's edge, and it lights while t
   - Several kinds stay on the map unseen, as in the game, answering hover and click with nothing drawn:
     an object of a drawn type whose own state draws nothing, an open door, an electric wall that is off or an Exoddus well (the well itself being part of its screen's art, and the leaves it sheds no part of it), which the toggle on gives its marker back, so the reference view is whole;
     the far end of every connection arrow while Connection arrows is on, and both ends of every wire while Switch wiring is on, so no arrow or wire leaves from or lands on nothing;
-    and the type the game shows that the map cannot draw yet, the meters, with the stones Abe uses:
+    and the stones Abe uses:
     hand stones, which show their hint screen, bell song stones and movie stones
 - **Patrols** (on by default;
   press **`b`** to hold them in place;

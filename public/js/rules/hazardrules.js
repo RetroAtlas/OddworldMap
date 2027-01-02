@@ -322,6 +322,45 @@ rule("AE", "GasCountdown", (c) => {
   return [draw(c, null, t.x1, t.y1, { yOff: 0, layer: 22, cycle })];
 });
 
+// where the sides of a meter's dial reach its rim, and the polygons between them, each from a side to
+// the next, green turning yellow over the first half of them and red over the rest
+const RIM = {
+  across: [0, 2, 4, 6, 8, 10, 13, 15, 17, 20, 22, 25, 27, 29, 32, 34, 36, 38, 40, 42],
+  down: [9, 7, 5, 4, 3, 2, 1, 1, 0, 0, 0, 0, 1, 1, 2, 3, 4, 5, 7, 9],
+};
+const dialAt = (x, y) =>
+  Array.from({ length: 19 }, (_, k) =>
+    [k, k + 1].flatMap((side) => {
+      const rgb = k < 10 ? [12 * side, 127, 0] : [127, 12 * (20 - side), 0];
+      return [
+        { x: x + RIM.across[side], y: y + RIM.down[side], rgb },
+        { x: x + 2 * side + 2, y: y + 15, rgb },
+      ];
+    }),
+  );
+
+// Exoddus's meter stands full over its corner where its record starts it so and its switch reads off.
+// One of fewer bars than none has the mine's alarm run at once, and where the last of a screen is one
+// each of them writes the time left
+rule("AE", "ColourfulMeter", (c) => {
+  const { t, f, font } = c;
+  const { x1, y1 } = t;
+  const given = (layer, name, p) =>
+    draw(c, null, x1, y1, { yOff: 0, layer, cycle: brain(c, name, false, p) });
+  const out = [];
+  if (f.start_filled && !switchRead(f.switch_id))
+    out.push(given(23, "meter", { x: x1, y: y1, faces: dialAt(x1 - 4, y1 - 24) }));
+  const { cam } = builtBy(c);
+  const meters = filedBy(c)(cam.x, cam.y)
+    .filter((o) => o.name === "ColourfulMeter")
+    .map(({ fields: has = {} }) =>
+      has.number_of_meter_bars < 0 && !has.start_filled ? has.mines_alarm_countdown : null,
+    );
+  if (font && meters.at(-1) !== null)
+    out.push(given(22, "mineAlarm", { x1: x1 + 1, y1: y1 - 5, font, meters }));
+  return out;
+});
+
 // the last object of a type that this one's camera builds
 const lastBeside = (c, name) => {
   const cell = (o) => filedCell(o, c.path, c.geo, c.game);

@@ -3,6 +3,12 @@
   {
    "date": "2027-01-02",
    "tag": "new",
+   "title": "Gauges stand full",
+   "detail": "With \"Objects as themselves\" on, Exoddus's wall gauges were nowhere to be seen. The six in Bonewerkz, which start full, now show their dials from green through yellow to red, as they stand until a switch drains them."
+  },
+  {
+   "date": "2027-01-02",
+   "tag": "new",
    "title": "Gas countdowns show their time",
    "detail": "With \"Objects as themselves\" on, Exoddus's gas countdowns were nowhere to be seen. Each now shows the time it will count down from in the game's own flickering digits, from two seconds in FeeCo Depot to four minutes on the way out of the Brewery."
   },

@@ -44,6 +44,7 @@ const BRAIN_SHEETS = {
   tally: (set) => set.font?.sheet,
   deathClock: (set) => set.font?.sheet,
   gasCountdown: (set) => set.font?.sheet,
+  mineAlarm: (set) => set.font?.sheet,
   hintfly: (set) => set.anims.HintFly?.frames[0][0],
   well: (set) => set.anims.Well_Leaf?.frames[0][0],
   bees: (set) => set.anims.Bee_Swarm?.frames[0][0],
