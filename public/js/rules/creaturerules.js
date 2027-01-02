@@ -480,6 +480,9 @@ const MAKERS = {
       drip: target ? [target.x1, target.y1] : null,
     };
   },
+  Bees: (c, { x1: x, y1: y, fields: f }) => {
+    return { hangs: true, x, y, scale: 1, bees: f.amount_of_bees, speed: 0, drip: null };
+  },
   BeeSwarmHole: (c, t, beside) => {
     const { x1, y1, x2, y2, fields: f } = t;
     const ray = [x1, y1, x2, y2].map((v) => v * FP);
@@ -526,6 +529,7 @@ rule("AO", "HoneySack", (c) => {
   const held = builtBy(c);
   return [draw(c, "HoneySack_Hanging", t.x1, t.y1, { layer: 33, cycle: bees(c), held })];
 });
-rule("AO", "BeeSwarmHole", (c) => [
-  draw(c, null, c.t.x1, c.t.y1, { cycle: { ...bees(c), free: true } }), // a bee is no part of its hole
-]);
+// a bee is no part of its hole or its nest
+const beesAlone = (c) => [draw(c, null, c.t.x1, c.t.y1, { cycle: { ...bees(c), free: true } })];
+rule("AO", "BeeSwarmHole", beesAlone);
+rule("AO", "Bees", beesAlone);

@@ -27,7 +27,7 @@ const ITEMS = JSON.parse(
 
 // the sprite-drawing types the rules cover, pinned so a rule going missing
 // shows up as a count rather than as blank screens
-const SPRITE_TYPES = { AO: 50, AE: 51 };
+const SPRITE_TYPES = { AO: 51, AE: 51 };
 
 // a brain's cycle has no period, since it rolls dice; two hundred seconds of
 // it is long past the longest timer and holds every break and turn

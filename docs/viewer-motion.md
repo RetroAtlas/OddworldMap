@@ -121,13 +121,14 @@ Where a sprite stands and how it is painted is [viewer-geometry.md](viewer-geome
   - It stands on the foreground's floor at either scale, its constructor looking for one before it reads its scale (0x800c6120), and one that finds none or stands off its screen is gone from its first update.
   - Its turn to Abe as it appears is left out.
   - The four were run on the disc as placed and with eleven other codes, at both scales and at each edge of a screen, and the map shows the same frame on every update, the flare's first two missing where it burns at a screen's very top.
-- Oddysee's bees fly by one brain for all the honey sacks and holes of a screen (`bees.js`), since the console keeps four swarms alive at once, of fifteen bees at most, where the PC build keeps two of twenty-five (F1.OVL 0x800c988c).
+- Oddysee's bees fly by one brain for all the honey sacks, nests and holes of a screen (`bees.js`), since the console keeps four swarms alive at once, of fifteen bees at most, where the PC build keeps two of twenty-five (F1.OVL 0x800c988c).
   - A sack keeps five about its point and lets a drip fall at the first target its camera lists, on its ninety-first update and every ninety-one after (F1.OVL 0x800b0030 and 0x800b0384);
+    a nest keeps as many about its corner as its record says (`amount_of_bees`, F1.OVL 0x800cb320);
     the hole in the Paramonian Temple sends a swarm up the track its rect crosses on its interval, unless a ball lies over its corner (F3.OVL 0x800c61b4).
   - A bee turns for the swarm's point by a quarter of the way every sixth update and rolls how far it goes each way (F1.OVL 0x800c9ce0), and the first drawn is the swarm's own picture with the rest its copies, in its colour (F1.OVL 0x800cae04).
     The point is led along its track by the console's own walk in 16.16 (`linewalk.js`, EXE 0x80066b18), since a fraction dropped there has a bee elsewhere within a hundred updates.
   - Both were run on the disc as placed and made up, each field of the hole's record at its ends, off each edge of their screen, at both scales, beside one another and under a ball, and the map has every bee and every drip where each run has it, on the same rolls.
-  - A hole set to send its bees after Abe sends none, and a swarm that comes on a creature the console would have it chase goes on its way, which none placed meets.
+  - A hole set to send its bees after Abe sends none, nor does a nest whose switch reads on (F1.OVL 0x800cb478), and a swarm that comes on a creature the console would have it chase goes on its way, which none placed meets.
     A sack is drawn wherever an edit puts it, a choice, where the console has its art on the two screens whose camera files carry it.
 - A falling item waits at its rect's top in both games, whichever cell that lies in, and is drawn by that test too, in the frames that reach the screen of the camera that builds it (the brain's `seen`, which `resolveRecord` asks of the frame it is about to show;
   [ps1-fallingitem.md](ps1-fallingitem.md) has how both are held to the discs' own code):
@@ -171,7 +172,7 @@ Where a sprite stands and how it is painted is [viewer-geometry.md](viewer-geome
   The sit-chanting Mudokon lets its first chant orb go as it is built, its constructor ending on a call of its update (L1.OVL 0x800ae754, read on the disc).
   A Fleech's tongue is read on the disc, the render at SV.OVL 0x800ab5b0 and each frame's point off `FLEECH.BAN`, but for when a frame's point is taken, which is the decomp's.
   A Z, its burst and a strike's sparks are lines of whole pixels ([js/painter/lines.js](../public/js/painter/lines.js)), their corners the discs' render routines' and their steps an emulator's, held to frames of both running games.
-  What stays out, each gated on a switch or a player: gas, water and a nest's bees, and the leaves of a well whose switch a fresh game holds off.
+  What stays out, each gated on a switch or a player: gas and water, the bees a nest sends after Abe, and the leaves of a well whose switch a fresh game holds off.
 - An ability ring's pulse is a band between two edges, spreading four units an update, its colour three quarters of the last's at each, and gone past fifty units or off its screen (SV.OVL 0x800c849c, the Exoddus overlay's own).
   Its corners are the console's, sixteen of them, thirty-two past fifty units wide and sixty-four past a hundred and fifty, held to 111 rings its render laid on the disc at both scales, and the painter fills the band whole where the console lays a polygon a side.
 - A brain may hold a `tint` as well, a colour added over the whole of the screen it names, as both games lay a plain tile over the picture (EXE 0x80057228 in Exoddus, read on the disc).

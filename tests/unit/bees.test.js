@@ -4,6 +4,7 @@ import { resolveEffects } from "../../public/js/engine/givenoff.js";
 import { brainAt, resolveRecord } from "../../public/js/engine/motion.js";
 import { filedCell } from "../../public/js/model/model.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
+import { pictures } from "../../tools/objects.js";
 import { data, sheets } from "./spriterecords.js";
 
 const G = data.AO;
@@ -83,6 +84,38 @@ test("bees: the five about a honey sack and the fifteen out of a hole fly as the
       assert.deepEqual(got, want, `${short} P${id} at ${tick}`);
     }
   }
+});
+
+test("bees: a nest has as many about its corner from the first tick as its record says, and its switch sends none after Abe", () => {
+  // [level, path, place, what every roll comes to, the tick, where each bee is drawn on its
+  // screen], as the disc's own code has them
+  for (const [short, id, place, dice, ticks, ...want] of [
+    ["F1", 5, 50, 128, 1, "170,78"],
+    ["F1", 5, 50, 128, 40, "174,86", "176,83", "177,71", "178,75", "178,79"],
+    ["D1", 4, 26, 77, 60, "190,162"],
+    ["L1", 2, 48, 3, 90, "101,23", "74,33", "80,29", "86,25", "93,23"],
+  ]) {
+    const path = G.levels.find((l) => l.short === short).paths.find((p) => p.id === id);
+    const cell = filedCell(path.tlvs[place], path, G.geometry, "AO");
+    const nest = { short, path: id, place, cell, object: {}, beside: [place], dice, ticks };
+    const corners = pictures(G, set, nest)
+      .at(-1)
+      .map((p) => `${p.at.slice(0, 2)}`);
+    assert.deepEqual(corners.sort(), want, `${short} P${id} at ${ticks}`);
+  }
+  const nest = { name: "Bees", x1: LEFT + 200, y1: TOP + 60, x2: LEFT + 224, y2: TOP + 84 };
+  const made = (fields) =>
+    screen([{ ...nest, fields: { switch_id: 0, swarm_size: 20, ...fields } }])[0];
+  for (const [amount, want] of [
+    [0, 0],
+    [3, 3],
+    [40, 15],
+    [-1, 0],
+  ])
+    assert.equal(beesOf(made({ amount_of_bees: amount }), 60).length, want, `${amount}`);
+  const r = made({ amount_of_bees: 5, switch_id: 1 });
+  assert.equal(swarmsAt(r, 60).length, 1);
+  assert.deepEqual([r.anim, r.cycle.free], [null, true]);
 });
 
 test("bees: one dead level with its point and to its right turns down for it, as on the disc", () => {

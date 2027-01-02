@@ -1,5 +1,5 @@
 // Oddysee's bees as the PlayStation overlays fly them: a swarm steers about a point, which stands
-// at a honey sack's own or runs up the track a hole sends its swarms along.
+// at a honey sack's own or a nest's, or runs up the track a hole sends its swarms along.
 // No DOM, so it stays importable in bare Node.
 
 import { rectsMeet } from "./collide.js";
@@ -103,8 +103,8 @@ export function swarmParts({ bees, scale, win }) {
 }
 
 // a screen's makers run one brain between them, each record drawing what its own gives off. A sack
-// has its swarm from the first and lets a drip fall on its timer; a hole lets a swarm go on its
-// interval, and once more as its rect is found off its screen
+// and a nest have their swarm from the first, and a sack lets a drip fall on its timer; a hole lets a
+// swarm go on its interval, and once more as its rect is found off its screen
 STARTS.bees = (st) => {
   st.swarms = [];
   st.due = st.p.makers.map((m) => (m.hangs ? SPAWN_FRAME + DRIP : 0));

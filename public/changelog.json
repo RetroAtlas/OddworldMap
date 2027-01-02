@@ -2,6 +2,13 @@
  "entries": [
   {
    "date": "2027-01-02",
+   "tag": "new",
+   "tiny": true,
+   "title": "Bees about their nests",
+   "detail": "With \"Objects as themselves\" on, Oddysee's four bee nests showed as bare markers. A few bees now drift about each, as in the game before anything stirs them up."
+  },
+  {
+   "date": "2027-01-02",
    "tag": "fixed",
    "tiny": true,
    "title": "A Mudokon with no floor shows as a marker",

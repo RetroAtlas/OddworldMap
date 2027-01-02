@@ -67,6 +67,7 @@ WALKS, FACES = Held(dice=ROLLED, abe=LEFT, stands=RIDES), Held(dice=ROLLED, abe=
 HELD = {
     "AO": {
         "BackgroundAnimation": STILL, "BeeSwarmHole": Held(dice=ROLLED, made=True, but=("movement_type=1",)),
+        "Bees": Held(dice=ROLLED, made=True, but=("switch_id=1",)),
         "BellHammer": STILL, "BoomMachine": STILL, "ChimeLock": STILL, "DeathClock": MADE, "Door": STANDS,
         "FallingItem": STANDS, "FlintLockFire": STILL, "FootSwitch": STILL,
         "Glukkon": LOUD._replace(beside=("Glukkon",)), "Honey": STILL,
