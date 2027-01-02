@@ -21,11 +21,11 @@ function standing(g, by, before) {
         const drawn = (tlvs) =>
           spriteDraws(data[g], lvl, { ...placed, lines: [], tlvs }, t, sheets[g])[0]?.y;
         const bare = drawn([t]);
-        if (bare === undefined) continue;
         const [x1, y1] = [t.x1 - 1, t.y1 + 10];
         const fields = { ...FLOORS[by], scale: t.fields?.scale ?? 0 };
         const floor = { name: by, x1, y1, x2: t.x2 + 60, y2: y1 + 20, fields };
         const y = drawn(before ? [floor, t] : [t, floor]);
+        if (y === undefined) continue;
         over[t.name] = y === bare ? null : y1 + DOWN[g] - y;
       }
   return Object.fromEntries(Object.entries(over).filter(([, y]) => y !== null));
@@ -35,12 +35,14 @@ const each = (names, y = 0) => Object.fromEntries(names.map((name) => [name, y])
 const STANDS = {
   AO: {
     ...each(["AbeStart", "LiftMudokon", "Mudokon", "Paramite", "RingMudokon"]),
-    ...each(["RollingBall", "Scrab", "Slig", "Slog"]),
+    ...each(["RollingBall", "Scrab", "Slig", "SlingMudokon", "Slog"]),
+    BirdPortal: 25, // its flock's first place
     Door: 12,
   },
   AE: {
     ...each(["AbeStart", "CrawlingSlig", "Glukkon", "Greeter", "Lever", "Mine", "MineCar"]),
     ...each(["Mudokon", "Paramite", "Scrab", "SlamDoor", "Slig", "Slurg", "WorkWheel"]),
+    BirdPortal: 25,
     Door: 12,
     Fleech: -65, // hangs by its record's height
     Slog: -1,

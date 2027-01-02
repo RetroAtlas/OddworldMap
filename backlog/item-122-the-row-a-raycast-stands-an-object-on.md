@@ -23,7 +23,7 @@ A row is little to see and much to count: it is most of what rests on a floor in
   The moving bombs of both games and Oddysee's sling Mudokons move a column too.
 - Run on the discs, 244 objects on fifteen paths, of nine kinds in Exoddus and eight in Oddysee, each built by its path's own factory:
   the console stands 243 on the row the ported raycast gives, and 34 on the map's.
-  The last, Rupture Farms' Mudokon at 7646,296, stood at no height in the run, and why is unread.
+  The last, Rupture Farms' Mudokon at 7646,296, stood at no height in the run, which built it with none of its screen: it stands on a trap door its camera builds before it.
 - What is held to its screen by the test of a frame is refused a frame a row sooner by it, which is the one place the two disagree for the lift Mudokon.
 
 ## Sketch

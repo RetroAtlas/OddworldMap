@@ -35,11 +35,12 @@ const aoMudTint = (c) => AO_YARDS_TINT(c, [25, 25, 25], [87, 103, 67]);
 function mudokonAO(c, anim, snap, flip, xNudge = 0, cycle = null, held = null) {
   const { t } = c;
   const hit = raycastDiag(c.lines, t.x1, t.y1, t.x2, t.y2, planeTypes(c.half, FLOOR_WALLS));
+  if (!hit) return [];
   let x = mid(t);
   if (snap) x = snapAt(c, x);
   x += xNudge;
   return [
-    draw(c, anim, x, hit ? hit.y : t.y2, {
+    draw(c, anim, x, hit.y, {
       layer: c.half ? 13 : 32,
       flip,
       rgb: aoMudTint(c),

@@ -1,6 +1,13 @@
 {
  "entries": [
   {
+   "date": "2027-01-02",
+   "tag": "fixed",
+   "tiny": true,
+   "title": "A Mudokon with no floor shows as a marker",
+   "detail": "With \"Objects as themselves\" on, an Oddysee Mudokon that an edit moved off every floor, or set to a plane with none under it, was still drawn standing. It now shows as a marker alone, since the game leaves one like that out of sight at the top of its path."
+  },
+  {
    "date": "2027-01-01",
    "tag": "new",
    "tiny": true,

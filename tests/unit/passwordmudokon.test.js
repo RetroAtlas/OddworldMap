@@ -3,20 +3,34 @@ import assert from "node:assert/strict";
 import { resolveEffects } from "../../public/js/engine/givenoff.js";
 import { resolveRecord } from "../../public/js/engine/motion.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
-import { swapped } from "./madeup.js";
+import { swapped, turned } from "./madeup.js";
 import { allRecords, data, sheets } from "./spriterecords.js";
 
 const set = sheets.AO;
-// a placed Mudokon with fields of its own, its corner so far across its screen where given
-function mudokon(short, id, place, fields = {}, wx = null) {
+// a placed Mudokon with fields of its own, its corner so far across its screen where given, on its
+// path's lines, or on those of the plane its scale is of where the path is turned to that
+function mudokon(short, id, place, fields = {}, wx = null, turn = true) {
   const lvl = data.AO.levels.find((l) => l.short === short);
-  const path = lvl.paths.find((p) => p.id === id);
+  const was = lvl.paths.find((p) => p.id === id);
+  const other = (fields.scale ?? was.tlvs[place].fields.scale) !== was.tlvs[place].fields.scale;
+  const path = turn && other ? turned(was) : was;
   const t = path.tlvs[place];
   const { worldW, winX } = data.AO.geometry;
   const across = wx === null ? 0 : Math.floor(t.x1 / worldW) * worldW + winX + wx - t.x1;
   const made = { ...t, x1: t.x1 + across, x2: t.x2 + across, fields: { ...t.fields, ...fields } };
   return spriteDraws(data.AO, lvl, swapped(path, t, made), made, set)[0];
 }
+test("Oddysee's Mudokons: one whose ray meets no line of its plane is drawn nowhere, as the disc leaves it at the top of its path", () => {
+  for (const at of [
+    ["D1", 2, 16],
+    ["F1", 2, 62],
+    ["R1", 15, 71],
+  ]) {
+    assert.ok(mudokon(...at), at.join(" "));
+    assert.equal(mudokon(...at, { scale: 1 }, null, false), undefined, at.join(" "));
+  }
+});
+
 // what it shows over the ticks to one, each with the tick and the frame it comes to it in
 function shows(r, ticks) {
   const out = [];

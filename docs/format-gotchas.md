@@ -157,6 +157,9 @@ the camera grid and its 368×240 window, cams and FG1, sprite animations and the
     - The factories were run, each path's own over its every lift stop on both discs with no lift alive, and over four stops with one alive on their shaft;
       the rest was read by disassembling those routines, with no run of them.
     - `walled` in spritekit.js lays the floors in a walker's world, a lift's wherever the map draws one.
+    - An Oddysee Mudokon whose own ray meets no floor of its plane, neither its path's nor one of these, is not stood at all:
+      its constructor keeps a height only where the ray answers (R1.OVL 0x800b2d50), which leaves it at the top of the path, out of every screen, and run so on the disc it is never drawn and asks for no sound.
+      None is placed so, but an edit can put one anywhere.
   - **The decomp's wells start their leaves by the PC's screen, and its fixed-point product is not the PlayStation's.**
     Its `Well` starts a leaf at the rect's left plus half its width scaled by 40/23 (`PsxToPCX`, the PC screen's width in a world measure), lets leaves go only where `emit_leaves` is 1, and in Exoddus takes `leaf_x` and `leaf_y` as set only above zero;
     the PS1 overlays start a leaf at the mean of the rect's two x's, cut toward zero, let leaves go on any `emit_leaves` but zero, and take either field as set at any value but zero, Exoddus adding the path's Abe start to it.
