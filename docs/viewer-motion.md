@@ -30,10 +30,9 @@ Where a sprite stands and how it is painted is [viewer-geometry.md](viewer-geome
 - A swinging ball runs a cycle that moves it between layers (`swing`, which `layerAt` reads):
   its update sets it in front of the scenery or behind it, layers 36 and 22, 17 and 3 in the background, by the frame the last step left it in, and each frame stands a tick sooner than a loop's, its constructor having stepped it once (F2.OVL 0x800c533c and 0x800c5558).
   - One whose point lies off its screen is gone from its first update, and so is one on any level but the Paramonian Temple, the only one whose paths load its art.
-  - The six placed were run on the disc over 170 updates at either scale and each speed, and the map has each on the same frame and layer at every one.
 - Oddysee's light effects (the glows and the door and hub lights) pulse on one shared timer, whose level is the colour each is drawn in, all three channels alike, but for the flint glow, the one switchable light, which pulses in red alone until its switch is thrown and in green after.
   A glow is as wide and as high as its `size` about its record's corner, and a door's light or a hub's as large as its art from that corner, a door's six units on, the art's own offset read for none.
-  That is their update and their render (R1.OVL 0x800a65a0 and 0x800a68d4), run on the disc over a window of every length and over sizes to 511.
+  That is their update and their render (R1.OVL 0x800a65a0 and 0x800a68d4).
 
 ## The brains
 
@@ -58,6 +57,9 @@ Where a sprite stands and how it is painted is [viewer-geometry.md](viewer-geome
 
 ## What each kind does by its brain
 
+What is said here to follow a disc's code is held to it for every type `tools/object_verify.py` has a row for:
+each placed record, and for most of them records an edit can make, is run on that code beside what the map draws of it, a picture and an update at a time, and [ps1-objects.md](ps1-objects.md) has what of them is not held.
+
 - The drill is stepped as its disc's code steps it:
   in sixteen bits of a fraction, its speed's code of 250 read as 0x3333 of a unit, a stroke begun on the update that finds the frame count at its timer, where the PC build waits until past it, and its sparks set off from where its point last stood by the stroke its update leaves it in, by its speed and two more on its way out, where the PC build takes two off, by its speed on its way back and on the update that turns it back.
   - On the update that ends the stroke, whose rest is rolled ahead of them, the console's routine takes the offset from a register it sets only in a stroke, which its caller leaves holding the drill's own address (MI.OVL 0x800a6cc4 and 0x800a71f8, read on the disc), so the pair is thrown by the low half of an address the allocator decides, which, were every such half as likely, is a thousand units off or more for all but about three addresses in a hundred and off the drill's own screen for all but under one:
@@ -75,14 +77,12 @@ Where a sprite stands and how it is painted is [viewer-geometry.md](viewer-geome
   Exoddus's is built on its grid and stays, and Oddysee's, built where its record puts it, moves up to twelve units onto it as its first turn or hiss ends, within the cell of the camera that builds it, its place in its stack kept.
   The way it faces as it is built is the map's, both constructors turning it by where Abe stands.
 - Oddysee's background Glukkon rolls on its first update for a timer nothing reads, and goes back to its idle once its line's animation is done (`st.m.done`), the flag the console's animation step sets as it passes the last frame, a frame's hold after the last frame first shows, where the PC build tests for the last frame (R6.OVL 0x800aba8c and 0x800abccc, EXE 0x80064c40).
-- A rock sack and a bone bag sway by an animation whose hold their constructors clear, each frame standing the two to ten updates they roll as they find the last one's run out (F1.OVL 0x800b9848 and 0x800b9aa8, MI.OVL 0x800c1efc and FD.OVL 0x800a636c), on layer 27 at either scale, where a meat sack keeps its animation's hold and its scale's layer:
-  every one placed was run on the discs at both scales over dice of one byte, and the map comes to each frame on the same updates.
+- A rock sack and a bone bag sway by an animation whose hold their constructors clear, each frame standing the two to ten updates they roll as they find the last one's run out (F1.OVL 0x800b9848 and 0x800b9aa8, MI.OVL 0x800c1efc and FD.OVL 0x800a636c), on layer 27 at either scale, where a meat sack keeps its animation's hold and its scale's layer.
 - A star over Oddysee's Stockyards or its Return burns low for two to eight updates and flares for four to eight, over and over, each as its rolls have it and as bright as another makes it (E1.OVL 0x800a5b80).
   - It is three pixels by four, half clear, laid from its record's corner with its art's own offset read for none, by a routine of its own (E1.OVL 0x800a5e00) that the PC build leaves empty, so that no star shows there.
   - The overlays of the Stockyards' first four paths and of its Return's build every light effect as a star, whatever its type (E1.OVL 0x800c6e70), so that eight their records call glows are among the 39.
     The Stockyards' sixth path and the farms have the door lights' factory, which makes of a star an object that draws nothing.
-  - All 39 were run on the disc, with their fields set otherwise, over two other dice and across the edges of a screen, and the map has each as bright and on the same pixels at every update.
-- Oddysee's ring Mudokon says hello once, sixty updates after it is built, and stands from then on (F1.OVL 0x800b7160, every one run on the disc), as nobody answers it.
+- Oddysee's ring Mudokon says hello once, sixty updates after it is built, and stands from then on (F1.OVL 0x800b7160), as nobody answers it.
   One an edit sets to act without its password pulls the lever before it from its first update, its lever staying as it is.
   The two placed to give their rings so, in Rupture Farms' return, chant from theirs on the console and ring Abe; the map stands them, a choice, there being nobody to give a ring to.
 - The Mudokon at the Beehive's lift walks in as far as its record has it once 120 updates are out, and says its hello sixty after it stands (F1.OVL 0x800b7320 and 0x800b3de8), on patrol, so that the Patrols toggle holds it in place.
@@ -91,26 +91,22 @@ Where a sprite stands and how it is painted is [viewer-geometry.md](viewer-geome
   - One that comes on a wall stands there for good and says nothing.
   - One whose floor ends stands at the edge until the rest of its way is counted down, a choice:
     the console plays the fall of ABEEDGE.BAN there, a file this Mudokon's constructor never asks for, over the walk's, and hangs it where it left the floor.
-  - It was run on the disc as placed and made up, on a slope, between walls and off an edge, and the map has it at the same point along its floor at every update.
-- An Exoddus alarm whose switch reads on as its screen loads reddens it in rounds of forty updates, in four steps up to a red of a hundred added at a quarter, held for seventeen, and four down, for as long as its record has it last (BW.OVL 0x800cd3fc and 0x800cd55c, run on the disc at six lengths).
+- An Exoddus alarm whose switch reads on as its screen loads reddens it in rounds of forty updates, in four steps up to a red of a hundred added at a quarter, held for seventeen, and four down, for as long as its record has it last (BW.OVL 0x800cd3fc and 0x800cd55c).
   - The second of a screen ends on its first update, the console keeping one alarm at a time.
   - The console's goes on reddening whichever screen Abe walks to next on its path, where the map leaves it on its own.
 - An Exoddus slap lock shakes for as long as it holds its ghost, first 26 to 33 updates after it is built and then 26 to 281 after each shake, and one that gives invisibility pulses a green ring from forty units over its foot on every sixty-fourth of the frame count, ghost or none (NE.OVL 0x800b09d4 and 0x800b0ca8).
   - Its ghost is gone where the tomb's switch of its second reads on.
-  - Both were run on the disc at both scales, over four other dice and off each edge of a screen, and the map has each shake, each frame and each ring on the same update.
   - Where a path's overlay builds no ring the console pulses none (EXE 0x8004a934): every path that holds a lock has one that does, and the map pulses it wherever an edit puts a lock, a choice.
 - An Exoddus tortured Mudokon runs its body's loop from a frame rolled as it is built, and each update that finds it on its seventh rolls:
   two times in three it goes back to its first, and else it goes on through its shock, an arc, the electric wall's own loop, behind it from there to its last (BG.OVL 0x800b72f0 and BI.OVL 0x800bb67c).
   - The arc is there as it is built too, until the body first comes to its last.
   - One whose kill switch reads on shakes by an animation of its own and goes on sparking, and one whose release reads on falls for five updates and is gone, its tears and its arc with the first of them.
-  - They were run on the disc from each of the body's 25 frames, over five other dice, with either switch on and off the edges of a screen, and the map has each of the three pictures in the same frame on the same update.
-    Its own render lays its tears and its arc with no test of a frame, so those are cut by their screen alone.
+  - Its own render lays its tears and its arc with no test of a frame, so those are cut by their screen alone.
   - The console lights the whole screen as each shock starts and one time in eleven on each update through it: four to seven times a second on the screens that hold them, up to fourteen in one.
     The map leaves the flashes out, a choice: web accessibility guidelines allow three a second (WCAG 2.3.1), past which a flash can set off a seizure.
 - An Exoddus web line runs a flare down itself, the chant orb at three tenths, two units an update or one in the background, from its top once the wait it rolls as it is built is out and again from there past its foot (PV.OVL 0x800d5f08 and 0x800d6a24).
   The console adds it ahead of the line and so over it, which is why it is a record of its own before the line's (0x800d6490).
   It stands upright there, where the PC build swaps its axes.
-  All twenty-five were run on the disc at both scales over 400 updates, and the map has each flare on the same unit and frame at every one.
 - Oddysee's death clock counts two minutes down from its first update where its switch reads on, in the tally boards' font and palette (R6.OVL 0x800a6004 and 0x800a631c), under an alarm of its own that reddens its screen in the same rounds as Exoddus's from the third, added whole (0x800a4ddc), unseen in the Stockyards.
   - It stands at none for three seconds and starts over, a choice: the console ends Abe then, 3,690 updates on, and his path begins again with him.
   - The gas it lets in at none is left out with all gas.
@@ -123,15 +119,13 @@ Where a sprite stands and how it is painted is [viewer-geometry.md](viewer-geome
 - Oddysee's sling Mudokon is out of sight until its fifteenth update, a flare burning at its feet from the twelfth, and shows itself as magenta is added over its screen for that one (L1.OVL 0x800c6d00).
   It then has a word for each digit of its two codes, one every forty updates as its idle comes round to its first frame (0x800c687c), or one alone where its record has it ask for them.
   - It stands on the foreground's floor at either scale, its constructor looking for one before it reads its scale (0x800c6120), and one that finds none or stands off its screen is gone from its first update.
-  - Its turn to Abe as it appears is left out.
-  - The four were run on the disc as placed and with eleven other codes, at both scales and at each edge of a screen, and the map shows the same frame on every update, the flare's first two missing where it burns at a screen's very top.
+  - Its turn to Abe as it appears is left out, and so are the flare's first two frames where it burns at a screen's very top.
 - Oddysee's bees fly by one brain for all the honey sacks, nests and holes of a screen (`bees.js`), since the console keeps four swarms alive at once, of fifteen bees at most, where the PC build keeps two of twenty-five (F1.OVL 0x800c988c).
   - A sack keeps five about its point and lets a drip fall at the first target its camera lists, on its ninety-first update and every ninety-one after (F1.OVL 0x800b0030 and 0x800b0384);
     a nest keeps as many about its corner as its record says (`amount_of_bees`, F1.OVL 0x800cb320);
     the hole in the Paramonian Temple sends a swarm up the track its rect crosses on its interval, unless a ball lies over its corner (F3.OVL 0x800c61b4).
   - A bee turns for the swarm's point by a quarter of the way every sixth update and rolls how far it goes each way (F1.OVL 0x800c9ce0), and the first drawn is the swarm's own picture with the rest its copies, in its colour (F1.OVL 0x800cae04).
     The point is led along its track by the console's own walk in 16.16 (`linewalk.js`, EXE 0x80066b18), since a fraction dropped there has a bee elsewhere within a hundred updates.
-  - Both were run on the disc as placed and made up, each field of the hole's record at its ends, off each edge of their screen, at both scales, beside one another and under a ball, and the map has every bee and every drip where each run has it, on the same rolls.
   - A hole set to send its bees after Abe sends none, nor does a nest whose switch reads on (F1.OVL 0x800cb478), and a swarm that comes on a creature the console would have it chase goes on its way, which none placed meets.
     A sack is drawn wherever an edit puts it, a choice, where the console has its art on the two screens whose camera files carry it.
 - A falling item waits at its rect's top in both games, whichever cell that lies in, and is drawn by that test too, in the frames that reach the screen of the camera that builds it (the brain's `seen`, which `resolveRecord` asks of the frame it is about to show;
