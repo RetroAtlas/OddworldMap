@@ -171,7 +171,7 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
     - the motion detectors' beam triangles,
     - the green of a UXB's flash after its green light,
     - the switch-gated gas and water,
-    - what the console draws with nobody playing of two kinds the map shows as markers, the rocks that trickle from a hoist leading off a screen and the train doors sliding shut ([125](../backlog/item-125-what-the-console-draws-where-the-map-shows-a-marker.md)),
+    - what the console draws with nobody playing of one kind the map shows as markers, the rocks that trickle from a hoist leading off a screen ([125](../backlog/item-125-what-the-console-draws-where-the-map-shows-a-marker.md)),
     - objects the game keeps unrendered at a fresh start (security doors, status lights, door flames, electric walls off, which is where a wall's switch reads its start state, the always-on id reading on and every other off, an id off the 256 the games keep among them, past 255 or under none, where each game's reader takes a byte of whatever memory lies beyond its table with no bound on the id and the map's off is its choice:
       both discs' updates, E2.OVL 0x800a7730 and B2.OVL 0x800a30a8, with the switch's reading at EXE 0x80044864 in Exoddus;
       Glukkons and portals waiting on a switch),

@@ -97,7 +97,7 @@ HELD = {
         "SecurityClaw": STILL, "SecurityOrb": STILL,
         "SlamDoor": STANDS, "SlapLock": MADE, "SligGetPants": STILL, "SligGetWings": STILL,
         "Slurg": WALKS._replace(beside=("Slurg", "TrapDoor")),
-        "TorturedMudokon": Held(dice=ROLLED, less=("tile",), made=True), "TrapDoor": STILL, "UXB": STANDS,
+        "TorturedMudokon": Held(dice=ROLLED, less=("tile",), made=True), "TrainDoor": MADE, "TrapDoor": STILL, "UXB": STANDS,
         "WorkWheel": STANDS, "ZzzSpawner": LOUD._replace(stands=RIDES),
     },
 }

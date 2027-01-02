@@ -19,6 +19,7 @@ import {
   builtShut,
   draw,
   firstFiled,
+  lastBeside,
   liftBuilt,
   bound,
   rules,
@@ -287,6 +288,13 @@ rule("AO", "PullRingRope", (c) => {
     rope(c, aoRope(c), farms ? x - 2 : x, bottom - 16, y - len, bottom, s),
     draw(c, farms ? "Pullring_Farms_Idle" : "Pullring_Desert_Idle", x, y),
   ];
+});
+
+// a train door slides shut as its screen opens; the game keeps one place for them all, the last built's
+rule("AE", "TrainDoor", (c) => {
+  const at = lastBeside(c, "TrainDoor");
+  const looks = { flip: !!(c.f.direction & 1), held: builtBy(c) };
+  return [draw(c, "Door_Train_Closing", at.x1 + 12, at.y1 + 24, looks)];
 });
 
 // a slap lock's ghost is gone where the tomb's switch of its second reads on

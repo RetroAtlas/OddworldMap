@@ -33,6 +33,8 @@ Where a sprite stands and how it is painted is [viewer-geometry.md](viewer-geome
 - Oddysee's light effects (the glows and the door and hub lights) pulse on one shared timer, whose level is the colour each is drawn in, all three channels alike, but for the flint glow, the one switchable light, which pulses in red alone until its switch is thrown and in green after.
   A glow is as wide and as high as its `size` about its record's corner, and a door's light or a hub's as large as its art from that corner, a door's six units on, the art's own offset read for none.
   That is their update and their render (R1.OVL 0x800a65a0 and 0x800a68d4).
+- An animation that does not loop plays once and stays on its last frame with no cycle at all, which is how Exoddus's train door slides shut from its first update (BA.OVL 0x800cfc08 and 0x800cfdc4).
+  The console waits only while Abe steps through a door, and keeps one place for all of a path's, so those of a screen stand where the last built does.
 
 ## The brains
 

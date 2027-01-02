@@ -1,6 +1,6 @@
 import { inCamera, raycastDiag, raycastDown } from "../engine/collide.js";
 import { onBackgroundPlane } from "../model/fields.js";
-import { filedAt, filedCell } from "../model/model.js";
+import { filedAt } from "../model/model.js";
 import {
   FLOOR,
   TRACK,
@@ -18,6 +18,7 @@ import {
   patrol,
   draw,
   firstFiled,
+  lastBeside,
   tint,
   rule,
   both,
@@ -360,12 +361,6 @@ rule("AE", "ColourfulMeter", (c) => {
     out.push(given(22, "mineAlarm", { x1: x1 + 1, y1: y1 - 5, font, meters }));
   return out;
 });
-
-// the last object of a type that this one's camera builds
-const lastBeside = (c, name) => {
-  const cell = (o) => filedCell(o, c.path, c.geo, c.game);
-  return c.path.tlvs.findLast((o) => o.name === name && cell(o) === cell(c.t));
-};
 
 // the sway of Oddysee's security claw about its corner, for what hangs so far from it
 const swaying = (c, claw, dx, dy) => {

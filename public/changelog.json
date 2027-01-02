@@ -3,6 +3,12 @@
   {
    "date": "2027-01-02",
    "tag": "new",
+   "title": "Train doors slide shut",
+   "detail": "With \"Objects as themselves\" on, the sliding doors of Exoddus's trains, in the Slig Barracks, Bonewerkz and the Brewery, were nowhere to be seen, filed among the objects the game never shows. Each now slides shut as its screen opens, as in the game, and goes with the other doors."
+  },
+  {
+   "date": "2027-01-02",
+   "tag": "new",
    "title": "Gauges stand full",
    "detail": "With \"Objects as themselves\" on, Exoddus's wall gauges were nowhere to be seen. The six in Bonewerkz, which start full, now show their dials from green through yellow to red, as they stand until a switch drains them."
   },

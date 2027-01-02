@@ -27,7 +27,7 @@ const ITEMS = JSON.parse(
 
 // the sprite-drawing types the rules cover, pinned so a rule going missing
 // shows up as a count rather than as blank screens
-const SPRITE_TYPES = { AO: 51, AE: 53 };
+const SPRITE_TYPES = { AO: 51, AE: 54 };
 
 // a brain's cycle has no period, since it rolls dice; two hundred seconds of
 // it is long past the longest timer and holds every break and turn
@@ -91,7 +91,7 @@ const sweep = (g) =>
   (swept[g] ??= allRecords(g).map((x) => ({ ...x, reach: reachOf(x.r, sheets[g]) })));
 
 // the one-shot animations a record is meant to stand on, parked
-const ONE_SHOTS = new Set();
+const ONE_SHOTS = new Set(["Door_Train_Closing"]);
 
 // animations the sheets carry before the rule or brain that draws them is
 // written; one leaves its game's list with the code that draws it
@@ -110,7 +110,6 @@ const SHIPPED_AHEAD = {
   ]),
   AE: new Set([
     "DeathFlare_2", // the flare of a foot switch's sparks
-    "Door_Train_Closing", // a train door sliding shut
     "Fleech_DeathByFalling", // a fleech dying of a fall of over 300 units
     "FlyingSlig_MoveUpStart", // a flying Slig starting up from rest
     "FlyingSlig_TurnToHorizontalMovement", // one turned at rest onto its way

@@ -32,6 +32,11 @@ export const firstFiled = (c) => {
       index < c.index && o.name === c.t.name && cellOf(c.geo, filedAt(o, c.game)) === here,
   );
 };
+// the last object of a type that this one's camera builds
+export const lastBeside = (c, name) => {
+  const cell = (o) => filedCell(o, c.path, c.geo, c.game);
+  return c.path.tlvs.findLast((o) => o.name === name && cell(o) === cell(c.t));
+};
 // the camera that builds an object and that camera's window, the screen of one that lives no longer
 // than it: where it is drawn and where its calls by the camera are its own screen's
 export function builtBy(c) {
