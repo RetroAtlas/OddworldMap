@@ -41,5 +41,6 @@ Oddysee's other Sligs, Slogs and Scrabs, Exoddus's Slurgs, Paramites, Glukkons a
 ## Sketch
 
 - The foot switches and the brew machines are the two a visitor would miss: the sparks are those a strike throws already, with a burst, and the digits are in the font the boards and the clocks write in.
+- The sheets carry the art of the switches' burst and of the Sligs' exhaust already (`DeathFlare_2` and `Vaporize_Particle` in `SHIPPED_AHEAD`), so neither needs a rebuild.
 - The lights and the background animations are left undrawn by what the path builds and its screen loads, a fact of the path rather than of the record, as the stars over the Stockyards are (`starlit`).
 - A kind goes into `HELD` as it agrees, and what [docs/ps1-objects.md](../docs/ps1-objects.md) says of it goes.

@@ -46,7 +46,7 @@
   "MovingBomb": "cams/ao/sprites/MovingBomb.5d97fb4dc0d0.png",
   "Mudokon": "cams/ao/sprites/Mudokon.f21f8e0612c6.png",
   "Paramite": "cams/ao/sprites/Paramite.dedf0309c5dc.png",
-  "Particles": "cams/ao/sprites/Particles.757c7e8d4c1d.png",
+  "Particles": "cams/ao/sprites/Particles.debc5640c91a.png",
   "R1P15": "cams/ao/sprites/R1P15.455af6918d2a.png",
   "R1P18": "cams/ao/sprites/R1P18.7e32b455ec2d.png",
   "R2P12": "cams/ao/sprites/R2P12.e34f52cb65ca.png",
@@ -4574,6 +4574,66 @@
      -16,
      3,
      -9
+    ]
+   ]
+  },
+  "HoistRock1": {
+   "fps": 1,
+   "loop": true,
+   "loop_start": 0,
+   "frames": [
+    [
+     "Particles",
+     884,
+     0,
+     3,
+     3,
+     -1,
+     -1,
+     -1,
+     -1,
+     1,
+     0
+    ]
+   ]
+  },
+  "HoistRock2": {
+   "fps": 1,
+   "loop": true,
+   "loop_start": 0,
+   "frames": [
+    [
+     "Particles",
+     887,
+     0,
+     4,
+     4,
+     -2,
+     -2,
+     -2,
+     -2,
+     1,
+     0
+    ]
+   ]
+  },
+  "HoistRock3": {
+   "fps": 1,
+   "loop": true,
+   "loop_start": 0,
+   "frames": [
+    [
+     "Particles",
+     891,
+     0,
+     2,
+     2,
+     -1,
+     0,
+     -1,
+     0,
+     0,
+     0
     ]
    ]
   },
@@ -9286,6 +9346,118 @@
      -15,
      2,
      0
+    ]
+   ]
+  },
+  "RuptureFarms_HoistRock1": {
+   "fps": 2,
+   "loop": true,
+   "loop_start": 0,
+   "frames": [
+    [
+     "Particles",
+     468,
+     43,
+     1,
+     1,
+     -8,
+     -7,
+     7,
+     8,
+     -8,
+     -7
+    ],
+    [
+     "Particles",
+     469,
+     43,
+     1,
+     3,
+     0,
+     -1,
+     0,
+     -1,
+     0,
+     0
+    ],
+    [
+     "Particles",
+     470,
+     43,
+     3,
+     4,
+     -1,
+     -1,
+     -1,
+     -1,
+     1,
+     1
+    ]
+   ]
+  },
+  "RuptureFarms_HoistRock2": {
+   "fps": 1,
+   "loop": true,
+   "loop_start": 0,
+   "frames": [
+    [
+     "Particles",
+     468,
+     43,
+     1,
+     1,
+     -8,
+     -7,
+     7,
+     8,
+     -8,
+     -7
+    ],
+    [
+     "Particles",
+     470,
+     43,
+     3,
+     4,
+     -1,
+     -1,
+     -1,
+     -1,
+     1,
+     1
+    ]
+   ]
+  },
+  "RuptureFarms_HoistRock3": {
+   "fps": 2,
+   "loop": true,
+   "loop_start": 0,
+   "frames": [
+    [
+     "Particles",
+     469,
+     43,
+     1,
+     3,
+     0,
+     -1,
+     0,
+     -1,
+     0,
+     0
+    ],
+    [
+     "Particles",
+     470,
+     43,
+     3,
+     4,
+     -1,
+     -1,
+     -1,
+     -1,
+     1,
+     1
     ]
    ]
   },
@@ -15436,7 +15608,7 @@
    "frames": [
     [
      "Particles",
-     468,
+     473,
      43,
      5,
      11,
@@ -15449,7 +15621,7 @@
     ],
     [
      "Particles",
-     473,
+     478,
      43,
      6,
      8,
@@ -15462,7 +15634,7 @@
     ],
     [
      "Particles",
-     479,
+     484,
      43,
      9,
      5,
@@ -15475,7 +15647,7 @@
     ],
     [
      "Particles",
-     488,
+     493,
      43,
      6,
      9,
@@ -15488,7 +15660,7 @@
     ],
     [
      "Particles",
-     494,
+     499,
      43,
      6,
      7,
@@ -15501,7 +15673,7 @@
     ],
     [
      "Particles",
-     500,
+     505,
      43,
      9,
      6,

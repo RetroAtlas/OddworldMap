@@ -97,15 +97,26 @@ const ONE_SHOTS = new Set();
 // written; one leaves its game's list with the code that draws it
 const SHIPPED_AHEAD = {
   AO: new Set([
+    "HoistRock1", // the rocks that trickle from a hoist leading off its screen
+    "HoistRock2",
+    "HoistRock3",
     "ObjectShadow", // a creature's drop shadow
+    "RuptureFarms_HoistRock1", // the sparks that do in Rupture Farms
+    "RuptureFarms_HoistRock2",
+    "RuptureFarms_HoistRock3",
     "Scrab_AO_ToFall", // a scrab walking off its line's end
     "Slig_Running", // the F1 P2 slig running off its screen
     "Slig_StandToRun",
   ]),
   AE: new Set([
+    "DeathFlare_2", // the flare of a foot switch's sparks
+    "Door_Train_Closing", // a train door sliding shut
     "Fleech_DeathByFalling", // a fleech dying of a fall of over 300 units
     "FlyingSlig_MoveUpStart", // a flying Slig starting up from rest
     "FlyingSlig_TurnToHorizontalMovement", // one turned at rest onto its way
+    "HoistRock1", // the rocks that trickle from a hoist leading off its screen
+    "HoistRock2",
+    "HoistRock3",
     "Lever_Pull_Left", // a lever an angry worker pulls
     "Lever_Pull_Release_Left",
     "Lever_Pull_Release_Right",
@@ -118,6 +129,7 @@ const SHIPPED_AHEAD = {
     "ObjectShadow", // a creature's drop shadow
     "Scrab_Landing", // a scrab landing from a fall
     "Status_Light_Green", // a status light whose switch is on
+    "Vaporize_Particle", // a flying Slig's exhaust
     "Work_Wheel_Turning", // a wheel an angry worker turns
   ]),
 };

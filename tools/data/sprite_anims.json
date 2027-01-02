@@ -394,6 +394,11 @@
    "file": "DEADFLR.BAN",
    "rid": 349,
    "anim": 0
+  },
+  "ae": {
+   "file": "DEADFLR.BAN",
+   "rid": 349,
+   "anim": 0
   }
  },
  "Desert_TrapDoor_Closed": {
@@ -506,6 +511,14 @@
    "file": "SVZDOOR.BAN",
    "rid": 2012,
    "anim": 0
+  }
+ },
+ "Door_Train_Closing": {
+  "family": "TrainDoor",
+  "ae": {
+   "file": "TRAINDOR.BAN",
+   "rid": 2013,
+   "anim": 1
   }
  },
  "Dove_Flying": {
@@ -1275,6 +1288,45 @@
    "file": "HINTFLY.BAN",
    "rid": 62,
    "anim": 0
+  }
+ },
+ "HoistRock1": {
+  "family": "Particles",
+  "ao": {
+   "file": "DRPROCK.BAN",
+   "rid": 357,
+   "anim": 0
+  },
+  "ae": {
+   "file": "DRPROCK.BAN",
+   "rid": 357,
+   "anim": 2
+  }
+ },
+ "HoistRock2": {
+  "family": "Particles",
+  "ao": {
+   "file": "DRPROCK.BAN",
+   "rid": 357,
+   "anim": 1
+  },
+  "ae": {
+   "file": "DRPROCK.BAN",
+   "rid": 357,
+   "anim": 0
+  }
+ },
+ "HoistRock3": {
+  "family": "Particles",
+  "ao": {
+   "file": "DRPROCK.BAN",
+   "rid": 357,
+   "anim": 2
+  },
+  "ae": {
+   "file": "DRPROCK.BAN",
+   "rid": 357,
+   "anim": 1
   }
  },
  "Honey": {
@@ -2186,6 +2238,30 @@
    "anim": 0
   }
  },
+ "RuptureFarms_HoistRock1": {
+  "family": "Particles",
+  "ao": {
+   "file": "DRPSPRK.BAN",
+   "rid": 357,
+   "anim": 0
+  }
+ },
+ "RuptureFarms_HoistRock2": {
+  "family": "Particles",
+  "ao": {
+   "file": "DRPSPRK.BAN",
+   "rid": 357,
+   "anim": 1
+  }
+ },
+ "RuptureFarms_HoistRock3": {
+  "family": "Particles",
+  "ao": {
+   "file": "DRPSPRK.BAN",
+   "rid": 357,
+   "anim": 2
+  }
+ },
  "RuptureFarms_Lever_Idle": {
   "family": "Switch",
   "ao": {
@@ -2865,6 +2941,14 @@
    "file": "UXB.BND",
    "rid": 1037,
    "anim": 2
+  }
+ },
+ "Vaporize_Particle": {
+  "family": "Particles",
+  "ae": {
+   "file": "VAPOR.BAN",
+   "rid": 305,
+   "anim": 0
   }
  },
  "Well_Leaf": {
