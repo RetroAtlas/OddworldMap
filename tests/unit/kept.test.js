@@ -247,6 +247,14 @@ test("drawnAs: a ruled type whose records draw nothing but what flies free of it
   assert.deepEqual(all(ART), ["marker", "sprite", "sprite", "sprite"]);
 });
 
+test("drawnAs: a hoist that leads off its screen is an object whose state draws nothing, and any other one the game never shows", () => {
+  const hoist = (hoist_type) => ({ ...tlv("Hoist"), fields: { hoist_type, scale: 0 } });
+  const by = (t) => withOn(cat("nav"), true, () => drawnBy("AE", t));
+  assert.deepEqual(by(hoist(2)), [1, "unseen", "marker", "marker"]);
+  for (const t of [hoist(0), hoist(1), tlv("Hoist")])
+    assert.deepEqual(by(t), [0, null, "marker", "marker"]);
+});
+
 test("drawnAs: a well with no art of its own is drawn as an object whose state draws nothing, whether it lets leaves go or not, and an Oddysee well with art as its sprite", () => {
   const nothing = ["unseen", "marker", "marker"];
   assert.deepEqual(drawnBy("AE", well("LocalWell")), [1, ...nothing]);

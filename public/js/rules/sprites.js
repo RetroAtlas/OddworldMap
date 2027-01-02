@@ -6,7 +6,7 @@
 // No DOM, so it stays importable in bare Node.
 
 import { onBackgroundPlane } from "../model/fields.js";
-import { linesAsBuilt, rules } from "./spritekit.js";
+import { leadsOff, linesAsBuilt, rules } from "./spritekit.js";
 import "./furniturerules.js";
 import "./hazardrules.js";
 import "./creaturerules.js";
@@ -37,6 +37,10 @@ export function spriteDraws(data, lvl, path, t, set) {
 }
 
 export const spriteTypes = (gameId) => Object.keys(rules[gameId] || {});
+// whether an object is one the game shows in some state of it: of its type, and for a hoist, one that
+// leads off its screen
+export const everShown = (gameId, t) =>
+  !!rules[gameId]?.[t.name] && (t.name !== "Hoist" || leadsOff(t));
 
 // the sheet a record's own art is on: its animation's, else its brain's
 const BRAIN_SHEETS = {
@@ -48,6 +52,7 @@ const BRAIN_SHEETS = {
   hintfly: (set) => set.anims.HintFly?.frames[0][0],
   well: (set) => set.anims.Well_Leaf?.frames[0][0],
   bees: (set) => set.anims.Bee_Swarm?.frames[0][0],
+  hoistRocks: (set) => set.anims.HoistRock1?.frames[0][0],
 };
 export function ownSheet(set, r) {
   if (r.anim) return set.anims[r.anim]?.frames[0][0] ?? null;

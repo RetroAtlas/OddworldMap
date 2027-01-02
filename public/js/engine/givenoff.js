@@ -48,14 +48,15 @@ export function resolveEffects(r, set, tick, patrolAt = tick) {
         bare: fly,
         age: fly ? null : at - p.born,
       });
-    } else if (p.kind === "leaf") {
-      // drawn in the frames whose bounding rect meets its screen
+    } else if (p.kind === "leaf" || p.kind === "rock") {
+      // drawn in the frames whose bounding rect meets its screen, but for one its object draws itself
       const a = set.anims[p.anim];
       if (!a || p.born > at) continue;
       const frame = frameAt(a, at - p.born + 1);
       const x = p.x / 65536,
         y = p.y / 65536;
-      if (!rectsMeet(boundingRect(a.frames[frame], x, y, p.scale, false), p.win)) continue;
+      if (!p.placed && !rectsMeet(boundingRect(a.frames[frame], x, y, p.scale, false), p.win))
+        continue;
       out.push({
         kind: "sprite",
         anim: a,
@@ -68,7 +69,7 @@ export function resolveEffects(r, set, tick, patrolAt = tick) {
         blend: 0,
         rgb: p.rgb,
         cam: p.cam,
-        age: at - p.born,
+        age: p.placed ? null : at - p.born,
       });
     } else if (p.kind === "burst" || p.kind === "swarm") {
       // the pieces of one and the bees of the other all draw its own frame

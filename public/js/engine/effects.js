@@ -193,6 +193,9 @@ function emitZ(st, rnd, x, y, layer, scale) {
   });
 }
 
+// the kinds of effect their brain moves itself
+const MOVED = new Set(["fly", "leaf", "rock", "swarm"]);
+
 // one engine tick of every effect a brain holds; what has died is dropped
 export function stepEffects(st, now, rnd) {
   const keep = [];
@@ -248,8 +251,8 @@ export function stepEffects(st, now, rnd) {
       p.inner = Math.max(p.outer - p.thick, 0);
       p.rgb = p.rgb.map((v) => (v >> 1) + (v >> 2));
       if (p.inner < 51 * FP) keep.push(p);
-    } else if (p.kind === "fly" || p.kind === "leaf" || p.kind === "swarm") {
-      keep.push(p); // its brain moves it
+    } else if (MOVED.has(p.kind)) {
+      keep.push(p);
     } else if (p.kind === "burst") {
       // Oddysee carries a piece over the void between screens; a piece turned
       // back from the eye rolls for its sound and asks for it, a meat chunk

@@ -64,6 +64,7 @@ Held = collections.namedtuple("Held", "dice abe stands beside less apart tinted 
 STILL, LOUD, MADE = Held(), Held(dice=ROLLED), Held(made=True)
 STANDS = Held(stands=HIGHER, beside=("TrapDoor",))      # a shut one lays a floor its path's lines do not hold
 WALKS, FACES = Held(dice=ROLLED, abe=LEFT, stands=RIDES), Held(dice=ROLLED, abe=RIGHT, stands=RIDES)
+ROCKS = Held(dice=(None, 2), beside=("TrapDoor",), made=True, but=("hoist_type=0", "hoist_type=1"))
 HELD = {
     "AO": {
         "BackgroundAnimation": STILL, "BeeSwarmHole": Held(dice=ROLLED, made=True, but=("movement_type=1",)),
@@ -71,7 +72,7 @@ HELD = {
         "BellHammer": STILL, "BoomMachine": STILL, "ChimeLock": STILL, "DeathClock": MADE, "Door": STANDS,
         "FallingItem": STANDS, "FlintLockFire": STILL, "FootSwitch": STILL,
         "Glukkon": LOUD._replace(beside=("Glukkon",)), "Honey": STILL,
-        "HoneySack": Held(dice=ROLLED, made=True), "LCDStatusBoard": Held(beside=("KillUnsavedMuds",)),
+        "Hoist": ROCKS, "HoneySack": Held(dice=ROLLED, made=True), "LCDStatusBoard": Held(beside=("KillUnsavedMuds",)),
         "LiftMudokon": STANDS._replace(made=True), "LiftPoint": Held(apart=True),
         "LightEffect": Held(dice=ROLLED, but=("F2 P2", "R2 P16")), "MeatSack": STILL, "Mine": STILL,
         "MotionDetector": Held(beside=("SecurityClaw",), less=("face",)),
@@ -90,7 +91,7 @@ HELD = {
         "CrawlingSligButton": STILL, "Door": STANDS, "DoorBlocker": STILL, "FallingItem": STANDS._replace(but=("BW P4",)),
         "GasCountdown": Held(dice=ROLLED, less=("face",), made=True),
         "Glukkon": WALKS._replace(beside=("Glukkon", "TrapDoor"), tinted=True, but=("BR P16",)),
-        "LCDStatusBoard": STILL, "Lever": STANDS, "LiftPoint": Held(apart=True), "MeatSack": STILL, "Mine": STANDS,
+        "Hoist": ROCKS, "LCDStatusBoard": STILL, "Lever": STANDS, "LiftPoint": Held(apart=True), "MeatSack": STILL, "Mine": STANDS,
         "MineCar": STANDS, "MotionDetector": Held(less=("face",)), "MovingBomb": Held(stands=RIDES),
         "Paramite": FACES._replace(beside=("Paramite", "TrapDoor")), "ParamiteWebLine": MADE, "PullRingRope": STILL,
         "RockSack": LOUD, "Scrab": WALKS._replace(beside=("Scrab", "TrapDoor"), but=("SV P2", "SV P5")),

@@ -55,6 +55,7 @@ How the runner and the check are built is their docstrings' to say:
   - the moving bombs on a sloped track ([123](../backlog/item-123-the-consoles-walk-on-a-sloped-track.md));
   - the Scrabs of D2 P8 and D7 P11, which stand on a lift that another stop draws on the map;
   - a hole whose bees chase Abe and a Mudokon that gives Abe its ring, which wait for him on the map;
+  - a hoist that keeps to its screen, of which the factory makes nothing;
   - and the lights of two paths, two background animations, the falling items of BW P4, a Glukkon of BR P16, the Scrabs of two Mudanchee paths and the Paramites of F4 P9, some of which the map has otherwise ([126](../backlog/item-126-what-else-parts-from-the-discs.md)).
 - Not held, and why:
   - the wells, the hint flies and the LCD screens, which have checks of their own ([ps1-well.md](ps1-well.md), [ps1-hintfly.md](ps1-hintfly.md), [ps1-lcd.md](ps1-lcd.md));

@@ -70,6 +70,7 @@ the drills alone are counted running, the 92 of Exoddus's 181 that the map's own
 - **What the kinds drawn want to be sounded.**
   Each was built by its path's own factory and run on the base discs beside the map's, and the calls it made are these, by the update counted from the one that follows its screen's load.
   The gas asks for nothing until a clock has run out, where the map starts the clock over, so its two stay off the map.
+  The rocks of a hoist and Exoddus's train doors ask for nothing.
 
   | Kind | Placed | Its call | The updates it falls on |
   |---|---|---|---|
@@ -79,12 +80,14 @@ the drills alone are counted running, the 92 of Exoddus's 181 that the map's own
   | Boom machines | 16 and 3 | `RedTick` at 25 and -1200 | the two in ten that find its button lit: 8 and 9, 18 and 19 and on |
   | Rock sacks, meat sacks and bone bags | 19 and 24 | `SackWobble` at 24, its pitch rolled from -2400 to -2200 | each that finds it on its third frame rolls a byte, under 40 sounding, once a stay on that frame |
   | Oddysee's swinging balls | 6 | start position 0: `ZBall` at 50 and -800, then `SackWobble` at 40 and -3200; 1: `ZBall` at 50 and -400; 2: none | 15 and 16, 21 and 22, 43 and 44, 49 and 50 and on; 1 and 2, 27 and 28, 55 and 56 and on |
-  | Oddysee's bees, about a sack or from the hole | 3 | `Bees1` or `Bees2`, rolled, at a volume rolled 16 to 22 | twice an update a swarm, each where a roll of 0 to 100 is under 40 |
+  | Oddysee's bees, about a sack or a nest or from the hole | 7 | `Bees1` or `Bees2`, rolled, at a volume rolled 16 to 22 | twice an update a swarm, each where a roll of 0 to 100 is under 40 |
   | Its honey drips | 2 sacks | `HoneyDrip` at its row's own | 106 and each ninety-first after, which finds the drip on its eighth frame; F2 P2's too, whose drips no screen shows |
   | Its ring Mudokons | 9 of 11 | the Mudokon's hello, its voice 3 at 300 | 61 |
   | Its lift Mudokon | 1 | a footstep on the walk's sixth frame and its fifteenth, then the hello | 130 and 139, then 207 |
   | Its sling Mudokons | 4 | `MenuNavigation` at 45 and 400, then a word a digit of its codes: `WHISTLE2` for a 1, `WHISTLE1` for a 2, its voice 7 for a 3 and 8 for a 4, at 300, and nothing for another; one that asks for the code, as none placed does, `PossessEffect` at -600 and its voice 9 | 12, then 80 and each fortieth after; 1 and 48 for one that asks |
   | Its death clocks | 5 of 6 run | `RedTick` at 55 and -1000, and `Alarm` at its row's own from the alarm it makes | 31 and each thirtieth after; 2, 6, 42, 46 and on by forty |
+  | Exoddus's gas countdowns | 20, none running until an edit starts one | the death clock's two | 2 and each thirtieth after until it is out; 2, 6, 42, 46 and on by forty |
+  | Its meters | 13, none that asks but one of an edit's fewer bars than none | `RedTick` at 55 and -1000, from the mine's alarm it sets off | 30 and each thirtieth after until it is out |
   | Exoddus's alarms | 2 of 11 | `SecurityDoorDeny` at its row's own | 1, 5, 41, 45 and on by forty, the second of a screen on 1 alone |
   | Its web lines | 25 | `WebDrop1` or `WebDrop2`, rolled, at a volume rolled 40 to 80 | each that starts the flare again from its top |
   | Its slap locks | 53 of 59 | `SpiritLockShake` at its row's own | each that starts a shake; the ring of one that gives invisibility is silent |

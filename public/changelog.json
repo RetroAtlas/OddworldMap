@@ -3,6 +3,12 @@
   {
    "date": "2027-01-02",
    "tag": "new",
+   "title": "Rocks trickle from the hoists",
+   "detail": "With \"Objects as themselves\" on, the little rocks both games let fall from a hoist that leads off its screen, their hint that there is a ledge up there, now trickle on the map too, as sparks in Rupture Farms. They go with the \"Scenery\" filter, so they show while the hoists themselves are hidden."
+  },
+  {
+   "date": "2027-01-02",
+   "tag": "new",
    "title": "Train doors slide shut",
    "detail": "With \"Objects as themselves\" on, the sliding doors of Exoddus's trains, in the Slig Barracks, Bonewerkz and the Brewery, were nowhere to be seen, filed among the objects the game never shows. Each now slides shut as its screen opens, as in the game, and goes with the other doors."
   },

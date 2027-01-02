@@ -1,7 +1,7 @@
 // The pictures a frame draws, in the order it paints them.
 // Importable in bare Node: no DOM.
 
-import { markerShown } from "../config.js";
+import { spriteShown } from "../config.js";
 import { resolveEffects } from "../engine/givenoff.js";
 import { layerAt } from "../engine/motion.js";
 import { ticksOf } from "./placement.js";
@@ -27,7 +27,7 @@ export function drawList(f) {
   const list = [];
   let order = 0;
   for (const [t, recs] of sprites) {
-    if (!markerShown(t)) continue;
+    if (!spriteShown(t)) continue;
     order++;
     recs.forEach((r, part) => {
       const by = { t, order, part };

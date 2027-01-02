@@ -33,3 +33,4 @@ import "./webflare.js";
 import "./slaplock.js";
 import "./torturedmudokon.js";
 import "./star.js";
+import "./hoist.js";

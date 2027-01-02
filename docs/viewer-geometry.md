@@ -87,6 +87,9 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
 ## Barrier posts, pens and switch wiring
 
 - `markerShown` is the one marker-visibility rule (drawing, hover and the ruler's snapping all ask it), so what is drawn is exactly what can be pointed at, and a post snaps on its line rather than its stamp's middle.
+  - What the game draws of an object asks `spriteShown`, which is the same rule but for the rocks a hoist lets fall:
+    the hoists' filter is off until it is asked for, so their rocks show with the scenery's too, with nothing there to point at.
+  - And an ordinary hoist is an object the game never shows whatever befalls it (`everShown`), so that with the markers off it is gone rather than kept unseen as an object of a drawn type is.
 - The switch wiring overlay (`computeWiring` in [js/model/model.js](../public/js/model/model.js), reading the per-game `WIRES` table in [js/config.js](../public/js/config.js)) draws producer→consumer edges between objects whose wire fields share a live switch id — the "Switch wiring" Display toggle, on by default.
   - The near-miss to remember in the table: HandStone's `trigger_switch_id` *is* a real write (the same Abe.cpp line MovieHandStone uses) even though the stone also copies it into a field marked unused.
   - The tooltip's wiring lines describe the drawn wires — a local partner in a hidden category is neither drawn nor named, while a cross-path note names a path rather than a marker — and state only what exists, never absence:
@@ -171,7 +174,6 @@ Display against Settings is [docs/viewer-boot.md](viewer-boot.md)'s taxonomy.
     - the motion detectors' beam triangles,
     - the green of a UXB's flash after its green light,
     - the switch-gated gas and water,
-    - what the console draws with nobody playing of one kind the map shows as markers, the rocks that trickle from a hoist leading off a screen ([125](../backlog/item-125-what-the-console-draws-where-the-map-shows-a-marker.md)),
     - objects the game keeps unrendered at a fresh start (security doors, status lights, door flames, electric walls off, which is where a wall's switch reads its start state, the always-on id reading on and every other off, an id off the 256 the games keep among them, past 255 or under none, where each game's reader takes a byte of whatever memory lies beyond its table with no bound on the id and the map's off is its choice:
       both discs' updates, E2.OVL 0x800a7730 and B2.OVL 0x800a30a8, with the switch's reading at EXE 0x80044864 in Exoddus;
       Glukkons and portals waiting on a switch),

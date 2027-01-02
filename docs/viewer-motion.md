@@ -96,6 +96,12 @@ each placed record, and for most of them records an edit can make, is run on tha
 - An Exoddus alarm whose switch reads on as its screen loads reddens it in rounds of forty updates, in four steps up to a red of a hundred added at a quarter, held for seventeen, and four down, for as long as its record has it last (BW.OVL 0x800cd3fc and 0x800cd55c).
   - The second of a screen ends on its first update, the console keeping one alarm at a time.
   - The console's goes on reddening whichever screen Abe walks to next on its path, where the map leaves it on its own.
+- A hoist that leads off its screen lets rocks fall from about its top in both games, and any other hoist nothing:
+  each falls faster by six tenths of a unit an update, bounces once off the floor under it and falls on through until it is off the screen, where a roll has picked which of three it is and another the wait until the next.
+  - Oddysee makes an object of each, with no end to how many, and bounces them off walls too (EXE 0x80036a80 and 0x80036e48);
+    Exoddus keeps four at most in the hoist itself and draws them with no test of a frame (EXE 0x800417f8 and 0x80041c40).
+  - In Rupture Farms and its return they are sparks, the file those paths' factories load, and the Board Room's loads none, so nothing falls there.
+    An edit's hoist falls as its level's would, a choice where the level places none.
 - An Exoddus slap lock shakes for as long as it holds its ghost, first 26 to 33 updates after it is built and then 26 to 281 after each shake, and one that gives invisibility pulses a green ring from forty units over its foot on every sixty-fourth of the frame count, ghost or none (NE.OVL 0x800b09d4 and 0x800b0ca8).
   - Its ghost is gone where the tomb's switch of its second reads on.
   - Where a path's overlay builds no ring the console pulses none (EXE 0x8004a934): every path that holds a lock has one that does, and the map pulses it wherever an edit puts a lock, a choice.

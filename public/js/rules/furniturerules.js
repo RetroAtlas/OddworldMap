@@ -20,12 +20,14 @@ import {
   draw,
   firstFiled,
   lastBeside,
+  leadsOff,
   liftBuilt,
   bound,
   rules,
   rule,
   both,
   switchRead,
+  worldLines,
 } from "./spritekit.js";
 
 // ---- doors and furniture ------------------------------------------------
@@ -628,3 +630,37 @@ const aeWell = (c) => {
 };
 rule("AE", "LocalWell", aeWell);
 rule("AE", "WellExpress", aeWell);
+
+// a hoist that leads off its screen lets rocks fall from about its top, or sparks in Rupture Farms,
+// and nothing on the Board Room's path, which loads no art for them
+const SPARKS = new Set(["R1", "R2"]);
+both("Hoist", (c) => {
+  const { t, half, lvl } = c;
+  const ae = c.game === "AE";
+  if (!leadsOff(t) || lvl.short === "R6") return [];
+  const x = ae ? mid(t) : t.x1 + 12;
+  const spread = ae && half ? 4 : 8;
+  const { cam, win } = builtBy(c);
+  const look = {
+    scale: half ? 0.5 : 1,
+    layer: half ? 6 : 25,
+    rgb: ae ? [255, 255, 255] : [105, 105, 105],
+    lift: c.yOff,
+    cam,
+    win,
+    placed: ae, // Exoddus's hoist draws its rocks itself
+  };
+  const under = ([x1, , x2]) => Math.min(x1, x2) <= x + spread && Math.max(x1, x2) >= x - spread;
+  const p = {
+    x,
+    y: t.y1,
+    spread,
+    art: SPARKS.has(lvl.short) ? "RuptureFarms_" : "",
+    look,
+    lines: worldLines(c).filter(under),
+    types: ae ? planeTypes(half, FLOOR) : FLOOR_WALLS,
+    win,
+  };
+  const cycle = { ...brain(c, "hoistRocks", false, p), free: true };
+  return [draw(c, null, t.x1, t.y1, { cycle })];
+});

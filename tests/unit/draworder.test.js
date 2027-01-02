@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { catOf } from "../../public/js/config.js";
+import { CATS, catOf } from "../../public/js/config.js";
 import { drawList, meantFirst } from "../../public/js/painter/draworder.js";
 import { spriteDraws } from "../../public/js/rules/sprites.js";
 import { data, sheets } from "./spriterecords.js";
@@ -128,6 +128,22 @@ test("drawList: an object whose category is off gives no picture", () => {
   }
 });
 
+test("drawList: a hoist's rocks show with the scenery or with the hoists, whose filter is off until asked for", () => {
+  const [hoists, scenery] = ["nav", "scenery"].map((key) => CATS.find((c) => c.key === key));
+  const was = [hoists.on, scenery.on];
+  const rocks = (...on) => {
+    [hoists.on, scenery.on] = on;
+    return given("AE", "MI", 1, "Hoist", "hoistRocks", 12).filter((e) => e.effect).length;
+  };
+  try {
+    assert.deepEqual(was, [false, true]);
+    assert.deepEqual([rocks(...was), rocks(true, false), rocks(true, true)], [2, 2, 2]);
+    assert.equal(rocks(false, false), 0);
+  } finally {
+    [hoists.on, scenery.on] = was;
+  }
+});
+
 test("drawList: what brains give off lies under every object placed on its layer, the younger under the older", () => {
   // the two Sligs asleep on MIP05C03, each with a Z just out and one on its way up
   const sligs = placed("AE", "MI", 5, "Slig", run("sligSleep")).slice(1, 3);
@@ -196,4 +212,5 @@ test("drawList: an object is pointed at by what its brain gives off where its re
   assert.deepEqual(bodies("AO", "E1", 1, "HintFly", "hintfly", 30), new Set([true]));
   assert.deepEqual(bodies("AE", "MI", 1, "WellExpress", "well", 30), new Set([false]));
   assert.deepEqual(bodies("AE", "MI", 1, "Slig", "sligSleep", 30), new Set([false]));
+  assert.deepEqual(bodies("AE", "MI", 1, "Hoist", "hoistRocks", 30), new Set([false]));
 });

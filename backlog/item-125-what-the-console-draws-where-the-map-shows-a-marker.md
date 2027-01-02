@@ -1,6 +1,7 @@
 # 125. What the console draws where the map shows a marker
 
-**Status:** open · five kinds, a commit each as the kinds before them went · **Effort:** small to medium each · **Where:** viewer, with one sprite rebuild a game; a disc machine for each kind's run
+**Status:** shipped 2027-01-02 · all five, each held to the discs by a row of `tools/object_verify.py` · **Effort:** small to medium each · **Where:** viewer, with one sprite rebuild a game;
+a disc machine for each kind's run
 
 **Filed:** 2027-01-01, from a sweep of both games made once the stars over the Stockyards, which the PC build draws none of, turned out to be drawn on the PlayStation.
 
@@ -31,3 +32,18 @@ Five more kinds are drawn there with nobody playing.
 - The countdowns write in the font the death clocks do (`public/js/engine/lcd.js`), and the meters want a quad shaded from corner to corner, which the painter has no way to lay.
 - The rocks and the doors want their art, gathered into one rebuild a game.
 - The 404 hoists are the one kind placed thickly enough to weigh on a paint, which is to be measured on the busiest path.
+
+## Shipped
+
+The nests went with *Fly the bees about Oddysee's nests*, the countdowns with *Write the time on Exoddus's gas countdowns*, the meters with *Show the dials of Exoddus's meters* behind *Let a brain hold shaded polygons*, the train doors with *Slide Exoddus's train doors shut*, and the rocks with *Let rocks trickle from the hoists that lead off their screen*.
+Every record the levels place of them, and records an edit can make, hand over the discs' own pictures on the discs' own updates.
+
+- **The polygons are filled by the map and not by the canvas**, whose soft edges would show as seams between nineteen laid side by side, by the rule a console's own captures hold.
+- **The rocks' art lies on `Particles`**, as every effect's does, and the doors' apart.
+  The one rebuild of Exoddus's `Particles` carries the art two findings of [126](item-126-what-else-parts-from-the-discs.md) want as well.
+- **The rocks show with the scenery's filter as well as the hoists' own**, which is off until it is asked for and would have hidden them from everybody.
+  Nothing answers where they fall, and an ordinary hoist is still gone with the markers off.
+- **They weigh nothing on a paint.**
+  The 20 hoists of Oddysee's R1 P15 have some thirty rocks in the air and take 11 microseconds an update between them, half of what the path's other objects do.
+- **What only an edit reaches is drawn too**: a countdown or the mine's alarm set going as its screen opens, a hoist moved over the edge of its screen, two train doors on one screen.
+- None of the five makes a sound a visitor would hear missing but the bees, and [109](item-109-sound-effects.md) has what each asks for.

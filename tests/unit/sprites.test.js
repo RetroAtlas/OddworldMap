@@ -27,7 +27,7 @@ const ITEMS = JSON.parse(
 
 // the sprite-drawing types the rules cover, pinned so a rule going missing
 // shows up as a count rather than as blank screens
-const SPRITE_TYPES = { AO: 51, AE: 54 };
+const SPRITE_TYPES = { AO: 52, AE: 55 };
 
 // a brain's cycle has no period, since it rolls dice; two hundred seconds of
 // it is long past the longest timer and holds every break and turn
@@ -97,13 +97,7 @@ const ONE_SHOTS = new Set(["Door_Train_Closing"]);
 // written; one leaves its game's list with the code that draws it
 const SHIPPED_AHEAD = {
   AO: new Set([
-    "HoistRock1", // the rocks that trickle from a hoist leading off its screen
-    "HoistRock2",
-    "HoistRock3",
     "ObjectShadow", // a creature's drop shadow
-    "RuptureFarms_HoistRock1", // the sparks that do in Rupture Farms
-    "RuptureFarms_HoistRock2",
-    "RuptureFarms_HoistRock3",
     "Scrab_AO_ToFall", // a scrab walking off its line's end
     "Slig_Running", // the F1 P2 slig running off its screen
     "Slig_StandToRun",
@@ -113,9 +107,6 @@ const SHIPPED_AHEAD = {
     "Fleech_DeathByFalling", // a fleech dying of a fall of over 300 units
     "FlyingSlig_MoveUpStart", // a flying Slig starting up from rest
     "FlyingSlig_TurnToHorizontalMovement", // one turned at rest onto its way
-    "HoistRock1", // the rocks that trickle from a hoist leading off its screen
-    "HoistRock2",
-    "HoistRock3",
     "Lever_Pull_Left", // a lever an angry worker pulls
     "Lever_Pull_Release_Left",
     "Lever_Pull_Release_Right",
@@ -265,26 +256,28 @@ test("a path asks for the shared sheets only where one of its records runs a bra
   }
 });
 
+// the animation a brain that draws by effects alone gives off first of all
+const GIVES = {
+  hintfly: "HintFly",
+  well: "Well_Leaf",
+  bees: "Bee_Swarm",
+  hoistRocks: "HoistRock1",
+};
+
 test("a record with no animation of its own names the sheet its brain draws from, and one with no brain none", () => {
   for (const g of GAMES) {
     const set = sheets[g];
     for (const { t, r } of sweep(g)) {
       if (r.anim !== null) continue;
-      const { sheet } = set.font;
-      const writes = ["lcd", "tally", "deathClock", "gasCountdown"];
-      const want = writes.includes(r.cycle?.brain) ? sheet : null;
       const own = ownSheet(set, r);
       if (r.cycle?.kind !== "brain") {
         assert.equal(own, null, `${g} ${t.name} asks as ${r.cycle?.kind}`);
         continue;
       }
-      if (r.cycle.brain === "hintfly")
-        assert.equal(own, set.anims.HintFly.frames[0][0], `${g} ${t.name}`);
-      else if (r.cycle.brain === "well")
-        assert.equal(own, set.anims.Well_Leaf.frames[0][0], `${g} ${t.name}`);
-      else if (r.cycle.brain === "bees")
-        assert.equal(own, set.anims.Bee_Swarm.frames[0][0], `${g} ${t.name}`);
-      else assert.equal(own, want, `${g} ${t.name} runs ${r.cycle.brain}`);
+      const { brain } = r.cycle;
+      const writes = ["lcd", "tally", "deathClock", "gasCountdown"].includes(brain);
+      const given = set.anims[GIVES[brain]]?.frames[0][0] ?? null;
+      assert.equal(own, writes ? set.font.sheet : given, `${g} ${t.name} runs ${brain}`);
     }
   }
 });

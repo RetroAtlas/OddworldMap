@@ -127,10 +127,6 @@ Everything else can be built anywhere.
   the console goes slower along a slope than along the flat, so 47 of Oddysee's 51 bats and some moving bombs run ahead of theirs on the map, by up to 363 units in a minute;
   the walk ported for the bees in the place of the map's own, which puts a bat where the disc has it.
   _Small; a disc machine for Exoddus's routine._
-- [**125.** What the console draws where the map shows a marker](item-125-what-the-console-draws-where-the-map-shows-a-marker.md):
-  five kinds the PlayStation draws with nobody playing and the map shows as markers, found by building each such object on the discs;
-  the rocks that trickle from 404 hoists, the bees about four nests, three train doors sliding shut, 20 gas countdowns and six meters.
-  _Small to medium each; viewer, with one sprite rebuild a game._
 - [**126.** What else parts from the discs](item-126-what-else-parts-from-the-discs.md):
   what laying every drawn type beside the discs' own code turned up, four things the map lacks, among them the sparks of 102 foot switches, three it draws that the console does not, and the creatures whose first seconds differ.
   _Small each; viewer, with a disc machine to hold each._
@@ -219,6 +215,10 @@ Rejected or disproved, kept so they are not re-proposed.
 Newest first, and a finished item is worth reading for the same reason an open one is:
 whether shipped or retired, each records what was decided, what was ruled out and where its own sketch turned out wrong.
 
+- [**125.** What the console draws where the map shows a marker](item-125-what-the-console-draws-where-the-map-shows-a-marker.md):
+  five kinds the PlayStation draws with nobody playing stood on the map as markers, found by building each such object on the discs;
+  the rocks that trickle from 404 hoists, the bees about four nests, three train doors sliding shut, 20 gas countdowns and six meters are drawn now, each held to the discs picture by picture, the rocks with the scenery since the hoists' own filter starts off.
+  _2027-01-02._
 - [**114.** The disc checks run as one](item-114-disc-checks-run-as-one.md):
   the checks that run a disc's own code beside the models, the census and the emit were run by hand, one tool and one set of discs at a time, and no test held a row of the census to anything but the census;
   one driver now runs them over every set of discs a folder holds and records what ran, 141 runs over sixteen sets, the builder's suite runs each check's cheapest path where it has the discs, and a test holds the census's rows of numbers to the pinned decomp's calls, the few that part listed with why.

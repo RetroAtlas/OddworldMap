@@ -67,7 +67,7 @@ export const CATS = [
   { key:"enemy",  label:"Enemies / spawners", color:"#c85dff", on:true, names:["Slig","Slog","Paramite","Scrab","Bat","Bees","HoneySack","SligSpawner","SlogSpawner","ScrabSpawner","Glukkon","SlogHut","FlyingSlig","FlyingSligSpawner","CrawlingSlig","Fleech","Slurg","SlurgSpawner","ZzzSpawner","Greeter","SligGetPants","SligGetWings","BeeSwarmHole"], tip:"The creatures the level fields, hunting or not: Sligs, Slogs, Scrabs, Paramites, Fleeches and the rest, plus the spawners, marked spots that materialise fresh ones when a switch or timer asks." },
   { key:"pickup", label:"Pickups / dispensers", color:"#b6e83c", on:true, names:["RockSack","MeatSack","BoneBag","Honey","BoomMachine","BrewMachine"], tip:"What Abe can pick up: rock and meat sacks, bone bags, honey, and the machines that dispense grenades and brew." },
   { key:"screen", label:"Displays",          color:"#3effc8", on:true,  names:["LCDScreen","LCD","MovieStone","HintFly","DemoPlaybackStone","StatusLight","ColourfulMeter","DoorFlame"], tip:"The level's signs and readouts: LCD screens, hint flies, status lights, meters and door flames." },
-  { key:"scenery", label:"Scenery",          color:"#ffb0c8", on:true,  quietLabels:true, names:["LightEffect","BackgroundAnimation","Dove","FlintLockFire","ParamiteWebLine"], tip:"The scenery that lives on its own: the glows and door lights, the animated backdrops, the doves circling a portal, the flintlock fires and the Paramites' webs." },
+  { key:"scenery", label:"Scenery",          color:"#ffb0c8", on:true,  quietLabels:true, names:["LightEffect","BackgroundAnimation","Dove","FlintLockFire","ParamiteWebLine"], tip:"The scenery that lives on its own: the glows and door lights, the animated backdrops, the doves circling a portal, the flintlock fires, the Paramites' webs and the rocks that trickle from hoists." },
   { key:"nav",    label:"Hoists / edges",    color:"#8f9bb3", on:false, names:["Hoist","Edge","Pulley","ElumWall","ScrabNoFall"], tip:"The geometry that carries or stops a body: hoists, ledges and pulleys, and the invisible lines holding Scrabs and the Elum to their ground." },
   { key:"meta",   label:"Meta / bounds",     color:"#5b6270", on:false, names:[], tip:"Everything the other filters do not claim: the zones and bounds that shape behaviour without being seen, shadow zones, music triggers, and the game's own bookkeeping markers." },   // fallback for everything else
 ];
@@ -108,6 +108,10 @@ export const KEPT_UNSEEN = ["HandStone", "MovieHandStone", "BellSongStone", "Mov
 // be pointed at
 export const markerShown = t =>
   catOf(t).on || (t.name in BARRIERS && PENS.on && ENEMY_CAT.on);
+// whether what the game draws of an object shows: with its own filter, or with the scenery's for the
+// rocks a hoist lets fall, the hoists' own being off until it is asked for
+const SCENERY_CAT = CATS.find(c => c.key === "scenery");
+export const spriteShown = t => markerShown(t) || (t.name === "Hoist" && SCENERY_CAT.on);
 
 // ---- switch wiring: the fields that write a switch id (out) and the fields
 // that answer to one (in). The engine keeps one switch-state array per level

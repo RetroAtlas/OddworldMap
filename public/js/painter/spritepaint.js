@@ -2,7 +2,7 @@
 // LCD glyphs and the effects, one frame at a world anchor, a foreground mask, and
 // where a drawn object can be pointed at
 
-import { markerShown } from "../config.js";
+import { spriteShown } from "../config.js";
 import { addedAt } from "./blend.js";
 import { drawX, drawY } from "../model/geometry.js";
 import { drawList } from "./draworder.js";
@@ -67,7 +67,7 @@ export function paintSprites(f, dim) {
   // the carried object stands in its first frame
   if (live)
     for (const [t, recs] of sprites)
-      if (markerShown(t) && t !== f.held?.to)
+      if (spriteShown(t) && t !== f.held?.to)
         for (const r of recs) stepped.set(r, { set, tick, patrolAt, cam: null });
   // a foreground mask covers the sprites of every layer below its own and lies
   // under those of its own layer

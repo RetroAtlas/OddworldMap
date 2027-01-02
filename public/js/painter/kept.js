@@ -5,11 +5,9 @@
 
 import { CATS, KEPT_UNSEEN, PENS, barrierDir, catOf, markerShown } from "../config.js";
 import { computeConnections, computeWiring, destOf, destTrusted } from "../model/model.js";
-import { spriteTypes } from "../rules/sprites.js";
+import { everShown } from "../rules/sprites.js";
 import { state } from "../data/state.js";
 
-const ruled = {};
-const hasRule = (game, name) => (ruled[game] ??= new Set(spriteTypes(game))).has(name);
 // connection edges, computed lazily and keyed by path object identity —
 // selection-changed alone won't do: it re-fires for the same path on every
 // pushed hash write
@@ -55,7 +53,7 @@ export function resetKept() {
 // object
 const bodiless = (r) => r.anim === null && (!r.cycle || !!r.cycle.free);
 // what an object is drawn as: its sprite, its marker, unseen (there to point
-// at, nothing to paint) or nothing. A type the rules know stays present when
+// at, nothing to paint) or nothing. An object the game ever shows stays present when
 // its own state draws nothing, an open door included
 export function drawnAs(t, sprites, art) {
   if (!markerShown(t)) return null;
@@ -63,7 +61,7 @@ export function drawnAs(t, sprites, art) {
   if (!state.show.objects) return "marker";
   // the editor's click needs a box for everything it may edit
   const markers = state.show.markers || state.edit;
-  if (hasRule(state.data.id, t.name)) {
+  if (everShown(state.data.id, t)) {
     if (!sprites) return art.failed ? "marker" : null;
     const recs = sprites.get(t);
     if (!recs || recs.every(bodiless)) return markers ? "marker" : "unseen";
