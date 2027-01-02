@@ -6,6 +6,7 @@ import { markerShown } from "../config.js";
 import { addedAt } from "./blend.js";
 import { drawX, drawY } from "../model/geometry.js";
 import { drawList } from "./draworder.js";
+import { facePixels } from "./faces.js";
 import { drawnAs } from "./kept.js";
 import { litPixels } from "./lines.js";
 import { drawBox, worldCam } from "../model/model.js";
@@ -263,10 +264,33 @@ function paintStrip(ctx, cam, e) {
   }
 }
 
-// an effect a brain gave off, a sprite as its blend says, a strip over what
-// stands behind it and the rest additively, lines pixel by pixel, and clipped to
-// the camera it names or else the one its point falls in; a sprite's answer is
-// where it was drawn
+// the polygons a brain holds, on a sheet of their own built once, and where its corner lies
+const faceSheets = new WeakMap();
+function faceSheet(faces) {
+  const sheet = faceSheets.get(faces);
+  if (sheet) return sheet;
+  const lit = facePixels(faces);
+  const [xs, ys] = [lit.map((p) => p.x), lit.map((p) => p.y)];
+  const [x, y] = [Math.min(...xs), Math.min(...ys)];
+  const tile = document.createElement("canvas");
+  tile.width = Math.max(...xs) - x + 1;
+  tile.height = Math.max(...ys) - y + 1;
+  const ctx = tile.getContext("2d");
+  for (const p of lit) {
+    ctx.fillStyle = `rgb(${p.rgb.join(",")})`;
+    ctx.fillRect(p.x - x, p.y - y, 1, 1);
+  }
+  const made = { tile, x, y };
+  faceSheets.set(faces, made);
+  return made;
+}
+
+// what stands over what is behind it, where the rest is added to it
+const OPAQUE = ["strip", "faces"];
+
+// an effect a brain gave off, a sprite as its blend says, lines pixel by pixel, and clipped to
+// the camera it names or else the one its point falls in; a sprite's answer and the polygons' is
+// where they were drawn
 function paintEffect(ctx, layout, set, e, view) {
   const cam = e.cam
     ? cameraAt(layout, e.cam.x, e.cam.y)
@@ -275,7 +299,7 @@ function paintEffect(ctx, layout, set, e, view) {
   ctx.beginPath();
   ctx.rect(cam.dx, cam.dy, layout.visW, layout.visH);
   ctx.clip();
-  if (e.kind !== "strip") ctx.globalCompositeOperation = "lighter";
+  if (!OPAQUE.includes(e.kind)) ctx.globalCompositeOperation = "lighter";
   let box = null;
   if (e.kind === "sprite") {
     const frame = e.anim.frames[e.frame];
@@ -287,7 +311,12 @@ function paintEffect(ctx, layout, set, e, view) {
     }
   } else if (e.kind === "text") paintText(ctx, layout, cam, set, e, view);
   else if (e.kind === "strip") paintStrip(ctx, cam, e);
-  else if (e.kind === "ring") {
+  else if (e.kind === "faces") {
+    const { tile, x, y } = faceSheet(e.faces);
+    const [px, py] = pixelAt(cam, x, y);
+    ctx.drawImage(tile, px, py);
+    box = { x: px, y: py, w: tile.width, h: tile.height };
+  } else if (e.kind === "ring") {
     ctx.fillStyle = `rgb(${e.rgb.join(",")})`;
     ctx.beginPath();
     for (const edge of e.edges)

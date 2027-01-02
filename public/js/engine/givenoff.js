@@ -1,5 +1,5 @@
 // What a record's brain has given off at a tick, read back for the painter: each
-// picture, run of text, strip, ring, tint or set of lines with its place and its layer.
+// picture, run of text, strip, ring, tint, set of polygons or of lines with its place and its layer.
 // No DOM, so it stays importable in bare Node.
 
 import { swarmParts } from "./bees.js";
@@ -124,6 +124,7 @@ export function resolveEffects(r, set, tick, patrolAt = tick) {
   }
   if (st.text) out.push({ ...st.text, layer: r.layer });
   if (st.strip) out.push({ ...st.strip, layer: r.layer, lean: leanOf(st.strip.pts) });
+  if (st.faces) out.push({ kind: "faces", ...st.faces, layer: r.layer });
   // a colour added over the whole of the screen it names
   if (st.tint) out.push({ kind: "tint", x: st.tint.cam.x, y: st.tint.cam.y, ...st.tint });
   return out;

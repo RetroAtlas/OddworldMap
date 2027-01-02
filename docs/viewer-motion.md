@@ -180,3 +180,5 @@ Where a sprite stands and how it is painted is [viewer-geometry.md](viewer-geome
 - An ability ring's pulse is a band between two edges, spreading four units an update, its colour three quarters of the last's at each, and gone past fifty units or off its screen (SV.OVL 0x800c849c, the Exoddus overlay's own).
   Its corners are the console's, sixteen of them, thirty-two past fifty units wide and sixty-four past a hundred and fifty, held to 111 rings its render laid on the disc at both scales, and the painter fills the band whole where the console lays a polygon a side.
 - A brain may hold a `tint` as well, a colour added over the whole of the screen it names, as both games lay a plain tile over the picture (EXE 0x80057228 in Exoddus, read on the disc).
+- And it may hold `faces`, polygons of four corners each with a colour, which stand over what is behind them.
+  They are filled pixel by pixel ([js/painter/faces.js](../public/js/painter/faces.js)) as the console's GPU fills them, held to 266 pixels of its captures in nugget's `tests/gpu/raster`, but that a shade is kept whole where the console keeps five bits of it.

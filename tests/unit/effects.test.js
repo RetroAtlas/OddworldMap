@@ -517,6 +517,19 @@ test("effects: a strip a brain holds is given off with its record's layer and th
     );
 });
 
+BRAINS.wedge = (st) => {
+  st.faces = st.tick % 3 ? { x: 2, y: 5, faces: st.p.faces } : null;
+};
+
+test("effects: the polygons a brain holds are given off as it holds them, on its record's layer, for as long as it does", () => {
+  const faces = [[0, 1, 2, 3].map((k) => ({ x: k, y: 4 - k, rgb: [k, 0, 0] }))];
+  const r = fxCreature(null, "wedge", { faces });
+  const at = (tick) => resolveEffects(r, fxSet(0), tick);
+  assert.deepEqual(at(2), [{ kind: "faces", x: 2, y: 5, faces, layer: 27 }]);
+  assert.equal(at(2)[0].faces, faces);
+  assert.deepEqual(at(3), []);
+});
+
 test("effects: a hanging fleech swings two steps a tick from the angle its roll gave it, the byte at its own place in the dice or at the place it is handed", () => {
   const r = fxCreature("Fleech_SleepingWithTongue", "fleechHang", null, "AE");
   const set = fxSet(64);
