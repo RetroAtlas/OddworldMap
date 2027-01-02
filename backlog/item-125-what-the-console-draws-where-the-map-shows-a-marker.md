@@ -23,7 +23,7 @@ Five more kinds are drawn there with nobody playing.
 - The rocks are what the hoist's own card tells a visitor to look for.
 - Looked at and right as they are:
   the eight Glukkons that wait for their switch, whose objects are marked as not to be drawn, and the door flames, gas, water, explosion sets and hidden boards, which hand the GPU no picture.
-- `tools/oddmap/r3000.py` ran each for a few seconds by hand, as the kinds before them, and no run of theirs is in the tree.
+- Each was run for a few seconds on its disc's own code, which `tools/object_run.py` does again for any record of them ([docs/ps1-objects.md](../docs/ps1-objects.md)).
 
 ## Sketch
 

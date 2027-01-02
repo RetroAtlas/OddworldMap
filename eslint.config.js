@@ -11,6 +11,7 @@ export default [
       ".claude/",
       "tools/*",
       "!tools/levelpages.js",
+      "!tools/objects.js",
       "!tools/pixels.js",
       "!tools/prose.js",
       "!tools/stated.js",
@@ -29,7 +30,13 @@ export default [
     },
   },
   {
-    files: ["tools/levelpages.js", "tools/prose.js", "tools/stated.js", "tools/walkers.js"],
+    files: [
+      "tools/levelpages.js",
+      "tools/objects.js",
+      "tools/prose.js",
+      "tools/stated.js",
+      "tools/walkers.js",
+    ],
     languageOptions: {
       ecmaVersion: 2024,
       sourceType: "module",

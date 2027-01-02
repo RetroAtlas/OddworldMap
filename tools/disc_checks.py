@@ -18,10 +18,11 @@ over the cores alone, and --logs keeps what each printed, a file a check and
 a set of discs.
 
 The checks are the ones that run a disc's own routines beside the models of
-them, tools/*_verify.py, over every set of discs, and over the base discs
-those that make again what the site keeps: the census of the calls a game's
-code makes for a sound, the emit of its sound and its sprite sheets, each to
-give the committed files, byte for byte.
+them, tools/*_verify.py, over every set of discs, and over the base discs the
+one that holds what the map draws of an object to what the discs' code draws
+of it, and those that make again what the site keeps: the census of the calls
+a game's code makes for a sound, the emit of its sound and its sprite sheets,
+each to give the committed files, byte for byte.
 
 Prints a line a check and a set of discs, the set by its discs' Redump
 entries: `agrees`, or `differs` where the table below says a check differs
@@ -30,7 +31,7 @@ took. Anything else is told with the last lines the check printed, and the
 run exits non-zero: a check that fails, one that will not start, and one that
 agrees where the table has it differ.
 
---quick runs each of the first kind over the base discs by its cheapest
+--quick runs each that runs a disc's code over the base discs by its cheapest
 real path, one overlay, table, bank or sequence, which says in a minute or
 two that a check still starts on a disc and little of what it holds; a
 quick run is none to record.
@@ -84,6 +85,7 @@ CHECKS = (
     Check("reverb", "reverb_verify.py", ("AO", "AE"), VERIFY, False, False),
     Check("classes", "class_verify.py", ("AO", "AE"), VERIFY, False, False),
     Check("sequencer", "sequencer_verify.py", ("AO", "AE"), VERIFY, False, True),
+    Check("objects", "object_verify.py", ("AO", "AE"), VERIFY, True, True),
     Check("census", "sound_calls.py", ("AO", "AE"), (*VERIFY, "--out", OUT), True, False),
     Check("emit", "build_map.py", ("AO", "AE"), (*VERIFY, "--emit-sound", "--out", OUT), True, False),
     Check("sheets", "sprite_sheets.py", ("AO", "AE"), VERIFY, True, False))
@@ -98,7 +100,8 @@ QUICK = {
     "voice": {"AO": ("--bank", ""), "AE": ("--bank", "")},
     "reverb": {"AO": (), "AE": ()},
     "classes": {"AO": ("--table", "paramite"), "AE": ("--table", "glukstep")},
-    "sequencer": {"AO": ("--sequence", "OOPS"), "AE": ("--sequence", "OOPS")}}
+    "sequencer": {"AO": ("--sequence", "OOPS"), "AE": ("--sequence", "OOPS")},
+    "objects": {"AO": ("--type", "BellHammer"), "AE": ("--type", "MeatSack")}}
 
 # where a check differs by design: the last line it prints there, counting the lines that hold a text, and why
 Differs = collections.namedtuple("Differs", "last each why")
@@ -113,7 +116,7 @@ DIFFER = {("sequencer", "AO", "us-r1"): MUTED, ("sequencer", "AO", "eu"): MUTED,
 Cell = collections.namedtuple("Cell", "check game code redump images")
 Ran = collections.namedtuple("Ran", "cell verdict seconds said data")
 
-READ = ("tools/data/", "public/")   # where the data a check may open lies
+READ = ("tools/data/", "public/", "tools/objects.js")      # where what a check may open beside its own sources lies
 NAMED = re.compile(r"\.[0-9a-f]{12}\.")    # in a file's name, the digest of its bytes, which the table naming it has
 # run as each Python of a check starts, a pool's among them: a line to a file for each one it opens there
 WATCH = """\
@@ -209,7 +212,7 @@ def run(cell):
         opened.touch()
         (Path(watch) / "sitecustomize.py").write_text(WATCH)
         env = {**os.environ, "PYTHONPATH": os.pathsep.join([watch, *filter(None, [os.environ.get("PYTHONPATH")])]),
-               "DISC_CHECKS_WATCH": os.pathsep.join([str(opened), *(f"{root / part}{os.sep}" for part in READ)])}
+               "DISC_CHECKS_WATCH": os.pathsep.join([str(opened), *(f"{root}{os.sep}{part}" for part in READ)])}
         began = time.monotonic()
         done = subprocess.run(command(cell, tmp), capture_output=True, text=True, env=env)
         said = done.stdout + done.stderr

@@ -130,9 +130,11 @@ class Driver(unittest.TestCase):
         with mock.patch.object(disc_checks, "run", lambda asked: asked):
             self.assertEqual(list(disc_checks.runs(asked[3:5], 0)), asked[3:5])
 
-    def test_a_check_over_every_set_has_a_cheapest_path_a_game_of_flags_its_tool_takes_and_is_narrowed_to_it(self):
+    def test_a_check_that_runs_a_disc_s_code_has_a_cheapest_path_a_game_of_flags_its_tool_takes_and_is_narrowed_to_it(self):
+        remade = {"census", "emit", "sheets"}
         for check in disc_checks.CHECKS:
-            self.assertEqual(set(disc_checks.QUICK.get(check.name, {})), set() if check.base else set(check.games))
+            self.assertEqual(set(disc_checks.QUICK.get(check.name, {})),
+                             set() if check.name in remade else set(check.games))
             source = (TOOLS / check.tool).read_text()
             for more in disc_checks.QUICK.get(check.name, {}).values():
                 for flag in (part for part in more if part.startswith("--")):

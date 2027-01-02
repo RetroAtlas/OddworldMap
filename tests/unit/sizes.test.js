@@ -46,7 +46,7 @@ const WORDS = {
   "docs/ps1-hintfly.md": 2000,
   "docs/ps1-lcd.md": 2000,
   "docs/ps1-listing.md": 2000,
-  "docs/ps1-objects.md": 1000,
+  "docs/ps1-objects.md": 2000,
   "docs/ps1-reverb.md": 2000,
   "docs/ps1-sequencer.md": 2000,
   "docs/ps1-soundcalls.md": 2000,

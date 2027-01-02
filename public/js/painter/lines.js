@@ -22,7 +22,7 @@ const RAYS = [
 const SPARK_RGB = [31, 31, 127];
 
 // the lines of an effect, each a run of corners: a Z is one line, a ray and a spark one each
-function linesOf({ kind, burst, segs, scale, rgb = SPARK_RGB }) {
+export function linesOf({ kind, burst, segs, scale, rgb = SPARK_RGB }) {
   const corner = ([x, y, tenths]) => ({
     x: Math.trunc(x * scale),
     y: Math.trunc(y * scale),

@@ -60,7 +60,7 @@ Each subject has a file of its own, listed below, which opens on what it holds.
 
 - [tools/disc_checks.py](../tools/disc_checks.py) runs every check that reads a disc over the discs a folder holds, each found by its SHA-1 as [releases.json](../tools/data/releases.json) lists it whatever it is named:
   the base discs of both games, and with `--releases` every release of them the folder holds.
-  The checks are the tools that run a disc's own routines beside the models of them, over every set of discs, and over the base discs those that make again what the site keeps, the census of the calls for a sound, the emit of the sound and the sprite sheets, each to give the committed files byte for byte.
+  The checks are the tools that run a disc's own routines beside the models of them, over every set of discs, and over the base discs the one that holds what the map draws of an object to what the discs draw of it ([ps1-objects.md](ps1-objects.md)) and those that make again what the site keeps, the census of the calls for a sound, the emit of the sound and the sprite sheets, each to give the committed files byte for byte.
   The SPU's check reads no disc and is not among them.
 - The cells the driver's table (`DIFFER`) names differ by design.
   The sequencer's three runs by hand that mute a channel differ on Oddysee's USA Rev 1, Europe and Japan, whose library is an older build ([ps1-sequencer.md](ps1-sequencer.md)), and the LCD screens differ in every overlay of both Japanese releases, whose executables measure and cut a message by codes of their own ([ps1-lcd.md](ps1-lcd.md)).

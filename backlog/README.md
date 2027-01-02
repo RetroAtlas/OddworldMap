@@ -131,6 +131,9 @@ Everything else can be built anywhere.
   five kinds the PlayStation draws with nobody playing and the map shows as markers, found by building each such object on the discs;
   the rocks that trickle from 404 hoists, the bees about four nests, three train doors sliding shut, 20 gas countdowns and six meters.
   _Small to medium each; viewer, with one sprite rebuild a game._
+- [**126.** What else parts from the discs](item-126-what-else-parts-from-the-discs.md):
+  what laying every drawn type beside the discs' own code turned up, four things the map lacks, among them the sparks of 102 foot switches, three it draws that the console does not, and the creatures whose first seconds differ.
+  _Small each; viewer, with a disc machine to hold each._
 
 ## Code and build
 

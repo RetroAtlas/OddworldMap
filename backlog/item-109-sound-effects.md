@@ -1559,10 +1559,8 @@ The seven Fleeches were each looked at against their ledges, walls and stoppers 
   the gas, and the clock's end, which starts it over;
   the chant and the ring of the two Mudokons of Rupture Farms' return that give theirs unasked;
   and the turn to Abe of the sling Mudokons.
-- Each was held to the base discs by hand:
-  its path's own factory and the updates after it stepped in `r3000.py` beside the map's brain, as placed, with its fields set otherwise, at both scales and across the edges of its screen, until every frame and layer agreed on every update, and every place but for the row a raycast stands its object on.
-  No tool in the tree makes those runs again.
-  What holds the map to them is the disc's numbers in each kind's unit test, and a check of their own is the whole walks' work, above.
+- Each is held to the base discs by [tools/object_verify.py](../tools/object_verify.py):
+  its path's own factory and the updates after it stepped in `r3000.py` beside the map's brain, as placed, with its fields set otherwise, at both scales and across the edges of its screen, every picture agreeing on every update but for the row a raycast stands its object on ([docs/ps1-objects.md](../docs/ps1-objects.md)).
 - Found on the way and filed apart:
   the row a raycast stands an object on ([122](item-122-the-row-a-raycast-stands-an-object-on.md)), the console's walk on a sloped track ([123](item-123-the-consoles-walk-on-a-sloped-track.md)) and a build that goes on past a camera its decoder fails on ([124](item-124-a-camera-the-decoder-fails-on.md)).
 
