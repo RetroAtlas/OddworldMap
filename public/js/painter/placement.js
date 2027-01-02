@@ -30,10 +30,11 @@ export function standsAt(r, { x, y }) {
 // the camera a record standing at a point is drawn in
 export const cameraOf = (r, at, layout) => cameraAt(layout, ...standsAt(r, at));
 
-// the pixel of a camera's window a world point falls on, in draw space
+// the pixel of a camera's window a world point falls on, in draw space, cut toward the window's corner
+// from either side of it
 export const pixelAt = (cam, x, y) => [
-  cam.dx + (Math.trunc(x) - cam.wx),
-  cam.dy + (Math.trunc(y) - cam.wy),
+  cam.dx + Math.trunc(x - cam.wx),
+  cam.dy + Math.trunc(y - cam.wy),
 ];
 
 // the rect a frame fills about its point's pixel, as the PlayStation lays its quad and fills it

@@ -59,11 +59,13 @@ test("standsAt: a tiled span's foot, the point of a camera a record names, else 
   assert.deepEqual(standsAt(rope, { x: 1400.9, y: 120 }), [1400, 1499]);
 });
 
-test("pixelAt: a world point cut to whole units, from its camera's corner", () => {
+test("pixelAt: a world point in whole units of its camera's window, cut toward the window's corner from either side", () => {
   const [packed] = pitches(AO_GEOMETRY);
   const cam = cameraAt(packed, 1400, 700);
   assert.deepEqual(pixelAt(cam, 1400.9, 700.2), [488, 340]);
   assert.deepEqual(pixelAt(cam, 1270, 590), [358, 230], "the slack before the window runs back");
+  assert.deepEqual(pixelAt(cam, 1279.4, 599.1), [368, 240]);
+  assert.deepEqual(pixelAt(cam, 1278.4, 597.9), [367, 238]);
 });
 
 // a rock and a frame that leans to one side of its point, with the corners tools/tests/test_render.py

@@ -49,7 +49,7 @@ const MADE = {
     const r = { scale: e.scale, copy: !!e.copy, bare: !!e.bare };
     const rect = frameRect(e.anim.frames[e.frame], r, false);
     const blend = (e.semi ?? true) ? e.blend : null;
-    return [sprite(e, blend, rect, Math.trunc(e.x) - left, Math.trunc(e.y) - top)];
+    return [sprite(e, blend, rect, Math.trunc(e.x - left), Math.trunc(e.y - top))];
   },
   text: (e, { left, top, font }) =>
     e.run.map(({ g, x, dy, rgb }) => {
@@ -95,7 +95,7 @@ const MADE = {
 
 // the lines an effect is drawn in, each with the colour of each of its points
 function lit(e, { left, top }) {
-  const [x, y] = [Math.trunc(e.x) - left, Math.trunc(e.y) - top];
+  const [x, y] = [Math.trunc(e.x - left), Math.trunc(e.y - top)];
   return linesOf(e).map((run) =>
     made(
       "line",
@@ -118,7 +118,7 @@ function handed({ picture: r, layer, effect }, scene, screen) {
     : [wholeFrame(frame, r, shown.flip, shown.y)];
   const blend = r.semi ? r.blend : null;
   return parts.map(({ y, rect }) => ({
-    ...sprite(shown, blend, rect, Math.trunc(shown.x) - left, Math.trunc(y) - top),
+    ...sprite(shown, blend, rect, Math.trunc(shown.x - left), Math.trunc(y - top)),
     layer,
   }));
 }
