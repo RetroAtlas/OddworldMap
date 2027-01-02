@@ -13,6 +13,7 @@ Each subject has a file of its own, listed below, which opens on what it holds.
 ## A file a subject
 
 - [ps1-listing.md](ps1-listing.md): a disc's code as text, an object's factory and its tables, and what a listing of either does not say of itself.
+- [ps1-objects.md](ps1-objects.md): any object run whole with nobody playing, what it draws and asks told a tick at a time, with no model of it.
 - [ps1-hintfly.md](ps1-hintfly.md), [ps1-fallingitem.md](ps1-fallingitem.md), [ps1-well.md](ps1-well.md) and [ps1-lcd.md](ps1-lcd.md):
   four objects' routines, each run beside the model of it, with what a pass of its check leaves open and what it does not hold, and which readings of the runs its port's unit tests hold are the map's, the hint fly's, the falling item's with the render every animated object is drawn by, the wells' with their leaves and the LCD screens'.
 - [ps1-flight.md](ps1-flight.md): the flights of a falling item's bursts, the evil fart and a slap lock's whirlwind, which time their sounds.
